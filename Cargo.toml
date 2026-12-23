@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "crates/ro-game", "crates/ro-social", "crates/ro-login"]
+members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login"]
 
 [workspace.package]
 edition = "2024"
@@ -47,6 +47,9 @@ tokio-util = { version = "0.7", features = ["codec"] }
 # Zone TCP cipher (ro-net-tcp): the key is the MD5 hex text of a client string (catalog
 # tcp.cipher.key_form); the connection nonce comes from an injected RNG (R-ARCH-8).
 md-5 = { version = "0.11", default-features = false }
+# Client game database (tools/ro-gamedb): the pages of pakchunk0-game.pak are AES-128-CBC; the block cipher only,
+# the CBC chaining is written out (K265 (3)).
+aes = "0.8"
 rand = { version = "0.10", default-features = false }
 # Stateless UDP handshake (ro-net-ue): the cookie is HMAC-SHA1 over the timestamp and the client
 # address, keyed with a server secret (StatelessConnectHandlerComponent::GenerateCookie). Also the

@@ -111,6 +111,12 @@ fn the_highest_critical_chance_counts_alone() {
     assert_eq!((of(&t, true), of(&t, false)), (insight, None));
 }
 
+/// A gear score that gives the whole extra damage of a critical hit (client 17.0.0: 4900 and above).
+fn full_gear(t: &mut Types) {
+    let p = t.p;
+    t.player_mut(p).combat.gear_score = 4900;
+}
+
 /// A critical hit deals the row's percent; a chance of 0 changes nothing.
 // covers-skill: buff-177
 #[test]
@@ -124,12 +130,50 @@ fn a_critical_hit_deals_the_percent_of_its_row() {
         let plain = strike_damage(&t);
         put(&mut t, me, WHO_IS_NEXT, 177);
         arm(&mut t);
+        full_gear(&mut t);
         (plain, strike_damage(&t))
     };
     let (plain, never) = with(0);
     assert_eq!(never, plain);
     let (plain, always) = with(100);
     assert_eq!(always, plain * 150 / 100);
+}
+
+/// The extra damage of a critical hit grows with the gear score: half of it below 3500, all of it from 4900
+/// (`RO_CritMultByGearScore_BracketTable` of client 17.0.0, read live 2026-12-23).
+#[test]
+fn the_extra_of_a_critical_hit_follows_the_gear_score() {
+    let skill = passive(
+        WHO_IS_NEXT,
+        SkillMoral::MoralEnemy,
+        120.0,
+        critical_row(WHO_IS_NEXT, 177, 100, 200),
+    );
+    let mut t = Types::new(vec![skill, strike(STRIKE, 200, 0)], None);
+    let (me, p) = (UnitRef::Player(t.p), t.p);
+    arm(&mut t);
+    let plain = strike_damage(&t);
+    put(&mut t, me, WHO_IS_NEXT, 177);
+    arm(&mut t);
+    for (gear_score, tenths) in [
+        (0, 5),
+        (3499, 5),
+        (3500, 6),
+        (4000, 7),
+        (4300, 8),
+        (4600, 9),
+        (4899, 9),
+        (4900, 10),
+        (100_511, 10),
+    ] {
+        t.player_mut(p).combat.gear_score = gear_score;
+        // 200 % is an extra of 100 %, of which the bracket gives its tenths.
+        assert_eq!(
+            strike_damage(&t),
+            plain * (10 + tenths) / 10,
+            "gear score {gear_score}"
+        );
+    }
 }
 
 /// `Who is next` and `Warlord's Instinct` start with a kill, `Assasination` does not; the wait of a row

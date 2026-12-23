@@ -188,10 +188,11 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 40053,maximum_mana,5491,confirmed,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5491,observed
 40054,attack_delay,2591,listed,2505,2700,only seen,4,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
 40054,damage,1698,guessed,1674,1850,rough,5,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",1614,guessed
-40054,defense,441,guessed,,,rule,0,,,7.99 x level^0.98 at level 60,333,guessed
+40054,defense,625,guessed,556,632,rough,6,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,333,guessed
 40054,level,60,confirmed,60,60,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,60,observed
 40054,maximum_health,11370,confirmed,11370,11370,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,11370,observed
 40054,maximum_mana,5492,confirmed,5492,5492,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
+40054,poison_resistance,9,guessed,0,400,rough,6,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,233,guessed
 40055,damage,1274,guessed,,,rule,0,,,0.227 x level^2.10 at level 61,2037,guessed
 40055,defense,448,guessed,,,rule,0,,,7.99 x level^0.98 at level 61,338,guessed
 40055,level,61,confirmed,61,61,good,2,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,61,observed
@@ -201,10 +202,11 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 40056,defense,448,guessed,,,rule,0,,,7.99 x level^0.98 at level 61,338,guessed
 40057,attack_delay,2070,guessed,1440,2865,rough,9,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
 40057,damage,1768,guessed,1749,1806,rough,10,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",1764,guessed
-40057,defense,463,guessed,,,rule,0,,,7.99 x level^0.98 at level 63,349,guessed
+40057,defense,667,guessed,580,668,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,349,guessed
 40057,level,63,confirmed,63,63,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,63,observed
 40057,maximum_health,16390,confirmed,16390,16390,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,16390,observed
 40057,maximum_mana,5492,confirmed,5492,5492,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
+40057,poison_resistance,0,guessed,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,244,guessed
 40058,damage,1274,guessed,,,rule,0,,,0.227 x level^2.10 at level 61,1380,guessed
 40058,defense,448,guessed,,,rule,0,,,7.99 x level^0.98 at level 61,338,guessed
 40059,damage,1318,guessed,,,rule,0,,,0.227 x level^2.10 at level 62,1519,guessed
@@ -475,20 +477,20 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 70002,poison_resistance,147,observed,,,decision,0,,,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real",233,observed
 70003,attack_delay,1804,guessed,1590,1905,rough,24,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
 70003,damage,1848,guessed,1838,1876,rough,19,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 2 hits do not fit; measured before patch 17.0.0",1841,guessed
-70003,defense,429,listed,409,459,outdated,24,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; patch 17.0.0 changed this monster's HP and defence afterwards,410,guessed
+70003,defense,433,listed,423,459,outdated,24,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; patch 17.0.0 changed this monster's HP and defence afterwards,410,guessed
 70003,level,63,confirmed,63,63,good,20,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,63,observed
 70003,maximum_gold_drop_level,82,listed,82,,only seen,1,2026-12-12,2026-12-04,"gold up to character level 82, none from any level seen",0,guessed
 70003,maximum_health,27952,listed,27952,27952,outdated,20,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,27952,observed
 70003,maximum_mana,5492,confirmed,5492,5492,good,20,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
 70003,money,1460,listed,1460,2098,only seen,1,2026-12-12,2026-12-04,"solved from the gold per box, the gold premium of 0 % taken off",1779,observed
-70003,poison_resistance,124,listed,19,269,rough,24,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,244,guessed
+70003,poison_resistance,306,listed,116,400,rough,24,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,244,guessed
 70009,attack_delay,2820,no row,2175,4290,rough,7,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
 70009,damage,2561,no row,2543,2709,rough,8,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",,no row
-70009,defense,420,no row,358,426,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
+70009,defense,440,no row,383,453,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
 70009,level,68,no row,68,68,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70009,maximum_health,37900,no row,37900,37900,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70009,maximum_mana,641,no row,641,641,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70009,poison_resistance,7,no row,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
+70009,poison_resistance,27,no row,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
 70011,attack_delay,2595,listed,2595,2595,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
 70011,level,65,no row,65,65,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70011,maximum_health,13870,listed,13870,13870,outdated,9,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,,no row
@@ -499,10 +501,10 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 70020,maximum_mana,5491,no row,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70021,attack_delay,2475,listed,2475,2475,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
 70021,damage,4996,listed,3331,5416,only seen,2,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",,no row
-70021,defense,1016,listed,793,1034,only seen,2,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
+70021,defense,1116,listed,866,1140,only seen,2,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
 70021,level,70,no row,70,70,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70021,maximum_health,51820,no row,51820,51820,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
 70021,maximum_mana,5491,no row,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70021,poison_resistance,4,listed,0,400,only seen,2,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
+70021,poison_resistance,7,listed,0,400,only seen,2,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
 70033,damage,2193,guessed,,,rule,0,,,0.227 x level^2.10 at level 79,7726,guessed
 70033,defense,578,guessed,,,rule,0,,,7.99 x level^0.98 at level 79,438,guessed

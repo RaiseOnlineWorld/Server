@@ -85,6 +85,21 @@ fn the_additional_damage_is_flat() {
             assert_eq!(b.damage, a.damage + added, "class {}", target.class_id);
         }
     }
+    // A hit that lands and deals nothing (an attacker without attack) gets no flat part either.
+    let feeble = player(106, 0, 0);
+    let landed_empty = |skill: Skill| {
+        outcomes(skill, &feeble, &monster(3000), 20)
+            .into_iter()
+            .filter(|o| o.band.is_some_and(HitBand::lands) && o.refusal.is_none())
+            .map(|o| o.damage)
+            .collect::<Vec<_>>()
+    };
+    let empty = landed_empty(plain());
+    assert!(
+        !empty.is_empty() && empty.iter().all(|d| *d == 0),
+        "vacuum guard: {empty:?}"
+    );
+    assert_eq!(landed_empty(flat()), empty, "no flat part on a hit of 0");
     let missing = edited(flat(), |row| row.hit_rate = 0);
     let results = outcomes(missing, &caster, &monster(30), 200);
     let misses = results.iter().filter(|o| o.band == Some(HitBand::Fail));

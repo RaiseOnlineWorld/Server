@@ -11,7 +11,7 @@ use std::path::Path;
 use std::process::Command;
 
 use ro_import::check::{
-    MappingCheck, PendingFile, PlannedExtractor, check_mappings, check_mappings_with,
+    LaterBuild, MappingCheck, PendingFile, PlannedExtractor, check_mappings, check_mappings_with,
 };
 use ro_import::extract::ExtractorRegistry;
 use ro_import::mapping::{Kind, MappingError, load_mappings};
@@ -248,6 +248,61 @@ fn source_files_are_checked_against_the_manifest() {
     let result = check(&dir, Some(&manifest(&["live_ram_LEVEL_UP.jsonl"])));
     assert!(!result.passed());
     assert_eq!(result.missing[0].pattern, "live_ram_LEVEL_*.jsonl");
+}
+
+/// `first_build` (K265): a table whose sources come with a later client build is not looked for in an
+/// earlier manifest; from that build on it is checked like any other.
+#[test]
+fn a_mapping_of_a_later_build_is_not_looked_for_in_an_earlier_manifest() {
+    let later = RANK_ROW.replace(
+        "key = [\"level\"]",
+        "key = [\"level\"]\nfirst_build = \"c\"",
+    );
+    let dir = mapping_dir(&[("rank_row.toml", &later)]);
+    // the manifest of build "b" has no file of the table
+    let result = check(&dir, Some(&manifest(&["other.jsonl"])));
+    assert!(result.passed(), "{result:?}");
+    assert_eq!(
+        result.later_builds,
+        [LaterBuild {
+            file: "rank_row.toml".to_owned(),
+            first_build: "c".to_owned(),
+        }]
+    );
+    // from build "b" on: checked, and missing
+    let from_b = RANK_ROW.replace(
+        "key = [\"level\"]",
+        "key = [\"level\"]\nfirst_build = \"b\"",
+    );
+    let dir = mapping_dir(&[("rank_row.toml", &from_b)]);
+    let result = check(&dir, Some(&manifest(&["other.jsonl"])));
+    assert_eq!((result.missing.len(), result.later_builds.len()), (1, 0));
+
+    // not a build name, and not for a table without sources
+    let bad = RANK_ROW.replace(
+        "key = [\"level\"]",
+        "key = [\"level\"]\nfirst_build = \"2026 12 17\"",
+    );
+    let not_imported = SCHEMA_ONLY.replace(
+        "origin = \"none\"",
+        "origin = \"none\"\nfirst_build = \"c\"",
+    );
+    let dir = mapping_dir(&[
+        ("rank_row.toml", &bad),
+        ("character_note.toml", &not_imported),
+    ]);
+    let result = check(&dir, None);
+    let errors: Vec<&MappingError> = result.problems.iter().map(|p| &p.error).collect();
+    assert!(
+        errors.contains(&&MappingError::FirstBuild {
+            value: "2026 12 17".to_owned()
+        }),
+        "{errors:?}"
+    );
+    assert!(
+        errors.iter().any(|e| matches!(e, MappingError::NotAllowedForKind { element, .. } if element == "first_build")),
+        "{errors:?}"
+    );
 }
 
 /// `RANK_ROW` with a reference block.

@@ -7,7 +7,7 @@ use ro_db::PgPool;
 use ro_util::ClientBuild;
 use sqlx::{Connection, PgConnection};
 
-use crate::db::sync::{TableSql, compare, count_rows};
+use crate::db::sync::{TableSql, compare, count_rows, table_rows};
 use crate::db::{check, companion, meta, range, reference, registry, stage};
 use crate::error::{ImportError, shorten_with};
 use crate::extract::DroppedPath;
@@ -135,6 +135,9 @@ pub struct ParityReport {
     pub pending_outliers: Vec<PendingReference>,
     /// Tables that were imported once and have no mapping any more. Empty for a single table.
     pub without_mapping: Vec<String>,
+    /// The imported tables whose sources come with a later build (`first_build`): the build has no rows for
+    /// them. Empty for a single table.
+    pub later_builds: Vec<LaterTable>,
     /// `content.build_info`
     pub recorded_build: Option<String>,
     /// `false` if only one table was compared.
@@ -147,6 +150,10 @@ impl ParityReport {
     pub fn is_parity(&self) -> bool {
         self.tables.iter().all(|t| self.table_is_equal(t))
             && self.without_mapping.is_empty()
+            && self
+                .later_builds
+                .iter()
+                .all(|t| t.db_rows == 0 && t.imported_build.as_deref() == Some(self.build.as_str()))
             && (!self.complete || self.recorded_build.as_deref() == Some(self.build.as_str()))
     }
 
@@ -155,6 +162,17 @@ impl ParityReport {
             && (t.missing, t.extra, t.changed) == (0, 0, 0)
             && t.imported_build.as_deref() == Some(self.build.as_str())
     }
+}
+
+/// An imported table whose sources come with a later build than the compared one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaterTable {
+    /// With its schema.
+    pub table: String,
+    pub first_build: String,
+    pub db_rows: i64,
+    /// From `content.import_meta`.
+    pub imported_build: Option<String>,
 }
 
 /// Compares the tables of all `imported` mappings (or only one) with the snapshot of a build.
@@ -189,6 +207,20 @@ async fn compare_all(
         tables.push(parity);
         dropped.extend(paths.into_iter().map(|d| (name.clone(), d)));
     }
+    let mut later_builds = Vec::with_capacity(prepared.later.len());
+    for mapping in &prepared.later {
+        let name = mapping.target.to_string();
+        later_builds.push(LaterTable {
+            db_rows: table_rows(conn, &mapping.target).await?,
+            imported_build: recorded.remove(&name),
+            first_build: mapping
+                .first_build
+                .as_ref()
+                .map(ToString::to_string)
+                .unwrap_or_default(),
+            table: name,
+        });
+    }
     let orphan_settings = orphan_settings(conn, prepared).await?;
     let complete = options.only.is_none();
     let (references, pending_references) = references(conn, prepared, complete).await?;
@@ -209,6 +241,7 @@ async fn compare_all(
         pending_references,
         outliers,
         pending_outliers,
+        later_builds,
         without_mapping: if complete {
             recorded.into_keys().collect()
         } else {
@@ -411,6 +444,20 @@ impl fmt::Display for ParityReport {
             &self.without_mapping,
         )?;
         section(f, "schema only, no rows expected", &self.schema_only)?;
+        let later: Vec<String> = self
+            .later_builds
+            .iter()
+            .map(|t| {
+                format!(
+                    "{} (from build {}): {} rows, imported from {}",
+                    t.table,
+                    t.first_build,
+                    t.db_rows,
+                    t.imported_build.as_deref().unwrap_or("never")
+                )
+            })
+            .collect();
+        section(f, "sources from a later build, no rows expected", &later)?;
         let columns: Vec<String> = self
             .null_columns
             .iter()

@@ -46,3 +46,21 @@ target = "verified_on"
 ty = "date"
 nullable = true
 note = "the day of the recording the chance was measured in; NULL = not measured by a recording (K239)"
+
+[[column]]
+target = "measured_kills"
+ty = "integer"
+nullable = true
+note = "kills of this monster in the recordings the chance was measured from; NULL = not measured from looted boxes (K266)"
+
+[[column]]
+target = "measured_boxes"
+ty = "integer"
+nullable = true
+note = "looted boxes the chance was measured on, pooled over the monsters that share it; NULL = not measured from looted boxes (K266)"
+
+[[column]]
+target = "measured_finds"
+ty = "integer"
+nullable = true
+note = "boxes among measured_boxes that held what the slot gives; NULL = not measured from looted boxes (K266)"

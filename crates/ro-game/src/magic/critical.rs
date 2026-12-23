@@ -11,6 +11,11 @@
 //! - **`Camouflage`**: the hit out of it is critical for sure with its `vision` 125 (official patch notes:
 //!   the factor is 1.25); `Stealth Potion` and `Leeching Strike` hold 100.
 //!
+//! - **The gear score** scales the extra of a rolled critical hit ([`gear_share`]): half of it below 3500,
+//!   all of it from 4900. The table is the client's (`RO_CritMultByGearScore_BracketTable`, read live on
+//!   client 17.0.0, `docs/phase-4/re-build17-live-globals-and-clock.md` "B5"); that it scales the extra and
+//!   not the whole hit, that the server applies it, and that build 2026-12-04 has the same table are guessed.
+//!
 //! One roll per hit, on the attacker's stream A after the draws of the damage body; without a source of a
 //! chance nothing is drawn. The heal of a hit grows with it.
 
@@ -30,6 +35,28 @@ use crate::unit::UnitRef;
 const ROLL: (i32, i32) = (1, 100);
 /// A percent that changes nothing.
 const NEUTRAL: i32 = 100;
+
+/// The brackets of the gear score: the least gear score of each and the percent of a critical hit's extra
+/// it gives (the client's 0.5 to 1.0). The table ends at 100511; a gear score below its first bracket takes
+/// the first and one above it the last (the client's default for those is not read; guessed).
+const GEAR_SCORE_SHARE: [(i32, i32); 6] = [
+    (0, 50),
+    (3500, 60),
+    (4000, 70),
+    (4300, 80),
+    (4600, 90),
+    (4900, 100),
+];
+
+/// The percent of a critical hit's extra that `gear_score` gives.
+pub fn gear_share(gear_score: i32) -> i32 {
+    GEAR_SCORE_SHARE
+        .iter()
+        .rev()
+        .find(|(least, _)| gear_score >= *least)
+        .or(GEAR_SCORE_SHARE.first())
+        .map_or(NEUTRAL, |(_, share)| *share)
+}
 
 /// A source of critical hits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,7 +124,9 @@ pub fn apply(
     if let Some(critical) = chance_of(attacker, on_player, content).filter(|c| c.chance > 0)
         && streams.a.rand_range(ROLL.0, ROLL.1) <= critical.chance
     {
-        percent = percent.max(critical.percent);
+        let extra = critical.percent.saturating_sub(NEUTRAL).max(0);
+        let share = gear_share(attacker.combat.gear_score);
+        percent = percent.max(NEUTRAL.saturating_add(mul_div(extra, share, NEUTRAL)?));
     }
     if percent > NEUTRAL {
         outcome.damage = mul_div(outcome.damage, percent, NEUTRAL)?;

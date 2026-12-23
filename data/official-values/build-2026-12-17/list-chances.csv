@@ -1,0 +1,60 @@
+npc_id,list_entry_id,slot_number,item_id,drop_group_id,chance,verified_on,status,seen_chance,low,high,confidence,kills,boxes,boxes_counted,found,pooled_boxes,pooled_found,pooled,old_chance,written,warning,capture_dates,build
+40001,363,1,,5,,,,1042,187,3924,only seen,8,8,8,1,8,1,no,0,no: only seen,,2026-12-22,2026-12-17
+40001,364,2,,4,,,,,0,2703,not seen,8,8,8,0,8,0,no,0,no: not seen,,2026-12-22,2026-12-17
+40001,365,3,607500000,,,,,1042,187,3924,only seen,8,8,8,1,8,1,no,5000,no: only seen,,2026-12-22,2026-12-17
+40001,366,4,,67002,,,,,0,1794,not seen,8,8,8,0,14,0,"over 2 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+40001,368,5,379205000,,,,,,0,2703,not seen,8,8,8,0,8,0,no,0,no: not seen,,2026-12-22,2026-12-17
+40001,369,6,,9001,,,,,0,1073,not seen,8,8,8,0,26,0,"over 4 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52001,2928,1,,1,847,2026-12-22,guessed,847,550,1277,rough,36,33,33,2,187,19,"over 5 monsters (one common chance not contradicted, p = 0.486)",847,yes,,2026-12-22,2026-12-17
+52001,2929,2,614200000,,,,,1649,1297,2068,good,36,33,33,10,283,56,"over 14 monsters (one common chance not contradicted, p = 0.143)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52002,2925,1,,1,847,2026-12-22,guessed,847,550,1277,rough,84,74,74,6,187,19,"over 5 monsters (one common chance not contradicted, p = 0.489)",847,yes,,2026-12-22,2026-12-17
+52002,2926,2,614200000,,,,,1649,1297,2068,good,84,74,74,17,283,56,"over 14 monsters (one common chance not contradicted, p = 0.142)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52002,2927,3,,67001,,,,,0,411,not seen,84,74,74,0,74,0,no: this monster's own count differs from the others' (p = 0.011),0,no: not seen,,2026-12-22,2026-12-17
+52003,2922,1,,1,847,2026-12-22,guessed,847,550,1277,rough,25,25,25,3,187,19,"over 5 monsters (one common chance not contradicted, p = 0.479)",847,yes,,2026-12-22,2026-12-17
+52003,2923,2,614200000,,,,,1649,1297,2068,good,25,25,25,3,283,56,"over 14 monsters (one common chance not contradicted, p = 0.139)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52003,2924,3,,67001,450,2026-12-22,guessed,450,265,751,rough,25,25,25,0,241,13,"over 11 monsters (one common chance not contradicted, p = 0.054)",450,yes,,2026-12-22,2026-12-17
+52004,2919,1,,1,847,2026-12-22,guessed,847,550,1277,rough,19,19,19,4,187,19,"over 5 monsters (one common chance not contradicted, p = 0.485)",847,yes,,2026-12-22,2026-12-17
+52004,2920,2,614200000,,,,,1649,1297,2068,good,19,19,19,4,283,56,"over 14 monsters (one common chance not contradicted, p = 0.143)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52004,2921,3,,67001,450,2026-12-22,guessed,450,265,751,rough,19,19,19,1,241,13,"over 11 monsters (one common chance not contradicted, p = 0.056)",450,yes,,2026-12-22,2026-12-17
+52006,2913,1,,1,847,2026-12-22,guessed,847,550,1277,rough,38,36,36,4,187,19,"over 5 monsters (one common chance not contradicted, p = 0.480)",847,yes,,2026-12-22,2026-12-17
+52006,2914,2,614200000,,,,,1649,1297,2068,good,38,36,36,3,283,56,"over 14 monsters (one common chance not contradicted, p = 0.144)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52006,2915,3,,67001,450,2026-12-22,guessed,450,265,751,rough,38,36,36,2,241,13,"over 11 monsters (one common chance not contradicted, p = 0.060)",450,yes,,2026-12-22,2026-12-17
+52008,2907,1,,2,717,2026-12-22,guessed,717,369,1339,rough,13,13,13,1,93,8,"over 8 monsters (one common chance not contradicted, p = 0.246)",717,yes,,2026-12-22,2026-12-17
+52008,2908,2,614200000,,,,,1649,1297,2068,good,13,13,13,4,283,56,"over 14 monsters (one common chance not contradicted, p = 0.145)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52008,2909,3,,67001,450,2026-12-22,guessed,450,265,751,rough,13,13,13,1,241,13,"over 11 monsters (one common chance not contradicted, p = 0.056)",450,yes,,2026-12-22,2026-12-17
+52009,2904,1,,2,717,2026-12-22,guessed,717,369,1339,rough,22,22,22,1,93,8,"over 8 monsters (one common chance not contradicted, p = 0.242)",717,yes,,2026-12-22,2026-12-17
+52009,2905,2,614200000,,,,,1649,1297,2068,good,22,22,22,8,283,56,"over 14 monsters (one common chance not contradicted, p = 0.141)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52009,2906,3,,67001,450,2026-12-22,guessed,450,265,751,rough,22,22,22,3,241,13,"over 11 monsters (one common chance not contradicted, p = 0.054)",450,yes,,2026-12-22,2026-12-17
+52010,2899,1,,2,717,2026-12-22,guessed,717,369,1339,rough,2,2,2,0,93,8,"over 8 monsters (one common chance not contradicted, p = 0.254)",717,yes,,2026-12-22,2026-12-17
+52010,2900,2,614200000,,,,,1649,1297,2068,good,2,2,2,1,283,56,"over 14 monsters (one common chance not contradicted, p = 0.146)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52010,2901,3,,67001,450,2026-12-22,guessed,450,265,751,rough,2,2,2,0,241,13,"over 11 monsters (one common chance not contradicted, p = 0.058)",450,yes,,2026-12-22,2026-12-17
+52010,2902,4,,8001,,,,,0,3621,not seen,2,2,2,0,5,0,"over 2 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52010,2903,5,,9001,,,,,0,1073,not seen,2,2,2,0,26,0,"over 4 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52011,2895,1,,2,717,2026-12-22,guessed,717,369,1339,rough,10,10,10,2,93,8,"over 8 monsters (one common chance not contradicted, p = 0.239)",717,yes,,2026-12-22,2026-12-17
+52011,2896,2,614200000,,,,,1649,1297,2068,good,10,10,10,1,283,56,"over 14 monsters (one common chance not contradicted, p = 0.135)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52011,2897,3,,67001,450,2026-12-22,guessed,450,265,751,rough,10,10,10,1,241,13,"over 11 monsters (one common chance not contradicted, p = 0.056)",450,yes,,2026-12-22,2026-12-17
+52011,2898,4,,9001,,,,,0,1073,not seen,10,10,10,0,26,0,"over 4 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52012,2890,1,,2,717,2026-12-22,guessed,717,369,1339,rough,6,6,6,0,93,8,"over 8 monsters (one common chance not contradicted, p = 0.243)",717,yes,,2026-12-22,2026-12-17
+52012,2891,2,614200000,,,,,1649,1297,2068,good,6,6,6,0,283,56,"over 14 monsters (one common chance not contradicted, p = 0.136)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52012,2892,3,,67002,,,,,0,1794,not seen,6,6,6,0,14,0,"over 2 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52012,2893,4,379221000,,,,,,0,3253,not seen,6,6,6,0,6,0,no,0,no: not seen,,2026-12-22,2026-12-17
+52012,2894,5,,9001,,,,,0,1073,not seen,6,6,6,0,26,0,"over 4 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52015,2877,1,,3,,,,,0,4679,not seen,3,3,3,0,3,0,no,0,no: not seen,,2026-12-22,2026-12-17
+52015,2878,2,614200000,,,,,1649,1297,2068,good,3,3,3,0,283,56,"over 14 monsters (one common chance not contradicted, p = 0.137)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52015,2880,3,,8001,,,,,0,3621,not seen,3,3,3,0,5,0,"over 2 monsters (one common chance not contradicted, p = 1.000)",0,no: not seen,,2026-12-22,2026-12-17
+52021,2846,1,,2,717,2026-12-22,guessed,717,369,1339,rough,6,6,6,1,93,8,"over 8 monsters (one common chance not contradicted, p = 0.243)",717,yes,,2026-12-22,2026-12-17
+52021,2847,2,614200000,,,,,1649,1297,2068,good,6,6,6,0,283,56,"over 14 monsters (one common chance not contradicted, p = 0.138)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52021,2848,3,,67001,,,,2778,806,5833,rough,6,6,6,2,6,2,no: this monster's own count differs from the others' (p = 0.036),450,"no: decided 450 (potion group 67001 over 11 monsters: 13 of 241 looted boxes, without premium 4.5 % (2.65 to 7.51 %))",,2026-12-22,2026-12-17
+52022,2930,1,,2,717,2026-12-22,guessed,717,369,1339,rough,21,21,21,0,93,8,"over 8 monsters (one common chance not contradicted, p = 0.248)",717,yes,,2026-12-22,2026-12-17
+52022,2931,2,614200000,,,,,1649,1297,2068,good,21,21,21,2,283,56,"over 14 monsters (one common chance not contradicted, p = 0.139)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52022,2932,3,,67001,450,2026-12-22,guessed,450,265,751,rough,21,21,21,2,241,13,"over 11 monsters (one common chance not contradicted, p = 0.052)",450,yes,,2026-12-22,2026-12-17
+52023,2933,1,,2,717,2026-12-22,guessed,717,369,1339,rough,13,13,13,3,93,8,"over 8 monsters (one common chance not contradicted, p = 0.254)",717,yes,,2026-12-22,2026-12-17
+52023,2934,2,614200000,,,,,1649,1297,2068,good,13,13,13,3,283,56,"over 14 monsters (one common chance not contradicted, p = 0.141)",1500,"no: decided 1500 (K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider)",,2026-12-22,2026-12-17
+52023,2935,3,,67001,450,2026-12-22,guessed,450,265,751,rough,13,13,13,1,241,13,"over 11 monsters (one common chance not contradicted, p = 0.053)",450,yes,,2026-12-22,2026-12-17
+62002,24,1,650005220,,,,,,0,6612,not seen,1,1,1,0,1,0,no,5000,no: not seen,1 box(es) held an item another entry of this monster gives too,2026-12-22,2026-12-17
+62002,25,2,650005220,,,,,,0,6612,not seen,1,1,1,0,1,0,no,2000,no: not seen,1 box(es) held an item another entry of this monster gives too,2026-12-22,2026-12-17
+62002,26,3,810470000,,,,,,0,6612,not seen,1,1,1,0,1,0,no,0,no: not seen,,2026-12-22,2026-12-17
+62002,27,4,650012040,,,,,,0,6612,not seen,1,1,1,0,1,0,no,100,no: not seen,,2026-12-22,2026-12-17
+62002,28,5,650005040,,,,,,0,6612,not seen,1,1,1,0,1,0,no,50,no: not seen,,2026-12-22,2026-12-17
+62002,29,6,650008270,,,,,,0,6612,not seen,1,1,1,0,1,0,no,100,no: not seen,,2026-12-22,2026-12-17
+62002,30,7,800655000,,,,,8333,1721,8333,only seen,1,1,1,1,1,1,no,0,no: only seen,,2026-12-22,2026-12-17

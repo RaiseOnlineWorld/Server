@@ -50,6 +50,13 @@ pub enum ImportError {
     /// `--only` names a table without a mapping of kind `imported`.
     #[error("`{0}` has no mapping of kind `imported`")]
     UnknownTable(String),
+    /// `--only` names a table whose sources the snapshot's build does not have yet (`first_build`).
+    #[error("`{table}` is imported from build {first_build} on; the snapshot is of build {build}")]
+    NotInBuild {
+        table: String,
+        first_build: String,
+        build: String,
+    },
     /// The source keys of a block are not exactly the mapped and ignored ones.
     #[error("{table}, source block {block}: {} coverage problem(s):\n{}", .problems.len(), lines(.problems))]
     Coverage {

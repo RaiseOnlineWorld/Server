@@ -14,6 +14,7 @@ use super::validate_reference::references;
 use crate::extract::ExtractorRegistry;
 use crate::ident::{Schema, TableName};
 use crate::paths::check_pattern;
+use ro_util::ClientBuild;
 
 /// First character of pseudo-sources; no source key may start with it.
 pub(crate) const PSEUDO_PREFIX: char = '$';
@@ -70,6 +71,19 @@ pub fn parse_mapping(
         (Vec::new(), Vec::new())
     };
 
+    let first_build = raw
+        .first_build
+        .as_deref()
+        .and_then(|value| match ClientBuild::new(value) {
+            Ok(build) => Some(build),
+            Err(_) => {
+                errors.push(MappingError::FirstBuild {
+                    value: value.to_owned(),
+                });
+                None
+            }
+        });
+
     match target {
         Some(target) if errors.is_empty() => Ok(Mapping {
             target,
@@ -79,6 +93,7 @@ pub fn parse_mapping(
             origin: raw.origin,
             key,
             duplicates: raw.duplicates.unwrap_or(Duplicates::Error),
+            first_build,
             sources,
             columns,
             references,
@@ -183,6 +198,7 @@ fn check_elements(raw: &RawMapping, errors: &mut Vec<MappingError>) {
         for (present, element) in [
             (raw.key.is_some(), "key"),
             (raw.duplicates.is_some(), "duplicates"),
+            (raw.first_build.is_some(), "first_build"),
             (raw.source.is_some(), "source"),
         ] {
             if present {

@@ -9,8 +9,9 @@ use ro_util::{ClientBuild, Clock};
 
 use super::dumps::{check_name, check_same, dumps};
 use super::facts::{Facts, describe};
+use super::gamedb::{cross_check, export_tables};
 use super::guard::snapshot_file_allowed;
-use super::list::{LISTED, Listed, ORIGINS, RAMTABLES_ORIGIN};
+use super::list::{GAMEDB_ORIGIN, LISTED, Listed, ORIGINS, RAMTABLES_ORIGIN};
 use super::scan::Scanner;
 use super::{FileEntry, Finding, Manifest, SnapshotError};
 use crate::paths::{MANIFEST_FILE, matches_pattern};
@@ -37,6 +38,8 @@ pub struct SnapshotSummary {
     pub findings: Vec<Finding>,
     /// The committed manifest describes exactly these files and was kept.
     pub manifest_kept: bool,
+    /// The tables the `gamedb` export and the `ramtables` dump both hold, found equal, with their rows.
+    pub cross_checked: Vec<(String, usize)>,
 }
 
 /// A file to copy.
@@ -85,6 +88,14 @@ fn take_with(
             *root = taken;
         }
         other_dumps = found.collect();
+    }
+    // The database file against the RAM tables, before anything is read for the copy.
+    let mut cross_checked = Vec::new();
+    if let Some(gamedb) = roots.get(GAMEDB_ORIGIN) {
+        let tables = export_tables(gamedb, &options.build)?;
+        if let Some(ramtables) = roots.get(RAMTABLES_ORIGIN) {
+            cross_checked = cross_check(gamedb, &tables, ramtables)?;
+        }
     }
     let (planned, matched) = plan(list, &roots)?;
     let (entries, findings) = examine(&planned)?;
@@ -145,6 +156,7 @@ fn take_with(
         matched,
         findings,
         manifest_kept: manifest_text.1,
+        cross_checked,
     })
 }
 

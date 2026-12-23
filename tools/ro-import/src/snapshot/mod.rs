@@ -5,6 +5,7 @@
 
 mod dumps;
 mod facts;
+mod gamedb;
 mod guard;
 mod list;
 mod manifest;
@@ -17,8 +18,8 @@ pub use crate::paths::MANIFEST_FILE;
 pub use guard::snapshot_file_allowed;
 pub(crate) use list::SCHEMA_TARGET;
 pub use list::{
-    PROTOTYPE_ORIGIN, RAMTABLES_ORIGIN, RAMTABLES_PREFIX, SCHEMA_SOURCE, UEXPORT_ORIGIN,
-    UEXPORT_PLANNED, default_uexport_dir,
+    GAMEDB_ORIGIN, GAMEDB_PREFIX, PROTOTYPE_ORIGIN, RAMTABLES_ORIGIN, RAMTABLES_PREFIX,
+    SCHEMA_SOURCE, UEXPORT_ORIGIN, UEXPORT_PLANNED, default_uexport_dir,
 };
 pub use manifest::{FileEntry, Manifest};
 pub use open::Snapshot;
@@ -57,6 +58,19 @@ pub enum SnapshotError {
     #[error("ro-ramtables dump `{dump}` differs from the taken dump in `{file}` (or lacks it)")]
     DumpsDiffer { file: String, dump: String },
     /// `ro-ramtables` wrote a listed table as `<TABLE>.check_failed.jsonl`.
+    #[error("the gamedb root is no ro-gamedb export of build {expected}: it has {found}")]
+    GameDbExport { found: String, expected: String },
+
+    #[error(
+        "table {table}: the database file (gamedb) and the RAM dump (ramtables) differ: {detail}"
+    )]
+    OriginsDiffer { table: String, detail: String },
+
+    #[error(
+        "the gamedb export and the ramtables dump share no table, so they could not be compared"
+    )]
+    OriginsShareNoTable,
+
     #[error("{0}: the ro-ramtables check of this table failed; fix the extraction first")]
     CheckFailed(String),
     /// A file of a dump that matches a listed pattern but is not a table (a side file).

@@ -166,3 +166,172 @@ async fn the_level_limits_and_the_harpies_change_only_where_the_old_guess_stands
         );
     }
 }
+
+/// The rows of one `INSERT INTO <table> VALUES` block of a generated migration, cell by cell.
+fn generated_rows(sql: &str, table: &str) -> Vec<Vec<String>> {
+    let head = format!("INSERT INTO {table} VALUES\n");
+    let Some((_, rest)) = sql.split_once(&head) else {
+        return Vec::new();
+    };
+    let block = rest.split_once(";\n").map_or(rest, |(block, _)| block);
+    block
+        .lines()
+        .map(|line| {
+            let line = line.trim().trim_end_matches(',');
+            let inner = line
+                .strip_prefix('(')
+                .and_then(|l| l.strip_suffix(')'))
+                .unwrap();
+            inner
+                .split(", ")
+                .map(|c| c.trim_matches('\'').to_owned())
+                .collect()
+        })
+        .collect()
+}
+
+/// Inserts a `content.<table>` row with `key` = `value` and every other NOT NULL column at its zero
+/// value, unless one stands there already.
+fn zero_row(table: &str, key: &str, value: &str) -> String {
+    format!(
+        "DO $$ DECLARE c text; v text; BEGIN \
+         SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position), \
+                string_agg(CASE WHEN column_name = '{key}' THEN '{value}' \
+                WHEN data_type = 'text' THEN '''''' WHEN data_type = 'boolean' THEN 'false' \
+                ELSE '0' END, ', ' ORDER BY ordinal_position) INTO c, v \
+         FROM information_schema.columns WHERE table_schema = 'content' \
+         AND table_name = '{table}' AND is_nullable = 'NO' AND column_default IS NULL; \
+         EXECUTE format('INSERT INTO content.{table} (%s) VALUES (%s) ON CONFLICT DO NOTHING', c, v); END $$;"
+    )
+}
+
+/// A chance an operator entered: neither the copy's nor the measured one.
+fn operator_rate(old: &str, new: &str) -> i32 {
+    old.parse::<i32>().unwrap().max(new.parse().unwrap()) + 1
+}
+
+/// The measured chances of the lists of client build 2026-12-17 (`tools/drop-list-chances`): the
+/// migration that comes with the switch to that build changes a slot only where the imported list row is
+/// the build's own and the slot still holds the copy's chance, and a whole measured group's weights.
+#[tokio::test]
+async fn the_measured_list_chances_change_only_the_builds_own_rows_that_hold_the_copys_value() {
+    let sql = fs::read_to_string(
+        repository().join("migrations/build-2026-12-17/content/9002_measured_list_chances.sql"),
+    )
+    .unwrap();
+    let rows = generated_rows(&sql, "measured_list_chance");
+    let weights = generated_rows(&sql, "measured_member_weight");
+    let measured: Vec<&Vec<String>> = rows
+        .iter()
+        .filter(|r| {
+            r.last()
+                .is_some_and(|c| c == "measured from the recordings")
+        })
+        .collect();
+    let moved: Vec<&Vec<String>> = rows
+        .iter()
+        .filter(|r| r.iter().any(|c| c.starts_with("moved from slot")))
+        .collect();
+    assert!(measured.len() >= 3, "the vacuum guard: {}", measured.len());
+    assert_eq!(
+        moved.len(),
+        20,
+        "K266 (3): the hand-set chances whose slots moved"
+    );
+    let chances = [measured[0], measured[1], measured[2], moved[0]];
+    assert!(!weights.is_empty(), "the vacuum guard");
+    let db = TestDb::tx().await;
+    let mut seed = Vec::new();
+    // row 0 the build's own at the copy's chance; row 1 changed by an operator; row 2 of another list; row 3 a
+    // hand-set chance whose slot moved, at the copy's 0
+    for (index, row) in chances.iter().enumerate() {
+        let [table, slot, item, group, entry, old, new, ..] = &row[..] else {
+            panic!("{row:?}");
+        };
+        seed.push(zero_row("npc_template", "npc_id", table));
+        if item == "NULL" {
+            seed.push(format!(
+                "INSERT INTO content.monster_drop_group (drop_group_id) VALUES ({group}) ON CONFLICT DO NOTHING;"
+            ));
+        } else {
+            seed.push(zero_row("item", "item_id", item));
+        }
+        let listed = if item == "NULL" { group } else { item };
+        let listed = if index == 2 {
+            format!("{listed} + 1")
+        } else {
+            listed.clone()
+        };
+        let rate = if index == 1 {
+            operator_rate(old, new)
+        } else {
+            old.parse().unwrap()
+        };
+        seed.push(format!(
+            "INSERT INTO content.monster_drop_info VALUES ({entry}, {table}, {listed}, 1, 1, 0, '0');
+             INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type)
+             VALUES ({table}, {slot}, {item}, {group}, {rate}, 0);"
+        ));
+    }
+    let group = &weights[0][0];
+    let members: Vec<&Vec<String>> = weights.iter().filter(|w| &w[0] == group).collect();
+    seed.push(format!(
+        "INSERT INTO content.monster_drop_group (drop_group_id) VALUES ({group}) ON CONFLICT DO NOTHING;"
+    ));
+    for m in &members {
+        let [_, number, item, pool_entry, old, ..] = &m[..] else {
+            panic!("{m:?}");
+        };
+        seed.push(zero_row("item", "item_id", item));
+        seed.push(format!(
+            "INSERT INTO content.monster_drop_pool_item VALUES ({pool_entry}, {group}, {item}, 1, 0, 0, '0');
+             INSERT INTO content.monster_drop_group_item (drop_group_id, member_number, item_id, amount, duration, expiration_time, weight)
+             VALUES ({group}, {number}, {item}, 1, 0, 0, {old});"
+        ));
+    }
+    for sql in [seed.join("\n"), sql.clone()] {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+            .execute(db.pool())
+            .await
+            .unwrap();
+    }
+    let slot = |row: &Vec<String>| {
+        format!(
+            "SELECT concat_ws(' ', drop_rate, coalesce(verified_on::text, 'NULL'), coalesce(measured_kills::text, 'NULL'), \
+             coalesce(measured_boxes::text, 'NULL'), coalesce(measured_finds::text, 'NULL')) FROM content.monster_drop_slot \
+             WHERE drop_table_id = {} AND slot_number = {}",
+            row[0], row[1]
+        )
+    };
+    let [own, operator, other, shifted] = chances;
+    // the evidence: this monster's kills, the pooled boxes and finds (K266 (1))
+    assert_eq!(
+        text(db.pool(), &slot(own)).await,
+        format!("{} {} {} {} {}", own[6], own[7], own[11], own[15], own[16])
+    );
+    assert_eq!(
+        text(db.pool(), &slot(operator)).await,
+        format!(
+            "{} NULL NULL NULL NULL",
+            operator_rate(&operator[5], &operator[6])
+        )
+    );
+    assert_eq!(
+        text(db.pool(), &slot(other)).await,
+        format!("{} NULL NULL NULL NULL", other[5])
+    );
+    assert_ne!(shifted[6], "0");
+    assert_eq!(
+        text(db.pool(), &slot(shifted)).await,
+        format!("{} {} NULL NULL NULL", shifted[6], shifted[7])
+    );
+    let measured = format!(
+        "SELECT string_agg(weight || ' ' || coalesce(verified_on::text, 'NULL'), ' ' ORDER BY member_number) \
+         FROM content.monster_drop_group_item WHERE drop_group_id = {group}"
+    );
+    let want: Vec<String> = members
+        .iter()
+        .map(|m| format!("{} {}", m[5], m[6]))
+        .collect();
+    assert_eq!(text(db.pool(), &measured).await, want.join(" "));
+}

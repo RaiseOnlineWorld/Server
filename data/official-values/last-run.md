@@ -1,6 +1,6 @@
 # Official values: the last run
 
-Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9002_official_values.sql`.
+Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9003_official_values.sql`.
 
 ## Drop chances
 
@@ -150,8 +150,10 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 
 | Monster | Value | Before | After | Status | Interval | Observations |
 |---|---|---|---|---|---|---|
-| 70002 | defense | 343 | 377 | observed |  | 0 |
-| 70002 | poison_resistance | 233 | 147 | observed |  | 0 |
+| 40054 | defense | 441 | 625 | guessed | 556 to 632 | 6 |
+| 40054 | poison_resistance | 233 | 9 | guessed | 0 to 400 | 6 |
+| 40057 | defense | 463 | 667 | guessed | 580 to 668 | 10 |
+| 40057 | poison_resistance | 244 | 0 | guessed | 0 to 400 | 10 |
 
 ### Never measured: attack and defence by the rule of K244 (3)
 
@@ -190,11 +192,11 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 70001 | maximum_mana | 5492 | 5492 to 5492 |  | 5 |
 | 70009 | attack_delay | 2820 | 2175 to 4290 |  | 7 |
 | 70009 | damage | 2561 | 2543 to 2709 |  | 8 |
-| 70009 | defense | 420 | 358 to 426 |  | 10 |
+| 70009 | defense | 440 | 383 to 453 |  | 10 |
 | 70009 | level | 68 | 68 to 68 |  | 10 |
 | 70009 | maximum_health | 37900 | 37900 to 37900 |  | 10 |
 | 70009 | maximum_mana | 641 | 641 to 641 |  | 10 |
-| 70009 | poison_resistance | 7 | 0 to 400 |  | 10 |
+| 70009 | poison_resistance | 27 | 0 to 400 |  | 10 |
 | 70011 | level | 65 | 65 to 65 |  | 9 |
 | 70011 | maximum_mana | 5492 | 5492 to 5492 |  | 9 |
 | 70020 | level | 61 | 61 to 61 |  | 5 |
@@ -231,18 +233,26 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 62002 | experience | 6 | 6 to 6 |  | 1 |
 | 70002 | maximum_gold_drop_level | 82 | 82 to None | 0 | 17 |
 | 70002 | maximum_health | 16480 | 16480 to 16480 | 16480 | 45 |
-| 70003 | defense | 429 | 409 to 459 | 410 | 24 |
+| 70003 | defense | 433 | 423 to 459 | 410 | 24 |
 | 70003 | maximum_gold_drop_level | 82 | 82 to None | 0 | 1 |
 | 70003 | maximum_health | 27952 | 27952 to 27952 | 27952 | 20 |
 | 70003 | money | 1460 | 1460 to 2098 | 1779 | 1 |
-| 70003 | poison_resistance | 124 | 19 to 269 | 244 | 24 |
+| 70003 | poison_resistance | 306 | 116 to 400 | 244 | 24 |
 | 70011 | attack_delay | 2595 | 2595 to 2595 |  | 1 |
 | 70011 | maximum_health | 13870 | 13870 to 13870 |  | 9 |
 | 70020 | attack_delay | 2182 | 2130 to 2235 |  | 2 |
 | 70020 | maximum_health | 21200 | 21200 to 21200 |  | 5 |
 | 70021 | attack_delay | 2475 | 2475 to 2475 |  | 1 |
 | 70021 | damage | 4996 | 3331 to 5416 |  | 2 |
-| 70021 | defense | 1016 | 793 to 1034 |  | 2 |
-| 70021 | poison_resistance | 4 | 0 to 400 |  | 2 |
+| 70021 | defense | 1116 | 866 to 1140 |  | 2 |
+| 70021 | poison_resistance | 7 | 0 to 400 |  | 2 |
 
 ## Refused and open
+
+- monster 62002: no npc_stat row of ours, its values wait for one
+- monster 62006: no npc_stat row of ours, its values wait for one
+- monster 70001: no npc_stat row of ours, its values wait for one
+- monster 70009: no npc_stat row of ours, its values wait for one
+- monster 70011: no npc_stat row of ours, its values wait for one
+- monster 70020: no npc_stat row of ours, its values wait for one
+- monster 70021: no npc_stat row of ours, its values wait for one

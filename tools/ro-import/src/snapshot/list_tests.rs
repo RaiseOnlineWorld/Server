@@ -54,6 +54,32 @@ fn the_ramtables_list_is_exactly_what_the_mappings_read() {
     );
 }
 
+/// K265: the `gamedb` entries are the `game_db_` files the mappings read, no more and no less, and none of
+/// them is a table the list takes from RAM as well (a table both hold is compared, not copied twice).
+#[test]
+fn the_gamedb_list_is_exactly_what_the_mappings_read() {
+    let used: BTreeSet<String> = mapping_patterns()
+        .iter()
+        .filter(|p| p.starts_with(GAMEDB_PREFIX))
+        .cloned()
+        .collect();
+    let listed: BTreeSet<String> = targets(GAMEDB_ORIGIN).into_iter().collect();
+    // vacuum guard: the table of K265 (1); ZONE_BONUS stays off (K265 (2))
+    assert_eq!(
+        listed,
+        BTreeSet::from(["game_db_GATHERING_TOOLBONUS.jsonl".to_owned()])
+    );
+    assert_eq!(used, listed);
+    let ram = ram_sources();
+    for l in LISTED.iter().filter(|l| l.origin == GAMEDB_ORIGIN) {
+        assert!(
+            !ram.contains(l.source),
+            "{} is taken from RAM too",
+            l.source
+        );
+    }
+}
+
 /// The snapshot path of every entry of one origin.
 fn targets(origin: &str) -> Vec<String> {
     LISTED
@@ -72,7 +98,7 @@ fn targets(origin: &str) -> Vec<String> {
 fn every_file_is_made_by_a_tool_of_this_repository() {
     for listed in LISTED {
         assert!(
-            [RAMTABLES_ORIGIN, UEXPORT_ORIGIN].contains(&listed.origin),
+            [GAMEDB_ORIGIN, RAMTABLES_ORIGIN, UEXPORT_ORIGIN].contains(&listed.origin),
             "{}",
             listed.source
         );
@@ -80,7 +106,7 @@ fn every_file_is_made_by_a_tool_of_this_repository() {
     // vacuum guard: both lists are real, and the schema is on the list
     assert!(targets(UEXPORT_ORIGIN).len() >= 8 && ram_sources().len() >= 37);
     assert!(targets(RAMTABLES_ORIGIN).contains(&SCHEMA_TARGET.to_owned()));
-    let provided: Vec<String> = [UEXPORT_ORIGIN, RAMTABLES_ORIGIN]
+    let provided: Vec<String> = [UEXPORT_ORIGIN, RAMTABLES_ORIGIN, GAMEDB_ORIGIN]
         .into_iter()
         .flat_map(targets)
         .collect();

@@ -92,11 +92,11 @@ const REFERRED: [(&str, &str, i64); 2] = [
 ];
 
 /// The empty designs (K27).
-const SCHEMA_ONLY: [&str; 3] = [
-    "content.gathering_tool_bonus",
-    "content.item_list",
-    "content.zone_bonus",
-];
+const SCHEMA_ONLY: [&str; 2] = ["content.item_list", "content.zone_bonus"];
+
+/// Imported from build 2026-12-17 on (`first_build`, K265): the snapshot of this build has no rows for it, so the
+/// import empties it and the report expects it empty.
+const LATER: [&str; 1] = ["content.gathering_tool_bonus"];
 
 /// The operator tables (K61, P59): never written by the import; empty but for `upgrade_rate`, whose start
 /// values content 0045 writes (K188).
@@ -180,7 +180,9 @@ async fn the_group_imports_from_the_real_snapshot_with_parity(group: &ImportedGr
             (t.table.clone(), (t.db_rows, t.collapsed_rows))
         })
         .collect();
-    assert_eq!(imported, expected);
+    let mut with_later = expected.clone();
+    with_later.extend(LATER.iter().map(|t| ((*t).to_owned(), (0, 0))));
+    assert_eq!(imported, with_later);
     assert!(group.import.build_info_updated);
 
     let parity = &group.parity;
@@ -211,7 +213,17 @@ async fn the_group_imports_from_the_real_snapshot_with_parity(group: &ImportedGr
     let mut schema_only = parity.schema_only.clone();
     schema_only.sort();
     assert_eq!(schema_only, SCHEMA_ONLY);
-    for table in SCHEMA_ONLY.iter().chain(OPERATOR.iter()) {
+    let later: Vec<&str> = parity
+        .later_builds
+        .iter()
+        .map(|t| t.table.as_str())
+        .collect();
+    assert_eq!(later, LATER);
+    for table in SCHEMA_ONLY
+        .iter()
+        .chain(OPERATOR.iter())
+        .chain(LATER.iter())
+    {
         let rows = if *table == UPGRADE_RATE { 888 } else { 0 };
         assert_eq!(count(group.db.pool(), table).await, rows, "{table}");
     }
@@ -576,7 +588,7 @@ async fn the_display_lists_name_existing_items_and_pools(group: &ImportedGroup) 
 }
 
 async fn only_the_upgrade_scroll_is_a_checked_reference(group: &ImportedGroup) {
-    // upgrade_rate.required_item_id (P70: a migration seeds the table); the keys to group 14f are real
+    // in this build; upgrade_rate.required_item_id (P70: a migration seeds the table); the keys to group 14f are real
     // keys of the cross-group migration (content 0011, P64)
     let ours = |table: &str| GROUP.iter().any(|g| table == format!("content.{g}"));
     let counted: Vec<(&str, i64)> = group
@@ -596,8 +608,10 @@ async fn only_the_upgrade_scroll_is_a_checked_reference(group: &ImportedGroup) {
         "{:?}",
         group.parity.pending_references
     );
+    // gathering_tool_bonus.item_id -> gathering_tool (K265): counted only from build 2026-12-17 on, when the
+    // table has rows (`first_build`); the report of this build does not compare the table
     for name in GROUP {
-        let expected = usize::from(name == "upgrade_rate");
+        let expected = usize::from(name == "upgrade_rate" || name == "gathering_tool_bonus");
         assert_eq!(mapping(name).references.len(), expected, "{name}");
     }
 }
@@ -644,9 +658,8 @@ async fn the_dropped_list_names_the_columns_of_the_title_table(group: &ImportedG
 }
 
 /// Rows written by hand into the tables the import never touches, one or two per table.
-const HAND_ROWS: [&str; 12] = [
+const HAND_ROWS: [&str; 11] = [
     "INSERT INTO content.zone_bonus VALUES (7000, 100, 100, 100)",
-    "INSERT INTO content.gathering_tool_bonus VALUES (1, 154, 2, 0, 5, 5)",
     "INSERT INTO content.item_list VALUES (389017000, 'hand row')",
     "INSERT INTO content.upgrade_rate VALUES (100001, 2, 1, 1, 0, 379016000, 5000, 1000, '1', 'guessed', 'hand row')",
     "INSERT INTO content.monster_drop_table VALUES (55001, 55001)",
@@ -684,7 +697,10 @@ async fn a_second_import_changes_nothing_and_keeps_the_rows_written_by_hand(grou
     }
     let (_dir, options) = group_options();
     let again = run_import(pool, &options).await.unwrap();
-    assert_eq!(again.tables.len(), IMPORTED.len() + REFERRED.len());
+    assert_eq!(
+        again.tables.len(),
+        IMPORTED.len() + REFERRED.len() + LATER.len()
+    );
     for table in &again.tables {
         assert_eq!(
             (table.inserted, table.updated, table.deleted),

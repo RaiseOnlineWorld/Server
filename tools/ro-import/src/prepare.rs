@@ -56,6 +56,9 @@ pub(crate) struct Prepared {
     /// Every mapping of kind `imported` or `registry` in the mapping directory (also those `only`
     /// leaves out), with schema: the tables the import writes itself.
     pub synced_tables: Vec<String>,
+    /// The mappings of kind `imported` whose sources come with a later build (`first_build`); empty with
+    /// `only`. The build has no rows for them: a complete import empties them.
+    pub later: Vec<Mapping>,
 }
 
 /// A registry step and its verified input files.
@@ -106,8 +109,34 @@ fn prepare_blocking(options: &ImportOptions) -> Result<Prepared, ImportError> {
         .chain(others.iter().filter(|m| m.kind == Kind::Registry))
         .map(|m| m.target.to_string())
         .collect();
+    // A table whose sources come with a later build keeps its rows (`first_build`).
+    let named = |m: &Mapping, only: &str| m.target.to_string() == only || m.target.table() == only;
+    if let Some(only) = &options.only
+        && let Some(later) = imported
+            .iter()
+            .find(|m| named(m, only) && !m.in_build(&options.build))
+    {
+        return Err(ImportError::NotInBuild {
+            table: later.target.to_string(),
+            first_build: later
+                .first_build
+                .as_ref()
+                .map(ToString::to_string)
+                .unwrap_or_default(),
+            build: options.build.to_string(),
+        });
+    }
+    let (in_build, later): (Vec<Mapping>, Vec<Mapping>) = imported
+        .into_iter()
+        .partition(|m| m.in_build(&options.build));
+    imported = in_build;
+    let later = if options.only.is_some() {
+        Vec::new()
+    } else {
+        later
+    };
     if let Some(only) = &options.only {
-        imported.retain(|m| m.target.to_string() == *only || m.target.table() == only);
+        imported.retain(|m| named(m, only));
         if imported.is_empty() {
             return Err(ImportError::UnknownTable(only.clone()));
         }
@@ -151,6 +180,7 @@ fn prepare_blocking(options: &ImportOptions) -> Result<Prepared, ImportError> {
 
     let shared = Arc::new(SharedPasses::new(tables.iter().map(|t| &*t.mapping)));
     Ok(Prepared {
+        later,
         tables,
         others,
         snapshot: Arc::new(snapshot),
@@ -200,7 +230,7 @@ fn registry_steps(
 }
 
 /// sha256 over one line `<sha256>  <path>` per file, in the byte order of the paths.
-fn combined_sha256<'a>(files: impl Iterator<Item = &'a FileEntry>) -> String {
+pub(crate) fn combined_sha256<'a>(files: impl Iterator<Item = &'a FileEntry>) -> String {
     let mut hasher = Sha256::new();
     for file in files {
         hasher.update(format!("{}  {}\n", file.sha256, file.path));

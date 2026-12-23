@@ -216,6 +216,7 @@
 | [data/postgres-setup.md](data/postgres-setup.md) | Local Postgres 19 cluster (`C:\pgdata19`): start/stop, databases (`hdko_ref`, `rizeonline_dev`, `rizeonline_test`) |
 | [data/live-ram-tables.md](data/live-ram-tables.md) | Every client game-DB table in RAM: rows, containers, comparison with the older `live_ram_*`/`pcache_*` files, which file is authoritative now |
 | [data/ram-tables.md](data/ram-tables.md) | `ro-ramtables`: extracting all tables from client minidumps, page-cache recovery, and the procedure for a new client build (K36) |
+| [tools/ro-gamedb.md](tools/ro-gamedb.md) | `ro-gamedb`: the client's game database file as JSONL, the snapshot origin `gamedb` and its cross-check against the RAM tables (K265) |
 | [tools/ro-uexport.md](tools/ro-uexport.md) | `ro-uexport`: the .NET pak and level exporter (CUE4Parse, pinned provider, self-test) and the snapshot files it writes (K71) |
 | [data/build-17-tables-diff.md](data/build-17-tables-diff.md) | Content tables of client 17.0.0 against 2026-12-04: what is new and changed, which tables need a memory dump, what the importer needs |
 | [data/naming-standard.md](data/naming-standard.md) | Binding naming rules for tables, columns, constraints and indexes, with real Rise before/after examples (K17) |

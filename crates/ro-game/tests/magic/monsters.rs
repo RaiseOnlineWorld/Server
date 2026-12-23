@@ -343,6 +343,63 @@ fn a_throw_at_more_players_than_there_are_takes_each_once() {
     assert_eq!((slots(p), slots(c.p)), (1, 1));
 }
 
+/// Two curses of one skill: the end of the first tells nothing (another slot of the skill runs), the end of
+/// the second tells the cure and s2c 0x11 once.
+#[tokio::test]
+async fn the_end_of_one_of_two_curses_tells_nothing() {
+    let (mut h, npc, _jobs) = caster_and_monster(20_000, skills()).await;
+    let viewer = UnitRef::Player(h.viewer);
+    for _ in 0..2 {
+        let mut effects = vec![Effect::NpcCast {
+            npc,
+            target: viewer,
+            magic: MagicId(CURSE_I),
+        }];
+        h.instance.apply(&mut effects);
+        h.update();
+        h.clock.advance(Duration::from_millis(1250));
+    }
+    let _ = h.tcp.drain().await;
+    let slots = h
+        .instance
+        .player(h.viewer)
+        .unwrap()
+        .player
+        .unit
+        .combat
+        .over_time
+        .len();
+    assert_eq!(slots, 2, "vacuum guard: two slots");
+    let mut effects = vec![Effect::Kill {
+        unit: UnitRef::Npc(npc),
+        killer: None,
+    }];
+    h.instance.apply(&mut effects);
+    let mut ends = Vec::new();
+    for _ in 0..8 {
+        h.clock.advance(Duration::from_millis(500));
+        h.update();
+        for m in h.tcp.drain().await {
+            match m {
+                TcpMessage::BpU8U32U8Update(_) => ends.push("0x11"),
+                TcpMessage::PartyMemberStatusUpdate(_) => ends.push("cured"),
+                _ => {}
+            }
+        }
+    }
+    let left = h
+        .instance
+        .player(h.viewer)
+        .unwrap()
+        .player
+        .unit
+        .combat
+        .over_time
+        .len();
+    assert_eq!(left, 0, "vacuum guard: both ended");
+    assert_eq!(ends, ["cured", "0x11"]);
+}
+
 /// A monster never casts at a player it may not attack: a blinking, an invisible, a dead, a hidden one, a GM, or one out
 /// of the skill's range; and it casts nothing when it is dead, stunned or asleep.
 #[test]
@@ -428,7 +485,7 @@ fn lock(c: &mut Cast, kind: BuffType) {
     }]);
 }
 
-/// An area does not touch a GM in GM mode who stands in it.
+/// An area does not touch a GM in GM mode who stands in it: no effect of it aims at the GM.
 #[test]
 fn an_area_spares_a_game_master() {
     let mut c = world();
@@ -447,6 +504,25 @@ fn an_area_spares_a_game_master() {
     );
     assert!(c.unit().health < own, "vacuum guard: the area landed");
     assert_eq!(health(&c, p), 20_000);
+    // A GM loses no HP whatever hits it: the area must not even aim at it.
+    let cast = MonsterCast {
+        magic: MagicId(UNDEAD),
+        aim: MonsterAim::Place {
+            center: HOME,
+            radius_cm: 0,
+        },
+        origin: MonsterCastOrigin::Turn,
+    };
+    let view = c.w.instance.view();
+    let effects = ro_game::magic::monster::on_monster_cast(&view, c.w.npc, &cast, c.w.clock_now());
+    let gm = UnitRef::Player(p);
+    let aimed = crate::harness::flatten(&effects)
+        .into_iter()
+        .filter(|e| match e {
+            Effect::Damage { to, .. } | Effect::SkillLanded { to, .. } => *to == gm,
+            _ => false,
+        });
+    assert_eq!(aimed.count(), 0);
 }
 
 /// Two casts of one tick that would both kill are one death: one death record, one loss.

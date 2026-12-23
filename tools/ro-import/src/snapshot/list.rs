@@ -18,8 +18,18 @@ pub const RAMTABLES_ORIGIN: &str = "ramtables";
 /// the files are in the same relative paths as in the snapshot.
 pub const UEXPORT_ORIGIN: &str = "uexport";
 
+/// Origin of the tables of the client's game database (`Content/Database/pakchunk0-game.pak`), written by
+/// `tools/ro-gamedb export` (K265). Its root is one export directory (it holds `inventory.json`); the tables
+/// that the `ramtables` dump holds too are compared before anything is copied (see [`super::gamedb`]).
+pub const GAMEDB_ORIGIN: &str = "gamedb";
+
 /// Every origin this tool knows.
-pub(super) const ORIGINS: &[&str] = &[PROTOTYPE_ORIGIN, RAMTABLES_ORIGIN, UEXPORT_ORIGIN];
+pub(super) const ORIGINS: &[&str] = &[
+    GAMEDB_ORIGIN,
+    PROTOTYPE_ORIGIN,
+    RAMTABLES_ORIGIN,
+    UEXPORT_ORIGIN,
+];
 
 /// Where `ro-uexport` writes a build by default, below the repository root (git-ignored).
 pub fn default_uexport_dir(build: &ClientBuild) -> PathBuf {
@@ -42,6 +52,11 @@ pub const UEXPORT_PLANNED: &[&str] = &[
 /// (`task-14b-approval.md`, `_format.md` section 4). It keeps them apart from the prototype's
 /// `live_ram_*.jsonl` of the same tables.
 pub const RAMTABLES_PREFIX: &str = "dump_ram_";
+
+/// The snapshot name of a `gamedb` file: this prefix and the file name the tool writes
+/// (`ZONE_BONUS.jsonl` becomes `game_db_ZONE_BONUS.jsonl`), apart from the `dump_ram_` file of a table that
+/// both origins hold.
+pub const GAMEDB_PREFIX: &str = "game_db_";
 
 /// The client's own database schema, as `ro-ramtables schema` writes it next to the tables of a dump, and
 /// where the snapshot stores it. No mapping reads it: the build diff compares it (`crate::diff`).
@@ -66,6 +81,15 @@ const fn uexport(source: &'static str, target_dir: &'static str) -> Listed {
         source,
         target_dir,
         target_prefix: "",
+    }
+}
+
+const fn game_db_table(source: &'static str) -> Listed {
+    Listed {
+        origin: GAMEDB_ORIGIN,
+        source,
+        target_dir: "",
+        target_prefix: GAMEDB_PREFIX,
     }
 }
 
@@ -144,6 +168,8 @@ pub(super) const LISTED: &[Listed] = &[
     ram_table("GATHERING_BONUS.jsonl"),
     ram_table("GATHERING_TOOLS.jsonl"),
     ram_table("MMOCraftInfoLevel_ExpLevel.jsonl"),
+    // K265: tables of the game database file that the client never loads into RAM
+    game_db_table("GATHERING_TOOLBONUS.jsonl"),
 ];
 
 #[cfg(test)]

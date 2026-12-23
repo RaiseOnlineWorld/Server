@@ -1,17 +1,23 @@
 target = "content.gathering_tool_bonus"
-kind = "schema_only"
+kind = "imported"
 status = "verified"
-basis = "signature_scan/sqlite_master_game_db.sql: GATHERING_TOOLBONUS (structure only; no SDK struct and no loader in the client, K27)"
-origin = "SQLite GATHERING_TOOLBONUS"
+basis = "game_db_GATHERING_TOOLBONUS.jsonl: the rows of the client's game database file (Content/Database/pakchunk0-game.pak, read by tools/ro-gamedb, K265); the client never loads the table into RAM"
+key = ["item_id"]
+first_build = "2026-12-17"
+
+[[source]]
+file = "game_db_GATHERING_TOOLBONUS.jsonl"
+table = "GATHERING_TOOLBONUS"
 
 [[column]]
-target = "gathering_tool_bonus_id"
-original = "Id"
+target = "item_id"
+source = "Id"
 ty = "integer"
+note = "the tool's item number: all 704 are an Id of GATHERING_TOOLS (build 2026-12-17)"
 
 [[column]]
 target = "item_kind"
-original = "ItemKind"
+source = "ItemKind"
 ty = "integer"
 enum = "EItemClass"
 status = "guessed"
@@ -19,7 +25,7 @@ basis = "same column name as in GATHERING_TOOLS, where it is proven"
 
 [[column]]
 target = "item_quality"
-original = "ItemQuality"
+source = "ItemQuality"
 ty = "integer"
 enum = "EItemClassQuality"
 status = "guessed"
@@ -27,23 +33,29 @@ basis = "same column name as in GATHERING_TOOLS, where it is proven"
 
 [[column]]
 target = "item_grade"
-original = "ItemGrade"
+source = "ItemGrade"
 ty = "integer"
 status = "guessed"
 basis = "same column name as in GATHERING_TOOLS, where it is proven"
 
 [[column]]
 target = "speed_bonus_percent"
-original = "SpeedBonus"
+source = "SpeedBonus"
 ty = "integer"
 unit = "percent_x1"
 status = "guessed"
-basis = "same column name as in GATHERING_TOOLS, where it is proven"
+basis = "K265 (1): applies to gathering until a recording decides; GATHERING_TOOLS, which the client shows, has another speed bonus for 315 of the 704 tools (0 there for 280 of them)"
 
 [[column]]
 target = "experience_bonus_percent"
-original = "XPBonus"
+source = "XPBonus"
 ty = "integer"
 unit = "percent_x1"
 status = "guessed"
-basis = "same column name as in GATHERING_TOOLS, where it is proven"
+basis = "K265 (1): applies to gathering until a recording decides; GATHERING_TOOLS, which the client shows, has another experience bonus for 497 of the 704 tools (0 there for 280 of them)"
+
+[[reference]]
+from = "item_id"
+to = "content.gathering_tool(item_id)"
+kind = "checked"
+expected_violations = 0

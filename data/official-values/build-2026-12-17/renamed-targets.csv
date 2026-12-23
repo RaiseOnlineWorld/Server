@@ -1,0 +1,2 @@
+drop_table_id,old_item_id,old_drop_group_id,new_item_id,new_drop_group_id,source
+62002,800653000,,800655000,,"K266 (3), user 2026-12-23: the 2026-12-17 list names 800655000 in slot 7, where the 2026-12-04 list named 800653000, and the recorded box of 2026-12-22 held 800655000"

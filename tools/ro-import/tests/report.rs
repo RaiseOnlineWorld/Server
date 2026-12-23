@@ -870,21 +870,36 @@ fn the_command_line_takes_a_snapshot() {
     for table in &tables {
         fs::write(dump.join(format!("{table}.jsonl")), "{}\n").unwrap();
     }
+    // the cross-check against the game database export needs one table both hold, with a column in common
+    fs::write(dump.join("ITEMBASE.jsonl"), "{\"Num\":1}\n").unwrap();
+    // one ro-gamedb export (K265) with the listed GATHERING_TOOLBONUS and the shared ITEMBASE
+    let game_db = cli.dir.path().join("game-db");
+    fs::create_dir_all(&game_db).unwrap();
+    fs::write(
+        game_db.join("inventory.json"),
+        format!(
+            "{{\"tool\": \"ro-gamedb\", \"build\": \"{BUILD}\", \"tables\": [{{\"name\": \"ITEMBASE\", \"file\": \"ITEMBASE.jsonl\"}}, {{\"name\": \"GATHERING_TOOLBONUS\", \"file\": \"GATHERING_TOOLBONUS.jsonl\"}}]}}"
+        ),
+    )
+    .unwrap();
+    fs::write(game_db.join("ITEMBASE.jsonl"), "{\"Num\":1}\n").unwrap();
+    fs::write(game_db.join("GATHERING_TOOLBONUS.jsonl"), "{\"Id\":1}\n").unwrap();
     let ram = format!("ramtables={}", path(&cli.dir.path().join("ram-tables")));
     let uexport = format!("uexport={}", path(&root));
+    let gamedb = format!("gamedb={}", path(&game_db));
     // a directory without its origin is refused: there is no default origin any more
     let output = cli.run(&["snapshot", "--from", path(&root), "--build", BUILD], None);
     assert_eq!(code(&output), 2);
     assert!(all_text(&output).contains("expected <origin>=<directory>"));
     for flag in [None, Some("--overwrite")] {
         let mut args = vec![
-            "snapshot", "--from", &ram, "--from", &uexport, "--build", BUILD,
+            "snapshot", "--from", &gamedb, "--from", &ram, "--from", &uexport, "--build", BUILD,
         ];
         args.extend(flag);
         let output = cli.run(&args, None);
         assert_eq!(code(&output), 0, "{}", all_text(&output));
         assert!(
-            all_text(&output).contains(&format!("{} files", 8 + 1 + tables.len())),
+            all_text(&output).contains(&format!("{} files", 8 + 1 + 1 + tables.len())),
             "{}",
             all_text(&output)
         );

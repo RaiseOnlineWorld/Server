@@ -27,6 +27,26 @@ pub struct MappingCheck {
     pub missing: Vec<MissingFile>,
     /// File patterns of source blocks that an origin without files yet will produce. Not a failure.
     pub pending: Vec<PendingFile>,
+    /// Mappings whose `first_build` is later than the manifest's build: their files are not looked for.
+    /// Not a failure.
+    pub later_builds: Vec<LaterBuild>,
+}
+
+/// A mapping whose sources come with a later build than the checked manifest.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaterBuild {
+    pub file: String,
+    pub first_build: String,
+}
+
+impl fmt::Display for LaterBuild {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}: sources from build {} on, not in this manifest",
+            self.file, self.first_build
+        )
+    }
 }
 
 impl MappingCheck {
@@ -125,6 +145,20 @@ pub fn check_mappings_with(
     };
     for mapping in &mappings {
         let file = format!("{}.toml", mapping.target.table());
+        let manifest = match manifest {
+            Some(m) if !mapping.in_build(&m.client_build) => {
+                check.later_builds.push(LaterBuild {
+                    file: file.clone(),
+                    first_build: mapping
+                        .first_build
+                        .as_ref()
+                        .map(ToString::to_string)
+                        .unwrap_or_default(),
+                });
+                None
+            }
+            other => other,
+        };
         for (index, source) in mapping.sources.iter().enumerate() {
             let block = index + 1;
             if let Some(name) = &source.extractor

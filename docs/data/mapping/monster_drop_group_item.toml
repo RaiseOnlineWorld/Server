@@ -118,3 +118,9 @@ original = "unnamed group member field +0x44"
 ty = "boolean"
 status = "guessed"
 basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "verified_on"
+ty = "date"
+nullable = true
+note = "the day of the recording the weight was measured in; NULL = not measured by a recording (K239, K266)"

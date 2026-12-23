@@ -14,10 +14,13 @@ use ro_util::ClientBuild;
 use sqlx::{Connection, PgConnection};
 
 use crate::db::catalog::{ForeignKey, foreign_keys_to_content};
-use crate::db::sync::{TableSql, count_rows, lock_tables, missing_reference, sync_group};
+use crate::db::sync::{
+    TableSql, count_rows, empty_table, lock_tables, missing_reference, sync_group,
+};
 use crate::db::{check, meta, order, registry, stage};
 use crate::error::ImportError;
-use crate::prepare::{ImportOptions, Prepared, SourceTableData, prepare};
+use crate::ident::TableName;
+use crate::prepare::{ImportOptions, Prepared, SourceTableData, combined_sha256, prepare};
 
 /// Starts a transaction in which every statement sees what others have committed. The check for
 /// references to removed rows depends on that.
@@ -88,6 +91,9 @@ async fn import_all(
     for table in &prepared.tables {
         check::check_table(conn, &table.mapping, &foreign_keys).await?;
     }
+    for mapping in &prepared.later {
+        check::check_table(conn, mapping, &foreign_keys).await?;
+    }
     // Registries first: the tables look their ids up in them.
     let mut registries = Vec::with_capacity(prepared.registries.len());
     for step in &prepared.registries {
@@ -104,6 +110,9 @@ async fn import_all(
     }
     let complete = options.only.is_none();
     if complete {
+        for mapping in &prepared.later {
+            tables.push(empty_later_table(conn, &mapping.target, &options.build).await?);
+        }
         meta::record_build(conn, &options.build).await?;
     }
     Ok(ImportReport {
@@ -187,6 +196,40 @@ async fn import_group(
     // A deferred foreign key is checked here.
     tx.commit().await.map_err(missing_reference)?;
     Ok(imported)
+}
+
+/// A table whose sources come with a later build (`first_build`): the snapshot of `build` has no rows for it,
+/// so it is emptied and recorded with 0 rows of no source file.
+async fn empty_later_table(
+    conn: &mut PgConnection,
+    name: &TableName,
+    build: &ClientBuild,
+) -> Result<TableImport, ImportError> {
+    // runtime: transaction control (K81)
+    let mut tx = conn.begin_with(BEGIN).await?;
+    lock_tables(&mut tx, &[name]).await?;
+    let deleted = empty_table(&mut tx, name)
+        .await
+        .map_err(missing_reference)?;
+    meta::record_table(
+        &mut tx,
+        name,
+        build,
+        0,
+        &combined_sha256(std::iter::empty()),
+    )
+    .await?;
+    tx.commit().await.map_err(missing_reference)?;
+    Ok(TableImport {
+        table: name.to_string(),
+        source_rows: 0,
+        collapsed_rows: 0,
+        db_rows: 0,
+        diff: 0,
+        inserted: 0,
+        updated: 0,
+        deleted,
+    })
 }
 
 /// Reads the foreign keys again and fails if the group of linked tables is no longer the same, which

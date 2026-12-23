@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 
 use ro_import::ImportError;
 use ro_import::snapshot::{
-    FindingKind, Manifest, RAMTABLES_ORIGIN, Snapshot, SnapshotError, SnapshotOptions,
-    SnapshotSummary, UEXPORT_ORIGIN, snapshot_file_allowed, take_snapshot,
+    FindingKind, GAMEDB_ORIGIN, Manifest, RAMTABLES_ORIGIN, Snapshot, SnapshotError,
+    SnapshotOptions, SnapshotSummary, UEXPORT_ORIGIN, snapshot_file_allowed, take_snapshot,
 };
 use ro_util::{ClientBuild, ManualClock};
 use sha2::{Digest, Sha256};
@@ -85,6 +85,11 @@ const RAM_LISTED: [&str; 38] = [
 /// schema is one more.
 const RAM_LISTED_ENTRIES: usize = RAM_LISTED.len() - 1 + 1;
 
+/// The `gamedb` list (as `tools/ro-gamedb` names the files), and the table the export shares with the RAM
+/// dumps, which is compared (K265).
+const GAMEDB_LISTED: [&str; 1] = ["GATHERING_TOOLBONUS.jsonl"];
+const GAMEDB_SHARED: &str = "ITEMBASE";
+
 /// The two dumps of `tools/ro-ramtables`; the first by name is taken.
 const DUMPS: [&str; 2] = ["Rise_A_dump", "Rise_B_dump"];
 
@@ -99,6 +104,19 @@ impl Pipeline {
         };
         for path in EXPORTED {
             this.write(path, "{\"a\":1}\r\n{\"a\":2}\r\n");
+        }
+        this.write_game_db(
+            "inventory.json",
+            &format!(
+                "{{\"tool\": \"ro-gamedb\", \"build\": \"2026-12-04\", \"tables\": [{{\"name\": \"{GAMEDB_SHARED}\", \"file\": \"{GAMEDB_SHARED}.jsonl\"}}]}}"
+            ),
+        );
+        this.write_game_db(
+            &format!("{GAMEDB_SHARED}.jsonl"),
+            "{\"Num\":3}\n{\"Num\":2}\n{\"Num\":1}\n",
+        );
+        for file in GAMEDB_LISTED {
+            this.write_game_db(file, "{\"Id\":1}\n{\"Id\":2}\n");
         }
         for dump in DUMPS {
             this.write_dump(dump, "inventory.json", "{\"build\": \"2026-12-04\"}");
@@ -125,6 +143,17 @@ impl Pipeline {
         fs::write(path, content).unwrap();
     }
 
+    /// The output directory of `tools/ro-gamedb export`.
+    fn game_db_root(&self) -> PathBuf {
+        self.dir.path().join("game-db")
+    }
+
+    fn write_game_db(&self, file: &str, content: &str) {
+        let path = self.game_db_root().join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    }
+
     fn builds(&self) -> PathBuf {
         self.dir.path().join("builds")
     }
@@ -142,6 +171,7 @@ impl Pipeline {
     fn options(&self, overwrite: bool) -> SnapshotOptions {
         SnapshotOptions {
             roots: BTreeMap::from([
+                (GAMEDB_ORIGIN.to_owned(), self.game_db_root()),
                 (RAMTABLES_ORIGIN.to_owned(), self.ram_root()),
                 (UEXPORT_ORIGIN.to_owned(), self.root()),
             ]),

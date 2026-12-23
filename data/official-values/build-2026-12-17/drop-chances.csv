@@ -1,0 +1,274 @@
+drop_table_id,slot_number,item_id,drop_group_id,chance,verified_on,status,seen_chance,low,high,confidence,observations,times_dropped,capture_dates,builds,basis
+30001,1,610900000,,5000,,placeholder,,,,,,,,,quest item Larva: needed by ObtainLarva; K172 value until a recording measures it
+30001,3,379101000,,5000,,placeholder,,,,,,,,,quest item Narun Dust: needed by ObtainingNarunDust; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))
+30003,3,,9002,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))"
+30004,4,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30005,3,,9002,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))"
+30006,4,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30008,3,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))"
+30009,2,610600000,,5000,,placeholder,,,,,,,,,quest item Blue earring: needed by ObtainBlueearring; K172 value until a recording measures it
+30009,4,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30011,3,611200000,,5000,,placeholder,,,,,,,,,quest item Spider leg: needed by ObtainSpiderleg; K172 value until a recording measures it
+30011,5,,9002,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 6 of the 2026-12-04 list (K266 (3))"
+30012,2,610700000,,5000,,placeholder,,,,,,,,,quest item Dragon skull: needed by ObtainDragonskull; K172 value until a recording measures it
+30012,4,,9004,5000,,placeholder,,,,,,,,,"quest items Narun Stone, Narun Crystal, Narun Cube: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30013,4,611300000,,5000,,placeholder,,,,,,,,,quest item Spiderqueens leg: needed by ObtainQueensleg; K172 value until a recording measures it
+30013,6,,9004,5000,,placeholder,,,,,,,,,"quest items Narun Stone, Narun Crystal, Narun Cube: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 7 of the 2026-12-04 list (K266 (3))"
+30014,2,611000000,,5000,,placeholder,,,,,,,,,quest item Red earring: needed by ObtainRedearring; K172 value until a recording measures it
+30014,4,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30015,3,,9004,5000,,placeholder,,,,,,,,,"quest items Narun Stone, Narun Crystal, Narun Cube: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))"
+30016,3,611400000,,5000,,placeholder,,,,,,,,,quest item Void stone: needed by ObtainVoidstones; K172 value until a recording measures it
+30016,5,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 6 of the 2026-12-04 list (K266 (3))"
+30017,2,610500000,,5000,,placeholder,,,,,,,,,quest item Bat wing: needed by ObtainBatwing; K172 value until a recording measures it
+30017,4,,9003,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone, Narun Crystal: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 5 of the 2026-12-04 list (K266 (3))"
+30018,1,611500000,,5000,,placeholder,,,,,,,,,quest item Wild mushroom: needed by ObtainWildmushroom; K172 value until a recording measures it
+30018,3,379101000,,5000,,placeholder,,,,,,,,,quest item Narun Dust: needed by ObtainingNarunDust; K172 value until a recording measures it; moved from slot 4 of the 2026-12-04 list (K266 (3))
+30019,3,611100000,,5000,,placeholder,,,,,,,,,quest item Skull wing: needed by ObtainSkullwing; K172 value until a recording measures it
+30019,5,,9002,5000,,placeholder,,,,,,,,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 6 of the 2026-12-04 list (K266 (3))"
+30021,4,610800000,,5000,,placeholder,,,,,,,,,quest item Fiery ring: needed by ObtainFlamering; K172 value until a recording measures it
+30021,6,,9004,5000,,placeholder,,,,,,,,,"quest items Narun Stone, Narun Crystal, Narun Cube: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 7 of the 2026-12-04 list (K266 (3))"
+30022,5,,9004,5000,,placeholder,,,,,,,,,"quest items Narun Stone, Narun Crystal, Narun Cube: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it; moved from slot 6 of the 2026-12-04 list (K266 (3))"
+40001,1,,5,0,,listed,1042,187,3924,only seen,8,1,2026-12-22,2026-12-17,"looted boxes, one monster; without premium (type 4: +20 % drop)"
+40001,2,,4,0,,listed,,0,2703,not seen,8,0,2026-12-22,2026-12-17,"looted boxes, one monster; without premium (type 4: +20 % drop)"
+40001,3,607500000,,5000,,placeholder,0,187,3924,only seen,8,1,2026-12-22,2026-12-17,quest item Raw fabric: needed by ObtainingFabrics; K172 value until a recording measures it
+40001,4,,67002,0,,listed,,0,1794,not seen,14,0,2026-12-22,2026-12-17,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+40001,5,379205000,,0,,listed,,0,2703,not seen,8,0,2026-12-22,2026-12-17,"looted boxes, one monster; without premium (type 4: +20 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+40001,6,,9001,0,,listed,,0,1073,not seen,26,0,2026-12-22,2026-12-17,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop); moved from slot 7 of the 2026-12-04 list (K266 (3))"
+40002,2,607500000,,5000,,placeholder,,,,,,,,,quest item Raw fabric: needed by ObtainingFabrics; K172 value until a recording measures it
+40004,2,607500000,,5000,,placeholder,,,,,,,,,quest item Raw fabric: needed by ObtainingFabrics; K172 value until a recording measures it
+40005,2,607100000,,5000,,placeholder,,,,,,,,,quest item Poisonous Scorpion tail: needed by PreparingAntidote; K172 value until a recording measures it
+40012,2,607200000,,5000,,placeholder,,,,,,,,,quest item Pork rib: needed by WereHavingAFeast; K172 value until a recording measures it
+40014,2,605500000,,5000,,placeholder,,,,,,,,,quest item Flesh: needed by DinnerTime; K172 value until a recording measures it
+40015,2,605900000,,5000,,placeholder,,,,,,,,,quest item Gold bag: needed by ShiningGold; K172 value until a recording measures it
+40016,2,605900000,,5000,,placeholder,,,,,,,,,quest item Gold bag: needed by ShiningGold; K172 value until a recording measures it
+40017,2,605900000,,5000,,placeholder,,,,,,,,,quest item Gold bag: needed by ShiningGold; K172 value until a recording measures it
+40018,2,605500000,,5000,,placeholder,,,,,,,,,quest item Flesh: needed by DinnerTime; K172 value until a recording measures it
+40019,2,604600000,,5000,,placeholder,,,,,,,,,quest item Bug Essence: needed by HornetEssence; K172 value until a recording measures it
+40020,2,605900000,,5000,,placeholder,,,,,,,,,quest item Gold bag: needed by ShiningGold; K172 value until a recording measures it
+40022,2,607600000,,5000,,placeholder,,,,,,,,,quest item Red claw: needed by IngredientForTheMeal; K172 value until a recording measures it
+40023,2,605500000,,5000,,placeholder,,,,,,,,,quest item Flesh: needed by DinnerTime; K172 value until a recording measures it
+40026,2,608400000,,5000,,placeholder,,,,,,,,,quest item Water Essence: needed by ObtainingElements; K172 value until a recording measures it
+40027,2,605100000,,5000,,placeholder,,,,,,,,,quest item Earth Essence: needed by ObtainingElements; K172 value until a recording measures it
+40028,2,605200000,,5000,,placeholder,,,,,,,,,quest item Fire Essence: needed by ObtainingElements; K172 value until a recording measures it
+40029,2,601900000,,5000,,placeholder,,,,,,,,,quest item Flask: needed by FlasksForPotions; K172 value until a recording measures it
+40030,2,604400000,,5000,,placeholder,,,,,,,,,quest item Big Flask: needed by FlasksForPotions; K172 value until a recording measures it
+40031,2,605600000,,5000,,placeholder,,,,,,,,,quest item Frost amulet: needed by CollectingFrostAmulets; K172 value until a recording measures it
+40032,2,606900000,,5000,,placeholder,,,,,,,,,quest item Poisonous bone: needed by MoreAntidote; K172 value until a recording measures it
+40033,2,605600000,,5000,,placeholder,,,,,,,,,quest item Frost amulet: needed by CollectingFrostAmulets; K172 value until a recording measures it
+40034,2,605600000,,5000,,placeholder,,,,,,,,,quest item Frost amulet: needed by CollectingFrostAmulets; K172 value until a recording measures it
+40035,2,605600000,,5000,,placeholder,,,,,,,,,quest item Frost amulet: needed by CollectingFrostAmulets; K172 value until a recording measures it
+40036,2,608500000,,5000,,placeholder,,,,,,,,,quest item Wood piece: needed by RestoringTheNature; K172 value until a recording measures it
+40037,2,605300000,,5000,,placeholder,,,,,,,,,quest item Flame ring: needed by ARingWithPower; K172 value until a recording measures it
+40038,2,606700000,,5000,,placeholder,,,,,,,,,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40039,1,,8,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop)"
+40039,2,606700000,,5000,,placeholder,0,0,7935,not seen,1,0,2026-12-12,2026-12-04,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40039,3,,67003,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop)"
+40039,4,,9001,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop); moved from slot 5 of the 2026-12-04 list (K266 (3))"
+40039,5,,2011,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+40040,2,606700000,,5000,,placeholder,,,,,,,,,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40041,2,606700000,,5000,,placeholder,,,,,,,,,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40042,2,606700000,,5000,,placeholder,,,,,,,,,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40043,2,604700000,,5000,,placeholder,,,,,,,,,quest item Burned wood: needed by RestoringTheNature; K172 value until a recording measures it
+40044,2,606700000,,5000,,placeholder,,,,,,,,,quest item Orc token: needed by CollectingOrcTokens; K172 value until a recording measures it
+40045,3,606100000,,5000,,placeholder,,,,,,,,,quest item Hair: needed by GeorgeousHair; K172 value until a recording measures it
+40046,2,607900000,,5000,,placeholder,,,,,,,,,quest item Skull: needed by TradingForGoods; K172 value until a recording measures it
+40047,2,607400000,,5000,,placeholder,,,,,,,,,quest item Purple sash: needed by MythicSash; K172 value until a recording measures it
+40048,3,606300000,,5000,,placeholder,,,,,,,,,quest item Huge mace: needed by BlacksmithsRequest; K172 value until a recording measures it
+40049,3,606300000,,5000,,placeholder,,,,,,,,,quest item Huge mace: needed by BlacksmithsRequest; K172 value until a recording measures it
+40050,3,606100000,,5000,,placeholder,,,,,,,,,quest item Hair: needed by GeorgeousHair; K172 value until a recording measures it
+40051,2,607900000,,5000,,placeholder,,,,,,,,,quest item Skull: needed by TradingForGoods; K172 value until a recording measures it
+40053,2,607900000,,5000,,placeholder,,,,,,,,,quest item Skull: needed by TradingForGoods; K172 value until a recording measures it
+40054,1,,8585,0,,listed,5000,945,9055,only seen,2,1,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+40054,2,,3002,0,,listed,,0,1611,not seen,20,0,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+40054,3,607000000,,5000,,placeholder,0,0,7935,not seen,1,0,2026-12-12,2026-12-04,quest item Poisonous rock piece: needed by ObtainingPoisonousRockPieces; K172 value until a recording measures it
+40054,4,,67004,0,,listed,500,89,2361,only seen,20,1,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 0.158); without premium (type 0: +0 % drop)"
+40054,5,379016000,,0,,listed,,0,6576,not seen,2,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+40054,6,,2015,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop); moved from slot 7 of the 2026-12-04 list (K266 (3))"
+40056,4,606200000,,5000,,placeholder,,,,,,,,,quest item Harpy foot: needed by UnluckyMe; K172 value until a recording measures it
+40057,1,,8585,0,,listed,5000,945,9055,only seen,2,1,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+40057,2,,3002,0,,listed,,0,1611,not seen,20,0,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+40057,3,605400000,,5000,,placeholder,0,0,7935,not seen,1,0,2026-12-12,2026-12-04,quest item Flame rock piece: needed by ObtainingFlameRockPieces; K172 value until a recording measures it
+40057,4,,67004,0,,listed,500,89,2361,only seen,20,1,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 0.158); without premium (type 0: +0 % drop)"
+40057,5,379016000,,0,,listed,,0,6576,not seen,2,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+40057,6,,2017,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop); moved from slot 7 of the 2026-12-04 list (K266 (3))"
+40058,4,606200000,,5000,,placeholder,,,,,,,,,quest item Harpy foot: needed by UnluckyMe; K172 value until a recording measures it
+40059,4,608000000,,5000,,placeholder,,,,,,,,,quest item Soothsayers Red sash: needed by TrueMythicSash; K172 value until a recording measures it
+40060,3,606200000,,5000,,placeholder,,,,,,,,,quest item Harpy foot: needed by UnluckyMe; K172 value until a recording measures it
+40061,3,604500000,,5000,,placeholder,,,,,,,,,quest item Blue Feather: needed by ObtainingBlueFeathers; K172 value until a recording measures it
+40064,3,608200000,,5000,,placeholder,,,,,,,,,quest item Tail of Helldog: needed by ObtainingCerberusTails; K172 value until a recording measures it
+50003,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50004,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50005,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50006,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50009,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50010,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50011,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50012,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50013,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50014,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50015,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50016,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50017,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50018,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50019,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50020,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50021,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50022,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50023,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50024,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50025,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50026,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50027,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50028,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50029,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50030,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50031,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50032,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50033,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50034,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50035,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50036,1,,3,300,2026-12-12,observed,300,300,300,official table,,,2026-12-12,2026-12-04,"K238: official drop table of this monster, recorded 2026-12-12 (build 2026-12-04)"
+50036,2,614200000,,1500,2026-12-12,observed,1500,1500,1500,official table,,,2026-12-12,2026-12-04,the server's own drop table
+50036,3,,8001,30,2026-12-12,observed,30,30,30,official table,,,2026-12-12,2026-12-04,"K238: official drop table of this monster, recorded 2026-12-12 (build 2026-12-04); moved from slot 4 of the 2026-12-04 list (K266 (3))"
+50037,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50038,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50039,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50040,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50041,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50042,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50043,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50044,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50045,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50046,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50047,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50048,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50049,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50050,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50051,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+50052,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52001,1,,1,847,2026-12-22,guessed,847,550,1277,rough,187,19,2026-12-22,2026-12-17,"measured from the recordings, over 5 monsters (one common chance not contradicted, p = 0.486); 36 kills of this monster"
+52001,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52002,1,,1,847,2026-12-22,guessed,847,550,1277,rough,187,19,2026-12-22,2026-12-17,"measured from the recordings, over 5 monsters (one common chance not contradicted, p = 0.489); 84 kills of this monster"
+52002,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52002,3,,67001,0,,guessed,,,,,,,,,"potion group 67001 over 11 monsters: 13 of 241 looted boxes, without premium 4.5 % (2.65 to 7.51 %); this monster alone: 0 of 74, so it does not follow the group"
+52003,1,,1,847,2026-12-22,guessed,847,550,1277,rough,187,19,2026-12-22,2026-12-17,"measured from the recordings, over 5 monsters (one common chance not contradicted, p = 0.479); 25 kills of this monster"
+52003,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52003,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.054); 25 kills of this monster"
+52004,1,,1,847,2026-12-22,guessed,847,550,1277,rough,187,19,2026-12-22,2026-12-17,"measured from the recordings, over 5 monsters (one common chance not contradicted, p = 0.485); 19 kills of this monster"
+52004,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52004,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.056); 19 kills of this monster"
+52005,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52006,1,,1,847,2026-12-22,guessed,847,550,1277,rough,187,19,2026-12-22,2026-12-17,"measured from the recordings, over 5 monsters (one common chance not contradicted, p = 0.480); 38 kills of this monster"
+52006,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52006,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.060); 38 kills of this monster"
+52007,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52008,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.246); 13 kills of this monster"
+52008,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52008,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.056); 13 kills of this monster"
+52009,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.242); 22 kills of this monster"
+52009,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52009,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.054); 22 kills of this monster"
+52010,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.254); 2 kills of this monster"
+52010,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52010,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.058); 2 kills of this monster"
+52010,4,,8001,0,,listed,,0,3621,not seen,5,0,2026-12-22,2026-12-17,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+52010,5,,9001,0,,listed,,0,1073,not seen,26,0,2026-12-22,2026-12-17,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+52011,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.239); 10 kills of this monster"
+52011,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52011,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.056); 10 kills of this monster"
+52011,4,,9001,0,,listed,,0,1073,not seen,26,0,2026-12-22,2026-12-17,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+52012,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.243); 6 kills of this monster"
+52012,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52012,3,,67002,0,,listed,,0,1794,not seen,14,0,2026-12-22,2026-12-17,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+52012,4,379221000,,0,,listed,,0,3253,not seen,6,0,2026-12-22,2026-12-17,"looted boxes, one monster; without premium (type 4: +20 % drop)"
+52012,5,,9001,0,,listed,,0,1073,not seen,26,0,2026-12-22,2026-12-17,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop)"
+52013,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52014,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52015,1,,3,0,,listed,,0,4679,not seen,3,0,2026-12-22,2026-12-17,"looted boxes, one monster; without premium (type 4: +20 % drop)"
+52015,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52015,3,,8001,0,,listed,,0,3621,not seen,5,0,2026-12-22,2026-12-17,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 4: +20 % drop); moved from slot 4 of the 2026-12-04 list (K266 (3))"
+52016,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52017,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52018,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52019,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52020,2,614200000,,1500,,guessed,,,,,,,,,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52021,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.243); 6 kills of this monster"
+52021,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52021,3,,67001,450,2026-12-22,guessed,,,,,,,,,"potion group 67001 over 11 monsters: 13 of 241 looted boxes, without premium 4.5 % (2.65 to 7.51 %); this monster alone: 2 of 6, too few for a chance of its own"
+52022,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.248); 21 kills of this monster"
+52022,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52022,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.052); 21 kills of this monster"
+52023,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"measured from the recordings, over 8 monsters (one common chance not contradicted, p = 0.254); 13 kills of this monster"
+52023,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
+52023,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"measured from the recordings, over 11 monsters (one common chance not contradicted, p = 0.053); 13 kills of this monster"
+56002,1,379301000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Dark Blue): needed by WitchHatDarkBlue, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56002,2,379302000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Pink): needed by WitchHatPink, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56002,3,379303000,,5000,,placeholder,,,,,,,,,"quest item Trickster Hat: needed by TricksterHat, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56004,1,379305000,,5000,,placeholder,,,,,,,,,"quest item Collectible Pumpkin: needed by PumpkinHead, PumpkinHeadDarkBlue, PumpkinHeadPink, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56005,2,379301000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Dark Blue): needed by WitchHatDarkBlue, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56005,3,379302000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Pink): needed by WitchHatPink, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+56005,4,379303000,,5000,,placeholder,,,,,,,,,"quest item Trickster Hat: needed by TricksterHat, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
+60017,5,609100000,,5000,,placeholder,,,,,,,,,"quest item Death note: needed by ObtainDeathNotes, a quest that is switched off in the official data (K219 (3)); K172 value until a recording measures it"
+60018,5,609200000,,5000,,placeholder,,,,,,,,,quest item Devil whip: needed by ObtainDevilWhips; K172 value until a recording measures it
+60019,3,607400000,,5000,,placeholder,,,,,,,,,quest item Purple sash: needed by MythicSash; K172 value until a recording measures it
+60020,4,608000000,,5000,,placeholder,,,,,,,,,quest item Soothsayers Red sash: needed by TrueMythicSash; K172 value until a recording measures it
+62001,1,385155000,,5000,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,3,,304,1500,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,4,,303,1500,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,5,,301,1500,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,6,,302,2000,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Wing Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,7,,305,1250,,guessed,,,,,,,,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Candy Cane; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62002,1,650005220,,5000,,verified,,,,,,,,,Snowball; publisher: patch notes 17.0.0 and forum topic 31191 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62002,2,650005220,,2000,,verified,,,,,,,,,second Snowball; publisher: patch notes 17.0.0 and forum topic 31191 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62002,3,810470000,,0,,guessed,,,,,,,,,Candy Cane: the publisher's list of the Snowman names every drop and not this one; docs/research/web/tables/12-new-year-2027-drops.csv
+62002,4,650012040,,100,,verified,,,,,,,,,Charcoal; publisher: patch notes 17.0.0 and forum topic 31191 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62002,5,650005040,,50,,verified,,,,,,,,,Carrot; publisher: patch notes 17.0.0 and forum topic 31191 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62002,6,650008270,,100,,verified,,,,,,,,,Branch; publisher: patch notes 17.0.0 and forum topic 31191 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62002,7,800655000,,1000,,guessed,,,,,,,,,"Bingo Chips: 10 % is the publisher's chance of the bingo number (patch notes 17.0.0); that it is this item is guessed, the recorded box held 800655000; docs/research/web/tables/12-new-year-2027-drops.csv; moved from slot 7 of the 2026-12-04 list, where it named item 800653000 (K266 (3))"
+62010,1,389044000,,1500,,verified,,,,,,,,,"K236: official patch notes 9.0.4, 15 %"
+62011,1,389044000,,1500,,verified,,,,,,,,,"K236: official patch notes 9.0.4, 15 %"
+62012,1,389044000,,1500,,verified,,,,,,,,,"K236: official patch notes 9.0.4, 15 %"
+62013,1,389044000,,1500,,verified,,,,,,,,,"K236: official patch notes 9.0.4, 15 %"
+62018,1,385155000,,5000,,verified,,,,,,,,,Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,3,,304,1500,,verified,,,,,,,,,Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,4,,303,1500,,verified,,,,,,,,,Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,5,,301,1500,,verified,,,,,,,,,Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,6,,302,2000,,verified,,,,,,,,,Xmas Wing Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,7,,305,1250,,verified,,,,,,,,,Candy Cane; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,1,385155000,,5000,,verified,,,,,,,,,Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,3,,304,1500,,verified,,,,,,,,,Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,4,,303,1500,,verified,,,,,,,,,Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,5,,301,1500,,verified,,,,,,,,,Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,6,,302,2000,,verified,,,,,,,,,Xmas Wing Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,7,,305,1250,,verified,,,,,,,,,Candy Cane; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+70002,1,,3001,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+70002,2,,3002,0,,listed,,0,1611,not seen,20,0,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+70002,3,,67004,0,,listed,500,89,2361,only seen,20,1,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 0.158); without premium (type 0: +0 % drop)"
+70002,4,,8003,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 5 of the 2026-12-04 list (K266 (3))"
+70002,5,,4700,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+70003,1,,3001,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+70003,2,,3002,0,,listed,,0,1611,not seen,20,0,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop)"
+70003,3,,67004,0,,listed,500,89,2361,only seen,20,1,2026-12-12,2026-12-04,"looted boxes, over 4 monsters (equal chances not contradicted, p = 0.158); without premium (type 0: +0 % drop)"
+70003,4,,8003,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 5 of the 2026-12-04 list (K266 (3))"
+70003,5,,2041,0,,listed,,0,7935,not seen,1,0,2026-12-12,2026-12-04,"looted boxes, one monster; without premium (type 0: +0 % drop); moved from slot 6 of the 2026-12-04 list (K266 (3))"
+70003,6,,4700,0,,listed,,0,1759,not seen,18,0,2026-12-12,2026-12-04,"looted boxes, over 2 monsters (equal chances not contradicted, p = 1.000); without premium (type 0: +0 % drop); moved from slot 7 of the 2026-12-04 list (K266 (3))"
+70004,3,609900000,,5000,,placeholder,,,,,,,,,quest item Red feather: needed by ObtainRedFeathers; K172 value until a recording measures it
+70006,2,610400000,,5000,,placeholder,,,,,,,,,quest item Waist band: needed by ObtainWaistBands; K172 value until a recording measures it
+70007,1,609800000,,5000,,placeholder,,,,,,,,,quest item Rag: needed by ObtainRags; K172 value until a recording measures it
+70008,3,608700000,,5000,,placeholder,,,,,,,,,quest item Ancient writings: needed by ObtainAncientWritings; K172 value until a recording measures it
+70008,4,609200000,,5000,,placeholder,,,,,,,,,quest item Devil whip: needed by ObtainDevilWhips; K172 value until a recording measures it
+70009,2,609700000,,5000,,placeholder,,,,,,,,,"quest item Nose ring: needed by ObtainNoseRings, a quest that is switched off in the official data (K219 (3)); K172 value until a recording measures it"
+70010,2,608900000,,5000,,placeholder,,,,,,,,,quest item Book of Corruption: needed by ObtainBookofCorruption; K172 value until a recording measures it
+70014,3,608800000,,5000,,placeholder,,,,,,,,,quest item Bat wing: needed by ObtainBatWings; K172 value until a recording measures it
+70015,3,610200000,,5000,,placeholder,,,,,,,,,quest item Sting: needed by ObtainStings; K172 value until a recording measures it
+70016,2,610100000,,5000,,placeholder,,,,,,,,,quest item Skullhorn: needed by ObtainSkullhorns; K172 value until a recording measures it
+70017,2,609300000,,5000,,placeholder,,,,,,,,,quest item Gravestone: needed by ObtainGravestones; K172 value until a recording measures it
+70018,4,609500000,,5000,,placeholder,,,,,,,,,quest item Lost eye: needed by ObtainLostEyes; K172 value until a recording measures it
+70019,2,610000000,,5000,,placeholder,,,,,,,,,quest item Runic stone: needed by ObtainRunicStones; K172 value until a recording measures it
+70020,2,609400000,,5000,,placeholder,,,,,,,,,quest item Lizardman head: needed by ObtainLizardmanHeads; K172 value until a recording measures it
+70021,2,609000000,,5000,,placeholder,,,,,,,,,"quest item Brain: needed by ObtainBrains, a quest that is switched off in the official data (K219 (3)); K172 value until a recording measures it"
+70023,1,614100000,,5000,,placeholder,,,,,,,,,quest item Hellfires Sword: needed by ObtainHellfiresSword; K172 value until a recording measures it
+70024,1,614000000,,5000,,placeholder,,,,,,,,,quest item Bloodspillers Axe: needed by ObtainBloodspillersAxe; K172 value until a recording measures it
+70025,1,613900000,,5000,,placeholder,,,,,,,,,quest item Undeadlords Staff: needed by ObtainUndeadlordsStaff; K172 value until a recording measures it
+70026,1,613800000,,5000,,placeholder,,,,,,,,,quest item Dragons Egg: needed by ObtainDragonsEgg; K172 value until a recording measures it
+70027,1,613700000,,5000,,placeholder,,,,,,,,,quest item Orc Commanders Helmet: needed by ObtainOrcCommandersHelmet; K172 value until a recording measures it

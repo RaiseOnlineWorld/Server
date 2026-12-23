@@ -31,7 +31,7 @@ fn table_comment(table: &str) -> String {
         "specific_title_bonus" => "Rise: SPESIFIC_TITLE_BONUS",
         "specific_title_bonus_effect" => "Rise: SPESIFIC_TITLE_BONUS.bonus (titleBonuses)",
         "zone_bonus" => "Rise: ZONE_BONUS; no rows (K27)",
-        "gathering_tool_bonus" => "Rise: GATHERING_TOOLBONUS; no rows (K27)",
+        "gathering_tool_bonus" => "Rise: GATHERING_TOOLBONUS",
         "item_list" => "Rise: ItemList; no rows (K27)",
         "upgrade_rate" => return format!("Rise: RATE_INFO_UPGRADE; {OPERATOR}"),
         // monster_drop_table.md section 2 (K143): the comment of content 0022
@@ -105,6 +105,22 @@ fn amended_comment(table: &str, column: &str) -> Option<String> {
         }
         ("monster_drop_slot" | "exchange_reward", "verified_on") => Some(
             "server: new; the day of the recording the chance was measured in; NULL = not measured by a recording (K239)"
+                .to_owned(),
+        ),
+        ("monster_drop_slot", "measured_kills") => Some(
+            "server: new; kills of this monster in the recordings the chance was measured from; NULL = not measured from looted boxes (K266)"
+                .to_owned(),
+        ),
+        ("monster_drop_slot", "measured_boxes") => Some(
+            "server: new; looted boxes the chance was measured on, pooled over the monsters that share it; NULL = not measured from looted boxes (K266)"
+                .to_owned(),
+        ),
+        ("monster_drop_slot", "measured_finds") => Some(
+            "server: new; boxes among measured_boxes that held what the slot gives; NULL = not measured from looted boxes (K266)"
+                .to_owned(),
+        ),
+        ("monster_drop_group_item", "verified_on") => Some(
+            "server: new; the day of the recording the weight was measured in; NULL = not measured by a recording (K239, K266)"
                 .to_owned(),
         ),
         ("monster_drop_group_item", "zone_id") => member("+0x18", "0 = no condition"),
@@ -192,8 +208,9 @@ async fn every_table_and_column_is_as_its_mapping_says_with_its_rise_name() {
     // vacuum guard: 124 imported columns, 4 + 6 + 2 in the empty designs (zone_bonus, gathering_tool_bonus,
     // item_list) and 11 + 2 + 7 + 2 + 17 + 19 + 2 + 7 + 5 = 72 in the operator tables (the member table
     // gained 10 condition columns in content 0022, K144; upgrade_rate its row status in 0045; the
-    // slot and the chest reward their day of measurement in 0160): 208
-    assert_eq!(columns, 208);
+    // slot and the chest reward their day of measurement in 0160; the slot its evidence and the member its day of
+    // measurement in 0174, K266): 212
+    assert_eq!(columns, 212);
 }
 
 async fn constraints(pool: &PgPool, table: &str) -> Vec<String> {
@@ -313,7 +330,7 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
                 "gathering_tool_bonus_item_grade_check",
                 "((item_grade >= 0) AND (item_grade <= 10))",
             ),
-            pk("gathering_tool_bonus", "gathering_tool_bonus_id"),
+            pk("gathering_tool_bonus", "item_id"),
             check(
                 "gathering_tool_bonus_speed_bonus_percent_check",
                 "(speed_bonus_percent >= 0)",

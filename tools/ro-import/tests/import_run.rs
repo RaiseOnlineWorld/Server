@@ -17,7 +17,7 @@ use common::{
 };
 use ro_db::PgPool;
 use ro_db::test_support::TestDb;
-use ro_import::{IMPORT_LOCK_KEY, ImportError, SchemaProblem, run_import};
+use ro_import::{IMPORT_LOCK_KEY, ImportError, LaterTable, SchemaProblem, run_import, run_report};
 
 const NEXT_BUILD: &str = "2027-01-15";
 
@@ -482,6 +482,81 @@ async fn a_failure_within_linked_tables_undoes_all_of_them() {
             "content.c 2026-12-04 1"
         ]
     );
+}
+
+/// `first_build` (K265): the snapshot of an earlier build has no rows for a table whose sources come with a
+/// later client build, so a complete import of it empties the table and records 0 rows (the server then
+/// finds the table imported for that build); from its first build on it is synchronized as usual.
+#[tokio::test]
+async fn a_table_of_a_later_build_is_empty_in_an_earlier_one() {
+    let db = TestDb::pooled().await;
+    let mut fixture = Fixture::new();
+    for table in ["a", "b"] {
+        exec(db.pool(), &simple_table(table)).await;
+    }
+    let later = simple_mapping("b").replace(
+        "key = [\"id\"]",
+        &format!("key = [\"id\"]\nfirst_build = \"{NEXT_BUILD}\""),
+    );
+    fixture
+        .mapping("a", &simple_mapping("a"))
+        .mapping("b", &later)
+        .file("a.jsonl", simple_rows(&[(1, 10)]))
+        .file_of(NEXT_BUILD, "a.jsonl", simple_rows(&[(1, 11)]))
+        .file_of(NEXT_BUILD, "b.jsonl", simple_rows(&[(1, 11)]));
+    exec(db.pool(), "INSERT INTO content.b (id, val) VALUES (5, 50)").await;
+
+    let report = run_import(db.pool(), &fixture.options()).await.unwrap();
+    assert!(report.build_info_updated);
+    let b = report
+        .tables
+        .iter()
+        .find(|t| t.table == "content.b")
+        .unwrap();
+    assert_eq!((report.tables.len(), b.db_rows, b.deleted), (2, 0, 1));
+    assert_eq!(rows_of(db.pool(), "a").await, ["1=10"]);
+    assert!(rows_of(db.pool(), "b").await.is_empty());
+    assert_eq!(
+        meta(db.pool()).await,
+        [
+            format!("content.a {BUILD} 1"),
+            format!("content.b {BUILD} 0")
+        ]
+    );
+    // the report compares a and expects b empty, imported for this build
+    let parity = run_report(db.pool(), &fixture.options()).await.unwrap();
+    assert!(parity.is_parity(), "{parity}");
+    assert_eq!(parity.tables.len(), 1);
+    assert_eq!(
+        parity.later_builds,
+        [LaterTable {
+            table: "content.b".to_owned(),
+            first_build: NEXT_BUILD.to_owned(),
+            db_rows: 0,
+            imported_build: Some(BUILD.to_owned()),
+        }]
+    );
+    exec(db.pool(), "INSERT INTO content.b (id, val) VALUES (6, 60)").await;
+    assert!(
+        !run_report(db.pool(), &fixture.options())
+            .await
+            .unwrap()
+            .is_parity()
+    );
+
+    let mut options = fixture.options();
+    options.only = Some("b".to_owned());
+    let result = run_import(db.pool(), &options).await;
+    assert!(
+        matches!(&result, Err(ImportError::NotInBuild { table, first_build, .. }) if table == "content.b" && first_build == NEXT_BUILD),
+        "{result:?}"
+    );
+
+    run_import(db.pool(), &fixture.options_of(NEXT_BUILD))
+        .await
+        .unwrap();
+    assert_eq!(rows_of(db.pool(), "b").await, ["1=11"]);
+    assert_eq!(build_info(db.pool()).await, [NEXT_BUILD]);
 }
 
 #[tokio::test]

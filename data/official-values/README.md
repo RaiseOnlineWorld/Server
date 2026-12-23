@@ -48,6 +48,39 @@ Tests (plain Python): `python -m unittest discover -s tools/capture-content`. In
 - **A gold level limit** is written only when the measured range refutes ours; the general rule (none from 31 levels above) is in code.
 - **No private data:** the generator refuses a text with an address, a file name or a key.
 
+## The lists of client build 2026-12-17 (`build-2026-12-17/`)
+
+The files above hold the slots of the older lists (build 2026-12-04). The lists of build 2026-12-17 (RATE_INFO_MONSTER,
+RATE_INFO_MONSTER_POOL of `data/builds/2026-12-17`) number some slots differently, so their measured chances have a
+folder and a migration of their own, written by `tools/drop-list-chances/generate.py`:
+
+```
+bash C:/rizeonline/.superpowers/scripts/capture-lock.sh droprates python tools/drop-list-chances/export_boxes.py ^
+    --tool <checkout with tools/drop-tables>/tools/drop-tables --out tools/drop-list-chances/out/boxes-2026-12-17.json
+python tools/drop-list-chances/generate.py --summary tools/drop-list-chances/out/boxes-2026-12-17.json
+```
+
+| File | Holds |
+|---|---|
+| `recorded-boxes.json` | the recording summary the run read: per own looted box monster, day, premium, items, gold and the items the box could not show; nothing private (the generator refuses any other key) |
+| `list-chances.csv` | per (monster, list entry) of every monster with a kill: kills, looted boxes, boxes that could show the entry, finds, the pooled sample, the chance without premium, its interval, confidence and whether it is written |
+| `member-weights.csv` | per (group, item) of every group that fired: fires, finds, share, interval; written only for a group whose every member is measured |
+| `not-in-lists.csv` | items the boxes held that no entry of the monster gives: reported, never imported |
+| `drop-chances.csv` | the copy's chance file on the 2026-12-17 lists (same columns as the one above): its rows that still name the same slot, the hand-set rows on the slot their item or group moved to, and the measured rows. `ro-import copy-drops` must read it instead of the one above from the build switch on |
+| `renamed-targets.csv` | hand-kept, with a source: entries whose item itself changed in the new list (the Snowman's slot 7: 800653000 became 800655000, K266 (3)) |
+| `last-run.md` | the readable report, with the moved chances and the entries that most need more recording |
+
+The migration `migrations/build-2026-12-17/content/9002_measured_list_chances.sql` changes a slot only where the
+imported list row is the build's own (id, monster, item) and the slot still holds what the copy gave it, and a
+group member only where it still holds the copy's placeholder; it moves to `migrations/content` with the build switch
+(as content 0171). It also sets the evidence columns of content 0174 (K266 (1): `measured_kills`, `measured_boxes`,
+`measured_finds` of the slot; `verified_on` of a measured group member) and moves the 20 hand-set chances whose slot
+moved in 17.0.0 (18 Narun quest items, Spider 50036's 0.3 %, the Snowman's slot 7; K266 (3)) to their new slots.
+Dependent weights of one group take the group's weakest status (K266 (2)). The rules are the ones above: good is `observed`, rough `guessed` with its interval, one find
+or none is listed and never written; a decision with a source wins, a quest item's placeholder does not. Tests:
+`python -m unittest discover -s tools/drop-list-chances`; in the database
+`crates/ro-content/tests/official_values.rs`.
+
 ## How it fits the import
 
 Drop slots are operator rows: a new database gets them from `ro-import copy-drops`, after the migrations. So the copy reads `drop-chances.csv` (built into `ro-import`), and the migration changes a database that was copied before. Both end with the same chances. `npc_stat` rows come from migrations alone, so there the migration is enough. The snapshot in `data/builds/` is only read, to check that a slot exists and gives what the row says. No import writes these columns.

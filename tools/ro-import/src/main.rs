@@ -248,6 +248,9 @@ fn check(
     for pending in &result.pending {
         println!("pending: {pending}");
     }
+    for later in &result.later_builds {
+        println!("later build: {later}");
+    }
     for problem in &result.problems {
         println!("FAILED: {problem}");
     }
@@ -303,6 +306,13 @@ fn snapshot(from: &[String], build: BuildArgs, overwrite: bool) -> anyhow::Resul
     let summary = take_snapshot(&options, &SystemClock)?;
     for (source, files) in &summary.matched {
         println!("{files:>4}  {source}");
+    }
+    if !summary.cross_checked.is_empty() {
+        let rows: usize = summary.cross_checked.iter().map(|(_, n)| n).sum();
+        println!(
+            "gamedb = ramtables: {} tables, {rows} rows equal",
+            summary.cross_checked.len()
+        );
     }
     for finding in &summary.findings {
         println!("note: {finding}");

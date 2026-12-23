@@ -92,6 +92,7 @@ binary_id(ro-util)
 | binary_id(ro-ramtables::anchors) | binary_id(ro-ramtables::cli) | binary_id(ro-ramtables::compare)
 | binary_id(ro-ramtables::extract) | binary_id(ro-ramtables::minidump) | binary_id(ro-ramtables::objects)
 | binary_id(ro-ramtables::output) | binary_id(ro-ramtables::pages)
+| binary_id(ro-gamedb) | binary_id(ro-gamedb::bin/ro-gamedb) | binary_id(ro-gamedb::export)
 """
 
 # Need the PostgreSQL test server (RO_TEST_DB_URL, environment or .env). Missing: red, never skipped.

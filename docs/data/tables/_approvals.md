@@ -115,7 +115,7 @@ Decisions K55, K56, K59, K61 and K69; ruling P59. Table names: the proposed desc
 | `content.specific_title_bonus` | 2026-12-07, with data | as designed |
 | `content.specific_title_bonus_effect` | 2026-12-07, with data | as designed |
 | `content.zone_bonus` | 2026-12-07, empty design | as designed |
-| `content.gathering_tool_bonus` | 2026-12-07, empty design | as designed; missing values may come from `docs/research/riserehberi` with approval (K56) |
+| `content.gathering_tool_bonus` | 2026-12-07, empty design; 2026-12-23, rows of the client's game database file (K265 (1)) | imported from build 2026-12-17 on (`first_build`); its bonuses apply until a recording decides |
 | `content.event_gift` | 2026-12-07, empty design; **not created** | superseded by K69, see 14h `event_completion_reward`; Rise source `EVENTGIFT_MANAGER` (SDK `EVENTGIFT_MANAGER`, `EVENTGIFTS_STATUS`) is covered there |
 | `content.item_list` | 2026-12-07, empty design | only `item_id` and `name`; columns of unresolved meaning are not coded (R-PROTO-1) |
 | `content.upgrade_rate` | 2026-12-07, operator table, kind `server_owned` (P59) | as designed |

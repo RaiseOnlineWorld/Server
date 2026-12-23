@@ -7,7 +7,7 @@ Mapping: [`../mapping/monster_drop_group_item.toml`](../mapping/monster_drop_gro
 | Kind | server_owned |
 | Task group | 14e |
 | Table status | guessed (see 2a) |
-| Approval | approved 2026-12-07 as an empty operator table (K61; `_approvals.md`); amendment approved 2026-12-12 (K143, K144: ten condition columns, two changed checks), folded into sections 1–6 by Task 13b (migration content 0022) |
+| Approval | approved 2026-12-07 as an empty operator table (K61; `_approvals.md`); amendment approved 2026-12-12 (K143, K144: ten condition columns, two changed checks), folded into sections 1–6 by Task 13b (migration content 0022); `verified_on` approved 2026-12-23 (K239 (1), K266 (1); migration content 0174) |
 | Extractor | none |
 | Rows | 0 after an import; `ro-import copy-drops` writes the members of the Rise pools (2,949 for build 2026-12-04) |
 
@@ -51,6 +51,7 @@ None.
 | `item_flag` | +0x34 (u8; `ItemFlag` by likeness) | smallint | Flag written to the dropped item (`NpcItemDropList.ItemFlage`); not a condition. A later direct slot of the same kill inherits it (`fpl` §5.3, consequences) | — | ItemFlag | no | guessed |
 | `rune_type` | +0x30 (i32; `RuinType` by likeness) | integer | Rune layout code of the dropped item (`fpl` §5.4): 1, 2, 3, 5–8, 10, 11, 12, 20, 21, 22, 30, 31, 32, 40, 41, 51, 52, 53; 0 = no rune slots. Applied unless the rune cap of `item_drop_limit` is reached. Same name and codes as `monster_drop_slot.rune_type` | — | — | no | guessed |
 | `is_active` | +0x44 (u8; `Status` by likeness) | boolean | false = the member never takes part | — | — | no | guessed |
+| `verified_on` | — | date | The day of the recording the weight was measured in (`tools/drop-list-chances`: a group whose every member was measured; its members take the group's weakest status, K266 (2)). NULL = not measured by a recording: the copy's placeholder or an operator's value | — | — | yes | verified |
 
 The ten condition columns (from `zone_id` on) were added by content 0022; each is `NOT NULL` with a permanent `DEFAULT` = "no condition" (0, `true` for `is_active`), so the copy, which names its columns in its `INSERT`, fills them with the defaults and never compares or changes them (operator values, `monster_drop_slot.md` 2f). Comments (N-24), for example `'Rise: unnamed group member field +0x18 (generator 0x1457921B0, fpl 5.3); 0 = no condition'`, with `; enum: Nation` / `; enum: ItemFlag` where they apply. Loaded as `ro_content::MonsterGroupMember` (`DropMember`, `MemberConditions`, `ItemFlag`, `RuneLayout`, `is_active`).
 

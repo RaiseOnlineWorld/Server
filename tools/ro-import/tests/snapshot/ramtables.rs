@@ -29,7 +29,7 @@ fn ramtables_files_come_from_the_first_dump_by_name_and_only_the_listed_tables()
     assert_eq!(manifest.source_root[RAMTABLES_ORIGIN], DUMPS[0]);
     assert_eq!(
         manifest.generated_by,
-        "ro-import snapshot --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-04"
+        "ro-import snapshot --from gamedb=<gamedb> --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-04"
     );
 }
 

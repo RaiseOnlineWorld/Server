@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
+use ro_util::ClientBuild;
 use serde::Deserialize;
 
 use crate::ident::TableName;
@@ -126,6 +127,10 @@ pub struct Mapping {
     /// Natural key in primary key order; empty for non-imported kinds.
     pub key: Vec<String>,
     pub duplicates: Duplicates,
+    /// The first client build whose snapshot holds the sources (`first_build`, `_format.md` section 2): an
+    /// import of an earlier build leaves the table as it is, and `check-mappings` of an earlier manifest does
+    /// not look for its files. `None`: every build.
+    pub first_build: Option<ClientBuild>,
     /// Empty for non-imported kinds.
     pub sources: Vec<SourceBlock>,
     /// In migration order.
@@ -215,6 +220,12 @@ pub struct Column {
 }
 
 impl Mapping {
+    /// Whether the snapshot of `build` holds the sources: builds are compared as text, which is their order
+    /// for the date names (`YYYY-MM-DD`).
+    pub fn in_build(&self, build: &ClientBuild) -> bool {
+        self.first_build.as_ref().is_none_or(|first| first <= build)
+    }
+
     /// The columns of the key, in key order.
     pub fn key_columns(&self) -> impl Iterator<Item = &Column> {
         self.key

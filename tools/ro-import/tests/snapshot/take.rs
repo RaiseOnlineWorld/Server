@@ -17,8 +17,13 @@ fn snapshot_copies_the_listed_files_byte_for_byte_and_describes_them() {
     let summary = pipeline.take().unwrap();
     assert_eq!(summary.dir, pipeline.target());
     assert!(summary.matched.contains(&("ITEMEXT_*.jsonl", 4)));
-    assert_eq!(summary.matched.len(), EXPORTED.len() + RAM_LISTED_ENTRIES);
+    assert_eq!(
+        summary.matched.len(),
+        EXPORTED.len() + RAM_LISTED_ENTRIES + GAMEDB_LISTED.len()
+    );
     assert!(summary.findings.is_empty() && !summary.manifest_kept);
+    // K265: the table both origins hold was compared (another row order, equal)
+    assert_eq!(summary.cross_checked, [(GAMEDB_SHARED.to_owned(), 3)]);
 
     let manifest = pipeline.manifest();
     assert_eq!(manifest.client_build, build("2026-12-04"));
@@ -26,6 +31,7 @@ fn snapshot_copies_the_listed_files_byte_for_byte_and_describes_them() {
     assert_eq!(
         manifest.source_root,
         BTreeMap::from([
+            (GAMEDB_ORIGIN.to_owned(), "game-db".to_owned()),
             (RAMTABLES_ORIGIN.to_owned(), DUMPS[0].to_owned()),
             (UEXPORT_ORIGIN.to_owned(), "pipeline".to_owned()),
         ])
@@ -36,8 +42,18 @@ fn snapshot_copies_the_listed_files_byte_for_byte_and_describes_them() {
     assert_eq!(of(RAMTABLES_ORIGIN), RAM_LISTED.len() + 2 + 1);
     assert_eq!(
         manifest.files.len(),
-        EXPORTED.len() + RAM_LISTED.len() + 2 + 1
+        EXPORTED.len() + RAM_LISTED.len() + 2 + 1 + GAMEDB_LISTED.len()
     );
+    for file in GAMEDB_LISTED {
+        let target = format!("game_db_{file}");
+        let entry = manifest.files.iter().find(|f| f.path == target).unwrap();
+        assert_eq!(
+            (entry.origin.as_str(), entry.rows),
+            (GAMEDB_ORIGIN, Some(2))
+        );
+        let original = fs::read(pipeline.game_db_root().join(file)).unwrap();
+        assert_eq!(fs::read(pipeline.target().join(&target)).unwrap(), original);
+    }
     assert!(manifest.files.is_sorted_by(|a, b| a.path < b.path));
     for path in EXPORTED {
         let original = fs::read(pipeline.root().join(path)).unwrap();
@@ -206,4 +222,41 @@ fn a_fresh_clone_is_filled_only_with_the_files_of_its_manifest() {
     let summary = take_snapshot(&pipeline.options(true), &later).unwrap();
     assert!(!summary.manifest_kept);
     assert_eq!(pipeline.manifest().created_at, "2026-12-07T00:00:01Z");
+}
+
+/// K265: the database file and the RAM dump are two readings of the same tables; a difference stops the
+/// snapshot before anything is copied.
+#[test]
+fn a_gamedb_table_that_differs_from_the_ram_dump_stops_the_snapshot() {
+    let pipeline = Pipeline::new();
+    pipeline.write_game_db(
+        &format!("{GAMEDB_SHARED}.jsonl"),
+        "{\"Num\":3}\n{\"Num\":2}\n{\"Num\":4}\n",
+    );
+    assert!(matches!(
+        pipeline.take(),
+        Err(SnapshotError::OriginsDiffer { table, .. }) if table == GAMEDB_SHARED
+    ));
+    assert!(pipeline.builds_entries().is_empty());
+}
+
+#[test]
+fn the_gamedb_origin_needs_its_own_root_of_the_build() {
+    let pipeline = Pipeline::new();
+    let mut options = pipeline.options(false);
+    options.roots.remove(GAMEDB_ORIGIN);
+    let clock = ManualClock::new(NOW_MILLIS);
+    assert!(matches!(
+        take_snapshot(&options, &clock),
+        Err(SnapshotError::MissingRoot(name)) if name == GAMEDB_ORIGIN
+    ));
+    // the RAM dump's directory given as the gamedb root
+    options
+        .roots
+        .insert(GAMEDB_ORIGIN.to_owned(), pipeline.ram_root().join(DUMPS[0]));
+    assert!(matches!(
+        take_snapshot(&options, &clock),
+        Err(SnapshotError::GameDbExport { .. })
+    ));
+    assert!(pipeline.builds_entries().is_empty());
 }

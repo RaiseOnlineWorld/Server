@@ -57,6 +57,7 @@ pub const IMPORTED_TABLES: &[&str] = &[
     "content.gathering_equipment",
     "content.gathering_object",
     "content.gathering_tool",
+    "content.gathering_tool_bonus",
     "content.item",
     "content.item_base",
     "content.item_change",

@@ -63,6 +63,45 @@ fn a_skill_takes_the_place_of_a_hit_at_its_chance() {
     );
 }
 
+/// A swing's skill waits for its cooldown (`SPELL` 2.5 s, longer than a swing): in between the swings hit.
+#[test]
+fn a_skill_waits_for_its_cooldown() {
+    let (mut w, npc, home) = swinger(&[(SPELL, 100)]);
+    w.add_player(1, east(home, 300.0));
+    let mut casts = Vec::new();
+    let mut hits = 0;
+    let end = w.elapsed() + secs(20);
+    while w.elapsed() < end {
+        for effect in w.peek() {
+            match effect {
+                Effect::NpcCast { .. } => casts.push(w.elapsed()),
+                Effect::NpcAttack { .. } => {
+                    hits += 1;
+                    let cooldowns = &w.npc(npc).unit.combat.cooldowns;
+                    let now = w.clock.now() + TICK;
+                    assert!(
+                        cooldowns.until(MagicId(SPELL), now).is_some(),
+                        "a hit while it cools only"
+                    );
+                }
+                _ => {}
+            }
+        }
+        w.step();
+    }
+    assert!(
+        casts.len() >= 4 && hits >= 4,
+        "vacuum guard: {} casts, {hits} hits",
+        casts.len()
+    );
+    for pair in casts.windows(2) {
+        assert!(
+            pair[1] - pair[0] >= Duration::from_millis(2500),
+            "{casts:?}"
+        );
+    }
+}
+
 /// Two skills share the swings: 50 and 50 leave no hit, and both land.
 #[test]
 fn two_skills_share_the_swings() {

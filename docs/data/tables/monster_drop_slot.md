@@ -7,7 +7,7 @@ Mapping: [`../mapping/monster_drop_slot.toml`](../mapping/monster_drop_slot.toml
 | Kind | server_owned |
 | Task group | 14e |
 | Table status | verified (the meanings); the values come from recordings and decisions (K238, `data/official-values/`) |
-| Approval | approved 2026-12-07 as an empty operator table (K61; `_approvals.md`); amendment approved 2026-12-12 (K143, K144), folded into sections 1–6 by Task 13b (migration content 0022); `verified_on` approved 2026-12-22 (K239; migration content 0160) |
+| Approval | approved 2026-12-07 as an empty operator table (K61; `_approvals.md`); amendment approved 2026-12-12 (K143, K144), folded into sections 1–6 by Task 13b (migration content 0022); `verified_on` approved 2026-12-22 (K239; migration content 0160); `measured_kills`, `measured_boxes`, `measured_finds` approved 2026-12-23 (K266 (1); migration content 0174), written only by the generated migrations (`tools/drop-list-chances`), never read by the loader |
 | Extractor | none |
 | Rows | 0 after an import; `ro-import copy-drops` writes one slot per display row (3,706 for build 2026-12-04) |
 
@@ -37,6 +37,9 @@ None any more: the scale, the per-slot roll and the group rule come from the bod
 | `drop_rate` | `sPercent` | integer | Chance of 10,000 that the slot fires: a roll 1..10000 fires it when it is at most the chance; every bonus (event, premium, item, rune `+0xB9C`) is a percentage of this value, added. 0 = drops nothing (K238), NULL = nobody entered a chance; both are the client's 0: the slot is skipped without a draw. The name is kept (K144, a recorded exception to N-15); the unit is in the comment | basis points | — | yes | verified |
 | `rune_type` | `RuinType` | integer | Rune layout code of a direct item of this slot (`fpl` §5.4): 1, 2, 3, 5–8, 10, 11, 12, 20, 21, 22, 30, 31, 32, 40, 41, 51, 52, 53; 0 = no rune slots | — | — | no | verified (meaning); the copy's 0 is the operator's start value |
 | `verified_on` | — | date | The day of the recording the chance was measured in; a later measurement writes its own day. NULL = not measured by a recording: a placeholder, or a value from patch notes or research, whose source stands in `data/official-values/` (K239) | — | — | yes | verified |
+| `measured_kills` | — | integer | Kills of this monster in the recordings the chance was measured from (K266 (1)) | — | — | yes | verified |
+| `measured_boxes` | — | integer | Looted boxes the chance was measured on: the boxes that could show what the slot gives, pooled over the monsters that share one chance (K238). NULL = not measured from looted boxes (a placeholder, a decision, an official table) | — | — | yes | verified |
+| `measured_finds` | — | integer | Boxes among `measured_boxes` that held what the slot gives | — | — | yes | verified |
 
 Comments (N-24; migration content 0022): `drop_rate` `'Rise: sPercent; unit: basis points'`, `rune_type` `'Rise: RuinType; rune layout code (fpl 5.4)'`. Loaded as `ro_content::DropSlotDef` (`DropRate(u16)`, `RuneLayout`).
 

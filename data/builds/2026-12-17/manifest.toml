@@ -1,10 +1,11 @@
 # Files of one client build snapshot. Written by `ro-import snapshot`; do not edit.
 # The files themselves are not in git (spec 18.4).
 client_build = "2026-12-17"
-created_at = "2026-12-23T02:09:24Z"
-generated_by = "ro-import snapshot --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-17"
+created_at = "2026-12-23T10:35:37Z"
+generated_by = "ro-import snapshot --from gamedb=<gamedb> --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-17"
 
 [source_root]
+gamedb = "2026-12-17"
 ramtables = "dump2-inzone-17.0.0"
 uexport = "2026-12-17"
 
@@ -539,6 +540,12 @@ path = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl"
 origin = "ramtables"
 sha256 = "7e5066e420b2cf1910ad9fd836d2482b4bf8901061438cb903cce6b3428977cc"
 rows = 21
+
+[[file]]
+path = "game_db_GATHERING_TOOLBONUS.jsonl"
+origin = "gamedb"
+sha256 = "c3d1371961b5731f58a4cf37db1959371a5fbd1f0a7e70a04487938bd153b53a"
+rows = 704
 
 [[file]]
 path = "schema/client_schema.sql"

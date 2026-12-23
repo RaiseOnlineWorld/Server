@@ -1,26 +1,22 @@
 //! Unit tests of taking a snapshot: interruption, several roots, the root label.
 
 use super::*;
-use crate::snapshot::list::{PROTOTYPE_ORIGIN, UEXPORT_ORIGIN};
+use crate::snapshot::list::{GAMEDB_ORIGIN, PROTOTYPE_ORIGIN, UEXPORT_ORIGIN};
 use ro_util::ManualClock;
 
 #[test]
 fn an_interrupted_copy_never_shows_a_directory_that_looks_complete() {
     let temp = tempfile::tempdir().unwrap();
-    let roots: BTreeMap<String, PathBuf> = [RAMTABLES_ORIGIN, UEXPORT_ORIGIN]
+    let roots: BTreeMap<String, PathBuf> = [GAMEDB_ORIGIN, RAMTABLES_ORIGIN, UEXPORT_ORIGIN]
         .map(|origin| (origin.to_owned(), temp.path().join(origin)))
         .into();
-    fs::create_dir_all(&roots[RAMTABLES_ORIGIN]).unwrap();
-    fs::write(
-        roots[RAMTABLES_ORIGIN].join("inventory.json"),
-        "{\"build\": \"b\"}",
-    )
-    .unwrap();
+    fake_dumps(&roots, "b");
     for listed in LISTED {
         let path = roots[listed.origin].join(listed.source.replace('*', "X"));
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, "{}\n").unwrap();
     }
+    shared_table(&roots, "{\"a\":1}\n", "{\"a\":1}\n");
     let options = SnapshotOptions {
         roots,
         builds_dir: temp.path().join("builds"),
@@ -59,6 +55,92 @@ fn an_interrupted_copy_never_shows_a_directory_that_looks_complete() {
     assert!(matches!(result, Err(SnapshotError::SourceChanged(_))));
     take_snapshot(&options, &clock).unwrap();
     assert!(finished.join(MANIFEST_FILE).exists());
+}
+
+/// The inventories of a `ramtables` dump and a `gamedb` export of `build`.
+fn fake_dumps(roots: &BTreeMap<String, PathBuf>, build: &str) {
+    for origin in [RAMTABLES_ORIGIN, GAMEDB_ORIGIN] {
+        fs::create_dir_all(&roots[origin]).unwrap();
+    }
+    fs::write(
+        roots[RAMTABLES_ORIGIN].join("inventory.json"),
+        format!("{{\"build\": \"{build}\"}}"),
+    )
+    .unwrap();
+    fs::write(
+        roots[GAMEDB_ORIGIN].join("inventory.json"),
+        format!(
+            "{{\"tool\": \"ro-gamedb\", \"build\": \"{build}\", \"tables\": [{{\"name\": \"SHARED\", \"file\": \"SHARED.jsonl\"}}]}}"
+        ),
+    )
+    .unwrap();
+}
+
+/// A table that both origins hold (and the list does not take).
+fn shared_table(roots: &BTreeMap<String, PathBuf>, gamedb: &str, ramtables: &str) {
+    fs::write(roots[GAMEDB_ORIGIN].join("SHARED.jsonl"), gamedb).unwrap();
+    fs::write(roots[RAMTABLES_ORIGIN].join("SHARED.jsonl"), ramtables).unwrap();
+}
+
+/// K265: the database file and the RAM dump disagree, so nothing is copied; when they agree, the summary
+/// names the compared table.
+#[test]
+fn the_gamedb_export_and_the_ram_dump_must_agree_before_anything_is_copied() {
+    let temp = tempfile::tempdir().unwrap();
+    let roots: BTreeMap<String, PathBuf> = [GAMEDB_ORIGIN, RAMTABLES_ORIGIN, UEXPORT_ORIGIN]
+        .map(|origin| (origin.to_owned(), temp.path().join(origin)))
+        .into();
+    fake_dumps(&roots, "b");
+    for listed in LISTED {
+        let path = roots[listed.origin].join(listed.source.replace('*', "X"));
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "{}\n").unwrap();
+    }
+    shared_table(&roots, "{\"a\":1}\n{\"a\":2}\n", "{\"a\":2}\n{\"a\":3}\n");
+    let options = SnapshotOptions {
+        roots: roots.clone(),
+        builds_dir: temp.path().join("builds"),
+        build: ClientBuild::new("b").unwrap(),
+        overwrite: false,
+    };
+    let clock = ManualClock::new(0);
+    let result = take_with(LISTED, &options, &clock, &mut |_, _, _| {
+        panic!("nothing may be copied when the origins differ")
+    });
+    assert!(
+        matches!(&result, Err(SnapshotError::OriginsDiffer { table, .. }) if table == "SHARED"),
+        "{result:?}"
+    );
+    assert!(!options.builds_dir.exists());
+
+    shared_table(&roots, "{\"a\":1}\n{\"a\":2}\n", "{\"a\":2}\n{\"a\":1}\n");
+    let summary = take_snapshot(&options, &clock).unwrap();
+    assert_eq!(summary.cross_checked, [("SHARED".to_owned(), 2)]);
+    let text = fs::read_to_string(summary.dir.join(MANIFEST_FILE)).unwrap();
+    let manifest = Manifest::parse(&text).unwrap();
+    let game_db: Vec<&str> = manifest
+        .files
+        .iter()
+        .filter(|f| f.origin == GAMEDB_ORIGIN)
+        .map(|f| f.path.as_str())
+        .collect();
+    assert_eq!(game_db, ["game_db_GATHERING_TOOLBONUS.jsonl"]);
+
+    // an export of another build is refused
+    fake_dumps(&roots, "b");
+    fs::write(
+        roots[GAMEDB_ORIGIN].join("inventory.json"),
+        "{\"tool\": \"ro-gamedb\", \"build\": \"c\", \"tables\": []}",
+    )
+    .unwrap();
+    let again = SnapshotOptions {
+        overwrite: true,
+        ..options
+    };
+    assert!(matches!(
+        take_with(LISTED, &again, &clock, &mut copy),
+        Err(SnapshotError::GameDbExport { .. })
+    ));
 }
 
 #[test]

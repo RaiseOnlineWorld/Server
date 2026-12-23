@@ -14,6 +14,7 @@ pub(super) struct RawMapping {
     pub origin: Option<String>,
     pub key: Option<Vec<String>>,
     pub duplicates: Option<Duplicates>,
+    pub first_build: Option<String>,
     pub source: Option<Vec<RawSource>>,
     pub column: Option<Vec<RawColumn>>,
     #[serde(default)]

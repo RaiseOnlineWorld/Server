@@ -40,6 +40,8 @@ pub enum MappingError {
     NotAllowedForKind { element: String, kind: Kind },
     #[error("`{element}` is required for kind `{kind}`")]
     RequiredForKind { element: String, kind: Kind },
+    #[error("first_build `{value}` is not a client build name")]
+    FirstBuild { value: String },
     #[error("source block {block}: exactly one of `table` and `no_table_reason` is required")]
     TableOrReason { block: usize },
     #[error("source block {block}: `params` without `extractor`")]

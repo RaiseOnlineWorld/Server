@@ -41,6 +41,6 @@ pub use error::{CoverageProblem, ImportError, SchemaProblem};
 pub use import::{ImportReport, RegistryReport, TableImport, run_import};
 pub use prepare::ImportOptions;
 pub use report::{
-    NullColumn, OrphanSettings, ParityReport, PendingReference, RangeOutliers, ReferenceViolations,
-    TableParity, run_report,
+    LaterTable, NullColumn, OrphanSettings, ParityReport, PendingReference, RangeOutliers,
+    ReferenceViolations, TableParity, run_report,
 };

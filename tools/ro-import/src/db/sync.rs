@@ -187,6 +187,14 @@ pub(crate) async fn lock_tables(
     Ok(())
 }
 
+/// Deletes every row of a locked table (a table of a later build, `first_build`). Returns the deleted rows.
+pub(crate) async fn empty_table(
+    conn: &mut PgConnection,
+    table: &TableName,
+) -> Result<u64, sqlx::Error> {
+    execute(conn, format!("DELETE FROM {}", table.quoted())).await
+}
+
 /// Synchronizes the tables of one group, parents first. The tables are locked with [`lock_tables`] and
 /// the temporary tables are loaded.
 pub(crate) async fn sync_group(
@@ -301,6 +309,14 @@ async fn refuse_referenced(conn: &mut PgConnection, t: &TableSql) -> Result<(), 
 /// Number of rows of the table.
 pub(crate) async fn count_rows(conn: &mut PgConnection, t: &TableSql) -> Result<i64, sqlx::Error> {
     count(conn, format!("SELECT count(*) FROM {}", t.table)).await
+}
+
+/// The rows of a table that no source is loaded for (a table of a later build, `first_build`).
+pub(crate) async fn table_rows(
+    conn: &mut PgConnection,
+    table: &TableName,
+) -> Result<i64, sqlx::Error> {
+    count(conn, format!("SELECT count(*) FROM {}", table.quoted())).await
 }
 
 /// Compares the table with the loaded source rows.

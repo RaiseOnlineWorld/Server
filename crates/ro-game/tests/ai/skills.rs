@@ -392,6 +392,53 @@ fn a_shown_cast_ends_with_a_lock_a_lost_target_or_a_death() {
     }
 }
 
+/// A cast whose target is lost ends with it: a monster walking home that is struck takes up the fight, not
+/// the old cast.
+#[test]
+fn a_cast_of_a_lost_target_does_not_come_back() {
+    let row = AgreeTurn {
+        marked: true,
+        maximum_trigger_count: 1,
+        ..turn(AiAgreeModeAtack::CenterRegionSkill, AREA)
+    };
+    let (mut w, npc, home) = caster(vec![row]);
+    let p = w.add_player(1, east(home, 300.0));
+    assert!(
+        w.run_until(secs(4), |w| w.npc(npc).memory.turns.casting.is_some()),
+        "vacuum guard: shown"
+    );
+    // Away from home, so that the loss sends it walking back, not to rest (which starts every turn anew).
+    let away = east(home, 2000.0);
+    w.instance.apply(&mut vec![Effect::MoveTo {
+        unit: UnitRef::Npc(npc),
+        position: away,
+        yaw_deg: None,
+    }]);
+    w.move_player(p, east(away, 300.0));
+    w.instance.player_mut(p).unwrap().abnormal_type = AbnormalType::Blinking;
+    assert!(
+        w.run_until(secs(2), |w| matches!(w.npc(npc).ai, AiState::Return { .. })),
+        "vacuum guard: it walks home"
+    );
+    w.instance.player_mut(p).unwrap().abnormal_type = AbnormalType::Normal;
+    w.instance.apply(&mut vec![Effect::Damage {
+        from: UnitRef::Player(p),
+        to: UnitRef::Npc(npc),
+        amount: 1,
+        kind: ro_game::combat::DamageKind::Basic,
+        magic: None,
+    }]);
+    assert!(
+        w.run_until(secs(2), |w| matches!(
+            w.npc(npc).ai,
+            AiState::Chase { .. } | AiState::Attack { .. }
+        )),
+        "vacuum guard: it fights again"
+    );
+    let lands = landed(&watch(&mut w, secs(5)));
+    assert!(lands.is_empty(), "{lands:?}");
+}
+
 /// The areas thrown around the monster land one after the other at places shown before; it stands for the
 /// first only.
 #[test]
