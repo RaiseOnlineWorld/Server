@@ -1,0 +1,31 @@
+target = "content.profession"
+kind = "imported"
+status = "verified"
+basis = "19 MMOCraftInfoLevel data assets (CareerDatabase/*, FishSystem/FishAsset/FishCrafting) exported read-only from the client paks; SDK MMOCraftInfoLevel"
+key = ["profession_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "MMOCraftInfoLevel", fields = "Type=0|CraftGrup=0", enum_fields = "Type|CraftGrup", drop = "Icon|MainIcon|LifeSkillIcon|IconHover|IconSelected=client icons;Status=meaning unresolved (R-PROTO-1)", child = "ExpLevel" }
+
+[[column]]
+target = "profession_asset"
+source = "_asset"
+ty = "text"
+note = "object path of the career asset; recipes and fishing areas reference it (CraftLevelInfo)"
+
+[[column]]
+target = "crafting_type"
+source = "Type"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "profession; unique; Others has MaxCraft (19)"
+
+[[column]]
+target = "profession_group"
+source = "CraftGrup"
+ty = "smallint"
+enum = "CraftSytemGrup"
+note = "0 Professions (crafting), 1 Gatherings; absent in the 11 crafting assets = native default 0 (memory dump)"

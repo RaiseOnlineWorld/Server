@@ -1,0 +1,11 @@
+target = "content.quest_disabled_hash"
+kind = "schema_only"
+status = "verified"
+basis = "client code; structure only (K27)"
+origin = "client list at 0x14C33F8E8, maintained by a console command (hash, on/off) at 0x14570B760; no rows in the client"
+
+[[column]]
+target = "quest_hash"
+original = "QuestHash"
+ty = "integer"
+note = "client code 0x1455E7060, 0x1455CDA00"

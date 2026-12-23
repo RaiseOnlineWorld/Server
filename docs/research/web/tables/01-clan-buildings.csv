@@ -1,0 +1,347 @@
+building,level,server,effect_as_named,member_slots_added,clan_grade,prerequisites,gold_coins,battle_points,blueprints_count,upgrade_time_seconds,source
+Main Hall,1,Aarvad,"Max Members +1, Grade 1",1,1,none,40000,20000,0,6,F31129
+Main Hall,1,Galantis,"Max Members +1, Grade 1",1,1,none,800000,40000,0,12,F31129
+Main Hall,2,Aarvad,"Max Members +1, Grade 1",1,1,none,160000,80000,0,300,F31129
+Main Hall,2,Galantis,"Max Members +1, Grade 1",1,1,none,3200000,160000,0,600,F31129
+Main Hall,3,Aarvad,"Max Members +1, Grade 2",1,2,"Library Lv2, Treasury Lv2",280000,140000,0,1200,F31129
+Main Hall,3,Galantis,"Max Members +1, Grade 2",1,2,"Library Lv2, Treasury Lv2",5600000,280000,0,2400,F31129
+Main Hall,4,Aarvad,"Max Members +1, Grade 2",1,2,"Library Lv3, Treasury Lv3",480000,240000,0,3600,F31129
+Main Hall,4,Galantis,"Max Members +1, Grade 2",1,2,"Library Lv3, Treasury Lv3",9600000,480000,0,7200,F31129
+Main Hall,5,Aarvad,"Max Members +2, Grade 3",2,3,"Library Lv4, Treasury Lv4",840000,420000,1,9600,F31129
+Main Hall,5,Galantis,"Max Members +2, Grade 3",2,3,"Library Lv4, Treasury Lv4",16800000,840000,4,19200,F31129
+Main Hall,6,Aarvad,"Max Members +2, Grade 3",2,3,"Library Lv5, Treasury Lv5",2000000,840000,2,28800,F31129
+Main Hall,6,Galantis,"Max Members +2, Grade 3",2,3,"Library Lv5, Treasury Lv5",40000000,1680000,8,57600,F31129
+Main Hall,7,Aarvad,"Max Members +2, Grade 3",2,3,"Library Lv6, Treasury Lv6",4000000,1280000,3,72000,F31129
+Main Hall,7,Galantis,"Max Members +2, Grade 3",2,3,"Library Lv6, Treasury Lv6",80000000,2560000,12,144000,F31129
+Main Hall,8,Aarvad,"Max Members +2, Grade 4",2,4,"Library Lv7, Treasury Lv7",6000000,1920000,5,172800,F31129
+Main Hall,8,Galantis,"Max Members +2, Grade 4",2,4,"Library Lv7, Treasury Lv7",120000000,3840000,20,345600,F31129
+Main Hall,9,Aarvad,"Max Members +3, Grade 4",3,4,"Library Lv8, Treasury Lv8",12000000,3200000,8,403200,F31129
+Main Hall,9,Galantis,"Max Members +3, Grade 4",3,4,"Library Lv8, Treasury Lv8",240000000,6400000,32,806400,F31129
+Main Hall,10,Aarvad,"Max Members +3, Grade 5",3,5,"Library Lv9, Treasury Lv9",20000000,5400000,13,864000,F31129
+Main Hall,10,Galantis,"Max Members +3, Grade 5",3,5,"Library Lv9, Treasury Lv9",400000000,10800000,52,1728000,F31129
+Main Hall,11,Aarvad,"Max Members +3, Grade 5",3,5,"Library Lv10, Treasury Lv10",60000000,12600000,21,1008000,F31129
+Main Hall,11,Galantis,"Max Members +3, Grade 5",3,5,"Library Lv10, Treasury Lv10",1200000000,25200000,84,2016000,F31129
+Main Hall,12,Aarvad,"Max Members +3, Grade 6",3,6,"Library Lv11, Treasury Lv11",80000000,16200000,34,1152000,F31129
+Main Hall,12,Galantis,"Max Members +3, Grade 6",3,6,"Library Lv11, Treasury Lv11",1600000000,32400000,136,2304000,F31129
+Treasury - Gold Mine,1,Aarvad,Gold Bonus 1%,,,none,60000,0,0,6,F31129
+Treasury - Gold Mine,1,Galantis,Gold Bonus 1%,,,none,1200000,0,0,12,F31129
+Treasury - Gold Mine,2,Aarvad,Gold Bonus 2%,,,none,140000,0,0,240,F31129
+Treasury - Gold Mine,2,Galantis,Gold Bonus 2%,,,none,2800000,0,0,480,F31129
+Treasury - Gold Mine,3,Aarvad,Gold Bonus 3%,,,"Main Hall 3, Tavern Lv3",200000,0,0,960,F31129
+Treasury - Gold Mine,3,Galantis,Gold Bonus 3%,,,"Main Hall 3, Tavern Lv3",4000000,0,0,1920,F31129
+Treasury - Gold Mine,4,Aarvad,Gold Bonus 4%,,,"Main Hall 4, Tavern Lv4",340000,0,0,2880,F31129
+Treasury - Gold Mine,4,Galantis,Gold Bonus 4%,,,"Main Hall 4, Tavern Lv4",6800000,0,0,5760,F31129
+Treasury - Gold Mine,5,Aarvad,Gold Bonus 5%,,,"Main Hall 5, Tavern Lv5",540000,0,0,7680,F31129
+Treasury - Gold Mine,5,Galantis,Gold Bonus 5%,,,"Main Hall 5, Tavern Lv5",10800000,0,0,15360,F31129
+Treasury - Gold Mine,6,Aarvad,Gold Bonus 6%,,,"Main Hall 6, Tavern Lv6",880000,0,0,23040,F31129
+Treasury - Gold Mine,6,Galantis,Gold Bonus 6%,,,"Main Hall 6, Tavern Lv6",17600000,0,0,46080,F31129
+Treasury - Gold Mine,7,Aarvad,Gold Bonus 7%,,,"Main Hall 7, Tavern Lv7",1420000,0,1,57600,F31129
+Treasury - Gold Mine,7,Galantis,Gold Bonus 7%,,,"Main Hall 7, Tavern Lv7",28400000,0,4,115200,F31129
+Treasury - Gold Mine,8,Aarvad,Gold Bonus 8%,,,"Main Hall 8, Tavern Lv8",2300000,0,2,136800,F31129
+Treasury - Gold Mine,8,Galantis,Gold Bonus 8%,,,"Main Hall 8, Tavern Lv8",46000000,0,8,273600,F31129
+Treasury - Gold Mine,9,Aarvad,Gold Bonus 10%,,,"Main Hall 9, Tavern Lv9",3700000,0,3,324000,F31129
+Treasury - Gold Mine,9,Galantis,Gold Bonus 10%,,,"Main Hall 9, Tavern Lv9",74000000,0,12,648000,F31129
+Treasury - Gold Mine,10,Aarvad,Gold Bonus 12%,,,"Main Hall 10, Tavern Lv10",6000000,0,5,698400,F31129
+Treasury - Gold Mine,10,Galantis,Gold Bonus 12%,,,"Main Hall 10, Tavern Lv10",120000000,0,20,1396800,F31129
+Treasury - Gold Mine,11,Aarvad,Gold Bonus 15%,,,"Main Hall 11, Tavern Lv11",10000000,0,8,720000,F31129
+Treasury - Gold Mine,11,Galantis,Gold Bonus 15%,,,"Main Hall 11, Tavern Lv11",200000000,0,32,1440000,F31129
+Treasury - Gold Mine,12,Aarvad,Gold Bonus 18%,,,"Main Hall 12, Tavern Lv12",15000000,0,13,792000,F31129
+Treasury - Gold Mine,12,Galantis,Gold Bonus 18%,,,"Main Hall 12, Tavern Lv12",300000000,0,52,1584000,F31129
+Library - Sanctuary,1,Aarvad,XP Bonus 1%,,,none,60000,0,0,6,F31129
+Library - Sanctuary,1,Galantis,XP Bonus 1%,,,none,1200000,0,0,12,F31129
+Library - Sanctuary,2,Aarvad,XP Bonus 2%,,,none,140000,0,0,240,F31129
+Library - Sanctuary,2,Galantis,XP Bonus 2%,,,none,2800000,0,0,480,F31129
+Library - Sanctuary,3,Aarvad,XP Bonus 3%,,,"Main Hall 3, Monastery+Armory Lv3",200000,0,0,960,F31129
+Library - Sanctuary,3,Galantis,XP Bonus 3%,,,"Main Hall 3, Monastery+Armory Lv3",4000000,0,0,1920,F31129
+Library - Sanctuary,4,Aarvad,XP Bonus 4%,,,"Main Hall 4, Monastery+Armory Lv4",340000,0,0,2880,F31129
+Library - Sanctuary,4,Galantis,XP Bonus 4%,,,"Main Hall 4, Monastery+Armory Lv4",6800000,0,0,5760,F31129
+Library - Sanctuary,5,Aarvad,XP Bonus 5%,,,"Main Hall 5, Monastery+Armory Lv5",540000,0,0,7680,F31129
+Library - Sanctuary,5,Galantis,XP Bonus 5%,,,"Main Hall 5, Monastery+Armory Lv5",10800000,0,0,15360,F31129
+Library - Sanctuary,6,Aarvad,XP Bonus 6%,,,"Main Hall 6, Monastery+Armory Lv6",880000,0,0,23040,F31129
+Library - Sanctuary,6,Galantis,XP Bonus 6%,,,"Main Hall 6, Monastery+Armory Lv6",17600000,0,0,46080,F31129
+Library - Sanctuary,7,Aarvad,XP Bonus 7%,,,"Main Hall 7, Monastery+Armory Lv7",1420000,0,1,57600,F31129
+Library - Sanctuary,7,Galantis,XP Bonus 7%,,,"Main Hall 7, Monastery+Armory Lv7",28400000,0,4,115200,F31129
+Library - Sanctuary,8,Aarvad,XP Bonus 8%,,,"Main Hall 8, Monastery+Armory Lv8",2300000,0,2,136800,F31129
+Library - Sanctuary,8,Galantis,XP Bonus 8%,,,"Main Hall 8, Monastery+Armory Lv8",46000000,0,8,273600,F31129
+Library - Sanctuary,9,Aarvad,XP Bonus 10%,,,"Main Hall 9, Monastery+Armory Lv9",3700000,0,3,324000,F31129
+Library - Sanctuary,9,Galantis,XP Bonus 10%,,,"Main Hall 9, Monastery+Armory Lv9",74000000,0,12,648000,F31129
+Library - Sanctuary,10,Aarvad,XP Bonus 12%,,,"Main Hall 10, Monastery+Armory Lv10",6000000,0,5,698400,F31129
+Library - Sanctuary,10,Galantis,XP Bonus 12%,,,"Main Hall 10, Monastery+Armory Lv10",120000000,0,20,1396800,F31129
+Library - Sanctuary,11,Aarvad,XP Bonus 15%,,,"Main Hall 11, Monastery+Armory Lv11",10000000,0,8,720000,F31129
+Library - Sanctuary,11,Galantis,XP Bonus 15%,,,"Main Hall 11, Monastery+Armory Lv11",200000000,0,32,1440000,F31129
+Library - Sanctuary,12,Aarvad,XP Bonus 18%,,,"Main Hall 12, Monastery+Armory Lv12",15000000,0,13,792000,F31129
+Library - Sanctuary,12,Galantis,XP Bonus 18%,,,"Main Hall 12, Monastery+Armory Lv12",300000000,0,52,1584000,F31129
+Armory,1,Aarvad,Physical Defense +4,,,none,60000,0,0,6,F31129
+Armory,1,Galantis,Physical Defense +4,,,none,1200000,0,0,12,F31129
+Armory,2,Aarvad,Physical Defense +8,,,none,140000,0,0,300,F31129
+Armory,2,Galantis,Physical Defense +8,,,none,2800000,0,0,600,F31129
+Armory,3,Aarvad,Physical Defense +12,,,Main Hall 3,200000,0,0,1080,F31129
+Armory,3,Galantis,Physical Defense +12,,,Main Hall 3,4000000,0,0,2160,F31129
+Armory,4,Aarvad,Physical Defense +16,,,Main Hall 4,340000,0,0,3240,F31129
+Armory,4,Galantis,Physical Defense +16,,,Main Hall 4,6800000,0,0,6480,F31129
+Armory,5,Aarvad,Physical Defense +20,,,Main Hall 5,540000,0,0,8640,F31129
+Armory,5,Galantis,Physical Defense +20,,,Main Hall 5,10800000,0,0,17280,F31129
+Armory,6,Aarvad,Physical Defense +25,,,Main Hall 6,880000,0,0,25920,F31129
+Armory,6,Galantis,Physical Defense +25,,,Main Hall 6,17600000,0,0,51840,F31129
+Armory,7,Aarvad,Physical Defense +30,,,Main Hall 7,1420000,0,1,64800,F31129
+Armory,7,Galantis,Physical Defense +30,,,Main Hall 7,28400000,0,4,129600,F31129
+Armory,8,Aarvad,Physical Defense +35,,,Main Hall 8,2300000,0,2,151200,F31129
+Armory,8,Galantis,Physical Defense +35,,,Main Hall 8,46000000,0,8,302400,F31129
+Armory,9,Aarvad,Physical Defense +42,,,Main Hall 9,3700000,0,3,360000,F31129
+Armory,9,Galantis,Physical Defense +42,,,Main Hall 9,74000000,0,12,720000,F31129
+Armory,10,Aarvad,Physical Defense +50,,,Main Hall 10,6000000,0,5,763200,F31129
+Armory,10,Galantis,Physical Defense +50,,,Main Hall 10,120000000,0,20,1526400,F31129
+Armory,11,Aarvad,Physical Defense +60,,,Main Hall 11,10000000,0,8,792000,F31129
+Armory,11,Galantis,Physical Defense +60,,,Main Hall 11,200000000,0,32,1584000,F31129
+Armory,12,Aarvad,Physical Defense +72,,,Main Hall 12,15000000,0,13,828000,F31129
+Armory,12,Galantis,Physical Defense +72,,,Main Hall 12,300000000,0,52,1656000,F31129
+Tavern,1,Aarvad,HP Bonus +20,,,none,60000,0,0,6,F31129
+Tavern,1,Galantis,HP Bonus +20,,,none,1200000,0,0,1,F31129
+Tavern,2,Aarvad,HP Bonus +30,,,none,140000,0,0,300,F31129
+Tavern,2,Galantis,HP Bonus +30,,,none,2800000,0,0,600,F31129
+Tavern,3,Aarvad,HP Bonus +40,,,"Main Hall 3, Warehouse Lv3",200000,0,0,1080,F31129
+Tavern,3,Galantis,HP Bonus +40,,,"Main Hall 3, Warehouse Lv3",4000000,0,0,2160,F31129
+Tavern,4,Aarvad,HP Bonus +60,,,"Main Hall 4, Warehouse Lv4",340000,0,0,3240,F31129
+Tavern,4,Galantis,HP Bonus +60,,,"Main Hall 4, Warehouse Lv4",6800000,0,0,6480,F31129
+Tavern,5,Aarvad,HP Bonus +80,,,"Main Hall 5, Warehouse Lv5",540000,0,0,8640,F31129
+Tavern,5,Galantis,HP Bonus +80,,,"Main Hall 5, Warehouse Lv5",10800000,0,0,17280,F31129
+Tavern,6,Aarvad,HP Bonus +100,,,"Main Hall 6, Warehouse Lv6",880000,0,0,25920,F31129
+Tavern,6,Galantis,HP Bonus +100,,,"Main Hall 6, Warehouse Lv6",17600000,0,0,51840,F31129
+Tavern,7,Aarvad,HP Bonus +140,,,"Main Hall 7, Warehouse Lv7",1420000,0,1,64800,F31129
+Tavern,7,Galantis,HP Bonus +140,,,"Main Hall 7, Warehouse Lv7",28400000,0,4,129600,F31129
+Tavern,8,Aarvad,HP Bonus +180,,,"Main Hall 8, Warehouse Lv8",2300000,0,2,151200,F31129
+Tavern,8,Galantis,HP Bonus +180,,,"Main Hall 8, Warehouse Lv8",46000000,0,8,302400,F31129
+Tavern,9,Aarvad,HP Bonus +240,,,"Main Hall 9, Warehouse Lv9",3700000,0,3,360000,F31129
+Tavern,9,Galantis,HP Bonus +240,,,"Main Hall 9, Warehouse Lv9",74000000,0,12,720000,F31129
+Tavern,10,Aarvad,HP Bonus +300,,,"Main Hall 10, Warehouse Lv10",6000000,0,5,763200,F31129
+Tavern,10,Galantis,HP Bonus +300,,,"Main Hall 10, Warehouse Lv10",120000000,0,20,1526400,F31129
+Tavern,11,Aarvad,HP Bonus +360,,,"Main Hall 11, Warehouse Lv11",10000000,0,8,792000,F31129
+Tavern,11,Galantis,HP Bonus +360,,,"Main Hall 11, Warehouse Lv11",200000000,0,32,1584000,F31129
+Tavern,12,Aarvad,HP Bonus +440,,,"Main Hall 12, Warehouse Lv12",15000000,0,13,828000,F31129
+Tavern,12,Galantis,HP Bonus +440,,,"Main Hall 12, Warehouse Lv12",300000000,0,52,1656000,F31129
+Monastery - Totem,1,Aarvad,MP Bonus +40,,,none,60000,0,0,6,F31129
+Monastery - Totem,1,Galantis,MP Bonus +40,,,none,1200000,0,0,12,F31129
+Monastery - Totem,2,Aarvad,MP Bonus +60,,,none,140000,0,0,240,F31129
+Monastery - Totem,2,Galantis,MP Bonus +60,,,none,2800000,0,0,480,F31129
+Monastery - Totem,3,Aarvad,MP Bonus +80,,,Main Hall 3,200000,0,0,960,F31129
+Monastery - Totem,3,Galantis,MP Bonus +80,,,Main Hall 3,4000000,0,0,1920,F31129
+Monastery - Totem,4,Aarvad,MP Bonus +120,,,Main Hall 4,340000,0,0,2880,F31129
+Monastery - Totem,4,Galantis,MP Bonus +120,,,Main Hall 4,6800000,0,0,5760,F31129
+Monastery - Totem,5,Aarvad,MP Bonus +160,,,Main Hall 5,540000,0,0,7680,F31129
+Monastery - Totem,5,Galantis,MP Bonus +160,,,Main Hall 5,10800000,0,0,15360,F31129
+Monastery - Totem,6,Aarvad,MP Bonus +200,,,Main Hall 6,880000,0,0,23040,F31129
+Monastery - Totem,6,Galantis,MP Bonus +200,,,Main Hall 6,17600000,0,0,46080,F31129
+Monastery - Totem,7,Aarvad,MP Bonus +280,,,Main Hall 7,1420000,0,1,57600,F31129
+Monastery - Totem,7,Galantis,MP Bonus +280,,,Main Hall 7,28400000,0,4,115200,F31129
+Monastery - Totem,8,Aarvad,MP Bonus +360,,,Main Hall 8,2300000,0,2,151200,F31129
+Monastery - Totem,8,Galantis,MP Bonus +360,,,Main Hall 8,46000000,0,8,302400,F31129
+Monastery - Totem,9,Aarvad,MP Bonus +480,,,Main Hall 9,3700000,0,3,324000,F31129
+Monastery - Totem,9,Galantis,MP Bonus +480,,,Main Hall 9,74000000,0,12,648000,F31129
+Monastery - Totem,10,Aarvad,MP Bonus +600,,,Main Hall 10,6000000,0,5,698400,F31129
+Monastery - Totem,10,Galantis,MP Bonus +600,,,Main Hall 10,120000000,0,20,1396800,F31129
+Monastery - Totem,11,Aarvad,MP Bonus +720,,,Main Hall 11,10000000,0,8,720000,F31129
+Monastery - Totem,11,Galantis,MP Bonus +720,,,Main Hall 11,200000000,0,32,1440000,F31129
+Monastery - Totem,12,Aarvad,MP Bonus +880,,,Main Hall 12,15000000,0,13,792000,F31129
+Monastery - Totem,12,Galantis,MP Bonus +880,,,Main Hall 12,300000000,0,52,1584000,F31129
+Altar of Magic,1,Aarvad,Magic Bonus +1,,,none,20000,0,0,6,F31129
+Altar of Magic,1,Galantis,Magic Bonus +1,,,none,400000,0,0,12,F31129
+Altar of Magic,2,Aarvad,Magic Bonus +2,,,none,50000,0,0,300,F31129
+Altar of Magic,2,Galantis,Magic Bonus +2,,,none,1000000,0,0,600,F31129
+Altar of Magic,3,Aarvad,Magic Bonus +3,,,Main Hall 3,100000,0,0,600,F31129
+Altar of Magic,3,Galantis,Magic Bonus +3,,,Main Hall 3,2000000,0,0,1200,F31129
+Altar of Magic,4,Aarvad,Magic Bonus +4,,,Main Hall 4,200000,0,0,1800,F31129
+Altar of Magic,4,Galantis,Magic Bonus +4,,,Main Hall 4,4000000,0,0,3600,F31129
+Altar of Magic,5,Aarvad,Magic Bonus +6,,,Main Hall 5,300000,0,1,4800,F31129
+Altar of Magic,5,Galantis,Magic Bonus +6,,,Main Hall 5,6000000,0,4,9600,F31129
+Altar of Magic,6,Aarvad,Magic Bonus +8,,,Main Hall 6,400000,0,2,14400,F31129
+Altar of Magic,6,Galantis,Magic Bonus +8,,,Main Hall 6,8000000,0,8,28800,F31129
+Altar of Magic,7,Aarvad,Magic Bonus +10,,,Main Hall 7,600000,0,3,36000,F31129
+Altar of Magic,7,Galantis,Magic Bonus +10,,,Main Hall 7,12000000,0,12,72000,F31129
+Altar of Magic,8,Aarvad,Magic Bonus +12,,,Main Hall 8,1000000,0,5,86400,F31129
+Altar of Magic,8,Galantis,Magic Bonus +12,,,Main Hall 8,20000000,0,20,172800,F31129
+Altar of Magic,9,Aarvad,Magic Bonus +15,,,Main Hall 9,2000000,0,8,216000,F31129
+Altar of Magic,9,Galantis,Magic Bonus +15,,,Main Hall 9,40000000,0,32,432000,F31129
+Altar of Magic,10,Aarvad,Magic Bonus +18,,,Main Hall 10,3000000,0,13,518400,F31129
+Altar of Magic,10,Galantis,Magic Bonus +18,,,Main Hall 10,60000000,0,52,1036800,F31129
+Altar of Magic,11,Aarvad,Magic Bonus +21,,,Main Hall 11,6000000,0,21,540000,F31129
+Altar of Magic,11,Galantis,Magic Bonus +21,,,Main Hall 11,120000000,0,84,1080000,F31129
+Altar of Magic,12,Aarvad,Magic Bonus +24,,,Main Hall 12,10000000,0,34,576000,F31129
+Altar of Magic,12,Galantis,Magic Bonus +24,,,Main Hall 12,200000000,0,136,1152000,F31129
+Altar of Courage,1,Aarvad,Strength Bonus +1,,,none,20000,0,0,6,F31129
+Altar of Courage,1,Galantis,Strength Bonus +1,,,none,400000,0,0,12,F31129
+Altar of Courage,2,Aarvad,Strength Bonus +2,,,none,50000,0,0,300,F31129
+Altar of Courage,2,Galantis,Strength Bonus +2,,,none,1000000,0,0,600,F31129
+Altar of Courage,3,Aarvad,Strength Bonus +3,,,Main Hall 3,100000,0,0,600,F31129
+Altar of Courage,3,Galantis,Strength Bonus +3,,,Main Hall 3,2000000,0,0,1200,F31129
+Altar of Courage,4,Aarvad,Strength Bonus +4,,,Main Hall 4,200000,0,0,1800,F31129
+Altar of Courage,4,Galantis,Strength Bonus +4,,,Main Hall 4,4000000,0,0,3600,F31129
+Altar of Courage,5,Aarvad,Strength Bonus +6,,,Main Hall 5,300000,0,1,4800,F31129
+Altar of Courage,5,Galantis,Strength Bonus +6,,,Main Hall 5,6000000,0,4,9600,F31129
+Altar of Courage,6,Aarvad,Strength Bonus +8,,,Main Hall 6,400000,0,2,14400,F31129
+Altar of Courage,6,Galantis,Strength Bonus +8,,,Main Hall 6,8000000,0,8,28800,F31129
+Altar of Courage,7,Aarvad,Strength Bonus +10,,,Main Hall 7,600000,0,3,36000,F31129
+Altar of Courage,7,Galantis,Strength Bonus +10,,,Main Hall 7,12000000,0,12,72000,F31129
+Altar of Courage,8,Aarvad,Strength Bonus +12,,,Main Hall 8,1000000,0,5,86400,F31129
+Altar of Courage,8,Galantis,Strength Bonus +12,,,Main Hall 8,20000000,0,20,172800,F31129
+Altar of Courage,9,Aarvad,Strength Bonus +15,,,Main Hall 9,2000000,0,8,216000,F31129
+Altar of Courage,9,Galantis,Strength Bonus +15,,,Main Hall 9,40000000,0,32,432000,F31129
+Altar of Courage,10,Aarvad,Strength Bonus +18,,,Main Hall 10,3000000,0,13,518400,F31129
+Altar of Courage,10,Galantis,Strength Bonus +18,,,Main Hall 10,60000000,0,52,1036800,F31129
+Altar of Courage,11,Aarvad,Strength Bonus +21,,,Main Hall 11,6000000,0,21,540000,F31129
+Altar of Courage,11,Galantis,Strength Bonus +21,,,Main Hall 11,120000000,0,84,1080000,F31129
+Altar of Courage,12,Aarvad,Strength Bonus +24,,,Main Hall 12,10000000,0,34,576000,F31129
+Altar of Courage,12,Galantis,Strength Bonus +24,,,Main Hall 12,200000000,0,136,1152000,F31129
+Altar of Agility,1,Aarvad,Dexterity Bonus +1,,,none,20000,0,0,6,F31129
+Altar of Agility,1,Galantis,Dexterity Bonus +1,,,none,400000,0,0,12,F31129
+Altar of Agility,2,Aarvad,Dexterity Bonus +2,,,none,50000,0,0,300,F31129
+Altar of Agility,2,Galantis,Dexterity Bonus +2,,,none,1000000,0,0,600,F31129
+Altar of Agility,3,Aarvad,Dexterity Bonus +3,,,Main Hall 3,100000,0,0,600,F31129
+Altar of Agility,3,Galantis,Dexterity Bonus +3,,,Main Hall 3,2000000,0,0,1200,F31129
+Altar of Agility,4,Aarvad,Dexterity Bonus +4,,,Main Hall 4,200000,0,0,1800,F31129
+Altar of Agility,4,Galantis,Dexterity Bonus +4,,,Main Hall 4,4000000,0,0,3600,F31129
+Altar of Agility,5,Aarvad,Dexterity Bonus +6,,,Main Hall 5,300000,0,1,4800,F31129
+Altar of Agility,5,Galantis,Dexterity Bonus +6,,,Main Hall 5,6000000,0,4,9600,F31129
+Altar of Agility,6,Aarvad,Dexterity Bonus +8,,,Main Hall 6,400000,0,2,14400,F31129
+Altar of Agility,6,Galantis,Dexterity Bonus +8,,,Main Hall 6,8000000,0,8,28800,F31129
+Altar of Agility,7,Aarvad,Dexterity Bonus +10,,,Main Hall 7,600000,0,3,36000,F31129
+Altar of Agility,7,Galantis,Dexterity Bonus +10,,,Main Hall 7,12000000,0,12,72000,F31129
+Altar of Agility,8,Aarvad,Dexterity Bonus +12,,,Main Hall 8,1000000,0,5,86400,F31129
+Altar of Agility,8,Galantis,Dexterity Bonus +12,,,Main Hall 8,20000000,0,20,172800,F31129
+Altar of Agility,9,Aarvad,Dexterity Bonus +15,,,Main Hall 9,2000000,0,8,216000,F31129
+Altar of Agility,9,Galantis,Dexterity Bonus +15,,,Main Hall 9,40000000,0,32,432000,F31129
+Altar of Agility,10,Aarvad,Dexterity Bonus +18,,,Main Hall 10,3000000,0,13,518400,F31129
+Altar of Agility,10,Galantis,Dexterity Bonus +18,,,Main Hall 10,60000000,0,52,1036800,F31129
+Altar of Agility,11,Aarvad,Dexterity Bonus +21,,,Main Hall 11,6000000,0,21,540000,F31129
+Altar of Agility,11,Galantis,Dexterity Bonus +21,,,Main Hall 11,120000000,0,84,1080000,F31129
+Altar of Agility,12,Aarvad,Dexterity Bonus +24,,,Main Hall 12,10000000,0,34,576000,F31129
+Altar of Agility,12,Galantis,Dexterity Bonus +24,,,Main Hall 12,200000000,0,136,1152000,F31129
+Hunter's Camp,1,Aarvad,Monster Atk +1%,,,none,20000,0,0,6,F31129
+Hunter's Camp,1,Galantis,Monster Atk +1%,,,none,400000,0,0,12,F31129
+Hunter's Camp,2,Aarvad,Monster Atk +2%,,,none,50000,0,0,240,F31129
+Hunter's Camp,2,Galantis,Monster Atk +2%,,,none,1000000,0,0,480,F31129
+Hunter's Camp,3,Aarvad,Monster Atk +3%,,,"MH 3, Scout Camp 3",100000,0,0,960,F31129
+Hunter's Camp,3,Galantis,Monster Atk +3%,,,"MH 3, Scout Camp 3",2000000,0,0,1920,F31129
+Hunter's Camp,4,Aarvad,Monster Atk +4%,,,"MH 4, Scout Camp 4",200000,0,0,2880,F31129
+Hunter's Camp,4,Galantis,Monster Atk +4%,,,"MH 4, Scout Camp 4",4000000,0,0,5760,F31129
+Hunter's Camp,5,Aarvad,Monster Atk +6%,,,"MH 5, Scout Camp 5",300000,0,1,7680,F31129
+Hunter's Camp,5,Galantis,Monster Atk +6%,,,"MH 5, Scout Camp 5",6000000,0,4,15360,F31129
+Hunter's Camp,6,Aarvad,Monster Atk +8%,,,"MH 6, Scout Camp 6",400000,0,2,23040,F31129
+Hunter's Camp,6,Galantis,Monster Atk +8%,,,"MH 6, Scout Camp 6",8000000,0,8,46080,F31129
+Hunter's Camp,7,Aarvad,Monster Atk +10%,,,"MH 7, Scout Camp 7",600000,0,3,57600,F31129
+Hunter's Camp,7,Galantis,Monster Atk +10%,,,"MH 7, Scout Camp 7",12000000,0,12,115200,F31129
+Hunter's Camp,8,Aarvad,Monster Atk +12%,,,"MH 8, Scout Camp 8",1000000,0,5,136800,F31129
+Hunter's Camp,8,Galantis,Monster Atk +12%,,,"MH 8, Scout Camp 8",20000000,0,20,273600,F31129
+Hunter's Camp,9,Aarvad,Monster Atk +15%,,,"MH 9, Scout Camp 9",2000000,0,8,324000,F31129
+Hunter's Camp,9,Galantis,Monster Atk +15%,,,"MH 9, Scout Camp 9",40000000,0,32,648000,F31129
+Hunter's Camp,10,Aarvad,Monster Atk +18%,,,"MH 10, Scout Camp 10",3000000,0,13,698400,F31129
+Hunter's Camp,10,Galantis,Monster Atk +18%,,,"MH 10, Scout Camp 10",60000000,0,52,1396800,F31129
+Hunter's Camp,11,Aarvad,Monster Atk +21%,,,"MH 11, Scout Camp 11",6000000,0,21,720000,F31129
+Hunter's Camp,11,Galantis,Monster Atk +21%,,,"MH 11, Scout Camp 11",120000000,0,84,1440000,F31129
+Hunter's Camp,12,Aarvad,Monster Atk +24%,,,"MH 12, Scout Camp 12",10000000,0,34,792000,F31129
+Hunter's Camp,12,Galantis,Monster Atk +24%,,,"MH 12, Scout Camp 12",200000000,0,136,1584000,F31129
+Scout Camp,1,Aarvad,Monster Def +1%,,,none,20000,0,0,6,F31129
+Scout Camp,1,Galantis,Monster Def +1%,,,none,400000,0,0,12,F31129
+Scout Camp,2,Aarvad,Monster Def +2%,,,none,50000,0,0,240,F31129
+Scout Camp,2,Galantis,Monster Def +2%,,,none,1000000,0,0,480,F31129
+Scout Camp,3,Aarvad,Monster Def +3%,,,Main Hall 3,100000,0,0,960,F31129
+Scout Camp,3,Galantis,Monster Def +3%,,,Main Hall 3,2000000,0,0,1920,F31129
+Scout Camp,4,Aarvad,Monster Def +4%,,,Main Hall 4,200000,0,0,2880,F31129
+Scout Camp,4,Galantis,Monster Def +4%,,,Main Hall 4,4000000,0,0,5760,F31129
+Scout Camp,5,Aarvad,Monster Def +6%,,,Main Hall 5,300000,0,1,7680,F31129
+Scout Camp,5,Galantis,Monster Def +6%,,,Main Hall 5,6000000,0,4,15360,F31129
+Scout Camp,6,Aarvad,Monster Def +8%,,,Main Hall 6,400000,0,2,23040,F31129
+Scout Camp,6,Galantis,Monster Def +8%,,,Main Hall 6,8000000,0,8,46080,F31129
+Scout Camp,7,Aarvad,Monster Def +10%,,,Main Hall 7,600000,0,3,57600,F31129
+Scout Camp,7,Galantis,Monster Def +10%,,,Main Hall 7,12000000,0,12,115200,F31129
+Scout Camp,8,Aarvad,Monster Def +12%,,,Main Hall 8,1000000,0,5,136800,F31129
+Scout Camp,8,Galantis,Monster Def +12%,,,Main Hall 8,20000000,0,20,273600,F31129
+Scout Camp,9,Aarvad,Monster Def +15%,,,Main Hall 9,2000000,0,8,324000,F31129
+Scout Camp,9,Galantis,Monster Def +15%,,,Main Hall 9,40000000,0,32,648000,F31129
+Scout Camp,10,Aarvad,Monster Def +18%,,,Main Hall 10,3000000,0,13,698400,F31129
+Scout Camp,10,Galantis,Monster Def +18%,,,Main Hall 10,60000000,0,52,1396800,F31129
+Scout Camp,11,Aarvad,Monster Def +21%,,,Main Hall 11,6000000,0,21,720000,F31129
+Scout Camp,11,Galantis,Monster Def +21%,,,Main Hall 11,120000000,0,84,1440000,F31129
+Scout Camp,12,Aarvad,Monster Def +24%,,,Main Hall 12,10000000,0,34,792000,F31129
+Scout Camp,12,Galantis,Monster Def +24%,,,Main Hall 12,200000000,0,136,1584000,F31129
+Mercenary Camp,1,Aarvad,BP Bonus per kill 1,,,"MH 6, Hunter's Camp 6",200000,0,2,6,F31129
+Mercenary Camp,1,Galantis,BP Bonus per kill 1,,,"MH 6, Hunter's Camp 6",4000000,0,8,12,F31129
+Mercenary Camp,2,Aarvad,BP Bonus per kill 2,,,"MH 7, Hunter's Camp 7",10000000,0,3,43200,F31129
+Mercenary Camp,2,Galantis,BP Bonus per kill 2,,,"MH 7, Hunter's Camp 7",200000000,0,12,86400,F31129
+Mercenary Camp,3,Aarvad,BP Bonus per kill 3,,,"MH 8, Hunter's Camp 8",50000000,0,5,172800,F31129
+Mercenary Camp,3,Galantis,BP Bonus per kill 3,,,"MH 8, Hunter's Camp 8",1000000000,0,20,345600,F31129
+Mercenary Camp,4,Aarvad,BP Bonus per kill 4,,,"MH 9, Hunter's Camp 9",200000000,0,8,518400,F31129
+Mercenary Camp,4,Galantis,BP Bonus per kill 4,,,"MH 9, Hunter's Camp 9",4000000000,0,32,1036800,F31129
+Mercenary Camp,5,Aarvad,BP Bonus per kill 5,,,"MH 10, Hunter's Camp 10",50000000,0,13,1296000,F31129
+Mercenary Camp,5,Galantis,BP Bonus per kill 5,,,"MH 10, Hunter's Camp 10",1000000000,0,52,2592000,F31129
+Magic Tower - Shaman Hut,1,Aarvad,Fire/Ice/Lightning Res +2,,,none,20000,0,0,6,F31129
+Magic Tower - Shaman Hut,1,Galantis,Fire/Ice/Lightning Res +2,,,none,400000,0,0,12,F31129
+Magic Tower - Shaman Hut,2,Aarvad,Fire/Ice/Lightning Res +4,,,none,50000,0,0,240,F31129
+Magic Tower - Shaman Hut,2,Galantis,Fire/Ice/Lightning Res +4,,,none,1000000,0,0,480,F31129
+Magic Tower - Shaman Hut,3,Aarvad,Fire/Ice/Lightning Res +6,,,Main Hall 3,100000,0,0,960,F31129
+Magic Tower - Shaman Hut,3,Galantis,Fire/Ice/Lightning Res +6,,,Main Hall 3,2000000,0,0,1920,F31129
+Magic Tower - Shaman Hut,4,Aarvad,Fire/Ice/Lightning Res +8,,,Main Hall 4,200000,0,0,2880,F31129
+Magic Tower - Shaman Hut,4,Galantis,Fire/Ice/Lightning Res +8,,,Main Hall 4,4000000,0,0,5760,F31129
+Magic Tower - Shaman Hut,5,Aarvad,Fire/Ice/Lightning Res +10,,,Main Hall 5,300000,0,1,7680,F31129
+Magic Tower - Shaman Hut,5,Galantis,Fire/Ice/Lightning Res +10,,,Main Hall 5,6000000,0,4,15360,F31129
+Magic Tower - Shaman Hut,6,Aarvad,Fire/Ice/Lightning Res +12,,,Main Hall 6,400000,0,2,23040,F31129
+Magic Tower - Shaman Hut,6,Galantis,Fire/Ice/Lightning Res +12,,,Main Hall 6,8000000,0,8,46080,F31129
+Magic Tower - Shaman Hut,7,Aarvad,Fire/Ice/Lightning Res +14,,,Main Hall 7,600000,0,3,57600,F31129
+Magic Tower - Shaman Hut,7,Galantis,Fire/Ice/Lightning Res +14,,,Main Hall 7,12000000,0,12,115200,F31129
+Magic Tower - Shaman Hut,8,Aarvad,Fire/Ice/Lightning Res +16,,,Main Hall 8,1000000,0,5,136800,F31129
+Magic Tower - Shaman Hut,8,Galantis,Fire/Ice/Lightning Res +16,,,Main Hall 8,20000000,0,20,273600,F31129
+Magic Tower - Shaman Hut,9,Aarvad,Fire/Ice/Lightning Res +18,,,Main Hall 9,2000000,0,8,324000,F31129
+Magic Tower - Shaman Hut,9,Galantis,Fire/Ice/Lightning Res +18,,,Main Hall 9,40000000,0,32,648000,F31129
+Magic Tower - Shaman Hut,10,Aarvad,Fire/Ice/Lightning Res +20,,,Main Hall 10,3000000,0,13,698400,F31129
+Magic Tower - Shaman Hut,10,Galantis,Fire/Ice/Lightning Res +20,,,Main Hall 10,60000000,0,52,1396800,F31129
+Magic Tower - Shaman Hut,11,Aarvad,Fire/Ice/Lightning Res +22,,,Main Hall 11,6000000,0,21,720000,F31129
+Magic Tower - Shaman Hut,11,Galantis,Fire/Ice/Lightning Res +22,,,Main Hall 11,120000000,0,84,1440000,F31129
+Magic Tower - Shaman Hut,12,Aarvad,Fire/Ice/Lightning Res +24,,,Main Hall 12,10000000,0,34,792000,F31129
+Magic Tower - Shaman Hut,12,Galantis,Fire/Ice/Lightning Res +24,,,Main Hall 12,200000000,0,136,1584000,F31129
+Warehouse,1,Aarvad,Item slot +4,,,none,20000,0,0,6,F31129
+Warehouse,1,Galantis,Item slot +4,,,none,400000,0,0,12,F31129
+Warehouse,2,Aarvad,Item slot +6,,,none,50000,0,0,240,F31129
+Warehouse,2,Galantis,Item slot +6,,,none,1000000,0,0,480,F31129
+Warehouse,3,Aarvad,Item slot +8,,,Main Hall 3,100000,0,0,960,F31129
+Warehouse,3,Galantis,Item slot +8,,,Main Hall 3,2000000,0,0,1920,F31129
+Warehouse,4,Aarvad,Item slot +10,,,Main Hall 4,200000,0,0,2880,F31129
+Warehouse,4,Galantis,Item slot +10,,,Main Hall 4,4000000,0,0,5760,F31129
+Warehouse,5,Aarvad,Item slot +12,,,Main Hall 5,300000,0,1,7680,F31129
+Warehouse,5,Galantis,Item slot +12,,,Main Hall 5,6000000,0,4,15360,F31129
+Warehouse,6,Aarvad,Item slot +14,,,Main Hall 6,400000,0,2,23040,F31129
+Warehouse,6,Galantis,Item slot +14,,,Main Hall 6,8000000,0,8,46080,F31129
+Warehouse,7,Aarvad,Item slot +16,,,Main Hall 7,600000,0,3,57600,F31129
+Warehouse,7,Galantis,Item slot +16,,,Main Hall 7,12000000,0,12,115200,F31129
+Warehouse,8,Aarvad,Item slot +18,,,Main Hall 8,1000000,0,5,136800,F31129
+Warehouse,8,Galantis,Item slot +18,,,Main Hall 8,20000000,0,20,273600,F31129
+Warehouse,9,Aarvad,Item slot +20,,,Main Hall 9,2000000,0,8,324000,F31129
+Warehouse,9,Galantis,Item slot +20,,,Main Hall 9,40000000,0,32,648000,F31129
+Warehouse,10,Aarvad,Item slot +22,,,Main Hall 10,3000000,0,13,698400,F31129
+Warehouse,10,Galantis,Item slot +22,,,Main Hall 10,60000000,0,52,1396800,F31129
+Warehouse,11,Aarvad,Item slot +24,,,Main Hall 11,6000000,0,21,720000,F31129
+Warehouse,11,Galantis,Item slot +24,,,Main Hall 11,120000000,0,84,1440000,F31129
+Warehouse,12,Aarvad,Item slot +26,,,Main Hall 12,10000000,0,34,792000,F31129
+Warehouse,12,Galantis,Item slot +26,,,Main Hall 12,200000000,0,136,1584000,F31129
+Marketplace,1,Aarvad,Discount -1%,,,none,60000,0,0,6,F31129
+Marketplace,1,Galantis,Discount -1%,,,none,1200000,0,0,12,F31129
+Marketplace,2,Aarvad,Discount -2%,,,none,140000,0,0,300,F31129
+Marketplace,2,Galantis,Discount -2%,,,none,2800000,0,0,600,F31129
+Marketplace,3,Aarvad,Discount -3%,,,Main Hall 3,200000,0,0,1080,F31129
+Marketplace,3,Galantis,Discount -3%,,,Main Hall 3,4000000,0,0,2160,F31129
+Marketplace,4,Aarvad,Discount -4%,,,Main Hall 4,340000,0,0,3240,F31129
+Marketplace,4,Galantis,Discount -4%,,,Main Hall 4,6800000,0,0,6480,F31129
+Marketplace,5,Aarvad,Discount -5%,,,Main Hall 5,540000,0,0,8640,F31129
+Marketplace,5,Galantis,Discount -5%,,,Main Hall 5,10800000,0,0,17280,F31129
+Marketplace,6,Aarvad,Discount -6%,,,Main Hall 6,880000,0,0,25920,F31129
+Marketplace,6,Galantis,Discount -6%,,,Main Hall 6,17600000,0,0,51840,F31129
+Marketplace,7,Aarvad,Discount -7%,,,Main Hall 7,1420000,0,1,64800,F31129
+Marketplace,7,Galantis,Discount -7%,,,Main Hall 7,28400000,0,4,129600,F31129
+Marketplace,8,Aarvad,Discount -8%,,,Main Hall 8,2300000,0,2,151200,F31129
+Marketplace,8,Galantis,Discount -8%,,,Main Hall 8,46000000,0,8,302400,F31129
+Marketplace,9,Aarvad,Discount -9%,,,Main Hall 9,3700000,0,3,360000,F31129
+Marketplace,9,Galantis,Discount -9%,,,Main Hall 9,74000000,0,12,720000,F31129
+Marketplace,10,Aarvad,Discount -10%,,,Main Hall 10,6000000,0,5,763200,F31129
+Marketplace,10,Galantis,Discount -10%,,,Main Hall 10,120000000,0,20,1526400,F31129
+Marketplace,11,Aarvad,Discount -12%,,,Main Hall 11,10000000,0,8,792000,F31129
+Marketplace,11,Galantis,Discount -12%,,,Main Hall 11,200000000,0,32,1584000,F31129
+Marketplace,12,Aarvad,Discount -14%,,,Main Hall 12,15000000,0,13,828000,F31129
+Marketplace,12,Galantis,Discount -14%,,,Main Hall 12,300000000,0,52,1656000,F31129

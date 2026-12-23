@@ -1,0 +1,341 @@
+//! The loot requests of a player (plan Phase 3 Task 30): `TryToLootBox`, `LootItem`, the chest
+//! request and the settlement of a pick-up's Exchange, in the apply phase (R-ARCH-2), also of the
+//! pick-up of a player that left before its answer ([`super::OrphanPickUp`]); the magic loot's
+//! entries take the same pick-up ([`super::magic`]).
+
+use std::sync::Arc;
+use std::time::Instant;
+
+use glam::Vec3;
+use jiff::Timestamp;
+use ro_protocol::TcpMessage;
+use ro_protocol::ue::ObjectRef;
+use ro_util::ItemId;
+
+use super::super::{Instance, InstancePlayer};
+use super::{LootRpc, OrphanPickUp};
+use crate::effect::Effect;
+use crate::item::inbound::PROTECTED_TEXT;
+use crate::item::{ItemCall, ItemTxnFailure, SlotRef, TxnError, TxnId, TxnNotice};
+use crate::loot::container::LootClaim;
+use crate::loot::pickup::{self, LootRefusal};
+use crate::loot::{LootBoxId, MAX_DROP_ENTRIES};
+use crate::loot::{chest, eligible};
+use crate::unit::PlayerId;
+
+impl Instance {
+    /// A loot request of the player `id` between ticks, as if its client sent it. Test support only
+    /// (a player without a connection): production takes requests from the UDP session.
+    #[doc(hidden)]
+    pub fn loot_request(&mut self, id: PlayerId, rpc: LootRpc) {
+        self.on_loot_rpc(id, rpc);
+    }
+
+    /// Apply phase: a loot request of the player `id`.
+    pub(in crate::instance) fn on_loot_rpc(&mut self, id: PlayerId, rpc: LootRpc) {
+        let result = match rpc {
+            LootRpc::TryToLootBox(target) => self.open_loot_box(id, &target),
+            LootRpc::LootItem(slot) => self.take_loot(id, slot),
+            LootRpc::OpenChest { npc, item, slot } => {
+                self.open_chest(id, &npc, item, slot);
+                Ok(())
+            }
+            LootRpc::MagicLoot(target) => self.magic_loot(id, &target),
+            LootRpc::Unserved(name) => {
+                tracing::debug!(
+                    rpc = name,
+                    "loot request not served: no evidence of its use"
+                );
+                Ok(())
+            }
+        };
+        if let Err(refusal) = result {
+            let character = self.players.get(id).map(|p| p.player.character.0);
+            // `LotStatus` never travels and `LootError`'s text is open (G-P3-35, G-P3-38).
+            tracing::debug!(
+                character_id = character,
+                %refusal,
+                code = ?refusal.code(),
+                "loot request refused"
+            );
+        }
+    }
+
+    /// `TryToLootBox`: an eligible player who sees the box gets its contents.
+    fn open_loot_box(&mut self, id: PlayerId, target: &ObjectRef) -> Result<(), LootRefusal> {
+        let now = self.tick_at;
+        let placed = self.players.get(id).ok_or(LootRefusal::Dead)?;
+        if placed.player.is_dead() {
+            return Err(LootRefusal::Dead);
+        }
+        let box_id = self.box_named(target).ok_or(LootRefusal::UnknownBox)?;
+        let player = &placed.player;
+        let bx = self
+            .loot
+            .boxes
+            .get_mut(&box_id)
+            .ok_or(LootRefusal::UnknownBox)?;
+        if !in_reach(player, bx.position, &self.session.content.mechanics) {
+            return Err(LootRefusal::TooFar);
+        }
+        if !eligible(bx, id, now) {
+            return Err(LootRefusal::NotEligible);
+        }
+        bx.opened(id, now);
+        let open = bx
+            .open_container(id, player.server_zone)
+            .map_err(|_| LootRefusal::NoSuchSlot)?;
+        self.loot.windows.insert(id, box_id);
+        self.queue_item_call(id, ItemCall::OpenLoot(Box::new(open)));
+        Ok(())
+    }
+
+    /// `LootItem(slot)`: the entry is claimed and its Exchange started (or, for a gold entry of 0
+    /// pieces, taken at once).
+    fn take_loot(&mut self, id: PlayerId, slot: i32) -> Result<(), LootRefusal> {
+        // An entry that is not there may be a list that changed; a slot no list can have is no client's.
+        let Some(slot) = usize::try_from(slot)
+            .ok()
+            .filter(|slot| *slot < MAX_DROP_ENTRIES)
+        else {
+            self.record_slot_outside(id, "loot request names a slot outside every drop list");
+            return Err(LootRefusal::NoSuchSlot);
+        };
+        let now = self.tick_at;
+        let at = Timestamp::from_millisecond(self.clock.unix_millis())
+            .map_err(|_| LootRefusal::NoOpenBox)?;
+        let placed = self.players.get(id).ok_or(LootRefusal::Dead)?;
+        if placed.player.is_dead() {
+            return Err(LootRefusal::Dead);
+        }
+        let box_id = *self.loot.windows.get(&id).ok_or(LootRefusal::NoOpenBox)?;
+        let player = &placed.player;
+        let bx = self
+            .loot
+            .boxes
+            .get(&box_id)
+            .ok_or(LootRefusal::UnknownBox)?;
+        if !in_reach(player, bx.position, &self.session.content.mechanics) {
+            return Err(LootRefusal::TooFar);
+        }
+        self.pick_up_entry(id, box_id, slot, at, now)
+    }
+
+    /// The box whose actor `target` names.
+    pub(super) fn box_named(&self, target: &ObjectRef) -> Option<LootBoxId> {
+        self.loot
+            .boxes
+            .values()
+            .find(|b| b.net_guid.is_dynamic() && b.net_guid.0 == target.net_guid)
+            .map(|b| b.id)
+    }
+
+    /// The pick-up of the entry `slot` of `id`'s list in `box_id` at `now` (`LootItem` and the magic
+    /// loot, [`Self::magic_loot`]): the entry is claimed and its Exchange started (or, for a gold
+    /// entry of 0 pieces, taken at once). The caller checked the reach.
+    pub(super) fn pick_up_entry(
+        &mut self,
+        id: PlayerId,
+        box_id: LootBoxId,
+        slot: usize,
+        at: Timestamp,
+        now: Instant,
+    ) -> Result<(), LootRefusal> {
+        let bx = self
+            .loot
+            .boxes
+            .get_mut(&box_id)
+            .ok_or(LootRefusal::UnknownBox)?;
+        let entry = bx.claim(id, slot, now).map_err(|refusal| match refusal {
+            crate::loot::container::TakeRefusal::NotEligible => LootRefusal::NotEligible,
+            crate::loot::container::TakeRefusal::NoSuchSlot => LootRefusal::NoSuchSlot,
+            crate::loot::container::TakeRefusal::Taken => LootRefusal::Taken,
+        })?;
+        let claim = LootClaim {
+            box_id,
+            slot,
+            player: id,
+        };
+        let planned = self
+            .players
+            .get(id)
+            .ok_or(LootRefusal::Dead)
+            .and_then(|p| pickup::plan_take(&p.player, &entry, &self.session.content, at));
+        match planned {
+            Ok(Some(txn)) => {
+                let gold = self.players.get(id).map_or(ro_util::Gold(0), |p| {
+                    pickup::gold_of(&p.player, &entry, &self.session.content)
+                });
+                let notice = TxnNotice::Looted {
+                    claim,
+                    gold,
+                    cap: self.session.content.mechanics.gold_carry_cap(),
+                };
+                self.apply_effect(Effect::ItemTxnNoticed {
+                    player: id,
+                    txn,
+                    notice,
+                });
+                Ok(())
+            }
+            Ok(None) => {
+                // Nothing changes hands: the entry is taken and the slot answered.
+                self.loot_settled(claim, true);
+                if let Some(Ok(done)) = self.players.get(id).map(|p| p.player.loot_taken(slot)) {
+                    self.queue_item_call(id, ItemCall::LootTaken(done));
+                }
+                Ok(())
+            }
+            Err(refusal) => {
+                self.loot_settled(claim, false);
+                Err(refusal)
+            }
+        }
+    }
+
+    /// Apply phase: `leaving` leaves the instance. Its pick-ups still waiting for their answers keep
+    /// their entries claimed; each becomes an orphan that its answer settles
+    /// ([`Self::settle_orphan_pick_up`]):
+    /// - an answer not read yet: the instance keeps its receiver and the input phase polls it;
+    /// - an answer read in this tick's input phase (its receiver is gone from `txn_replies`): its
+    ///   `ItemTxnDone` is still ahead in this apply pass, because the player is removed by an earlier
+    ///   effect of the same pass (the answer of another of its transactions disconnects it, K145;
+    ///   re-review I-2). A player's leave comes after every answer of its tick, which settles them
+    ///   first.
+    pub(in crate::instance) fn keep_pending_pick_ups(&mut self, leaving: &mut InstancePlayer) {
+        let character = leaving.player.character;
+        let claims: Vec<(TxnId, LootClaim)> = leaving
+            .player
+            .pending_txns()
+            .iter()
+            .filter_map(|pending| match pending.notice {
+                TxnNotice::Looted { claim, .. } => Some((pending.txn.id(), claim)),
+                _ => None,
+            })
+            .collect();
+        for (txn, claim) in claims {
+            let done = leaving
+                .txn_replies
+                .iter()
+                .position(|r| r.id == txn)
+                .and_then(|index| leaving.txn_replies.remove(index))
+                .map(|reply| reply.done);
+            tracing::debug!(
+                character_id = character.0,
+                txn = txn.0,
+                read = done.is_none(),
+                "the player left before its pick-up's answer was applied; the answer still settles                  the entry"
+            );
+            self.loot.orphans.push(OrphanPickUp {
+                character,
+                txn,
+                claim,
+                done,
+            });
+        }
+    }
+
+    /// Apply phase: the answer of the pick-up `txn` of `character`, whose player left before it. A
+    /// commit or an unknown outcome (K145) takes the entry, a refusal offers it again. `false` when
+    /// `txn` is no such pick-up.
+    pub(in crate::instance) fn settle_orphan_pick_up(
+        &mut self,
+        character: ro_util::CharacterId,
+        txn: TxnId,
+        result: Result<(), ItemTxnFailure>,
+    ) -> bool {
+        let Some(index) = self
+            .loot
+            .orphans
+            .iter()
+            .position(|o| o.character == character && o.txn == txn)
+        else {
+            return false;
+        };
+        let orphan = self.loot.orphans.swap_remove(index);
+        let taken = match result {
+            Ok(()) => true,
+            Err(failure) => failure.is_outcome_unknown(),
+        };
+        tracing::debug!(
+            character_id = character.0,
+            txn = txn.0,
+            taken,
+            "pick-up of a player that left settled"
+        );
+        self.loot_settled(orphan.claim, taken);
+        true
+    }
+
+    /// The pick-up of `claim` ended: `taken` (committed, or an outcome nobody knows: K145) takes the
+    /// entry for good; otherwise it is offered again. A box that expired meanwhile is gone: nothing
+    /// to settle.
+    pub(in crate::instance) fn loot_settled(&mut self, claim: LootClaim, taken: bool) {
+        if let Some(bx) = self.loot.boxes.get_mut(&claim.box_id) {
+            bx.settle(claim.player, claim.slot, taken);
+        }
+    }
+
+    /// The chest request: the NPC gate when it names one, then one Exchange of the chest for its
+    /// rewards; its answer is not sent (`Client_ExchangeItemRunResult`'s codes are open). The roll's
+    /// seed is drawn from the instance's RNG only once the room of the largest reward set is there
+    /// ([`chest::open`]), so a refused opening draws nothing.
+    fn open_chest(&mut self, id: PlayerId, npc: &ObjectRef, item: i32, slot: u8) {
+        let Some(at) = SlotRef::new(crate::item::Container::Inventory, u16::from(slot)) else {
+            self.record_slot_outside(id, "chest request names a slot outside the inventory");
+            return;
+        };
+        let content = Arc::clone(&self.session.content);
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        if placed.player.is_dead() {
+            // As `TryToLootBox` and `LootItem` (review n-7).
+            tracing::debug!(item, "chest request of a dead player refused");
+            return;
+        }
+        if npc.net_guid != 0 {
+            let reference = crate::npc_interaction::NpcActorRef(npc.clone());
+            if let Err(refusal) = crate::npc_interaction::gate(
+                placed,
+                &reference,
+                crate::npc_interaction::NpcFunction::Chest,
+                &self.view(),
+                &content.mechanics,
+            ) {
+                tracing::debug!(%refusal, "chest request refused at the NPC gate");
+                return;
+            }
+        }
+        let rng = &mut self.rng;
+        match chest::open(&placed.player, ItemId(item), at, &content, || {
+            rng.next_u32()
+        }) {
+            Ok(txn) => self.apply_effect(Effect::ItemTxnNoticed {
+                player: id,
+                txn,
+                notice: TxnNotice::Changed,
+            }),
+            Err(error) => {
+                tracing::debug!(%error, item, "chest request refused");
+                if error == TxnError::Protected {
+                    let line = placed.player.bag_refusal(PROTECTED_TEXT);
+                    self.queue_tcp(id, TcpMessage::WriteLogFromServer(line));
+                }
+            }
+        }
+    }
+}
+
+/// Whether `player` reaches a box at `bx` with its own hands: within `LootRangeCm` (K159, guessed: the
+/// official reaches were 41 / 182 / 774 cm), whether a pet is out or not (the pet loots by itself,
+/// `instance::pets`). The `DropBox_C` view radius serves relevancy only (G-P3-37). Compared in f64,
+/// where both are exact; a distance that is not a number is out of reach.
+fn in_reach(
+    player: &crate::player::Player,
+    bx: Vec3,
+    mechanics: &ro_content::MechanicSettings,
+) -> bool {
+    let range_cm = mechanics.cm(ro_content::CmKey::LootRangeCm);
+    f64::from(player.unit.position.distance(bx)) <= f64::from(range_cm)
+}

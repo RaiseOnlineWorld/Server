@@ -1,0 +1,108 @@
+//! The ground under a spawned NPC (Phase 4 Task 4b; K178, K182, K185): where the instance's NPCs
+//! stand on the walkable surface of their level (`docs/phase-4/ground-height.md` sections 7c and 8,
+//! `docs/phase-4/re-ground-height.md` Q4-1..3).
+//!
+//! **Feet and location.** A unit's location is its capsule's centre: the surface it stands on plus
+//! its half height. An NPC's is its template's `pawn_capsule_height`
+//! ([`crate::npc::half_height_cm`], observed), a player's [`PLAYER_HALF_HEIGHT_CM`].
+//!
+//! **Two rules** ([`crate::nav::GroundHeight`]):
+//! - a **placement** takes the highest layer at or below the feet's height plus the level's step,
+//!   else the nearest. A GM's spawn and a skill's placement use it at their own point, from the
+//!   surface the GM, or the unit whose place the NPC takes, stands on. A spawn and a respawn use it
+//!   at the **slot's own point**, from the slot's Z (a slot marks the surface: the official
+//!   `BP_SpawnerSlot_C` traces its point down, Q4-1); the spot drawn in the slot's radius is then a
+//!   step away from that ground;
+//! - a **step** (wander, chase, flee, the walk home) takes the layer nearest to the body's feet: a
+//!   terrain that rises more than the level's step over a deeper layer does not drop the body, and a
+//!   chase toward a player on a floor above does not lift it.
+//!
+//! **No data.** In a level without a grid, at a point outside it or over a cell without a layer, a
+//! placed body's feet are at the placement's height (a spawned one's at its slot's ground, or at the
+//! slot's Z when the slot has none) and a step keeps the height it blends toward the
+//! goal's (`ai::advance`; guessed, registered in `docs/phase-3/guessed-values.md`). Players are never
+//! corrected: only NPCs follow the ground.
+
+use glam::Vec3;
+use ro_util::NpcId;
+
+use super::{Instance, InstanceView};
+use crate::nav::GroundHeight;
+use crate::unit::UnitRef;
+
+/// A player's location above the surface it stands on, cm. Observed: the median of the 375 walking
+/// player states of the 2026-12-04 capture (`tests/golden/2026-12-04/tcp-frames.jsonl`, s2c
+/// 0x02/0x02 of kind 0) above the layer of `L_Dorion.rozh` under them is 94.9 cm.
+pub const PLAYER_HALF_HEIGHT_CM: f32 = 95.0;
+
+impl InstanceView<'_> {
+    /// The height of `unit`'s location above the surface it stands on; 0 for a unit without a
+    /// capsule of its own (a placed level actor, a loot box) or one that is gone.
+    pub fn half_height_cm(&self, unit: UnitRef) -> f32 {
+        match unit {
+            UnitRef::Player(_) => PLAYER_HALF_HEIGHT_CM,
+            UnitRef::Npc(key) => self
+                .npc(key)
+                .and_then(|npc| self.content().npcs.template(npc.template))
+                .map_or(0.0, crate::npc::half_height_cm),
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => 0.0,
+        }
+    }
+}
+
+impl Instance {
+    /// The path of the level the instance's NPCs populate: its zone's default level.
+    fn ground_level(&self) -> Option<&str> {
+        let zones = &self.session.content.zones;
+        zones
+            .default_level(self.def.zone)
+            .map(|level| level.level_path.as_str())
+    }
+
+    /// The half height of `template`'s bodies; 0 for an NPC without a template.
+    fn npc_half_height(&self, template: NpcId) -> f32 {
+        let template = self.session.content.npcs.template(template);
+        template.map_or(0.0, crate::npc::half_height_cm)
+    }
+
+    /// The location of a body of `template` placed with its feet at `feet`: on the ground under it,
+    /// or at that very height without ground data.
+    pub(super) fn npc_placed(&self, template: NpcId, feet: Vec3) -> Vec3 {
+        let ground = self.ground_level().and_then(|level| {
+            GroundHeight::ground_at(&self.session.content.ground, level, feet.x, feet.y, feet.z)
+        });
+        feet.with_z(ground.unwrap_or(feet.z) + self.npc_half_height(template))
+    }
+
+    /// The location of a body of `template` that spawns at `spot`, drawn in the radius of the slot
+    /// (or the boss location) `slot`: on the layer under `spot` nearest to the slot's own ground. The
+    /// spot keeps the slot's Z when it is drawn, so on a slope that Z says nothing about the spot's
+    /// surface (fix round 2).
+    pub(super) fn npc_spawned(&self, template: NpcId, slot: Vec3, spot: Vec3) -> Vec3 {
+        let grids = &self.session.content.ground;
+        let level = self.ground_level();
+        let own = level
+            .and_then(|level| GroundHeight::ground_at(grids, level, slot.x, slot.y, slot.z))
+            .unwrap_or(slot.z);
+        let ground = level
+            .and_then(|level| GroundHeight::step_at(grids, level, spot.x, spot.y, own))
+            .unwrap_or(own);
+        spot.with_z(ground + self.npc_half_height(template))
+    }
+
+    /// The location of a body of `template` that walks from the height `from_z` to `to`: on the
+    /// ground under `to` nearest to its feet; `to` itself without ground data.
+    pub(super) fn npc_stepped(&self, template: NpcId, from_z: f32, to: Vec3) -> Vec3 {
+        let half = self.npc_half_height(template);
+        let ground = self.ground_level().and_then(|level| {
+            GroundHeight::step_at(
+                &self.session.content.ground,
+                level,
+                to.x,
+                to.y,
+                from_z - half,
+            )
+        });
+        ground.map_or(to, |ground| to.with_z(ground + half))
+    }
+}

@@ -1,0 +1,330 @@
+# COMMENT ON TABLE content.magic: Rise: MAGIC; one row per magic
+target = "content.magic"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC) and SDK struct MAGIC_TABLE; meanings in docs/data/tables/magic.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC.jsonl"
+table = "MAGIC"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "icon_id"
+source = "MagicIcon"
+ty = "integer"
+
+[[column]]
+target = "english_name"
+source = "EnName"
+ty = "text"
+
+[[column]]
+target = "korean_name"
+source = "KrName"
+ty = "text"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "before_action"
+source = "BeforeAction"
+ty = "integer"
+status = "guessed"
+basis = "name only, no Rise reader found"
+
+[[column]]
+target = "target_action"
+source = "TargetAction"
+ty = "integer"
+status = "guessed"
+basis = "name only, no Rise reader found"
+
+[[column]]
+target = "self_effect"
+source = "SelfEffect"
+ty = "integer"
+
+[[column]]
+target = "flying_effect"
+source = "FlyingEffect"
+ty = "integer"
+
+[[column]]
+target = "target_effect"
+source = "TargetEffect"
+ty = "integer"
+
+[[column]]
+target = "target_type"
+source = "Moral"
+ty = "integer"
+enum = "SkillMoral"
+
+[[column]]
+target = "required_skill_points"
+source = "SkillLevel"
+ty = "integer"
+
+[[column]]
+target = "skill_page_id"
+source = "Skill"
+ty = "integer"
+
+[[column]]
+target = "mana_cost"
+source = "Msp"
+ty = "integer"
+
+[[column]]
+target = "health_cost"
+source = "HP"
+ty = "integer"
+status = "guessed"
+basis = "no row uses it"
+
+[[column]]
+target = "item_group"
+source = "ItemGroup"
+ty = "integer"
+status = "guessed"
+basis = "equals EItemClass / 10 (11 dagger, 70 bow, 110 staff) and fits the owning classes; client check not found"
+
+[[column]]
+target = "required_item_id"
+source = "UseItem"
+ty = "integer"
+
+[[column]]
+target = "cast_time"
+source = "CastTime"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "cooldown_seconds"
+source = "ReCastTime"
+ty = "real"
+unit = "sec"
+
+[[column]]
+target = "success_rate"
+source = "SuccessRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "range only; what is rolled is server logic"
+
+[[column]]
+target = "first_effect_type"
+source = "Type1"
+ty = "integer"
+
+[[column]]
+target = "second_effect_type"
+source = "Type2"
+ty = "integer"
+
+[[column]]
+target = "cast_range"
+source = "Range"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "special_type"
+source = "Etc"
+ty = "integer"
+enum = "EMagicEtcTypes"
+
+[[column]]
+target = "use_standing"
+source = "UseStanding"
+ty = "integer"
+status = "guessed"
+basis = "no row uses it"
+
+[[column]]
+target = "stamina_cost"
+source = "mStamina"
+ty = "integer"
+status = "guessed"
+basis = "no row uses it"
+
+[[column]]
+target = "animation_break_success_rate"
+source = "AnimBreakSuccessRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "name and range only"
+
+# Checked references (_format.md section 5a); counts from magic.md sections 3 and 4.3.
+
+[[reference]]
+from = "required_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+none_value = [0, 1]
+expected_violations = 7
+
+[[reference]]
+from = "skill_page_id"
+to = "content.skill_tree_page(skill_page_id)"
+kind = "checked"
+expected_violations = 135
+
+[[reference]]
+from = "flying_effect"
+to = "content.magic_flying_effect(flying_effect_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 2
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_1(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 1 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_2(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 2 }
+expected_violations = 2
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_3(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 3 }
+expected_violations = 2
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_4(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 4 }
+expected_violations = 14
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_5(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 5 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_6(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 6 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_7(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 7 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_8(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 8 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_9(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 9 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_18(magic_id)"
+kind = "checked"
+when = { column = "first_effect_type", equals = 18 }
+expected_violations = 26
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_1(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 1 }
+expected_violations = 1
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_2(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 2 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_3(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 3 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_4(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 4 }
+expected_violations = 14
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_5(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 5 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_6(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 6 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_7(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 7 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_8(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 8 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_9(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 9 }
+expected_violations = 0
+
+[[reference]]
+from = "magic_id"
+to = "content.magic_type_18(magic_id)"
+kind = "checked"
+when = { column = "second_effect_type", equals = 18 }
+expected_violations = 0

@@ -1,0 +1,35 @@
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerAcknowledgePossession"
+direction = "c2s"
+kind = "server"
+reliable = true
+implemented_in_node = true
+source = "fixture: rpc registry"
+status = "verified"
+params = [{ name = "P", type = "object" }]
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetRotation"
+direction = "s2c"
+kind = "client"
+reliable = true
+source = "fixture: class dump"
+status = "verified"
+params = [
+    { name = "NewRotation", type = "rotator", unit = "degrees" },
+    { name = "bResetCamera", type = "bool" },
+]
+
+# A blueprint parameter whose element type is in none of the sources.
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientShowItems"
+direction = "s2c"
+source = "fixture: class dump"
+status = "observed"
+params = [
+    { name = "IsAccepted?", type = "bool" },
+    { name = "InventoryList", type = "array:unresolved:ArrayProperty", status = "guessed" },
+]

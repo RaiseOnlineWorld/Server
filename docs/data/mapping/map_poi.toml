@@ -1,0 +1,87 @@
+target = "content.map_poi"
+kind = "imported"
+status = "verified"
+basis = "data/worldmap/worldmap-pois.jsonl: WorldMapDefinition.BakedPois from the client paks, 1764/1764 live-verified (authoritative-source-map 9a)"
+key = ["source_row"]
+
+[[source]]
+file = "data/worldmap/worldmap-pois.jsonl"
+no_table_reason = "WorldMapDefinition.BakedPois of the WorldMapSystem data assets; not a client schema table"
+extractor = "worldmap_pois"
+
+[[column]]
+target = "source_row"
+source = "$line"
+ty = "integer"
+note = "server: new; _format.md section 5"
+
+[[column]]
+target = "map_name"
+source = "map"
+ty = "text"
+
+[[column]]
+target = "map_package"
+source = "mapPackage"
+ty = "text"
+
+[[column]]
+target = "layer"
+source = "layer"
+ty = "smallint"
+enum = "EWorldMapPoiLayer"
+note = "the source holds the entry name; the extractor converts it with the catalog enum (EnumProperty, uint8)"
+
+[[column]]
+target = "label"
+source = "label"
+ty = "text"
+
+[[column]]
+target = "x"
+source = "x"
+ty = "double precision"
+note = "declared double (N-18); all 5292 coordinates are f32 values written as shortest decimals"
+
+[[column]]
+target = "y"
+source = "y"
+ty = "double precision"
+
+[[column]]
+target = "z"
+source = "z"
+ty = "double precision"
+
+[[column]]
+target = "subtype"
+source = "subtype"
+ty = "text"
+
+[[column]]
+target = "identifier"
+source = "identifier"
+ty = "integer"
+
+[[column]]
+target = "source_id"
+source = "sourceId"
+ty = "text"
+status = "guessed"
+basis = "values such as Slot26, 2ndBoss, FishArea7 match level actor names; not checked row by row"
+
+[[column]]
+target = "source_count"
+source = "sourceCount"
+ty = "integer"
+status = "guessed"
+basis = "name and values; 15 Mob rows have 4 or 5"
+
+# map_poi.md section 3: no foreign key on identifier (Gate and Fishing rows hold 0); every Npc, Mob and
+# Boss identifier is a template id
+[[reference]]
+from = "identifier"
+to = "content.npc_template(npc_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

@@ -1,0 +1,69 @@
+target = "content.cash_shop_product_item"
+kind = "server_owned"
+status = "guessed"
+basis = "shop text compared with the client's items (docs/data/tables/cash_shop_product_item.md); each row carries its own status and basis"
+origin = "none"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "cash_shop_product_id"
+ty = "integer"
+note = "content.cash_shop_product"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+
+[[column]]
+target = "item_count"
+ty = "integer"
+note = "number of items"
+
+[[column]]
+target = "use_count"
+ty = "integer"
+nullable = true
+note = "uses each item holds (K199); NULL = the item's own number, item.duration"
+
+[[column]]
+target = "duration_hours"
+ty = "integer"
+unit = "hours"
+nullable = true
+note = "time limit of the item from the purchase on; NULL = none"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "verified, observed or guessed"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "where the row comes from"
+
+[[column]]
+target = "bound_hours"
+ty = "integer"
+unit = "hours"
+note = "how long the piece stays bound from its delivery on (K249); 0 = not bound"
+
+[[column]]
+target = "is_tradable"
+ty = "boolean"
+note = "false where the shop's text says that the piece cannot be traded and only a player's own stall opens for it (K252)"
+
+[[column]]
+target = "is_sellable"
+ty = "boolean"
+note = "false where the shop's text says that the piece can never be sold (K255)"
+
+[[column]]
+target = "is_bankable"
+ty = "boolean"
+note = "false where the shop's text says that the piece cannot be stored in the bank (K255)"

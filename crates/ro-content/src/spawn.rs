@@ -1,0 +1,345 @@
+//! Spawn points of the levels (`content.spawn_group`, `spawn_point`, `spawn_point_entry`,
+//! `spawn_point_location`, `zone_spawn_group`; `docs/data/event-spawn-model.md`) and the Phase 3
+//! selection of what spawns (D-10 as ruled 2026-12-12, [`SpawnTable::spawnable`]).
+//!
+//! A point stands in a level (its group's level); the zone an instance serves picks its groups
+//! through `zone_spawn_group` ("level groups"). Groups without such a row are event groups (the time
+//! bosses and the hour-window bosses, switched on by events in Phase 7).
+//!
+//! Units are converted once, here (R-RUST-4): the entry times of the tables are seconds, the
+//! definitions hold milliseconds. The respawn delay is one-sided (Rise `BP_NPC_Base` `LoadMonsterInfo`,
+//! study S3): `respawn_max_ms` not above `respawn_min_ms` is a fixed delay, a larger one a uniform
+//! range from the minimum; there is no symmetric spread.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use ro_util::NpcId;
+
+use crate::npc::Placement;
+use crate::npc_stat::NpcStatTable;
+use crate::spawn_report::{SpawnableReport, level_report};
+
+/// A spawn point: its level and its actor name in the level (`spawn_point_pkey`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SpawnPointId {
+    /// `level_path` (`/Game/Maps/Dorion/L_Dorion`).
+    pub level_path: String,
+    /// `slot_object_name` (`Azurak`).
+    pub slot_object_name: String,
+}
+
+impl fmt::Display for SpawnPointId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}", self.level_path, self.slot_object_name)
+    }
+}
+
+/// `spawn_point.spawner_class`: the Rise Blueprint class that decides the spawn behaviour
+/// (`event-spawn-model.md` §1.2, `spawn_point.md` §2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpawnerClass {
+    /// `BP_SpawnerSlot_C`: a field slot.
+    FieldSlot,
+    /// `bossSpawner_C`: a boss with random locations (and the time bosses, in their event groups).
+    Boss,
+    /// `bossTimeSpawner_C`: an hour-window boss (Phase 7).
+    BossHourWindow,
+    /// `dungeonSpawner_C`: a dungeon slot.
+    Dungeon,
+    /// `PortalTimeSpawner_C`: a portal (Phase 7).
+    Portal,
+    /// `monomentSpawner_C`: a monument (Phase 7).
+    Monument,
+    /// `BP_DeadSpawnerSlot_C`: a slot of the event rooms.
+    DeadSlot,
+    /// `EgyptionEventSpawner_C`: the wave spawner of the Kaleb arena.
+    WaveEvent,
+    /// `EvennRoomActorSpawner_C`: an event-room actor.
+    EventRoomActor,
+    /// `AICharacter_ChildKule_C`: a placed tower (Phase 7).
+    Tower,
+    /// `server`: an operator row.
+    Operator,
+}
+
+impl SpawnerClass {
+    const NAMES: [(Self, &'static str); 11] = [
+        (Self::FieldSlot, "BP_SpawnerSlot_C"),
+        (Self::Boss, "bossSpawner_C"),
+        (Self::BossHourWindow, "bossTimeSpawner_C"),
+        (Self::Dungeon, "dungeonSpawner_C"),
+        (Self::Portal, "PortalTimeSpawner_C"),
+        (Self::Monument, "monomentSpawner_C"),
+        (Self::DeadSlot, "BP_DeadSpawnerSlot_C"),
+        (Self::WaveEvent, "EgyptionEventSpawner_C"),
+        (Self::EventRoomActor, "EvennRoomActorSpawner_C"),
+        (Self::Tower, "AICharacter_ChildKule_C"),
+        (Self::Operator, "server"),
+    ];
+
+    /// The class of a stored `spawner_class` text.
+    pub fn parse(text: &str) -> Option<Self> {
+        Self::NAMES
+            .iter()
+            .find(|(_, name)| *name == text)
+            .map(|(class, _)| *class)
+    }
+
+    /// The stored text (the Rise class name).
+    pub fn rise_name(self) -> &'static str {
+        Self::NAMES
+            .iter()
+            .find(|(class, _)| *class == self)
+            .map_or("", |(_, name)| name)
+    }
+
+    /// What Phase 3 does with a point of this class in a level group (D-10 as ruled).
+    pub fn phase3_verdict(self) -> ClassVerdict {
+        match self {
+            Self::FieldSlot | Self::Boss => ClassVerdict::Spawned,
+            Self::Dungeon => ClassVerdict::ListedNotSpawned,
+            Self::BossHourWindow | Self::Portal | Self::Monument | Self::Tower => {
+                ClassVerdict::EventPhase7
+            }
+            Self::DeadSlot | Self::WaveEvent | Self::EventRoomActor | Self::Operator => {
+                ClassVerdict::OutOfPhase3
+            }
+        }
+    }
+}
+
+impl fmt::Display for SpawnerClass {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.rise_name())
+    }
+}
+
+/// Phase 3's verdict on a spawner class (D-10 as ruled 2026-12-12).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClassVerdict {
+    /// Field slots and boss points: spawned.
+    Spawned,
+    /// `dungeonSpawner_C` in a served level: listed, not spawned, reported to the controller.
+    ListedNotSpawned,
+    /// Towers, monuments, portals and hour-window bosses: event actors of Phase 7.
+    EventPhase7,
+    /// The event-room and wave classes and operator rows: not spawned in Phase 3.
+    OutOfPhase3,
+}
+
+/// One entry of a point: what it spawns and when (`spawn_point_entry`), with times in milliseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpawnEntryDef {
+    /// `npc_id` (`SSid`).
+    pub npc: NpcId,
+    /// `count`: how many are alive from this entry at the same time.
+    pub count: u16,
+    /// `respawn_time_seconds` (`RegTime`), in ms.
+    pub respawn_min_ms: u32,
+    /// `maximum_respawn_time_seconds` (`MaxRegTime`), in ms; not above `respawn_min_ms` = fixed delay.
+    pub respawn_max_ms: u32,
+    /// `disappear_time_seconds` (`DisappearTime`): how long the dead body stays, in ms.
+    pub corpse_ms: u32,
+}
+
+impl SpawnEntryDef {
+    /// Whether the delay is fixed (`MaxRegTime` not larger than `RegTime`).
+    pub fn is_fixed_delay(&self) -> bool {
+        self.respawn_max_ms <= self.respawn_min_ms
+    }
+
+    /// The respawn delay range, both ends included: `(RegTime, RegTime)` for a fixed delay, else
+    /// `(RegTime, MaxRegTime)`. The lower bound is never below `RegTime`.
+    pub fn delay_bounds_ms(&self) -> (u32, u32) {
+        if self.is_fixed_delay() {
+            (self.respawn_min_ms, self.respawn_min_ms)
+        } else {
+            (self.respawn_min_ms, self.respawn_max_ms)
+        }
+    }
+}
+
+/// A random location of a boss point (`spawn_point_location`, a `bossPoint_C` of the level).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SpawnLocationDef {
+    /// Position of the location; the rotation is zero (Rise draws a random yaw at the spawn).
+    pub placement: Placement,
+    /// `radius`: random radius around the location, cm; 0 = exactly there.
+    pub radius_cm: f32,
+}
+
+/// The group a point belongs to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpawnGroupRef {
+    /// `spawn_group_code` (`L_Dorion/level`).
+    pub code: String,
+    /// `spawn_group.is_enabled`.
+    pub is_enabled: bool,
+    /// Whether a zone spawns the group by default (`zone_spawn_group` has a row): a level group.
+    /// `false` for event groups.
+    pub is_level_group: bool,
+}
+
+/// One spawn point and what it spawns.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpawnPointDef {
+    /// The point's key.
+    pub id: SpawnPointId,
+    /// `spawner_class`.
+    pub class: SpawnerClass,
+    /// The point's group.
+    pub group: SpawnGroupRef,
+    /// Position and facing; a NULL `yaw` (the level does not rotate the actor) is 0.
+    pub placement: Placement,
+    /// `radius`: spawn radius around the position, cm; a NULL radius (event-room actors, towers:
+    /// spawn on the point) is 0. Fractional values are kept (14 rows are not whole).
+    pub radius_cm: f32,
+    /// `is_enabled` (`EnableSlot`): false = the point never spawns.
+    pub is_enabled: bool,
+    /// `is_map_npc` (`Map Npc`): true = its monsters respawn; false = spawned once, never respawned.
+    pub is_map_npc: bool,
+    /// `is_dungeon` (`Is Dungeon`): a boss that never respawns.
+    pub is_dungeon: bool,
+    /// The entries with respawn and corpse times, in `entry_number` order.
+    pub entries: Vec<SpawnEntryDef>,
+    /// The entries whose times are NULL (time bosses, towers): never given a default time.
+    pub untimed_entries: Vec<NpcId>,
+    /// The boss locations, in `location_number` order.
+    pub locations: Vec<SpawnLocationDef>,
+}
+
+/// Every spawn point by level.
+#[derive(Debug, Clone, Default)]
+pub struct SpawnTable {
+    levels: BTreeMap<String, Vec<SpawnPointDef>>,
+}
+
+impl SpawnTable {
+    /// The table of `points` (each level's points in the order given).
+    pub fn new(points: impl IntoIterator<Item = SpawnPointDef>) -> Self {
+        let mut levels: BTreeMap<String, Vec<SpawnPointDef>> = BTreeMap::new();
+        for point in points {
+            levels
+                .entry(point.id.level_path.clone())
+                .or_default()
+                .push(point);
+        }
+        Self { levels }
+    }
+
+    /// The points of `level_path`, every group and class; empty for an unknown level.
+    pub fn for_level(&self, level_path: &str) -> &[SpawnPointDef] {
+        self.levels.get(level_path).map_or(&[], Vec::as_slice)
+    }
+
+    /// The levels that hold points.
+    pub fn level_paths(&self) -> impl Iterator<Item = &str> {
+        self.levels.keys().map(String::as_str)
+    }
+
+    /// Number of points.
+    pub fn point_count(&self) -> usize {
+        self.levels.values().map(Vec::len).sum()
+    }
+
+    /// Number of entries, timed and untimed.
+    pub fn entry_count(&self) -> usize {
+        self.points()
+            .map(|p| p.entries.len() + p.untimed_entries.len())
+            .sum()
+    }
+
+    /// Number of boss locations.
+    pub fn location_count(&self) -> usize {
+        self.points().map(|p| p.locations.len()).sum()
+    }
+
+    fn points(&self) -> impl Iterator<Item = &SpawnPointDef> {
+        self.levels.values().flatten()
+    }
+
+    /// What Phase 3 spawns (D-10 as ruled): the enabled `BP_SpawnerSlot_C` and `bossSpawner_C`
+    /// points of the enabled level groups, each with the entries whose monster has a combat-ready
+    /// `npc_stat` row and whose times are set. Everything else is a report line: the event groups
+    /// (time bosses, hour-window bosses), the classes of later phases, the listed dungeon slots, the
+    /// disabled points and groups, the untimed entries and the monsters without combat values.
+    pub fn spawnable(&self, stats: &NpcStatTable) -> SpawnableReport {
+        let mut report = SpawnableReport::default();
+        for (level, points) in &self.levels {
+            report
+                .levels
+                .insert(level.clone(), level_report(points, stats));
+        }
+        report
+    }
+
+    /// The spawn report of one level ([`SpawnTable::spawnable`] for `level_path` only); `None` for a
+    /// level without points. An instance populates its level with it at start.
+    pub fn spawnable_level(
+        &self,
+        level_path: &str,
+        stats: &NpcStatTable,
+    ) -> Option<crate::spawn_report::LevelSpawnReport> {
+        self.levels
+            .get(level_path)
+            .map(|points| level_report(points, stats))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(min: u32, max: u32) -> SpawnEntryDef {
+        SpawnEntryDef {
+            npc: NpcId(1),
+            count: 1,
+            respawn_min_ms: min,
+            respawn_max_ms: max,
+            corpse_ms: 60_000,
+        }
+    }
+
+    #[test]
+    fn a_maximum_not_above_the_minimum_is_a_fixed_delay() {
+        assert_eq!(entry(20_000, 0).delay_bounds_ms(), (20_000, 20_000));
+        assert_eq!(entry(20_000, 20_000).delay_bounds_ms(), (20_000, 20_000));
+        assert_eq!(entry(20_000, 10_000).delay_bounds_ms(), (20_000, 20_000));
+        assert_eq!(
+            entry(3_600_000, 14_400_000).delay_bounds_ms(),
+            (3_600_000, 14_400_000)
+        );
+        assert!(!entry(1, 2).is_fixed_delay());
+    }
+
+    #[test]
+    fn every_class_name_round_trips() {
+        for (class, name) in SpawnerClass::NAMES {
+            assert_eq!(SpawnerClass::parse(name), Some(class));
+            assert_eq!(class.rise_name(), name);
+        }
+        assert_eq!(SpawnerClass::parse("bossspawner_c"), None);
+    }
+
+    #[test]
+    fn d10_verdicts() {
+        assert_eq!(
+            SpawnerClass::FieldSlot.phase3_verdict(),
+            ClassVerdict::Spawned
+        );
+        assert_eq!(SpawnerClass::Boss.phase3_verdict(), ClassVerdict::Spawned);
+        assert_eq!(
+            SpawnerClass::Dungeon.phase3_verdict(),
+            ClassVerdict::ListedNotSpawned
+        );
+        for class in [
+            SpawnerClass::Tower,
+            SpawnerClass::Monument,
+            SpawnerClass::Portal,
+            SpawnerClass::BossHourWindow,
+        ] {
+            assert_eq!(class.phase3_verdict(), ClassVerdict::EventPhase7, "{class}");
+        }
+    }
+}

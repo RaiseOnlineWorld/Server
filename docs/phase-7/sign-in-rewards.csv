@@ -1,0 +1,29 @@
+day,item_id,name,amount,duration,expiration_minutes,item_flag
+1,800051000,Experience Increase Scroll,1,2,43200,0
+2,810410700,Mega health potion,1,500,43200,0
+3,810410800,Mega mana potion,1,500,43200,0
+4,379129000,Movement Speed Boost,1,5,43200,0
+5,800010000,250 Defense Increase,1,5,43200,0
+6,800013000,1500 Max HP Increase,1,5,43200,0
+7,810413000,Magic Puppet,1,1,43200,0
+8,800550210,Swing,1,720,43200,0
+9,508149220,Dalmation,1,72,10080,0
+10,800450140,Ayalon,1,72,10080,0
+11,511573477,Purple Matta (Rogue Defense),1,1,4320,0
+12,810410700,Mega health potion,1,500,43200,0
+13,810410800,Mega mana potion,1,500,43200,0
+14,810413000,Magic Puppet,1,1,43200,0
+15,810417000,Repair Hammer,1,10,43200,0
+16,379129000,Movement Speed Boost,1,5,43200,0
+17,810438000,White Cloak,1,1,4320,0
+18,810638010,Nyxwings,1,1,1440,0
+19,508149220,Dalmation,1,72,10080,0
+20,800450140,Ayalon,1,72,10080,0
+21,810413300,Regalia of Growth,1,1,4320,0
+22,810410600,Reset Scroll,1,1,43200,0
+23,810410700,Mega health potion,1,1000,43200,0
+24,810410800,Mega mana potion,1,1000,43200,0
+25,800014000,Attack Scroll,1,5,43200,0
+26,800017000,300 Defense Increase,1,5,43200,0
+27,800016000,2500 Max HP Increase,1,5,43200,0
+28,800023000,Heroism Scroll,1,5,43200,0

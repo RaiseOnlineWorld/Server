@@ -1,0 +1,116 @@
+//! One module per endpoint, and what they share: reading the request body (bounded before it is
+//! parsed, R-PROTO-7) and checking the session a request carries.
+
+pub(crate) mod characters;
+pub(crate) mod check;
+pub(crate) mod create_character;
+pub(crate) mod login;
+pub(crate) mod logout;
+pub(crate) mod pre_login;
+pub(crate) mod select_character;
+pub(crate) mod servers;
+
+use axum::body::Bytes;
+use axum::extract::rejection::BytesRejection;
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::Response;
+use ro_protocol::Dir;
+use ro_protocol::http::{Endpoint, HttpBody, decode_http_json};
+use ro_util::AccountId;
+use ro_util::credential::SessionKey;
+use serde::Serialize;
+
+use crate::config::AUTHORIZATION_LIMIT_BYTES;
+use crate::error::{Refusal, json};
+use crate::gateway::GatewayError;
+use crate::jwt::SessionTokenClaims;
+use crate::state::Inner;
+
+/// A success body.
+pub(crate) fn success<T: Serialize>(body: &T) -> Response {
+    json(StatusCode::OK, body)
+}
+
+/// The decoded request body of `endpoint`. The body is already bounded by the router's
+/// `DefaultBodyLimit`, so a larger one never reaches the JSON parser. An empty body is `None`, which
+/// endpoints whose request has no required key accept.
+pub(crate) fn request_body(
+    endpoint: Endpoint,
+    body: Result<Bytes, BytesRejection>,
+) -> Result<Option<HttpBody>, Refusal> {
+    let bytes = body.map_err(|rejection| {
+        if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE {
+            tracing::info!(
+                path = endpoint.path(),
+                "request body over the limit refused"
+            );
+            Refusal::TOO_LARGE
+        } else {
+            tracing::info!(path = endpoint.path(), "request body could not be read");
+            Refusal::BAD_REQUEST
+        }
+    })?;
+    if bytes.iter().all(u8::is_ascii_whitespace) {
+        return Ok(None);
+    }
+    decode_http_json(endpoint.path(), Dir::C2S, &bytes)
+        .map(Some)
+        .map_err(|error| {
+            // The error names the object, never a value of the body (R-SEC-1).
+            tracing::info!(path = endpoint.path(), %error, "malformed request body refused");
+            Refusal::BAD_REQUEST
+        })
+}
+
+/// A request with a live login session.
+#[derive(Debug)]
+pub(crate) struct Authenticated {
+    /// The session's account, as World knows it.
+    pub account: AccountId,
+    /// The session key.
+    pub session: SessionKey,
+    /// The claims of the session token.
+    pub claims: SessionTokenClaims,
+}
+
+/// Checks the `Authorization` header: a session token (the raw JWT, no `Bearer`, catalog
+/// `endpoints.toml` header note) with a valid signature and expiry, whose session World still
+/// knows for the same account. Anything else is "please log in".
+pub(crate) async fn authenticate(
+    state: &Inner,
+    headers: &HeaderMap,
+) -> Result<Authenticated, Refusal> {
+    let token = headers
+        .get(header::AUTHORIZATION)
+        .filter(|value| value.len() <= AUTHORIZATION_LIMIT_BYTES)
+        .and_then(|value| value.to_str().ok())
+        .ok_or(Refusal::NOT_LOGGED_IN)?;
+    let claims: SessionTokenClaims = state.keys.verify(token, state.now_s()).map_err(|error| {
+        tracing::info!(%error, "session token refused");
+        Refusal::NOT_LOGGED_IN
+    })?;
+    let session = SessionKey::new(claims.session_key.clone());
+    match state.gateway.session(&session).await {
+        Ok(account) if account.0 == i64::from(claims.user_id) => Ok(Authenticated {
+            account,
+            session,
+            claims,
+        }),
+        Ok(account) => {
+            tracing::warn!(
+                account_id = account.0,
+                token_user_id = claims.user_id,
+                "session token names another account than its session"
+            );
+            Err(Refusal::NOT_LOGGED_IN)
+        }
+        Err(GatewayError::Unavailable) => {
+            tracing::error!("world unavailable for a session check");
+            Err(Refusal::SERVER_ERROR)
+        }
+        Err(error) => {
+            tracing::info!(%error, %session, "session refused");
+            Err(Refusal::NOT_LOGGED_IN)
+        }
+    }
+}

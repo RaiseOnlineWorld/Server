@@ -1,0 +1,41 @@
+# zlib-ng and zlib-rs are forbidden: only stock zlib is byte-exact (spec 6.4, R-RUST-10).
+[bans]
+deny = [
+    { name = "libz-ng-sys" },
+    { name = "zlib-rs" },
+    { name = "libz-rs-sys" },
+    { name = "zlib-ng" },
+]
+
+# Feature routes that pull in zlib-ng or zlib-rs through otherwise allowed crates.
+[[bans.features]]
+name = "libz-sys"
+deny = ["zlib-ng", "zlib-ng-no-cmake-experimental-community-maintained"]
+
+[[bans.features]]
+name = "flate2"
+deny = ["zlib-ng", "zlib-ng-compat", "zlib-rs"]
+
+[licenses]
+# The allow-list is declared up front; not every license occurs yet.
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+]
+
+# Our own crates are unpublished and carry no license field.
+[licenses.private]
+ignore = true
+
+[advisories]
+unmaintained = "workspace"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

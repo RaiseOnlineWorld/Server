@@ -1,0 +1,206 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT class, short_sword, sword, axe, club, spear, pole, staff, bow, jamadar, health_factor, intelligence_mana_factor, stamina_mana_factor, defense_factor, hit_rate, evasion_rate FROM content.class_coefficient ORDER BY class",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "class"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "short_sword",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "short_sword"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sword",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "sword"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "axe",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "axe"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "club",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "club"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "spear",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "spear"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "pole",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "pole"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "staff",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "staff"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "bow",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "bow"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "jamadar",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "jamadar"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "health_factor",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "health_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "intelligence_mana_factor",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "intelligence_mana_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "stamina_mana_factor",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "stamina_mana_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "defense_factor",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "defense_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "hit_rate",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "hit_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "evasion_rate",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_coefficient",
+            "name": "evasion_rate"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "56c79299dc1b6e4e79a0e0bce20b8c28566f48ba82dde5abdb06ab0f5a401596"
+}

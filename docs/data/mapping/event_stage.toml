@@ -1,0 +1,48 @@
+target = "content.event_stage"
+kind = "server_owned"
+status = "guessed"
+basis = "Rise implements stages in blueprints; the table is a server-side generalisation"
+origin = "EventRoom_Dungeon (all killed → final boss), EgyptionEventSpawner (door after N s), EventRoom_MageTournement (crystal spawn and life time)"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+note = "Event. Basis: server: new"
+
+[[column]]
+target = "stage_number"
+ty = "smallint"
+note = "Stage number, 1-based, in order. Basis: server: new"
+
+[[column]]
+target = "name"
+ty = "text"
+note = "Label for logs and the admin API. Basis: server: new"
+
+[[column]]
+target = "advance_rule"
+ty = "text"
+note = "'time' (after duration_seconds), 'kill_all' (all monsters of the stage's added groups dead), 'score' (room score reaches advance_value), 'script' (the module decides), 'manual' (admin). Basis: server: new"
+
+[[column]]
+target = "advance_value"
+ty = "integer"
+nullable = true
+note = "Score for 'score'. Basis: server: new"
+
+[[column]]
+target = "duration_seconds"
+ty = "integer"
+nullable = true
+unit = "sec"
+note = "Seconds for 'time'; upper limit for the other rules. Basis: server: new"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

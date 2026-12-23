@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.item_instance WHERE item_serial = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cbaf8f1c32a92a3c24f796bc68239171a8ef9c9149cec66b411bbb94f6000424"
+}

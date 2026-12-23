@@ -1,0 +1,100 @@
+target = "content.class_coefficient"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_COEFFICIENT.jsonl: client RAM rows extracted by tools/ro-ramtables; shape confirmed by the client schema COEFFICIENT and SDK struct CLASS_COEFFICIENT"
+key = ["class"]
+
+[[source]]
+file = "dump_ram_COEFFICIENT.jsonl"
+table = "COEFFICIENT"
+
+[[column]]
+target = "class"
+source = "sClassNum"
+ty = "integer"
+note = "values of EPlayerClass plus 113-115 and 213-215, which that enum does not define; therefore no enum key here (class_coefficient.md, decision 2)"
+
+[[column]]
+target = "short_sword"
+source = "ShortSword"
+ty = "real"
+
+[[column]]
+target = "sword"
+source = "Sword"
+ty = "real"
+
+[[column]]
+target = "axe"
+source = "Axe"
+ty = "real"
+
+[[column]]
+target = "club"
+source = "Club"
+ty = "real"
+note = "schema spelling Club"
+
+[[column]]
+target = "spear"
+source = "Spear"
+ty = "real"
+note = "schema spelling Spear"
+
+[[column]]
+target = "pole"
+source = "Pole"
+ty = "real"
+
+[[column]]
+target = "staff"
+source = "Staff"
+ty = "real"
+
+[[column]]
+target = "bow"
+source = "Bow"
+ty = "real"
+note = "schema spelling Bow"
+
+[[column]]
+target = "jamadar"
+source = "Jamadar"
+ty = "real"
+note = "schema spelling Jamadar"
+
+[[column]]
+target = "health_factor"
+source = "Hp"
+ty = "real"
+note = "schema spelling Hp"
+
+[[column]]
+target = "intelligence_mana_factor"
+source = "Mp"
+ty = "real"
+note = "schema spelling Mp"
+
+[[column]]
+target = "stamina_mana_factor"
+source = "Sp"
+ty = "real"
+note = "schema spelling Sp"
+
+[[column]]
+target = "defense_factor"
+source = "Ac"
+ty = "real"
+
+[[column]]
+target = "hit_rate"
+source = "Hitrate"
+ty = "real"
+unit = "unresolved"
+note = "schema spelling Hitrate"
+
+[[column]]
+target = "evasion_rate"
+source = "Evasionrate"
+ty = "real"
+unit = "unresolved"

@@ -1,0 +1,30 @@
+[[nmt]]
+id = 5
+name = "Login"
+source = "fixture: nmt-wire-formats.md"
+status = "verified"
+params = [
+    { name = "ClientResponse", type = "fstring" },
+    { name = "URL", type = "fstring" },
+    { name = "UniqueId", type = "unique_net_id" },
+    { name = "OnlinePlatformName", type = "fstring" },
+]
+
+[[nmt]]
+id = 0
+name = "Hello"
+direction = "c2s"
+source = "fixture: nmt-wire-formats.md"
+status = "verified"
+params = [
+    { name = "bIsLittleEndian", type = "u8" },
+    { name = "LocalNetworkVersion", type = "u32" },
+    { name = "EncryptionToken", type = "fstring" },
+    { name = "NetFeatures", type = "u16" },
+]
+
+[[nmt]]
+id = 9
+name = "Join"
+source = "fixture: nmt-wire-formats.md"
+status = "verified"

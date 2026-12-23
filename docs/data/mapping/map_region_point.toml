@@ -1,0 +1,105 @@
+target = "content.map_region_point"
+kind = "imported"
+status = "verified"
+basis = "SplineComponent.SplineCurves Position / Rotation / Scale points of the 56 region splines: 588 points, 196 per curve; a curve a spline does not store (Rotation on 33 two-point splines, 4 of them also Scale; all three on 3) is the two-point USplineComponent default, native defaults verified from the dump (task 14E-2); 45 of 56 splines have non-default scale points and 6 non-identity rotation points"
+key = ["level_path", "actor_name", "curve", "point_index"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); proposed snapshot file, needs user approval (14f approval paper D2)"
+extractor = "level_actor"
+params = { part = "region_point" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "curve"
+source = "Curve"
+ty = "text"
+
+[[column]]
+target = "point_index"
+source = "PointIndex"
+ty = "smallint"
+
+[[column]]
+target = "input_key"
+source = "InVal"
+ty = "real"
+
+[[column]]
+target = "interpolation_mode"
+source = "InterpMode"
+ty = "smallint"
+enum = "EInterpCurveMode"
+
+[[column]]
+target = "value_x"
+source = "OutVal.X"
+ty = "double precision"
+
+[[column]]
+target = "value_y"
+source = "OutVal.Y"
+ty = "double precision"
+
+[[column]]
+target = "value_z"
+source = "OutVal.Z"
+ty = "double precision"
+
+[[column]]
+target = "value_w"
+source = "OutVal.W"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "arrive_tangent_x"
+source = "ArriveTangent.X"
+ty = "double precision"
+
+[[column]]
+target = "arrive_tangent_y"
+source = "ArriveTangent.Y"
+ty = "double precision"
+
+[[column]]
+target = "arrive_tangent_z"
+source = "ArriveTangent.Z"
+ty = "double precision"
+
+[[column]]
+target = "leave_tangent_x"
+source = "LeaveTangent.X"
+ty = "double precision"
+
+[[column]]
+target = "leave_tangent_y"
+source = "LeaveTangent.Y"
+ty = "double precision"
+
+[[column]]
+target = "leave_tangent_z"
+source = "LeaveTangent.Z"
+ty = "double precision"
+
+[[column]]
+target = "arrive_tangent_w"
+source = "ArriveTangent.W"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "leave_tangent_w"
+source = "LeaveTangent.W"
+ty = "double precision"
+nullable = true

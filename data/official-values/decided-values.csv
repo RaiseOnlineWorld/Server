@@ -1,0 +1,3 @@
+npc_id,column_name,value,status,source
+70002,defense,377,observed,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real"
+70002,poison_resistance,147,observed,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real"

@@ -1,0 +1,51 @@
+target = "content.map_fishing_area_fish"
+kind = "imported"
+status = "verified"
+basis = "LevelNDrop arrays of the 148 fishing areas; SDK FishDropSetting"
+key = ["level_path", "actor_name", "tier", "position"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "fishing_area_fish" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "tier"
+source = "_level_number"
+ty = "smallint"
+status = "guessed"
+basis = "number from the Rise field name; meaning of the tier unresolved"
+note = "N of LevelNDrop (1..4; 5 and 6 since build 2026-12-17, empty in every area of that build, K264); what selects the tier (rod or profession level) is unresolved"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position in the array"
+
+[[column]]
+target = "fish_asset"
+source = "FishInfo"
+ty = "text"
+note = "catch (FK fish)"
+
+[[column]]
+target = "drop_count"
+source = "DropCount"
+ty = "integer"
+status = "guessed"
+basis = "name DropCount; weight meaning guessed"
+note = "weight of the catch in the draw (1..)"

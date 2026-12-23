@@ -1,0 +1,71 @@
+target = "content.gathering_item"
+kind = "server_owned"
+status = "verified"
+basis = "SDK ServerDataBase.LoadGatheringItemTable / LoadGatheringItemGroupTable / LoadGatheringItemSubGroupTable (server database loaders); runtime structs GATHERING_DROPDATA {GatheringActorItem, DropItems, SubGroupDropItems (map), SecondaryDropItem} and GATHERING_DROPITEMDATA {ItemNum, ItemCount, ..., Droprate}; MMOUtility.DumpQueryGatheringDropData_v2(GatheringObject, iParamMinZone, iParamMaxZone, szZoneName); no rows anywhere in the client"
+origin = "SDK GATHERING_ITEM"
+
+[[column]]
+target = "gathering_item_id"
+original = "ID"
+ty = "integer"
+note = "row id"
+
+[[column]]
+target = "gathering_object_id"
+original = "ObjectId"
+ty = "integer"
+note = "object (FK gathering_object)"
+
+[[column]]
+target = "object_level"
+original = "ObjectLevel"
+ty = "integer"
+note = "object level (Rise int32)"
+
+[[column]]
+target = "crafting_type"
+original = "GatheringType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "gathering profession"
+
+[[column]]
+target = "equip_item_id"
+original = "EquipItem"
+ty = "integer"
+note = "tool item that must be equipped (GATHERING_DROPDATA pairs it with a GatheringTools row)"
+
+[[column]]
+target = "use_item_id"
+original = "UseItem"
+ty = "integer"
+note = "item needed in the inventory (GATHERING_ACTORITEM.UseItemTable)"
+
+[[column]]
+target = "gain_experience"
+original = "GainXP"
+ty = "bigint"
+note = "profession experience per turn (int32, bigint by N-16)"
+
+[[column]]
+target = "drop_time"
+original = "DropTime"
+ty = "integer"
+unit = "unresolved"
+note = "time of one turn (int32 here; double in the node data, float in GATHERING_ACTORITEM)"
+
+[[column]]
+target = "item_group_id"
+original = "iItem"
+ty = "integer"
+status = "guessed"
+basis = "GATHERING_DROPDATA has exactly one group list (DropItems) and one secondary item; iItem and iSecondaryItem are the only references in GATHERING_ITEM; not observed"
+note = "drop group of the turn (gathering_item_group.group_id)"
+
+[[column]]
+target = "secondary_item_group_id"
+original = "iSecondaryItem"
+ty = "integer"
+status = "guessed"
+basis = "as item_group_id"
+note = "group of the secondary drop (GATHERING_DROPDATA.SecondaryDropItem)"

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.game_server_endpoint_zone WHERE game_server_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2330491e8fc9b22345d30696e31fa33c74b4dbfe2d2554896f149db07fb536df"
+}

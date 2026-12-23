@@ -1,0 +1,26 @@
+# Frame manifest of `ro-pcap convert-combat` for the sit of the official session of 2026-12-12
+# (Phase 3 Task 29; docs/phase-3/official-session-mining.md section 7): the c2s 0x18/0x02 sit
+# request, the server's s2c 0x18 echo with flag 2 for the sitter, and the five sitting ticks of the
+# sitter's own HP (s2c 0x08/0x00) and MP (s2c 0x08/0x01) before the town return that ended the
+# sitting (frame 200450). Frames are Wireshark frame numbers of the capture named below (found with
+# `ro-pcap walk-tcp`, whose output stayed local). The manifest holds no value of any record.
+build = "2026-12-04"
+capture = "phase3-official-20261212-173003_00001_20261212173003.pcapng"
+tag = "sit"
+
+[[sit]]
+id = "S1"
+records = [
+    "c2s 197981 0x18/0x02",
+    "s2c 197985 0x18",
+    "s2c 198499 0x08/0x00",
+    "s2c 198508 0x08/0x01",
+    "s2c 199025 0x08/0x00",
+    "s2c 199035 0x08/0x01",
+    "s2c 199476 0x08/0x00",
+    "s2c 199482 0x08/0x01",
+    "s2c 199993 0x08/0x00",
+    "s2c 200003 0x08/0x01",
+    "s2c 200404 0x08/0x00",
+    "s2c 200414 0x08/0x01",
+]

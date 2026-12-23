@@ -1,0 +1,57 @@
+# Snapshots stay out of git, only their manifests are committed. The directories themselves must not be
+# ignored: git never looks for a re-included file inside an ignored directory.
+data/builds/*
+!data/builds/*/
+data/builds/*/*
+!data/builds/*/manifest.toml
+# Partial directories of a running or interrupted `ro-import snapshot`
+data/builds/.*/
+target/
+.claude/settings.local.json
+.env
+*.env
+!data/builds/.gitkeep
+tmp/
+graphify-out/cache/hook_sessions/
+.superpowers/
+
+# Runtime log files
+logs/
+*.log
+*.log.*
+# graphify local caches and dated backups
+graphify-out/20[0-9][0-9]-*/
+graphify-out/.graphify_partition_cache.json
+graphify-out/.graphify_build_state.json
+graphify-out/.graphify_labels.pending.json
+# graphify's machine-local interpreter path
+graphify-out/.graphify_python
+
+# ro-uexport (.NET) build output
+tools/ro-uexport/**/bin/
+tools/ro-uexport/**/obj/
+
+# TLS certificate and key for the login/zone HTTPS endpoints (K91): never committed
+/certs/
+# Local privacy-scan word list: never committed
+.privacy-words.local
+
+# Official shop pages saved for reference: local only, never pushed (publisher content, session data)
+docs/research/shop/
+
+# K220 (4): the player guide stays local, never in the repository
+docs/research/riserehberi/
+docs/research/local/
+
+# The knowledge graph is built locally and stays out of the repository (user, 2026-12-22)
+graphify-out/
+# Reference screenshots of the official game and shop: local only (they show account data and third-party artwork).
+docs/research/reference/
+
+__pycache__/
+
+# Network recordings never go into the repository (user, 2026-12-23).
+*.pcap
+*.pcapng
+*.pcap.gz
+*.pcapng.gz

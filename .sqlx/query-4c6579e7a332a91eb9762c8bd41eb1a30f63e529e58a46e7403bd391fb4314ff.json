@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.zone_spawn_group (zone_id, spawn_group_code, level_path, channel_number, row_status, row_basis) SELECT * FROM UNNEST($1::integer[], $2::text[], $3::text[], $4::smallint[], $5::text[], $6::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4c6579e7a332a91eb9762c8bd41eb1a30f63e529e58a46e7403bd391fb4314ff"
+}

@@ -1,0 +1,47 @@
+target = "content.event_spawn"
+kind = "server_owned"
+status = "guessed"
+basis = "server-side generalisation of Rise event levels and HDKO stage summons"
+origin = "none (Rise: spawners placed in event levels; final boss and waves triggered by the room)"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+note = "Event. Basis: server: new"
+
+[[column]]
+target = "spawn_group_code"
+ty = "text"
+note = "Group. Basis: server: new"
+
+[[column]]
+target = "action"
+ty = "text"
+note = "'add' = the group spawns while active; 'suppress' = a group that is normally on (zone_spawn_group) is removed while active; together they replace a normal monster by a boss. Basis: server: new"
+
+[[column]]
+target = "stage_from"
+ty = "smallint"
+nullable = true
+note = "First stage in which the link is active; NULL = from the start. Basis: server: new"
+
+[[column]]
+target = "stage_to"
+ty = "smallint"
+nullable = true
+note = "Last stage; NULL = to the end. Basis: server: new"
+
+[[column]]
+target = "despawn_on_end"
+ty = "boolean"
+note = "true = living monsters of an added group, and the helpers they summoned (AgreeHpTurns), are removed when the event ends; false = they stay until killed. Basis: server: new"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

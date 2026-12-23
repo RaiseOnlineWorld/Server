@@ -1,0 +1,330 @@
+//! The town return in combat (Phase 3 Task 26; K126, R3-08): reason 2 within 3.0 s of damage taken
+//! or of the last return (official session 2026-12-12, `official-session-mining.md` §10, values
+//! the seconds left), reason 3 within 3.0 s of damage dealt (guessed), reason 1 below half the maximum
+//! HP before both (official recording 2026-12-22), no town return for the dead, and the same-tick
+//! double request (G-Q-71).
+
+use std::time::Duration;
+
+use glam::Vec3;
+use ro_game::effect::Effect;
+use ro_game::instance::InstanceInput;
+use ro_game::teleport::town::TownPoint;
+use ro_game::unit::UnitRef;
+use ro_protocol::TcpMessage;
+use ro_protocol::tcp::TownReturnRequest;
+use ro_util::Clock;
+
+use super::{apply, content, harness, hit, kill_viewer, later, refusals, stun_viewer, transforms};
+use crate::remote::Harness;
+
+/// The reason byte of [`ro_game::teleport::RejectReason::Frozen`].
+const FROZEN: u8 = 13;
+
+/// The value of a refusal with `ms` milliseconds left: the seconds as the server writes them.
+fn left(ms: u64) -> f32 {
+    Duration::from_millis(ms).as_secs_f32()
+}
+
+/// The client's c2s 0x05/0x01 and one tick; the TCP records of that tick.
+async fn town(h: &mut Harness) -> Vec<TcpMessage> {
+    h.send_tcp(TcpMessage::TownReturnRequest(TownReturnRequest {}));
+    h.tcp.drain().await
+}
+
+// covers: tcp:0x38:town_teleport_reject
+#[tokio::test]
+async fn town_return_within_three_seconds_of_damage_is_refused_with_reason_2_or_3() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    let viewer = UnitRef::Player(h.viewer);
+    // Damage taken (the Ogre's hit at 1106.918), then requests 1.4 s and 2.4 s later: reason 2 with
+    // the seconds left.
+    apply(&mut h, vec![hit(UnitRef::Npc(npc), viewer, 1)]);
+    later(&mut h, Duration::from_millis(1400));
+    let msgs = town(&mut h).await;
+    assert_eq!(refusals(&msgs), [(2, left(1600))], "{msgs:?}");
+    later(&mut h, Duration::from_millis(1000));
+    assert_eq!(refusals(&town(&mut h).await), [(2, left(600))]);
+    // After the window the return is accepted; it starts the re-use window (the official 2.718
+    // 0.282 s after an accepted return).
+    later(&mut h, Duration::from_millis(600));
+    let msgs = town(&mut h).await;
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
+    later(&mut h, Duration::from_millis(282));
+    assert_eq!(refusals(&town(&mut h).await), [(2, left(2718))]);
+    // Damage dealt (guessed reason 3): the viewer hits the monster, requests 1 s later.
+    later(&mut h, Duration::from_secs(3));
+    apply(&mut h, vec![hit(viewer, UnitRef::Npc(npc), 10)]);
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(refusals(&town(&mut h).await), [(3, left(2000))]);
+    // Both windows running: reason 2 first (the observed one).
+    apply(&mut h, vec![hit(UnitRef::Npc(npc), viewer, 1)]);
+    later(&mut h, Duration::from_millis(500));
+    assert_eq!(refusals(&town(&mut h).await), [(2, left(2500))]);
+}
+
+/// The viewer's HP and maximum HP, as a recorded refusal had them.
+fn viewer_health(h: &mut Harness, health: i32, max_health: i32) {
+    let unit = &mut h.instance.player_mut(h.viewer).unwrap().unit;
+    unit.max_health = max_health;
+    unit.health = health;
+}
+
+/// The official refusals of 2026-12-22 at low HP: the value is the HP's share of the maximum, and the
+/// HP is judged before the damage of the last 3.0 s (439 of 888 HP 0.73 s after a hit, 428 of 888 1.05 s
+/// after one: reason 1 each; 525 of 888 0.93 s after a hit: reason 2).
+// covers: tcp:0x38:town_teleport_reject
+#[tokio::test]
+async fn town_return_at_low_health_is_refused_with_the_share_before_the_damage_window() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    let viewer = UnitRef::Player(h.viewer);
+    // The recorded bytes of the two values.
+    for (health, after_ms, share) in [(439, 730, 0.494_369_36_f32), (428, 1050, 0.481_982_f32)] {
+        later(&mut h, Duration::from_secs(4));
+        viewer_health(&mut h, 600, 888);
+        apply(&mut h, vec![hit(UnitRef::Npc(npc), viewer, 1)]);
+        later(&mut h, Duration::from_millis(after_ms));
+        viewer_health(&mut h, health, 888);
+        let msgs = town(&mut h).await;
+        assert_eq!(refusals(&msgs), [(1, share)], "{msgs:?}");
+        assert!(transforms(&msgs).is_empty());
+    }
+    // Enough HP within the window: reason 2 as before.
+    later(&mut h, Duration::from_secs(4));
+    viewer_health(&mut h, 526, 888);
+    apply(&mut h, vec![hit(UnitRef::Npc(npc), viewer, 1)]);
+    later(&mut h, Duration::from_millis(930));
+    viewer_health(&mut h, 525, 888);
+    assert_eq!(refusals(&town(&mut h).await), [(2, left(2070))]);
+}
+
+/// Apply judges the HP again: a hit earlier in the same pass that leaves less than half the maximum
+/// refuses the return with reason 1, as compute would, not with the damage window it also started.
+#[tokio::test]
+async fn a_town_return_after_a_hit_below_half_in_the_same_pass_is_refused_with_reason_1() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let at = h.viewer_at();
+    let viewer = UnitRef::Player(h.viewer);
+    let now = h.clock.now();
+    viewer_health(&mut h, 500, 1000);
+    apply(
+        &mut h,
+        vec![
+            hit(UnitRef::Npc(npc), viewer, 250),
+            Effect::TownReturn {
+                unit: viewer,
+                points: vec![TownPoint {
+                    center: crate::common::KARUS_TOWN + Vec3::X * 50_000.0,
+                    radius_cm: 0.0,
+                }],
+                at: now,
+            },
+        ],
+    );
+    h.ack();
+    assert_eq!(h.viewer_at(), at);
+    assert_eq!(refusals(&h.tcp.drain().await), [(1, 0.25)]);
+}
+
+#[tokio::test]
+async fn town_return_after_the_window_is_allowed() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    let viewer = UnitRef::Player(h.viewer);
+    apply(
+        &mut h,
+        vec![
+            hit(UnitRef::Npc(npc), viewer, 1),
+            hit(viewer, UnitRef::Npc(npc), 10),
+        ],
+    );
+    // Exactly 3.0 s later both windows are over.
+    later(&mut h, Duration::from_secs(3));
+    let msgs = town(&mut h).await;
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
+}
+
+/// G-Q-71 (M3): a dead player has no town return but its revive: no landing, no refusal.
+#[tokio::test]
+async fn dead_player_has_no_town_return() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    kill_viewer(&mut h, npc);
+    later(&mut h, Duration::from_secs(10));
+    let at = h.viewer_at();
+    let msgs = town(&mut h).await;
+    assert!(transforms(&msgs).is_empty(), "{msgs:?}");
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(h.viewer_at(), at);
+}
+
+/// A town return that passed compute for a player an earlier effect of the same apply pass killed
+/// lands nothing (apply checks the death again).
+#[tokio::test]
+async fn a_town_return_of_a_player_killed_in_the_same_pass_is_dropped() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let at = h.viewer_at();
+    let viewer = UnitRef::Player(h.viewer);
+    let now = h.clock.now();
+    // A death without a hit (no damage window runs): only the death can stop the landing.
+    apply(
+        &mut h,
+        vec![
+            Effect::Kill {
+                unit: viewer,
+                killer: None,
+            },
+            Effect::TownReturn {
+                unit: viewer,
+                points: vec![TownPoint {
+                    center: crate::common::KARUS_TOWN + Vec3::X * 50_000.0,
+                    radius_cm: 0.0,
+                }],
+                at: now,
+            },
+        ],
+    );
+    h.ack();
+    assert_eq!(h.viewer_at(), at);
+    assert!(h.instance.player(h.viewer).unwrap().player.is_dead());
+    assert!(transforms(&h.tcp.drain().await).is_empty());
+}
+
+/// Review m-3: apply checks reason 3 again, as it checks the death and reason 2: damage dealt
+/// earlier in the same apply pass refuses a return compute let through.
+#[tokio::test]
+async fn a_town_return_after_damage_dealt_in_the_same_pass_is_refused_with_reason_3() {
+    let (mut h, npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let at = h.viewer_at();
+    let viewer = UnitRef::Player(h.viewer);
+    let now = h.clock.now();
+    apply(
+        &mut h,
+        vec![
+            hit(viewer, UnitRef::Npc(npc), 10),
+            Effect::TownReturn {
+                unit: viewer,
+                points: vec![TownPoint {
+                    center: crate::common::KARUS_TOWN + Vec3::X * 50_000.0,
+                    radius_cm: 0.0,
+                }],
+                at: now,
+            },
+        ],
+    );
+    h.ack();
+    assert_eq!(h.viewer_at(), at);
+    assert_eq!(refusals(&h.tcp.drain().await), [(3, left(3000))]);
+}
+
+/// G-Q-71 (M1): two requests of one tick both pass compute; apply lands the first and refuses the
+/// second with the whole re-use window left.
+#[tokio::test]
+async fn same_tick_double_town_return_is_refused() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    for _ in 0..2 {
+        h.inbound
+            .try_send(InstanceInput::Tcp {
+                character: h.character,
+                admission: h.admission,
+                msg: TcpMessage::TownReturnRequest(TownReturnRequest {}),
+            })
+            .unwrap();
+    }
+    h.tick();
+    let msgs = h.tcp.drain().await;
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
+    assert_eq!(refusals(&msgs), [(2, left(3000))], "{msgs:?}");
+}
+
+/// G-P3-23 (K183): a town return while a stun or a freeze holds the player is refused with s2c 0x38
+/// [`ro_game::teleport::RejectReason::Frozen`] ("[Err-13]", guessed) and no landing; once the stun
+/// ended the same request lands.
+#[tokio::test]
+async fn town_return_while_frozen_is_refused() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let stun = stun_viewer(&h, Duration::from_secs(3));
+    apply(&mut h, vec![stun]);
+    later(&mut h, Duration::from_secs(1));
+    assert!(
+        h.instance
+            .player(h.viewer)
+            .unwrap()
+            .player
+            .unit
+            .is_frozen(h.clock.now()),
+        "vacuum guard: stunned"
+    );
+    let at = h.viewer_at();
+    let msgs = town(&mut h).await;
+    assert_eq!(refusals(&msgs), [(FROZEN, 0.0)], "{msgs:?}");
+    assert!(transforms(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(h.viewer_at(), at);
+    // Vacuum guard: after the stun the return lands. The buff's landing recalculated the stats
+    // (the maximum HP of the class), so the HP is filled to stay above reason 1's half.
+    later(&mut h, Duration::from_secs(3));
+    let unit = &mut h.instance.player_mut(h.viewer).unwrap().unit;
+    unit.health = unit.max_health;
+    let msgs = town(&mut h).await;
+    assert!(refusals(&msgs).is_empty(), "{msgs:?}");
+    assert_eq!(transforms(&msgs).len(), 1, "{msgs:?}");
+}
+
+/// G-P3-23 (K183): a town return that passed compute for a player a stun of the same apply pass
+/// froze lands nothing and is refused with [`ro_game::teleport::RejectReason::Frozen`] (apply
+/// checks the freeze again).
+#[tokio::test]
+async fn a_town_return_of_a_player_stunned_in_the_same_pass_is_refused() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let at = h.viewer_at();
+    let viewer = UnitRef::Player(h.viewer);
+    let now = h.clock.now();
+    let request = |at| Effect::TownReturn {
+        unit: viewer,
+        points: vec![TownPoint {
+            center: crate::common::KARUS_TOWN + Vec3::X * 50_000.0,
+            radius_cm: 0.0,
+        }],
+        at,
+    };
+    let stun = stun_viewer(&h, Duration::from_secs(3));
+    apply(&mut h, vec![stun, request(now)]);
+    h.ack();
+    assert_eq!(h.viewer_at(), at, "the stunned player stays");
+    assert_eq!(refusals(&h.tcp.drain().await), [(FROZEN, 0.0)]);
+    // Vacuum guard: without the stun the same landing moves the player.
+    later(&mut h, Duration::from_secs(4));
+    let now = h.clock.now();
+    apply(&mut h, vec![request(now)]);
+    h.ack();
+    assert_ne!(h.viewer_at(), at, "vacuum guard: the landing moves");
+}
+
+/// `TP Block` (`BuffType` 218): the town return of a blocked player is refused with "[Err-14]" (guessed) and
+/// lands once the block ended.
+#[tokio::test]
+async fn town_return_under_a_teleport_block_is_refused() {
+    const BLOCKED: u8 = 14;
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let Effect::ApplyBuff { to, mut buff } = stun_viewer(&h, Duration::from_secs(3)) else {
+        unreachable!()
+    };
+    buff.kind = ro_game::buff::BuffType(218);
+    apply(&mut h, vec![Effect::ApplyBuff { to, buff }]);
+    later(&mut h, Duration::from_secs(1));
+    let at = h.viewer_at();
+    let msgs = town(&mut h).await;
+    assert_eq!(refusals(&msgs), [(BLOCKED, 0.0)], "{msgs:?}");
+    assert_eq!(h.viewer_at(), at);
+    later(&mut h, Duration::from_secs(3));
+    let unit = &mut h.instance.player_mut(h.viewer).unwrap().unit;
+    unit.health = unit.max_health;
+    let msgs = town(&mut h).await;
+    assert_eq!(transforms(&msgs).len(), 1, "vacuum guard: {msgs:?}");
+}

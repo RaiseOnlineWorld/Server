@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT listener_id, service, host(listen_ip) AS \"listen_ip!\", port, advertised_host,\n                  tls, enabled, sort_order\n           FROM game.game_server_listener\n           WHERE game_server_id = $1\n           ORDER BY service, sort_order, port, listener_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "listener_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "listener_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "service",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "service"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "listen_ip!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "port",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "port"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "advertised_host",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "advertised_host"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tls",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "tls"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sort_order",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "sort_order"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2325ac277953a840a329f1250f5e225bf7770ea3a2be87aee1589f7b9f80deda"
+}

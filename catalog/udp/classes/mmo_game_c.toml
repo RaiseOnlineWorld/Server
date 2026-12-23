@@ -1,0 +1,8 @@
+# Base record of a class the server exports by path in Phase 1 (G-P1-06, docs/phase-1/blockers.md). Maintained by hand.
+
+[[class]]
+name = "MMOGame_C"
+path = "/Game/MMO/Blueprints/GameModes/MMOGame.MMOGame_C"
+phase = 1
+source = "udp-channel-map.json / actor-class-spec.json: the game mode class the SocialGameState_C open references (GameModeClass) and pre-exports; only the class object travels (a game mode is never replicated), so the record has no fields"
+status = "verified"

@@ -1,0 +1,38 @@
+target = "content.rune_stone"
+kind = "imported"
+status = "verified"
+basis = "the 33 pak DataTables of row struct RuinStoneInfo (SDK) under RuneSystem; 10 of them repeat DT_DefaultRuneValue_Expirated and are compared, not stored (28-B, K65)"
+key = ["rune_table", "rune_stone_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTables in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue|/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorBootRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorGloveRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorHelmetRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPadRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPauldronRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryBeltRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryEarringRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryNecklaceRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryRingRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponOneHandRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponOneHandRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponShieldRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponShieldRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponTwoHandRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponTwoHandRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot1|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot2|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot3|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot4|/Game/MMO/DataTables/RuneSystem/Tools/DT_Tools_Gathering", row_struct = "RuinStoneInfo", identical_to = "/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue_Expirated", identical = "/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorBootRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorGloveRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorHelmetRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPadRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPauldronRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryBeltRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryEarringRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryNecklaceRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryRingRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Tools/DT_Tools_Gathering_Expirated", child = "RuneTypes" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key: the stone number again, or RuneStoneName without its spaces (expiring stones)"
+
+[[column]]
+target = "rune_table"
+source = "_table"
+ty = "text"
+note = "which slot or use the roll is for"
+
+[[column]]
+target = "rune_stone_id"
+source = "RuneStoneID"
+ty = "integer"
+note = "item number, or the number of an expiring stone"
+
+[[column]]
+target = "rune_stone_name"
+source = "RuneStoneName"
+ty = "text"
+
+[[column]]
+target = "success_rate_basis_points"
+source = "SuccessRate"
+ty = "integer"
+unit = "basis_points"

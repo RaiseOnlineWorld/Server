@@ -1,0 +1,2510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CatalogFile",
+  "description": "Content of one base-layer catalog file. Every table is optional and may be repeated.\n\nFiles of a build layer (`builds/<build>/`) use the same tables, but a record there holds only\nits key, `source`, `status` and the values that the build changes, or `removed = true` when the build\ndoes not have the record or entry. Known limit: a layer can change and fill in values, but not\nremove a single value and not add an entry to a list.",
+  "type": "object",
+  "properties": {
+    "class": {
+      "description": "Replicated actor and component classes.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UdpClass"
+      }
+    },
+    "constant": {
+      "description": "Constants with provenance.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Constant"
+      }
+    },
+    "endpoint": {
+      "description": "Routes of the login HTTP API.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Endpoint"
+      }
+    },
+    "enum": {
+      "description": "Enums of the client.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EnumDef"
+      }
+    },
+    "fact": {
+      "description": "Verified protocol facts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Fact"
+      }
+    },
+    "http_object": {
+      "description": "JSON objects of the login HTTP API bodies.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HttpObject"
+      }
+    },
+    "nmt": {
+      "description": "Control channel messages.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NmtMessage"
+      }
+    },
+    "opcode": {
+      "description": "Zone TCP opcodes with their message layouts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TcpOpcode"
+      }
+    },
+    "packet": {
+      "description": "Records of the UDP packet layer (handshake, packet header, bunch header).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PacketRecord"
+      }
+    },
+    "rpc": {
+      "description": "Remote procedure calls.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Rpc"
+      }
+    },
+    "socketio_event": {
+      "description": "Socket.IO events with their payloads.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SioEvent"
+      }
+    },
+    "socketio_service": {
+      "description": "Socket.IO side services.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SioService"
+      }
+    },
+    "struct": {
+      "description": "Structs used by replicated fields and RPC parameters.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StructDef"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Cond": {
+      "description": "`field op integer`, joined with `&&` and `||` (`&&` binds tighter). op: == != < <= > >= and & (at least one bit of the mask is set). `field` is an earlier field of the same or an enclosing field list.",
+      "type": "string"
+    },
+    "ConstModule": {
+      "description": "The generated module a constant belongs to. TOML: `\"packet\"`.",
+      "oneOf": [
+        {
+          "description": "`ro_protocol::packet`.",
+          "type": "string",
+          "const": "packet"
+        }
+      ]
+    },
+    "ConstPolicy": {
+      "description": "What a decoder does when a field with a `const` has another value. TOML: `\"reject\"` or\n`\"preserve\"`.",
+      "oneOf": [
+        {
+          "description": "The message is malformed. The decoded message does not contain the field, and the encoder\nwrites the constant.",
+          "type": "string",
+          "const": "reject"
+        },
+        {
+          "description": "For bytes the receiver ignores, such as alignment holes. The decoded message contains the\nfield with the value that came, and the encoder writes the value in the message, so a round\ntrip gives the same bytes. A newly built message starts with the constant.",
+          "type": "string",
+          "const": "preserve"
+        }
+      ]
+    },
+    "ConstValue": {
+      "description": "Value of a constant. TOML: a table with one key that names the form, for example\n`value = { hex = \"0xfedcba9876543210\" }`.",
+      "oneOf": [
+        {
+          "description": "`{ int = -5 }`: a TOML integer, exact over the whole `i64` range.",
+          "type": "object",
+          "properties": {
+            "int": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "int"
+          ]
+        },
+        {
+          "description": "`{ hex = \"0x1f\" }`: an unsigned number, exact over the whole `u64` range. It is a string\nbecause TOML integers end at `i64::MAX`. Written in lower-case hex without padding.",
+          "type": "object",
+          "properties": {
+            "hex": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hex"
+          ]
+        },
+        {
+          "description": "`{ str = \"text\" }`: a string.",
+          "type": "object",
+          "properties": {
+            "str": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "str"
+          ]
+        }
+      ]
+    },
+    "Constant": {
+      "description": "An unavoidable protocol constant (R-PROTO-9). Key: `name`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meaning": {
+          "description": "What the constant means.",
+          "type": "string"
+        },
+        "module": {
+          "description": "The generated module of the constant. Absent: `constants`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstModule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Name of the constant.",
+          "type": "string"
+        },
+        "per_build": {
+          "description": "The value varies by client build (R-PROTO-11): it belongs into the build layer, a value in\nthe base record is a `BuildValueInBase` error.",
+          "type": "boolean"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        },
+        "type": {
+          "description": "Rust integer type of the generated constant. Absent: `i64` for `int`, `u64` for `hex`.\nNot allowed with `str`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IntTy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "description": "The value, see [`ConstValue`]. Absent only in the base record of a `per_build` constant,\nwhose value the build layer supplies; validation reports a constant without value.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "Dir": {
+      "description": "Direction of a message. TOML: `\"s2c\"` or `\"c2s\"`.",
+      "oneOf": [
+        {
+          "description": "Server to client. Multicast RPCs are sent by the server and belong here too.",
+          "type": "string",
+          "const": "s2c"
+        },
+        {
+          "description": "Client to server.",
+          "type": "string",
+          "const": "c2s"
+        }
+      ]
+    },
+    "Encoding": {
+      "description": "How the bytes of a `string` are to be read. TOML: `\"utf8\"`, `\"ansi\"`, `\"unresolved\"`.\n\nA decoder always keeps the bytes as they came; turning them into text is a separate step that can\nfail. So a wrong or open encoding never changes a message on its way through.",
+      "oneOf": [
+        {
+          "description": "UTF-8; the client converts with `FUTF8ToTCHAR`.",
+          "type": "string",
+          "const": "utf8"
+        },
+        {
+          "description": "The client's conversion to `ANSICHAR`. Only ASCII is certain; what it makes of other\ncharacters is not established.",
+          "type": "string",
+          "const": "ansi"
+        },
+        {
+          "description": "Not known. Reported by validation.",
+          "type": "string",
+          "const": "unresolved"
+        }
+      ]
+    },
+    "Endpoint": {
+      "description": "A route of the login HTTP API. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "The `[[http_object]]` the endpoint answers instead of `response` when it refuses the\nrequest (direction `s2c`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "impl": {
+          "description": "How far the server implements it (K112). Mandatory when the catalog has an implementation\nmatrix (`implementation-matrix.toml`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImplState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "description": "The HTTP methods the route answers. Each (method, path) pair may occur only once.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HttpMethod"
+          }
+        },
+        "name": {
+          "description": "Name of the endpoint in `snake_case`, for example `pre_login`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "The path, starting with `/`, for example `/pre-login`.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "request": {
+          "description": "The `[[http_object]]` of the request body (direction `c2s`). Absent: the request has no\nbody.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "response": {
+          "description": "The `[[http_object]]` of the success response body (direction `s2c`).",
+          "type": "string"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "method",
+        "path",
+        "response",
+        "source",
+        "status"
+      ]
+    },
+    "EnumDef": {
+      "description": "An enum. Key: `name`.\n\nThe generated enum is a value enum: decoding a value that is not one of its values fails. An\nenum whose values are bit flags can be in the catalog, but a field that carries combinations of\nthem must not name it (see the codec rules in the `tcp` module).",
+      "type": "object",
+      "properties": {
+        "client_name": {
+          "description": "The client's name, when `name` differs from it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Name of the enum, normally the client's, without package.",
+          "type": "string"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        },
+        "underlying": {
+          "description": "Integer type the client stores the enum in, where a source gives it. It never defines a wire\nlayout: a TCP field has its own `type`, a replicated one its own `bits`. Absent, the generated\nenum uses the smallest type that holds all values.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IntTy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": {
+          "description": "The values in source order. Two names may share a value, as in C++: the generated Rust enum\nhas a variant for the first name of every value, and each later name with the same value\nbecomes an associated constant equal to that variant. To make another name the variant, put\nit first. The `_MAX` entry ([`max_sentinel`](Self::max_sentinel)) is not generated.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EnumValue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "EnumValue": {
+      "description": "One value of an enum. Key within the enum: `name`.",
+      "type": "object",
+      "properties": {
+        "client_name": {
+          "description": "The client's name, when `name` differs from it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Name of the value.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Number of the value.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "Fact": {
+      "description": "A protocol fact that was looked up and checked. Key: `key`, for example `tcp.zlib.level`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "description": "Dotted key.",
+          "type": "string"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        },
+        "value": {
+          "description": "Any TOML value. Integers are exact over the `i64` range (also in the `0x…` notation); a\nlarger one is a load error, never rounded, and belongs into a constant with `hex`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value",
+        "source",
+        "status"
+      ]
+    },
+    "FieldConst": {
+      "description": "The fixed value of a field. TOML: a table with one key that names the form.",
+      "oneOf": [
+        {
+          "description": "`{ int = 0x79 }`: for an integer or `bool8`.",
+          "type": "object",
+          "properties": {
+            "int": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "int"
+          ]
+        },
+        {
+          "description": "`{ hex = \"a168\" }`: the content of `bytes` or a `string`, two digits per byte, in wire order.",
+          "type": "object",
+          "properties": {
+            "hex": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hex"
+          ]
+        }
+      ]
+    },
+    "HttpField": {
+      "description": "A key of a JSON object. Key within the object: `name`.",
+      "type": "object",
+      "properties": {
+        "max_len": {
+          "description": "Longest accepted string in bytes. Mandatory for the strings of a `c2s` object (R-PROTO-7);\na longer string is a decode error.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "meaning": {
+          "description": "What the key means (R-PROTO-1).",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Rust name in `snake_case`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "Valid range.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this key alone; absent means the status of the object.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type.",
+          "$ref": "#/$defs/HttpTy"
+        },
+        "unit": {
+          "description": "Unit of the value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The data the value is filled from or written to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wire": {
+          "description": "The JSON key on the wire.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "wire",
+        "type"
+      ]
+    },
+    "HttpMethod": {
+      "description": "An HTTP method. TOML: `\"GET\"` or `\"POST\"`.",
+      "oneOf": [
+        {
+          "description": "`GET`",
+          "type": "string",
+          "const": "GET"
+        },
+        {
+          "description": "`POST`",
+          "type": "string",
+          "const": "POST"
+        }
+      ]
+    },
+    "HttpObject": {
+      "description": "A JSON object of a request or response body, or one nested in it. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Who sends it. A `c2s` object ignores keys it does not know (the client sends keys whose\nmeaning is open, and they are not coded); an `s2c` object refuses them.",
+          "$ref": "#/$defs/Dir"
+        },
+        "fields": {
+          "description": "The keys of the object, in the order the official server writes them.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/HttpField"
+          }
+        },
+        "name": {
+          "description": "Type name in `UpperCamelCase`, for example `LoginRequest`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "direction",
+        "source",
+        "status"
+      ]
+    },
+    "HttpTy": {
+      "description": "string i32 i64 f64 bool string_or_number, object:<Name>, list:<Name>, unresolved:<source type>.",
+      "type": "string"
+    },
+    "ImplState": {
+      "description": "How far the server implements a message record (user decision K112, the implementation matrix).\nTOML key `impl`: `\"none\"`, `\"stub\"` or `\"implemented\"`.",
+      "oneOf": [
+        {
+          "description": "The server has no code for the message.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The server receives or sends the message but does not do what the official server does\nwith it yet: it decodes and logs it, ignores it on purpose or sends a placeholder.",
+          "type": "string",
+          "const": "stub"
+        },
+        {
+          "description": "The server does what its owning phase requires.",
+          "type": "string",
+          "const": "implemented"
+        }
+      ]
+    },
+    "IntTy": {
+      "description": "An integer type. TOML: its Rust name, for example `\"u8\"`.",
+      "type": "string",
+      "enum": [
+        "u8",
+        "i8",
+        "u16",
+        "i16",
+        "u32",
+        "i32",
+        "u64",
+        "i64"
+      ]
+    },
+    "LenSpec": {
+      "description": "How long a field is: elements for an `array`, bytes for everything else. For a `struct` it is the\nsize of all its members together.",
+      "oneOf": [
+        {
+          "description": "`{ fixed = 16 }`: always the same. Not for a `struct`.",
+          "type": "object",
+          "properties": {
+            "fixed": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "fixed"
+          ]
+        },
+        {
+          "description": "`{ field = \"player_count\" }`: the value of an earlier integer field of the same list. That\nfield has the same condition as this one and is the length of nothing else.",
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ]
+        },
+        {
+          "description": "`{ prefix = \"u16\" }`: an integer directly in front of the content.",
+          "type": "object",
+          "properties": {
+            "prefix": {
+              "$ref": "#/$defs/IntTy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "prefix"
+          ]
+        },
+        {
+          "description": "`\"rest\"`: everything up to the end of the message. Only for the last field, not for a\n`struct`.",
+          "type": "string",
+          "const": "rest"
+        }
+      ]
+    },
+    "MovementQuantization": {
+      "description": "The quantization levels of an `FRepMovement` (`ReplicatedState.h:11-29`, the members\n`LocationQuantizationLevel`, `VelocityQuantizationLevel`, `RotationQuantizationLevel`).",
+      "type": "object",
+      "properties": {
+        "location": {
+          "description": "Level of `Location`.",
+          "$ref": "#/$defs/VectorQuantization"
+        },
+        "rotation": {
+          "description": "Level of `Rotation`.",
+          "$ref": "#/$defs/RotatorQuantization"
+        },
+        "velocity": {
+          "description": "Level of `LinearVelocity`, `AngularVelocity` and `Acceleration`.",
+          "$ref": "#/$defs/VectorQuantization"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "location",
+        "velocity",
+        "rotation"
+      ]
+    },
+    "NmtDir": {
+      "description": "Direction of a control channel message. TOML: `\"s2c\"`, `\"c2s\"` or `\"both\"`.",
+      "oneOf": [
+        {
+          "description": "Server to client.",
+          "type": "string",
+          "const": "s2c"
+        },
+        {
+          "description": "Client to server.",
+          "type": "string",
+          "const": "c2s"
+        },
+        {
+          "description": "Either side may send it.",
+          "type": "string",
+          "const": "both"
+        }
+      ]
+    },
+    "NmtMessage": {
+      "description": "A control channel message. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Who sends it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NmtDir"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Message index, the first byte of the bunch.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "impl": {
+          "description": "How far the server implements it (K112). Mandatory when the catalog has an implementation\nmatrix (`implementation-matrix.toml`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImplState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Name without the `NMT_` prefix.",
+          "type": "string"
+        },
+        "params": {
+          "description": "The parameters in wire order, without the index byte.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NmtParam"
+          }
+        },
+        "phase": {
+          "description": "Phase that needs the message.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "NmtParam": {
+      "description": "A parameter of a control channel message. Key within the message: `name`.",
+      "type": "object",
+      "properties": {
+        "client_name": {
+          "description": "The client's name, when `name` differs from it, for example because it is a placeholder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meaning": {
+          "description": "What the parameter means (R-PROTO-1). May stay empty until it is needed.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Name of the parameter.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "Valid range.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this parameter alone; absent means the status of the message.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type.",
+          "$ref": "#/$defs/NmtTy"
+        },
+        "unit": {
+          "description": "Unit of the value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The data the parameter is filled from or written to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "NmtTy": {
+      "description": "u8 u16 u32 i32 fstring guid net_guid unique_net_id, unresolved:<source type>.",
+      "type": "string"
+    },
+    "PacketField": {
+      "description": "One field of a packet-layer record. Key within the record: `name`.",
+      "type": "object",
+      "properties": {
+        "bits": {
+          "description": "`uint`: width in bits, 1 to 32.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "client_name": {
+          "description": "The engine's name, when `name` differs from it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "description": "`notify_history`: the earlier `uint` field with the count code: words minus one, or all\nones (the reset value) for `max` words.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "The field is present only in packets sent in this direction.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dir"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enum": {
+          "description": "The value enum of an integer field.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "len": {
+          "description": "`bytes`: number of bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "max": {
+          "description": "`serialize_int`: the exclusive bound `ValueMax`; `notify_history`: most words;\n`rest_bytes`: most bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "meaning": {
+          "description": "What the field means (R-PROTO-1).",
+          "type": "string",
+          "default": ""
+        },
+        "min": {
+          "description": "`rest_bytes`: fewest bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "name": {
+          "description": "Name of the field, `snake_case`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "Valid range.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reset": {
+          "description": "`notify_history`: name of the `packet` module constant that holds the reset code (all ones\nof the `count` field's bits); the generated code compares with the constant instead of a\nliteral. Absent: the literal.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this field alone; absent means the status of the record.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The wire form.",
+          "$ref": "#/$defs/PacketTy"
+        },
+        "unit": {
+          "description": "Unit of the value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The data the field is filled from or written to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "description": "The field is present only when this holds.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "PacketRecord": {
+      "description": "A record of the packet layer. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "description": "The fields in wire order.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PacketField"
+          }
+        },
+        "meaning": {
+          "description": "What the record is and where it sits in a datagram.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Name of the generated struct, `UpperCamelCase`.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "Phase that needs the record.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "PacketTy": {
+      "description": "bool uint u8 u16 u32 f64 bytes int_packed serialize_int fname notify_history rest_bytes.",
+      "type": "string"
+    },
+    "RepCond": {
+      "description": "Replication condition: the values of the engine's `ELifetimeCondition` without `COND_None`.\nTOML: snake case, for example `\"owner_only\"`.",
+      "type": "string",
+      "enum": [
+        "initial_only",
+        "owner_only",
+        "skip_owner",
+        "simulated_only",
+        "autonomous_only",
+        "simulated_or_physics",
+        "initial_or_owner",
+        "custom",
+        "replay_or_owner",
+        "replay_only",
+        "simulated_only_no_replay",
+        "simulated_or_physics_no_replay",
+        "skip_replay",
+        "dynamic",
+        "never",
+        "net_group"
+      ]
+    },
+    "RepField": {
+      "description": "One replicated field. Key within the class: `name`.",
+      "type": "object",
+      "properties": {
+        "absent": {
+          "description": "`absent = true` in a build layer: the client of that build does not have the field. It stays in\nthe generated struct, so one source compiles for every build, but it is never on the wire: an\nencoder leaves it out, a decoder gives the default value.",
+          "type": "boolean"
+        },
+        "bits": {
+          "description": "Width on the wire of an integer or enum, also as array element. Mandatory for enums; an\ninteger without it has its natural width.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "client_name": {
+          "description": "The client's name, when `name` differs from it, for example because it is a placeholder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cond": {
+          "description": "To whom and when the field is replicated; absent means always.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepCond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "handle": {
+          "description": "RepLayout handle. Varies by build: it belongs in the build layer.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "meaning": {
+          "description": "What the field means (R-PROTO-1). May stay empty until the field is needed.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Property name in the client; for a member of a flattened struct the dotted path, for example\n`AttachmentReplication.AttachParent`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantization": {
+          "description": "For a `rep_movement` field (mandatory there, refused elsewhere): the quantization levels of\nthe actor's `ReplicatedMovement`. They are actor settings, not on the wire, but the rotation\nlevel decides the wire form and the vector levels the scale of the values.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MovementQuantization"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "range": {
+          "description": "Valid range.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this field alone; absent means the status of the class.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type.",
+          "$ref": "#/$defs/RepTy"
+        },
+        "unit": {
+          "description": "Unit of the value, for example `uu`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The game data the field is filled from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "RepTy": {
+      "description": "u8 i8 u16 i16 u32 i32 u64 i64 bool f32 f64 fstring fname object vector vector2d vector_q vector_q10 vector_q100 vector_qnormal rotator quat date_time unique_net_id rep_movement root_motion_source_group server_move_packed_bits move_response_packed_bits level_visibility_transaction_id ftext_empty ftext_source soft_object_path, enum:<Name> (with `bits`), struct:<Name>, array:<element type>, unresolved:<source type>.",
+      "type": "string"
+    },
+    "RotatorQuantization": {
+      "description": "`ERotatorQuantization`. TOML: `\"byte_components\"` or `\"short_components\"`.",
+      "oneOf": [
+        {
+          "description": "8 bits per axis (`FRotator::SerializeCompressed`).",
+          "type": "string",
+          "const": "byte_components"
+        },
+        {
+          "description": "16 bits per axis (`FRotator::SerializeCompressedShort`).",
+          "type": "string",
+          "const": "short_components"
+        }
+      ]
+    },
+    "Rpc": {
+      "description": "A remote procedure call. Key: (`class`, `name`).",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "The concrete class the RPC is called on.",
+          "type": "string"
+        },
+        "client_name": {
+          "description": "The client's function name, when `name` differs from it, for example because two functions of\nthe class become the same Rust identifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Who calls it.",
+          "$ref": "#/$defs/Dir"
+        },
+        "impl": {
+          "description": "How far the server implements it (K112). Mandatory when the catalog has an implementation\nmatrix (`implementation-matrix.toml`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImplState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "implemented_in_node": {
+          "description": "Whether the Node server implements it.",
+          "type": "boolean",
+          "default": false
+        },
+        "index": {
+          "description": "Field index in the class net cache. Varies by build: it belongs in the build layer.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "kind": {
+          "description": "Where it runs. Must agree with `direction`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RpcKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Function name; it differs from the client's only where `client_name` says so.",
+          "type": "string"
+        },
+        "params": {
+          "description": "The parameters in wire order.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RpcParam"
+          }
+        },
+        "phase": {
+          "description": "Phase that needs the RPC.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "reliable": {
+          "description": "Whether it is sent in a reliable bunch.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "name",
+        "direction",
+        "source",
+        "status"
+      ]
+    },
+    "RpcKind": {
+      "description": "Where an RPC runs. TOML: `\"server\"`, `\"client\"` or `\"multicast\"`.",
+      "oneOf": [
+        {
+          "description": "Called by the owning client, runs on the server (`c2s`).",
+          "type": "string",
+          "const": "server"
+        },
+        {
+          "description": "Called by the server, runs on the owning client (`s2c`).",
+          "type": "string",
+          "const": "client"
+        },
+        {
+          "description": "Called by the server, runs on every client that has the actor (`s2c`).",
+          "type": "string",
+          "const": "multicast"
+        }
+      ]
+    },
+    "RpcParam": {
+      "description": "A parameter of an RPC or a member of a struct. Key within its list: `name`.\n\nOne type serves both, as in the engine, where the parameters of a function are the members of its\nparameter struct.",
+      "type": "object",
+      "properties": {
+        "bits": {
+          "description": "Width on the wire of an integer or enum, also as array element. Mandatory for enums; an\ninteger without it has its natural width.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "client_name": {
+          "description": "The client's name, when `name` differs from it, for example because it is a placeholder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meaning": {
+          "description": "What the parameter means (R-PROTO-1). May stay empty until it is needed.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Name in the client; may contain spaces and punctuation (`IsAccepted?`).",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "Valid range.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this parameter alone; absent means the status of the record.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type.",
+          "$ref": "#/$defs/RepTy"
+        },
+        "unit": {
+          "description": "Unit of the value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The game data the parameter is filled from or written to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "SioEvent": {
+      "description": "A Socket.IO event with its JSON payload. Key: `service`, `direction` and `name`.",
+      "type": "object",
+      "properties": {
+        "binds_session": {
+          "description": "`c2s`: the parameter that carries the session key. The server binds the socket to the\nsession of that key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "`c2s`: the client emits it; `s2c`: the server emits it.",
+          "$ref": "#/$defs/Dir"
+        },
+        "echoes_request_of": {
+          "description": "`s2c`: the name of the `c2s` event whose payload the server copies into this reply. The\ncopied keys come after the own keys and win over them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "description": "The Socket.IO event name on the wire, for example `chatMessage`. Must be in the vocabulary\nof the service for this direction.",
+          "type": "string"
+        },
+        "impl": {
+          "description": "How far the server implements it (K112). Mandatory when the catalog has an implementation\nmatrix (`implementation-matrix.toml`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImplState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meaning": {
+          "description": "What the event does.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the payload type, unique among all events: `client_registration` becomes\n`ClientRegistration`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "params": {
+          "description": "The payload keys. Empty: the payload is not read (`c2s`) or an empty object (`s2c`).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SioParam"
+          }
+        },
+        "phase": {
+          "description": "The phase that owns the record in the implementation matrix (K112, 1..=8). Mandatory when\nthe catalog has an implementation matrix (`implementation-matrix.toml`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "raw_object": {
+          "description": "The payload is accepted as any JSON object and kept as it is (a `c2s` event whose content\nan `s2c` event echoes). Needs an empty `params`.",
+          "type": "boolean",
+          "default": false
+        },
+        "service": {
+          "description": "The service the event belongs to.",
+          "$ref": "#/$defs/SioServiceName"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "direction",
+        "name",
+        "event",
+        "meaning",
+        "source",
+        "status"
+      ]
+    },
+    "SioParam": {
+      "description": "A key of an event payload. Key within the event: `name`.",
+      "type": "object",
+      "properties": {
+        "enum": {
+          "description": "The catalog enum whose values this integer key carries (for example `EMessageType`). Every\nentry of `values` must then be a value of that enum: its name is the enum value's name in\nsnake case and its number is the same, so the constants cannot drift from the enum.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixed": {
+          "description": "`s2c` string keys: the server always writes exactly this text (a discriminator such as the\n`event` key of the clan `message` event). The constructor sets it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ignored": {
+          "description": "`c2s` keys only: the meaning is unknown and the server never reads the value, so it stays\nuntyped in meaning (R-PROTO-1). An `s2c` key the server must write is never ignored.",
+          "type": "boolean",
+          "default": false
+        },
+        "ignored_reason": {
+          "description": "Why the value may stay unread; mandatory with `ignored`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "json_name": {
+          "description": "The key in the JSON object, exactly as on the wire.",
+          "type": "string"
+        },
+        "meaning": {
+          "description": "What the value means (R-PROTO-1). Empty only when `ignored`.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Rust field name, `snake_case`.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nullable": {
+          "description": "The key is always written but may be `null`: `Option`, written as `null`.",
+          "type": "boolean",
+          "default": false
+        },
+        "optional": {
+          "description": "The key may be absent: `Option`, and it is left out when writing.",
+          "type": "boolean",
+          "default": false
+        },
+        "secret": {
+          "description": "The value is a secret (a session key): the generated `Debug` of the payload prints it\nredacted, and it must never be logged.",
+          "type": "boolean",
+          "default": false
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this key alone; absent means the status of the event.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type.",
+          "$ref": "#/$defs/SioTy"
+        },
+        "values": {
+          "description": "The named values of an integer key, generated as constants of the payload type.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SioValue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "json_name",
+        "type"
+      ]
+    },
+    "SioQueryKey": {
+      "description": "A key of the handshake query string. Key within the service: `name`.",
+      "type": "object",
+      "properties": {
+        "ignored": {
+          "description": "The meaning is unknown, and the server never reads the value.",
+          "type": "boolean",
+          "default": false
+        },
+        "ignored_reason": {
+          "description": "Why the value may stay unread; mandatory with `ignored`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meaning": {
+          "description": "What the value means (R-PROTO-1). Empty only when `ignored`.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "The key as the client writes it.",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "optional": {
+          "description": "The client does not always send the key.",
+          "type": "boolean",
+          "default": false
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this key alone; absent means the status of the service.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "SioService": {
+      "description": "A Socket.IO service. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "client_events": {
+          "description": "Wire names of the events the client sends, the vocabulary of the `c2s` event records.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handshake_query": {
+          "description": "The keys of the handshake query string, without the keys of the Socket.IO transport\n(`EIO`, `transport`, `t`, `sid`) unless the service uses them for its own purpose.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SioQueryKey"
+          }
+        },
+        "meaning": {
+          "description": "What the service is for, in one sentence.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Which service.",
+          "$ref": "#/$defs/SioServiceName"
+        },
+        "server_events": {
+          "description": "Wire names of the events the server sends, the vocabulary of the `s2c` event records.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "SioServiceName": {
+      "description": "A Socket.IO service of the server. TOML: `\"clan\"`, `\"chat_auction\"`, `\"subevent\"` or\n`\"game_events\"`.",
+      "oneOf": [
+        {
+          "description": "The clan socket (`clan.riseonlineworld.com`).",
+          "type": "string",
+          "const": "clan"
+        },
+        {
+          "description": "Chat and auction share one listener and are told apart by the `Host` header.",
+          "type": "string",
+          "const": "chat_auction"
+        },
+        {
+          "description": "The lucky draw / sub event socket (`subevent.riseonlineworld.com`).",
+          "type": "string",
+          "const": "subevent"
+        },
+        {
+          "description": "The game events socket (`game-events.riseonlineworld.com`).",
+          "type": "string",
+          "const": "game_events"
+        }
+      ]
+    },
+    "SioTy": {
+      "description": "string bool i32 i64 string_or_number integral_number string_list json json_list, unresolved:<source type>.",
+      "type": "string"
+    },
+    "SioValue": {
+      "description": "A named value of an integer payload key.",
+      "type": "object",
+      "properties": {
+        "meaning": {
+          "description": "What the value means.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the constant, `snake_case`.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value.",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "meaning"
+      ]
+    },
+    "Status": {
+      "description": "How well a record or field is established. TOML: `\"verified\"`, `\"observed\"`, `\"guessed\"`.",
+      "oneOf": [
+        {
+          "description": "Proven against a capture, the binary or a dump of this client build.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "Seen in captures, but not proven.",
+          "type": "string",
+          "const": "observed"
+        },
+        {
+          "description": "An assumption. It needs user approval at phase acceptance (R-PROTO-10).",
+          "type": "string",
+          "const": "guessed"
+        }
+      ]
+    },
+    "StructDef": {
+      "description": "A struct without its own net serializer, used as `struct:<name>` by fields, parameters and other\nstructs. Key: `name`. It has no phase: it belongs to the phase of the records that use it.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "description": "The members in wire order.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RpcParam"
+          }
+        },
+        "name": {
+          "description": "Struct name in the client, without the `F` prefix.",
+          "type": "string"
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "TcpField": {
+      "description": "One field of a TCP message. Key within its list: `name`.",
+      "type": "object",
+      "properties": {
+        "absent": {
+          "description": "`absent = true` in a build layer: the client of that build does not have the field. It stays in\nthe generated struct, so one source compiles for every build, but it is never on the wire: an\nencoder leaves it out, a decoder gives the default value.",
+          "type": "boolean"
+        },
+        "client_name": {
+          "description": "The client's name, when `name` differs from it, for example because it is a placeholder.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cond": {
+          "description": "The field is on the wire only when this holds.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "const": {
+          "description": "The value the field always has.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldConst"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "const_policy": {
+          "description": "What a decoder does with another value than `const`; absent means `reject`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "encoding": {
+          "description": "How the bytes of a `string` are to be read. Mandatory for that type.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Encoding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enum": {
+          "description": "The enum whose values an integer field carries. It gives the values a name and has no\ninfluence on the layout: the same enum may be a `u8` here and an `i32` in another message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "description": "Members of a `struct` or of one `array` element, in wire order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TcpField"
+          }
+        },
+        "inflated_len": {
+          "description": "The earlier integer field of the same list that holds the inflated size of a `zlib_message` in\nbytes. Mandatory for that type.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "len": {
+          "description": "Length of a `string`, `bytes`, `array`, `zlib_message` or `struct`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LenSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meaning": {
+          "description": "What the field means (R-PROTO-1). May stay empty until the field is needed.",
+          "type": "string",
+          "default": ""
+        },
+        "name": {
+          "description": "Name of the field, an identifier (`[A-Za-z_][A-Za-z0-9_]*`).",
+          "type": "string"
+        },
+        "note": {
+          "description": "Free remark, for example what is still open.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "description": "Valid range, for example `1..=4`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secret": {
+          "description": "The value is a secret (a password, token, session key, ticket, a hash of one or a server-side\nkey): the generated `Debug` prints it redacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The value is personal data (an identifier of the player's machine or connection, such as a\nMAC address digest, a hardware id or an IP address): the generated `Debug` prints it\nredacted, and it must never be logged (R-SEC-1).",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "Status of this field alone; absent means the status of the message.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The type on the wire.",
+          "$ref": "#/$defs/TcpTy"
+        },
+        "unit": {
+          "description": "Unit of the value, for example `ms`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_source": {
+          "description": "The game data the field is filled from or written to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "TcpMessage": {
+      "description": "One message layout. Key within the opcode: (`sub_id`, `direction`, `when`).",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Who sends it.",
+          "$ref": "#/$defs/Dir"
+        },
+        "fields": {
+          "description": "The fields in wire order, without the opcode and sub-opcode bytes.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TcpField"
+          }
+        },
+        "impl": {
+          "description": "How far the server implements it (K112). Mandatory when the catalog has an implementation\nmatrix (`implementation-matrix.toml`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImplState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "Name of the message, unique within the opcode.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "Phase that needs the message; absent means the opcode's phase.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        },
+        "sub_id": {
+          "description": "The sub-opcode, one byte on the wire; absent when the opcode has none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "when": {
+          "description": "Tells layouts apart that share `sub_id` and `direction`: a condition on the **first** field,\nwhich must be a single byte. The conditions of such layouts must not overlap. Absent when\nthere is only one layout, which is the normal case.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "name",
+        "source",
+        "status"
+      ]
+    },
+    "TcpOpcode": {
+      "description": "A TCP opcode with all its messages. Key: `id`.",
+      "type": "object",
+      "properties": {
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group": {
+          "description": "Functional group, for example `login`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The opcode byte.",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "name": {
+          "description": "Name of the opcode.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "Phase that needs every message of the opcode. Use the `phase` of the messages when only some\nof them are needed.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        },
+        "sub_opcodes": {
+          "description": "The message layouts.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TcpMessage"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "group",
+        "source",
+        "status"
+      ]
+    },
+    "TcpTy": {
+      "description": "u8 i8 u16 i16 u32 i32 u64 i64 bool8 f32 f64 string fstring bytes zlib_message, struct:<Name> and array:<Name> (members in `fields`), unresolved:<source type>.",
+      "type": "string"
+    },
+    "UdpClass": {
+      "description": "A replicated actor or component class. Key: `name`.",
+      "type": "object",
+      "properties": {
+        "checksum": {
+          "description": "Network checksum of the class export. Varies by build: it belongs in the build layer.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "decision": {
+          "description": "The user decision (`\"K85\"`) that lifts a Phase 1 requirement of this record: the open points\nof the record (not verified, no meaning, open types) are accepted as they are and no longer\nreported. Needs `decision_reason`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_reason": {
+          "description": "What the decision settles for this record, in a sentence. Mandatory with `decision`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "description": "The replicated fields: the flattened RepLayout commands.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RepField"
+          }
+        },
+        "name": {
+          "description": "Class name in the client, including the `_C` suffix of blueprint classes.",
+          "type": "string"
+        },
+        "net_field_count": {
+          "description": "Number of entries in the class net cache, properties and RPCs together. It bounds the RPC\nindex on the wire. Varies by build: it belongs in the build layer.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "path": {
+          "description": "Object path of the class.",
+          "type": "string"
+        },
+        "phase": {
+          "description": "Phase that needs the class.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "source": {
+          "description": "The document, capture or dump the record was taken from. Must not be empty.",
+          "type": "string"
+        },
+        "status": {
+          "description": "How well the record is established.",
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path",
+        "source",
+        "status"
+      ]
+    },
+    "VectorQuantization": {
+      "description": "`EVectorQuantization`. TOML: snake case, for example `\"round_two_decimals\"`.",
+      "oneOf": [
+        {
+          "description": "Scale 1.",
+          "type": "string",
+          "const": "round_whole_number"
+        },
+        {
+          "description": "Scale 10.",
+          "type": "string",
+          "const": "round_one_decimal"
+        },
+        {
+          "description": "Scale 100.",
+          "type": "string",
+          "const": "round_two_decimals"
+        }
+      ]
+    }
+  }
+}

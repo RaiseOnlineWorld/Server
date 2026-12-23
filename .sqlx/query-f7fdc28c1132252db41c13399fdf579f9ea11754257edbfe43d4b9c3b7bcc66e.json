@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.event_completion_reward (event_id, reward_number, result, gift_group, difficulty, minimum_gear_score, maximum_gear_score, minimum_rank, maximum_rank, item_id, amount, duration, remaining_rental_time, expiration_time, flag, drop_rate, rune_details, is_enabled, row_status, row_basis) SELECT event_id, reward_number, result, gift_group, difficulty, minimum_gear_score, maximum_gear_score, minimum_rank, maximum_rank, item_id, amount, duration, remaining_rental_time, expiration_time, flag, drop_rate, rune_details::jsonb, is_enabled, row_status, row_basis FROM UNNEST($1::integer[], $2::smallint[], $3::text[], $4::smallint[], $5::smallint[], $6::integer[], $7::integer[], $8::smallint[], $9::smallint[], $10::integer[], $11::integer[], $12::integer[], $13::integer[], $14::integer[], $15::smallint[], $16::integer[], $17::text[], $18::boolean[], $19::text[], $20::text[]) AS t(event_id, reward_number, result, gift_group, difficulty, minimum_gear_score, maximum_gear_score, minimum_rank, maximum_rank, item_id, amount, duration, remaining_rental_time, expiration_time, flag, drop_rate, rune_details, is_enabled, row_status, row_basis)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int2Array",
+        "TextArray",
+        "Int2Array",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int2Array",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int2Array",
+        "Int4Array",
+        "TextArray",
+        "BoolArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f7fdc28c1132252db41c13399fdf579f9ea11754257edbfe43d4b9c3b7bcc66e"
+}

@@ -1,0 +1,20 @@
+target = "content.cash_shop_product_image"
+kind = "server_owned"
+status = "observed"
+basis = "the official web shop as served on 2026-12-20 (docs/data/tables/cash_shop_product_image.md)"
+origin = "none"
+
+[[column]]
+target = "cash_shop_product_id"
+ty = "integer"
+note = "content.cash_shop_product"
+
+[[column]]
+target = "sort_order"
+ty = "integer"
+note = "0 = the main picture"
+
+[[column]]
+target = "file_name"
+ty = "text"
+note = "file name only; the files are not in the repository"

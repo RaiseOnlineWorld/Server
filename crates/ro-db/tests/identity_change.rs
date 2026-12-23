@@ -1,0 +1,791 @@
+//! A GM's change of the identity of characters in the database (plan Phase 3 Task 32 fix round 1;
+//! K163, review I-1 and I-2): the change is one transaction that a load reads back; a nation change
+//! moves the account and every one of its characters, each race to its counterpart; a character
+//! without a counterpart refuses the whole change; and the foreign keys of `game.character` (a
+//! `content.class_start` row, the account's nation) still refuse a combination creation would
+//! refuse. Rollback-mode database (`TestDb::tx`), so the rows the test seeds are never committed.
+//! `RO_TEST_DB_URL` is mandatory (db category, never skipped).
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    reason = "test code"
+)]
+
+use glam::Vec3;
+use ro_db::test_support::TestDb;
+use ro_db::{
+    AccountPremium, AccountPremiumSave, AccountRepo, Appearance, CharacterIdentity,
+    CharacterProgress, CharacterRepo, CharacterRow, CharacterSnapshot, EconomyLogEntry, GoldChange,
+    IdentityChange, IdentityError, ItemRepo, ItemRepoError, ItemTxnRecord, MORPH_ARRAY_LEN,
+    NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo, RaceMapping,
+    ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping, StartGrant, StoredIdentity,
+};
+use ro_util::AccountId;
+
+const KARUS: i32 = 1;
+const ELMORAD: i32 = 2;
+const ZONE: i32 = 7000;
+
+/// The `content.class_start` rows of the test (the real table's values for these races): race,
+/// nation, class family, class. The Karus priest (race 12) has no Elmorad row here, so it has no
+/// counterpart.
+const STARTS: [(i32, i32, i32, i32); 6] = [
+    (8, KARUS, 0, 106),
+    (15, KARUS, 0, 106),
+    (16, KARUS, 2, 110),
+    (12, KARUS, 3, 112),
+    (10, ELMORAD, 0, 206),
+    (5, ELMORAD, 2, 210),
+];
+
+/// Karus to Elmorad for the races that have a counterpart here.
+fn to_elmorad() -> Vec<RaceMapping> {
+    vec![
+        RaceMapping {
+            from: 8,
+            race: 10,
+            class: 206,
+        },
+        RaceMapping {
+            from: 16,
+            race: 5,
+            class: 210,
+        },
+    ]
+}
+
+async fn seed(db: &TestDb) {
+    let pool = db.pool();
+    let mut statements = Vec::new();
+    for class in [106, 110, 112, 206, 210] {
+        statements.push(format!(
+            "INSERT INTO content.class_coefficient VALUES ({class}, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1) \
+             ON CONFLICT DO NOTHING"
+        ));
+    }
+    for (race, nation, family, class) in STARTS {
+        statements.push(format!(
+            "INSERT INTO content.class_start VALUES ({race}, {nation}, {family}, {class}, 100, 60, \
+             60, 40, 40, 0, 'guessed', 41, 21, 'guessed', {ZONE}, 0, 0, 0, 0, 0) \
+             ON CONFLICT DO NOTHING"
+        ));
+    }
+    statements
+        .push("INSERT INTO content.level_exp VALUES (1, 1000) ON CONFLICT DO NOTHING".to_owned());
+    statements.push(format!(
+        "INSERT INTO content.zone_definition VALUES ({ZONE}, 'z', 'z', 0, NULL, NULL, 0, 0, 0, 1, \
+         100, 0, 0, 0, 0, false, false, false, false, 0, false, false, false, false, false, \
+         false, false, false, false, false, false, false, NULL, 100, NULL, 0, 0, 'guessed', \
+         'test') ON CONFLICT DO NOTHING"
+    ));
+    for sql in statements {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
+            .execute(pool)
+            .await
+            .unwrap_or_else(|e| panic!("{sql}: {e}"));
+    }
+}
+
+/// A seeded database, its repositories and an account `login`.
+async fn account(login: &str) -> (TestDb, PgAccountRepo, PgCharacterRepo, AccountId) {
+    let db = TestDb::tx().await;
+    seed(&db).await;
+    // A well-formed Argon2id string that hashes nothing (a fixture, not a credential).
+    let hash =
+        PasswordHash::new("$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU")
+            .unwrap();
+    let accounts = PgAccountRepo::new(db.pool().clone());
+    let account = accounts.create(login, &hash).await.unwrap().id;
+    let characters = PgCharacterRepo::new(db.pool().clone());
+    (db, accounts, characters, account)
+}
+
+/// A level-1 Karus character `name` of `account` with `race` and `class`.
+async fn karus(
+    repo: &PgCharacterRepo,
+    account: AccountId,
+    name: &str,
+    race: i32,
+    class: i32,
+) -> CharacterRow {
+    repo.create(&NewCharacter {
+        account,
+        name: name.to_owned(),
+        nation: KARUS,
+        race,
+        class,
+        level: 1,
+        experience: 0,
+        health: 41,
+        mana: 21,
+        strength: 100,
+        stamina: 60,
+        dexterity: 60,
+        intelligence: 40,
+        charisma: 40,
+        stat_points: 0,
+        skill_points: [0; 11],
+        zone_id: ZONE,
+        position: Vec3::new(1.0, 2.0, 3.0),
+        rotation_yaw: 0.0,
+        appearance: Appearance {
+            skin_color_index: 0,
+            eye_index: 0,
+            hair_index: 0,
+            hair_color: 0,
+            eye_color: 0,
+            lip_edge_color: 0,
+            lip_center_color: 0,
+            eye_shadow_color: 0,
+            eyelash_color: 0,
+            head_tattoo_image_index: 0,
+            tattoo_color: 0,
+            mask_scalar: 0,
+            fade_distance: 0,
+            morph_array: vec![0; MORPH_ARRAY_LEN],
+        },
+        start: StartGrant::default(),
+        guessed_fields: vec![],
+    })
+    .await
+    .unwrap()
+}
+
+/// `(nation, race, class)` of the stored character.
+async fn identity_of(repo: &PgCharacterRepo, row: &CharacterRow) -> (i32, i32, i32) {
+    let stored = repo.load(row.id).await.unwrap().unwrap();
+    (stored.nation, stored.race, stored.class)
+}
+
+async fn account_nation(accounts: &PgAccountRepo, login: &str) -> Option<i32> {
+    accounts.find_by_login(login).await.unwrap().unwrap().nation
+}
+
+/// K163: a nation change moves the account and every one of its characters, each race and class to
+/// its counterpart in the new nation, in one transaction a load reads back.
+#[tokio::test]
+async fn a_nation_change_moves_every_character_of_the_account() {
+    let (_db, accounts, repo, account) = account("Nations").await;
+    let warrior = karus(&repo, account, "IdWarrior", 8, 106).await;
+    let mage = karus(&repo, account, "IdMage", 16, 110).await;
+    let changed = repo
+        .change_identity(&IdentityChange::Nation {
+            account,
+            nation: ELMORAD,
+            races: to_elmorad(),
+            trees: Vec::new(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        changed,
+        vec![
+            CharacterIdentity {
+                character: warrior.id,
+                nation: ELMORAD,
+                race: 10,
+                class: 206,
+            },
+            CharacterIdentity {
+                character: mage.id,
+                nation: ELMORAD,
+                race: 5,
+                class: 210,
+            },
+        ]
+    );
+    assert_eq!(identity_of(&repo, &warrior).await, (ELMORAD, 10, 206));
+    assert_eq!(identity_of(&repo, &mage).await, (ELMORAD, 5, 210));
+    assert_eq!(account_nation(&accounts, "Nations").await, Some(ELMORAD));
+}
+
+/// K163: a character whose race has no counterpart in the new nation refuses the whole change:
+/// neither the account nor any character moves.
+#[tokio::test]
+async fn a_character_without_a_counterpart_refuses_the_whole_nation_change() {
+    let (_db, accounts, repo, account) = account("NoMatch").await;
+    let warrior = karus(&repo, account, "NmWarrior", 8, 106).await;
+    let priest = karus(&repo, account, "NmPriest", 12, 112).await;
+    let refused = repo
+        .change_identity(&IdentityChange::Nation {
+            account,
+            nation: ELMORAD,
+            races: to_elmorad(),
+            trees: Vec::new(),
+        })
+        .await;
+    assert!(
+        matches!(refused, Err(IdentityError::NoCounterpart(id)) if id == priest.id),
+        "{refused:?}"
+    );
+    assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 8, 106));
+    assert_eq!(identity_of(&repo, &priest).await, (KARUS, 12, 112));
+    assert_eq!(account_nation(&accounts, "NoMatch").await, Some(KARUS));
+}
+
+/// The foreign keys hold: a race and class that are no `content.class_start` row of the
+/// character's nation, and a nation change that maps a race outside the table, are refused and
+/// change nothing; a race change inside the table is written and read back.
+#[tokio::test]
+async fn the_foreign_keys_refuse_a_combination_creation_would_refuse() {
+    let (_db, accounts, repo, account) = account("Keys").await;
+    let warrior = karus(&repo, account, "KeyWarrior", 8, 106).await;
+    for (race, class) in [(16, 106), (10, 206), (8, 110)] {
+        let refused = repo
+            .change_identity(&IdentityChange::Character {
+                character: warrior.id,
+                race,
+                class,
+                points: None,
+            })
+            .await;
+        assert!(
+            matches!(refused, Err(IdentityError::NotCreatable)),
+            "({race}, {class}): {refused:?}"
+        );
+        assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 8, 106));
+    }
+    let outside = repo
+        .change_identity(&IdentityChange::Nation {
+            account,
+            nation: ELMORAD,
+            races: vec![RaceMapping {
+                from: 8,
+                race: 10,
+                class: 210,
+            }],
+            trees: Vec::new(),
+        })
+        .await;
+    assert!(
+        matches!(outside, Err(IdentityError::NotCreatable)),
+        "{outside:?}"
+    );
+    assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 8, 106));
+    assert_eq!(account_nation(&accounts, "Keys").await, Some(KARUS));
+
+    let sex = repo
+        .change_identity(&IdentityChange::Character {
+            character: warrior.id,
+            race: 15,
+            class: 106,
+            points: None,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        sex,
+        vec![CharacterIdentity {
+            character: warrior.id,
+            nation: KARUS,
+            race: 15,
+            class: 106,
+        }]
+    );
+    assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 15, 106));
+}
+
+/// Phase 4 Task 34: a character service is written with the transaction that pays for it, or not at
+/// all. The payment here is 60 of the character's 100 gold.
+#[tokio::test]
+async fn a_service_is_written_with_its_payment_or_not_at_all() {
+    let (db, accounts, repo, account_id) = account("services").await;
+    let warrior = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account_id, "Mirel", 16, 110).await;
+    sqlx::query("UPDATE game.character SET gold = 100")
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let items = PgItemRepo::new(db.pool().clone());
+    let paid = |service| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(service)),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: warrior.id,
+        ops: Vec::new(),
+        gold: Some(GoldChange {
+            delta: std::num::NonZeroI64::new(-60).unwrap(),
+            cap: 1000,
+        }),
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+    };
+    let refill = || async {
+        sqlx::query("UPDATE game.character SET gold = 100")
+            .execute(db.pool())
+            .await
+            .unwrap();
+    };
+    let gold = || async { repo.load(warrior.id).await.unwrap().unwrap().gold };
+    let name = |from: &str, to: &str| ServiceChange::Name {
+        from: from.to_owned(),
+        to: to.to_owned(),
+    };
+    let identity = |from: (i32, i32, i32), change| ServiceChange::Identity {
+        from: StoredIdentity {
+            nation: from.0,
+            race: from.1,
+            class: from.2,
+        },
+        change,
+    };
+    let own = |race, class| IdentityChange::Character {
+        character: warrior.id,
+        race,
+        class,
+        points: None,
+    };
+
+    // Refusals: nothing is written, the payment neither.
+    let taken = items.apply_txn(&paid(name("Dabrin", "MIREL"))).await;
+    assert!(matches!(taken, Err(ItemRepoError::NameTaken)), "{taken:?}");
+    let short_mapping = vec![to_elmorad()[0]];
+    for (what, service) in [
+        ("a stale name", name("Other", "Newname")),
+        ("a stale identity", identity((1, 15, 106), own(15, 106))),
+        ("no class_start row", identity((1, 8, 106), own(8, 110))),
+        (
+            "a character of the account without a counterpart",
+            identity(
+                (1, 8, 106),
+                IdentityChange::Nation {
+                    account: account_id,
+                    nation: ELMORAD,
+                    races: short_mapping,
+                    trees: Vec::new(),
+                },
+            ),
+        ),
+    ] {
+        let refused = items.apply_txn(&paid(service)).await;
+        assert!(
+            matches!(refused, Err(ItemRepoError::Conflict(_))),
+            "{what}: {refused:?}"
+        );
+        assert_eq!(gold().await, 100, "{what}");
+    }
+    assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 8, 106));
+    assert_eq!(repo.load(warrior.id).await.unwrap().unwrap().name, "Dabrin");
+
+    // Each service, paid. A name may change its case only.
+    for (from, to) in [("Dabrin", "DABRIN"), ("DABRIN", "Newname")] {
+        refill().await;
+        items.apply_txn(&paid(name(from, to))).await.unwrap();
+        assert_eq!(repo.load(warrior.id).await.unwrap().unwrap().name, to);
+        assert_eq!(gold().await, 40);
+    }
+    refill().await;
+    items
+        .apply_txn(&paid(identity((1, 8, 106), own(15, 106))))
+        .await
+        .unwrap();
+    assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 15, 106));
+    assert_eq!(gold().await, 40);
+    items
+        .apply_txn(&ItemTxnRecord {
+            gold: None,
+            ..paid(identity((1, 15, 106), own(8, 106)))
+        })
+        .await
+        .expect("a free service");
+    refill().await;
+    items
+        .apply_txn(&paid(identity(
+            (1, 8, 106),
+            IdentityChange::Nation {
+                account: account_id,
+                nation: ELMORAD,
+                races: to_elmorad(),
+                trees: Vec::new(),
+            },
+        )))
+        .await
+        .unwrap();
+    assert_eq!(identity_of(&repo, &warrior).await, (ELMORAD, 10, 206));
+    assert_eq!(identity_of(&repo, &mage).await, (ELMORAD, 5, 210));
+    assert_eq!(account_nation(&accounts, "services").await, Some(ELMORAD));
+    assert_eq!(gold().await, 40);
+}
+
+/// K220 (1): battle points and their gold are written together, only for a character that has none. A
+/// purchase written twice pays once, and a save without points leaves them.
+#[tokio::test]
+async fn battle_points_are_written_with_their_gold_or_not_at_all() {
+    let (db, _, repo, account_id) = account("points").await;
+    let warrior = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account_id, "Mirel", 16, 110).await;
+    sqlx::query("UPDATE game.character SET gold = 250000, loyalty = 0")
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let items = PgItemRepo::new(db.pool().clone());
+    let purchase = |delta| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::BattlePoints(100))),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: warrior.id,
+        ops: Vec::new(),
+        gold: Some(GoldChange {
+            delta: std::num::NonZeroI64::new(delta).unwrap(),
+            cap: 1_000_000,
+        }),
+        log: vec![EconomyLogEntry::Gold {
+            delta: std::num::NonZeroI64::new(delta).unwrap(),
+            reason: ReasonCode::new(1007).unwrap(),
+        }],
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+    };
+    let stored = |id| {
+        let repo = &repo;
+        async move {
+            let row = repo.load(id).await.unwrap().unwrap();
+            (row.gold, row.loyalty, row.loyalty_monthly)
+        }
+    };
+    let logged = || async {
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM game.economy_log")
+            .fetch_one(db.pool())
+            .await
+            .unwrap()
+    };
+    let monthly = stored(warrior.id).await.2;
+
+    let poor = items.apply_txn(&purchase(-300_000)).await;
+    assert!(matches!(poor, Err(ItemRepoError::Conflict(_))), "{poor:?}");
+    assert_eq!(stored(warrior.id).await, (250_000, 0, monthly));
+    assert_eq!(logged().await, 0);
+
+    items.apply_txn(&purchase(-100_000)).await.unwrap();
+    assert_eq!(stored(warrior.id).await, (150_000, 100, monthly));
+    let twice = items.apply_txn(&purchase(-100_000)).await;
+    assert!(
+        matches!(twice, Err(ItemRepoError::Conflict(_))),
+        "{twice:?}"
+    );
+    assert_eq!(stored(warrior.id).await, (150_000, 100, monthly));
+    assert_eq!(logged().await, 1, "one row for one purchase");
+    assert_eq!(stored(mage.id).await.1, 0, "nobody else");
+}
+
+/// Phase 4 Task 34: a coupon's premium rows are the account's and go with the payment.
+#[tokio::test]
+async fn a_coupons_premium_is_written_with_its_payment_or_not_at_all() {
+    let (db, _, repo, account_id) = account("coupons").await;
+    let warrior = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let zeros = ", 0".repeat(31);
+    let sql = format!("INSERT INTO content.premium_type VALUES (1{zeros}) ON CONFLICT DO NOTHING");
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let items = PgItemRepo::new(db.pool().clone());
+    let premium = AccountPremium {
+        premium_type: 1,
+        active_server: 0,
+        expires_at: jiff::Timestamp::from_second(1_900_000_000).unwrap(),
+        is_active: true,
+    };
+    let paid = |delta| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Premium(AccountPremiumSave {
+            rows: vec![premium],
+            removed: Vec::new(),
+        }))),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: warrior.id,
+        ops: Vec::new(),
+        gold: Some(GoldChange {
+            delta: std::num::NonZeroI64::new(delta).unwrap(),
+            cap: 1000,
+        }),
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+    };
+    let stored = || async { repo.load_entry(warrior.id).await.unwrap().unwrap().premiums };
+    assert!(items.apply_txn(&paid(-1)).await.is_err(), "no gold to pay");
+    assert_eq!(stored().await, []);
+    items.apply_txn(&paid(1)).await.unwrap();
+    assert_eq!(stored().await, [premium]);
+}
+
+/// Phase 4 Task 34: a job change writes its point reset in its transaction, and a save built before it
+/// (another class) never writes the old stats and points over it; everything else of the save lands.
+#[tokio::test]
+async fn a_save_built_before_a_job_change_leaves_its_points() {
+    let (db, _, repo, account_id) = account("saves").await;
+    let row = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let mut skill_points = row.skill_points;
+    skill_points[5] = 7;
+    let save = |class, loyalty: Option<i64>| CharacterSnapshot {
+        helper: None,
+        id: row.id,
+        zone_id: row.zone_id,
+        channel: None,
+        position: Vec3::new(1.0, 2.0, 3.0),
+        rotation_yaw: row.rotation_yaw,
+        level: row.level,
+        experience: row.experience,
+        health: row.health,
+        mana: row.mana,
+        appearance: row.appearance.clone(),
+        game_total_seconds: row.game_total_seconds,
+        logged_out_at: None,
+        shortcuts: None,
+        progress: Some(CharacterProgress {
+            strength: 123,
+            stamina: row.stamina,
+            dexterity: row.dexterity,
+            intelligence: row.intelligence,
+            charisma: row.charisma,
+            stat_points: 4,
+            skill_points,
+            awake_level: row.awake_level,
+            class,
+            loyalty,
+            loyalty_monthly: loyalty.unwrap_or(0),
+        }),
+        saved_skills: None,
+        item_durations: Vec::new(),
+        item_rune_flags: Vec::new(),
+        item_decrements: Vec::new(),
+        premiums: None,
+        professions: None,
+        auto_loot: None,
+    };
+    let stored = || async {
+        let r = repo.load(row.id).await.unwrap().unwrap();
+        (
+            (r.class, r.strength, r.stat_points),
+            (r.skill_points[0], r.skill_points[5]),
+            (r.loyalty, r.loyalty_monthly),
+        )
+    };
+    repo.save_snapshot(&save(106, Some(5))).await.unwrap();
+    assert_eq!(
+        stored().await,
+        ((106, 123, 4), (0, 7), (5, 5)),
+        "vacuum guard"
+    );
+    let change = ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Identity {
+            from: StoredIdentity {
+                nation: KARUS,
+                race: 8,
+                class: 106,
+            },
+            change: IdentityChange::Character {
+                character: row.id,
+                race: 16,
+                class: 110,
+                points: Some(Box::new(ResetPoints {
+                    stats: [50, 40, 50, 80, 70],
+                    stat_points: 10,
+                    skill_points: 3,
+                })),
+            },
+        })),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: row.id,
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+    };
+    PgItemRepo::new(db.pool().clone())
+        .apply_txn(&change)
+        .await
+        .unwrap();
+    let reset = ((110, 50, 10), (3, 0));
+    let now = stored().await;
+    assert_eq!((now.0, now.1), reset);
+    repo.save_snapshot(&save(106, Some(9))).await.unwrap();
+    assert_eq!(stored().await, (reset.0, reset.1, (9, 9)));
+    // A save while a purchase of battle points waits leaves the stored ones.
+    repo.save_snapshot(&save(106, None)).await.unwrap();
+    assert_eq!(stored().await.2, (9, 0));
+}
+
+/// Two skills of class 106 with their counterparts of 206, one of 110 and one of no class.
+const SKILLS: [i32; 6] = [106_001, 106_002, 206_001, 206_002, 110_001, 500_001];
+
+/// Writes the skill bar `skills` of `character`, from slot 0 on.
+async fn set_bar(db: &TestDb, character: ro_util::CharacterId, skills: &[i32]) {
+    for magic in SKILLS {
+        // Every NOT NULL column of content.magic with its zero value, the key set.
+        sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
+            "DO $$ DECLARE c text; v text; BEGIN \
+             SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position), \
+                    string_agg(CASE WHEN column_name = 'magic_id' THEN '{magic}' \
+                    WHEN data_type = 'text' THEN '''''' WHEN data_type = 'boolean' THEN 'false' \
+                    ELSE '0' END, ', ' ORDER BY ordinal_position) INTO c, v \
+             FROM information_schema.columns WHERE table_schema = 'content' \
+             AND table_name = 'magic' AND is_nullable = 'NO'; \
+             EXECUTE format('INSERT INTO content.magic (%s) VALUES (%s) ON CONFLICT DO NOTHING', c, v); \
+             END $$"
+        )))
+        .execute(db.pool())
+        .await
+        .unwrap_or_else(|e| panic!("magic {magic}: {e}"));
+    }
+    for (slot, magic) in (0_i16..).zip(skills) {
+        sqlx::query("INSERT INTO game.character_skillbar VALUES ($1, 0, $2, $3)")
+            .bind(character.0)
+            .bind(slot)
+            .bind(magic)
+            .execute(db.pool())
+            .await
+            .unwrap();
+    }
+}
+
+async fn bar(repo: &PgCharacterRepo, character: ro_util::CharacterId) -> Vec<i32> {
+    let entry = repo.load_entry(character).await.unwrap().unwrap();
+    entry.shortcuts.iter().map(|s| s.magic_id).collect()
+}
+
+/// Phase 4 Task 20 I-3: with the nation go the old class's skills of every character of the account, in the
+/// change's transaction: translated where the counterpart class has the same tree, else emptied. The points
+/// stay. A refused change leaves the bars.
+#[tokio::test]
+async fn a_nation_change_takes_every_skill_bar_of_the_account_along() {
+    let (db, _, repo, account) = account("bars").await;
+    let warrior = karus(&repo, account, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account, "Mirel", 16, 110).await;
+    set_bar(&db, warrior.id, &[106_002, 500_001, 106_001]).await;
+    set_bar(&db, mage.id, &[110_001, 500_001]).await;
+    sqlx::query("UPDATE game.character SET skill_point0 = 1, skill_point5 = 7")
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let change = |races| IdentityChange::Nation {
+        account,
+        nation: ELMORAD,
+        races,
+        trees: vec![SkillTreeMapping {
+            class: 106,
+            skills: vec![(106_001, 206_001), (106_002, 206_002)],
+        }],
+    };
+    let refused = repo.change_identity(&change(vec![to_elmorad()[0]])).await;
+    assert!(matches!(refused, Err(IdentityError::NoCounterpart(_))));
+    assert_eq!(bar(&repo, warrior.id).await, [106_002, 500_001, 106_001]);
+    assert_eq!(bar(&repo, mage.id).await, [110_001, 500_001]);
+    repo.change_identity(&change(to_elmorad())).await.unwrap();
+    assert_eq!(bar(&repo, warrior.id).await, [206_002, 500_001, 206_001]);
+    assert_eq!(bar(&repo, mage.id).await, [0_i32; 0]);
+    for id in [warrior.id, mage.id] {
+        let points = repo.load(id).await.unwrap().unwrap().skill_points;
+        assert_eq!((points[0], points[5]), (1, 7), "no point is lost or gained");
+    }
+}
+
+/// Another class inside the nation empties the bar, a new race of the same class keeps it; a save built
+/// before the change does not bring the old bar back.
+#[tokio::test]
+async fn a_class_change_empties_the_skill_bar() {
+    let (db, _, repo, account) = account("classbar").await;
+    let row = karus(&repo, account, "Dabrin", 8, 106).await;
+    set_bar(&db, row.id, &[106_001]).await;
+    let to = |race, class, points| IdentityChange::Character {
+        character: row.id,
+        race,
+        class,
+        points,
+    };
+    repo.change_identity(&to(15, 106, None)).await.unwrap();
+    assert_eq!(bar(&repo, row.id).await, [106_001], "the same class");
+    let points = ResetPoints {
+        stats: [50, 40, 50, 80, 70],
+        stat_points: 10,
+        skill_points: 3,
+    };
+    repo.change_identity(&to(16, 110, Some(Box::new(points))))
+        .await
+        .unwrap();
+    assert_eq!(bar(&repo, row.id).await, [0_i32; 0]);
+    let now = repo.load(row.id).await.unwrap().unwrap();
+    assert_eq!((now.strength, now.intelligence), (50, 80));
+    assert_eq!((now.stat_points, now.skill_points[0]), (10, 3));
+    let save = |class, magic_id| CharacterSnapshot {
+        shortcuts: Some(vec![ro_db::CharacterShortcut {
+            bar: 0,
+            slot: 0,
+            magic_id,
+        }]),
+        ..snapshot(&row, class)
+    };
+    repo.save_snapshot(&save(106, 106_001)).await.unwrap();
+    assert_eq!(
+        bar(&repo, row.id).await,
+        [0_i32; 0],
+        "a save of the old class"
+    );
+    repo.save_snapshot(&save(110, 110_001)).await.unwrap();
+    assert_eq!(bar(&repo, row.id).await, [110_001], "vacuum guard");
+}
+
+/// A save of `row` as `class`, everything else as stored.
+fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
+    CharacterSnapshot {
+        id: row.id,
+        zone_id: row.zone_id,
+        channel: None,
+        position: Vec3::new(1.0, 2.0, 3.0),
+        rotation_yaw: row.rotation_yaw,
+        level: row.level,
+        experience: row.experience,
+        health: row.health,
+        mana: row.mana,
+        appearance: row.appearance.clone(),
+        game_total_seconds: row.game_total_seconds,
+        logged_out_at: None,
+        shortcuts: None,
+        progress: Some(CharacterProgress {
+            strength: row.strength,
+            stamina: row.stamina,
+            dexterity: row.dexterity,
+            intelligence: row.intelligence,
+            charisma: row.charisma,
+            stat_points: row.stat_points,
+            skill_points: row.skill_points,
+            awake_level: row.awake_level,
+            class,
+            loyalty: Some(row.loyalty),
+            loyalty_monthly: row.loyalty_monthly,
+        }),
+        item_durations: Vec::new(),
+        item_decrements: Vec::new(),
+        item_rune_flags: Vec::new(),
+        premiums: None,
+        saved_skills: None,
+        professions: None,
+        auto_loot: None,
+        helper: None,
+    }
+}

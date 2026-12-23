@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.item_instance i\n                 SET item_flag = $6,\n                     remaining_rental_time =\n                         CASE WHEN i.item_flag = $5 THEN i.remaining_rental_time ELSE 0 END\n                 WHERE i.item_serial = $1\n                   AND (i.item_flag = $5\n                        OR (i.item_flag = $8 AND i.remaining_rental_time > 0))\n                   AND EXISTS (SELECT 1 FROM game.inventory_slot s\n                               WHERE s.item_serial = i.item_serial\n                                 AND s.character_id IS NOT DISTINCT FROM $2\n                                 AND s.account_id IS NOT DISTINCT FROM $7\n                                 AND s.container = $3 AND s.slot_number = $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a808e00fc96053627a6fe2cf24b707024a9cd7b44bf3013d108ccef3bfcec10f"
+}

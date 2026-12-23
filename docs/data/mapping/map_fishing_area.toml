@@ -1,0 +1,129 @@
+target = "content.map_fishing_area"
+kind = "imported"
+status = "verified"
+basis = "148 FishArea_C actors in 9 levels exported read-only from the paks; SDK MMOFishingArea"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "fishing_area" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+note = "world position (UE units)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "rotation_pitch"
+source = "Rotation.Pitch"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "rotation_yaw"
+source = "Rotation.Yaw"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "rotation_roll"
+source = "Rotation.Roll"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "scale_x"
+source = "Scale.X"
+ty = "double precision"
+note = "root scale (engine default 1)"
+
+[[column]]
+target = "scale_y"
+source = "Scale.Y"
+ty = "double precision"
+note = "root scale"
+
+[[column]]
+target = "scale_z"
+source = "Scale.Z"
+ty = "double precision"
+note = "root scale"
+
+[[column]]
+target = "segment_length"
+source = "SegmentLength"
+ty = "real"
+note = "length of one spline mesh segment (200 .. 1500)"
+
+[[column]]
+target = "use_item_id"
+source = "UseItem"
+ty = "integer"
+status = "guessed"
+basis = "strong: ITEMBASE 650007000/650007010 Worm reads \"A little creature with soft body. Needed to catch fish.\"; the other two are small catches used as bait; error RequiredUseItemNotFound; whether one is consumed per cast is not observed"
+note = "bait needed to fish here: 650007010 Worm (81 areas), 650004160 Shrimp (55), 650004050 Horse Mackerel (12)"
+
+[[column]]
+target = "fish_point_actor_name"
+source = "FishPoint"
+ty = "text"
+nullable = true
+note = "FishPoint_C actor of the same level the area points to (133 of 148)"
+
+[[column]]
+target = "maximum_player_count"
+source = "MaxPlayerPosses"
+ty = "smallint"
+note = "players fishing in the area at once (Rise byte); absent in all 148 = native default 100 (memory dump)"
+
+[[column]]
+target = "area_type"
+source = "AreaTypeIdentity"
+ty = "integer"
+nullable = true
+note = "FISH_AREA.TypeIdentity of the official server (K264), read from FishArea_C.AreaTypeIdentity since build 2026-12-17: 1 in the nine areas of Dorion, -1 (the native default, memory dump of 2026-12-23) in the other 188; NULL for a build without the field. What type 1 changes is not known"
+
+[[column]]
+target = "area_status"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "K264: the field of the official layout; no value in the client"
+null_reason = "FISH_AREA.Status of the official server (K264): the client holds no value; empty until an operator or a recording gives one"
+note = "FISH_AREA.Status; by its name and by the other tables of the official layout (QUEST_MANAGER.Status) an on/off flag (guessed)"
+
+[[column]]
+target = "server_id"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "K264: the field of the official layout; no value in the client"
+null_reason = "FISH_AREA.ServerId of the official server (K264): the client holds no value; empty until an operator or a recording gives one"
+note = "FISH_AREA.ServerId; the other tables of the official layout hold \"0\" there (guessed: for every server)"

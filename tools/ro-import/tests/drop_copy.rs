@@ -1,0 +1,970 @@
+//! The drop copy (`ro-import copy-drops`, K61, K79) and the report `drop_coverage` against the real
+//! snapshot of build 2026-12-04 (`monster_drop_slot.md` 2d/2e, `exchange_reward.md` 2c): the counts
+//! of the documents, sample rows, a full row-by-row comparison with the display lists (the K172
+//! placeholder chances and weights included), a second copy that writes nothing, operator values that
+//! survive every copy (the placeholder never replaces one), refusal of differing rows without
+//! `--overwrite`, and what `--overwrite` replaces and blocks.
+//!
+//! The scenario is one test on one import (the import of `content.item` takes minutes): each step
+//! builds on the database the previous one left. `RO_TEST_DB_URL` is mandatory.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    reason = "test helpers; the reports are printed for a failing run"
+)]
+
+mod common;
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::PathBuf;
+
+use common::shared::{ImportedGroup, check};
+use common::{BUILD, build, exec, texts, wait_until_blocked};
+use ro_db::PgPool;
+use ro_db::test_support::TestDb;
+use ro_import::drops::{
+    ChestWeights, CopyOptions, CopyReport, DropError, run_drop_copy, run_drop_coverage,
+};
+use ro_import::extract::ExtractorRegistry;
+use ro_import::registry::RegistrySteps;
+use ro_import::{IMPORT_LOCK_KEY, ImportOptions};
+use tempfile::TempDir;
+
+/// The display lists, the item table their lots refer to and the monster table of
+/// `monster_drop_info_npc_id_fkey` (cross-group migration content 0011, ruling P64).
+const IMPORTED: [&str; 6] = [
+    "item",
+    "npc_template",
+    "monster_drop_info",
+    "monster_drop_pool_item",
+    "exchange_reward_info",
+    "exchange_pool_item",
+];
+
+/// The seven tables the copy writes, in write order.
+const OPERATOR: [&str; 7] = [
+    "content.monster_drop_group",
+    "content.monster_drop_group_item",
+    "content.monster_drop_table",
+    "content.monster_drop_slot",
+    "content.exchange_reward_group",
+    "content.exchange_reward_group_item",
+    "content.exchange_reward",
+];
+
+/// Rows per operator table after the first copy (`monster_drop_slot.md` 2d, `exchange_reward.md` 2c,
+/// K61): 188 monster pools + 3 missing pools = 191 groups, 49 chest groups (240 groups); 2,949 + 936
+/// = 3,885 members; 754 monsters with a list; 3,706 slots; 1,695 chest candidates.
+const FIRST_COPY: [(&str, usize); 7] = [
+    ("content.monster_drop_group", 191),
+    ("content.monster_drop_group_item", 2949),
+    ("content.monster_drop_table", 754),
+    ("content.monster_drop_slot", 3706),
+    ("content.exchange_reward_group", 49),
+    ("content.exchange_reward_group_item", 936),
+    ("content.exchange_reward", 1695),
+];
+
+fn repository() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn options() -> (TempDir, ImportOptions) {
+    let dir = tempfile::tempdir().unwrap();
+    for name in IMPORTED {
+        let file = format!("{name}.toml");
+        fs::copy(
+            repository().join("docs/data/mapping").join(&file),
+            dir.path().join(&file),
+        )
+        .unwrap();
+    }
+    let options = ImportOptions {
+        builds_dir: repository().join("data/builds"),
+        build: build(BUILD),
+        mapping_dir: dir.path().to_owned(),
+        only: None,
+        registry: ExtractorRegistry::builtin(),
+        registries: RegistrySteps::builtin(),
+        repository_root: repository(),
+    };
+    (dir, options)
+}
+
+async fn number(pool: &PgPool, sql: &str) -> i64 {
+    texts(pool, &format!("SELECT ({sql})::text")).await[0]
+        .parse()
+        .unwrap()
+}
+
+/// One digest per operator table, so a step can prove it changed nothing.
+async fn fingerprints(pool: &PgPool) -> Vec<String> {
+    let mut all = Vec::new();
+    for table in OPERATOR {
+        all.extend(
+            texts(
+                pool,
+                &format!(
+                    "SELECT count(*) || ':' || coalesce(md5(string_agg(t::text, '|' ORDER BY t::text)), '') FROM {table} t"
+                ),
+            )
+            .await,
+        );
+    }
+    all
+}
+
+/// (table, seed rows, unchanged, inserted, replaced, different left, missing left, blocked, kept).
+type Outcome = (
+    &'static str,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+);
+
+fn outcomes(report: &CopyReport) -> Vec<Outcome> {
+    report
+        .tables
+        .iter()
+        .map(|t| {
+            (
+                t.table,
+                t.seed_rows,
+                t.same,
+                t.inserted,
+                t.replaced,
+                t.left_different.len(),
+                t.left_missing.len(),
+                t.blocked.len(),
+                t.kept_extra.len(),
+            )
+        })
+        .collect()
+}
+
+async fn copy(pool: &PgPool, overwrite: bool) -> CopyReport {
+    let report = run_drop_copy(pool, &CopyOptions { overwrite })
+        .await
+        .unwrap();
+    println!("{report}");
+    report
+}
+
+#[tokio::test]
+async fn the_copy_fills_the_operator_tables_once_and_never_clobbers_operator_edits() {
+    let (_dir, options) = options();
+    let group = ImportedGroup::import(&options).await;
+    assert!(group.parity.is_parity(), "{}", group.parity);
+    let pool = group.db.pool();
+    check("coverage before the copy", coverage_before_the_copy(pool)).await;
+    check("first copy", first_copy(pool)).await;
+    check("copied sample rows", copied_sample_rows(pool)).await;
+    check(
+        "every copied row equals its display row",
+        every_copied_row_equals_its_display_row(pool),
+    )
+    .await;
+    check(
+        "every slot holds its official chance",
+        every_slot_holds_its_official_chance_or_never_fires(pool),
+    )
+    .await;
+    check("coverage after the copy", coverage_after_the_copy(pool)).await;
+    check(
+        "second copy writes nothing",
+        second_copy_writes_nothing(pool),
+    )
+    .await;
+    check(
+        "an old copy brought up by the migrations equals a fresh one",
+        an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool),
+    )
+    .await;
+    check(
+        "operator values and additions survive a copy",
+        operator_values_and_additions_survive_a_copy(pool),
+    )
+    .await;
+    check(
+        "differing rows are refused without overwrite",
+        differing_rows_are_refused_without_overwrite(pool),
+    )
+    .await;
+    check(
+        "overwrite replaces copied columns and keeps operator values",
+        overwrite_replaces_copied_columns_and_keeps_operator_values(pool),
+    )
+    .await;
+    check(
+        "a monster linked to another table is the operator's",
+        a_monster_linked_to_another_table_is_the_operators(pool),
+    )
+    .await;
+    check(
+        "the report reads after a running import",
+        the_report_reads_after_a_running_import(pool),
+    )
+    .await;
+}
+
+async fn coverage_before_the_copy(pool: &PgPool) {
+    let report = run_drop_coverage(pool).await.unwrap();
+    let (m, c) = (&report.monsters, &report.chests);
+    assert_eq!((m.listed, m.no_drop_table.len()), (754, 754));
+    assert_eq!((c.listed, c.no_drop_table.len()), (48, 48));
+    assert!(m.without_chance.is_empty() && c.without_chance.is_empty());
+    assert!(m.unnamed_groups.is_empty() && m.empty_groups.is_empty());
+    assert_eq!(
+        m.missing_pools,
+        BTreeMap::from([(11008, 2), (11011, 2), (55006, 1)])
+    );
+    assert!(c.missing_pools.is_empty());
+}
+
+async fn first_copy(pool: &PgPool) {
+    for table in OPERATOR {
+        assert_eq!(
+            number(pool, &format!("SELECT count(*) FROM {table}")).await,
+            0
+        );
+    }
+    let report = copy(pool, false).await;
+    let expected: Vec<Outcome> = FIRST_COPY
+        .iter()
+        .map(|(t, n)| (*t, *n, 0, *n, 0, 0, 0, 0, 0))
+        .collect();
+    assert_eq!(outcomes(&report), expected);
+    assert!(report.matches());
+    for (table, rows) in FIRST_COPY {
+        let rows = i64::try_from(rows).unwrap();
+        assert_eq!(
+            number(pool, &format!("SELECT count(*) FROM {table}")).await,
+            rows,
+            "{table}"
+        );
+    }
+    // K61: 240 groups with 3,885 members
+    assert_eq!(
+        number(pool, "SELECT (SELECT count(*) FROM content.monster_drop_group) + (SELECT count(*) FROM content.exchange_reward_group)").await,
+        240
+    );
+    assert_eq!(
+        number(pool, "SELECT (SELECT count(*) FROM content.monster_drop_group_item) + (SELECT count(*) FROM content.exchange_reward_group_item)").await,
+        3885
+    );
+}
+
+async fn copied_sample_rows(pool: &PgPool) {
+    let cases: [(&str, &[&str]); 9] = [
+        (
+            "SELECT drop_table_id::text FROM content.monster_drop_table WHERE npc_id = 55001",
+            &["55001"],
+        ),
+        // monster_drop_info 2275..2281 (sample row 2276 is slot 2); nobody measured them: chance 0 (K238)
+        (
+            "SELECT slot_number || ' ' || coalesce(item_id::text, '-') || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
+             || coalesce(drop_rate::text, 'NULL') || ' ' || rune_type FROM content.monster_drop_slot WHERE drop_table_id = 55001 ORDER BY slot_number",
+            &[
+                "1 - 55001 0 0",
+                "2 650008070 - 0 0",
+                "3 650008070 - 0 0",
+                "4 650008070 - 0 0",
+                "5 650008010 - 0 0",
+                "6 650008010 - 0 0",
+                "7 - 55501 0 0",
+            ],
+        ),
+        // the 5 slots naming the 3 pools the client lacks
+        (
+            "SELECT drop_table_id || ' ' || slot_number || ' ' || drop_group_id FROM content.monster_drop_slot \
+             WHERE drop_group_id IN (11008, 11011, 55006) ORDER BY drop_table_id",
+            &[
+                "40051 8 11011",
+                "40053 8 11011",
+                "55006 1 55006",
+                "60006 10 11008",
+                "60007 9 11008",
+            ],
+        ),
+        (
+            "SELECT g.drop_group_id || ' ' || (g.description LIKE 'Rise pool ' || g.drop_group_id || ' is named by content.monster_drop_info but has no member%') \
+             FROM content.monster_drop_group g WHERE g.description IS NOT NULL ORDER BY g.drop_group_id",
+            &["11008 true", "11011 true", "55006 true"],
+        ),
+        // monster_drop_pool_item 0, 1, 2 (sample row 1 is member 2); pool 1 has 160 members, so the
+        // K172 placeholder weights are 63 for members 1..80 and 62 for members 81..160
+        (
+            "SELECT member_number || ' ' || item_id || ' ' || amount || ' ' || duration || ' ' || expiration_time || ' ' || weight \
+             FROM content.monster_drop_group_item WHERE drop_group_id = 1 AND member_number IN (1, 2, 3, 80, 81, 160) ORDER BY member_number",
+            &[
+                "1 170110501 1 0 0 63",
+                "2 140450041 1 0 0 63",
+                "3 140450042 1 0 0 63",
+                "80 330150073 1 0 0 63",
+                "81 241005512 1 0 0 62",
+                "160 180150513 1 0 0 62",
+            ],
+        ),
+        // exchange_reward_info 2: an item candidate with its attributes, the neutral conditions and the
+        // K172 placeholder chance (no weight, 5000 basis points)
+        (
+            "SELECT required_item_id || ' ' || slot_number || ' ' || item_id || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
+             || item_count || ' ' || item_duration || ' ' || item_expiration || ' [' || group_description || '] ' || zone_id || ' ' \
+             || nation || ' ' || level_minimum || ' ' || level_maximum || ' ' || rune_type || ' ' || item_flag || ' ' \
+             || coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') || ' ' || is_active \
+             FROM content.exchange_reward WHERE exchange_reward_id = 2",
+            &["379101000 2 391010000 - 50 0 0 [] 0 0 0 255 0 0 NULL 5000 true"],
+        ),
+        // exchange_reward_info 779: a group row with Amount 0, attributes not carried (K33, K76)
+        (
+            "SELECT required_item_id || ' ' || slot_number || ' ' || coalesce(item_id::text, '-') || ' ' || drop_group_id || ' ' \
+             || coalesce(item_count::text, 'NULL') || ' ' || coalesce(item_duration::text, 'NULL') || ' ' || coalesce(item_expiration::text, 'NULL') \
+             FROM content.exchange_reward WHERE exchange_reward_id = 779",
+            &["385053000 1 - 1001 NULL NULL NULL"],
+        ),
+        // exchange_reward_info 1147: an item with an expiry in minutes
+        (
+            "SELECT item_id || ' ' || item_count || ' ' || item_duration || ' ' || item_expiration FROM content.exchange_reward WHERE exchange_reward_id = 1147",
+            &["810431000 1 1 4320"],
+        ),
+        // exchange_pool_item 1 (sample row)
+        (
+            "SELECT member_number || ' ' || item_id || ' ' || weight FROM content.exchange_reward_group_item WHERE drop_group_id = 1 AND member_number = 1",
+            &["1 379016000 1"],
+        ),
+    ];
+    let mut compared = 0;
+    for (sql, expected) in cases {
+        assert_eq!(texts(pool, sql).await, expected, "{sql}");
+        compared += expected.len();
+    }
+    // vacuum guard
+    assert_eq!(compared, 26);
+    assert_eq!(
+        number(
+            pool,
+            "SELECT count(*) FROM content.monster_drop_group WHERE description IS NULL"
+        )
+        .await,
+        188
+    );
+    assert_eq!(
+        number(
+            pool,
+            "SELECT count(*) FROM content.exchange_reward_group WHERE description IS NULL"
+        )
+        .await,
+        49
+    );
+}
+
+async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
+    let cases = [
+        (
+            "SELECT count(*) FROM content.monster_drop_table WHERE drop_table_id = npc_id \
+             AND npc_id IN (SELECT npc_id FROM content.monster_drop_info)",
+            754,
+        ),
+        (
+            "SELECT count(*) FROM (SELECT npc_id, item_or_pool_id, \
+                 row_number() OVER (PARTITION BY npc_id ORDER BY monster_drop_info_id) AS n FROM content.monster_drop_info) d \
+             JOIN content.monster_drop_slot s ON s.drop_table_id = d.npc_id AND s.slot_number = d.n \
+             WHERE CASE WHEN d.item_or_pool_id > 100000000 THEN s.item_id = d.item_or_pool_id AND s.drop_group_id IS NULL \
+                        ELSE s.drop_group_id = d.item_or_pool_id AND s.item_id IS NULL END \
+               AND s.drop_rate IS NOT NULL AND s.rune_type = 0",
+            3706,
+        ),
+        // the K172 placeholder weights: the pool's 10,000 cells split over its members (at most 160
+        // here, so every member is one the lottery reads), the first 10,000 mod n one cell more
+        (
+            "SELECT count(*) FROM (SELECT p.*, row_number() OVER (PARTITION BY monster_drop_pool_id ORDER BY monster_drop_pool_item_id) AS n, \
+                     count(*) OVER (PARTITION BY monster_drop_pool_id) AS members \
+                 FROM content.monster_drop_pool_item p) p \
+             JOIN content.monster_drop_group_item g ON g.drop_group_id = p.monster_drop_pool_id AND g.member_number = p.n \
+             WHERE (g.item_id, g.amount, g.duration, g.expiration_time, g.weight) \
+                 = (p.item_id, p.amount, p.duration, p.expiration_time, \
+                    (10000 / p.members + CASE WHEN p.n <= 10000 % p.members THEN 1 ELSE 0 END)::integer)",
+            2949,
+        ),
+        // so every one of the 188 groups with members fills exactly the lottery's 10,000 cells
+        (
+            "SELECT count(*) FROM (SELECT drop_group_id FROM content.monster_drop_group_item \
+                 GROUP BY drop_group_id HAVING sum(weight) = 10000) g",
+            188,
+        ),
+        // the condition columns of content 0022 carry their defaults, "no condition" (K144): the copy
+        // names its columns, so the defaults fill them (monster_drop_group_item.md 2)
+        (
+            "SELECT count(*) FROM content.monster_drop_group_item \
+             WHERE (zone_id, nation, level_minimum, level_maximum, minimum_party_size, minimum_gear_score, \
+                    minimum_action_points, item_flag, rune_type, is_active) = (0, 0, 0, 0, 0, 0, 0, 0, 0, true)",
+            2949,
+        ),
+        (
+            "SELECT count(*) FROM (SELECT p.*, row_number() OVER (PARTITION BY exchange_pool_id ORDER BY exchange_pool_item_id) AS n \
+                 FROM content.exchange_pool_item p) p \
+             JOIN content.exchange_reward_group_item g ON g.drop_group_id = p.exchange_pool_id AND g.member_number = p.n \
+             WHERE (g.item_id, g.amount, g.duration, g.expiration_time, g.weight) = (p.item_id, p.amount, p.duration, p.expiration_time, 1)",
+            936,
+        ),
+        (
+            "SELECT count(*) FROM (SELECT d.*, row_number() OVER (PARTITION BY exchange_item_id ORDER BY exchange_reward_info_id) AS n \
+                 FROM content.exchange_reward_info d) d \
+             JOIN content.exchange_reward r ON r.exchange_reward_id = d.exchange_reward_info_id \
+             WHERE r.required_item_id = d.exchange_item_id AND r.slot_number = d.n \
+               AND CASE WHEN d.item_or_pool_id > 100000000 \
+                        THEN (r.item_id, r.item_count, r.item_duration, r.item_expiration) = (d.item_or_pool_id, d.amount, d.duration, d.expiration_time) \
+                             AND r.drop_group_id IS NULL \
+                        ELSE r.drop_group_id = d.item_or_pool_id AND num_nonnulls(r.item_id, r.item_count, r.item_duration, r.item_expiration) = 0 END \
+               AND (r.group_description, r.zone_id, r.nation, r.level_minimum, r.level_maximum, r.rune_type, r.item_flag, r.is_active) \
+                   = ('', 0, 0, 0, 255, 0, 0, true) \
+               AND r.weight IS NULL AND r.chance_basis_points = 5000 AND r.verified_on IS NULL",
+            1690,
+        ),
+        // the Christmas wing box: one of five by the published chances (K243 (4))
+        (
+            "SELECT count(*) FROM content.exchange_reward r \
+             JOIN (VALUES (1293, 35), (1294, 30), (1295, 20), (1296, 10), (1297, 5)) AS v(id, weight) ON v.id = r.exchange_reward_id \
+             WHERE r.required_item_id = 385159000 AND r.weight = v.weight AND r.chance_basis_points IS NULL AND r.verified_on IS NULL",
+            5,
+        ),
+    ];
+    for (sql, expected) in cases {
+        assert_eq!(number(pool, sql).await, expected, "{sql}");
+    }
+}
+
+/// K238, K239: a copied slot holds the chance and the day of `data/official-values/drop-chances.csv`,
+/// every other slot 0 and no day.
+async fn every_slot_holds_its_official_chance_or_never_fires(pool: &PgPool) {
+    let file = repository().join("data/official-values/drop-chances.csv");
+    let file = fs::read_to_string(file).unwrap();
+    let mut expected: Vec<String> = file
+        .lines()
+        .skip(1)
+        .map(|line| line.split(',').take(6).collect::<Vec<_>>().join(","))
+        .filter(|row| !row.ends_with(",0,"))
+        .collect();
+    let mut stored = texts(
+        pool,
+        "SELECT concat_ws(',', drop_table_id, slot_number, coalesce(item_id::text, ''), \
+             coalesce(drop_group_id::text, ''), drop_rate, coalesce(verified_on::text, '')) \
+         FROM content.monster_drop_slot WHERE drop_rate <> 0 OR verified_on IS NOT NULL",
+    )
+    .await;
+    expected.sort_unstable();
+    stored.sort_unstable();
+    // vacuum guard
+    assert!(expected.len() > 100, "{}", expected.len());
+    assert_eq!(stored, expected);
+}
+
+async fn coverage_after_the_copy(pool: &PgPool) {
+    let report = run_drop_coverage(pool).await.unwrap();
+    println!("{report}");
+    let m = &report.monsters;
+    assert_eq!(m.listed, 754);
+    assert!(m.shown_cannot_drop.is_empty(), "{:?}", m.shown_cannot_drop);
+    assert!(m.drops_not_shown.is_empty(), "{:?}", m.drops_not_shown);
+    assert!(m.attribute_differences.is_empty());
+    assert!(m.no_drop_table.is_empty());
+    // every copied slot holds a chance (0 = never, K238), so none waits for one (NULL)
+    assert!(m.without_chance.is_empty(), "{:?}", m.without_chance);
+    assert_eq!(
+        m.missing_pools,
+        BTreeMap::from([(11008, 2), (11011, 2), (55006, 1)])
+    );
+    assert!(m.unused_drop_tables.is_empty());
+    // 188 pools, 139 of them named by a slot (`monster_drop_slot.md` 2e)
+    assert_eq!(m.unnamed_groups.len(), 49);
+    assert_eq!(
+        m.empty_groups.iter().copied().collect::<Vec<_>>(),
+        [11008, 11011, 55006]
+    );
+    assert!(m.weights.is_empty());
+    let c = &report.chests;
+    assert_eq!(c.listed, 48);
+    assert!(c.shown_cannot_drop.is_empty() && c.drops_not_shown.is_empty());
+    assert!(c.attribute_differences.is_empty());
+    assert!(c.no_drop_table.is_empty() && c.unused_drop_tables.is_empty());
+    // K172: every copied candidate is a percent candidate with the placeholder chance
+    assert!(c.without_chance.is_empty(), "{:?}", c.without_chance);
+    assert!(c.missing_pools.is_empty());
+    assert_eq!(c.unnamed_groups.len(), 18);
+    assert!(c.empty_groups.is_empty());
+    assert_eq!(c.weights.len(), 48);
+    assert_eq!(
+        c.weights.values().map(|w| w.candidates).sum::<usize>(),
+        1695
+    );
+    assert!(
+        c.weights
+            .iter()
+            .filter(|(chest, _)| **chest != 385_159_000)
+            .all(|(_, w)| (w.weighted, w.weight_sum, w.percent) == (0, 0, w.candidates))
+    );
+    let wing_box = &c.weights[&385_159_000];
+    assert_eq!(
+        (wing_box.weighted, wing_box.weight_sum, wing_box.percent),
+        (5, 100, 0)
+    );
+    let text = report.to_string();
+    for line in [
+        "drop_coverage monsters: 754 with a display list",
+        "  without chance: 0 monster(s), 0 slot(s)",
+        "  orphans: 0 drop table(s) used by no monster, 49 group(s) named by no slot, 3 group(s) without members",
+        "drop_coverage chests: 48 with a display list",
+        "  without chance: 0 chest(s), 0 candidate(s)",
+        "    chest 379101000: 0 weighted (sum 0), 92 percent, 92 candidate(s)",
+    ] {
+        assert!(text.lines().any(|l| l == line), "missing `{line}`");
+    }
+}
+
+async fn second_copy_writes_nothing(pool: &PgPool) {
+    let before = fingerprints(pool).await;
+    let report = copy(pool, false).await;
+    let expected: Vec<Outcome> = FIRST_COPY
+        .iter()
+        .map(|(t, n)| (*t, *n, *n, 0, 0, 0, 0, 0, 0))
+        .collect();
+    assert_eq!(outcomes(&report), expected);
+    assert!(report.matches());
+    assert_eq!(fingerprints(pool).await, before);
+}
+
+/// A database copied before K238 (every chance the 50 % of K172) and one copied today hold the same
+/// chances once the migrations ran; a chest reward an operator rated stays (K243 (4)).
+async fn an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool: &PgPool) {
+    let fresh = fingerprints(pool).await;
+    exec(
+        pool,
+        "UPDATE content.monster_drop_slot SET drop_rate = 5000, verified_on = NULL; \
+         UPDATE content.exchange_reward SET weight = NULL, chance_basis_points = 5000 WHERE required_item_id = 385159000;",
+    )
+    .await;
+    assert_ne!(fingerprints(pool).await, fresh, "vacuum guard");
+    let folder = repository().join("migrations/content");
+    let mut names: Vec<String> = fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.starts_with("0161_") || name.ends_with("_official_values.sql"))
+        .collect();
+    names.sort_unstable();
+    assert!(names.len() >= 2, "vacuum guard: {names:?}");
+    let run = async || {
+        for name in &names {
+            let text = fs::read_to_string(folder.join(name)).unwrap();
+            exec(pool, &format!("BEGIN; {text} COMMIT;")).await;
+        }
+    };
+    run().await;
+    assert_eq!(fingerprints(pool).await, fresh);
+    // an operator's own chance of one wing survives them
+    let wing = "SELECT coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') \
+         FROM content.exchange_reward WHERE exchange_reward_id = 1297";
+    exec(
+        pool,
+        "UPDATE content.exchange_reward SET weight = NULL, chance_basis_points = 700 WHERE exchange_reward_id = 1297;",
+    )
+    .await;
+    run().await;
+    assert_eq!(texts(pool, wing).await, ["NULL 700"]);
+    exec(
+        pool,
+        "UPDATE content.exchange_reward SET weight = 5, chance_basis_points = NULL WHERE exchange_reward_id = 1297;",
+    )
+    .await;
+    assert_eq!(fingerprints(pool).await, fresh);
+}
+
+/// Operator values entered after the first copy (over the K172 placeholders, and a slot switched off),
+/// and the operator's own rows.
+const OPERATOR_EDITS: &str = "
+    UPDATE content.monster_drop_slot SET drop_rate = 500, verified_on = '2026-12-22' WHERE drop_table_id = 55001;
+    UPDATE content.monster_drop_slot SET rune_type = 2 WHERE drop_table_id = 55001 AND slot_number = 2;
+    UPDATE content.monster_drop_slot SET drop_rate = NULL WHERE drop_table_id = 40051 AND slot_number = 8;
+    UPDATE content.monster_drop_group SET description = 'operator text' WHERE drop_group_id = 1;
+    UPDATE content.monster_drop_group_item SET weight = 7 WHERE drop_group_id = 1 AND member_number = 1;
+    UPDATE content.exchange_reward SET weight = 70, chance_basis_points = NULL, zone_id = 21, level_maximum = 60
+        WHERE exchange_reward_id = 2;
+    UPDATE content.exchange_reward SET verified_on = '2026-12-22' WHERE exchange_reward_id = 2;
+    UPDATE content.exchange_reward SET chance_basis_points = 10000 WHERE exchange_reward_id = 1;
+    UPDATE content.exchange_reward_group_item SET weight = 3 WHERE drop_group_id = 1 AND member_number = 1;
+    INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type)
+        VALUES (55001, 8, 389043000, NULL, 100, 0);
+    INSERT INTO content.monster_drop_group (drop_group_id, description) VALUES (900001, 'operator group');
+    INSERT INTO content.monster_drop_group_item VALUES (900001, 1, 389043000, 1, 0, 0, 1);
+    INSERT INTO content.exchange_reward (exchange_reward_id, required_item_id, slot_number, group_description, zone_id,
+        nation, level_minimum, level_maximum, item_id, drop_group_id, item_duration, item_count, rune_type, item_flag,
+        item_expiration, weight, chance_basis_points, is_active)
+        VALUES (900001, 379101000, 500, 'operator lot', 0, 0, 0, 255, 389043000, NULL, 0, 1, 0, 0, 0, NULL, NULL, true);
+";
+
+async fn operator_values_and_additions_survive_a_copy(pool: &PgPool) {
+    exec(pool, OPERATOR_EDITS).await;
+    let before = fingerprints(pool).await;
+    for overwrite in [false, true] {
+        let report = copy(pool, overwrite).await;
+        assert!(report.matches());
+        let expected: Vec<Outcome> = FIRST_COPY
+            .iter()
+            .map(|(t, n)| {
+                let kept = usize::from(matches!(
+                    *t,
+                    "content.monster_drop_slot"
+                        | "content.monster_drop_group"
+                        | "content.monster_drop_group_item"
+                        | "content.exchange_reward"
+                ));
+                (*t, *n, *n, 0, 0, 0, 0, 0, kept)
+            })
+            .collect();
+        assert_eq!(outcomes(&report), expected);
+        let kept: Vec<&str> = report
+            .tables
+            .iter()
+            .flat_map(|t| t.kept_extra.iter().map(String::as_str))
+            .collect();
+        assert_eq!(
+            kept,
+            [
+                "group 900001",
+                "group 900001 member 1: item 389043000 x1 duration 0 expiration 0",
+                "drop table 55001 slot 8: item 389043000",
+                "candidate 900001: chest 379101000 slot 500: item 389043000 x1 duration 0 expiration 0",
+            ]
+        );
+        assert_eq!(fingerprints(pool).await, before, "overwrite {overwrite}");
+    }
+    // the seed's chance never replaces the operator's chances, rated or switched off (NULL),
+    // with or without `--overwrite`; the other rows keep the seed's
+    let cases: [(&str, &[&str]); 4] = [
+        (
+            "SELECT drop_table_id || ' ' || slot_number || ' ' || coalesce(drop_rate::text, 'NULL') FROM content.monster_drop_slot \
+             WHERE (drop_table_id = 55001 AND slot_number IN (1, 7, 8)) OR (drop_table_id = 40051 AND slot_number IN (1, 8)) \
+             ORDER BY drop_table_id, slot_number",
+            &[
+                "40051 1 0",
+                "40051 8 NULL",
+                "55001 1 500",
+                "55001 7 500",
+                "55001 8 100",
+            ],
+        ),
+        (
+            "SELECT member_number || ' ' || weight FROM content.monster_drop_group_item \
+             WHERE drop_group_id = 1 AND member_number <= 2 ORDER BY member_number",
+            &["1 7", "2 63"],
+        ),
+        (
+            "SELECT exchange_reward_id || ' ' || coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') \
+             FROM content.exchange_reward WHERE exchange_reward_id IN (1, 2, 3, 900001) ORDER BY exchange_reward_id",
+            &[
+                "1 NULL 10000",
+                "2 70 NULL",
+                "3 NULL 5000",
+                "900001 NULL NULL",
+            ],
+        ),
+        (
+            "SELECT member_number || ' ' || weight FROM content.exchange_reward_group_item \
+             WHERE drop_group_id = 1 AND member_number <= 2 ORDER BY member_number",
+            &["1 3", "2 1"],
+        ),
+    ];
+    for (sql, expected) in cases {
+        assert_eq!(texts(pool, sql).await, expected, "{sql}");
+    }
+    let coverage = run_drop_coverage(pool).await.unwrap();
+    let m = &coverage.monsters;
+    assert!(!m.without_chance.contains_key(&55001));
+    // the one slot the operator switched off
+    assert_eq!(
+        m.without_chance
+            .iter()
+            .map(|(n, u)| (*n, u.unrated))
+            .collect::<Vec<_>>(),
+        [(40051, 1)]
+    );
+    assert_eq!(
+        m.drops_not_shown,
+        BTreeMap::from([(55001, [389_043_000].into_iter().collect())])
+    );
+    assert_eq!(m.unnamed_groups.len(), 50);
+    let c = &coverage.chests;
+    assert_eq!(
+        c.weights[&379_101_000],
+        ChestWeights {
+            weighted: 1,
+            weight_sum: 70,
+            percent: 91,
+            candidates: 93
+        }
+    );
+    // the operator's own lot 900001 has no chance
+    assert_eq!(c.without_chance[&379_101_000].unrated, 1);
+}
+
+/// Changes of copied columns, removed rows, and an operator row on the slot of a removed candidate.
+const CONFLICTING_EDITS: &str = "
+    UPDATE content.monster_drop_slot SET item_id = 650008010 WHERE drop_table_id = 55001 AND slot_number = 2;
+    UPDATE content.monster_drop_group_item SET amount = 4 WHERE drop_group_id = 1 AND member_number = 1;
+    UPDATE content.exchange_reward SET item_count = 49 WHERE exchange_reward_id = 2;
+    DELETE FROM content.monster_drop_group_item WHERE drop_group_id = 1 AND member_number = 2;
+    DELETE FROM content.monster_drop_slot WHERE drop_table_id = 55001 AND slot_number = 7;
+    DELETE FROM content.exchange_reward WHERE exchange_reward_id = 3;
+    INSERT INTO content.exchange_reward (exchange_reward_id, required_item_id, slot_number, group_description, zone_id,
+        nation, level_minimum, level_maximum, item_id, drop_group_id, item_duration, item_count, rune_type, item_flag,
+        item_expiration, weight, chance_basis_points, is_active)
+        VALUES (900002, 379101000, 3, 'operator lot on slot 3', 0, 0, 0, 255, 389043000, NULL, 0, 1, 0, 0, 0, NULL, NULL, true);
+";
+
+fn lines<'a>(
+    report: &'a CopyReport,
+    table: &str,
+    pick: fn(&ro_import::drops::TableOutcome) -> &Vec<String>,
+) -> Vec<&'a str> {
+    pick(report.table(table).unwrap())
+        .iter()
+        .map(String::as_str)
+        .collect()
+}
+
+async fn differing_rows_are_refused_without_overwrite(pool: &PgPool) {
+    exec(pool, CONFLICTING_EDITS).await;
+    let before = fingerprints(pool).await;
+    let report = copy(pool, false).await;
+    assert!(!report.matches());
+    assert_eq!(fingerprints(pool).await, before, "the refused copy wrote");
+    assert_eq!(
+        lines(&report, "content.monster_drop_slot", |t| &t.left_different),
+        ["drop table 55001 slot 2: table item 650008010, client lists item 650008070"]
+    );
+    assert_eq!(
+        lines(&report, "content.monster_drop_slot", |t| &t.left_missing),
+        ["drop table 55001 slot 7: group 55501"]
+    );
+    assert_eq!(
+        lines(&report, "content.monster_drop_group_item", |t| &t
+            .left_different),
+        [
+            "group 1 member 1: table item 170110501 x4 duration 0 expiration 0, client lists item 170110501 x1 duration 0 expiration 0"
+        ]
+    );
+    assert_eq!(
+        lines(&report, "content.monster_drop_group_item", |t| &t
+            .left_missing),
+        ["group 1 member 2: item 140450041 x1 duration 0 expiration 0"]
+    );
+    assert_eq!(
+        lines(&report, "content.exchange_reward", |t| &t.left_different),
+        [
+            "candidate 2: table chest 379101000 slot 2: item 391010000 x49 duration 0 expiration 0, client lists chest 379101000 slot 2: item 391010000 x50 duration 0 expiration 0"
+        ]
+    );
+    assert_eq!(
+        lines(&report, "content.exchange_reward", |t| &t.left_missing),
+        ["candidate 3: chest 379101000 slot 3: item 389026000 x1 duration 0 expiration 0"]
+    );
+    let refused: usize = report
+        .tables
+        .iter()
+        .map(|t| {
+            t.left_different.len()
+                + t.left_missing.len()
+                + t.blocked.len()
+                + t.inserted
+                + t.replaced
+        })
+        .sum();
+    assert_eq!(refused, 6);
+    assert!(
+        report
+            .to_string()
+            .contains("rows differ from the client lists and were left unchanged")
+    );
+}
+
+async fn overwrite_replaces_copied_columns_and_keeps_operator_values(pool: &PgPool) {
+    let report = copy(pool, true).await;
+    assert!(!report.matches(), "candidate 3 is blocked");
+    let slot = report.table("content.monster_drop_slot").unwrap();
+    assert_eq!((slot.inserted, slot.replaced), (1, 1));
+    let member = report.table("content.monster_drop_group_item").unwrap();
+    assert_eq!((member.inserted, member.replaced), (1, 1));
+    let candidate = report.table("content.exchange_reward").unwrap();
+    assert_eq!((candidate.inserted, candidate.replaced), (0, 1));
+    assert_eq!(
+        candidate.blocked,
+        ["candidate 3: chest 379101000 slot 3 is held by another row"]
+    );
+    let cases: [(&str, &[&str]); 6] = [
+        // copied column back, operator values (rate 500, rune 2) kept; the removed slot 7 back with the
+        // chance of a slot nobody measured (a row the table lacked); the operator's slot 8 untouched
+        (
+            "SELECT slot_number || ' ' || coalesce(item_id::text, '-') || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
+             || coalesce(drop_rate::text, 'NULL') || ' ' || rune_type FROM content.monster_drop_slot \
+             WHERE drop_table_id = 55001 AND slot_number IN (2, 7, 8) ORDER BY slot_number",
+            &[
+                "2 650008070 - 500 2",
+                "7 - 55501 0 0",
+                "8 389043000 - 100 0",
+            ],
+        ),
+        // member 1's amount back with the operator's weight 7; the removed member 2 back with its
+        // placeholder weight
+        (
+            "SELECT member_number || ' ' || item_id || ' ' || amount || ' ' || weight FROM content.monster_drop_group_item \
+             WHERE drop_group_id = 1 AND member_number <= 2 ORDER BY member_number",
+            &["1 170110501 1 7", "2 140450041 1 63"],
+        ),
+        // the day of a measurement stays with its chance; the row that was removed has none (K239)
+        (
+            "SELECT slot_number || ' ' || coalesce(verified_on::text, 'NULL') FROM content.monster_drop_slot \
+             WHERE drop_table_id = 55001 AND slot_number IN (2, 7) ORDER BY slot_number",
+            &["2 2026-12-22", "7 NULL"],
+        ),
+        // the count back; the operator's weight (and no chance) and conditions kept
+        (
+            "SELECT item_count || ' ' || weight || ' ' || coalesce(chance_basis_points::text, 'NULL') || ' ' || zone_id || ' ' || level_maximum \
+             || ' ' || verified_on FROM content.exchange_reward WHERE exchange_reward_id = 2",
+            &["50 70 NULL 21 60 2026-12-22"],
+        ),
+        (
+            "SELECT exchange_reward_id::text FROM content.exchange_reward WHERE required_item_id = 379101000 AND slot_number = 3",
+            &["900002"],
+        ),
+        (
+            "SELECT description FROM content.monster_drop_group WHERE drop_group_id IN (1, 900001) ORDER BY drop_group_id",
+            &["operator text", "operator group"],
+        ),
+    ];
+    for (sql, expected) in cases {
+        assert_eq!(texts(pool, sql).await, expected, "{sql}");
+    }
+    // the operator clears the slot by hand; then the copy completes and stays idempotent
+    exec(
+        pool,
+        "DELETE FROM content.exchange_reward WHERE exchange_reward_id = 900002",
+    )
+    .await;
+    let report = copy(pool, true).await;
+    assert!(report.matches());
+    assert_eq!(report.table("content.exchange_reward").unwrap().inserted, 1);
+    // the candidate written back is a percent candidate with the K172 placeholder chance
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT slot_number || ' ' || coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') \
+             FROM content.exchange_reward WHERE exchange_reward_id = 3"
+        )
+        .await,
+        ["3 NULL 5000"]
+    );
+    let before = fingerprints(pool).await;
+    let report = copy(pool, false).await;
+    assert!(report.matches());
+    assert!(report.tables.iter().all(|t| t.inserted + t.replaced == 0));
+    assert_eq!(fingerprints(pool).await, before);
+}
+
+#[tokio::test]
+async fn the_copy_and_the_report_refuse_a_database_without_imported_display_lists() {
+    let db = TestDb::pooled().await;
+    let expected = [
+        "content.monster_drop_info",
+        "content.monster_drop_pool_item",
+        "content.exchange_reward_info",
+        "content.exchange_pool_item",
+    ];
+    match run_drop_copy(db.pool(), &CopyOptions::default()).await {
+        Err(DropError::NotImported(tables)) => assert_eq!(tables, expected),
+        other => panic!("{other:?}"),
+    }
+    match run_drop_coverage(db.pool()).await {
+        Err(DropError::NotImported(tables)) => assert_eq!(tables, expected),
+        other => panic!("{other:?}"),
+    }
+    for table in OPERATOR {
+        assert_eq!(
+            number(db.pool(), &format!("SELECT count(*) FROM {table}")).await,
+            0
+        );
+    }
+}
+
+async fn a_monster_linked_to_another_table_is_the_operators(pool: &PgPool) {
+    // the operator lets monster 90025 share the drop table of 55001 and removes table 90025
+    exec(
+        pool,
+        "UPDATE content.monster_drop_table SET drop_table_id = 55001 WHERE npc_id = 90025;          DELETE FROM content.monster_drop_slot WHERE drop_table_id = 90025;",
+    )
+    .await;
+    let before = fingerprints(pool).await;
+    for overwrite in [false, true] {
+        let report = copy(pool, overwrite).await;
+        assert!(report.matches(), "an operator link is not a difference");
+        assert_eq!(
+            report.operator_links,
+            ["npc 90025 uses drop table 55001 (operator link); not compared"]
+        );
+        assert!(report.tables.iter().all(|t| t.inserted + t.replaced == 0));
+        assert_eq!(fingerprints(pool).await, before, "overwrite {overwrite}");
+    }
+    // the report follows the same link
+    let coverage = run_drop_coverage(pool).await.unwrap();
+    assert!(!coverage.monsters.no_drop_table.contains(&90025));
+    assert!(!coverage.monsters.unused_drop_tables.contains(&90025));
+    assert!(coverage.monsters.drops_not_shown.contains_key(&90025));
+}
+
+async fn the_report_reads_after_a_running_import(pool: &PgPool) {
+    // a monster of content.npc_template without a display list and without a drop table (the display list
+    // may name only such monsters: monster_drop_info_npc_id_fkey)
+    let monster = i32::try_from(
+        number(
+            pool,
+        "SELECT min(npc_id) FROM content.npc_template n WHERE NOT EXISTS          (SELECT FROM content.monster_drop_info d WHERE d.npc_id = n.npc_id) AND NOT EXISTS          (SELECT FROM content.monster_drop_table t WHERE t.npc_id = n.npc_id)",
+        )
+        .await,
+    )
+    .unwrap();
+    // a session holds the import lock, as an import does, and changes a display list meanwhile
+    let mut import = pool.acquire().await.unwrap().detach();
+    sqlx::query("SELECT pg_advisory_lock($1)")
+        .bind(IMPORT_LOCK_KEY)
+        .execute(&mut import)
+        .await
+        .unwrap();
+    let report = tokio::spawn({
+        let pool = pool.clone();
+        async move { run_drop_coverage(&pool).await }
+    });
+    wait_until_blocked(pool).await;
+    sqlx::query(
+        "INSERT INTO content.monster_drop_info VALUES (99999999, $1, 389043000, 1, 1, 0, '0')",
+    )
+    .bind(monster)
+    .execute(&mut import)
+    .await
+    .unwrap();
+    sqlx::query("SELECT pg_advisory_unlock($1)")
+        .bind(IMPORT_LOCK_KEY)
+        .execute(&mut import)
+        .await
+        .unwrap();
+    let coverage = report.await.unwrap().unwrap();
+    assert!(
+        coverage.monsters.no_drop_table.contains(&monster),
+        "the report read a snapshot taken before the import finished"
+    );
+}

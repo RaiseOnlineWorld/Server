@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT dismantle_asset, is_active, is_give_all_reward, equip_type, required_weight, owner_item_class, lose_gold FROM content.dismantle_rule ORDER BY dismantle_asset",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dismantle_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "dismantle_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_give_all_reward",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "is_give_all_reward"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "equip_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "equip_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "required_weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "required_weight"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "owner_item_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "owner_item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "lose_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.dismantle_rule",
+            "name": "lose_gold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "99c0e3ffb8264f16de367da41dffd644b16fbab8a6ddf7386a594166eaadf60f"
+}

@@ -1,0 +1,1027 @@
+{
+ "generatedBy": "scripts/build_tcp_field_matrix.js",
+ "source": "data/tcp-field-layouts/*.json (Ghidra-resolved layouts) verified against tests/pcap-golden/frames.jsonl",
+ "opcodes": [
+  {
+   "source": "data/tcp-field-layouts/op02-position.json",
+   "opcode": "0x02",
+   "subOp": null,
+   "direction": "c2s",
+   "name": "POSITION_SMOOTHSYNC_STATE",
+   "handler": "0x145653DD0",
+   "length": null,
+   "description": "The local pawn's SmoothSync network state, sent whenever FUN_14575B440 finds a changed part (position/rotation/velocity/angular velocity beyond threshold, movement mode change, rest transitions) at the SmoothSync send rate.",
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "opcode 0x02 written by FUN_145653DD0 (auStackX_8[0] = 2)",
+     "category": "constant",
+     "valueSource": "constant 0x02",
+     "evidence": "FUN_145653DD0: auStackX_8[0]=2; FUN_145658780(&builder, auStackX_8, 1)"
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "smoothSyncBlobLen",
+     "semantic": "byte length of the SmoothSync blob that follows (TArray<uint8>.Num() of SmoothSync+0xC0, written as one byte)",
+     "category": "computed",
+     "valueSource": "client: length of the serialized SmoothSync state",
+     "evidence": "FUN_145653DD0 writes *(u8*)(param_2+1) = TArray Num, then the TArray bytes; pcap 0x1f (31 B, flags 0x23) / 0x22 (34 B, flags 0x2b)"
+    },
+    {
+     "offset": 2,
+     "size": 1,
+     "type": "u8",
+     "name": "syncFlags",
+     "semantic": "SmoothSync encoded sync information: position 0x01, rotation 0x02, scale 0x04 (no bytes: pawn syncScale NONE), velocity 0x08, angularVelocity 0x10, movementMode 0x20, atPositionalRest 0x40, atRotationalRest 0x80",
+     "category": "computed",
+     "valueSource": "client: FUN_14575B440 change flags SmoothSync+0x431..0x436 + rest flags",
+     "evidence": "FUN_145755660 first FUN_14574FEC0 byte; receiver FUN_145753CB0 ANDs it with masks at +0x780..+0x787"
+    },
+    {
+     "offset": 3,
+     "size": 8,
+     "type": "f64",
+     "name": "ownerTimestamp",
+     "semantic": "sender UWorld::RealTimeSeconds when the state was captured (SmoothSync state +0x08 = World+0x868); the receiver orders its state buffer by it",
+     "category": "session",
+     "valueSource": "client UWorld::RealTimeSeconds (FUN_14575A350)",
+     "evidence": "FUN_145755660 FUN_145750030(param_2[1]); FUN_14575A350 *(state+8)=*(World+0x868); UE5.8 World.h TimeSeconds/UnpausedTimeSeconds/RealTimeSeconds order"
+    },
+    {
+     "offset": 11,
+     "size": 8,
+     "type": "f64",
+     "name": "worldTimeSeconds",
+     "semantic": "sender UWorld::TimeSeconds (game time; SmoothSync state +0x00 = World+0x858); FUN_145753CB0 reads it into a local and does not store it",
+     "category": "session",
+     "valueSource": "client UWorld::TimeSeconds (FUN_14575B440 *(state)=*(World+0x858))",
+     "evidence": "FUN_145755660 FUN_145750030(param_2[0]) after the owner timestamp; receiver uStack_130"
+    },
+    {
+     "offset": 19,
+     "size": 1,
+     "type": "u8",
+     "name": "movementMode",
+     "presentIf": "syncFlags & 0x20",
+     "semantic": "EMovementMode of the pawn's CharacterMovementComponent (+0x241): 0 None, 1 Walking, 2 NavWalking, 3 Falling, 4 Swimming, 5 Flying, 6 Custom; receiver stores it at SmoothSync+0x5F9",
+     "category": "event",
+     "valueSource": "client CharacterMovementComponent MovementMode",
+     "evidence": "FUN_14575A350 *(state+0xA4)=*(movementComp+0x241); FUN_145755660 FUN_14574FEC0(param_2+0xA4) when +0x436"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "positionX",
+     "presentIf": "syncFlags & 0x01",
+     "semantic": "pawn world location X (cm), uncompressed f32",
+     "category": "event",
+     "valueSource": "client pawn location (FUN_14575AF90)",
+     "evidence": "FUN_145755660 FUN_14574FF40((float)param_2[2]) when +0x431 and +0x326 (isPositionCompressed) == 0"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "positionY",
+     "presentIf": "syncFlags & 0x01",
+     "semantic": "pawn world location Y (cm)",
+     "category": "event",
+     "valueSource": "client pawn location",
+     "evidence": "FUN_145755660 param_2[3]"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "positionZ",
+     "presentIf": "syncFlags & 0x01",
+     "semantic": "pawn world location Z (cm)",
+     "category": "event",
+     "valueSource": "client pawn location",
+     "evidence": "FUN_145755660 param_2[4]"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "yawByte",
+     "presentIf": "syncFlags & 0x02",
+     "semantic": "pawn yaw quantized to one byte: yaw = byte * 1.40625 deg (360/256); syncRotation = Z only",
+     "category": "event",
+     "valueSource": "client pawn rotation yaw",
+     "evidence": "FUN_145755660 ROUND(yaw*256/360+0.5)>>1; FUN_145753CB0 (byte)*1.40625"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "velocityXByte",
+     "presentIf": "syncFlags & 0x08",
+     "semantic": "velocity X: v = (byte - 128) * 19.68504 cm/s, clamped to +-2500 by the sender",
+     "category": "event",
+     "valueSource": "client pawn velocity",
+     "evidence": "FUN_145755660 clamp 2500, *0.0508; FUN_145753CB0 (b-128)*19.68504 -> SmoothSync+0x748"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "velocityYByte",
+     "presentIf": "syncFlags & 0x08",
+     "semantic": "velocity Y byte (same quantization)",
+     "category": "event",
+     "valueSource": "client pawn velocity",
+     "evidence": "-> SmoothSync+0x750"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "velocityZByte",
+     "presentIf": "syncFlags & 0x08",
+     "semantic": "velocity Z byte (same quantization)",
+     "category": "event",
+     "valueSource": "client pawn velocity",
+     "evidence": "-> SmoothSync+0x758"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "angularVelocityX",
+     "presentIf": "syncFlags & 0x10",
+     "semantic": "angular velocity X (deg/s), uncompressed f32",
+     "category": "event",
+     "valueSource": "client root primitive angular velocity * 57.2958",
+     "evidence": "FUN_14575A350 FUN_14314C2F0*57.2957763671875; FUN_145753CB0 -> SmoothSync+0x760"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "angularVelocityY",
+     "presentIf": "syncFlags & 0x10",
+     "semantic": "angular velocity Y (deg/s)",
+     "category": "event",
+     "valueSource": "client root primitive angular velocity",
+     "evidence": "-> SmoothSync+0x768"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "f32",
+     "name": "angularVelocityZ",
+     "presentIf": "syncFlags & 0x10",
+     "semantic": "angular velocity Z (deg/s)",
+     "category": "event",
+     "valueSource": "client root primitive angular velocity",
+     "evidence": "-> SmoothSync+0x770"
+    }
+   ],
+   "pcapFrameCount": 99,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#1537",
+    "zone-20261204-141121-multi#1553",
+    "zone-20261204-141121-multi#1910",
+    "zone-20261204-141121-multi#1940",
+    "zone-20261204-141121-multi#1989",
+    "zone-20261204-141121-multi#3207",
+    "zone-20261204-141121-multi#3229",
+    "zone-20261204-141121-multi#3252"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op01-op09-login-actors.json",
+   "opcode": "0x03",
+   "subOp": "0x01",
+   "direction": "c2s",
+   "name": "ACTOR_EVENT_PING",
+   "handler": "0x14564EFD0",
+   "length": 11,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "constant 0x03",
+     "category": "constant",
+     "valueSource": "constant 0x03",
+     "evidence": "0x03 handler MMOClient_Read0x03ActorSpawn @0x1456410F0; body readers MMOClient_Read0x03FullCharStruct @0x1457acc00 and MMOClient_Read0x03CompactSpawn @0x1457ad8c0; FString reader @0x14562D820; c2s senders FMMOClinetSocket_Send0x03ActorList @0x1456654E0 and FMMOClinetSocket_Send0x03ActorEvent @0x14564EFD0. Byte-exact round-trip verified by scratchpad/decode0x03.js over every pcap and inflated 0x03 payload."
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "spawn form selector",
+     "category": "constant",
+     "valueSource": "which spawn form (1 self,2 remote-single,5 full list,6 compact list; c2s 1/3/0a event, 5 list)",
+     "evidence": "0x03 handler MMOClient_Read0x03ActorSpawn @0x1456410F0; body readers MMOClient_Read0x03FullCharStruct @0x1457acc00 and MMOClient_Read0x03CompactSpawn @0x1457ad8c0; FString reader @0x14562D820; c2s senders FMMOClinetSocket_Send0x03ActorList @0x1456654E0 and FMMOClinetSocket_Send0x03ActorEvent @0x14564EFD0. Byte-exact round-trip verified by scratchpad/decode0x03.js over every pcap and inflated 0x03 payload."
+    },
+    {
+     "offset": 2,
+     "size": 1,
+     "type": "u8",
+     "name": "selector",
+     "semantic": "actor-registry table selector (0=zone table) / full-vs-short gate",
+     "category": "session",
+     "valueSource": "server",
+     "evidence": "0x03 handler MMOClient_Read0x03ActorSpawn @0x1456410F0; body readers MMOClient_Read0x03FullCharStruct @0x1457acc00 and MMOClient_Read0x03CompactSpawn @0x1457ad8c0; FString reader @0x14562D820; c2s senders FMMOClinetSocket_Send0x03ActorList @0x1456654E0 and FMMOClinetSocket_Send0x03ActorEvent @0x14564EFD0. Byte-exact round-trip verified by scratchpad/decode0x03.js over every pcap and inflated 0x03 payload."
+    },
+    {
+     "offset": 3,
+     "size": 8,
+     "type": "u64",
+     "name": "actorId",
+     "semantic": "u64 network actor id",
+     "category": "session",
+     "valueSource": "session actorId",
+     "evidence": "0x03 handler MMOClient_Read0x03ActorSpawn @0x1456410F0; body readers MMOClient_Read0x03FullCharStruct @0x1457acc00 and MMOClient_Read0x03CompactSpawn @0x1457ad8c0; FString reader @0x14562D820; c2s senders FMMOClinetSocket_Send0x03ActorList @0x1456654E0 and FMMOClinetSocket_Send0x03ActorEvent @0x14564EFD0. Byte-exact round-trip verified by scratchpad/decode0x03.js over every pcap and inflated 0x03 payload."
+    }
+   ],
+   "pcapFrameCount": 3,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#1521",
+    "zone-only-27000#17",
+    "zone-subnet-all#157"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op31-op04-inventory-envelope.json",
+   "opcode": "0x04",
+   "subOp": null,
+   "direction": "s2c",
+   "name": "PAYLOAD_REFRAME_ZLIB",
+   "handler": "0x1456C6500",
+   "length": null,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "zone opcode PAYLOAD_REFRAME (zlib-compressed envelope)",
+     "category": "constant",
+     "valueSource": "constant 0x04",
+     "evidence": "MMOClient_ZoneDispatcher @0x14563E780 case 3 -> 0x1456C6500(param_1) (socket subobject +0xD8, not -0xD8 like other handlers); handler requires payload length > 3 (CMP [ar+0x18],3)"
+    },
+    {
+     "offset": 1,
+     "size": 2,
+     "type": "u16",
+     "name": "uncompressedLength",
+     "semantic": "exact byte length of the inner payload after inflation (inner opcode byte included); 0 = handler does nothing",
+     "category": "computed",
+     "valueSource": "computed: length of the inner zone payload being wrapped",
+     "evidence": "0x1456C6500 reads u16 at payload+1, allocates it (FUN_1455B9A50) and passes it as UncompressedSize to FCompression::UncompressMemory @0x141445C30, which succeeds only if inflate total_out == this value; pcap values 4374,5662,43856,659,..."
+    },
+    {
+     "offset": 3,
+     "size": null,
+     "type": "zlib<message>",
+     "name": "compressedBlock",
+     "semantic": "RFC1950 zlib stream (CMF 0x78 = deflate/32K window, FLG 0x9C = level-6 marker) of the inner payload, running to the end of the payload; the inflated bytes replace the archive buffer, cursor is set to 1, ar+0x38 = inner[0] (inner opcode), ar+0x39/+0x3A cleared, and the inner message is re-dispatched through vtable slot +0x28 of the socket subobject (vtable @0x149F139B0, slot +0x28 = 0x14563E780 MMOClient_ZoneDispatcher) - i.e. recursive dispatch; inner is plaintext (no XOR cipher pass)",
+     "category": "computed",
+     "valueSource": "computed: zlib compress2(innerPayload, level 6 / Z_DEFAULT_COMPRESSION, windowBits 15, memLevel 8, Z_DEFAULT_STRATEGY) - vanilla zlib 1.3.1 reproduces all 21 pcap streams byte-exactly; Node built-in zlib (Chromium fork) does NOT",
+     "evidence": "0x1456C6500: FUN_1414C93B0(0x101)=FName NAME_Zlib (UnrealNames.inl REGISTER_NAME(257,Zlib)); FUN_141445C30(NAME_Zlib, dst, len, payload+3, (short)payloadLen-3, 0, 0) -> NAME_Zlib branch: inflateInit2_(strm, CompressionData==0 ? 15 : CompressionData, \"1.3\", 0x58) [FUN_147CC7D40], inflate(Z_FINISH=4) [FUN_147CC6420] must return Z_STREAM_END(1), inflateEnd [FUN_147CC7CC0]; Gzip (258) would use windowBits 31. Note (short) cast: payloads > 32767 bytes would give a negative CompressedSize and fail. If inflate fails and ini Core.System FailOnUncompressErrors is unset, UncompressMemory still returns true (UE behaviour) and the zero-initialised buffer is dispatched. All 21 pcap blocks start 78 9c"
+    }
+   ],
+   "pcapFrameCount": 63,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#1522",
+    "zone-20261204-141121-multi#1552",
+    "zone-20261204-141121-multi#2180",
+    "zone-20261204-141121-multi#2187",
+    "zone-20261204-141121-multi#2190",
+    "zone-20261204-141121-multi#2197",
+    "zone-20261204-141121-multi#2199",
+    "zone-20261204-141121-multi#2205"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op01-op09-login-actors.json",
+   "opcode": "0x05",
+   "subOp": "0x01",
+   "direction": "c2s",
+   "name": "ACTOR_INIT_ACK",
+   "handler": "0x1456687A0",
+   "length": 2,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "constant 0x05",
+     "category": "constant",
+     "valueSource": "constant 0x05",
+     "evidence": "c2s senders FMMOClinetSocket @0x1456687A0/0x145668B40/0x1456674D0/0x145668210; pcap frame3817 = \"0501\"."
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "constant 0x01 init-done acknowledgement (2-byte frame)",
+     "category": "constant",
+     "valueSource": "client",
+     "evidence": "pcap frame3817 2 bytes 05 01."
+    }
+   ],
+   "pcapFrameCount": 3,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#3817",
+    "zone-only-27000#159",
+    "zone-subnet-all#2020"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op01-op09-login-actors.json",
+   "opcode": "0x05",
+   "subOp": "0x02",
+   "direction": "s2c",
+   "name": "ACTOR_INIT_TRANSFORM_PENDING",
+   "handler": "0x145646CC0",
+   "length": 34,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "constant 0x05",
+     "category": "constant",
+     "valueSource": "constant 0x05",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "pending path (2 or 3) taken when the actor id is not yet spawned",
+     "category": "constant",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 2,
+     "size": 8,
+     "type": "u64",
+     "name": "actorId",
+     "semantic": "network actor id (not yet resolvable)",
+     "category": "session",
+     "valueSource": "session actorId",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 10,
+     "size": 8,
+     "type": "f64",
+     "name": "locationX",
+     "semantic": "queued spawn location X; stored in the pending BP payload (vtable @0x148FD6578, stub @0x145634100)",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 18,
+     "size": 8,
+     "type": "f64",
+     "name": "locationY",
+     "semantic": "queued spawn location Y",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 26,
+     "size": 8,
+     "type": "f64",
+     "name": "locationZ",
+     "semantic": "queued spawn location Z",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op01-op09-login-actors.json",
+   "opcode": "0x05",
+   "subOp": "0x03",
+   "direction": "s2c",
+   "name": "ACTOR_INIT_TRANSFORM",
+   "handler": "0x145646CC0",
+   "length": 90,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "constant 0x05",
+     "category": "constant",
+     "valueSource": "constant 0x05",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "transform path selector: 0x03 known-actor (90B); 0x64 immediate (actor-registry selector becomes 1); 0x02/0x03 with no resolved actor take the location-only pending path",
+     "category": "constant",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 2,
+     "size": 8,
+     "type": "u64",
+     "name": "actorId",
+     "semantic": "network actor id, resolved via actor registry (selector = subOp==0x64 ? 1 : 0)",
+     "category": "session",
+     "valueSource": "session actorId",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 10,
+     "size": 8,
+     "type": "f64",
+     "name": "locationX",
+     "semantic": "FTransform translation X (double); applied to the resolved actor",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 18,
+     "size": 8,
+     "type": "f64",
+     "name": "locationY",
+     "semantic": "FTransform translation Y (double)",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 26,
+     "size": 8,
+     "type": "f64",
+     "name": "locationZ",
+     "semantic": "FTransform translation Z (double)",
+     "category": "world",
+     "valueSource": "server actor position",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 34,
+     "size": 8,
+     "type": "f64",
+     "name": "rotationX",
+     "semantic": "FQuat rotation X (double)",
+     "category": "world",
+     "valueSource": "server actor rotation",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 42,
+     "size": 8,
+     "type": "f64",
+     "name": "rotationY",
+     "semantic": "FQuat rotation Y (double)",
+     "category": "world",
+     "valueSource": "server actor rotation",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 50,
+     "size": 8,
+     "type": "f64",
+     "name": "rotationZ",
+     "semantic": "FQuat rotation Z (double)",
+     "category": "world",
+     "valueSource": "server actor rotation",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 58,
+     "size": 8,
+     "type": "f64",
+     "name": "rotationW",
+     "semantic": "FQuat rotation W (double); frames verify X^2+Y^2+Z^2+W^2=1",
+     "category": "world",
+     "valueSource": "server actor rotation",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 66,
+     "size": 8,
+     "type": "f64",
+     "name": "scaleX",
+     "semantic": "FTransform scale3D X (double)",
+     "category": "world",
+     "valueSource": "server actor scale",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 74,
+     "size": 8,
+     "type": "f64",
+     "name": "scaleY",
+     "semantic": "FTransform scale3D Y (double)",
+     "category": "world",
+     "valueSource": "server actor scale",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    },
+    {
+     "offset": 82,
+     "size": 8,
+     "type": "f64",
+     "name": "scaleZ",
+     "semantic": "FTransform scale3D Z (double)",
+     "category": "world",
+     "valueSource": "server actor scale",
+     "evidence": "MMOClient_Handle_0x05_ActorInitTransform @0x145646CC0. Known-actor path reads 10 doubles (FTransform) from offset 10 into a 0x90-byte BP event payload (payload-object vtable @0x14901FE28, invoke stub @0x1456340B0) posted to the zone player-data object multicast delegate at +0xF190. Values decoded from pcap frames 3387/3822 are a unit FQuat + Dorion ground coords."
+    }
+   ],
+   "bpEvent": "MMO_Native_Player.OnTpPlayerFx(Location: FVector, IsSelf: bool, Type: uint8)",
+   "description": "Server-set actor transform (teleport/spawn placement): body 0x14562FAB0 -> AActor::SetActorTransform(FTransform{rotation, location, scale}) (0x1427E34A0, = K2_SetActorTransform's callee), MMO_Native_Player.OnTpPlayerFx(Location, IsSelf=1, Type=subOp) teleport FX for sub-ops 2/3 (thunk 0x145502B70), then SmoothSync teleport of the owner (0x1457531F0) so interpolation does not smear the jump.",
+   "pcapFrameCount": 6,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#3387",
+    "zone-20261204-141121-multi#3822",
+    "zone-only-27000#124",
+    "zone-only-27000#160",
+    "zone-subnet-all#1690",
+    "zone-subnet-all#2025"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op01-op09-login-actors.json",
+   "opcode": "0x06",
+   "subOp": null,
+   "direction": "s2c",
+   "name": "TARGET_LINK_PAIR",
+   "handler": "0x14563FBB0",
+   "length": 21,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "constant 0x06",
+     "category": "constant",
+     "valueSource": "constant 0x06",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "flagA",
+     "semantic": "link kind flag forwarded to the BP link event",
+     "category": "event",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 2,
+     "size": 8,
+     "type": "u64",
+     "name": "actorAId",
+     "semantic": "first actor id (resolved via registry selector 0)",
+     "category": "session",
+     "valueSource": "session actorId",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 10,
+     "size": 1,
+     "type": "u8",
+     "name": "selectorB",
+     "semantic": "actor-registry selector used to resolve actorB",
+     "category": "session",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 11,
+     "size": 8,
+     "type": "u64",
+     "name": "actorBId",
+     "semantic": "second actor id (link target: follow/mount/trade target)",
+     "category": "session",
+     "valueSource": "session actorId",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 19,
+     "size": 1,
+     "type": "u8",
+     "name": "pairBool",
+     "semantic": "boolean flag (stored as cVar7!=0) in the link event",
+     "category": "event",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    },
+    {
+     "offset": 20,
+     "size": 1,
+     "type": "u8",
+     "name": "extraByte",
+     "semantic": "additional link parameter byte in the link event",
+     "category": "event",
+     "valueSource": "server",
+     "evidence": "MMOClient_Handle_0x06_TargetLinkPair @0x14563FBB0. Resolves actorA via registry selector 0 and actorB via selectorB; packs both weak refs + flagA/pairBool/extraByte into a 0x20-byte BP event (invoke stub @0x145633F70) posted to player-data delegate +0xF190."
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op10-op19-stats-skills.json",
+   "opcode": "0x12",
+   "subOp": null,
+   "direction": "s2c",
+   "name": "ITEM_WEIGHT_UPDATE",
+   "handler": "0x1457B2780",
+   "length": 9,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "message opcode 0x12",
+     "category": "constant",
+     "valueSource": "constant 0x12",
+     "evidence": "dispatcher case 0x12 reads two u32 inline then calls MMOClient_Apply0x12_StatPair(pawn, itemWeight, maxWeight) @0x1457B2780"
+    },
+    {
+     "offset": 1,
+     "size": 4,
+     "type": "u32",
+     "name": "itemWeight",
+     "semantic": "OnWeightChange.nWeight — current carried item weight -> MMO_Native_Player.m_sItemWeight (+0x12A0). pcap 205 (login, before inventory), then 1778 / 1891 (= 0x13 mSItemWeight 1778)",
+     "category": "character",
+     "valueSource": "character carried item weight (sum of inventory item weights)",
+     "evidence": "wire u32 @1 -> param_2 -> *(player+0x12A0) = m_sItemWeight (SDK) -> FUN_145503010 OnWeightChange parms+0 nWeight; pcap 0x13 frames carry mSItemWeight 1778 with mSMaxWeight 15050"
+    },
+    {
+     "offset": 5,
+     "size": 4,
+     "type": "u32",
+     "name": "maxWeight",
+     "semantic": "OnWeightChange.nMaxWeight — max carry weight -> MMO_Native_Player.m_sMaxWeight (+0x129C). pcap 0 at login (stats not yet sent), then 15050",
+     "category": "character",
+     "valueSource": "character max carry weight (stat-derived + m_sMaxWeightBonus)",
+     "evidence": "wire u32 @5 -> param_3 -> *(player+0x129C) = m_sMaxWeight (SDK) -> OnWeightChange parms+4 nMaxWeight; = 0x13 mSMaxWeight 15050"
+    }
+   ],
+   "description": "Carried item weight + max weight for the local player: MMOClient_Apply0x12_StatPair @0x1457B2780 stores m_sItemWeight (+0x12A0) and m_sMaxWeight (+0x129C) and calls MMO_Native_Player.OnWeightChange(nWeight, nMaxWeight) (thunk 0x145503010, FName @0x14C334E18 resolved live). Same pair the client echoes in c2s 0x12 and that 0x13 carries at offsets 10/14.",
+   "pcapFrameCount": 51,
+   "pcapFrameExamples": [
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490",
+    "zone-20261204-141121-multi#1490"
+   ]
+  },
+  {
+   "source": "data/tcp-field-layouts/op10-op19-stats-skills.json",
+   "opcode": "0x15",
+   "subOp": "0x01",
+   "direction": "s2c",
+   "name": "NAME_MESSAGE",
+   "handler": "0x14563BE00",
+   "length": null,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "message opcode 0x15",
+     "category": "constant",
+     "valueSource": "constant 0x15",
+     "evidence": "dispatcher case 0x14 -> MMOClient_Handle_0x14_NameMessage/Chat2 @0x14563BE00 (existing docs call this opcode 0x14 - off by one). No pcap sample for 0x15 in this session"
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "name-message sub-op: 1 and 2 take the (name + u8 + u8 + u64 actor + u32) path; 3 takes the (name + u8 + u64 actor + u32) path",
+     "category": "constant",
+     "valueSource": "server message sub-op",
+     "evidence": "cVar5 at offset1; branch '(byte)(cVar5-1)<2' vs 'cVar5==3'"
+    },
+    {
+     "offset": 2,
+     "size": 1,
+     "type": "u8",
+     "name": "scopeFlag",
+     "semantic": "scope/visibility flag; when 0 the message is applied to the local player, otherwise an actor is resolved by id",
+     "category": "event",
+     "valueSource": "server scope flag",
+     "evidence": "cVar13 at offset2; gates 'if (cVar13==0)' local-vs-actor branch, carried into BP struct as cStack_1ff"
+    },
+    {
+     "offset": 3,
+     "size": 4,
+     "type": "u32",
+     "name": "attachedValue",
+     "semantic": "u32 value carried with the name (target slot / stat value written to +0x1054 or +0x20c of the resolved object when scopeFlag==0)",
+     "category": "event",
+     "valueSource": "server value",
+     "evidence": "uVar15=u32 at offset3; sub1/2 writes *(ppuVar7+0x1054), sub3 writes *(ppuVar7+0x20c)"
+    },
+    {
+     "offset": 7,
+     "size": null,
+     "type": "fstring",
+     "name": "name",
+     "semantic": "UE FString name/text (i32 SaveNum length prefix; negative length = UTF-16) - the display name or message text for this event",
+     "category": "event",
+     "valueSource": "server name/text string",
+     "evidence": "UE_FArchive_ReadFString(param_2,&pppppuStack_188) at offset7, copied into the BP struct via FUN_1412da730"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "subEventFlag",
+     "semantic": "sub1/2 only: first post-name byte, carried into the BP struct (uStack_1e8)",
+     "category": "event",
+     "valueSource": "server flag",
+     "presentIf": "subOp == 0x01 || subOp == 0x02",
+     "evidence": "uVar14=u8 read after FString in the (cVar5-1)<2 branch"
+    },
+    {
+     "offset": null,
+     "size": 1,
+     "type": "u8",
+     "name": "actorTypeFlag",
+     "semantic": "sub1/2 only: actor-type selector (cVar6==0) for FUN_14565fe00 lookup",
+     "category": "event",
+     "valueSource": "server actor-type selector",
+     "presentIf": "subOp == 0x01 || subOp == 0x02",
+     "evidence": "cVar6=u8; used as 'cVar6==0' arg of FUN_14565fe00"
+    },
+    {
+     "offset": null,
+     "size": 8,
+     "type": "u64",
+     "name": "actorId",
+     "semantic": "sub1/2 (and sub3): target actor net id to resolve",
+     "category": "session",
+     "valueSource": "session actor id",
+     "evidence": "uVar11=u64 passed to FUN_14565fe00(container, actorTypeFlag==0, actorId)"
+    },
+    {
+     "offset": null,
+     "size": 4,
+     "type": "u32",
+     "name": "trailingValue",
+     "semantic": "sub1/2 (uVar15) and sub3 (uVar12): u32 value applied to the resolved actor / player",
+     "category": "event",
+     "valueSource": "server value",
+     "evidence": "u32 read after actorId; sub3 stores to *(ppuVar7+0x20c)"
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op32-op41-zone-inventory-ui.json",
+   "opcode": "0x33",
+   "subOp": null,
+   "direction": "c2s",
+   "name": "PLAYER_CHANGE_MOUNT_REQUEST",
+   "handler": "0x145668120",
+   "length": 2,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "Opcode byte 0x33; consumed by MMOClient dispatcher 0x14563E780 (jump-table byte index at 0x14563EF34, dword targets at 0x14563EE80) before the handler runs",
+     "category": "constant",
+     "valueSource": "constant 0x33",
+     "evidence": "dispatcher 0x14563E780: movzx eax,[frame+0x38]; dec; table lookup -> handler"
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "mountChangeType",
+     "semantic": "Type argument of MMOClinetObjectMng::SendPlayerChangeMount(Type: ByteProperty) passed through unchanged from Blueprint",
+     "category": "event",
+     "valueSource": "client BP call SendPlayerChangeMount(Type)",
+     "evidence": "sender FUN_145668120 writes [0x33][param_2]; only caller is exec SendPlayerChangeMount 0x14555E8E0 (native table entry name \"SendPlayerChangeMount\", class MMOClinetObjectMng)"
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op32-op41-zone-inventory-ui.json",
+   "opcode": "0x33",
+   "subOp": null,
+   "direction": "s2c",
+   "name": "PLAYER_CHANGE_MOUNT",
+   "handler": "0x14563FF50",
+   "length": 13,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "Opcode byte 0x33; consumed by MMOClient dispatcher 0x14563E780 (jump-table byte index at 0x14563EF34, dword targets at 0x14563EE80) before the handler runs",
+     "category": "constant",
+     "valueSource": "constant 0x33",
+     "evidence": "dispatcher 0x14563E780: movzx eax,[frame+0x38]; dec; table lookup -> handler"
+    },
+    {
+     "offset": 1,
+     "size": 4,
+     "type": "i32",
+     "name": "mountId",
+     "semantic": "New mount id of the player (0 or less = dismount). Written to MMO_Native_Player.IsMount (+0xCB8); used to look up the mount speed bonus table 0x14C48EB58 (+0x1018 speed, +0x1020 movement mode 3); non-local players fire BP event OnChangeMount(ID)",
+     "category": "event",
+     "valueSource": "character mount item/id after the mount change",
+     "evidence": "MMOClient_Handle_0x33_ActorU32Event 0x14563FF50 reads u32 first, posts lambda 0x145634030 -> FUN_14562F680: plVar7[0x197] (=+0xCB8 IsMount) = value; local player (+0x168 == 3) blocked from mounting on MAPTYPE MOUNTRACE maps (\"You can't use mount in this area!\"); FUN_1454FAD60 ProcessEvent FName 0x14C334A20 = \"OnChangeMount\""
+    },
+    {
+     "offset": 5,
+     "size": 8,
+     "type": "u64",
+     "name": "actorId",
+     "semantic": "Server object id of the player whose mount changed; resolved via object manager FUN_14565FE00(GI+0x240->+0x78->+0x240, 0, id), must be an MMO_Native_Player (class 0x14547C340) and not pending kill",
+     "category": "session",
+     "valueSource": "session actor id of the mounting player",
+     "evidence": "MMOClient_Handle_0x33 0x14563FF50: u64 read at pos+4"
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op32-op41-zone-inventory-ui.json",
+   "opcode": "0x41",
+   "subOp": "0x01",
+   "direction": "c2s",
+   "name": "SQUAD_GAME_CANCEL_FIND_MATCH",
+   "handler": "0x145668C90",
+   "length": 3,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "Opcode byte 0x41; consumed by MMOClient dispatcher 0x14563E780 (jump-table byte index at 0x14563EF34, dword targets at 0x14563EE80) before the handler runs",
+     "category": "constant",
+     "valueSource": "constant 0x41",
+     "evidence": "dispatcher 0x14563E780: movzx eax,[frame+0x38]; dec; table lookup -> handler"
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "Always 1 (squad-game group)",
+     "category": "constant",
+     "valueSource": "constant 0x01",
+     "evidence": "sender FUN_145668C90: mov byte [rbp+0x10],1 (caller exec SendSquadGameCancelFindMatch 0x14555FB30)"
+    },
+    {
+     "offset": 2,
+     "size": 1,
+     "type": "u8",
+     "name": "squadAction",
+     "semantic": "2 = cancel matchmaking",
+     "category": "constant",
+     "valueSource": "constant 0x02",
+     "evidence": "FUN_145668C90: mov byte [rbp+0x10],2"
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  },
+  {
+   "source": "data/tcp-field-layouts/op32-op41-zone-inventory-ui.json",
+   "opcode": "0x41",
+   "subOp": "0x01",
+   "direction": "c2s",
+   "name": "SQUAD_GAME_FIND_MATCH",
+   "handler": "0x145668E10",
+   "length": null,
+   "fields": [
+    {
+     "offset": 0,
+     "size": 1,
+     "type": "u8",
+     "name": "opcode",
+     "semantic": "Opcode byte 0x41; consumed by MMOClient dispatcher 0x14563E780 (jump-table byte index at 0x14563EF34, dword targets at 0x14563EE80) before the handler runs",
+     "category": "constant",
+     "valueSource": "constant 0x41",
+     "evidence": "dispatcher 0x14563E780: movzx eax,[frame+0x38]; dec; table lookup -> handler"
+    },
+    {
+     "offset": 1,
+     "size": 1,
+     "type": "u8",
+     "name": "subOp",
+     "semantic": "Always 1 (squad-game group)",
+     "category": "constant",
+     "valueSource": "constant 0x01",
+     "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): byte 1"
+    },
+    {
+     "offset": 2,
+     "size": 1,
+     "type": "u8",
+     "name": "squadAction",
+     "semantic": "1 = find match (2 = cancel, see SQUAD_GAME_CANCEL_FIND_MATCH)",
+     "category": "constant",
+     "valueSource": "constant 0x01",
+     "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): second byte 1"
+    },
+    {
+     "offset": 3,
+     "size": 1,
+     "type": "u8",
+     "name": "playerCount",
+     "semantic": "Number of SquadGamePlayerInfo entries (sender aborts unless 1..4)",
+     "category": "event",
+     "valueSource": "PlayerInfo.Num()",
+     "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): eax=[rdx+8]; test/cmp 4; byte written"
+    },
+    {
+     "offset": 4,
+     "size": null,
+     "type": "array<SquadGamePlayerInfo>",
+     "name": "players",
+     "semantic": "SendSquadGameFindMatch.PlayerInfo entries (SDK SquadGamePlayerInfo, 0x20 bytes each)",
+     "category": "event",
+     "valueSource": "client party roster",
+     "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): loop over array stride 0x20",
+     "count": "playerCount",
+     "elements": [
+      {
+       "offset": 0,
+       "size": 4,
+       "type": "i32",
+       "name": "playerId",
+       "semantic": "SquadGamePlayerInfo.PlayerID",
+       "category": "character",
+       "valueSource": "party member character id",
+       "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): dword [rdi]"
+      },
+      {
+       "offset": 4,
+       "size": null,
+       "type": "shortstring",
+       "name": "playerName",
+       "semantic": "SquadGamePlayerInfo.PlayerName converted to UTF-8, u16 length (builder flag +8 = 1) + bytes",
+       "category": "character",
+       "valueSource": "party member name",
+       "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): FUN_1421B95A0 then u16 strlen + bytes"
+      },
+      {
+       "offset": null,
+       "size": 1,
+       "type": "u8",
+       "name": "playerRole",
+       "semantic": "SquadGamePlayerInfo.PlayerRole (enum ESquadPlayerRole: 0 None, 1 Support, 2 RogueArchery, 3 Attacker, 4 Mage)",
+       "category": "character",
+       "valueSource": "party member chosen role",
+       "evidence": "sender FUN_145668E10 (caller exec MMOClinetObjectMng/SendSquadGameFindMatch 0x14555FB50): byte [rdi+0x18]"
+      }
+     ]
+    }
+   ],
+   "pcapFrameCount": 0,
+   "pcapFrameExamples": []
+  }
+ ]
+}

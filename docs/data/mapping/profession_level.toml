@@ -1,0 +1,43 @@
+target = "content.profession_level"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MMOCraftInfoLevel_ExpLevel.jsonl: 900 rows read from two full-memory dumps of build 2026-12-04, byte-identical; equal to the ExpLevel arrays of the 18 exported career assets in every value"
+key = ["profession_asset", "level"]
+
+[[source]]
+file = "dump_ram_MMOCraftInfoLevel_ExpLevel.jsonl"
+no_table_reason = "client memory table of the career level arrays (Task 13b), not a client SQLite table"
+
+[[source.ignored]]
+source = "_index"
+reason = "array position = level - 1 in all 900 rows; redundant"
+
+[[column]]
+target = "profession_asset"
+source = "_object"
+ty = "text"
+note = "career asset (FK profession)"
+
+[[column]]
+target = "level"
+source = "CraftLevel"
+ty = "integer"
+note = "profession level 1..50"
+
+[[column]]
+target = "minimum_experience"
+source = "MinXp"
+ty = "bigint"
+note = "lowest profession experience of the level (int64)"
+
+[[column]]
+target = "maximum_experience"
+source = "MaxXp"
+ty = "bigint"
+note = "highest profession experience of the level (int64)"
+
+[[column]]
+target = "crafting_group"
+source = "CraftingGroup"
+ty = "text"
+note = "rank name of the level band: Çırak 1-10, Acemi 11-20, Usta 21-30, Profesyonel 31-40, Efsane 41-50 (FName)"

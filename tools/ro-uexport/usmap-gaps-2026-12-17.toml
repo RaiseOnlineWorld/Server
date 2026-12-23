@@ -1,0 +1,34 @@
+# Properties that client 2026-12-17 added to native classes, for usmap_gaps.py. Found from the cooked data, not from
+# the program: their names and types are not known, and the exact place only as far as `range` says.
+# Superseded on 2026-12-23 by the usmap of the running client, which confirmed every entry; kept as the example
+# for the next patch (docs/tools/level-data-17.0.0.md section 3).
+build = "2026-12-17"
+usmap_sha256 = "7e0cbd2d877aec595db0d1a3a37b88cb439dbd3655da29c4d88e7c236ecac5be"
+
+[[gap]]
+class = "MMO_Native_Player"  # native parent of NPC_C and of the player
+position = 368
+slots = 5
+before = "ItemArrayTableEquipment"
+after = ""
+range = "somewhere in 55..=368: no placed actor stores a property of this class behind m_unitType (54)"
+evidence = "Placed NPC_C: with the old usmap Mesh, CharacterMovement, CapsuleComponent and SpawnCollisionHandlingMethod are read 5 positions late (CapsuleComponent 370 as BaseRotationOffset 375)."
+
+[[gap]]
+class = "MMOFishingArea"  # native parent of FishArea_C
+position = 0
+slots = 1
+before = ""
+after = "Components"
+read_as = "int"
+range = "exactly 0"
+evidence = "The 9 areas of Dorion, unchanged since 2026-12-04, store 1 here and then the array Components with its old count, 36. The value 1 is the same in all nine; its meaning is open."
+
+[[gap]]
+class = "MMOFishingArea"
+position = 24
+slots = 6
+before = "Level4Shuffle"
+after = "EquipItem"
+range = "20..=24: Level3_Fish (19) is read right before the gap, EquipItem (24) behind it"
+evidence = "All 14 properties that FishArea30 of Dorion stored in 2026-12-04 are read again with exactly 6 slots, 1 to 5 fail on the class default object. Six is two more levels of Drop, Fish and Shuffle (guess)."

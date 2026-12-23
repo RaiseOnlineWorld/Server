@@ -1,0 +1,30 @@
+# COMMENT ON TABLE content.magic_server_setting: server: operator settings for magic, inspired by HDKO; never written by the import
+target = "content.magic_server_setting"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart; columns inspired by HDKO (K40), added by user decision 2026-12-07; kept apart from the imported magic by K52"
+origin = "none"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "primary key; the magic_id of content.magic this setting applies to"
+
+[[column]]
+target = "ice_lightning_status_rate"
+ty = "integer"
+nullable = true
+note = "inspired by HDKO magics.ice_light_rate (124 of 4558 HDKO rows set it; HDKO MagicEngine CheckIceLightSpeed). Rise puts slow and stun into MAGIC_TYPE4 rows that 80 damage spells do not name (open question 2), so the server may need such a chance"
+
+[[column]]
+target = "is_operator_skill"
+ty = "boolean"
+nullable = true
+note = "inspired by HDKO magics.isopskill (383 HDKO rows). Rise has GM authorities (AuthorityTypes 0, 250) and GM skills such as \"Sigil of Monster Summon\", but no flag in MAGIC"
+
+[[column]]
+target = "success_rate_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "K244 (1): stands in for content.magic.success_rate, the chance of a debuff; Thunder Shock 30162008 and 30319608 5, as the skill's two other copies (the build: 100)"

@@ -1,0 +1,166 @@
+# COMMENT ON TABLE content.magic_type_1: Rise: MAGIC_TYPE1; weapon attack skills
+target = "content.magic_type_1"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE1.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE1) and SDK struct MAGIC_TYPE1; meanings in docs/data/tables/magic_type_1.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE1.jsonl"
+table = "MAGIC_TYPE1"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "attack_type"
+source = "Type"
+ty = "smallint"
+note = "0 = relative hit roll, else a fixed roll; 2 = the alternate base value; read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_rate"
+source = "HitRate"
+ty = "integer"
+unit = "unresolved"
+note = "the hit chance factor; read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit"
+source = "Hit"
+ty = "integer"
+unit = "unresolved"
+note = "percent of the base value against a non-player target; read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "delay"
+source = "Delay"
+ty = "real"
+unit = "unresolved"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "additional_damage"
+source = "AddDamage"
+ty = "integer"
+status = "guessed"
+basis = "\"200% + 50 additional damage\" = 50; formula unknown"
+
+[[column]]
+target = "combo_count"
+source = "ComboCount"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "combo_damage"
+source = "ComboDamage"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "\"Gains HP as 25 / 40 / 50 / 70 % of damage dealt\" = same number in the master classes; the second-job rows hold 5"
+
+[[column]]
+target = "combo_type"
+source = "ComboType"
+ty = "integer"
+status = "guessed"
+basis = "grouping only"
+
+[[column]]
+target = "area_range"
+source = "Range"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "descriptions; length unit open"
+
+[[column]]
+target = "hit_against_warriors"
+source = "sHitForWarriors"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_against_rogues"
+source = "sHitForRogues"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_against_mages"
+source = "sHitForMages"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_against_priests"
+source = "sHitForPriests"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_against_kurians"
+source = "sHitForKurians"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "hit_against_attacker_priests"
+source = "sHitForPriestAttacker"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.2, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage_against_warriors"
+source = "sAddForWarriors"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+[[column]]
+target = "additional_damage_against_rogues"
+source = "sAddForRogues"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+[[column]]
+target = "additional_damage_against_mages"
+source = "sAddForMages"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+[[column]]
+target = "additional_damage_against_priests"
+source = "sAddForPriests"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+[[column]]
+target = "additional_damage_against_kurians"
+source = "sAddForKurians"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+[[column]]
+target = "additional_damage_against_attacker_priests"
+source = "sAddForPriestAttacker"
+ty = "integer"
+status = "guessed"
+basis = "column name; a skill belongs to one class, so the class can only be the target (inference)"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

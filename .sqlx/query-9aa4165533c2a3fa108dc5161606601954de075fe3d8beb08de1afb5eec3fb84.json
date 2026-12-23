@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM game.character\n                       WHERE deleted_at IS NULL\n                         AND lower(name COLLATE \"C\") = lower($1::text COLLATE \"C\")) AS \"taken!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "taken!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9aa4165533c2a3fa108dc5161606601954de075fe3d8beb08de1afb5eec3fb84"
+}

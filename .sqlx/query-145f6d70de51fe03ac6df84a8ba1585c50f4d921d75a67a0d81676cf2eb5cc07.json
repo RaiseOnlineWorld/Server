@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT row_name, behavior_configuration, trigger_list, trigger_index, actor_tag, behavior_to, distance, line_of_sight, scan_type, message_tag FROM content.npc_ai_trigger ORDER BY row_name, behavior_configuration, trigger_list, trigger_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "row_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "behavior_configuration",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "behavior_configuration"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trigger_list",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "trigger_list"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trigger_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "trigger_index"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "actor_tag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "actor_tag"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "behavior_to",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "behavior_to"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "distance",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "distance"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "line_of_sight",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "line_of_sight"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "scan_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "scan_type"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "message_tag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_trigger",
+            "name": "message_tag"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "145f6d70de51fe03ac6df84a8ba1585c50f4d921d75a67a0d81676cf2eb5cc07"
+}

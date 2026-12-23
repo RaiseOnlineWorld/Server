@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, window_path, nation, description_key, description, is_tutorial FROM content.map_npc_presentation ORDER BY level_path COLLATE \"C\", actor_name COLLATE \"C\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "window_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "window_path"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "description_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "description_key"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_tutorial",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.map_npc_presentation",
+            "name": "is_tutorial"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "d24e62848f0150e5f38db2a06406eeea8b47931679312386192901858ee0c6f7"
+}

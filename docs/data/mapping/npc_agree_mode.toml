@@ -1,0 +1,235 @@
+target = "content.npc_agree_mode"
+kind = "imported"
+status = "verified"
+basis = "data/database/monster-info.jsonl: MonsterInfoDb DataTable (row struct MonsterStructe) from the client paks, 1104 rows = 1104 in the live client (authoritative-source-map 9c)"
+key = ["row_name", "turn_index", "mode_index"]
+
+[[source]]
+file = "data/database/monster-info.jsonl"
+no_table_reason = "MonsterInfoDb DataTable (pak), flattened by the Node peer; not a client schema table"
+extractor = "monster_info"
+params = { part = "npc_agree_mode" }
+
+[[column]]
+target = "row_name"
+source = "RowName"
+ty = "text"
+
+[[column]]
+target = "npc_id"
+source = "NpcId"
+ty = "integer"
+
+[[column]]
+target = "turn_index"
+source = "TurnIndex"
+ty = "smallint"
+status = "guessed"
+basis = "the link wire aiHpTurn -> this index is inferred from the names"
+
+[[column]]
+target = "mode_index"
+source = "ModeIndex"
+ty = "smallint"
+
+[[column]]
+target = "is_debuff_agree_mode"
+source = "DeBuffAgreeMode"
+ty = "boolean"
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "help_monster_id"
+source = "HelpMonsterID"
+ty = "integer"
+
+[[column]]
+target = "health_threshold"
+source = "HpPercent"
+ty = "real"
+status = "guessed"
+basis = "unit = 0-1 fraction (0.5 = 50 %) by user decision K63; values above 1 are kept raw and listed by the import report as outliers; an override (K52) can correct them"
+note = "unit: 0-1 fraction (K63)"
+
+[[column]]
+target = "health_trigger_maximum_wait_seconds"
+source = "HpTringerMaxWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+note = "source spelling Tringer"
+
+[[column]]
+target = "health_trigger_minimum_wait_seconds"
+source = "HpTringerMinWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+note = "source spelling Tringer"
+
+[[column]]
+target = "health_trigger_wait_seconds"
+source = "HpTringerWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+note = "source spelling Tringer"
+
+[[column]]
+target = "trigger_info"
+source = "Info"
+ty = "smallint"
+enum = "AgreeTringerInfo"
+
+[[column]]
+target = "maximum_trigger_count"
+source = "MaxTringerCount"
+ty = "integer"
+
+[[column]]
+target = "minimum_health_threshold"
+source = "MinHpPercent"
+ty = "real"
+status = "guessed"
+basis = "unit = 0-1 fraction (0.5 = 50 %) by user decision K63; values above 1 are kept raw and listed by the import report as outliers; an override (K52) can correct them"
+note = "unit: 0-1 fraction (K63)"
+
+[[column]]
+target = "mode"
+source = "Mode"
+ty = "smallint"
+enum = "AIAgreeModeAtack"
+
+[[column]]
+target = "magic_id"
+source = "ModeSkillId"
+ty = "integer"
+
+[[column]]
+target = "random_maximum_player_attack"
+source = "RandomMaxPlayerAtack"
+ty = "integer"
+status = "guessed"
+basis = "meaning not traced; source spelling Atack"
+
+[[column]]
+target = "random_maximum_wait_seconds"
+source = "RandomMaxWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+
+[[column]]
+target = "random_minimum_wait_seconds"
+source = "RandomMinWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+
+[[column]]
+target = "range_agree_distance"
+source = "RangeAgreeDistance"
+ty = "real"
+
+[[column]]
+target = "range_agree_maximum_wait_seconds"
+source = "RangeAgreeMaxWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+
+[[column]]
+target = "range_agree_minimum_wait_seconds"
+source = "RangeAgreeMinWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+
+[[column]]
+target = "range_agree_trigger_wait_seconds"
+source = "RangeAgreeTringerWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+note = "source spelling Tringer"
+
+[[column]]
+target = "region_skill_count"
+source = "RegionSkillCount"
+ty = "integer"
+
+[[column]]
+target = "send_notify"
+source = "SendNotityf"
+ty = "boolean"
+status = "guessed"
+basis = "name; source spelling Notityf"
+
+[[column]]
+target = "trigger_radius"
+source = "TringerRadius"
+ty = "real"
+
+[[column]]
+target = "trigger_wait_seconds"
+source = "TringerWaitSeconds"
+ty = "real"
+unit = "sec"
+status = "guessed"
+basis = "the Rise name says seconds (...WaitSeconds); not observed"
+note = "source spelling Tringer"
+
+[[column]]
+target = "wait_animation"
+source = "WaitAnim"
+ty = "boolean"
+
+[[column]]
+target = "trigger_animation_path"
+source = "TringerAnim"
+ty = "text"
+nullable = true
+note = "package.object of the asset; NULL = none"
+
+[[column]]
+target = "trigger_effect_path"
+source = "TringerNotityfFx"
+ty = "text"
+nullable = true
+note = "package.object of the asset; NULL = none"
+
+[[column]]
+target = "trigger_niagara_path"
+source = "TringerNotityfNiagra"
+ty = "text"
+nullable = true
+note = "package.object of the asset; NULL = none"
+
+# npc_agree_mode.md section 3: no foreign key on magic_id (0 = no skill); every other value is a magic
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0
+
+[[range]]
+column = "health_threshold"
+min = 0
+max = 1
+expected_outliers = 2
+
+[[range]]
+column = "minimum_health_threshold"
+min = 0
+max = 1
+expected_outliers = 2

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT race, position, base_color_image FROM content.race_tattoo_option ORDER BY race, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "race",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.race_tattoo_option",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.race_tattoo_option",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "base_color_image",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.race_tattoo_option",
+            "name": "base_color_image"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e2f78e99be259ef6341719c97dfd198596493828681215ff1bb7af384cf403fa"
+}

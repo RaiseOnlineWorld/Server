@@ -1,0 +1,384 @@
+target = "game.character"
+kind = "dynamic"
+status = "verified"
+basis = "SDK structs PlayerInfoDb and DataBasePlayerSkinSavedStruct; values seen in TCP 0x31, 0x03 and HTTP /characters"
+origin = "SDK PlayerInfoDb, DataBasePlayerSkinSavedStruct"
+
+[[column]]
+target = "character_id"
+original = "ID"
+ty = "bigint"
+note = "identity, 1 .. 2147483647 (int32 on the wire), never reused"
+
+[[column]]
+target = "account_id"
+original = "user_id"
+ty = "bigint"
+
+[[column]]
+target = "slot"
+ty = "smallint"
+status = "guessed"
+basis = "new: position 0..3 in the character list; the client allows 4 characters and shows them in list order (UmgMorfAll2)"
+
+[[column]]
+target = "name"
+original = "PlayerName"
+ty = "text"
+
+[[column]]
+target = "nation"
+original = "Nation"
+ty = "integer"
+enum = "Nation"
+
+[[column]]
+target = "race"
+original = "Race"
+ty = "integer"
+enum = "ClassRace"
+note = "also sent as DataBasePlayerSkinSavedStruct.Race"
+
+[[column]]
+target = "class"
+original = "PlayerClass"
+ty = "integer"
+enum = "EPlayerClass"
+
+[[column]]
+target = "level"
+original = "Level"
+ty = "integer"
+
+[[column]]
+target = "experience"
+original = "experience"
+ty = "bigint"
+note = "FString in Rise"
+
+[[column]]
+target = "health"
+original = "health"
+ty = "integer"
+note = "may exceed the unbuffed maximum"
+
+[[column]]
+target = "mana"
+original = "mana"
+ty = "integer"
+note = "MP or SP, depending on the class"
+
+[[column]]
+target = "strength"
+original = "Strong"
+ty = "integer"
+note = "base value without item and skill bonuses"
+
+[[column]]
+target = "stamina"
+original = "Sta"
+ty = "integer"
+note = "base value without item and skill bonuses"
+
+[[column]]
+target = "dexterity"
+original = "dex"
+ty = "integer"
+note = "base value without item and skill bonuses"
+
+[[column]]
+target = "intelligence"
+original = "Intel"
+ty = "integer"
+note = "base value without item and skill bonuses"
+
+[[column]]
+target = "charisma"
+original = "Cha"
+ty = "integer"
+note = "base value without item and skill bonuses"
+
+[[column]]
+target = "stat_points"
+original = "Points"
+ty = "integer"
+note = "unspent stat points"
+
+[[column]]
+target = "skill_point0"
+original = "Skill_Po0"
+ty = "integer"
+status = "observed"
+basis = "captured level-82 character: 6 here, and all eleven values together are the skill point total of the level"
+note = "unspent skill points"
+
+[[column]]
+target = "skill_point1"
+original = "Skill_Po1"
+ty = "integer"
+note = "points spent in skill tree 1"
+
+[[column]]
+target = "skill_point2"
+original = "Skill_Po2"
+ty = "integer"
+note = "points spent in skill tree 2"
+
+[[column]]
+target = "skill_point3"
+original = "Skill_Po3"
+ty = "integer"
+note = "points spent in skill tree 3"
+
+[[column]]
+target = "skill_point4"
+original = "Skill_Po4"
+ty = "integer"
+note = "points spent in skill tree 4"
+
+[[column]]
+target = "skill_point5"
+original = "Skill_Po5"
+ty = "integer"
+note = "points spent in skill tree 5"
+
+[[column]]
+target = "skill_point6"
+original = "Skill_Po6"
+ty = "integer"
+note = "points spent in skill tree 6"
+
+[[column]]
+target = "skill_point7"
+original = "Skill_Po7"
+ty = "integer"
+note = "points spent in skill tree 7"
+
+[[column]]
+target = "skill_point8"
+original = "Skill_Po8"
+ty = "integer"
+note = "points spent in skill tree 8"
+
+[[column]]
+target = "skill_point9"
+original = "Skill_Po9"
+ty = "integer"
+note = "points spent in skill tree 9"
+
+[[column]]
+target = "skill_point10"
+original = "Skill_Po10"
+ty = "integer"
+note = "points spent in skill tree 10"
+
+[[column]]
+target = "awake_level"
+original = "AwakeLevel"
+ty = "integer"
+
+[[column]]
+target = "action_points"
+original = "ActionPoints"
+ty = "integer"
+
+[[column]]
+target = "gold"
+original = "Gold"
+ty = "bigint"
+note = "FString in Rise"
+
+[[column]]
+target = "loyalty"
+original = "Loyalty"
+ty = "bigint"
+note = "FString in Rise"
+
+[[column]]
+target = "loyalty_monthly"
+original = "LoyaltyMonthly"
+ty = "bigint"
+note = "int32 in Rise; bigint by N-16"
+
+[[column]]
+target = "verify_rank"
+original = "VerifyRank"
+ty = "smallint"
+note = "EPlayerRankingGroups::VerifyRank; 0 in every capture"
+
+[[column]]
+target = "zone_id"
+original = "Zone"
+ty = "integer"
+
+[[column]]
+target = "position_x"
+original = "PosX"
+ty = "integer"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "position_y"
+original = "PosY"
+ty = "integer"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "position_z"
+original = "PosZ"
+ty = "integer"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "rotation_yaw"
+original = "rotation_yaw"
+ty = "real"
+note = "degrees"
+
+[[column]]
+target = "skin_color_index"
+original = "SkinColorIndex"
+ty = "smallint"
+
+[[column]]
+target = "eye_index"
+original = "EyeIndex"
+ty = "smallint"
+
+[[column]]
+target = "hair_index"
+original = "HairIndex"
+ty = "smallint"
+
+[[column]]
+target = "hair_color"
+original = "HairRgb"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt)"
+
+[[column]]
+target = "eye_color"
+original = "EyeRgb"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt)"
+
+[[column]]
+target = "lip_edge_color"
+original = "LipKenar"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt); Turkish kenar = edge"
+
+[[column]]
+target = "lip_center_color"
+original = "LipOrta"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt); Turkish orta = middle"
+
+[[column]]
+target = "eye_shadow_color"
+original = "eyeshadow"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt)"
+
+[[column]]
+target = "eyelash_color"
+original = "EyeLash"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt); HTTP name EyeLashRgb in /characters, EyeLash in create-character"
+
+[[column]]
+target = "head_tattoo_image_index"
+original = "TattoImageIdxHead"
+ty = "smallint"
+note = "255 = no tattoo"
+
+[[column]]
+target = "tattoo_color"
+original = "TattoRgb"
+ty = "integer"
+note = "packed colour (TKMathFunctionLibrary::ColorToInt); HTTP name TattoColor"
+
+[[column]]
+target = "mask_scalar"
+original = "MaskScalar"
+ty = "smallint"
+note = "slider value x 10"
+
+[[column]]
+target = "fade_distance"
+original = "FadeDistance"
+ty = "smallint"
+note = "slider value x 10"
+
+[[column]]
+target = "morph_array"
+original = "MorfArray"
+ty = "bytea"
+note = "123 bytes, int8 values indexed by EMorfKey, as in HTTP; TCP 0x03 carries the first 121"
+
+[[column]]
+target = "game_total_seconds"
+original = "GameTotalSeconds"
+ty = "integer"
+unit = "sec"
+note = "total play time; full word instead of the N-13 suffix _sec (K53)"
+
+[[column]]
+target = "logged_out_at"
+original = "LogOutUnixTime"
+ty = "timestamptz"
+nullable = true
+note = "int32 Unix seconds in Rise"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "new: server bookkeeping"
+
+[[column]]
+target = "deleted_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "new: soft deletion; idea from HDKO:deleted_characters"
+
+[[column]]
+target = "world_route"
+original = "world_route"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "claim world_route of the official character ticket: 64 lower-case hexadecimal characters, differing between the two captured tickets (another character and session; prototype logs/server_fullproxy2.log:189, server_fullproxy3.log:189); meaning not decoded, the client does not read it (K123)"
+note = "32 random bytes as hexadecimal, drawn by the login API for the character's instance (world_route_zone_id) and kept while the character's stored zone at list time stays the same"
+
+[[column]]
+target = "world_route_zone_id"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "new: the instance (zone) the stored world_route was drawn for (K123)"
+note = "set together with world_route"
+
+[[column]]
+target = "channel"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "new: the channel of zone_id the character was last saved on (K127, K121 U-4); zone_id stays the main zone (its foreign key to content.zone_definition holds, channels are not zone rows)"
+note = "NULL = never saved on a channel (channel 1); at login the stored channel is taken when it is open and has a seat, otherwise fill-first"
+
+[[column]]
+target = "resurrection_gate_name"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "new (K242 (4), game migration 0092): the resurrection point the character chose, by content.map_start_point.gate_name; Escape goes there, to the town without one"
+note = "NULL = none chosen; nothing writes it until the request that sets it is known; never empty (character_resurrection_gate_name_check)"
+
+[[reference]]
+from = "awake_level"
+to = "content.awake_level(awake_level)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

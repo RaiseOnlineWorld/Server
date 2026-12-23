@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.spawn_point (level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, map_label, slot_zone_id, position_x, position_y, position_z, yaw, radius, is_enabled, is_map_npc, hide_on_world_map, is_final_boss, is_dungeon, is_swamp_monster, parameters, source_reference, row_status, row_basis) SELECT level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, map_label, slot_zone_id, position_x, position_y, position_z, yaw, radius, is_enabled, is_map_npc, hide_on_world_map, is_final_boss, is_dungeon, is_swamp_monster, parameters::jsonb, source_reference, row_status, row_basis FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::integer[], $8::real[], $9::real[], $10::real[], $11::real[], $12::double precision[], $13::boolean[], $14::boolean[], $15::boolean[], $16::boolean[], $17::boolean[], $18::boolean[], $19::text[], $20::text[], $21::text[], $22::text[]) AS t(level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, map_label, slot_zone_id, position_x, position_y, position_z, yaw, radius, is_enabled, is_map_npc, hide_on_world_map, is_final_boss, is_dungeon, is_swamp_monster, parameters, source_reference, row_status, row_basis)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int4Array",
+        "Float4Array",
+        "Float4Array",
+        "Float4Array",
+        "Float4Array",
+        "Float8Array",
+        "BoolArray",
+        "BoolArray",
+        "BoolArray",
+        "BoolArray",
+        "BoolArray",
+        "BoolArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "579629d515aaf3aaad52a74c7d107c9215ba3bf2a9820ebdf6965bed287a46da"
+}

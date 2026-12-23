@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.event_spawn (event_id, spawn_group_code, action, stage_from, stage_to, despawn_on_end, row_status, row_basis) SELECT * FROM UNNEST($1::integer[], $2::text[], $3::text[], $4::smallint[], $5::smallint[], $6::boolean[], $7::text[], $8::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Int2Array",
+        "BoolArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5c72ae49786770954b2aa120e32f581ac28da6bcfc1666490a919ee01df1fb34"
+}

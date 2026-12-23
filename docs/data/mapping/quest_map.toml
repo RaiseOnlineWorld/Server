@@ -1,0 +1,54 @@
+target = "content.quest_map"
+kind = "registry"
+status = "verified"
+basis = "user decision 2026-12-07: quests are stored by our own integer id, with a mapping to the Rise identifiers"
+origin = "none (Rise has no quest number; user decision of 2026-12-07)"
+
+[[column]]
+target = "quest_id"
+ty = "integer"
+note = "server: new; written by the registry step (quest_map.md section 4)"
+
+[[column]]
+target = "quest_path"
+original = "AssetPath"
+ty = "text"
+note = "unique, also without case"
+
+[[column]]
+target = "name"
+original = "Name"
+ty = "text"
+nullable = true
+note = "copy kept for move detection after removal"
+
+[[column]]
+target = "quest_hash"
+original = "QuestHash"
+ty = "integer"
+nullable = true
+note = "copy; game.quest_progress copies it at acceptance"
+
+[[column]]
+target = "quest_nation"
+original = "QuestNation"
+ty = "smallint"
+nullable = true
+enum = "Nation"
+note = "copy; separates the two nation copies of a quest, which share name and hash"
+
+[[column]]
+target = "first_build"
+ty = "text"
+note = "server: new; written by the registry step (quest_map.md section 4)"
+
+[[column]]
+target = "last_seen_build"
+ty = "text"
+note = "server: new; written by the registry step (quest_map.md section 4)"
+
+[[column]]
+target = "removed_in_build"
+ty = "text"
+nullable = true
+note = "server: new; written by the registry step (quest_map.md section 4)"

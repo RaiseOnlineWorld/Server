@@ -1,0 +1,14 @@
+target = "content.exchange_reward_group"
+kind = "server_owned"
+status = "guessed"
+basis = "server table (no Rise counterpart; the members come from RATE_INFO_EXCHANGE_POOL); groups in the spirit of HDKO:make_item_groups"
+origin = "none"
+
+[[column]]
+target = "drop_group_id"
+ty = "integer"
+
+[[column]]
+target = "description"
+ty = "text"
+nullable = true

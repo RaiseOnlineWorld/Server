@@ -1,0 +1,415 @@
+target = "content.npc_stat"
+kind = "server_owned"
+status = "verified"
+basis = "SDK struct NpcTable; column names and types from the struct; values only from official-server observation (row_status)"
+origin = "SDK NpcTable : TableRowBase (the server NPC table; MMOInstance_C.MonsterList is empty on the client)"
+
+[[column]]
+target = "npc_id"
+original = "m_sSid"
+ty = "integer"
+
+[[column]]
+target = "name"
+original = "m_strName"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "picture_id"
+original = "m_sPid"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved (KO: picture id)"
+
+[[column]]
+target = "size"
+original = "m_sSize"
+ty = "real"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "weapon_1"
+original = "m_iWeapon_1"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "item id of a weapon by name; not observed"
+
+[[column]]
+target = "weapon_2"
+original = "m_iWeapon_2"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "as weapon_1"
+
+[[column]]
+target = "npc_group"
+original = "m_byGroup"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved (KO: nation group)"
+
+[[column]]
+target = "act_type"
+original = "m_byActType"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "npc_type"
+original = "m_tNpcType"
+ty = "smallint"
+nullable = true
+
+[[column]]
+target = "family_type"
+original = "m_byFamilyType"
+ty = "smallint"
+nullable = true
+
+[[column]]
+target = "npc_rank"
+original = "m_byRank"
+ty = "smallint"
+nullable = true
+
+[[column]]
+target = "title"
+original = "m_byTitle"
+ty = "smallint"
+nullable = true
+
+[[column]]
+target = "selling_group"
+original = "m_iSellingGroup"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "level"
+original = "m_sLevel"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "experience"
+original = "m_iExp"
+ty = "real"
+nullable = true
+note = "N-16 exception: the Rise field is a float, so it stays real (no rounding, K33); open mechanic: how the server turns it into the bigint experience a character gets (truncate, round, carry) is not observed"
+
+[[column]]
+target = "loyalty"
+original = "m_iLoyalty"
+ty = "real"
+nullable = true
+note = "N-16 exception as experience; open mechanic as experience"
+
+[[column]]
+target = "maximum_health"
+original = "m_iMaxHP"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "maximum_mana"
+original = "m_sMaxMP"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "attack"
+original = "m_sAttack"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "defense"
+original = "m_sDefense"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "hit_rate"
+original = "m_sHitRate"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "evade_rate"
+original = "m_sEvadeRate"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "damage"
+original = "m_sDamage"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "attack_delay"
+original = "m_sAttackDelay"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "speed"
+original = "m_sSpeed"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "speed_1"
+original = "m_bySpeed_1"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "speed_2"
+original = "m_bySpeed_2"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "speed_3"
+original = "m_bySpeed_3"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "stand_time"
+original = "m_sStandTime"
+ty = "real"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "magic_1_id"
+original = "m_iMagic1"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "magic_2_id"
+original = "m_iMagic2"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "magic_3_id"
+original = "m_iMagic3"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "fire_resistance"
+original = "m_byFireR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "cold_resistance"
+original = "m_byColdR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "lightning_resistance"
+original = "m_byLightningR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "magic_resistance"
+original = "m_byMagicR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "disease_resistance"
+original = "m_byDiseaseR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "poison_resistance"
+original = "m_byPoisonR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "bulk"
+original = "m_fBulk"
+ty = "real"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "search_range"
+original = "m_bySearchRange"
+ty = "real"
+nullable = true
+
+[[column]]
+target = "attack_range"
+original = "m_byAttackRange"
+ty = "real"
+nullable = true
+
+[[column]]
+target = "tracing_range"
+original = "m_byTracingRange"
+ty = "real"
+nullable = true
+
+[[column]]
+target = "money"
+original = "m_iMoney"
+ty = "real"
+nullable = true
+note = "N-16 exception as experience; the actor takes it truncated to an integer (InitMonsterInfo / SetNpcTable, fpl 9.2)"
+
+[[column]]
+target = "item"
+original = "m_iItem"
+ty = "integer"
+nullable = true
+note = "the box mode of the drops (monster death 0x1457A0400, fpl 5.1): below 0 none, 0 one shared roll, above 0 one roll per player; not a drop table key (K143)"
+
+[[column]]
+target = "direct_attack"
+original = "m_byDirectAttack"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "magic_attack"
+original = "m_byMagicAttack"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "group_special"
+original = "m_byGroupSpecial"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "summoned"
+original = "m_Summoned"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "dagger_resistance"
+original = "m_sDaggerR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "sword_resistance"
+original = "m_sSwordR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "axe_resistance"
+original = "m_sAxeR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "mace_resistance"
+original = "m_sMaceR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "spear_resistance"
+original = "m_sSpearR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "bow_resistance"
+original = "m_sBowR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "jamadar_resistance"
+original = "m_sJamadarR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "mage_magic_resistance"
+original = "m_sMageMagicR"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "maximum_gold_drop_level"
+original = "m_sMaxGoldDropLevel"
+ty = "integer"
+nullable = true
+note = "below 1 = no limit; a looter above it gets no gold (drop generator 0x1457921B0, fpl 5.3)"
+
+[[column]]
+target = "maximum_experience_drop_level"
+original = "m_sMaxXPDropLevel"
+ty = "integer"
+nullable = true
+note = "below 1 = no limit; a member above it gets no experience (fpl 1.2)"
+
+[[column]]
+target = "action_point"
+original = "m_sActionPoint"
+ty = "integer"
+nullable = true
+note = "reward input of RecvUserExpServer beside experience and loyalty, copied by InitMonsterInfo (fpl 1.2, 9.2); actor member AICharacter_C.LootActionPoints"
+
+[[column]]
+target = "quest_task_up_type"
+original = "m_sQuestTaskupType"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "14d report"
+
+# npc_stat.md section 3: no foreign key; npc_id is a template of the client or a server-only template
+[[reference]]
+from = "npc_id"
+to = ["content.npc_template(npc_id)", "content.npc_server_template(npc_id)"]
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "box_drop_type"
+original = "m_BoxDropType"
+ty = "smallint"
+nullable = true
+note = "Added by content migration 0014 (K106 Q4): not an NpcTable member; the value of InitNpcClinet BoxDropType, mirroring MMO_Native_Player.m_BoxDropType (NPC_C RepLayout handle 54); plain uint8, no enum (G-P1-04); observed 0 for the 31 Dorion NPCs"

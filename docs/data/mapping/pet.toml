@@ -1,0 +1,45 @@
+target = "content.pet"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Pet/DT_PetInfoDB (row struct PetInfoDT, SDK); PetID is the SpawnSSid of the official Pet_C actors (docs/phase-4/re-mount-pet.md section 24)"
+key = ["item_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Pet/DT_PetInfoDB", row_struct = "PetInfoDT", drop = "PetName|NameShow|Star=names and star rating of the pet window, client UI only;Image|Image_Disable|Image_Big=pictures, client UI only;Status=SDK bool, true in 12 of 45 rows, meaning not traced (open question 3 of pet.md)" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key; equals ItemNum in 45 of 45 rows"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+note = "pet item (content.item(item_id)); 45 of 45 exist in the item tables"
+
+[[column]]
+target = "npc_id"
+source = "PetID"
+ty = "integer"
+note = "the NPC template of the pet's actor (content.npc_template(npc_id)); 45 of 45 exist"
+
+[[column]]
+target = "loot_radius"
+source = "Radius"
+ty = "real"
+note = "cm; 2300 to 6000; the server uses 6000 from the pet for every pet (K238 (4))"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[reference]]
+from = "npc_id"
+to = "content.npc_template(npc_id)"
+kind = "checked"
+expected_violations = 0

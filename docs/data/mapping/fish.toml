@@ -1,0 +1,59 @@
+target = "content.fish"
+kind = "imported"
+status = "verified"
+basis = "41 MMOFishInfo data assets (/Game/MMO/MMOObje/FishSystem/FishAsset/Baliklar) exported read-only from the paks; SDK MMOFishInfo"
+key = ["fish_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "MMOFishInfo", fields = "Name=|DropItem=0|bIsCountable=true|FishWeight=0|WatchMin=5|WatchRate=100|FishExp=100", drop = "Icon|FishMesh=client visuals;Description=client text (the same in all 41)" }
+
+[[column]]
+target = "fish_asset"
+source = "_asset"
+ty = "text"
+note = "object path; fishing areas reference it"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+note = "display name (FText source string)"
+
+[[column]]
+target = "drop_item_id"
+source = "DropItem"
+ty = "integer"
+note = "item given for the catch (FK item)"
+
+[[column]]
+target = "is_countable"
+source = "bIsCountable"
+ty = "boolean"
+note = "Rise bIsCountable; absent in all 41 = native default true (memory dump)"
+
+[[column]]
+target = "fish_weight"
+source = "FishWeight"
+ty = "integer"
+note = "2 (38 fish) or 10 (3)"
+
+[[column]]
+target = "watch_minimum"
+source = "WatchMin"
+ty = "real"
+note = "Rise WatchMin; set in 4 fish (10, 20), the other 37 = native default 5.0"
+
+[[column]]
+target = "watch_rate"
+source = "WatchRate"
+ty = "real"
+note = "5 .. 95"
+
+[[column]]
+target = "fish_experience"
+source = "FishExp"
+ty = "real"
+note = "profession experience per catch; float in Rise (integral values), kept real although N-16 asks bigint for experience (reviewer note); riserehberi lists the same value for 35 of 36 fish"

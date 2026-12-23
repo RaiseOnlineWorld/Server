@@ -1,0 +1,18 @@
+target = "content.item_list"
+kind = "schema_only"
+status = "verified"
+basis = "signature_scan/sqlite_master_game_db.sql: ItemList (structure only; no SDK struct and no loader in the client, K27)"
+origin = "SQLite ItemList"
+
+[[column]]
+target = "item_id"
+original = "Num"
+ty = "integer"
+status = "guessed"
+basis = "column name; same use of Num in ITEMEXT"
+
+[[column]]
+target = "name"
+original = "Name"
+ty = "text"
+nullable = true

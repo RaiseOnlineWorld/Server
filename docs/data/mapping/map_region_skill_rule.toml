@@ -1,0 +1,41 @@
+target = "content.map_region_skill_rule"
+kind = "imported"
+status = "verified"
+basis = "BP_SpecialSkillArea_C in L_CastleDefenceWar (\"Castle Defense War Skill Blocked Area\"): 8 blocked skills (4 Rogue, 4 Mage); SDK SkillDataWithClasses"
+key = ["level_path", "actor_name", "rule_list", "class_list", "list_index"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); proposed snapshot file, needs user approval (14f approval paper D2)"
+extractor = "level_actor"
+params = { part = "region_skill_rule" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "rule_list"
+source = "RuleList"
+ty = "text"
+
+[[column]]
+target = "class_list"
+source = "ClassList"
+ty = "text"
+
+[[column]]
+target = "list_index"
+source = "ListIndex"
+ty = "smallint"
+
+[[column]]
+target = "magic_id"
+source = "MagicId"
+ty = "integer"

@@ -1,0 +1,26 @@
+# COMMENT ON TABLE content.magic_effect_row_copy: server: new; the skill whose effect row stands in for a skill that has none in the build
+target = "content.magic_effect_row_copy"
+kind = "server_owned"
+status = "guessed"
+basis = "K241 (4), K242 (3), K244 (2): the build lacks effect rows that 16 skills name"
+origin = "none"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "the skill of content.magic without the row it names"
+
+[[column]]
+target = "effect_type"
+ty = "smallint"
+note = "2 = content.magic_type_2, 3 = content.magic_type_3, 4 = content.magic_type_4"
+
+[[column]]
+target = "copied_from_magic_id"
+ty = "integer"
+note = "the skill whose row of that type it takes"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "verified, observed or guessed"

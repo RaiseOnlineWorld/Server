@@ -1,0 +1,119 @@
+target = "content.event_calendar"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Event/DT_EventCalender (row struct Event_CalendarDT, SDK): the event calendar the client shows; 14h owns the server schedule"
+key = ["event_key"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Event/DT_EventCalender", row_struct = "Event_CalendarDT", child = "RewardWinner.GiftInfo|RewardLose.GiftInfo|RewardDraw.GiftInfo", drop = "EventImage=calendar picture, client UI only" }
+
+[[column]]
+target = "event_key"
+source = "_row"
+ty = "text"
+note = "one row per event and start time (CrystalFortressWar, CrystalFortressWar1, ...)"
+
+[[column]]
+target = "event_name"
+source = "EventName"
+ty = "text"
+
+[[column]]
+target = "event_day"
+source = "EventDay"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32; 0 in 16 rows, else 2, 3, 5, 6, 7; guessed 0 = every day, else weekday (first day of the week unproven)"
+
+[[column]]
+target = "event_hour"
+source = "EventHour"
+ty = "text"
+note = "FString as in the source ('14', '2'); time zone not in the data"
+
+[[column]]
+target = "event_minute"
+source = "EventMinute"
+ty = "text"
+note = "FString ('00', '30')"
+
+[[column]]
+target = "need_level"
+source = "NeedLevel"
+ty = "text"
+note = "verbatim 'min-max' (e.g. 60-85); consumers parse it, any other form is a load error (event_calendar.md)"
+
+[[column]]
+target = "is_flagged"
+source = "Status"
+ty = "boolean"
+status = "guessed"
+basis = "SDK bool; true only for the 4 Lucky Draw rows; meaning not traced (not 'enabled', or all other events would be off)"
+
+[[column]]
+target = "hours_all"
+source = "HoursAll"
+ty = "text"
+note = "hour and minute together ('1400'); contradicts event_hour in row Sevenfold (22 vs 1400)"
+
+[[column]]
+target = "description_turkish"
+source = "EventDescriptionTR"
+ty = "text"
+
+[[column]]
+target = "description_english"
+source = "EventDescriptionEN"
+ty = "text"
+note = "holds the rules the client shows (e.g. 'First team to reach 50 points wins')"
+
+[[column]]
+target = "winner_experience"
+source = "RewardWinner.experience"
+ty = "bigint"
+note = "int32 in the SDK, bigint by N-16 (experience); 0 in every row"
+
+[[column]]
+target = "winner_gold"
+source = "RewardWinner.Gold"
+ty = "bigint"
+note = "N-16 (money); 0 in every row"
+
+[[column]]
+target = "winner_battle_point"
+source = "RewardWinner.BattlePoint"
+ty = "integer"
+note = "0 in every row"
+
+[[column]]
+target = "loser_experience"
+source = "RewardLose.experience"
+ty = "bigint"
+
+[[column]]
+target = "loser_gold"
+source = "RewardLose.Gold"
+ty = "bigint"
+
+[[column]]
+target = "loser_battle_point"
+source = "RewardLose.BattlePoint"
+ty = "integer"
+
+[[column]]
+target = "draw_experience"
+source = "RewardDraw.experience"
+ty = "bigint"
+
+[[column]]
+target = "draw_gold"
+source = "RewardDraw.Gold"
+ty = "bigint"
+
+[[column]]
+target = "draw_battle_point"
+source = "RewardDraw.BattlePoint"
+ty = "integer"

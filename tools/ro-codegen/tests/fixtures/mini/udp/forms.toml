@@ -1,0 +1,91 @@
+# Every replicated wire form of the model, for the generated-code tests. Not real records.
+[[class]]
+name = "FormsActor_C"
+path = "/Game/Test/FormsActor.FormsActor_C"
+source = "fixture: wire forms"
+status = "verified"
+fields = [
+    { name = "Level", type = "u8", bits = 5, meaning = "level" },
+    { name = "ReplicatedMovement", type = "rep_movement", meaning = "movement", quantization = { location = "round_two_decimals", velocity = "round_whole_number", rotation = "byte_components" } },
+    { name = "RootMotion", type = "root_motion_source_group", meaning = "root motion" },
+]
+
+[[rpc]]
+class = "FormsActor_C"
+name = "ClientAllForms"
+direction = "s2c"
+kind = "client"
+reliable = true
+source = "fixture: wire forms"
+status = "verified"
+params = [
+    { name = "Level", type = "u8", bits = 5 },
+    { name = "Count", type = "i32" },
+    { name = "Stamp", type = "i64" },
+    { name = "Big", type = "u64" },
+    { name = "Neg", type = "i16" },
+    { name = "Role", type = "enum:ENetRole", bits = 3 },
+    { name = "IsReady", type = "bool" },
+    { name = "Ratio", type = "f32" },
+    { name = "Precise", type = "f64" },
+    { name = "Label", type = "fstring" },
+    { name = "Tag", type = "fname" },
+    { name = "Target", type = "object" },
+    { name = "Pos", type = "vector" },
+    { name = "Uv", type = "vector2d" },
+    { name = "LocQ", type = "vector_q" },
+    { name = "LocQ10", type = "vector_q10" },
+    { name = "LocQ100", type = "vector_q100" },
+    { name = "Normal", type = "vector_qnormal" },
+    { name = "Facing", type = "rotator" },
+    { name = "Spin", type = "quat" },
+    { name = "When", type = "date_time" },
+    { name = "NetId", type = "unique_net_id" },
+    { name = "Moves", type = "server_move_packed_bits" },
+    { name = "Response", type = "move_response_packed_bits" },
+    { name = "Visibility", type = "level_visibility_transaction_id" },
+    { name = "Items", type = "array:struct:PazarPreview" },
+    { name = "Scores", type = "array:i32" },
+    { name = "Roles", type = "array:enum:ENetRole", bits = 2 },
+]
+
+# Its type depends on settings of the actor that the catalog cannot express: no codec.
+[[rpc]]
+class = "FormsActor_C"
+name = "ClientMove"
+direction = "s2c"
+source = "fixture: wire forms"
+status = "verified"
+params = [{ name = "Movement", type = "rep_movement" }]
+
+[[nmt]]
+id = 4
+name = "Netspeed"
+direction = "c2s"
+source = "fixture: wire forms"
+status = "verified"
+params = [{ name = "Rate", type = "i32" }]
+
+[[nmt]]
+id = 12
+name = "Skip"
+direction = "c2s"
+source = "fixture: wire forms"
+status = "verified"
+params = [{ name = "PackageGuid", type = "guid" }]
+
+[[nmt]]
+id = 18
+name = "NetGUIDAssign"
+direction = "s2c"
+source = "fixture: wire forms"
+status = "verified"
+params = [{ name = "NetGUID", type = "net_guid" }, { name = "Path", type = "fstring" }]
+
+[[nmt]]
+id = 22
+name = "DestructionInfo"
+direction = "s2c"
+source = "fixture: wire forms"
+status = "verified"
+params = [{ name = "DestructionInfo", type = "unresolved:FActorDestructionInfo" }]

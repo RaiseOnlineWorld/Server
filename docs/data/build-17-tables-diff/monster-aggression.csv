@@ -1,0 +1,92 @@
+npc_id,name,result,old_trigger,new_trigger,levels_2026_12_04,levels_17_read_so_far
+20002,Lizard Dragon,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+20114,Undead Champion,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+20115,Undead Skeleton,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+20116,Ent,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_Dorion,L_Dorion
+20117,Wraith,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_Dorion,L_Dorion
+40001,Troll,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40002,Elder Troll,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40004,Troll Chieftain,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40010,Red Scorpion,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40014,Enraged Beast,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40016,Furious Goblin,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40018,Awful Beast,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40019,Giant Hornet,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40021,Beast,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40023,Stenchbeast,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40024,Orthrus,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40026,Mattas Ice Guard,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40027,Elemental Caster,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40028,Mattas Fire Guard,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40029,Barbarian,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40030,Barbarian Orc,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40031,Frost Soldier,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40032,Poisonous Skeleton,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40033,Frost Warrior,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40034,Frost Knight,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40035,Frost Guard,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40036,Treant,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40037,Fiery Skeleton,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40038,Stalker,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40039,Bandit Mage,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40040,Orlaith,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40041,Beastman Mage,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40042,Axe Brute,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40043,Burning Treant,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40044,Giant Troll,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40045,Gorgon,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40046,Saboteur,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40048,Cyclops,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40049,Dread Cyclops,still set,None NewEnumerator0 0 cm,None NewEnumerator0 0 cm,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40050,Snake Queen,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40051,Dire Troll,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40052,Manticore,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40053,Fat Ogre,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40054,Poisonous Rock,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40055,Charming Centaur,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40056,Harpy,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40057,Flame Rock,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40058,Scavenging Harpy,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40059,Soothsayer,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40060,Ravenous Harpy,switched off,Player NewEnumerator7 500 cm,,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+40061,Harpy Queen,switched off,Player NewEnumerator7 500 cm,,L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55001,Wolf,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55002,Zebra,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55003,Bear,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+55004,Elephant,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+55005,Boar,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55007,Stag,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55008,Leopard,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_65LVLMap L_DeathValleyClassic L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+55009,Tiger,still set,Player NewEnumerator7 500 cm,Player NewEnumerator7 500 cm,L_HaddarLighlands L_HagardCastle L_HagardCastleNew L_LunaskarKingdom L_LunaskarKingdomNew L_ProteanKingdom L_ProteanKingdomNew,L_ProteanKingdomNew
+70001,Tyrant,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70002,Mountain Harpie,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70003,Cunning Harpie,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70004,Crimson Harpie,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70005,Wingrend,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70006,Black Mummy,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70007,Overseer,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70008,Archdemon,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70009,Gloomgong,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70010,Undead King,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70011,Venom Golem,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70012,Gaze branch,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70013,Iron Thorn,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70014,Vampiric Bat,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70015,Stinger,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70016,Gravecrawler,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70017,Graveguard,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70018,Dread Servant,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70019,Runic Golem,switched off,Player NewEnumerator7 800 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70020,Lizardman,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70022,Ogre Beast,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70023,Hellfire,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70025,Lord of the Undead,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70026,Bone Dragon,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70027,Orc Commander,switched off,Player NewEnumerator7 500 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70029,Xayroth,switched off,Player NewEnumerator0 200 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70030,Rhoc,switched off,Player NewEnumerator0 200 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70031,Earth Golem,switched off,Player NewEnumerator0 200 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70032,Paralyzed Dragonkin,switched off,Player NewEnumerator0 200 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,
+70033,Bael,switched off,Player NewEnumerator0 200 cm,,L_DeathValleyClassic L_IsleOfConquest_Revize,
+70035,Paralyzed Dragonkin,switched off,Player NewEnumerator0 200 cm,,L_DeathValleyClassic,
+70036,Paralyzed Dragonkin,switched off,Player NewEnumerator0 200 cm,,L_HaddarLighlands L_HagardCastle L_HagardCastleNew,

@@ -1,0 +1,33 @@
+target = "content.collection_race"
+kind = "schema_only"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Event/DT_CollectionRaceInfo (row struct RiseDataAssetList, SDK); the referenced CollectionRaceAsset holds the rules (not exported yet). The DataTable is gone from the client since 17.0.0 (2026-12-17), so nothing fills the table any more"
+origin = "pak DataTable DT_CollectionRaceInfo of build 2026-12-04"
+
+[[column]]
+target = "collection_race_key"
+original = "row name of DT_CollectionRaceInfo"
+ty = "text"
+
+[[column]]
+target = "asset_path"
+original = "AssetData"
+ty = "text"
+note = "CollectionRaceAsset the client sends and shows (Dorion_Kill_Basic)"
+
+[[column]]
+target = "description"
+original = "Description"
+ty = "text"
+
+[[column]]
+target = "is_active_asset"
+original = "IsActiveAsset"
+ty = "boolean"
+
+[[column]]
+target = "asset_type_group"
+original = "AssetTypeGroup"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32; 7000 in the one row, the Dorion zone number; in the other RiseDataAssetList tables it groups assets (0/1 craft menu, 1..5 item changer)"

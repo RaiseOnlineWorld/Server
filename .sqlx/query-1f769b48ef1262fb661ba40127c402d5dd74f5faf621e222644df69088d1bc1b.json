@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.cash_shop_order\n         SET delivered_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond',\n             delivered_character_id = $4\n         WHERE cash_shop_order_id = $1 AND coalesce(recipient_account_id, account_id) = $2\n           AND cash_shop_product_id = $3 AND delivered_at IS NULL\n           AND reward_item_id IS NOT DISTINCT FROM $6::integer\n           AND $2 = (SELECT account_id FROM game.character WHERE character_id = $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1f769b48ef1262fb661ba40127c402d5dd74f5faf621e222644df69088d1bc1b"
+}

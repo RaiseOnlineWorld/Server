@@ -1,0 +1,30 @@
+target = "content.crafting_recipe_list"
+kind = "imported"
+status = "verified"
+basis = "six pak DataTables with row struct CraftExchangeList (14g classification); 3,309 rows"
+key = ["list_table", "row_name"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "pak DataTable (14g pak_datatable extractor), not a client SQLite table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Crafting/DT_CraftExchange_AArvadDB|/Game/MMO/DataTables/Crafting/DT_CraftExchange_DefaultDB|/Game/MMO/DataTables/Crafting/DT_CraftExchange_GalantisDB|/Game/MMO/DataTables/Crafting/DT_CraftExchange_TestServerDB|/Game/MMO/DataTables/Crafting/DT_CraftExchange_TournamentDB|/Game/MMO/DataTables/Crafting/DT_NonCareer_Craft_ExchangeDB", row_struct = "CraftExchangeList" }
+
+[[column]]
+target = "list_table"
+source = "_table"
+ty = "text"
+note = "DataTable name = server profile list"
+
+[[column]]
+target = "row_name"
+source = "_row"
+ty = "text"
+note = "row key"
+
+[[column]]
+target = "recipe_asset"
+source = "CraftExchangeInfo"
+ty = "text"
+nullable = true
+note = "recipe (FK crafting_recipe); NULL in 1 row (NewRow_810 of the non-career list is empty)"

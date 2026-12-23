@@ -1,0 +1,40 @@
+target = "content.map_gate_destination"
+kind = "imported"
+status = "verified"
+basis = "GateActor_*.GateListName of the client levels (140 entries); all match a DT_TeleportGateInfoDB row name ignoring case (106 exactly)"
+key = ["level_path", "actor_name", "list_index"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); proposed snapshot file, needs user approval (14f approval paper D2)"
+extractor = "level_actor"
+params = { part = "gate_destination" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "list_index"
+source = "GateListIndex"
+ty = "smallint"
+
+[[column]]
+target = "destination_name"
+source = "GateListName"
+ty = "text"
+
+# map_gate_destination.md section 3: destination_name -> content.teleport_gate (group 14g), no key.
+# Rise compares the names case-insensitively (FName); the checked reference compares exactly, so the
+# 34 rows whose spelling differs only in case are counted (140/140 resolve ignoring case)
+[[reference]]
+from = "destination_name"
+to = "content.teleport_gate(gate_name)"
+kind = "checked"
+expected_violations = 34

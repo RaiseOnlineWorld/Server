@@ -1,0 +1,664 @@
+target = "content.item_set"
+kind = "imported"
+status = "verified"
+basis = "client RAM table read from a full memory dump of build 2026-12-04 (ram-table-extraction); identical to live_ram_SET_ITEM.jsonl in all 5995 rows"
+key = ["item_set_id"]
+
+[[source]]
+file = "dump_ram_SET_ITEM.jsonl"
+table = "SET_ITEM"
+
+[[column]]
+target = "item_set_id"
+source = "SetIndex"
+ty = "integer"
+note = "set_number x 10000 + sum of the weights of the worn pieces, or an item_id (bonus of that single item)"
+
+[[column]]
+target = "set_real_id"
+source = "SetRealID"
+ty = "integer"
+status = "guessed"
+basis = "the client keeps a second map keyed by it; what it selects there is not proven"
+note = "SetIndex / 10000 for jewelry sets, the set number for armor sets; 0 or 8 or 23 on item rows"
+
+[[column]]
+target = "set_name"
+source = "SetName"
+ty = "text"
+note = "internal name; names the pieces that are worn, or the item"
+
+[[column]]
+target = "health_bonus"
+source = "HPBonus"
+ty = "integer"
+note = "maximum HP bonus"
+
+[[column]]
+target = "mana_bonus"
+source = "MPBonus"
+ty = "integer"
+note = "maximum MP bonus"
+
+[[column]]
+target = "strength_bonus"
+source = "StrengthBonus"
+ty = "integer"
+note = "strength bonus"
+
+[[column]]
+target = "stamina_bonus"
+source = "StaminaBonus"
+ty = "integer"
+note = "stamina bonus"
+
+[[column]]
+target = "dexterity_bonus"
+source = "DexterityBonus"
+ty = "integer"
+note = "dexterity bonus"
+
+[[column]]
+target = "intelligence_bonus"
+source = "IntelBonus"
+ty = "integer"
+note = "intelligence bonus"
+
+[[column]]
+target = "charisma_bonus"
+source = "CharismaBonus"
+ty = "integer"
+note = "charisma bonus"
+
+[[column]]
+target = "flame_resistance"
+source = "FlameResistance"
+ty = "integer"
+note = "fire resistance bonus"
+
+[[column]]
+target = "glacier_resistance"
+source = "GlacierResistance"
+ty = "integer"
+note = "ice resistance bonus"
+
+[[column]]
+target = "lightning_resistance"
+source = "LightningResistance"
+ty = "integer"
+note = "lightning resistance bonus"
+
+[[column]]
+target = "poison_resistance"
+source = "PoisonResistance"
+ty = "integer"
+note = "poison resistance bonus"
+
+[[column]]
+target = "magic_resistance"
+source = "MagicResistance"
+ty = "integer"
+note = "magic resistance bonus"
+
+[[column]]
+target = "curse_resistance"
+source = "CurseResistance"
+ty = "integer"
+note = "curse resistance bonus"
+
+[[column]]
+target = "experience_bonus_percent"
+source = "XPBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+note = "experience bonus"
+
+[[column]]
+target = "coin_bonus_percent"
+source = "CoinBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+note = "coin bonus"
+
+[[column]]
+target = "attack_bonus_percent"
+source = "APBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+note = "attack power bonus"
+
+[[column]]
+target = "attack_bonus_class_type"
+source = "APBonusClassType"
+ty = "integer"
+status = "guessed"
+basis = "used by one test row only (value 2)"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "attack_bonus_class_percent"
+source = "APBonusClassPercent"
+ty = "integer"
+unit = "percent_x1"
+note = "attack power bonus against the class in ap_bonus_class_type"
+
+[[column]]
+target = "defense_bonus"
+source = "ACBonus"
+ty = "integer"
+note = "physical defense bonus"
+
+[[column]]
+target = "defense_bonus_class_type"
+source = "ACBonusClassType"
+ty = "integer"
+status = "guessed"
+basis = "used by one test row only (value 2)"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "defense_bonus_class_percent"
+source = "ACBonusClassPercent"
+ty = "integer"
+unit = "percent_x1"
+note = "defense bonus against the class in ac_bonus_class_type"
+
+[[column]]
+target = "maximum_weight_bonus"
+source = "MaxWeightBonus"
+ty = "integer"
+note = "maximum weight bonus"
+
+[[column]]
+target = "national_point_bonus"
+source = "NPBonus"
+ty = "integer"
+status = "guessed"
+basis = "NP is not spelled out in the schema or the SDK; national points is the KO meaning (HDKO), so the name is guessed"
+note = "bonus to national points"
+
+[[column]]
+target = "attack_bonus_family_1"
+source = "FamilyAp1"
+ty = "integer"
+note = "monster family of attack bonus 1; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "attack_bonus_against_family_1"
+source = "FamilyApBonus1"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against the family in attack_bonus_family_1"
+
+[[column]]
+target = "attack_bonus_family_2"
+source = "FamilyAp2"
+ty = "integer"
+note = "monster family of attack bonus 2; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "attack_bonus_against_family_2"
+source = "FamilyApBonus2"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against the family in attack_bonus_family_2"
+
+[[column]]
+target = "attack_bonus_family_3"
+source = "FamilyAp3"
+ty = "integer"
+note = "monster family of attack bonus 3; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "attack_bonus_against_family_3"
+source = "FamilyApBonus3"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against the family in attack_bonus_family_3"
+
+[[column]]
+target = "attack_bonus_family_4"
+source = "FamilyAp4"
+ty = "integer"
+note = "monster family of attack bonus 4; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "attack_bonus_against_family_4"
+source = "FamilyApBonus4"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against the family in attack_bonus_family_4"
+
+[[column]]
+target = "defense_bonus_family_1"
+source = "FamilyAc1"
+ty = "integer"
+note = "monster family of defense bonus 1; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "defense_bonus_against_family_1"
+source = "FamilyAcBonus1"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against the family in defense_bonus_family_1"
+
+[[column]]
+target = "defense_bonus_family_2"
+source = "FamilyAc2"
+ty = "integer"
+note = "monster family of defense bonus 2; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "defense_bonus_against_family_2"
+source = "FamilyAcBonus2"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against the family in defense_bonus_family_2"
+
+[[column]]
+target = "defense_bonus_family_3"
+source = "FamilyAc3"
+ty = "integer"
+note = "monster family of defense bonus 3; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "defense_bonus_against_family_3"
+source = "FamilyAcBonus3"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against the family in defense_bonus_family_3"
+
+[[column]]
+target = "defense_bonus_family_4"
+source = "FamilyAc4"
+ty = "integer"
+note = "monster family of defense bonus 4; MonstersFamilyGroup, 0 = none; one test row holds 2, which is no member, so no enum is bound"
+
+[[column]]
+target = "defense_bonus_against_family_4"
+source = "FamilyAcBonus4"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against the family in defense_bonus_family_4"
+
+[[column]]
+target = "all_family_attack_bonus"
+source = "FamilyAllApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against all monster families"
+
+[[column]]
+target = "all_family_defense_bonus"
+source = "FamilyAllACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against all monster families"
+
+[[column]]
+target = "boss_attack_bonus"
+source = "FamilyBossApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against bosses"
+
+[[column]]
+target = "boss_defense_bonus"
+source = "FamilyBossACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against bosses"
+
+[[column]]
+target = "warrior_attack_bonus"
+source = "WarriorApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against warriors"
+
+[[column]]
+target = "warrior_defense_bonus"
+source = "WarriorACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against warriors"
+
+[[column]]
+target = "rogue_attack_bonus"
+source = "RougueApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against rogues"
+
+[[column]]
+target = "rogue_defense_bonus"
+source = "RougueACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against rogues"
+
+[[column]]
+target = "mage_attack_bonus"
+source = "MageApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against mages"
+
+[[column]]
+target = "mage_defense_bonus"
+source = "MageACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against mages"
+
+[[column]]
+target = "priest_attack_bonus"
+source = "PrestApBonus"
+ty = "integer"
+unit = "unresolved"
+note = "attack bonus against priests"
+
+[[column]]
+target = "priest_defense_bonus"
+source = "PrestACBonus"
+ty = "integer"
+unit = "unresolved"
+note = "defense bonus against priests"
+
+[[column]]
+target = "health_drain_bonus"
+source = "HPDrainBonus"
+ty = "integer"
+unit = "unresolved"
+note = "HP drain bonus"
+
+[[column]]
+target = "mana_drain_bonus"
+source = "MPDrainBonus"
+ty = "integer"
+unit = "unresolved"
+note = "MP drain bonus"
+
+[[column]]
+target = "mana_damage_bonus"
+source = "MPDamageBonus"
+ty = "integer"
+unit = "unresolved"
+note = "MP damage bonus"
+
+[[column]]
+target = "increase_drop_rate"
+source = "IncDropRate"
+ty = "integer"
+unit = "unresolved"
+note = "drop rate increase"
+
+[[column]]
+target = "increase_speed_debuff_rate"
+source = "IncSpeedDebuffRate"
+ty = "integer"
+unit = "unresolved"
+note = "increase of own speed debuffs"
+
+[[column]]
+target = "decrease_speed_debuff_rate"
+source = "DecSpeedDebuffRate"
+ty = "integer"
+unit = "unresolved"
+note = "decrease of received speed debuffs"
+
+[[column]]
+target = "increase_health_regeneration_value"
+source = "IncHPRegenValue"
+ty = "integer"
+note = "HP regeneration amount"
+
+[[column]]
+target = "increase_health_potion_recovery_success_rate"
+source = "IncHPPotionRecoverySuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of inc_hp_potion_recovery"
+
+[[column]]
+target = "increase_health_potion_recovery"
+source = "IncHPPotionRecovery"
+ty = "integer"
+unit = "unresolved"
+note = "extra HP from potions"
+
+[[column]]
+target = "increase_mana_regeneration_value"
+source = "IncMPRegenValue"
+ty = "integer"
+note = "MP regeneration amount"
+
+[[column]]
+target = "increase_mana_potion_recovery_success_rate"
+source = "IncMPPotionRecoverySuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of inc_mp_potion_recovery"
+
+[[column]]
+target = "increase_mana_potion_recovery"
+source = "IncMPPotionRecovery"
+ty = "integer"
+unit = "unresolved"
+note = "extra MP from potions"
+
+[[column]]
+target = "increase_damage_success_rate"
+source = "IncDamageSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of inc_damage_rate"
+
+[[column]]
+target = "increase_damage_rate"
+source = "IncDamageRate"
+ty = "integer"
+unit = "unresolved"
+note = "damage increase"
+
+[[column]]
+target = "increase_mount_speed"
+source = "IncMountSpeed"
+ty = "integer"
+note = "mount speed increase"
+
+[[column]]
+target = "increase_health_regeneration_success_rate"
+source = "IncHPRegenSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of HP regeneration"
+
+[[column]]
+target = "increase_health_regeneration_rate"
+source = "IncHPRegenRate"
+ty = "integer"
+unit = "unresolved"
+note = "HP regeneration rate"
+
+[[column]]
+target = "increase_mana_regeneration_success_rate"
+source = "IncMPRegenSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of MP regeneration"
+
+[[column]]
+target = "increase_mana_regeneration_rate"
+source = "IncMPRegenRate"
+ty = "integer"
+unit = "unresolved"
+note = "MP regeneration rate"
+
+[[column]]
+target = "increase_upgrade_rate"
+source = "IncUpgradeRate"
+ty = "integer"
+unit = "unresolved"
+note = "upgrade success increase"
+
+[[column]]
+target = "increase_rewindable_upgrade_rate"
+source = "IncRewindableUpgradeRate"
+ty = "integer"
+unit = "unresolved"
+note = "rewindable upgrade success increase"
+
+[[column]]
+target = "increase_dungeon_monster_damage_rate"
+source = "IncDungeonMonsterDamageRate"
+ty = "integer"
+unit = "unresolved"
+note = "damage increase against dungeon monsters"
+
+[[column]]
+target = "increase_party_member_experience_rate"
+source = "IncreaseXPPartyMemberRate"
+ty = "integer"
+unit = "unresolved"
+note = "experience increase for party members"
+
+[[column]]
+target = "trigger_extras_id"
+source = "TriggerExtrasID"
+ty = "integer"
+status = "guessed"
+basis = "values 1001..1041 resolve neither to DT_TriggerSkillPoolWithItem nor to MAGIC_TRIGGER"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "use_skill_at_health_10"
+source = "UseSkillHP10"
+ty = "integer"
+note = "magic used when health falls to 10 %; magic_id (content.magic), 0 = none"
+
+[[column]]
+target = "use_skill_at_health_20"
+source = "UseSkillHP20"
+ty = "integer"
+note = "magic used when health falls to 20 %; magic_id (content.magic), 0 = none"
+
+[[column]]
+target = "receive_damage_skill_monster"
+source = "ReceiveDamageSkillMonster"
+ty = "integer"
+note = "effect when damage is received from or to a monster: magic_id (content.magic), or a TriggerID 1..13 of DT_TriggerSkillPoolWithItem for values below 1000000; 0 = none"
+
+[[column]]
+target = "receive_damage_success_rate_monster"
+source = "ReceiveDamageSuccessRateMonster"
+ty = "integer"
+unit = "unresolved"
+note = "chance of receive_damage_skill_monster"
+
+[[column]]
+target = "receive_damage_skill_player"
+source = "ReceiveDamageSkillPlayer"
+ty = "integer"
+note = "effect when damage is received from or to a player: magic_id (content.magic), or a TriggerID 1..13 of DT_TriggerSkillPoolWithItem for values below 1000000; 0 = none"
+
+[[column]]
+target = "receive_damage_success_rate_player"
+source = "ReceiveDamageSuccessRatePlayer"
+ty = "integer"
+unit = "unresolved"
+note = "chance of receive_damage_skill_player"
+
+[[column]]
+target = "cause_damage_skill_monster"
+source = "CauseDamageSkillMonster"
+ty = "integer"
+note = "effect when damage is caused from or to a monster: magic_id (content.magic), or a TriggerID 1..13 of DT_TriggerSkillPoolWithItem for values below 1000000; 0 = none"
+
+[[column]]
+target = "cause_damage_success_rate_monster"
+source = "CauseDamageSuccessRateMonster"
+ty = "integer"
+unit = "unresolved"
+note = "chance of cause_damage_skill_monster"
+
+[[column]]
+target = "cause_damage_skill_player"
+source = "CauseDamageSkillPlayer"
+ty = "integer"
+note = "effect when damage is caused from or to a player: magic_id (content.magic), or a TriggerID 1..13 of DT_TriggerSkillPoolWithItem for values below 1000000; 0 = none"
+
+[[column]]
+target = "cause_damage_success_rate_player"
+source = "CauseDamageSuccessRatePlayer"
+ty = "integer"
+unit = "unresolved"
+note = "chance of cause_damage_skill_player"
+
+[[column]]
+target = "use_automatic_anti_defense_skill"
+source = "UseAutomaticAntiDefSkill"
+ty = "integer"
+note = "magic used automatically; magic_id (content.magic), 0 = none"
+
+[[column]]
+target = "reduce_debuff_duration_percent"
+source = "ReduceDebuffDurationPct"
+ty = "integer"
+unit = "percent_x1"
+note = "debuff duration reduction"
+
+[[column]]
+target = "health_leech_success_rate"
+source = "HPLeechSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of HP drain; default 10000"
+
+[[column]]
+target = "mana_leech_success_rate"
+source = "MPLeechSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of MP drain; default 10000"
+
+[[column]]
+target = "mana_burn_success_rate"
+source = "MPBurnSuccessRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of MP damage; default 10000"
+
+[[column]]
+target = "gathering_bonus_group"
+source = "GatheringBonusGroup"
+ty = "integer"
+note = "gathering type the bonus applies to (GATHERING_BONUS.gathering_type 1..18); one row holds 100"
+
+[[column]]
+target = "gathering_bonus_rate"
+source = "GatheringBonusRate"
+ty = "integer"
+unit = "unresolved"
+note = "gathering bonus"
+
+[[column]]
+target = "gathering_double_drop_rate"
+source = "GatheringDoubleDropRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of double gathering drop; schema CHECK 0..10000"
+
+[[column]]
+target = "gathering_double_experience_rate"
+source = "GatheringDoubleXPRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of double gathering experience; schema CHECK 0..10000"
+
+[[column]]
+target = "crafting_double_experience_rate"
+source = "CraftingDoubleXPRate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of double crafting experience; schema CHECK 0..10000"

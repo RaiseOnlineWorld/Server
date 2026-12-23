@@ -1,0 +1,72 @@
+target = "content.map_gathering_node_drop"
+kind = "imported"
+status = "verified"
+basis = "3,387 placed actors of the 94 NativeObjectBaseActor_C subclasses in 14 client levels, exported read-only from the paks with the pinned provider (profession-sources.md section 2a); value = level instance, else Blueprint class default chain (class > BP_*Base_C > NativeObjectBaseActor_C), else the native NativeObjeActor default read from the memory dump; SDK CarftDropItem {ItemId, FlagItem ItemFlag, Duration, ExpirationTime, RentalTime}"
+key = ["level_path", "actor_name", "tool_position", "position"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "gathering_node_drop" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "tool_position"
+source = "_tool_index"
+ty = "smallint"
+note = "position of the tool in PlayerEquipItems"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position in DropItem"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "weak: the list may only be the candidate or display list; the official server probably draws from its own GATHERING_ITEM / GATHERING_ITEM_GROUP tables, which carry rate, count, rune, secondary and sub-group drops that the node list lacks (approval paper D7); repetition as weight is a fallback only"
+note = "item of the node drop list; the list has no rate and repeats items (Worm 650007010 x20 on an excavation site); NULL where 0 (80 entries)"
+
+[[column]]
+target = "item_flag"
+source = "FlagItem"
+ty = "smallint"
+enum = "ItemFlag"
+note = "flag of the given item (10 NOT_TRADEMERCHANT in 889, else none)"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+note = "item duration (0 in all)"
+
+[[column]]
+target = "expiration_time"
+source = "ExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "item expiry (0 in all)"
+
+[[column]]
+target = "rental_time"
+source = "RentalTime"
+ty = "integer"
+unit = "unresolved"
+note = "rental time (0 in all)"

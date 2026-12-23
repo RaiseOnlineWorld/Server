@@ -1,0 +1,64 @@
+# Frame manifest of `ro-pcap convert-combat` for the movement states of the monsters killed in K4 to
+# K7 of the official capture of 2026-12-10 22:05 (Phase 3 Task 20, the monster movement golden;
+# docs/phase-3/observation-offline.md §1.6 for the kills). Each kill lists the server's attack event
+# 0x06 of the kill (it names the attacker and the monster) and six s2c 0x02/0x02 states of the
+# monster, each the only 0x02/0x02 record of its frame: two moving straight (sync flags 171), two
+# moving and turning (43) and two settled (235), the forms the server writes for a spawned NPC.
+# Frames are Wireshark frame numbers of the capture named below; `spawn` is the frame of the s2c
+# 0x03/0x05 list that announced the monster (as manifest-s3.toml). The manifest holds no value of
+# any record.
+build = "2026-12-04"
+capture = "proxy-20261210-220526_00001_20261210220537.pcapng"
+tag = "s3moves"
+
+[[kill]]
+id = "K4"
+spawn = 5386
+records = [
+    "s2c 11891 0x06",
+    "s2c 2233 0x02/0x02",
+    "s2c 2262 0x02/0x02",
+    "s2c 5115 0x02/0x02",
+    "s2c 5413 0x02/0x02",
+    "s2c 4433 0x02/0x02",
+    "s2c 5544 0x02/0x02",
+]
+
+[[kill]]
+id = "K5"
+spawn = 4842
+records = [
+    "s2c 12732 0x06",
+    "s2c 3749 0x02/0x02",
+    "s2c 3771 0x02/0x02",
+    "s2c 3465 0x02/0x02",
+    "s2c 5691 0x02/0x02",
+    "s2c 222091 0x02/0x02",
+    "s2c 225712 0x02/0x02",
+]
+
+[[kill]]
+id = "K6"
+spawn = 2240
+records = [
+    "s2c 13348 0x06",
+    "s2c 2666 0x02/0x02",
+    "s2c 3708 0x02/0x02",
+    "s2c 2584 0x02/0x02",
+    "s2c 4761 0x02/0x02",
+    "s2c 2802 0x02/0x02",
+    "s2c 5370 0x02/0x02",
+]
+
+[[kill]]
+id = "K7"
+spawn = 5660
+records = [
+    "s2c 13806 0x06",
+    "s2c 2883 0x02/0x02",
+    "s2c 2918 0x02/0x02",
+    "s2c 4891 0x02/0x02",
+    "s2c 4956 0x02/0x02",
+    "s2c 2169 0x02/0x02",
+    "s2c 3715 0x02/0x02",
+]

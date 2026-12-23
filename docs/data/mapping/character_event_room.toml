@@ -1,0 +1,61 @@
+target = "game.character_event_room"
+kind = "dynamic"
+status = "verified"
+basis = "fields are the six PlayerInfoDb members that 14a keeps out of game.character (user decision: a separate record designed by 14h)"
+origin = "SDK PlayerInfoDb {OldZone, RoomID, EventId, PRoomType, TeamNumber, PvPGold}; TCPServerLoginTeleportSession"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "Character (foreign key, 14a); one room at a time. Basis: owner of PlayerInfoDb"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new; links the record to the room so a closed run can release it"
+note = "Run of the room (foreign key)"
+
+[[column]]
+target = "old_zone_id"
+ty = "integer"
+original = "OldZone"
+note = "Zone the character came from and returns to. Basis: int32"
+
+[[column]]
+target = "room_id"
+ty = "integer"
+original = "RoomID"
+note = "Room number. Basis: int32"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+original = "EventId"
+note = "Event of the room. Basis: int32"
+
+[[column]]
+target = "room_type"
+ty = "smallint"
+original = "PRoomType"
+enum = "RoomType"
+note = "Type of the room. Basis: enum RoomType (uint8)"
+
+[[column]]
+target = "team_number"
+ty = "smallint"
+original = "TeamNumber"
+note = "Team inside the room (0 outside team events, per the 0x03 teamId field). Basis: uint8 → smallint (N-18)"
+
+[[column]]
+target = "pvp_gold"
+ty = "bigint"
+original = "PvPGold"
+note = "PvP gold carried in the room (number in an FString); money: checked arithmetic. Basis: N-16: FString number → bigint; meaning of the amount in the room not traced"
+
+[[column]]
+target = "entered_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "Entry time"

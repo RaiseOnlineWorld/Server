@@ -1,0 +1,278 @@
+# Build-specific frame kind of each phase 1 server-to-client TCP message (K94 P3, R-PROTO-11).
+# Base records and the meaning of the values: catalog/tcp/frame_types.toml.
+
+[[constant]]
+name = "TCP_FRAME_TYPE_LOGIN_SUB_TUNNEL"
+value = { str = "cipher" }
+source = "prototype docs/opcode-examples.md \"0x78 LOGIN_SUB_TUNNEL (s2c, 20B wire, type=0)\"; data/tcp-reply-plan.json frameType 0; sent before the cipher starts (fact tcp.cipher.nonce_frame_before_start)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_LOGIN_RESULT"
+value = { str = "cipher" }
+source = "prototype docs/opcode-examples.md \"0x01 LOGIN_RESULT (s2c, 46B wire, type=0 enc)\"; data/tcp-reply-plan.json frameType 0"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ZONE_INFO"
+value = { str = "cipher" }
+source = "prototype data/tcp-reply-plan.json frame 1448 type 0; docs/opcode-examples.md \"0x35 ZONE_INFO (type=0 enc)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_WEIGHT_UPDATE"
+value = { str = "cipher" }
+source = "prototype data/tcp-reply-plan.json: 11 frames type 0 (1490 login burst, 0x29 equip replies); docs/opcode-examples.md \"0x12 (type=0 enc)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHAR_STATE_ATTR_DELTA"
+value = { str = "cipher" }
+source = "prototype data/tcp-reply-plan.json: 7 frames type 0 (1490, 2217, 2351, ...); docs/opcode-examples.md \"0x13 (type=0 enc)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PONG"
+value = { str = "cipher" }
+source = "prototype data/tcp-reply-plan.json: 6 replies frameType 0; docs/opcode-examples.md \"0x80 PING/PONG (type=0 enc)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_POSITION_SMOOTHSYNC_BROADCAST"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: 94 frames type 1 (3403, 3419, ...); docs/opcode-examples.md \"0x02 POSITION_BROADCAST (type=0x01 plain)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_INIT_TRANSFORM"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json frame 3387 type 1; docs/opcode-examples.md \"0x05 ACTOR_INIT (type=0x01 plain)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_HP_UPDATE"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json frames 1490, 5399 type 1 (capture zone-20261204-141121-multi); K94 P3 (0x08 leaves as type 1). docs/opcode-examples.md lists one 14-byte 0x08/0x00 variant with type 0 from another capture: not followed (K94 P3)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_MP_UPDATE"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: 11 frames type 1 (1483, 1490, 3249, ...); docs/opcode-examples.md \"0x08 (type=0x01 plain)\"; K94 P3"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_STATE_DELTA"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json frames 3144, 6627, 6739 type 1"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SKILL_EFFECT"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json frames 3766, 4395, 4411 type 1"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_STATE_FLAG_BROADCAST"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: 4 frames type 1 (4376, 5881, 6097, ...)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: 4 frames type 1 (3533, 4081, 4227, ...)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EQUIP_ITEM_VISUAL_MULTICAST"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: 8 frames type 1 (2217, 2342, 2351, ...); docs/opcode-examples.md \"0x29 (type=0x01 plain)\""
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ZLIB_ENVELOPE_S2C"
+value = { str = "plain" }
+source = "fact tcp.frame.type_plain: the client forces type 1 for compressed frames (0x1456CA530); 282 captured compressed s2c frames"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_COMPACT"
+value = { str = "compressed" }
+source = "fact tcp.zlib.server_compressed_opcode_actor_spawn (every 0x03 payload of 121 bytes or more is compressed, 272 frames; the largest uncompressed one has 90 bytes); prototype docs/opcode-examples.md \"0x03 ACTOR_SPAWN_SELF (57B wire, type=0 enc, 50B plain)\": a compact record stays below the threshold"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_SELF_FULL"
+value = { str = "compressed" }
+source = "fact tcp.zlib.server_compressed_opcode_actor_spawn (every 0x03 payload of 121 bytes or more is compressed, 272 frames; the largest uncompressed one has 90 bytes)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_FULL_LIST"
+value = { str = "compressed" }
+source = "fact tcp.zlib.server_compressed_opcode_actor_spawn (every 0x03 payload of 121 bytes or more is compressed, 272 frames; the largest uncompressed one has 90 bytes)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+value = { str = "compressed" }
+source = "fact tcp.zlib.server_compressed_opcode_actor_spawn (every 0x03 payload of 121 bytes or more is compressed, 272 frames; the largest uncompressed one has 90 bytes)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_FULL_SYNC"
+value = { str = "compressed" }
+source = "fact tcp.zlib.server_compressed_opcode_inventory_sync (every 0x31 payload is compressed, 8 frames of 5662 to 12639 bytes)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_TOWN_TELEPORT_REJECT"
+value = { str = "cipher" }
+source = "never captured (Phase 2 Task 25): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x80), while its plain messages are actor state and broadcasts (0x02, 0x05, 0x08, 0x09, 0x14, 0x18, 0x19, 0x29); docs/phase-2/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MAX_WALK_SPEED_SET"
+value = { str = "plain" }
+source = "never captured (Phase 2 Task 23): the client accepts either kind for any opcode (0x1456C6920); plain like the official server's other actor-state messages (0x02, 0x05, 0x08, 0x09, 0x14, 0x18, 0x19, 0x29), while its cipher messages are per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x80); docs/phase-2/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER"
+value = { str = "cipher" }
+source = "official session 2 (captures/session2-game.pcapng, Lunaskar zone TCP): frames 20903 and 33553, both 0x27/0x15, have frame type 0 (encrypted) and decrypt with the session's cipher (decoded locally, K125)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_MOVE_STACK_RESULT"
+value = { str = "cipher" }
+source = "Phase 3 Task 19: captured in the official session 2026-12-12 (frames 206494..207059, the answers to five c2s 0x30 moves), but ro-pcap walk-tcp keeps no frame type, so the kind is not read: the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x80); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_INVENTORY_REFRESH"
+value = { str = "cipher" }
+source = "Phase 3 Task 19: never captured; the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x80); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_EQUIP_ITEM_RESULT"
+value = { str = "cipher" }
+source = "Phase 3 Task 22: prototype data/tcp-reply-plan.json (pcap D4-D, zone-20261204-141121): both s2c 0x29/0x01 answers to c2s 0x29/0x01 have frame type 0 (encrypted), like their 0x12 and 0x13/0x02"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_UNEQUIP_ITEM_RESULT"
+value = { str = "cipher" }
+source = "Phase 3 Task 22: prototype data/tcp-reply-plan.json (pcap D4-D): all four s2c 0x29/0x03 answers to c2s 0x29/0x00 have frame type 0 (encrypted)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_SELF"
+value = { str = "cipher" }
+source = "Phase 3 Task 22: captured (official session 2026-12-12, 1,493 records; the Task 15a kill fixtures) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x29/0x01, 0x29/0x03); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ITEM_DURABILITY_UPDATE_ACTOR"
+value = { str = "cipher" }
+source = "Phase 3 Task 22: never captured; the client accepts either kind for any opcode (0x1456C6920); cipher like the self form; docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_NAME_MESSAGE_HP_2"
+value = { str = "cipher" }
+source = "official sessions of 2026-12-12 with this build: 1206 cipher frames (docs/phase-4/re-c3-recordings.md section 4)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_ATTACK_EVENT"
+value = { str = "plain" }
+source = "Phase 3 Task 24: captured (11 kills of the Task 15a fixtures, 30 hits of 2026-12-12) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); plain like the actor-state records of the same segment (0x08, 0x14, 0x18, 0x19); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_ATTACK_RESULT"
+value = { str = "cipher" }
+source = "prototype data/tcp-reply-plan.json: the 7 s2c 0x20 replies to c2s 0x19 carry frame type 0 (cipher), as the s2c 0x19 of the same plan carry type 1 (plain, TCP_FRAME_TYPE_SKILL_CAST_PHASE_BROADCAST); Phase 3 Task 25"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_TIME_DAMAGE_SELF"
+value = { str = "cipher" }
+source = "Phase 3 Task 25: captured (the monsters' curses on the Priest, official session 2026-12-12, official-session-mining.md 3) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x20, 0x80); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE3_STUN_ACTOR"
+value = { str = "plain" }
+source = "Phase 4 Task 38c: never captured; the client accepts either kind for any opcode (0x1456C6920); plain like the official server's other records about an actor to its observers (0x23, 0x14, 0x19); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE"
+value = { str = "cipher" }
+source = "Phase 3 Task 25: never captured; the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's per-player replies (0x01, 0x35, 0x12, 0x13/0x02, 0x20, 0x80); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_ATTACK_ARROW_APPLY"
+value = { str = "plain" }
+source = "Phase 3 Task 25b: captured (42 frames of another player's arrows, official session 2026-12-12, official-session-mining.md 13) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); plain like the broadcasts of the same cast (0x19, 0x14); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: the s2c 0x23 MAGIC_TYPE4_DAMAGE frames of the plan carry frame type 1 (plain); Phase 3 Task 28"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_BP_U8_U32_U8_UPDATE"
+value = { str = "cipher" }
+source = "official sessions of 2026-12-12 with this build: 113 cipher frames (docs/phase-4/re-c3-recordings.md section 4); the prototype's reply plan had plain, its own frames, not the official server's"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_STATUS_UPDATE"
+value = { str = "plain" }
+source = "prototype data/tcp-reply-plan.json: the s2c 0x08/0x03 PARTY_MEMBER_STATUS_UPDATE frames of the plan (sent with the buff end) carry frame type 1 (plain); Phase 3 Task 28"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_AI_PLAY_MONTAGE"
+value = { str = "plain" }
+source = "Phase 3 final review (G-P3-70): captured (official session 2026-12-12, 352 frames, docs/phase-3/task-g-p3-70-montage.md) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); plain like the s2c 0x15/0x02 hit record it precedes (TCP_FRAME_TYPE_NAME_MESSAGE_HP_2); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_STEALTH_SKILL_NOTICE"
+value = { str = "cipher" }
+source = "never captured (Phase 4 Task 23): the client accepts either kind for any opcode (0x1456C6920); cipher like the other skill-panel record, the buff end s2c 0x11 (TCP_FRAME_TYPE_BP_U8_U32_U8_UPDATE), which the recordings show as cipher (docs/phase-4/re-c3-recordings.md section 4); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_SKILL_LOCK_REMOVED_BROADCAST"
+value = { str = "plain" }
+source = "Phase 4 Task 23: captured (122 records in seven captures) but no tool keeps the frame kind; the client accepts either kind for any opcode (0x1456C6920); plain like the other broadcasts of a cast (0x19, 0x14); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_CHANGE_MOUNT"
+value = { str = "plain" }
+source = "never captured (Phase 4 Task 13): the client accepts either kind for any opcode (0x1456C6920); plain like the official server's other actor state records seen by observers (0x18, 0x29, 0x05); docs/phase-3/guessed-values.md"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
+value = { str = "cipher" }
+source = "Phase 4 Task 33: the frame kind of all four captured s2c 0x83 records (`frame_kind` in tests/golden/2026-12-04/phase3/official/player-helper.jsonl)"
+status = "observed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_CHAT_ITEM_LINK"
+value = { str = "cipher" }
+source = "never captured (Phase 4 Task 35): the client accepts either kind for any opcode (0x1456C6920); cipher like the captured record of the same opcode, 0x27/0x15 write_log_from_server; docs/phase-3/guessed-values.md"
+status = "guessed"

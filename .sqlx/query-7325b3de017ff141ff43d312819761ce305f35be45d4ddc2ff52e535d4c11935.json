@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM content.exchange_reward_group_item t USING UNNEST($1::integer[], $2::smallint[]) AS k(drop_group_id, member_number) WHERE t.drop_group_id = k.drop_group_id AND t.member_number = k.member_number",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int2Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7325b3de017ff141ff43d312819761ce305f35be45d4ddc2ff52e535d4c11935"
+}

@@ -1,0 +1,31 @@
+target = "content.specific_title_bonus_effect"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; column bonus (JSON)"
+key = ["specific_title_bonus_id", "bonus_type"]
+
+[[source]]
+file = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl"
+table = "SPESIFIC_TITLE_BONUS"
+extractor = "title_bonus_effect"
+
+[[column]]
+target = "specific_title_bonus_id"
+source = "Id"
+ty = "integer"
+
+[[column]]
+target = "bonus_type"
+source = "tag"
+ty = "integer"
+enum = "EExternalBonusTypes"
+
+[[column]]
+target = "value"
+source = "value"
+ty = "integer"
+
+[[column]]
+target = "is_percent"
+source = "isPercent"
+ty = "boolean"

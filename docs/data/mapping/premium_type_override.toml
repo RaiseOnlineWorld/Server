@@ -1,0 +1,228 @@
+target = "content.premium_type_override"
+kind = "server_owned"
+status = "verified"
+basis = "no Rise counterpart; changed values of the imported premium_type, kept apart by K52 (spec 11.1.1); the rows are user decision K189"
+origin = "none"
+
+[[column]]
+target = "premium_type"
+ty = "smallint"
+note = "primary key; the premium_type of content.premium_type this row changes"
+
+[[column]]
+target = "experience_restore_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.experience_restore_percent; NULL = the imported value"
+
+[[column]]
+target = "noah_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.noah_percent; NULL = the imported value"
+
+[[column]]
+target = "drop_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.drop_percent; NULL = the imported value"
+
+[[column]]
+target = "bonus_loyalty"
+ty = "bigint"
+nullable = true
+note = "replaces premium_type.bonus_loyalty; NULL = the imported value"
+
+[[column]]
+target = "repair_discount_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.repair_discount_percent; NULL = the imported value"
+
+[[column]]
+target = "item_sell_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.item_sell_percent; NULL = the imported value"
+
+[[column]]
+target = "upgrade_cost_discount_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.upgrade_cost_discount_percent; NULL = the imported value"
+
+[[column]]
+target = "teleport_cost_discount_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.teleport_cost_discount_percent; NULL = the imported value"
+
+[[column]]
+target = "rune_cost_discount_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.rune_cost_discount_percent; NULL = the imported value"
+
+[[column]]
+target = "crafting_cost_discount_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.crafting_cost_discount_percent; NULL = the imported value"
+
+[[column]]
+target = "free_stat_redistribution"
+ty = "integer"
+nullable = true
+note = "replaces premium_type.free_stat_redistribution; NULL = the imported value"
+
+[[column]]
+target = "free_skill_redistribution"
+ty = "integer"
+nullable = true
+note = "replaces premium_type.free_skill_redistribution; NULL = the imported value"
+
+[[column]]
+target = "maximum_weight_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.maximum_weight_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "auction_house_usage_limit"
+ty = "integer"
+nullable = true
+note = "replaces premium_type.auction_house_usage_limit; NULL = the imported value"
+
+[[column]]
+target = "auction_house_expiration_hours"
+ty = "integer"
+unit = "hours"
+nullable = true
+note = "replaces premium_type.auction_house_expiration_hours; NULL = the imported value"
+
+[[column]]
+target = "daily_row_assistant_gift_hours"
+ty = "integer"
+unit = "hours"
+nullable = true
+note = "replaces premium_type.daily_row_assistant_gift_hours; NULL = the imported value"
+
+[[column]]
+target = "solace_item_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.solace_item_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "crafting_mix_speed_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.crafting_mix_speed_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "crafting_mix_experience_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.crafting_mix_experience_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "gathering_turn_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.gathering_turn_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "gathering_experience_percent_bonus"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.gathering_experience_percent_bonus; NULL = the imported value"
+
+[[column]]
+target = "gathering_different_tick_rate_seconds"
+ty = "integer"
+unit = "sec"
+nullable = true
+note = "replaces premium_type.gathering_different_tick_rate_seconds; NULL = the imported value"
+
+[[column]]
+target = "gathering_teleport_skill_tick_rate_seconds"
+ty = "integer"
+unit = "sec"
+nullable = true
+note = "replaces premium_type.gathering_teleport_skill_tick_rate_seconds; NULL = the imported value"
+
+[[column]]
+target = "gathering_channel_change_tick_rate_seconds"
+ty = "integer"
+unit = "sec"
+nullable = true
+note = "replaces premium_type.gathering_channel_change_tick_rate_seconds; NULL = the imported value"
+
+[[column]]
+target = "crafting_cooldown_reduce_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.crafting_cooldown_reduce_percent; NULL = the imported value"
+
+[[column]]
+target = "fishing_speed_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.fishing_speed_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "fishing_experience_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.fishing_experience_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "fishing_success_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.fishing_success_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "gathering_double_drop_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.gathering_double_drop_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "gathering_double_experience_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.gathering_double_experience_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "crafting_double_experience_rate_bonus_percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_type.crafting_double_experience_rate_bonus_percent; NULL = the imported value"
+
+[[column]]
+target = "source"
+ty = "text"
+note = "who decided the value and from what"

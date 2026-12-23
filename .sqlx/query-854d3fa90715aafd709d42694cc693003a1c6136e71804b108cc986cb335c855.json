@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT monster_drop_info_id AS id, npc_id AS owner, item_or_pool_id, amount, duration, expiration_time, server_id FROM content.monster_drop_info ORDER BY monster_drop_info_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "monster_drop_info_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "owner",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_or_pool_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "item_or_pool_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "server_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_info",
+            "name": "server_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "854d3fa90715aafd709d42694cc693003a1c6136e71804b108cc986cb335c855"
+}

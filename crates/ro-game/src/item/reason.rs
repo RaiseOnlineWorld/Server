@@ -1,0 +1,360 @@
+//! Why items or gold change and who the other side is, as the economy log names them
+//! (`docs/data/tables/economy_log.md` section 2, K133).
+
+use ro_content::CashShopProductId;
+use ro_db::LogCounterpart;
+use ro_protocol::enums::{
+    EGiveItemType, EGoldLossType, EItemDeleteOperationType, EconomyCounterpartKind,
+    ServerEconomyReason,
+};
+use ro_util::{CharacterId, NpcId};
+
+/// The other side of an exchange.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Counterpart {
+    /// No other side.
+    None,
+    /// An NPC (a shop).
+    Npc(NpcId),
+    /// The ground (a loot box, a dropped item).
+    Ground,
+    /// A GM or the admin API.
+    Gm,
+    /// The open test shop (K55, K59).
+    TestShop,
+    /// Another player (a trade, Phase 4 Task 10).
+    Player(CharacterId),
+    /// The web shop, by the product bought (Phase 4 Task 28).
+    CashShop(CashShopProductId),
+}
+
+impl Counterpart {
+    /// The counterpart columns of a log row: nothing for no other side, kind and id for an NPC,
+    /// the kind alone for the ground, a GM and the test shop, kind and character id for a player
+    /// (`economy_log.md` section 2).
+    pub fn log(self) -> Option<LogCounterpart> {
+        let (kind, id) = match self {
+            Self::None => return None,
+            Self::Npc(npc) => (EconomyCounterpartKind::Npc, Some(i64::from(npc.0))),
+            Self::Ground => (EconomyCounterpartKind::Ground, None),
+            Self::Gm => (EconomyCounterpartKind::Gm, None),
+            Self::TestShop => (EconomyCounterpartKind::TestShop, None),
+            Self::Player(character) => (EconomyCounterpartKind::Player, Some(character.0)),
+            Self::CashShop(product) => {
+                (EconomyCounterpartKind::CashShop, Some(i64::from(product.0)))
+            }
+        };
+        Some(LogCounterpart {
+            kind: u8::from(kind),
+            id,
+        })
+    }
+}
+
+/// Why items or gold change, as the economy log names it. The client enums are used wherever one
+/// names the reason; a server reason exists only where none does (K133).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EconomyReason {
+    /// A gold change with no item (`EGoldLossType`; the sign of the change is the direction).
+    Gold(EGoldLossType),
+    /// Items gained (`EGiveItemType`).
+    ItemGain(EGiveItemType),
+    /// Items removed (`EItemDeleteOperationType`).
+    ItemRemoval(EItemDeleteOperationType),
+    /// A reason no client enum names (`ServerEconomyReason`, codes from 1000).
+    Server(ServerEconomyReason),
+    /// Items given and received in one exchange (a chest opened for its lots, Phase 3 Task 30):
+    /// each item row takes the code of its own sign (`economy_log.md` §2, M7: a gain is an
+    /// `EGiveItemType`, a removal an `EItemDeleteOperationType`); no gold.
+    ItemExchange {
+        /// The reason of the items received.
+        gain: EGiveItemType,
+        /// The reason of the items given.
+        removal: EItemDeleteOperationType,
+    },
+    /// An item service changes the owner's items, for a fee or without one (cross exchange, recovery
+    /// and item combine, Phase 4 Task 11c, [`super::service`]): the items given are removed, the item
+    /// received may be missing (a combination that failed). Each row takes the code of its own sign,
+    /// like [`Self::ItemExchange`]; the gold row names the service.
+    ItemService {
+        /// The reason of the item received.
+        gain: EGiveItemType,
+        /// The reason of the items given.
+        removal: EItemDeleteOperationType,
+        /// The reason of the fee; `None` for a service that takes no gold.
+        fee: Option<EGoldLossType>,
+    },
+    /// A craft or a dismantling (Phase 4 Task 32, [`crate::craft`]): what is used up is removed, what is
+    /// made is received, the price is paid. A recipe may ask for no item.
+    Profession {
+        /// The reason of the items received.
+        gain: EGiveItemType,
+        /// The reason of the items used up.
+        removal: EItemDeleteOperationType,
+        /// The reason of the price.
+        fee: EGoldLossType,
+    },
+    /// An upgrade attempt (Phase 4 Task 11b): the materials and the old item are removed
+    /// (`DeleteOperationUpgrade`), the new item is received (`ServerEconomyReason::ItemUpgraded`: no
+    /// client enum names it), and the fee is paid (`EGoldLossType::ItemUpgrade`).
+    Upgrade,
+    /// A trade between two players (Phase 4 Task 10): what is received is `EGiveItemType::Trade`, what is
+    /// given `ServerEconomyReason::TradeGiven` (no member of `EItemDeleteOperationType` names it), the
+    /// gold of either direction `EGoldLossType::TradeGold`.
+    Trade,
+    /// A web shop purchase (Phase 4 Task 28): its items are `EGiveItemType::ShopingMall`, what it
+    /// pays (gold, Rise Cash, Action Points) `ServerEconomyReason::CashShopPurchase` (no member of
+    /// `EGoldLossType` names the shop).
+    CashShop,
+    /// An awakening (Phase 4 Task 27, [`crate::awake`]): the items it costs are removed
+    /// (`DeleteOperationAwakeningLevelChange`) and its fee is paid (`EGoldLossType::AwakeningLevelChange`);
+    /// nothing is received.
+    Awakening,
+}
+
+/// Which way gold may move under a gold reason.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Flow {
+    Gain,
+    Loss,
+    Either,
+}
+
+impl Flow {
+    fn allows(self, delta: i64) -> bool {
+        match self {
+            Self::Gain => delta > 0,
+            Self::Loss => delta < 0,
+            Self::Either => delta != 0,
+        }
+    }
+}
+
+/// The direction of a gold reason. Only the reasons Phase 3 uses and whose direction the sources
+/// state are fixed: a repair, a purchase and a gate cost take gold (D-1, `economy_log.md` section
+/// 6), a sale gives it (section 1a: "NpcSell names a gain"), and `NpcDrop` is read from its name
+/// as the gold an NPC drops. Every other member may go either way until its system exists.
+fn gold_flow(reason: EGoldLossType) -> Flow {
+    match reason {
+        EGoldLossType::ItemRepair
+        | EGoldLossType::NpcBuy
+        | EGoldLossType::GateTeleport
+        | EGoldLossType::ItemUpgrade
+        | EGoldLossType::AwakeningLevelChange => Flow::Loss,
+        EGoldLossType::NpcSell | EGoldLossType::NpcDrop => Flow::Gain,
+        _ => Flow::Either,
+    }
+}
+
+impl EconomyReason {
+    /// The gold reason of the gold row an item exchange with this reason writes: a purchase pays
+    /// (`NpcBuy`), a sale is paid (`NpcSell`); the sample rows of `economy_log.md` section 6. No
+    /// other item reason moves gold in Phase 3.
+    fn paired_gold(self) -> Option<EGoldLossType> {
+        match self {
+            Self::ItemGain(EGiveItemType::NpcShop) => Some(EGoldLossType::NpcBuy),
+            Self::ItemRemoval(EItemDeleteOperationType::DeleteOperationNpcSelling) => {
+                Some(EGoldLossType::NpcSell)
+            }
+            Self::Upgrade => Some(EGoldLossType::ItemUpgrade),
+            Self::Trade => Some(EGoldLossType::TradeGold),
+            Self::Awakening => Some(EGoldLossType::AwakeningLevelChange),
+            _ => None,
+        }
+    }
+
+    /// The gold reason of a gold change under this reason, if it may move gold at all.
+    fn gold_reason(self) -> Option<EGoldLossType> {
+        match self {
+            Self::Gold(reason) => Some(reason),
+            Self::ItemService { fee, .. } => fee,
+            Self::Profession { fee, .. } => Some(fee),
+            other => other.paired_gold(),
+        }
+    }
+
+    /// Whether the reason describes a change that gains items (`gained`), removes items
+    /// (`removed`) and moves `gold_delta` gold. An item reason needs its items and allows gold
+    /// only through its paired gold reason; a gold reason allows no item; a server reason allows
+    /// no gold, except a character service paid with gold instead of an item.
+    pub fn fits(self, gained: bool, removed: bool, gold_delta: i64) -> bool {
+        let gold_ok = |reason: Option<EGoldLossType>| {
+            gold_delta == 0 || reason.is_some_and(|r| gold_flow(r).allows(gold_delta))
+        };
+        match self {
+            Self::Gold(reason) => !gained && !removed && gold_flow(reason).allows(gold_delta),
+            Self::ItemGain(_) => gained && !removed && gold_ok(self.paired_gold()),
+            Self::ItemRemoval(_) => removed && !gained && gold_ok(self.paired_gold()),
+            // Only a row of an upgrade or of a trade carries them ([`Self::Upgrade`], [`Self::Trade`]).
+            Self::Server(ServerEconomyReason::ItemUpgraded | ServerEconomyReason::TradeGiven) => {
+                false
+            }
+            // Either side may give nothing (a gift).
+            Self::Trade => gained || removed || gold_delta != 0,
+            Self::CashShop => gained && !removed && gold_delta <= 0,
+            Self::Server(
+                ServerEconomyReason::CashShopPurchase | ServerEconomyReason::CashShopGift,
+            ) => false,
+            Self::Upgrade => removed && gold_delta <= 0,
+            Self::Profession { .. } => gained && gold_delta <= 0,
+            Self::Awakening => !gained && gold_delta <= 0 && (removed || gold_delta < 0),
+            Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
+            Self::Server(ServerEconomyReason::CharacterService) => {
+                // Its item, or the gold of battle points (K220 (1)), never both.
+                !gained && ((removed && gold_delta == 0) || (!removed && gold_delta < 0))
+            }
+            Self::Server(ServerEconomyReason::BankWithdrawal) => {
+                gained && !removed && gold_delta == 0
+            }
+            Self::ItemExchange { .. } => gained && removed && gold_delta == 0,
+            Self::ItemService { fee, .. } => {
+                removed && (gold_delta == 0 || (gold_delta < 0 && fee.is_some()))
+            }
+        }
+    }
+
+    /// Whether items cross between the character and the account's bank under this reason: their
+    /// rows are the character's side alone (`record.rs`).
+    pub(super) fn is_bank_transfer(self) -> bool {
+        matches!(
+            self,
+            Self::Server(ServerEconomyReason::BankDeposit | ServerEconomyReason::BankWithdrawal)
+        )
+    }
+
+    /// The `reason` of an item row of `amount` pieces (positive: received) under this reason;
+    /// `None` for a gold reason.
+    pub(super) fn item_code(self, amount: i32) -> Option<u16> {
+        match self {
+            Self::Gold(_) => None,
+            Self::ItemGain(reason) => Some(u16::from(u8::from(reason))),
+            Self::ItemRemoval(reason) => Some(u16::from(u8::from(reason))),
+            Self::Server(reason) => Some(u16::from(reason)),
+            Self::ItemExchange { gain, removal }
+            | Self::ItemService { gain, removal, .. }
+            | Self::Profession { gain, removal, .. } => Some(if amount > 0 {
+                u16::from(u8::from(gain))
+            } else {
+                u16::from(u8::from(removal))
+            }),
+            Self::Upgrade => Some(if amount > 0 {
+                u16::from(ServerEconomyReason::ItemUpgraded)
+            } else {
+                u16::from(u8::from(EItemDeleteOperationType::DeleteOperationUpgrade))
+            }),
+            Self::Awakening => Some(u16::from(u8::from(
+                EItemDeleteOperationType::DeleteOperationAwakeningLevelChange,
+            ))),
+            Self::Trade => Some(if amount > 0 {
+                u16::from(u8::from(EGiveItemType::Trade))
+            } else {
+                u16::from(ServerEconomyReason::TradeGiven)
+            }),
+            Self::CashShop => Some(u16::from(u8::from(EGiveItemType::ShopingMall))),
+        }
+    }
+
+    /// The `reason` of a gold row under this reason; `None` when the reason moves no gold.
+    pub(super) fn gold_code(self) -> Option<u16> {
+        if self == Self::CashShop {
+            return Some(u16::from(ServerEconomyReason::CashShopPurchase));
+        }
+        // No member of `EGoldLossType` names the battle points (K220 (1)).
+        if self == Self::Server(ServerEconomyReason::CharacterService) {
+            return Some(u16::from(ServerEconomyReason::CharacterService));
+        }
+        self.gold_reason().map(|reason| u16::from(u8::from(reason)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EconomyReason;
+    use ro_protocol::enums::{EGiveItemType, EItemDeleteOperationType, ServerEconomyReason};
+
+    #[test]
+    fn an_exchange_codes_a_received_row_as_its_gain_and_a_given_row_as_its_removal() {
+        let reason = EconomyReason::ItemExchange {
+            gain: EGiveItemType::ExchangeSystem,
+            removal: EItemDeleteOperationType::DeleteOperationItemExchange,
+        };
+        let gain = Some(u16::from(u8::from(EGiveItemType::ExchangeSystem)));
+        let removal = Some(u16::from(u8::from(
+            EItemDeleteOperationType::DeleteOperationItemExchange,
+        )));
+        assert_eq!(reason.item_code(2), gain);
+        assert_eq!(reason.item_code(1), gain);
+        assert_eq!(reason.item_code(-1), removal);
+        assert_eq!(reason.item_code(0), removal, "no piece received");
+        assert_ne!(gain, removal);
+    }
+
+    #[test]
+    fn an_awakening_removes_items_and_pays_its_fee_under_its_own_codes() {
+        use ro_protocol::enums::EGoldLossType;
+        let reason = EconomyReason::Awakening;
+        let removal = u16::from(u8::from(
+            EItemDeleteOperationType::DeleteOperationAwakeningLevelChange,
+        ));
+        assert_eq!(reason.item_code(-1), Some(removal));
+        assert_eq!(
+            reason.gold_code(),
+            Some(u16::from(u8::from(EGoldLossType::AwakeningLevelChange)))
+        );
+        for (gained, removed, gold, fits) in [
+            (false, true, -5, true),
+            (false, true, 0, true),
+            (false, false, -5, true),
+            (false, false, 0, false),
+            (true, true, -5, false),
+            (false, true, 5, false),
+        ] {
+            assert_eq!(
+                reason.fits(gained, removed, gold),
+                fits,
+                "{gained} {removed} {gold}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_character_service_takes_its_item_or_its_gold() {
+        let reason = EconomyReason::Server(ServerEconomyReason::CharacterService);
+        let code = Some(u16::from(ServerEconomyReason::CharacterService));
+        assert_eq!((reason.item_code(-1), reason.gold_code()), (code, code));
+        for (gained, removed, gold, fits) in [
+            (false, true, 0, true),
+            (false, false, -5, true),
+            (false, true, -5, false),
+            (false, false, 0, false),
+            (false, false, 5, false),
+            (true, false, 0, false),
+            (true, false, -5, false),
+        ] {
+            assert_eq!(
+                reason.fits(gained, removed, gold),
+                fits,
+                "{gained} {removed} {gold}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_trade_names_what_is_received_and_what_is_given() {
+        let reason = EconomyReason::Trade;
+        let received = Some(u16::from(u8::from(EGiveItemType::Trade)));
+        let given = Some(u16::from(ServerEconomyReason::TradeGiven));
+        assert_eq!(reason.item_code(3), received);
+        assert_eq!(reason.item_code(-3), given);
+        assert!(reason.gold_code().is_some(), "gold moves both ways");
+        for (gained, removed, gold, fits) in [
+            (true, false, 0, true),
+            (false, true, 0, true),
+            (true, true, -5, true),
+            (false, false, 5, true),
+            (false, false, 0, false),
+        ] {
+            assert_eq!(reason.fits(gained, removed, gold), fits);
+        }
+    }
+}

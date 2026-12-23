@@ -1,0 +1,48 @@
+target = "content.item_recovery"
+kind = "imported"
+status = "verified"
+basis = "the RecoverItemSystemModule data asset SoulBoundRecoverySystem, array RecoverableItemArray (struct ItemRecoverSystemData, SDK)"
+key = ["item_recovery_asset", "item_id"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks by ro-uexport, not a client schema table"
+extractor = "pak_data_asset"
+params = { class = "RecoverItemSystemModule", array = "RecoverableItemArray", element_fields = "MainItemID=0|MainItemFlag=0|RecoveredItemID=0|RecoveredItemFlag=0|RecovedCostPrice=0", enum_fields = "[].MainItemFlag|[].RecoveredItemFlag", drop = "GroupName=name of the list, the same for every item (no table holds it)" }
+
+[[source.ignored]]
+source = "_index"
+reason = "the item is the key within an asset"
+
+[[column]]
+target = "item_recovery_asset"
+source = "_asset"
+ty = "text"
+note = "object path; the client names it in Server_RecoverItem"
+
+[[column]]
+target = "item_id"
+source = "MainItemID"
+ty = "integer"
+
+[[column]]
+target = "item_flag"
+source = "MainItemFlag"
+ty = "smallint"
+enum = "ItemFlag"
+
+[[column]]
+target = "recovered_item_id"
+source = "RecoveredItemID"
+ty = "integer"
+
+[[column]]
+target = "recovered_item_flag"
+source = "RecoveredItemFlag"
+ty = "smallint"
+enum = "ItemFlag"
+
+[[column]]
+target = "gold_cost"
+source = "RecovedCostPrice"
+ty = "integer"

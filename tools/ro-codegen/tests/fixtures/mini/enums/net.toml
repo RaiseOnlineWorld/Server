@@ -1,0 +1,23 @@
+[[enum]]
+name = "ENetRole"
+underlying = "u8"
+source = "fixture: enum dump"
+status = "verified"
+values = [
+    { name = "ROLE_None", value = 0 },
+    { name = "ROLE_SimulatedProxy", value = 1 },
+    { name = "ROLE_AutonomousProxy", value = 2 },
+    { name = "ROLE_Authority", value = 3 },
+]
+
+[[enum]]
+name = "ECLANYETKI"
+source = "fixture: enum dump"
+status = "verified"
+values = [
+    { name = "Leader", value = 0 },
+    { name = "Assistant", value = 1 },
+    { name = "Member", value = 2 },
+    { name = "NONE", value = 3 },
+    { name = "ECLANYETKI_MAX", value = 4 },
+]

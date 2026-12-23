@@ -1,0 +1,22 @@
+# The groups of the auto-loot filter (Phase 4 Task 35). The client has no reflected enum for them: the
+# numbers are literals of its options window and of its filter. Maintained by hand.
+
+[[enum]]
+name = "AutoLootItemGroup"
+source = "WBP_ItemLootLimit.SendLootOptions (cooked Blueprint): each check box adds its number to AutoLootSettings.ItemKindList; PlayerControllerNative.CheckLootOptions (0x145677830) switches on the same 13 numbers; the names are the check boxes' (chLootWeapon ... chLootMisc)"
+status = "verified"
+values = [
+    { name = "AutoLootItemGroup::Weapon", value = 1 },
+    { name = "AutoLootItemGroup::Armor", value = 2 },
+    { name = "AutoLootItemGroup::Shield", value = 3 },
+    { name = "AutoLootItemGroup::Jewelry", value = 4 },
+    { name = "AutoLootItemGroup::WarriorArmor", value = 5 },
+    { name = "AutoLootItemGroup::WarriorWeapon", value = 6 },
+    { name = "AutoLootItemGroup::RogueArmor", value = 7 },
+    { name = "AutoLootItemGroup::RogueWeapon", value = 8 },
+    { name = "AutoLootItemGroup::MageArmor", value = 9 },
+    { name = "AutoLootItemGroup::MageWeapon", value = 10 },
+    { name = "AutoLootItemGroup::PriestArmor", value = 11 },
+    { name = "AutoLootItemGroup::PriestWeapon", value = 12 },
+    { name = "AutoLootItemGroup::Misc", value = 13 },
+]

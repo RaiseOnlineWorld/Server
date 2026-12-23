@@ -1,0 +1,40 @@
+# Names and types only: handles and checksums vary by build.
+[[class]]
+name = "MerchantProxyLite_C"
+path = "/Game/MMO/Blueprints/MerchantProxyLite.MerchantProxyLite_C"
+phase = 1
+source = "fixture: class dump"
+status = "verified"
+
+[[class.fields]]
+name = "bReplicateMovement"
+type = "bool"
+meaning = "movement is replicated"
+
+[[class.fields]]
+name = "RemoteRole"
+type = "enum:ENetRole"
+bits = 3
+meaning = "role of the remote side"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachParent"
+type = "object"
+meaning = "actor this one is attached to"
+
+[[class.fields]]
+name = "AttachmentReplication.LocationOffset"
+type = "vector_q100"
+unit = "uu"
+meaning = "offset to the attach parent"
+
+[[class.fields]]
+name = "Gold"
+type = "i64"
+cond = "owner_only"
+meaning = "gold of the merchant"
+
+[[class.fields]]
+name = "PazarPreviewItem"
+type = "array:struct:PazarPreview"
+meaning = "offered items"

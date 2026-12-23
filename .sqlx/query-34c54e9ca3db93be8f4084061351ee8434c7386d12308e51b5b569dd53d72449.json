@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_class, item_kind, scroll_item_id, gold_cost FROM content.upgrade_enchant_scroll ORDER BY item_class, item_kind, scroll_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_enchant_scroll",
+            "name": "item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_enchant_scroll",
+            "name": "item_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "scroll_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_enchant_scroll",
+            "name": "scroll_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "gold_cost",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_enchant_scroll",
+            "name": "gold_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "34c54e9ca3db93be8f4084061351ee8434c7386d12308e51b5b569dd53d72449"
+}

@@ -1,0 +1,7 @@
+# Login HTTP API values of client build 2026-12-17 (R-PROTO-11, spec 18.4): a copied value counts as guessed until it is seen or read in this build.
+
+[[fact]]
+key = "http.login.last_version"
+value = 6
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"

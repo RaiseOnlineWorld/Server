@@ -1,0 +1,33 @@
+target = "content.upgrade_enchant_scroll"
+kind = "server_owned"
+status = "verified"
+basis = "client function 0x14574B8C0 (called by getItemUpgradeRequiredItems); fee 0x14574CCB0"
+origin = "client code getItemUpgradeRequiredItems"
+
+[[reference]]
+from = "scroll_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "item_class"
+original = "ItemClass"
+ty = "smallint"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_kind"
+original = "Kind"
+ty = "smallint"
+note = "210 warrior, 220 rogue, 230 mage, 240 priest armor"
+
+[[column]]
+target = "scroll_item_id"
+original = "getItemUpgradeRequiredItems bonus scroll"
+ty = "integer"
+
+[[column]]
+target = "gold_cost"
+original = "getItemUpgradeCostPrice result"
+ty = "integer"

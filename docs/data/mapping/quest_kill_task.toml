@@ -1,0 +1,114 @@
+target = "content.quest_kill_task"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest.KillTasks (QuestTaskKill) from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id", "task_number"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest.KillTasks (QuestTaskKill): data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "kill_task" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "task_number"
+source = "task_number"
+ty = "smallint"
+note = "server: new; list position written by the extractor, 0-based as in the source array"
+
+[[column]]
+target = "character_to_kill_id"
+source = "CharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "secondary_alternative_character_to_kill_id"
+source = "SecondaryAlternativeCharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "tertiary_alternative_character_to_kill_id"
+source = "TertiaryAlternativeCharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "quaternary_alternative_character_to_kill_id"
+source = "QuaternaryAlternativeCharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "fifth_alternate_character_to_kill_id"
+source = "FifthAlternateCharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "sixth_alternate_character_to_kill_id"
+source = "SixthAlternateCharacterToKillID"
+ty = "integer"
+
+[[column]]
+target = "kill_name"
+source = "KillName"
+ty = "text"
+
+[[column]]
+target = "number_of_kills"
+source = "NumberOfKills"
+ty = "integer"
+note = "client code 0x14573D370 (GetQuestNumberOfKills) returns this value for every class and weapon"
+
+[[column]]
+target = "number_of_kills_mage_class_shield"
+source = "NumberOfKillsMageClassShield"
+ty = "integer"
+
+[[column]]
+target = "number_of_kills_mage_class_staff"
+source = "NumberOfKillsMageClassStaff"
+ty = "integer"
+
+[[column]]
+target = "number_of_kills_rogue_class_archer"
+source = "NumberOfKillsRogueClassArcher"
+ty = "integer"
+
+[[column]]
+target = "number_of_kills_rogue_class_assassin"
+source = "NumberOfKillsRogueClassAssassin"
+ty = "integer"
+
+[[column]]
+target = "npc_name"
+source = "NpcName"
+ty = "text"
+
+[[column]]
+target = "is_hour_limited"
+source = "HourLimitlyTask"
+ty = "boolean"
+status = "guessed"
+basis = "field and values verified; effect inferred from the names"
+note = "source typo Limitly"
+
+[[column]]
+target = "minimum_hour_limit"
+source = "MinHourLimit"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "field and values verified; hour of the day inferred (1 and 6 in the two Ramadan quests); clock and inclusiveness unknown"
+
+[[column]]
+target = "maximum_hour_limit"
+source = "MaxHourLimit"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "field and values verified; hour of the day inferred (1 and 6 in the two Ramadan quests); clock and inclusiveness unknown"

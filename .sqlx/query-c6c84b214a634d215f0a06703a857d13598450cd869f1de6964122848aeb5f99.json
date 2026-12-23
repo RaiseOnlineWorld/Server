@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT limit_type, value FROM content.bonus_max_limit ORDER BY limit_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "limit_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_max_limit",
+            "name": "limit_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_max_limit",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c6c84b214a634d215f0a06703a857d13598450cd869f1de6964122848aeb5f99"
+}

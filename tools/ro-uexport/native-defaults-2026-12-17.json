@@ -1,0 +1,1629 @@
+{
+ "comment": "Native default values for step 4 of docs/data/level-export.md section 4 (not in the paks). Every entry names its source and a status: verified = read from the memory dump of the build, guessed = an assumption (R-PROTO-10; the report counts the values that depend on it). typeDefaults = true: every other member the class itself declares (usmap; parent classes are not included) is 0 / false / None / empty, as docs/data/profession-sources.md section 3a states. Re-check this file on every client patch (K36). This copy is for client build 2026-12-17 (pass it with --native-defaults): checked on its in-zone memory dump of 2026-12-23; only MMOFishingArea changed (three members added), the other 27 classes have the same layout in the usmap of 2026-12-17 and keep their values.",
+ "objects": {
+  "/Script/Engine.Default__BoxComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: BoxExtent (32, 32, 32) at +1432, transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "BoxExtent": {
+     "X": 32.0,
+     "Y": 32.0,
+     "Z": 32.0
+    }
+   }
+  },
+  "/Script/Engine.Default__CapsuleComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: CapsuleHalfHeight 44, CapsuleRadius 22 at +1432, transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "CapsuleHalfHeight": 44.0,
+    "CapsuleRadius": 22.0
+   }
+  },
+  "/Script/Engine.Default__SceneComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform zero location and rotation, unit scale (= UE 5.8 USceneComponent)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/Engine.Default__SphereComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SphereRadius 32 at +1432, transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SphereRadius": 32.0
+   }
+  },
+  "/Script/Engine.Default__SplineComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/Engine.Default__StaticMeshComponent": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__AntiAllianceArea:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__AntiAllianceArea:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOFishingArea": {
+   "status": "verified",
+   "source": "memory dump Default__MMOFishingArea (docs/data/profession-sources.md section 3a): MaxPlayerPosses 100, Level1..4Shuffle true (IntProperty in the usmap: 1), SegmentLength 100.0, ShowMesh/HideMesh true; every other member the class declares is 0 / false / none. Build 2026-12-17: read again from the in-zone memory dump of 2026-12-23 at the offsets of the SDK dump of 2026-12-23 (Default__MMOFishingArea, the only object of its class): MaxPlayerPosses 100, Level1..4Shuffle 1, SegmentLength 100.0, ShowMesh/HideMesh true as before; new: AreaTypeIdentity -1, Level5Shuffle 1, Level6Shuffle 1, the Level5/6 lists empty",
+   "properties": {
+    "MaxPlayerPosses": 100,
+    "Level1Shuffle": 1,
+    "Level2Shuffle": 1,
+    "Level3Shuffle": 1,
+    "Level4Shuffle": 1,
+    "SegmentLength": 100.0,
+    "ShowMesh": true,
+    "HideMesh": true,
+    "AreaTypeIdentity": -1,
+    "Level5Shuffle": 1,
+    "Level6Shuffle": 1
+   },
+   "typeDefaults": true
+  },
+  "/Script/RiseOnline.Default__MMOFishingArea:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOFishingArea:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOPlayerStart": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: TownNation 0 (Nation::ALL) at +728, RandomRadius 1000 at +732, PlayerLevelCap 0 at +744, ClanID 0 at +748, IsZoneOwnerArea false at +760",
+   "properties": {
+    "TownNation": "Nation::ALL",
+    "RandomRadius": 1000.0,
+    "PlayerLevelCap": 0,
+    "ClanID": 0,
+    "IsZoneOwnerArea": false
+   }
+  },
+  "/Script/RiseOnline.Default__MMOPlayerStart:CollisionCapsule": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: CapsuleHalfHeight 92, CapsuleRadius 40, transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "CapsuleHalfHeight": 92.0,
+    "CapsuleRadius": 40.0
+   }
+  },
+  "/Script/RiseOnline.Default__MMOQuestAreaRegion:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOQuestAreaRegion:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOSafetyAreaRegion:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOSafetyAreaRegion:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOSpecialReginon": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: RegionInfo 0 (SpecialRegionInfo::RegionTeleportDisbaled) at +704, SegmentLength 100 at +708",
+   "properties": {
+    "RegionInfo": "SpecialRegionInfo::RegionTeleportDisbaled",
+    "SegmentLength": 100.0
+   }
+  },
+  "/Script/RiseOnline.Default__MMOSpecialReginon:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__MMOSpecialReginon:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__NativeObjeActor": {
+   "status": "verified",
+   "source": "memory dump Default__NativeObjeActor (docs/data/profession-sources.md section 3a): IsReSpawn true, IsEquipItem true, AnimType 3 (PlayerResHpType::Player_USER_IS_MINING), ObjectLevel 1, TurnItemMaxCount 1, SpawnTime 60.0, MaxPlayerPosses 10, SmartScaleAfterDrop true; every other member the class declares is 0 / false / none",
+   "properties": {
+    "IsReSpawn": true,
+    "IsEquipItem": true,
+    "AnimType": "PlayerResHpType::Player_USER_IS_MINING",
+    "ObjectLevel": 1,
+    "TurnItemMaxCount": 1,
+    "SpawnTime": 60.0,
+    "MaxPlayerPosses": 10,
+    "SmartScaleAfterDrop": true
+   },
+   "typeDefaults": true
+  },
+  "/Script/RiseOnline.Default__NativeObjeActor:StaticMeshComponent0": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialRegionArea": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: ProteanBaseRadius 200 at +864, LunaskarBaseRadius 200 at +880, RoomNumber 0 at +884",
+   "properties": {
+    "ProteanBaseRadius": 200.0,
+    "LunaskarBaseRadius": 200.0,
+    "RoomNumber": 0
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialRegionArea:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialRegionArea:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialSkillArea": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: BlockedSkillList at +856 and EnabledSkillList at +920 (SkillDataWithClasses: Warrior/Rogue/Mage/PriestSkillList, each an empty TArray), OverrideSkillInfoList at +984 (empty TArray)",
+   "properties": {
+    "BlockedSkillList": {
+     "WarriorSkillList": [],
+     "RogueSkillList": [],
+     "MageSkillList": [],
+     "PriestSkillList": []
+    },
+    "EnabledSkillList": {
+     "WarriorSkillList": [],
+     "RogueSkillList": [],
+     "MageSkillList": [],
+     "PriestSkillList": []
+    },
+    "OverrideSkillInfoList": []
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialSkillArea:Root": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    }
+   }
+  },
+  "/Script/RiseOnline.Default__SpecialSkillArea:Spline": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: transform; SplineCurves: USplineComponent constructor default (two points per curve: position (0,0,0) at 0 and (100,0,0) at 1 with tangents (100,0,0); rotation identity at 0 and 1; scale (1,1,1) at 0 and 1; all CIM_CurveAuto), confirmed in the memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table) at the member offsets of the SDK dump RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: SplineCurves at +1424 (position +0, Rotation +24, Scale +48; point stride 88 for vectors, 128 for quaternions); only the Points are written, as CUE4Parse writes the curves (bIsLooped false in the dump); ReparamTable not written (engine cache)",
+   "properties": {
+    "RelativeLocation": {
+     "X": 0.0,
+     "Y": 0.0,
+     "Z": 0.0
+    },
+    "RelativeRotation": {
+     "Pitch": 0.0,
+     "Yaw": 0.0,
+     "Roll": 0.0
+    },
+    "RelativeScale3D": {
+     "X": 1.0,
+     "Y": 1.0,
+     "Z": 1.0
+    },
+    "SplineCurves": {
+     "position": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "ArriveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 100.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Rotation": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0,
+         "W": 1.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     },
+     "Scale": {
+      "Points": [
+       {
+        "InVal": 0.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       },
+       {
+        "InVal": 1.0,
+        "OutVal": {
+         "X": 1.0,
+         "Y": 1.0,
+         "Z": 1.0
+        },
+        "ArriveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "LeaveTangent": {
+         "X": 0.0,
+         "Y": 0.0,
+         "Z": 0.0
+        },
+        "InterpMode": "EInterpCurveMode::CIM_CurveAuto"
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

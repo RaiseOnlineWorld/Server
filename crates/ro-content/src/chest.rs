@@ -1,0 +1,171 @@
+//! Chest lots (`content.exchange_reward`, `content.exchange_reward_group*`; `exchange_reward.md`):
+//! what an openable item gives. Not part of the monster drop generator; the chances are the design of
+//! `exchange_reward.md` (guessed).
+
+use std::collections::BTreeMap;
+
+use ro_protocol::enums::ItemFlag;
+use ro_util::ItemId;
+
+use crate::drop::{DropGroupId, DropMember, DropReward, Expiration};
+use crate::{ItemDef, Nation};
+
+/// The chance of a chest lot (`exchange_reward.weight` / `chance_basis_points`; both guessed,
+/// exchange_reward.md 2). A lot has at most one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChestChance {
+    /// One weighted lot is given per opening, chosen in proportion to the weights.
+    Weight(u32),
+    /// Independent chance in basis points: 10000 = always.
+    BasisPoints(u16),
+}
+
+/// The pieces and the duration a chest reward of `count` pieces of `def` with `duration` arrives with.
+///
+/// An item that counts its uses in its duration ([`ItemDef::counts_uses`]) is one piece with `count` uses:
+/// a row of 1000 health potions gives one pack of 1000. The client proves where the uses stand; that the
+/// server takes them from the count is `guessed` (`docs/phase-4/re-item-give-kind255.md`). A duration
+/// above 1 is the uses of each piece (1 in every row of the build with a count above 1). A premium coupon
+/// has the same kind: its count is its hours. A count of 0 or 1 stays as it is.
+pub fn reward_pieces(def: &ItemDef, count: u32, duration: i32) -> (u32, i32) {
+    if count <= 1 || !def.counts_uses() {
+        return (count, duration);
+    }
+    let count = i32::try_from(count).unwrap_or(i32::MAX);
+    (1, count.saturating_mul(duration.max(1)))
+}
+
+/// One lot of a chest (`content.exchange_reward`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChestLot {
+    /// Position within the chest, from 1.
+    pub slot_number: u16,
+    /// What the lot gives.
+    pub reward: DropReward,
+    /// Pieces of an item lot; `None` on a group lot (the member's amount applies).
+    pub count: Option<u32>,
+    /// `Duration` of the created item (item lot only; unit unresolved).
+    pub duration: Option<i32>,
+    /// Expiry of the created item (item lot only).
+    pub expiration: Option<Expiration>,
+    /// Trade restriction of the created item.
+    pub item_flag: ItemFlag,
+    /// Nation the lot applies to (`Nation::All` = every nation).
+    pub nation: Nation,
+    /// Lowest character level.
+    pub level_minimum: u16,
+    /// Highest character level.
+    pub level_maximum: u16,
+    /// The chance; `None` = not entered: the lot is never given.
+    pub chance: Option<ChestChance>,
+    /// `false` = switched off by the operator.
+    pub is_active: bool,
+}
+
+impl ChestLot {
+    /// `true` if the lot can ever be given: active and with a chance.
+    pub fn can_be_given(&self) -> bool {
+        self.is_active && self.chance.is_some()
+    }
+}
+
+/// The lots of every openable item, and the groups they name.
+#[derive(Debug, Default)]
+pub struct ChestTable {
+    pub(crate) chests: BTreeMap<ItemId, Vec<ChestLot>>,
+    pub(crate) groups: BTreeMap<DropGroupId, Vec<DropMember>>,
+}
+
+impl ChestTable {
+    /// `lots`: `(chest item, lot)` in `(chest, slot_number)` order.
+    pub(crate) fn new(
+        lots: impl IntoIterator<Item = (ItemId, ChestLot)>,
+        groups: BTreeMap<DropGroupId, Vec<DropMember>>,
+    ) -> Self {
+        let mut chests: BTreeMap<ItemId, Vec<ChestLot>> = BTreeMap::new();
+        for (chest, lot) in lots {
+            chests.entry(chest).or_default().push(lot);
+        }
+        Self { chests, groups }
+    }
+
+    /// The lots of `chest`; `None` if none was entered: the chest gives nothing.
+    pub fn lots(&self, chest: ItemId) -> Option<&[ChestLot]> {
+        self.chests.get(&chest).map(Vec::as_slice)
+    }
+
+    /// The members of a chest group, in member order.
+    pub fn group(&self, group: DropGroupId) -> Option<&[DropMember]> {
+        self.groups.get(&group).map(Vec::as_slice)
+    }
+
+    /// Number of chests with at least one lot.
+    pub fn chest_count(&self) -> usize {
+        self.chests.len()
+    }
+
+    /// Number of lots.
+    pub fn lot_count(&self) -> usize {
+        self.chests.values().map(Vec::len).sum()
+    }
+
+    /// Number of groups.
+    pub fn group_count(&self) -> usize {
+        self.groups.len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Item;
+
+    fn def(kind: i32, countable: i32) -> ItemDef {
+        ItemDef::from_item(Item {
+            item_id: ItemId(810_410_700),
+            extension_number: 0,
+            name: String::new(),
+            kind,
+            slot: 0,
+            race_code: 0,
+            class_code: 0,
+            required_level: 0,
+            weight: 1,
+            defense: 0,
+            strength_bonus: 0,
+            stamina_bonus: 0,
+            dexterity_bonus: 0,
+            intelligence_bonus: 0,
+            charisma_bonus: 0,
+            maximum_health_bonus: 0,
+            maximum_mana_bonus: 0,
+            duration: 1000,
+            countable,
+        })
+    }
+
+    #[test]
+    fn the_count_of_an_item_with_uses_is_its_uses() {
+        let pack = def(255, 0);
+        for (count, duration, gives) in [
+            (1000, 1, (1, 1000)),
+            (25, 0, (1, 25)),
+            (3, 20, (1, 60)),
+            // One piece keeps its duration; 0 is the item row's, filled in by the giver.
+            (1, 30, (1, 30)),
+            (1, 0, (1, 0)),
+            (0, 1, (0, 1)),
+            (u32::MAX, 2, (1, i32::MAX)),
+        ] {
+            assert_eq!(
+                reward_pieces(&pack, count, duration),
+                gives,
+                "{count} x {duration}"
+            );
+        }
+        // Everything else keeps its pieces: a stack, a stack of the same kind, a single item.
+        for other in [def(0, 1), def(255, 1), def(210, 0)] {
+            assert_eq!(reward_pieces(&other, 30, 1), (30, 1));
+        }
+    }
+}

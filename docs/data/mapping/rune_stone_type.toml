@@ -1,0 +1,75 @@
+target = "content.rune_stone_type"
+kind = "imported"
+status = "verified"
+basis = "array RuneTypes (struct RuinStoneTypeInfo, SDK) of the DataTables of content.rune_stone"
+key = ["rune_table", "rune_stone_id", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTables in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue|/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorBootRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorGloveRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorHelmetRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPadRuneValue|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPauldronRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryBeltRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryEarringRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryNecklaceRuneValue|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryRingRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponOneHandRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponOneHandRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponShieldRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponShieldRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponTwoHandRuneValue|/Game/MMO/DataTables/RuneSystem/Weapon/DT_WeaponTwoHandRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot1|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot2|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot3|/Game/MMO/DataTables/RuneSystem/Reforgable/DT_ReforgableRune_Slot4|/Game/MMO/DataTables/RuneSystem/Tools/DT_Tools_Gathering", row_struct = "RuinStoneInfo", identical_to = "/Game/MMO/DataTables/RuneSystem/DT_DefaultRuneValue_Expirated", identical = "/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorBootRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorGloveRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorHelmetRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPadRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Armor/DT_ArmorPauldronRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryBeltRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryEarringRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryNecklaceRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Jewelry/DT_JewelryRingRuneValue_Expirated|/Game/MMO/DataTables/RuneSystem/Tools/DT_Tools_Gathering_Expirated", array = "RuneTypes", parent = "RuneStoneID", enum_fields = "[].RuneType|[].RuinFlag|[].RuinLimitedSlot", drop = "RuneStoneName|SuccessRate=columns of the parent table content.rune_stone" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key of the stone; the row refers to it by rune_stone_id"
+
+[[source.ignored]]
+source = "_array"
+reason = "the only array of the row struct"
+
+[[column]]
+target = "rune_table"
+source = "_table"
+ty = "text"
+
+[[column]]
+target = "rune_stone_id"
+source = "^RuneStoneID"
+ty = "integer"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+
+[[column]]
+target = "rune_type"
+source = "RuneType"
+ty = "smallint"
+enum = "ERuinType"
+
+[[column]]
+target = "minimum_value"
+source = "MinValue"
+ty = "integer"
+
+[[column]]
+target = "maximum_value"
+source = "MaxValue"
+ty = "integer"
+
+[[column]]
+target = "drop_rate"
+source = "Droprate"
+ty = "integer"
+unit = "unresolved"
+note = "weight of the bonus within the stone"
+
+[[column]]
+target = "rune_flag"
+source = "RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+
+[[column]]
+target = "limited_slot"
+source = "RuinLimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+
+[[column]]
+target = "expiration_time"
+source = "RuinExpirationTime"
+ty = "integer"
+unit = "unresolved"

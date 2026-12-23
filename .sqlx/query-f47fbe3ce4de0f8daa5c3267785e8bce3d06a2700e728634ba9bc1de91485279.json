@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT zone_id, channel_id, is_row_enable, is_crafting_disabled, is_fishing_disabled, is_all_drop_disabled, is_item_drop_disabled, is_gold_drop_disabled FROM content.zone_channel_rule ORDER BY zone_id, channel_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "channel_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "channel_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_row_enable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_row_enable"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_crafting_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_crafting_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "is_fishing_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_fishing_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_all_drop_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_all_drop_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_item_drop_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_item_drop_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_gold_drop_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_channel_rule",
+            "name": "is_gold_drop_disabled"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f47fbe3ce4de0f8daa5c3267785e8bce3d06a2700e728634ba9bc1de91485279"
+}

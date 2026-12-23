@@ -1,0 +1,36 @@
+target = "content.skill_actor"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Skill/DT_SkillActorInfo (row struct ActorSkillsDT, SDK); row key = magic_type_18.action_id of action_type 1 (14c, K53)"
+key = ["action_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Skill/DT_SkillActorInfo", row_struct = "ActorSkillsDT", drop = "ActorDescription=editor note, '-' in all 30 rows" }
+
+[[column]]
+target = "action_id"
+source = "_row"
+ty = "integer"
+convert = "str_to_int"
+note = "row key; plain number, 29 of 30 used by a magic_type_18 row of action_type 1"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "actor_class"
+source = "SkillActor"
+ty = "text"
+note = "soft class path of the blueprint the server spawns (all end in _C)"
+
+[[column]]
+target = "actor_type"
+source = "ActorType"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32; 1 only for the two teleport portals and the two whirlwinds, 0 for the rest; meaning not traced"

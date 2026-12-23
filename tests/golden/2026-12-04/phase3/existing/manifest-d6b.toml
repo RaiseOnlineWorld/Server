@@ -1,0 +1,48 @@
+# Frame manifest of `ro-pcap convert-combat` for the three monster kills K1 to K3 of the official
+# capture of 2026-12-06 19:57 (docs/phase-3/observation-offline.md §1.2, §1.3 and §1.6): which zone
+# TCP records make each kill. Frames are Wireshark frame numbers of the capture named below; a
+# record's frame is the frame of the TCP segment that completes it. `spawn` is the frame of the s2c
+# 0x03/0x05 list that announced the monster. The manifest holds no value of any record.
+#
+# A basic attack kill, in capture order: the client's 0x06 with the target, the server's weapon
+# durability update 0x34/0x00, the client's 0x18/0x01, the server's HP message
+# 0x15/0x02 and attack event 0x06 (one frame), and the server's 0x18 with flag 1 for the attacker.
+build = "2026-12-04"
+capture = "proxy-20261206-195717_00001_20261206195720.pcapng"
+tag = "d6b"
+
+[[kill]]
+id = "K1"
+spawn = 5586
+records = [
+    "c2s 8772 0x06",
+    "s2c 8774 0x34/0x00",
+    "c2s 8777 0x18/0x01",
+    "s2c 8779 0x15/0x02",
+    "s2c 8779 0x06",
+    "s2c 8802 0x18/0x01",
+]
+
+[[kill]]
+id = "K2"
+spawn = 5586
+records = [
+    "c2s 9628 0x06",
+    "c2s 9633 0x18/0x01",
+    "s2c 9641 0x34/0x00",
+    "s2c 9641 0x15/0x02",
+    "s2c 9641 0x06",
+    "s2c 9648 0x18/0x01",
+]
+
+[[kill]]
+id = "K3"
+spawn = 35927
+records = [
+    "c2s 36244 0x06",
+    "s2c 36249 0x34/0x00",
+    "c2s 36252 0x18/0x01",
+    "s2c 36257 0x15/0x02",
+    "s2c 36257 0x06",
+    "s2c 36265 0x18/0x01",
+]

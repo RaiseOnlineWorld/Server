@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT drop_group_id, description FROM content.exchange_reward_group ORDER BY drop_group_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drop_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward_group",
+            "name": "drop_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward_group",
+            "name": "description"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "bf4d4965308d894d2a55eb0d26433e1f3f1aeb107ae7fafab9e68698a298ef1e"
+}

@@ -1,0 +1,38 @@
+target = "content.item_cross_exchange"
+kind = "imported"
+status = "verified"
+basis = "the 13 ItemChangerModule data assets listed by DT_ItemCrossExchangeGroups (SDK ItemChangerModule)"
+key = ["item_cross_exchange_asset"]
+
+[[source]]
+file = ["data/assets/pak_data_assets.jsonl", "data/database/pak_mmo_datatables.jsonl"]
+no_table_reason = "data assets exported from the client paks by ro-uexport, not a client schema table"
+extractor = "pak_data_asset"
+params = { class = "ItemChangerModule", fields = "GroupName=|MainItemSlot=0|ExchangePriceType=0|ExchangePrice=0", enum_fields = "ExchangePriceType", child = "ExchangeableItemArray", listed_active = "/Game/MMO/DataTables/ItemCrossExchangeSystem/DT_ItemCrossExchangeGroups" }
+
+[[column]]
+target = "item_cross_exchange_asset"
+source = "_asset"
+ty = "text"
+
+[[column]]
+target = "group_name"
+source = "GroupName"
+ty = "text"
+
+[[column]]
+target = "main_item_slot"
+source = "MainItemSlot"
+ty = "integer"
+note = "100, 105, 107, 110 and 112"
+
+[[column]]
+target = "price_type"
+source = "ExchangePriceType"
+ty = "smallint"
+enum = "SpinBoardPriceType"
+
+[[column]]
+target = "price"
+source = "ExchangePrice"
+ty = "integer"

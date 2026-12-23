@@ -1,0 +1,60 @@
+# Enums that came with client build 2026-12-17. Written by hand: the older dump, from which the files
+# below rise/ are generated, does not have them.
+
+[[enum]]
+name = "EClanBankaCloseReason"
+source = "RiseOnline-Win64-Shipping-dump-Ingame_17-20261223-020543.jsonl"
+status = "verified"
+values = [
+    { name = "EClanBankaCloseReason::None", value = 0 },
+    { name = "EClanBankaCloseReason::LeftClan", value = 1 },
+    { name = "EClanBankaCloseReason::PremiumExpired", value = 2 },
+    { name = "EClanBankaCloseReason::SessionExpired", value = 3 },
+    { name = "EClanBankaCloseReason::Disabled", value = 4 },
+    { name = "EClanBankaCloseReason::LockLost", value = 5 },
+    { name = "EClanBankaCloseReason::GradeTooLow", value = 6 },
+    { name = "EClanBankaCloseReason::EClanBankaCloseReason_MAX", value = 7 },
+]
+
+[[enum]]
+name = "EClanBankaPortalResult"
+source = "RiseOnline-Win64-Shipping-dump-Ingame_17-20261223-020543.jsonl"
+status = "verified"
+values = [
+    { name = "EClanBankaPortalResult::Success", value = 0 },
+    { name = "EClanBankaPortalResult::Failed", value = 1 },
+    { name = "EClanBankaPortalResult::Disabled", value = 2 },
+    { name = "EClanBankaPortalResult::LoadFailed", value = 3 },
+    { name = "EClanBankaPortalResult::DbError", value = 4 },
+    { name = "EClanBankaPortalResult::InvalidSlot", value = 5 },
+    { name = "EClanBankaPortalResult::EmptySlot", value = 6 },
+    { name = "EClanBankaPortalResult::ItemMismatch", value = 7 },
+    { name = "EClanBankaPortalResult::NotEnoughItem", value = 8 },
+    { name = "EClanBankaPortalResult::BankFull", value = 9 },
+    { name = "EClanBankaPortalResult::NotEnoughGold", value = 10 },
+    { name = "EClanBankaPortalResult::GoldLimit", value = 11 },
+    { name = "EClanBankaPortalResult::Duplicate", value = 12 },
+    { name = "EClanBankaPortalResult::Timeout", value = 13 },
+    { name = "EClanBankaPortalResult::PortalOffline", value = 14 },
+    { name = "EClanBankaPortalResult::InventoryFull", value = 15 },
+    { name = "EClanBankaPortalResult::Rejected", value = 16 },
+    { name = "EClanBankaPortalResult::InUse", value = 17 },
+    { name = "EClanBankaPortalResult::NotLockHolder", value = 18 },
+    { name = "EClanBankaPortalResult::EClanBankaPortalResult_MAX", value = 19 },
+]
+
+[[enum]]
+name = "EPlayerEquipmentInfoReason"
+source = "RiseOnline-Win64-Shipping-dump-Ingame_17-20261223-020543.jsonl"
+status = "verified"
+values = [
+    { name = "EPlayerEquipmentInfoReason::None", value = 0 },
+    { name = "EPlayerEquipmentInfoReason::AuthorityError", value = 1 },
+    { name = "EPlayerEquipmentInfoReason::InvalidPlayer", value = 2 },
+    { name = "EPlayerEquipmentInfoReason::DistanceError", value = 3 },
+    { name = "EPlayerEquipmentInfoReason::NeedEquipmentViewCoupon", value = 4 },
+    { name = "EPlayerEquipmentInfoReason::DisabledEquipmentRequests", value = 5 },
+    { name = "EPlayerEquipmentInfoReason::Cooldown", value = 6 },
+    { name = "EPlayerEquipmentInfoReason::SelfTarget", value = 7 },
+    { name = "EPlayerEquipmentInfoReason::EPlayerEquipmentInfoReason_MAX", value = 8 },
+]

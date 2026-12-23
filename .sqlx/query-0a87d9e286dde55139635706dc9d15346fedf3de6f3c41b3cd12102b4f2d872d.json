@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_change_id,\n                  ARRAY[required_item_id1, required_item_id2, required_item_id3, required_item_id4,\n                        required_item_id5, required_item_id6, required_item_id7, required_item_id8,\n                        required_item_id9, required_item_id10] AS \"items!\",\n                  ARRAY[required_item_count1, required_item_count2, required_item_count3,\n                        required_item_count4, required_item_count5, required_item_count6,\n                        required_item_count7, required_item_count8, required_item_count9,\n                        required_item_count10] AS \"counts!\",\n                  given_item_id1, given_item_count1,\n                  greatest(given_item_id2, given_item_id3, given_item_id4, given_item_id5,\n                           given_item_id6, given_item_id7, given_item_id8, given_item_id9,\n                           given_item_id10) AS \"other_given!\",\n                  greatest(zone_id, nation, minimum_level, maximum_level) AS \"condition!\",\n                  rate, bonus_rate, recover_item_id, recover_item_count\n           FROM content.item_change ORDER BY item_change_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_change_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "item_change_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "items!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "counts!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "given_item_id1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "given_item_id1"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "given_item_count1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "given_item_count1"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "other_given!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "condition!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "rate"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "bonus_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "bonus_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "recover_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "recover_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "recover_item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_change",
+            "name": "recover_item_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0a87d9e286dde55139635706dc9d15346fedf3de6f3c41b3cd12102b4f2d872d"
+}

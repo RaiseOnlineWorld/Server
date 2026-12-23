@@ -1,0 +1,18 @@
+//! The RiseOnline server: configuration, logging, the boot flow, the wiring of the game crates
+//! (R-ARCH-5: the only crate that depends on all of them) and the one shutdown path.
+
+pub mod admin_commands;
+pub mod boot;
+pub mod config;
+pub mod dev_commands;
+pub mod env;
+pub mod game_server_admin;
+pub mod logging;
+pub mod monitor;
+pub mod network;
+pub mod shutdown;
+pub mod tasks;
+#[cfg(test)]
+mod test_lines;
+pub mod web_shop;
+pub mod wiring;

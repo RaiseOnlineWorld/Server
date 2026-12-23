@@ -1,0 +1,41 @@
+target = "game.character_collection_race_gather_counter"
+kind = "dynamic"
+status = "verified"
+basis = "SDK CollectionRacePlusGatherCounter in CollectionRacePlusCurrentStatus.{Warrior,Rogue,Mage,Priest}GatherCounters"
+origin = "SDK CollectionRacePlusGatherCounter"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+
+[[column]]
+target = "character_class"
+ty = "smallint"
+enum = "CharacterClass"
+note = "class array of the counter"
+
+[[column]]
+target = "rule_id"
+ty = "integer"
+original = "KillId"
+
+[[column]]
+target = "gathering_object_id"
+ty = "integer"
+original = "ObjectId"
+note = "gatherable object (DT_GatheringObjectInfo ID, table owned by 14i)"
+
+[[column]]
+target = "gathered_count"
+ty = "integer"
+original = "Count"
+
+[[reference]]
+from = "gathering_object_id"
+to = "content.gathering_object(gathering_object_id)"
+kind = "checked"
+expected_violations = 0

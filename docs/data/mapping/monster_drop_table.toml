@@ -1,0 +1,16 @@
+target = "content.monster_drop_table"
+kind = "server_owned"
+status = "verified"
+basis = "client drop generator GiveNpcHaveItem body 0x1457921B0 (fpl 5.3): KMONSTERITEMTABLE is found by NpcTable.m_sSid; no row data in the client (K27). NpcTable.m_iItem is the box mode (fpl 5.1), not this link (K143)"
+origin = "client drop generator 0x1457921B0 (KMONSTERITEMTABLE.sIndex = NpcTable.m_sSid)"
+
+[[column]]
+target = "npc_id"
+original = "m_sSid"
+ty = "integer"
+
+[[column]]
+target = "drop_table_id"
+original = "sIndex"
+ty = "integer"
+note = "equals npc_id: the loader refuses any other value at boot, naming the row (K143, K144)"

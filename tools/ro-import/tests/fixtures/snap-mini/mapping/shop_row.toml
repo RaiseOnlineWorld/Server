@@ -1,0 +1,30 @@
+target = "content.shop_row"
+kind = "imported"
+status = "verified"
+basis = "live_ram_SELLINGITEM.jsonl: client RAM rows"
+key = ["selling_group_id", "item_template_id"]
+duplicates = "collapse_identical"
+
+[[source]]
+file = "live_ram_SELLINGITEM.jsonl"
+table = "SELLINGITEM"
+
+[[column]]
+target = "selling_group_id"
+source = "SellingGroup"
+ty = "integer"
+
+[[column]]
+target = "item_template_id"
+source = "ItemNum"
+ty = "integer"
+
+[[column]]
+target = "buy_price"
+source = "BuyPrice"
+ty = "bigint"
+
+[[column]]
+target = "sell_price"
+source = "SellPrice"
+ty = "bigint"

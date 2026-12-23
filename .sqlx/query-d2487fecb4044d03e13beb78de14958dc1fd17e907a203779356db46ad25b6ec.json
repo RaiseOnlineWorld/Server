@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT profession_asset, crafting_type FROM content.profession ORDER BY crafting_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profession_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.profession",
+            "name": "profession_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "crafting_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.profession",
+            "name": "crafting_type"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d2487fecb4044d03e13beb78de14958dc1fd17e907a203779356db46ad25b6ec"
+}

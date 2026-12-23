@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.magic_id, t.hit_type, t.hit_rate, t.additional_range, t.required_arrow_count, t.additional_damage_against_warriors, t.additional_damage_against_rogues, t.additional_damage_against_mages, t.additional_damage_against_priests, t.additional_damage_against_kurians, s.player_damage_percent AS \"player_damage_percent?\", s.monster_damage_percent AS \"monster_damage_percent?\" FROM content.magic_type_2 t LEFT JOIN content.magic_type_2_server_setting s USING (magic_id) ORDER BY t.magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "hit_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "hit_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "hit_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "hit_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "additional_range",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_range"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "required_arrow_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "required_arrow_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "additional_damage_against_warriors",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_damage_against_warriors"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "additional_damage_against_rogues",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_damage_against_rogues"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "additional_damage_against_mages",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_damage_against_mages"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "additional_damage_against_priests",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_damage_against_priests"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "additional_damage_against_kurians",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2",
+            "name": "additional_damage_against_kurians"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "player_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2_server_setting",
+            "name": "player_damage_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "monster_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_2_server_setting",
+            "name": "monster_damage_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "805312654323423dbea67d01318736d34a23c21ab99aae083fc49a8af66e9e68"
+}

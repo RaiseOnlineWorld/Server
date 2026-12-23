@@ -1,0 +1,25 @@
+target = "content.npc_stat_value_status"
+kind = "server_owned"
+status = "verified"
+basis = "every npc_stat value is observed, operator-entered or guessed on its own; one row status cannot express that"
+origin = "none (server: new; provenance of npc_stat values, R-PROTO-10)"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+
+[[column]]
+target = "column_name"
+ty = "text"
+
+[[column]]
+target = "value_status"
+ty = "text"
+
+[[column]]
+target = "value_basis"
+ty = "text"
+
+[[column]]
+target = "recorded_at"
+ty = "timestamptz"

@@ -1,0 +1,29 @@
+event,days,start_time_gmt3,certainty,source,note
+Crystal Fortress War,daily,02:00,OFFICIAL,EV,
+Crystal Fortress War,daily,14:00,OFFICIAL,EV,
+Crystal Fortress War,daily,20:00,OFFICIAL,EV,
+Blood Valley,Wed,22:00,OFFICIAL,EV,
+Blood Valley,Fri,22:00,OFFICIAL,EV,
+Blood Valley,Sun,22:00,OFFICIAL,EV,
+Mount Race,daily,03:00,OFFICIAL,EV,
+Mount Race,daily,06:00,CONTRADICTED,PN9.3.0,moved here from 03:00 in May 2024; the live calendar shows 03:00
+Mount Race,daily,10:00,OFFICIAL,EV,
+Mount Race,daily,15:00,OFFICIAL,EV,
+Mount Race,daily,18:00,OFFICIAL,EV,
+Lucky Draw,daily,01:00,OFFICIAL,EV,
+Lucky Draw,daily,14:00,OFFICIAL,EV,
+Lucky Draw,daily,19:00,OFFICIAL,EV,
+Lucky Draw,daily,21:00,OFFICIAL,EV,
+Inferno Temple,daily,08:00,OFFICIAL,EV,
+Inferno Temple,daily,20:30,OFFICIAL,EV,
+Deathmatch,daily,03:00,OFFICIAL,EV,
+Deathmatch,daily,11:00,OFFICIAL,EV,
+Deathmatch,daily,17:00,OFFICIAL,EV,level 65 mode (PN 9.3.1); new mode since PN 10.0.6
+Castle Defence War,"Sat, every 2 weeks",21:30,OFFICIAL,EV,
+Titan's Arena,"Sat, every 2 weeks",21:30,OFFICIAL,EV,"still listed, but suspended until further notice (PN 13.0.0)"
+Sevenfold,Tue,22:00,OFFICIAL,PN16.0.0,3 Nov 2026
+Sevenfold,Sun,00:00,OFFICIAL,F21636,right after Global Death Valley
+Global Death Valley,Fri,23:59,OFFICIAL,PN14.0.0,ends Sat 23:59
+Thalgor (boss),Wed to Sat,22:00,OFFICIAL,PN13.0.0,"text: ""Wednesdays through Saturdays"""
+Thalgor (boss),Wed,22:00,PLAYER,TM-dv,names PN 14.0.0 as its source
+Thalgor (boss),Sat,23:00,PLAYER,TM-dv,names PN 14.0.0 as its source

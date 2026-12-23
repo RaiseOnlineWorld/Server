@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.cash_shop_order\n                 SET recipient_account_id = $2, recipient_character_id = $3, gift_message = $4,\n                     gifted_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond'\n                 WHERE cash_shop_order_id = $1\n                   AND recipient_account_id IS NULL AND delivered_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a983372a58bac5b4e7a5a5a0470c3ff6a5d2c9ad5df741f451b9c1a69bf926fb"
+}

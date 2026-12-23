@@ -1,0 +1,94 @@
+target = "game.quest_progress"
+kind = "dynamic"
+status = "verified"
+basis = "RiseOnline-Win64-Shipping_SDK-Ingame.h: QuestDb (wire: QuestStatusCPP = Quest + QuestTaskStatus)"
+origin = "SDK QuestDb (wire: QuestStatusCPP = Quest + QuestTaskStatus)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "server: new; GetUserQuestDataJson(character_id, ...) loads the list per character"
+
+[[column]]
+target = "quest_id"
+original = "Quest"
+ty = "integer"
+status = "guessed"
+basis = "QuestDb.Quest is an FString; that it holds the asset path is inferred from LoadQuestFromPath and IsQuestDisabledFromPath, no server row was ever seen"
+
+[[column]]
+target = "quest_hash"
+original = "QuestHash"
+ty = "integer"
+note = "client code 0x1455C8150, 0x145747800; unique among open quests of a character"
+
+[[column]]
+target = "completed"
+original = "completed"
+ty = "integer"
+status = "guessed"
+basis = "int32 in QuestDb; the two values are inferred, the lists are empty in every capture"
+
+[[column]]
+target = "task1"
+original = "task1"
+ty = "integer"
+note = "client code 0x145747800 (MakeKillQuestTaskStatusCPP)"
+
+[[column]]
+target = "task2"
+original = "task2"
+ty = "integer"
+note = "client code 0x145747800 (MakeKillQuestTaskStatusCPP)"
+
+[[column]]
+target = "task3"
+original = "task3"
+ty = "integer"
+note = "client code 0x145747800 (MakeKillQuestTaskStatusCPP)"
+
+[[column]]
+target = "task4"
+original = "task4"
+ty = "integer"
+note = "client code 0x145747800 (MakeKillQuestTaskStatusCPP)"
+
+[[column]]
+target = "task5"
+original = "task5"
+ty = "integer"
+note = "client code 0x145747800 (MakeKillQuestTaskStatusCPP)"
+
+[[column]]
+target = "accepted_at"
+original = "AccepDate"
+ty = "timestamptz"
+note = "source typo AccepDate"
+
+[[column]]
+target = "completed_at"
+original = "ComplateDate"
+ty = "timestamptz"
+nullable = true
+note = "source typo ComplateDate; FDateTime 0 = NULL"
+
+[[column]]
+target = "count"
+original = "Count"
+ty = "integer"
+status = "guessed"
+basis = "int32 in QuestDb; meaning inferred from the name"
+
+[[column]]
+target = "repeatable_at"
+original = "RepeatableDate"
+ty = "timestamptz"
+nullable = true
+note = "client code 0x145534110"
+
+[[column]]
+target = "expires_at"
+original = "QuestExpirationDate"
+ty = "timestamptz"
+nullable = true
+note = "client code 0x145534110"

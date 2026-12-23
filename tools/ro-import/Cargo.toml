@@ -1,0 +1,46 @@
+[package]
+name = "ro-import"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "ro_import"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ro-import"
+path = "src/main.rs"
+
+[features]
+# Test support for the tests of other crates (K130): the imported build snapshot as a clone of a
+# template database (`ro_import::test_support`).
+test-support = ["ro-db/test-support"]
+
+[dependencies]
+ro-db = { workspace = true }
+# The catalog's side-service ports of the development game-server rows (K116, src/seed.rs).
+ro-protocol = { workspace = true }
+ro-util = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+dotenvy = { workspace = true }
+hex = { workspace = true }
+jiff = { workspace = true }
+serde = { workspace = true }
+# raw_value: numbers are read as their exact JSON text, never through f64.
+serde_json = { workspace = true, features = ["raw_value"] }
+serde_path_to_error = { workspace = true }
+sha2 = { workspace = true }
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+ro-db = { workspace = true, features = ["test-support"] }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

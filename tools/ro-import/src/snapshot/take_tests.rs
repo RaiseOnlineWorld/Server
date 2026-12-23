@@ -1,0 +1,168 @@
+//! Unit tests of taking a snapshot: interruption, several roots, the root label.
+
+use super::*;
+use crate::snapshot::list::{PROTOTYPE_ORIGIN, UEXPORT_ORIGIN};
+use ro_util::ManualClock;
+
+#[test]
+fn an_interrupted_copy_never_shows_a_directory_that_looks_complete() {
+    let temp = tempfile::tempdir().unwrap();
+    let roots: BTreeMap<String, PathBuf> = [RAMTABLES_ORIGIN, UEXPORT_ORIGIN]
+        .map(|origin| (origin.to_owned(), temp.path().join(origin)))
+        .into();
+    fs::create_dir_all(&roots[RAMTABLES_ORIGIN]).unwrap();
+    fs::write(
+        roots[RAMTABLES_ORIGIN].join("inventory.json"),
+        "{\"build\": \"b\"}",
+    )
+    .unwrap();
+    for listed in LISTED {
+        let path = roots[listed.origin].join(listed.source.replace('*', "X"));
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "{}\n").unwrap();
+    }
+    let options = SnapshotOptions {
+        roots,
+        builds_dir: temp.path().join("builds"),
+        build: ClientBuild::new("b").unwrap(),
+        overwrite: false,
+    };
+    let clock = ManualClock::new(0);
+    let finished = options.builds_dir.join("b");
+    let has_manifest = || {
+        fs::read_dir(&options.builds_dir)
+            .unwrap()
+            .any(|e| e.unwrap().path().join(MANIFEST_FILE).exists())
+    };
+
+    for fail_at in 0..LISTED.len() {
+        let mut copied = 0;
+        let result = take_with(LISTED, &options, &clock, &mut |from, to, name| {
+            // what a killed process would leave behind at this point
+            assert!(!finished.exists() && !has_manifest());
+            if copied == fail_at {
+                return Err(SnapshotError::SourceChanged(name.to_owned()));
+            }
+            copied += 1;
+            copy(from, to, name)
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read_dir(&options.builds_dir).unwrap().count(), 0);
+    }
+
+    // a file that differs from what was scanned is refused
+    let result = take_with(LISTED, &options, &clock, &mut |from, to, name| {
+        let mut facts = copy(from, to, name)?;
+        facts.sha256 = "0".repeat(64);
+        Ok(facts)
+    });
+    assert!(matches!(result, Err(SnapshotError::SourceChanged(_))));
+    take_snapshot(&options, &clock).unwrap();
+    assert!(finished.join(MANIFEST_FILE).exists());
+}
+
+#[test]
+fn files_of_several_roots_keep_their_origin() {
+    let temp = tempfile::tempdir().unwrap();
+    let listed = |origin, source| Listed {
+        origin,
+        source,
+        target_dir: "",
+        target_prefix: "",
+    };
+    let write = |path: &str| {
+        let path = temp.path().join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "{}\n").unwrap();
+    };
+    write("first/data/a_1.jsonl");
+    write("second/out/b.jsonl");
+    let options = SnapshotOptions {
+        roots: ["first", "second"]
+            .map(|name| (name.to_owned(), temp.path().join(name)))
+            .into(),
+        builds_dir: temp.path().join("builds"),
+        build: ClientBuild::new("b").unwrap(),
+        overwrite: false,
+    };
+    let list = [
+        listed("first", "data/a_*.jsonl"),
+        listed("second", "out/b.jsonl"),
+    ];
+    take_with(&list, &options, &ManualClock::new(0), &mut copy).unwrap();
+    let text = fs::read_to_string(options.builds_dir.join("b").join(MANIFEST_FILE)).unwrap();
+    let manifest = Manifest::parse(&text).unwrap();
+    let origins: Vec<(&str, &str)> = manifest
+        .files
+        .iter()
+        .map(|f| (f.path.as_str(), f.origin.as_str()))
+        .collect();
+    assert_eq!(origins, [("a_1.jsonl", "first"), ("b.jsonl", "second")]);
+    assert_eq!(manifest.source_root["second"], "second");
+
+    // the same name from two roots would lose one file
+    write("second/out/A_1.jsonl");
+    let list = [
+        listed("first", "data/a_*.jsonl"),
+        listed("second", "out/A_1.jsonl"),
+    ];
+    let again = SnapshotOptions {
+        overwrite: true,
+        ..options
+    };
+    assert!(matches!(
+        take_with(&list, &again, &ManualClock::new(0), &mut copy),
+        Err(SnapshotError::SameTarget(_))
+    ));
+}
+
+#[test]
+fn the_root_label_shows_no_path_and_no_user() {
+    let users = ["Alice".to_owned()];
+    for (root, label) in [
+        ("/srv/riseonlinepoc", "riseonlinepoc"),
+        ("/home/bob/riseonlinepoc", "riseonlinepoc"),
+        ("/home/bob", "source"),
+        ("/Users/bob", "source"),
+        ("/srv/alice", "source"),
+        ("/srv/alice-data", "source"),
+        ("/srv/data_alice", "source"),
+        ("/", "source"),
+    ] {
+        assert_eq!(label_without_user(Path::new(root), &users), label, "{root}");
+    }
+    // a short user name only counts as a whole word
+    let short = ["po".to_owned(), "al".to_owned()];
+    for (root, label) in [
+        ("/srv/riseonlinepoc", "riseonlinepoc"),
+        ("/srv/rise-po", "source"),
+        ("/srv/AL", "source"),
+        ("/srv/alpha", "alpha"),
+    ] {
+        assert_eq!(label_without_user(Path::new(root), &short), label, "{root}");
+    }
+}
+
+#[test]
+fn a_root_for_a_known_origin_without_listed_files_is_refused() {
+    let temp = tempfile::tempdir().unwrap();
+    let options = SnapshotOptions {
+        roots: [PROTOTYPE_ORIGIN, UEXPORT_ORIGIN]
+            .map(|origin| (origin.to_owned(), temp.path().join(origin)))
+            .into(),
+        builds_dir: temp.path().join("builds"),
+        build: ClientBuild::new("b").unwrap(),
+        overwrite: false,
+    };
+    // a list that has files of `prototype` only
+    let list = [Listed {
+        origin: PROTOTYPE_ORIGIN,
+        source: "a.jsonl",
+        target_dir: "",
+        target_prefix: "",
+    }];
+    assert!(matches!(
+        take_with(&list, &options, &ManualClock::new(0), &mut copy),
+        Err(SnapshotError::NoFilesYet(name)) if name == UEXPORT_ORIGIN
+    ));
+}

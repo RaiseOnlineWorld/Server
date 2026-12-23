@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game._sqlx_migrations WHERE version = $1 AND checksum = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f1dc7b97552eb4dbd9b6db4801d3833efb1554f53f1d6c2daf7e918a360e4e1a"
+}

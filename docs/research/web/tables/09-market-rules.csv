@@ -1,0 +1,22 @@
+topic,item,value,unit,certainty,source,note
+tax,sell and buy markets,3,percent,OFFICIAL,PN9.5.0,latest text
+tax,share the seller receives,97,percent,PLAYER,F21245,"38,850,000 sold, 37,684,500 received"
+tax,"auction, normal goods, old",3,percent,OFFICIAL,PN3.1.1,"2022, outdated"
+tax,"auction, shop goods, old",10,percent,OFFICIAL,PN3.1.1,"2022, outdated"
+tax,"deducted from the sale, old",5,percent,OFFICIAL,PN3.1.1,"2022, outdated; the text does not say how it adds to the 3 and 10"
+tax,"taking back goods still on sale, old",2,percent,OFFICIAL,PN3.1.1,"2022, outdated"
+sell orders,Craft,20,orders,OFFICIAL,F31075,
+sell orders,"Battle, XP, Farm",16,orders,OFFICIAL,F31075,
+sell orders,Complete,15,orders,OFFICIAL,Shop,
+sell orders,Elite,8,orders,OFFICIAL,F31075,
+buy orders,"Craft, Battle, XP, Farm",16,orders,OFFICIAL,F31075,
+buy orders,Elite,0,orders,OFFICIAL,F31075,
+buy orders,deposit,100,percent,OFFICIAL,F20464,returned to the Inbox when cancelled
+duration,general,24,hours,OFFICIAL,PN4.3.0,
+duration,Complete and Craft,48,hours,OFFICIAL,Shop,
+offline stall,"Craft, Battle, Farm, XP",24,hours,OFFICIAL,PN14.0.0,
+offline stall,Elite and no premium,8,hours,OFFICIAL,PN14.0.0,
+stall,distance between two stalls,3,metres,OFFICIAL,PN4.3.0,
+stall,forbidden channel of Dorion,10,channel,OFFICIAL,F31075,auction purchase only in Dorion
+search,minimum letters,4,letters,OFFICIAL,F20464,3 letters in PN 9.5.0
+sale,"minimum price, old",20000000,gold_coins,OFFICIAL,PN4.2.0,"2023, probably gone"

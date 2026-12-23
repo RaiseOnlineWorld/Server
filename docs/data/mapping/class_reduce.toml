@@ -1,0 +1,35 @@
+target = "content.class_reduce"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_CLASS_REDUCE.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK CLASS_REDUCE"
+key = ["class_type"]
+
+[[source]]
+file = "dump_ram_CLASS_REDUCE.jsonl"
+table = "CLASS_REDUCE"
+
+[[source.ignored]]
+source = "ClassType"
+reason = "SDK member without a column of that name; the loader never fills it, 0 in all rows"
+
+[[source.ignored]]
+source = "Id"
+reason = "schema primary key; the client does not keep it"
+
+[[column]]
+target = "class_type"
+source = "_load_index"
+ty = "integer"
+enum = "CharacterClass"
+note = "container key, not a stored column: the client does not keep CLASS_REDUCE.Id"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "shield_defense_rate_percent"
+source = "ShieldDefenseRate"
+ty = "integer"
+unit = "percent_x1"

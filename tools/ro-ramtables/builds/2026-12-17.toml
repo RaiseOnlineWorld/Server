@@ -1,0 +1,521 @@
+# Build data for ro-ramtables: client build 2026-12-17 (17.0.0; the in-zone minidump of 2026-12-23 carries this module).
+# Made from builds/2026-12-04.toml: module identity from the dump, engine globals from the type list of 2026-12-23,
+# table addresses from `locate` (docs/data/ram-tables.md, procedure for a new client build).
+# Everything here depends on the client build (K36); docs/data/ram-tables.md explains how to redo it for a
+# new build. Addresses are virtual addresses in the game module (base 0x140000000, no ASLR in these dumps).
+# Each table's address is the module global its loader function writes; `anchor` is the text that loader
+# references, and `extract` checks the link (inventory `checks.anchor`). Strides are not listed: they follow from the
+# reflected struct.
+
+build = "2026-12-17"
+
+[module]
+name = "RiseOnline-Win64-Shipping.exe"
+time_date_stamp = 0x30C48553
+size_of_image = 0x13F42000
+
+[ue]
+# Globals (UE5CEDumper type list of 2026-12-23: gnames 0x14C269880, gobjects 0x14C31BBD0).
+names = 0x14C269880
+objects = 0x14C31BBD0
+# UE 5.8 layout as compiled into this client (verified on both dumps).
+name_pool_blocks = 0x10
+objects_num_elements = 0x08
+objects_per_chunk = 65536
+object_item_size = 24
+object_item_object = 8
+uobject_class = 0x10
+uobject_name = 0x18
+uobject_outer = 0x20
+ustruct_super = 0x40
+ustruct_child_properties = 0x50
+ustruct_properties_size = 0x58
+ustruct_min_alignment = 0x5C
+ffield_class = 0x08
+ffield_next = 0x18
+ffield_name = 0x20
+ffieldclass_name = 0x08
+property_array_dim = 0x30
+property_element_size = 0x34
+property_offset = 0x44
+property_data = 0x70
+property_data2 = 0x78
+text_data_display_string = 0x20
+datatable_row_struct = 0x28
+datatable_row_map = 0x30
+tset_size = 80
+sharded_shards = 256
+sharded_counter = 0x5000
+
+[[table]]
+name = "ITEMBASE"
+container = "sharded_map"
+struct = "ITEMTABLEBASE"
+addresses = [0x14C571BE0]
+anchor = "SELECT * FROM ITEMBASE "
+query = "SELECT * FROM ITEMBASE"
+key = ["Num"]
+loader_counter_excess = { rows = 3, reason = "In both dumps the loader counter is exactly 3 above the rows the shards hold; the likely cause (result rows with a repeated Num replacing earlier ones) is not verified." }
+
+[[table]]
+name = "ITEMEXT_{n}"
+container = "sharded_map"
+struct = "ITEMTABLE"
+addresses = [0x14C576BF0]
+series = { count = 42, step = 0x5008 }
+anchor = "SELECT * FROM ITEMEXT_%d "
+query = "SELECT * FROM ITEMEXT_%d (n = 0..44)"
+key = ["Num"]
+
+[[table]]
+name = "ITEMEXT_{n}"
+container = "sharded_map"
+struct = "ITEMTABLE"
+addresses = [0x14C576BF0]
+series = { start = 42, count = 3, step = 0x5008 }
+anchor = "SELECT * FROM ITEMEXT_%d "
+query = "SELECT * FROM ITEMEXT_%d (n = 0..44)"
+key = ["Num"]
+expect_empty = true
+note = "The loader runs for n = 0..44; tables 42..44 hold no rows in the database."
+
+[[table]]
+name = "SET_ITEM"
+container = "sharded_map"
+struct = "SET_ITEMS"
+addresses = [0x14C55DBA0]
+anchor = "SELECT * FROM SET_ITEM"
+query = "SELECT * FROM SET_ITEM"
+key = ["SetIndex"]
+note = "A second map (alias keyed by SetRealID) holds a subset of the same rows and is not read."
+
+[[table]]
+name = "SET_ITEMEXTRA"
+container = "sharded_map"
+struct = "SET_ITEMS"
+addresses = [0x14C562BB0]
+anchor = "SELECT * FROM SET_ITEMEXTRA"
+query = "SELECT * FROM SET_ITEMEXTRA"
+key = ["SetIndex"]
+note = "A second map (alias keyed by SetRealID) holds a subset of the same rows and is not read."
+
+[[table]]
+name = "MAGIC"
+container = "sharded_map"
+struct = "MAGIC_TABLE"
+addresses = [0x14C553B80]
+anchor = "SELECT * FROM MAGIC "
+query = "SELECT * FROM MAGIC"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE1"
+container = "sharded_map"
+struct = "MAGIC_TYPE1"
+addresses = [0x14C51CAD0]
+anchor = "SELECT * FROM MAGIC_TYPE1 "
+query = "SELECT * FROM MAGIC_TYPE1"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE2"
+container = "sharded_map"
+struct = "MAGIC_TYPE2"
+addresses = [0x14C521AE0]
+anchor = "SELECT * FROM MAGIC_TYPE2 "
+query = "SELECT * FROM MAGIC_TYPE2"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE3"
+container = "sharded_map"
+struct = "MAGIC_TYPE3"
+addresses = [0x14C526AF0]
+anchor = "SELECT * FROM MAGIC_TYPE3 "
+query = "SELECT * FROM MAGIC_TYPE3"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE4"
+container = "sharded_map"
+struct = "MAGIC_TYPE4"
+addresses = [0x14C52BB00]
+anchor = "SELECT * FROM MAGIC_TYPE4 "
+query = "SELECT * FROM MAGIC_TYPE4"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE5"
+container = "sharded_map"
+struct = "MAGIC_TYPE5"
+addresses = [0x14C530B10]
+anchor = "SELECT * FROM MAGIC_TYPE5 "
+query = "SELECT * FROM MAGIC_TYPE5"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE6"
+container = "sharded_map"
+struct = "MAGIC_TYPE6"
+addresses = [0x14C535B20]
+anchor = "SELECT * FROM MAGIC_TYPE6 "
+query = "SELECT * FROM MAGIC_TYPE6"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE7"
+container = "sharded_map"
+struct = "MAGIC_TYPE7"
+addresses = [0x14C53AB30]
+anchor = "SELECT * FROM MAGIC_TYPE7 "
+query = "SELECT * FROM MAGIC_TYPE7"
+key = ["nIndex"]
+
+[[table]]
+name = "MAGIC_TYPE8"
+container = "sharded_map"
+struct = "MAGIC_TYPE8"
+addresses = [0x14C53FB40]
+anchor = "SELECT * FROM MAGIC_TYPE8 "
+query = "SELECT * FROM MAGIC_TYPE8"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE9"
+container = "sharded_map"
+struct = "MAGIC_TYPE9"
+addresses = [0x14C544B50]
+anchor = "SELECT * FROM MAGIC_TYPE9 "
+query = "SELECT * FROM MAGIC_TYPE9"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TYPE18"
+container = "sharded_map"
+struct = "MAGIC_TYPE18"
+addresses = [0x14C549B60]
+anchor = "SELECT * FROM MAGIC_TYPE18"
+query = "SELECT * FROM MAGIC_TYPE18"
+key = ["iNum"]
+
+[[table]]
+name = "MAGIC_TRIGGER"
+container = "sharded_map"
+struct = "MAGIC_TRIGGER"
+addresses = [0x14C54EB70]
+anchor = "SELECT * FROM MAGIC_TRIGGER"
+query = "SELECT * FROM MAGIC_TRIGGER"
+key = ["BaseNum"]
+
+[[table]]
+name = "LEVEL_UP"
+container = "map"
+struct = "LEVEL_UP"
+addresses = [0x14C0B0370]
+anchor = "SELECT * FROM LEVEL_UP "
+query = "SELECT * FROM LEVEL_UP"
+key = ["Level"]
+
+[[table]]
+name = "COEFFICIENT"
+container = "map"
+struct = "CLASS_COEFFICIENT"
+addresses = [0x14C0B8340]
+anchor = "SELECT * FROM COEFFICIENT "
+query = "SELECT * FROM COEFFICIENT"
+key = ["sClassNum"]
+
+[[table]]
+name = "PREMIUM_ITEM"
+container = "map"
+struct = "PREMIUM_ITEM"
+addresses = [0x14C0B7DF0]
+anchor = "SELECT * FROM PREMIUM_ITEM "
+query = "SELECT * FROM PREMIUM_ITEM"
+key = ["Type"]
+
+[[table]]
+name = "PREMIUM_ITEM_EXP"
+container = "map"
+struct = "PREMIUM_ITEM_EXP"
+addresses = [0x14C0B7E40]
+anchor = "SELECT * FROM PREMIUM_ITEM_EXP "
+query = "SELECT * FROM PREMIUM_ITEM_EXP"
+key = ["nIndex"]
+
+[[table]]
+name = "CHANGE_ITEM"
+container = "map"
+struct = "ChangeItemData"
+addresses = [0x14C0B05A0]
+anchor = "SELECT * FROM CHANGE_ITEM"
+query = "SELECT * FROM CHANGE_ITEM"
+key = ["ID"]
+
+[[table]]
+name = "EVENTGIFT_MANAGER"
+container = "map"
+struct = "EVENTGIFT_MANAGER"
+addresses = [0x14C0B0550]
+anchor = "SELECT * FROM EVENTGIFT_MANAGER WHERE Status = 1 ORDER BY ServerID ASC, EventID ASC, GiftType ASC"
+query = "SELECT * FROM EVENTGIFT_MANAGER WHERE Status = 1 ORDER BY ServerID ASC, EventID ASC, GiftType ASC"
+key = ["ID"]
+expect_empty = true
+
+[[table]]
+name = "GATHERING_TOOLS"
+container = "map"
+struct = "GatheringTools"
+addresses = [0x14C0B7F30]
+anchor = "GATHERING_TOOLS"
+query = "SELECT * FROM GATHERING_TOOLS"
+key = ["Id"]
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "BONUS_MAXLIMIT"
+container = "map"
+struct = "BONUS_MAXLIMIT"
+addresses = [0x14C0B7E90]
+anchor = "BONUS_MAXLIMIT"
+query = "SELECT * FROM BONUS_MAXLIMIT"
+key = ["Id"]
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "BONUS_CLAMPLIMIT"
+container = "map"
+struct = "BONUS_CLAMPLIMIT"
+addresses = [0x14C0B7EE0]
+anchor = "BONUS_CLAMPLIMIT"
+query = "SELECT * FROM BONUS_CLAMPLIMIT"
+key = ["Id"]
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "RATE_INFO_UPGRADE"
+container = "map"
+struct = "RATE_INFO_UPGRADE"
+addresses = [0x14C0B7FD0]
+anchor = "RATE_INFO_UPGRADE"
+query = "SELECT * FROM RATE_INFO_UPGRADE"
+key = ["id"]
+expect_empty = true
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "RATE_INFO_MONSTER"
+container = "map"
+struct = "RATE_INFO_MONSTER"
+addresses = [0x14C0B8020]
+anchor = "RATE_INFO_MONSTER"
+query = "SELECT * FROM RATE_INFO_MONSTER"
+key = ["id"]
+map_key = "load_index"
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "RATE_INFO_MONSTER_POOL"
+container = "map"
+struct = "RATE_INFO_MONSTER_POOL"
+addresses = [0x14C0B8070]
+anchor = "RATE_INFO_MONSTER_POOL"
+query = "SELECT * FROM RATE_INFO_MONSTER_POOL ORDER BY PoolID ASC"
+key = ["id"]
+map_key = "load_index"
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "RATE_INFO_EXCHANGE"
+container = "map"
+struct = "RATE_INFO_EXCHANGE"
+addresses = [0x14C0B80C0]
+anchor = "RATE_INFO_EXCHANGE"
+query = "SELECT * FROM RATE_INFO_EXCHANGE"
+key = ["id"]
+map_key = "load_index"
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "RATE_INFO_EXCHANGE_POOL"
+container = "map"
+struct = "RATE_INFO_EXCHANGE_POOL"
+addresses = [0x14C0B8110]
+anchor = "RATE_INFO_EXCHANGE_POOL"
+query = "SELECT * FROM RATE_INFO_EXCHANGE_POOL ORDER BY PoolID ASC"
+key = ["id"]
+map_key = "load_index"
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "CLASS_REDUCE"
+container = "map"
+struct = "CLASS_REDUCE"
+addresses = [0x14C0B8390]
+anchor = "CLASS_REDUCE"
+query = "SELECT * FROM CLASS_REDUCE"
+key = ["_load_index"]
+map_key = "load_index"
+emit_load_index = true
+note = "Column Id has no struct member (the member is ClassType, never filled), so Id is lost; the TMap key is the row position in the result and is written as _load_index."
+
+[[table]]
+name = "RANK_REWARDS"
+container = "map"
+struct = "PlayerRankingRewardInfo"
+addresses = [0x14C0B8160]
+anchor = "RANK_REWARDS"
+query = "SELECT * FROM RANK_REWARDS WHERE ItemID > 0 ORDER BY ZoneID ASC,GroupID ASC, RankingIndex ASC, DropRate DESC"
+key = ["Id"]
+note = "Loaded by the generic table loader (table name, WHERE and ORDER BY passed as ASCII strings); columns are matched to struct members by name."
+
+[[table]]
+name = "SPESIFIC_TITLE_BONUS"
+container = "map"
+struct = "SPESIFIC_TITLE_BONUS"
+addresses = [0x14C0B15E0]
+anchor = "SPESIFIC_TITLE_BONUS"
+query = "SELECT * FROM SPESIFIC_TITLE_BONUS WHERE status = 1 ORDER BY Id ASC, rank_type ASC, rank_idx ASC"
+arrays = [0x14C657F90, 0x14C657FA0, 0x14C657FB0, 0x14C657FC0]
+key = ["Id"]
+note = "Four more arrays (0x14C657F90..0x14C657FC0) hold the same rows split by rank_type (queries with status = 1 AND rank_type = 1..4); they are read as part of this table."
+
+[[table]]
+name = "QUEST_MANAGER"
+container = "map"
+struct = "QUEST_MANAGER"
+addresses = [0x14C0B03C0, 0x14C0B0410, 0x14C0B0460, 0x14C0B04B0, 0x14C0B0500]
+anchor = "SELECT * FROM QUEST_MANAGER ORDER BY ServerID ASC, ZoneBaseNum ASC, NpcID ASC, Type ASC"
+query = "SELECT * FROM QUEST_MANAGER ORDER BY ServerID ASC, ZoneBaseNum ASC, NpcID ASC, Type ASC"
+arrays = [0x14C657EA0, 0x14C657E90]
+key = ["ID"]
+note = "The loader splits rows by Type into five maps (1 start, 2 end, 10 wheel solo, 11 wheel party, 12 collection race) and keeps disabled rows (Status 0) in two arrays by nation (the arrays below, Lunaskar then Protean; rows of nation 0 are in both); rows of other types are dropped."
+
+[[table]]
+name = "SELLINGITEM"
+container = "array"
+struct = "SELLINGITEM"
+addresses = [0x14C657EC0]
+anchor = "SELECT * FROM SELLINGITEM "
+query = "SELECT * FROM SELLINGITEM"
+key = ["SellingGroup", "ItemNum"]
+
+[[table]]
+name = "DMCharacterData"
+container = "array"
+struct = "DeathMatchCharacterData"
+addresses = [0x14C657E80]
+anchor = "SELECT * FROM DMCharacterData"
+query = "SELECT * FROM DMCharacterData"
+key = ["EventID", "JobID", "Level"]
+
+[[table]]
+name = "GATHERING_BONUS"
+container = "array"
+struct = "GATHERING_BONUS"
+addresses = [0x14C660F38]
+anchor = "GATHERING_BONUS"
+query = "SELECT * FROM GATHERING_BONUS"
+key = ["Id"]
+
+[[table]]
+name = "ITEM_RUNEGEARSCORE"
+container = "array"
+struct = "RuneGearScoreDB"
+addresses = [0x14C657ED0, 0x14C657EE0, 0x14C657EF0, 0x14C657F00, 0x14C657F10, 0x14C657F20, 0x14C657F30, 0x14C657F40, 0x14C657F50, 0x14C657F60, 0x14C657F70]
+anchor = "SELECT * FROM ITEM_RUNEGEARSCORE ORDER BY ItemClass ASC"
+query = "SELECT * FROM ITEM_RUNEGEARSCORE ORDER BY ItemClass ASC"
+key = ["Id"]
+
+[[table]]
+name = "TB_SHARED_SETTINGS"
+container = "array"
+struct = "SHARED_SETTINGS"
+addresses = [0x14C661080]
+anchor = "TB_SHARED_SETTINGS"
+query = "SELECT * FROM TB_SHARED_SETTINGS ORDER BY Id ASC"
+key = ["Id"]
+
+[[unloaded]]
+name = "ZONE_BONUS"
+evidence = "No code reference to the name (ASCII or UTF-16) in the module image; the struct ZONE_BONUS_PERCENT exists but no global container of it is written by a loader."
+
+[[unloaded]]
+name = "ItemList"
+evidence = "No code reference to the name in the module image."
+
+[[unloaded]]
+name = "GATHERING_TOOLBONUS"
+evidence = "No code reference to the name in the module image (only inside the cached CREATE TABLE text)."
+
+[[unloaded]]
+name = "test"
+evidence = "Leftover table; the only module reference to the word 'test' is unrelated engine code."
+
+[[unloaded]]
+name = "sqlite_sequence"
+evidence = "SQLite internal table."
+
+# --- Table-shaped data outside the game DB that the pak DataTable export does not contain ---
+
+[[table]]
+name = "DT_Masks_Slice"
+sqlite = false
+container = "datatable"
+object = "/Game/Characters/Meshes/Characters/Skelot/DT_Masks_Slice.DT_Masks_Slice"
+note = "Loaded UDataTable (row struct ArmorMask), not in pak_mmo_datatables.jsonl."
+
+[[table]]
+name = "DT_InputActionList"
+sqlite = false
+container = "datatable"
+object = "/Game/UI/QualityMenu/Blueprints/DT_InputActionList.DT_InputActionList"
+note = "Loaded UDataTable (row struct SKeyAction, key bindings), not in pak_mmo_datatables.jsonl."
+
+[[table]]
+name = "DT_SettingsTooltipData"
+sqlite = false
+container = "datatable"
+object = "/Game/UI/QualityMenu/HUD_UMG_Classic/UtilWidgets/DT_SettingsTooltipData.DT_SettingsTooltipData"
+note = "Loaded UDataTable (row struct FSettingsTooltipRow), not in pak_mmo_datatables.jsonl."
+
+[[table]]
+name = "MMOCraftInfoLevel_ExpLevel"
+sqlite = false
+container = "object_array"
+class = "MMOCraftInfoLevel"
+property = "ExpLevel"
+note = "Career level tables (CareerLevelUP rows) of the crafting career DataAssets under /Game/MMO/MMOObje; not in the pak DataTable export."
+
+[[table]]
+name = "MMODeveloperSettings_WorldGlobalSettings"
+sqlite = false
+container = "object_array"
+object = "/Script/RiseOnline.Default__MMODeveloperSettings"
+property = "WorldGlobalSettings"
+note = "Per-world settings (WorldGlobalSettings rows) held by the developer settings object."
+
+[[table]]
+name = "WordMovementSettingAsset_MovementSettings"
+sqlite = false
+container = "object_array"
+class = "WordMovementSettingAsset"
+property = "MovementSettings"
+note = "Per-world movement settings (WordMovementSetting rows) of the WordsMovement DataAsset."
+
+[[table]]
+name = "GameplayTagsSettings_GameplayTagList"
+sqlite = false
+container = "object_array"
+object = "/Script/GameplayTags.Default__GameplayTagsSettings"
+property = "GameplayTagList"
+note = "Gameplay tags configured in the project settings (GameplayTagTableRow rows)."
+
+# SQLite page cache of the client (game DB page size 1024). Each slot holds the page; the page header
+# 1232 bytes after the slot start begins with the slot address and slot + 1024; the page number is the
+# u32 56 bytes into that header. Verified on both dumps: root pages of single-page tables match the
+# schema's root page numbers (CLASS_REDUCE 210, RANK_REWARDS 220).
+[pages]
+page_size = 1024
+slot_header = 1232
+pgno_offset = 56

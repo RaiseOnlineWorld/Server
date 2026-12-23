@@ -1,0 +1,37 @@
+target = "content.cash_shop_product_premium"
+kind = "server_owned"
+status = "guessed"
+basis = "shop text and the client's premium items (docs/data/tables/cash_shop_product_premium.md; K199); each row carries its own status and basis"
+origin = "none"
+
+[[reference]]
+from = "premium_type"
+to = "content.premium_type(premium_type)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "cash_shop_product_id"
+ty = "integer"
+note = "content.cash_shop_product"
+
+[[column]]
+target = "premium_type"
+ty = "smallint"
+enum = "EPremiumType"
+
+[[column]]
+target = "duration_hours"
+ty = "integer"
+unit = "hours"
+note = "added to what the account has left of this premium"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "verified, observed or guessed"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "where the row comes from"

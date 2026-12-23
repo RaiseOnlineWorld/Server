@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, actor_class, npc_id, location_x, location_y, location_z, rotation_pitch, rotation_yaw, rotation_roll FROM content.map_replicated_actor ORDER BY level_path COLLATE \"C\", actor_name COLLATE \"C\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "actor_class"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "rotation_pitch",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "rotation_pitch"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "rotation_yaw",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "rotation_roll",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_replicated_actor",
+            "name": "rotation_roll"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a614ce66dc72319f5618d41870dcba66166b7d7106c3c0b2b5300469de143309"
+}

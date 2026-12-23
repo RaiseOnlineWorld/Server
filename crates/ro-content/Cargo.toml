@@ -1,0 +1,43 @@
+[package]
+name = "ro-content"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+# In-memory `Content` builder (`ro_content::test_support`) for the tests of this and later crates.
+test-support = []
+
+[dependencies]
+ro-util = { workspace = true }
+ro-db = { workspace = true }
+# The catalog enums (race, nation, class, zone ability ...).
+ro-protocol = { workspace = true }
+arc-swap = { workspace = true }
+glam = { workspace = true }
+# Placement within a start radius and item serials of the start template (injected RNG, R-ARCH-8).
+rand = { workspace = true }
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+# The ground-height grids (Phase 4 Task 4b): their raw DEFLATE payload (stock zlib) and the
+# folder's manifest.json.
+ro-zlib = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# Enables the builder for this crate's own tests.
+ro-content = { workspace = true, features = ["test-support"] }
+ro-db = { workspace = true, features = ["test-support"] }
+# Imports the real snapshot groups into the test database (tests/load.rs).
+ro-import = { workspace = true, features = ["test-support"] }
+tokio = { workspace = true }
+tempfile = { workspace = true }
+# A seeded CSPRNG (`StdRng`) for the creation tests.
+rand = { workspace = true, features = ["std_rng"] }
+# The decode fuzz of the ground-height reader (src/ground/tests.rs).
+proptest = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,126 @@
+our_table,snapshot_file,source,readable_now,result
+content.awake_level,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.awake_level_bonus,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.awake_level_required_item,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.bonus_clamp_limit,dump_ram_BONUS_CLAMPLIMIT.jsonl,memory dump,no,
+content.bonus_max_limit,dump_ram_BONUS_MAXLIMIT.jsonl,memory dump,no,
+content.class_coefficient,live_ram_COEFFICIENT.jsonl,memory dump,no,
+content.class_reduce,dump_ram_CLASS_REDUCE.jsonl,memory dump,no,
+content.class_start,data/character-creation-rules.json,derived (packages + dump),partly,
+content.class_start,data/character-initial-values.json,derived (packages + dump),partly,
+content.class_start,live_ram_COEFFICIENT.jsonl,memory dump,no,
+content.collection_race,data/database/pak_mmo_datatables.jsonl,packages,yes,1 removed
+content.costume_rune,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.crafting_recipe,data/assets/pak_data_assets.jsonl,packages,yes,11 changed
+content.crafting_recipe_input,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.crafting_recipe_list,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.crafting_recipe_profession,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.crafting_recipe_reward,data/assets/pak_data_assets.jsonl,packages,yes,1 changed
+content.deathmatch_character_data,live_ram_DMCharacterData.jsonl,memory dump,no,
+content.dismantle_rule,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.dismantle_rule_reward,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.dungeon,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.dungeon_difficulty,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.dungeon_displayed_drop,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.dungeon_feature,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.dungeon_quest,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.event_calendar,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.event_calendar_reward,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.event_default_skill,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.exchange_pool_item,dump_ram_RATE_INFO_EXCHANGE_POOL.jsonl,memory dump,no,
+content.exchange_reward_info,dump_ram_RATE_INFO_EXCHANGE.jsonl,memory dump,no,
+content.fish,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.fishing_rod,data/assets/pak_data_assets.jsonl,packages,yes,10 new
+content.gathering_class_bonus,dump_ram_GATHERING_BONUS.jsonl,memory dump,no,
+content.gathering_equipment,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.gathering_object,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.gathering_tool,dump_ram_GATHERING_TOOLS.jsonl,memory dump,no,
+content.item,dump_ram_ITEMEXT_*.jsonl,memory dump,no,
+content.item_base,dump_ram_ITEMBASE.jsonl,memory dump,no,
+content.item_change,dump_ram_CHANGE_ITEM.jsonl,memory dump,no,
+content.item_cross_exchange,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.item_cross_exchange,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.item_cross_exchange_item,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.item_recovery,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.item_rune_gear_score,dump_ram_ITEM_RUNEGEARSCORE.jsonl,memory dump,no,
+content.item_set,dump_ram_SET_ITEM.jsonl,memory dump,no,
+content.item_set_extra,dump_ram_SET_ITEMEXTRA.jsonl,memory dump,no,
+content.level_exp,live_ram_LEVEL_UP.jsonl,memory dump,no,
+content.magic,dump_ram_MAGIC.jsonl,memory dump,no,
+content.magic_flying_effect,data/database/pak_mmo_datatables.jsonl,packages,yes,1 changed
+content.magic_trigger,dump_ram_MAGIC_TRIGGER.jsonl,memory dump,no,
+content.magic_type_1,dump_ram_MAGIC_TYPE1.jsonl,memory dump,no,
+content.magic_type_18,dump_ram_MAGIC_TYPE18.jsonl,memory dump,no,
+content.magic_type_2,dump_ram_MAGIC_TYPE2.jsonl,memory dump,no,
+content.magic_type_3,dump_ram_MAGIC_TYPE3.jsonl,memory dump,no,
+content.magic_type_4,dump_ram_MAGIC_TYPE4.jsonl,memory dump,no,
+content.magic_type_5,dump_ram_MAGIC_TYPE5.jsonl,memory dump,no,
+content.magic_type_6,dump_ram_MAGIC_TYPE6.jsonl,memory dump,no,
+content.magic_type_7,dump_ram_MAGIC_TYPE7.jsonl,memory dump,no,
+content.magic_type_8,dump_ram_MAGIC_TYPE8.jsonl,memory dump,no,
+content.magic_type_9,dump_ram_MAGIC_TYPE9.jsonl,memory dump,no,
+content.map,data/worldmap/worldmap-maps.json,level packages,"yes, task snapshot-17",
+content.map_anvil,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_fishing_area,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_fishing_area_fish,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_fishing_area_rod,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_fishing_area_spline_point,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gate,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gate_destination,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gathering_node,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gathering_node_drop,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gathering_node_tool,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gathering_point,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_gathering_spawner,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_level_setting,data/levels/DefaultGame.ini,level packages,"yes, task snapshot-17",
+content.map_poi,data/worldmap/worldmap-pois.jsonl,level packages,"yes, task snapshot-17",
+content.map_region,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_region_point,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_region_skill_rule,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_replicated_actor,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.map_start_point,data/levels/level-actors.jsonl,level packages,"yes, task snapshot-17",
+content.monster_drop_info,dump_ram_RATE_INFO_MONSTER.jsonl,memory dump,no,
+content.monster_drop_pool_item,dump_ram_RATE_INFO_MONSTER_POOL.jsonl,memory dump,no,
+content.morph_random_limit,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.morph_slider_limit,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.mount,data/database/pak_mmo_datatables.jsonl,packages,yes,1 new
+content.npc_agree_mode,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_agree_spawn,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_ai_behavior,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_ai_setting,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_ai_trigger,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_shop_item,live_ram_SELLINGITEM.jsonl,memory dump,no,
+content.npc_template,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.npc_template_variant,data/database/monster-info.jsonl,packages,yes,see monsters.csv
+content.premium_exp,live_ram_PREMIUM_ITEM_EXP.jsonl,memory dump,no,
+content.premium_type,live_ram_PREMIUM_ITEM.jsonl,memory dump,no,
+content.profession,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.profession_level,dump_ram_MMOCraftInfoLevel_ExpLevel.jsonl,memory dump,"yes, from the packages",900 of 900 dumped rows equal
+content.quest,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_bring_task,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_bring_task_slot,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_kill_task,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_kill_task_slot,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_registration,live_ram_QUEST_MANAGER.jsonl,memory dump,no,
+content.quest_required_equipment,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_required_premium,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_required_zone,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.quest_reward_item,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.race_appearance_option,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.race_tattoo_option,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.rank_reward,dump_ram_RANK_REWARDS.jsonl,memory dump,no,
+content.rewindable_upgrade,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.rewindable_upgrade_material,data/assets/pak_data_assets.jsonl,packages,yes,equal
+content.rune_stone,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.rune_stone_type,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.skill_actor,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.skill_quest,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.skill_quest_cost_item,data/quests/pak_quest_assets.jsonl,quest packages,"yes, task quests-17",
+content.skill_tree_page,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.skill_tree_page_skill,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.specific_title_bonus,dump_ram_SPESIFIC_TITLE_BONUS.jsonl,memory dump,no,
+content.specific_title_bonus_effect,dump_ram_SPESIFIC_TITLE_BONUS.jsonl,memory dump,no,
+content.teleport_gate,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.trigger_skill_pool,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.trigger_skill_pool_skill,data/database/pak_mmo_datatables.jsonl,packages,yes,equal
+content.upgrade_external_booster,data/database/pak_mmo_datatables.jsonl,packages,yes,equal

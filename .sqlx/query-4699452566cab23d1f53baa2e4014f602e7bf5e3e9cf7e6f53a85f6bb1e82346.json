@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.magic_id, t.direct_type, t.first_damage, t.damage_over_time, t.radius, t.duration_seconds, t.element, t.end_damage, s.player_damage_percent AS \"player_damage_percent?\", s.monster_damage_percent AS \"monster_damage_percent?\" FROM content.magic_type_3 t LEFT JOIN content.magic_type_3_server_setting s USING (magic_id) ORDER BY t.magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "direct_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "direct_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "first_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "first_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "damage_over_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "damage_over_time"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "radius",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "radius"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "duration_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "duration_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "element",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "element"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "end_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3",
+            "name": "end_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "player_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3_server_setting",
+            "name": "player_damage_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "monster_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_3_server_setting",
+            "name": "monster_damage_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "4699452566cab23d1f53baa2e4014f602e7bf5e3e9cf7e6f53a85f6bb1e82346"
+}

@@ -1,0 +1,56 @@
+# Fields that only a later client build has (R-PROTO-11): the base holds them, this layer takes them away.
+# `removed`: no code can use the field (a constant); `absent`: it stays in the struct and is not sent.
+
+[[opcode]]
+id = 0x01
+source = "a later build's field is removed below"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "login_request"
+source = "every captured login of this build ends with the four zero bytes"
+status = "verified"
+fields = [{ name = "login_tail", absent = true }]
+
+[[opcode.sub_opcodes]]
+direction = "s2c"
+name = "login_result"
+source = "39 bytes in every capture of this build: nothing follows the GUID"
+status = "verified"
+fields = [{ name = "trailing_null", removed = true }]
+
+[[opcode]]
+id = 0x03
+source = "a later build's fields are removed below"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+when = "op_kind != 1"
+name = "actor_spawn_self_compact"
+source = "every capture of this build reads to the last byte with clan_alliance_id at the end"
+status = "verified"
+fields = [{ name = "is_clan_premium", absent = true }]
+
+[[opcode.sub_opcodes]]
+sub_id = 0x06
+direction = "s2c"
+name = "actor_spawn_compact_remote_list"
+source = "every capture of this build reads to the last byte with clan_alliance_id at the end of an entry"
+status = "verified"
+fields = [{ name = "entries", fields = [{ name = "is_clan_premium", absent = true }] }]
+
+[[opcode]]
+id = 0x35
+source = "a later build's field is removed below"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+name = "zone_info"
+source = "every capture of this build reads to the last byte with is_snow_war_mode_active at the end"
+status = "verified"
+fields = [{ name = "trailing_zeros", removed = true }]

@@ -1,0 +1,243 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.premium_type AS \"premium_type!\",\n           COALESCE(o.experience_restore_percent, p.experience_restore_percent) AS \"experience_restore_percent!\",\n           COALESCE(o.noah_percent, p.noah_percent) AS \"noah_percent!\",\n           COALESCE(o.drop_percent, p.drop_percent) AS \"drop_percent!\",\n           COALESCE(o.bonus_loyalty, p.bonus_loyalty) AS \"bonus_loyalty!\",\n           COALESCE(o.repair_discount_percent, p.repair_discount_percent) AS \"repair_discount_percent!\",\n           COALESCE(o.item_sell_percent, p.item_sell_percent) AS \"item_sell_percent!\",\n           COALESCE(o.upgrade_cost_discount_percent, p.upgrade_cost_discount_percent) AS \"upgrade_cost_discount_percent!\",\n           COALESCE(o.teleport_cost_discount_percent, p.teleport_cost_discount_percent) AS \"teleport_cost_discount_percent!\",\n           COALESCE(o.rune_cost_discount_percent, p.rune_cost_discount_percent) AS \"rune_cost_discount_percent!\",\n           COALESCE(o.crafting_cost_discount_percent, p.crafting_cost_discount_percent) AS \"crafting_cost_discount_percent!\",\n           COALESCE(o.free_stat_redistribution, p.free_stat_redistribution) AS \"free_stat_redistribution!\",\n           COALESCE(o.free_skill_redistribution, p.free_skill_redistribution) AS \"free_skill_redistribution!\",\n           COALESCE(o.maximum_weight_bonus_percent, p.maximum_weight_bonus_percent) AS \"maximum_weight_bonus_percent!\",\n           COALESCE(o.auction_house_usage_limit, p.auction_house_usage_limit) AS \"auction_house_usage_limit!\",\n           COALESCE(o.auction_house_expiration_hours, p.auction_house_expiration_hours) AS \"auction_house_expiration_hours!\",\n           COALESCE(o.daily_row_assistant_gift_hours, p.daily_row_assistant_gift_hours) AS \"daily_row_assistant_gift_hours!\",\n           COALESCE(o.solace_item_bonus_percent, p.solace_item_bonus_percent) AS \"solace_item_bonus_percent!\",\n           COALESCE(o.crafting_mix_speed_bonus_percent, p.crafting_mix_speed_bonus_percent) AS \"crafting_mix_speed_bonus_percent!\",\n           COALESCE(o.crafting_mix_experience_bonus_percent, p.crafting_mix_experience_bonus_percent) AS \"crafting_mix_experience_bonus_percent!\",\n           COALESCE(o.gathering_turn_rate_bonus_percent, p.gathering_turn_rate_bonus_percent) AS \"gathering_turn_rate_bonus_percent!\",\n           COALESCE(o.gathering_experience_percent_bonus, p.gathering_experience_percent_bonus) AS \"gathering_experience_percent_bonus!\",\n           COALESCE(o.gathering_different_tick_rate_seconds, p.gathering_different_tick_rate_seconds) AS \"gathering_different_tick_rate_seconds!\",\n           COALESCE(o.gathering_teleport_skill_tick_rate_seconds, p.gathering_teleport_skill_tick_rate_seconds) AS \"gathering_teleport_skill_tick_rate_seconds!\",\n           COALESCE(o.gathering_channel_change_tick_rate_seconds, p.gathering_channel_change_tick_rate_seconds) AS \"gathering_channel_change_tick_rate_seconds!\",\n           COALESCE(o.crafting_cooldown_reduce_percent, p.crafting_cooldown_reduce_percent) AS \"crafting_cooldown_reduce_percent!\",\n           COALESCE(o.fishing_speed_rate_bonus_percent, p.fishing_speed_rate_bonus_percent) AS \"fishing_speed_rate_bonus_percent!\",\n           COALESCE(o.fishing_experience_bonus_percent, p.fishing_experience_bonus_percent) AS \"fishing_experience_bonus_percent!\",\n           COALESCE(o.fishing_success_rate_bonus_percent, p.fishing_success_rate_bonus_percent) AS \"fishing_success_rate_bonus_percent!\",\n           COALESCE(o.gathering_double_drop_rate_bonus_percent, p.gathering_double_drop_rate_bonus_percent) AS \"gathering_double_drop_rate_bonus_percent!\",\n           COALESCE(o.gathering_double_experience_rate_bonus_percent, p.gathering_double_experience_rate_bonus_percent) AS \"gathering_double_experience_rate_bonus_percent!\",\n           COALESCE(o.crafting_double_experience_rate_bonus_percent, p.crafting_double_experience_rate_bonus_percent) AS \"crafting_double_experience_rate_bonus_percent!\"\n           FROM content.premium_type AS p\n           LEFT JOIN content.premium_type_override AS o USING (premium_type)\n           ORDER BY p.premium_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "premium_type!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.premium_type",
+            "name": "premium_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "experience_restore_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "noah_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "drop_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "bonus_loyalty!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "repair_discount_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "item_sell_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "upgrade_cost_discount_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "teleport_cost_discount_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "rune_cost_discount_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "crafting_cost_discount_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "free_stat_redistribution!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "free_skill_redistribution!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "maximum_weight_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "auction_house_usage_limit!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "auction_house_expiration_hours!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "daily_row_assistant_gift_hours!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "solace_item_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "crafting_mix_speed_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "crafting_mix_experience_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "gathering_turn_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "gathering_experience_percent_bonus!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "gathering_different_tick_rate_seconds!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "gathering_teleport_skill_tick_rate_seconds!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 24,
+        "name": "gathering_channel_change_tick_rate_seconds!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 25,
+        "name": "crafting_cooldown_reduce_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 26,
+        "name": "fishing_speed_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 27,
+        "name": "fishing_experience_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 28,
+        "name": "fishing_success_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 29,
+        "name": "gathering_double_drop_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 30,
+        "name": "gathering_double_experience_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 31,
+        "name": "crafting_double_experience_rate_bonus_percent!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "67026f8054f493469f21b18e61acdfbc0871ccede60b77c09884d0acabb47782"
+}

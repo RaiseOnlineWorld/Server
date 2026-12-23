@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT skill_page_id, magic_id FROM content.skill_tree_page_skill ORDER BY skill_page_id, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "skill_page_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.skill_tree_page_skill",
+            "name": "skill_page_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.skill_tree_page_skill",
+            "name": "magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8d78ebe8a9b662f3f9bd7216833ff51a69f552699042dd0e280e5816c749dcec"
+}

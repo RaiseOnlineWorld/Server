@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.cash,\n                      (SELECT count(*) FROM game.cash_shop_order o\n                       WHERE (o.account_id = $1 OR o.recipient_account_id = $1)\n                         AND coalesce(o.recipient_account_id, o.account_id) = $1\n                         AND o.delivered_at IS NULL) AS \"waiting!\",\n                      (SELECT (extract(epoch FROM p.expires_at) * 1000000)::bigint\n                       FROM game.account_premium p\n                       WHERE p.account_id = $1 AND p.is_active) AS premium_micros\n               FROM game.account a WHERE a.account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "cash"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "premium_micros",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "cc4bd37def251fb6b24dea550e90ef0ee4e3364be76b560be69f229b88c43b82"
+}

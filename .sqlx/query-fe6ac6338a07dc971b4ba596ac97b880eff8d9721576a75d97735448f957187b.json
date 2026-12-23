@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_profession\n               (character_id, crafting_type, experience, cooldown_ends_at)\n           SELECT $1, t, x, TIMESTAMPTZ 'epoch' + c * INTERVAL '1 microsecond'\n           FROM unnest($2::int2[], $3::int8[], $4::int8[]) AS u(t, x, c)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2Array",
+        "Int8Array",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe6ac6338a07dc971b4ba596ac97b880eff8d9721576a75d97735448f957187b"
+}

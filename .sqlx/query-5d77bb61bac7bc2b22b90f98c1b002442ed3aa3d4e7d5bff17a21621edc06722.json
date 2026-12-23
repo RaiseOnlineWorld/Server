@@ -1,0 +1,237 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT exchange_reward_id, required_item_id, slot_number, group_description, zone_id, nation, level_minimum, level_maximum, item_id, drop_group_id, item_duration, item_count, rune_type, item_flag, item_expiration, weight, chance_basis_points, is_active, verified_on::text AS verified_on FROM content.exchange_reward ORDER BY exchange_reward_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exchange_reward_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "exchange_reward_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "required_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "required_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "slot_number"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "group_description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "group_description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "level_minimum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "level_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "level_maximum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "level_maximum"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "drop_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "drop_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "item_duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_duration"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "rune_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "rune_type"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "item_expiration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_expiration"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "weight"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "chance_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "chance_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "verified_on",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "5d77bb61bac7bc2b22b90f98c1b002442ed3aa3d4e7d5bff17a21621edc06722"
+}

@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coupon_item_id, bonus_place, useable_item_kind, cost_price, rune_type, rune_value, rune_flag, limited_slot FROM content.costume_rune ORDER BY coupon_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "coupon_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "coupon_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "bonus_place",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "bonus_place"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "useable_item_kind",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "useable_item_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "cost_price",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "cost_price"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "rune_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "rune_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rune_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "rune_value"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rune_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "rune_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "limited_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.costume_rune",
+            "name": "limited_slot"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b26debb9bce1f4142d3c99e74ff9b764955a853ef524a8b1ec6f95e0ae14ebf1"
+}

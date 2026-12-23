@@ -1,0 +1,422 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT zone_id, zone_name, zone_packet_name, room_type, event_room_type, dungeon_type, zone_type, zone_flags, tariff, minimum_level, maximum_level, general_chat_id, trade_chat_id, loyalty_source, loyalty_target, is_pvp_coin_drop, is_add_loyalty_monthly, is_trade_other_nation, is_trade_same_nation, trade_player_merchant, is_talk_other_nation, is_talk_same_nation, is_attack_same_nation, is_attack_other_nation, is_war_zone, is_friendly_npc, is_clan_update, is_blink_enabled, is_player_kill_zone, is_player_kill_event_zone, is_event_zone, is_block_pawn, maximum_users, row_status FROM content.zone_definition ORDER BY zone_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "zone_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "zone_packet_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_packet_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "room_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "room_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "event_room_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "event_room_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "dungeon_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "dungeon_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "zone_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_type"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "zone_flags",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_flags"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tariff",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "tariff"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "maximum_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "general_chat_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "general_chat_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "trade_chat_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "trade_chat_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "loyalty_source",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "loyalty_source"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "loyalty_target",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "loyalty_target"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "is_pvp_coin_drop",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_pvp_coin_drop"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "is_add_loyalty_monthly",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_add_loyalty_monthly"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_trade_other_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_trade_other_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "is_trade_same_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_trade_same_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "trade_player_merchant",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "trade_player_merchant"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "is_talk_other_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_talk_other_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "is_talk_same_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_talk_same_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "is_attack_same_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_attack_same_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "is_attack_other_nation",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_attack_other_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "is_war_zone",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_war_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "is_friendly_npc",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_friendly_npc"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "is_clan_update",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_clan_update"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "is_blink_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_blink_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "is_player_kill_zone",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_player_kill_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "is_player_kill_event_zone",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_player_kill_event_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "is_event_zone",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_event_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "is_block_pawn",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "is_block_pawn"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "maximum_users",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "maximum_users"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "row_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "row_status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7fec5afba91a0a060976011b09641ec9cb46e42ab65e5072494c4b7346e474f1"
+}

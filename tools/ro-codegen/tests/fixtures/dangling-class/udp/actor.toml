@@ -1,0 +1,5 @@
+[[class]]
+name = "Actor"
+path = "/Script/Engine.Actor"
+source = "fixture"
+status = "verified"

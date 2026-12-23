@@ -1,0 +1,198 @@
+# COMMENT ON TABLE content.magic_type_6: Rise: MAGIC_TYPE6; transformation into a monster
+target = "content.magic_type_6"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE6.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE6) and SDK struct MAGIC_TYPE6; meanings in docs/data/tables/magic_type_6.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE6.jsonl"
+table = "MAGIC_TYPE6"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "size"
+source = "Size"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "name only"
+
+[[column]]
+target = "transform_id"
+source = "TransformID"
+ty = "integer"
+status = "guessed"
+basis = "not a key of MonsterInfoDb; target table unknown"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "seconds in the sibling tables, not proven here"
+
+[[column]]
+target = "maximum_health"
+source = "MaxHp"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "maximum_mana"
+source = "MaxMp"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "movement_speed"
+source = "Speed"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "attack_speed"
+source = "AttackSpeed"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_hit"
+source = "TotalHit"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_defense"
+source = "TotalAc"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_hit_rate"
+source = "TotalHitRate"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_evasion_rate"
+source = "TotalEvasionRate"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_fire_resistance"
+source = "TotalFireR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_cold_resistance"
+source = "TotalColdR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_lightning_resistance"
+source = "TotalLightningR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_magic_resistance"
+source = "TotalMagicR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_disease_resistance"
+source = "TotalDiseaseR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "total_poison_resistance"
+source = "TotalPoisonR"
+ty = "integer"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "allowed_classes"
+source = "Class"
+ty = "integer"
+status = "guessed"
+basis = "value only"
+
+[[column]]
+target = "own_skill_use"
+source = "UserSkillUse"
+ty = "integer"
+status = "guessed"
+basis = "name only"
+
+[[column]]
+target = "required_item_code"
+source = "NeedItem"
+ty = "integer"
+status = "guessed"
+basis = "value only"
+
+[[column]]
+target = "skill_success_rate"
+source = "SkillSuccessRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "only one row exists and it holds 0"
+
+[[column]]
+target = "monster_friendly"
+source = "MonsterFriendly"
+ty = "integer"
+status = "guessed"
+basis = "name only"
+
+[[column]]
+target = "allowed_nation"
+source = "Nation"
+ty = "integer"
+enum = "Nation"
+status = "guessed"
+basis = "name; the value exists in SDK enum Nation"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 1

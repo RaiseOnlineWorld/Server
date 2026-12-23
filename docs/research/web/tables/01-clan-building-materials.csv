@@ -1,0 +1,2529 @@
+building,level,server,purpose,material,quantity_pieces,source
+Main Hall,1,Aarvad,upgrade,Copper Plate,4,F31129
+Main Hall,1,Aarvad,upgrade,Copper Stick,4,F31129
+Main Hall,1,Aarvad,upgrade,Oak Plank,12,F31129
+Main Hall,1,Aarvad,upgrade,Stoneblock,20,F31129
+Main Hall,1,Galantis,upgrade,Copper Plate,16,F31129
+Main Hall,1,Galantis,upgrade,Copper Stick,16,F31129
+Main Hall,1,Galantis,upgrade,Oak Plank,48,F31129
+Main Hall,1,Galantis,upgrade,Stoneblock,80,F31129
+Main Hall,2,Aarvad,upgrade,Copper Plate,6,F31129
+Main Hall,2,Aarvad,upgrade,Copper Stick,6,F31129
+Main Hall,2,Aarvad,upgrade,Oak Plank,20,F31129
+Main Hall,2,Aarvad,upgrade,Stoneblock,40,F31129
+Main Hall,2,Galantis,upgrade,Copper Plate,24,F31129
+Main Hall,2,Galantis,upgrade,Copper Stick,24,F31129
+Main Hall,2,Galantis,upgrade,Oak Plank,80,F31129
+Main Hall,2,Galantis,upgrade,Stoneblock,160,F31129
+Main Hall,3,Aarvad,upgrade,Copper Plate,12,F31129
+Main Hall,3,Aarvad,upgrade,Copper Stick,12,F31129
+Main Hall,3,Aarvad,upgrade,Oak Plank,40,F31129
+Main Hall,3,Aarvad,upgrade,Stoneblock,76,F31129
+Main Hall,3,Galantis,upgrade,Copper Plate,48,F31129
+Main Hall,3,Galantis,upgrade,Copper Stick,48,F31129
+Main Hall,3,Galantis,upgrade,Oak Plank,160,F31129
+Main Hall,3,Galantis,upgrade,Stoneblock,304,F31129
+Main Hall,4,Aarvad,upgrade,Copper Plate,20,F31129
+Main Hall,4,Aarvad,upgrade,Copper Stick,20,F31129
+Main Hall,4,Aarvad,upgrade,Oak Plank,48,F31129
+Main Hall,4,Aarvad,upgrade,Pine Plank,12,F31129
+Main Hall,4,Aarvad,upgrade,Stoneblock,144,F31129
+Main Hall,4,Galantis,upgrade,Copper Plate,80,F31129
+Main Hall,4,Galantis,upgrade,Copper Stick,80,F31129
+Main Hall,4,Galantis,upgrade,Oak Plank,192,F31129
+Main Hall,4,Galantis,upgrade,Pine Plank,48,F31129
+Main Hall,4,Galantis,upgrade,Stoneblock,576,F31129
+Main Hall,5,Aarvad,upgrade,Iron Plate,20,F31129
+Main Hall,5,Aarvad,upgrade,Iron Stick,20,F31129
+Main Hall,5,Aarvad,upgrade,Oak Plank,80,F31129
+Main Hall,5,Aarvad,upgrade,Pine Plank,18,F31129
+Main Hall,5,Aarvad,upgrade,Stoneblock,288,F31129
+Main Hall,5,Galantis,upgrade,Iron Plate,80,F31129
+Main Hall,5,Galantis,upgrade,Iron Stick,80,F31129
+Main Hall,5,Galantis,upgrade,Oak Plank,320,F31129
+Main Hall,5,Galantis,upgrade,Pine Plank,72,F31129
+Main Hall,5,Galantis,upgrade,Stoneblock,1152,F31129
+Main Hall,6,Aarvad,upgrade,Iron Bar,24,F31129
+Main Hall,6,Aarvad,upgrade,Iron Stick,32,F31129
+Main Hall,6,Aarvad,upgrade,Oak Plank,120,F31129
+Main Hall,6,Aarvad,upgrade,Pine Plank,56,F31129
+Main Hall,6,Aarvad,upgrade,Stoneblock,454,F31129
+Main Hall,6,Galantis,upgrade,Iron Bar,96,F31129
+Main Hall,6,Galantis,upgrade,Iron Stick,128,F31129
+Main Hall,6,Galantis,upgrade,Oak Plank,480,F31129
+Main Hall,6,Galantis,upgrade,Pine Plank,224,F31129
+Main Hall,6,Galantis,upgrade,Stoneblock,1816,F31129
+Main Hall,7,Aarvad,upgrade,Iron Bar,40,F31129
+Main Hall,7,Aarvad,upgrade,Iron Stick,60,F31129
+Main Hall,7,Aarvad,upgrade,Pine Plank,80,F31129
+Main Hall,7,Aarvad,upgrade,Aspen Plank,28,F31129
+Main Hall,7,Aarvad,upgrade,Stoneblock,830,F31129
+Main Hall,7,Aarvad,upgrade,Marble Block,8,F31129
+Main Hall,7,Galantis,upgrade,Iron Bar,160,F31129
+Main Hall,7,Galantis,upgrade,Iron Stick,240,F31129
+Main Hall,7,Galantis,upgrade,Pine Plank,320,F31129
+Main Hall,7,Galantis,upgrade,Aspen Plank,112,F31129
+Main Hall,7,Galantis,upgrade,Stoneblock,3320,F31129
+Main Hall,7,Galantis,upgrade,Marble Block,32,F31129
+Main Hall,8,Aarvad,upgrade,Titanium Plate,80,F31129
+Main Hall,8,Aarvad,upgrade,Titanium Stick,40,F31129
+Main Hall,8,Aarvad,upgrade,Pine Plank,160,F31129
+Main Hall,8,Aarvad,upgrade,Aspen Plank,64,F31129
+Main Hall,8,Aarvad,upgrade,Stoneblock,1540,F31129
+Main Hall,8,Aarvad,upgrade,Marble Block,16,F31129
+Main Hall,8,Galantis,upgrade,Titanium Plate,320,F31129
+Main Hall,8,Galantis,upgrade,Titanium Stick,160,F31129
+Main Hall,8,Galantis,upgrade,Pine Plank,640,F31129
+Main Hall,8,Galantis,upgrade,Aspen Plank,256,F31129
+Main Hall,8,Galantis,upgrade,Stoneblock,6160,F31129
+Main Hall,8,Galantis,upgrade,Marble Block,64,F31129
+Main Hall,9,Aarvad,upgrade,Gold Plate,30,F31129
+Main Hall,9,Aarvad,upgrade,Titanium Stick,80,F31129
+Main Hall,9,Aarvad,upgrade,Aspen Plank,132,F31129
+Main Hall,9,Aarvad,upgrade,Birch Plank,32,F31129
+Main Hall,9,Aarvad,upgrade,Stoneblock,3300,F31129
+Main Hall,9,Aarvad,upgrade,Marble Block,24,F31129
+Main Hall,9,Galantis,upgrade,Gold Plate,120,F31129
+Main Hall,9,Galantis,upgrade,Titanium Stick,320,F31129
+Main Hall,9,Galantis,upgrade,Aspen Plank,528,F31129
+Main Hall,9,Galantis,upgrade,Birch Plank,128,F31129
+Main Hall,9,Galantis,upgrade,Stoneblock,13200,F31129
+Main Hall,9,Galantis,upgrade,Marble Block,96,F31129
+Main Hall,10,Aarvad,upgrade,Gold Plate,60,F31129
+Main Hall,10,Aarvad,upgrade,Gold Stick,25,F31129
+Main Hall,10,Aarvad,upgrade,Aspen Plank,272,F31129
+Main Hall,10,Aarvad,upgrade,Birch Plank,64,F31129
+Main Hall,10,Aarvad,upgrade,Stoneblock,4990,F31129
+Main Hall,10,Aarvad,upgrade,Granite Block,30,F31129
+Main Hall,10,Galantis,upgrade,Gold Plate,240,F31129
+Main Hall,10,Galantis,upgrade,Gold Stick,100,F31129
+Main Hall,10,Galantis,upgrade,Aspen Plank,1088,F31129
+Main Hall,10,Galantis,upgrade,Birch Plank,256,F31129
+Main Hall,10,Galantis,upgrade,Stoneblock,19960,F31129
+Main Hall,10,Galantis,upgrade,Granite Block,120,F31129
+Main Hall,11,Aarvad,upgrade,Gold Plate,80,F31129
+Main Hall,11,Aarvad,upgrade,Gold Stick,40,F31129
+Main Hall,11,Aarvad,upgrade,Mythril Stick,40,F31129
+Main Hall,11,Aarvad,upgrade,Birch Plank,120,F31129
+Main Hall,11,Aarvad,upgrade,Goldenrain Plank,60,F31129
+Main Hall,11,Aarvad,upgrade,Stoneblock,3600,F31129
+Main Hall,11,Aarvad,upgrade,Marble Block,120,F31129
+Main Hall,11,Aarvad,upgrade,Granite Block,120,F31129
+Main Hall,11,Aarvad,upgrade,Onyx Block,40,F31129
+Main Hall,11,Galantis,upgrade,Gold Plate,320,F31129
+Main Hall,11,Galantis,upgrade,Gold Stick,160,F31129
+Main Hall,11,Galantis,upgrade,Mythril Stick,160,F31129
+Main Hall,11,Galantis,upgrade,Birch Plank,480,F31129
+Main Hall,11,Galantis,upgrade,Goldenrain Plank,240,F31129
+Main Hall,11,Galantis,upgrade,Stoneblock,14400,F31129
+Main Hall,11,Galantis,upgrade,Marble Block,480,F31129
+Main Hall,11,Galantis,upgrade,Granite Block,480,F31129
+Main Hall,11,Galantis,upgrade,Onyx Block,160,F31129
+Main Hall,12,Aarvad,upgrade,Gold Plate,40,F31129
+Main Hall,12,Aarvad,upgrade,Gold Stick,20,F31129
+Main Hall,12,Aarvad,upgrade,Mythril Stick,80,F31129
+Main Hall,12,Aarvad,upgrade,Birch Plank,60,F31129
+Main Hall,12,Aarvad,upgrade,Goldenrain Plank,120,F31129
+Main Hall,12,Aarvad,upgrade,Stoneblock,4000,F31129
+Main Hall,12,Aarvad,upgrade,Marble Block,60,F31129
+Main Hall,12,Aarvad,upgrade,Granite Block,60,F31129
+Main Hall,12,Aarvad,upgrade,Onyx Block,120,F31129
+Main Hall,12,Galantis,upgrade,Gold Plate,160,F31129
+Main Hall,12,Galantis,upgrade,Gold Stick,80,F31129
+Main Hall,12,Galantis,upgrade,Mythril Stick,320,F31129
+Main Hall,12,Galantis,upgrade,Birch Plank,240,F31129
+Main Hall,12,Galantis,upgrade,Goldenrain Plank,480,F31129
+Main Hall,12,Galantis,upgrade,Stoneblock,16000,F31129
+Main Hall,12,Galantis,upgrade,Marble Block,240,F31129
+Main Hall,12,Galantis,upgrade,Granite Block,240,F31129
+Main Hall,12,Galantis,upgrade,Onyx Block,480,F31129
+Treasury - Gold Mine,1,Aarvad,upgrade,Copper Plate,2,F31129
+Treasury - Gold Mine,1,Aarvad,upgrade,Copper Stick,2,F31129
+Treasury - Gold Mine,1,Aarvad,upgrade,Oak Plank,8,F31129
+Treasury - Gold Mine,1,Aarvad,upgrade,Stoneblock,12,F31129
+Treasury - Gold Mine,1,Aarvad,repair,Oak Plank,1,F31129
+Treasury - Gold Mine,1,Aarvad,repair,Stoneblock,2,F31129
+Treasury - Gold Mine,1,Galantis,upgrade,Copper Plate,8,F31129
+Treasury - Gold Mine,1,Galantis,upgrade,Copper Stick,8,F31129
+Treasury - Gold Mine,1,Galantis,upgrade,Oak Plank,32,F31129
+Treasury - Gold Mine,1,Galantis,upgrade,Stoneblock,48,F31129
+Treasury - Gold Mine,1,Galantis,repair,Oak Plank,4,F31129
+Treasury - Gold Mine,1,Galantis,repair,Stoneblock,8,F31129
+Treasury - Gold Mine,2,Aarvad,upgrade,Copper Plate,4,F31129
+Treasury - Gold Mine,2,Aarvad,upgrade,Copper Stick,4,F31129
+Treasury - Gold Mine,2,Aarvad,upgrade,Oak Plank,12,F31129
+Treasury - Gold Mine,2,Aarvad,upgrade,Stoneblock,18,F31129
+Treasury - Gold Mine,2,Aarvad,repair,Copper Plate,1,F31129
+Treasury - Gold Mine,2,Aarvad,repair,Oak Plank,4,F31129
+Treasury - Gold Mine,2,Aarvad,repair,Stoneblock,2,F31129
+Treasury - Gold Mine,2,Galantis,upgrade,Copper Plate,16,F31129
+Treasury - Gold Mine,2,Galantis,upgrade,Copper Stick,16,F31129
+Treasury - Gold Mine,2,Galantis,upgrade,Oak Plank,48,F31129
+Treasury - Gold Mine,2,Galantis,upgrade,Stoneblock,72,F31129
+Treasury - Gold Mine,2,Galantis,repair,Copper Plate,4,F31129
+Treasury - Gold Mine,2,Galantis,repair,Oak Plank,16,F31129
+Treasury - Gold Mine,2,Galantis,repair,Stoneblock,8,F31129
+Treasury - Gold Mine,3,Aarvad,upgrade,Copper Plate,8,F31129
+Treasury - Gold Mine,3,Aarvad,upgrade,Copper Stick,8,F31129
+Treasury - Gold Mine,3,Aarvad,upgrade,Oak Plank,20,F31129
+Treasury - Gold Mine,3,Aarvad,upgrade,Stoneblock,36,F31129
+Treasury - Gold Mine,3,Aarvad,repair,Copper Plate,2,F31129
+Treasury - Gold Mine,3,Aarvad,repair,Oak Plank,5,F31129
+Treasury - Gold Mine,3,Aarvad,repair,Stoneblock,4,F31129
+Treasury - Gold Mine,3,Galantis,upgrade,Copper Plate,32,F31129
+Treasury - Gold Mine,3,Galantis,upgrade,Copper Stick,32,F31129
+Treasury - Gold Mine,3,Galantis,upgrade,Oak Plank,80,F31129
+Treasury - Gold Mine,3,Galantis,upgrade,Stoneblock,144,F31129
+Treasury - Gold Mine,3,Galantis,repair,Copper Plate,8,F31129
+Treasury - Gold Mine,3,Galantis,repair,Oak Plank,20,F31129
+Treasury - Gold Mine,3,Galantis,repair,Stoneblock,16,F31129
+Treasury - Gold Mine,4,Aarvad,upgrade,Copper Plate,12,F31129
+Treasury - Gold Mine,4,Aarvad,upgrade,Copper Stick,12,F31129
+Treasury - Gold Mine,4,Aarvad,upgrade,Oak Plank,30,F31129
+Treasury - Gold Mine,4,Aarvad,upgrade,Pine Plank,8,F31129
+Treasury - Gold Mine,4,Aarvad,upgrade,Stoneblock,84,F31129
+Treasury - Gold Mine,4,Aarvad,repair,Copper Plate,4,F31129
+Treasury - Gold Mine,4,Aarvad,repair,Oak Plank,6,F31129
+Treasury - Gold Mine,4,Aarvad,repair,Stoneblock,6,F31129
+Treasury - Gold Mine,4,Galantis,upgrade,Copper Plate,48,F31129
+Treasury - Gold Mine,4,Galantis,upgrade,Copper Stick,48,F31129
+Treasury - Gold Mine,4,Galantis,upgrade,Oak Plank,120,F31129
+Treasury - Gold Mine,4,Galantis,upgrade,Pine Plank,32,F31129
+Treasury - Gold Mine,4,Galantis,upgrade,Stoneblock,336,F31129
+Treasury - Gold Mine,4,Galantis,repair,Copper Plate,16,F31129
+Treasury - Gold Mine,4,Galantis,repair,Oak Plank,24,F31129
+Treasury - Gold Mine,4,Galantis,repair,Stoneblock,24,F31129
+Treasury - Gold Mine,5,Aarvad,upgrade,Iron Plate,12,F31129
+Treasury - Gold Mine,5,Aarvad,upgrade,Iron Stick,12,F31129
+Treasury - Gold Mine,5,Aarvad,upgrade,Oak Plank,40,F31129
+Treasury - Gold Mine,5,Aarvad,upgrade,Pine Plank,12,F31129
+Treasury - Gold Mine,5,Aarvad,upgrade,Stoneblock,188,F31129
+Treasury - Gold Mine,5,Aarvad,repair,Iron Plate,4,F31129
+Treasury - Gold Mine,5,Aarvad,repair,Pine Plank,6,F31129
+Treasury - Gold Mine,5,Aarvad,repair,Stoneblock,8,F31129
+Treasury - Gold Mine,5,Galantis,upgrade,Iron Plate,48,F31129
+Treasury - Gold Mine,5,Galantis,upgrade,Iron Stick,48,F31129
+Treasury - Gold Mine,5,Galantis,upgrade,Oak Plank,160,F31129
+Treasury - Gold Mine,5,Galantis,upgrade,Pine Plank,48,F31129
+Treasury - Gold Mine,5,Galantis,upgrade,Stoneblock,752,F31129
+Treasury - Gold Mine,5,Galantis,repair,Iron Plate,16,F31129
+Treasury - Gold Mine,5,Galantis,repair,Pine Plank,24,F31129
+Treasury - Gold Mine,5,Galantis,repair,Stoneblock,32,F31129
+Treasury - Gold Mine,6,Aarvad,upgrade,Iron Bar,16,F31129
+Treasury - Gold Mine,6,Aarvad,upgrade,Iron Stick,24,F31129
+Treasury - Gold Mine,6,Aarvad,upgrade,Oak Plank,60,F31129
+Treasury - Gold Mine,6,Aarvad,upgrade,Pine Plank,32,F31129
+Treasury - Gold Mine,6,Aarvad,upgrade,Stoneblock,264,F31129
+Treasury - Gold Mine,6,Aarvad,repair,Iron Plate,6,F31129
+Treasury - Gold Mine,6,Aarvad,repair,Pine Plank,8,F31129
+Treasury - Gold Mine,6,Aarvad,repair,Stoneblock,12,F31129
+Treasury - Gold Mine,6,Galantis,upgrade,Iron Bar,64,F31129
+Treasury - Gold Mine,6,Galantis,upgrade,Iron Stick,96,F31129
+Treasury - Gold Mine,6,Galantis,upgrade,Oak Plank,240,F31129
+Treasury - Gold Mine,6,Galantis,upgrade,Pine Plank,128,F31129
+Treasury - Gold Mine,6,Galantis,upgrade,Stoneblock,1056,F31129
+Treasury - Gold Mine,6,Galantis,repair,Iron Plate,24,F31129
+Treasury - Gold Mine,6,Galantis,repair,Pine Plank,32,F31129
+Treasury - Gold Mine,6,Galantis,repair,Stoneblock,48,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Iron Bar,24,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Iron Stick,30,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Pine Plank,40,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Aspen Plank,20,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Stoneblock,630,F31129
+Treasury - Gold Mine,7,Aarvad,upgrade,Marble Block,4,F31129
+Treasury - Gold Mine,7,Aarvad,repair,Iron Plate,8,F31129
+Treasury - Gold Mine,7,Aarvad,repair,Pine Plank,12,F31129
+Treasury - Gold Mine,7,Aarvad,repair,Stoneblock,16,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Iron Bar,96,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Iron Stick,120,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Pine Plank,160,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Aspen Plank,80,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Stoneblock,2520,F31129
+Treasury - Gold Mine,7,Galantis,upgrade,Marble Block,16,F31129
+Treasury - Gold Mine,7,Galantis,repair,Iron Plate,32,F31129
+Treasury - Gold Mine,7,Galantis,repair,Pine Plank,48,F31129
+Treasury - Gold Mine,7,Galantis,repair,Stoneblock,64,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Titanium Plate,40,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Titanium Stick,20,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Pine Plank,80,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Aspen Plank,30,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Stoneblock,940,F31129
+Treasury - Gold Mine,8,Aarvad,upgrade,Marble Block,8,F31129
+Treasury - Gold Mine,8,Aarvad,repair,Titanium Plate,4,F31129
+Treasury - Gold Mine,8,Aarvad,repair,Aspen Plank,2,F31129
+Treasury - Gold Mine,8,Aarvad,repair,Stoneblock,20,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Titanium Plate,160,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Titanium Stick,80,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Pine Plank,320,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Aspen Plank,120,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Stoneblock,3760,F31129
+Treasury - Gold Mine,8,Galantis,upgrade,Marble Block,32,F31129
+Treasury - Gold Mine,8,Galantis,repair,Titanium Plate,16,F31129
+Treasury - Gold Mine,8,Galantis,repair,Aspen Plank,8,F31129
+Treasury - Gold Mine,8,Galantis,repair,Stoneblock,80,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Gold Plate,20,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Titanium Stick,40,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Aspen Plank,62,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Birch Plank,20,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Stoneblock,1820,F31129
+Treasury - Gold Mine,9,Aarvad,upgrade,Marble Block,16,F31129
+Treasury - Gold Mine,9,Aarvad,repair,Titanium Plate,6,F31129
+Treasury - Gold Mine,9,Aarvad,repair,Aspen Plank,4,F31129
+Treasury - Gold Mine,9,Aarvad,repair,Stoneblock,30,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Gold Plate,80,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Titanium Stick,160,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Aspen Plank,248,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Birch Plank,80,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Stoneblock,7280,F31129
+Treasury - Gold Mine,9,Galantis,upgrade,Marble Block,64,F31129
+Treasury - Gold Mine,9,Galantis,repair,Titanium Plate,24,F31129
+Treasury - Gold Mine,9,Galantis,repair,Aspen Plank,16,F31129
+Treasury - Gold Mine,9,Galantis,repair,Stoneblock,120,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Gold Plate,40,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Gold Stick,20,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Aspen Plank,140,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Birch Plank,30,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Stoneblock,2880,F31129
+Treasury - Gold Mine,10,Aarvad,upgrade,Granite Block,24,F31129
+Treasury - Gold Mine,10,Aarvad,repair,Gold Plate,4,F31129
+Treasury - Gold Mine,10,Aarvad,repair,Aspen Plank,8,F31129
+Treasury - Gold Mine,10,Aarvad,repair,Stoneblock,40,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Gold Plate,160,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Gold Stick,80,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Aspen Plank,560,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Birch Plank,120,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Stoneblock,11520,F31129
+Treasury - Gold Mine,10,Galantis,upgrade,Granite Block,96,F31129
+Treasury - Gold Mine,10,Galantis,repair,Gold Plate,16,F31129
+Treasury - Gold Mine,10,Galantis,repair,Aspen Plank,32,F31129
+Treasury - Gold Mine,10,Galantis,repair,Stoneblock,160,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Gold Plate,60,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Gold Stick,30,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Mythril Stick,24,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Birch Plank,80,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Stoneblock,2400,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Marble Block,80,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Granite Block,80,F31129
+Treasury - Gold Mine,11,Aarvad,upgrade,Onyx Block,30,F31129
+Treasury - Gold Mine,11,Aarvad,repair,Mythril Plate,4,F31129
+Treasury - Gold Mine,11,Aarvad,repair,Birch Plank,8,F31129
+Treasury - Gold Mine,11,Aarvad,repair,Stoneblock,60,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Gold Plate,240,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Gold Stick,120,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Mythril Stick,96,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Birch Plank,320,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Stoneblock,9600,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Marble Block,320,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Granite Block,320,F31129
+Treasury - Gold Mine,11,Galantis,upgrade,Onyx Block,120,F31129
+Treasury - Gold Mine,11,Galantis,repair,Mythril Plate,16,F31129
+Treasury - Gold Mine,11,Galantis,repair,Birch Plank,32,F31129
+Treasury - Gold Mine,11,Galantis,repair,Stoneblock,240,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Gold Plate,30,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Gold Stick,20,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Mythril Stick,60,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Birch Plank,40,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Stoneblock,2800,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Marble Block,40,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Granite Block,40,F31129
+Treasury - Gold Mine,12,Aarvad,upgrade,Onyx Block,80,F31129
+Treasury - Gold Mine,12,Aarvad,repair,Mythril Stick,4,F31129
+Treasury - Gold Mine,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Treasury - Gold Mine,12,Aarvad,repair,Stoneblock,60,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Gold Plate,120,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Gold Stick,80,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Mythril Stick,240,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Birch Plank,160,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Stoneblock,11200,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Marble Block,160,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Granite Block,160,F31129
+Treasury - Gold Mine,12,Galantis,upgrade,Onyx Block,320,F31129
+Treasury - Gold Mine,12,Galantis,repair,Mythril Stick,16,F31129
+Treasury - Gold Mine,12,Galantis,repair,Goldenrain Plank,16,F31129
+Treasury - Gold Mine,12,Galantis,repair,Stoneblock,240,F31129
+Library - Sanctuary,1,Aarvad,upgrade,Copper Plate,2,F31129
+Library - Sanctuary,1,Aarvad,upgrade,Copper Stick,2,F31129
+Library - Sanctuary,1,Aarvad,upgrade,Oak Plank,12,F31129
+Library - Sanctuary,1,Aarvad,upgrade,Stoneblock,8,F31129
+Library - Sanctuary,1,Aarvad,repair,Oak Plank,1,F31129
+Library - Sanctuary,1,Aarvad,repair,Stoneblock,2,F31129
+Library - Sanctuary,1,Galantis,upgrade,Copper Plate,8,F31129
+Library - Sanctuary,1,Galantis,upgrade,Copper Stick,8,F31129
+Library - Sanctuary,1,Galantis,upgrade,Oak Plank,48,F31129
+Library - Sanctuary,1,Galantis,upgrade,Stoneblock,32,F31129
+Library - Sanctuary,1,Galantis,repair,Oak Plank,4,F31129
+Library - Sanctuary,1,Galantis,repair,Stoneblock,8,F31129
+Library - Sanctuary,2,Aarvad,upgrade,Copper Plate,4,F31129
+Library - Sanctuary,2,Aarvad,upgrade,Copper Stick,4,F31129
+Library - Sanctuary,2,Aarvad,upgrade,Oak Plank,20,F31129
+Library - Sanctuary,2,Aarvad,upgrade,Stoneblock,12,F31129
+Library - Sanctuary,2,Aarvad,repair,Copper Plate,1,F31129
+Library - Sanctuary,2,Aarvad,repair,Oak Plank,2,F31129
+Library - Sanctuary,2,Aarvad,repair,Stoneblock,4,F31129
+Library - Sanctuary,2,Galantis,upgrade,Copper Plate,16,F31129
+Library - Sanctuary,2,Galantis,upgrade,Copper Stick,16,F31129
+Library - Sanctuary,2,Galantis,upgrade,Oak Plank,80,F31129
+Library - Sanctuary,2,Galantis,upgrade,Stoneblock,48,F31129
+Library - Sanctuary,2,Galantis,repair,Copper Plate,4,F31129
+Library - Sanctuary,2,Galantis,repair,Oak Plank,8,F31129
+Library - Sanctuary,2,Galantis,repair,Stoneblock,16,F31129
+Library - Sanctuary,3,Aarvad,upgrade,Copper Plate,8,F31129
+Library - Sanctuary,3,Aarvad,upgrade,Copper Stick,8,F31129
+Library - Sanctuary,3,Aarvad,upgrade,Oak Plank,36,F31129
+Library - Sanctuary,3,Aarvad,upgrade,Stoneblock,20,F31129
+Library - Sanctuary,3,Aarvad,repair,Copper Plate,2,F31129
+Library - Sanctuary,3,Aarvad,repair,Oak Plank,3,F31129
+Library - Sanctuary,3,Aarvad,repair,Stoneblock,6,F31129
+Library - Sanctuary,3,Galantis,upgrade,Copper Plate,32,F31129
+Library - Sanctuary,3,Galantis,upgrade,Copper Stick,32,F31129
+Library - Sanctuary,3,Galantis,upgrade,Oak Plank,144,F31129
+Library - Sanctuary,3,Galantis,upgrade,Stoneblock,80,F31129
+Library - Sanctuary,3,Galantis,repair,Copper Plate,8,F31129
+Library - Sanctuary,3,Galantis,repair,Oak Plank,12,F31129
+Library - Sanctuary,3,Galantis,repair,Stoneblock,24,F31129
+Library - Sanctuary,4,Aarvad,upgrade,Copper Plate,12,F31129
+Library - Sanctuary,4,Aarvad,upgrade,Copper Stick,12,F31129
+Library - Sanctuary,4,Aarvad,upgrade,Oak Plank,40,F31129
+Library - Sanctuary,4,Aarvad,upgrade,Pine Plank,12,F31129
+Library - Sanctuary,4,Aarvad,upgrade,Stoneblock,40,F31129
+Library - Sanctuary,4,Aarvad,repair,Copper Plate,4,F31129
+Library - Sanctuary,4,Aarvad,repair,Oak Plank,4,F31129
+Library - Sanctuary,4,Aarvad,repair,Stoneblock,8,F31129
+Library - Sanctuary,4,Galantis,upgrade,Copper Plate,48,F31129
+Library - Sanctuary,4,Galantis,upgrade,Copper Stick,48,F31129
+Library - Sanctuary,4,Galantis,upgrade,Oak Plank,160,F31129
+Library - Sanctuary,4,Galantis,upgrade,Pine Plank,48,F31129
+Library - Sanctuary,4,Galantis,upgrade,Stoneblock,160,F31129
+Library - Sanctuary,4,Galantis,repair,Copper Plate,16,F31129
+Library - Sanctuary,4,Galantis,repair,Oak Plank,16,F31129
+Library - Sanctuary,4,Galantis,repair,Stoneblock,32,F31129
+Library - Sanctuary,5,Aarvad,upgrade,Iron Plate,12,F31129
+Library - Sanctuary,5,Aarvad,upgrade,Iron Stick,12,F31129
+Library - Sanctuary,5,Aarvad,upgrade,Oak Plank,80,F31129
+Library - Sanctuary,5,Aarvad,upgrade,Pine Plank,30,F31129
+Library - Sanctuary,5,Aarvad,upgrade,Stoneblock,88,F31129
+Library - Sanctuary,5,Aarvad,repair,Iron Plate,4,F31129
+Library - Sanctuary,5,Aarvad,repair,Pine Plank,4,F31129
+Library - Sanctuary,5,Aarvad,repair,Stoneblock,16,F31129
+Library - Sanctuary,5,Galantis,upgrade,Iron Plate,48,F31129
+Library - Sanctuary,5,Galantis,upgrade,Iron Stick,48,F31129
+Library - Sanctuary,5,Galantis,upgrade,Oak Plank,320,F31129
+Library - Sanctuary,5,Galantis,upgrade,Pine Plank,120,F31129
+Library - Sanctuary,5,Galantis,upgrade,Stoneblock,352,F31129
+Library - Sanctuary,5,Galantis,repair,Iron Plate,16,F31129
+Library - Sanctuary,5,Galantis,repair,Pine Plank,16,F31129
+Library - Sanctuary,5,Galantis,repair,Stoneblock,64,F31129
+Library - Sanctuary,6,Aarvad,upgrade,Iron Bar,16,F31129
+Library - Sanctuary,6,Aarvad,upgrade,Iron Stick,24,F31129
+Library - Sanctuary,6,Aarvad,upgrade,Oak Plank,120,F31129
+Library - Sanctuary,6,Aarvad,upgrade,Pine Plank,48,F31129
+Library - Sanctuary,6,Aarvad,upgrade,Stoneblock,144,F31129
+Library - Sanctuary,6,Aarvad,repair,Iron Plate,6,F31129
+Library - Sanctuary,6,Aarvad,repair,Pine Plank,6,F31129
+Library - Sanctuary,6,Aarvad,repair,Stoneblock,20,F31129
+Library - Sanctuary,6,Galantis,upgrade,Iron Bar,64,F31129
+Library - Sanctuary,6,Galantis,upgrade,Iron Stick,96,F31129
+Library - Sanctuary,6,Galantis,upgrade,Oak Plank,480,F31129
+Library - Sanctuary,6,Galantis,upgrade,Pine Plank,192,F31129
+Library - Sanctuary,6,Galantis,upgrade,Stoneblock,576,F31129
+Library - Sanctuary,6,Galantis,repair,Iron Plate,24,F31129
+Library - Sanctuary,6,Galantis,repair,Pine Plank,24,F31129
+Library - Sanctuary,6,Galantis,repair,Stoneblock,80,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Iron Bar,24,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Iron Stick,30,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Pine Plank,80,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Aspen Plank,32,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Stoneblock,420,F31129
+Library - Sanctuary,7,Aarvad,upgrade,Marble Block,4,F31129
+Library - Sanctuary,7,Aarvad,repair,Iron Plate,8,F31129
+Library - Sanctuary,7,Aarvad,repair,Pine Plank,8,F31129
+Library - Sanctuary,7,Aarvad,repair,Stoneblock,24,F31129
+Library - Sanctuary,7,Galantis,upgrade,Iron Bar,96,F31129
+Library - Sanctuary,7,Galantis,upgrade,Iron Stick,120,F31129
+Library - Sanctuary,7,Galantis,upgrade,Pine Plank,320,F31129
+Library - Sanctuary,7,Galantis,upgrade,Aspen Plank,128,F31129
+Library - Sanctuary,7,Galantis,upgrade,Stoneblock,1680,F31129
+Library - Sanctuary,7,Galantis,upgrade,Marble Block,16,F31129
+Library - Sanctuary,7,Galantis,repair,Iron Plate,32,F31129
+Library - Sanctuary,7,Galantis,repair,Pine Plank,32,F31129
+Library - Sanctuary,7,Galantis,repair,Stoneblock,96,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Titanium Plate,40,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Titanium Stick,20,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Pine Plank,120,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Aspen Plank,50,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Stoneblock,640,F31129
+Library - Sanctuary,8,Aarvad,upgrade,Marble Block,8,F31129
+Library - Sanctuary,8,Aarvad,repair,Titanium Plate,4,F31129
+Library - Sanctuary,8,Aarvad,repair,Aspen Plank,2,F31129
+Library - Sanctuary,8,Aarvad,repair,Stoneblock,20,F31129
+Library - Sanctuary,8,Galantis,upgrade,Titanium Plate,160,F31129
+Library - Sanctuary,8,Galantis,upgrade,Titanium Stick,80,F31129
+Library - Sanctuary,8,Galantis,upgrade,Pine Plank,480,F31129
+Library - Sanctuary,8,Galantis,upgrade,Aspen Plank,200,F31129
+Library - Sanctuary,8,Galantis,upgrade,Stoneblock,2560,F31129
+Library - Sanctuary,8,Galantis,upgrade,Marble Block,32,F31129
+Library - Sanctuary,8,Galantis,repair,Titanium Plate,16,F31129
+Library - Sanctuary,8,Galantis,repair,Aspen Plank,8,F31129
+Library - Sanctuary,8,Galantis,repair,Stoneblock,80,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Gold Plate,20,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Titanium Stick,40,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Aspen Plank,124,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Birch Plank,24,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Stoneblock,1240,F31129
+Library - Sanctuary,9,Aarvad,upgrade,Marble Block,16,F31129
+Library - Sanctuary,9,Aarvad,repair,Titanium Plate,6,F31129
+Library - Sanctuary,9,Aarvad,repair,Aspen Plank,4,F31129
+Library - Sanctuary,9,Aarvad,repair,Stoneblock,30,F31129
+Library - Sanctuary,9,Galantis,upgrade,Gold Plate,80,F31129
+Library - Sanctuary,9,Galantis,upgrade,Titanium Stick,160,F31129
+Library - Sanctuary,9,Galantis,upgrade,Aspen Plank,496,F31129
+Library - Sanctuary,9,Galantis,upgrade,Birch Plank,96,F31129
+Library - Sanctuary,9,Galantis,upgrade,Stoneblock,4960,F31129
+Library - Sanctuary,9,Galantis,upgrade,Marble Block,64,F31129
+Library - Sanctuary,9,Galantis,repair,Titanium Plate,24,F31129
+Library - Sanctuary,9,Galantis,repair,Aspen Plank,16,F31129
+Library - Sanctuary,9,Galantis,repair,Stoneblock,120,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Gold Plate,40,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Gold Stick,20,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Aspen Plank,240,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Birch Plank,36,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Stoneblock,1980,F31129
+Library - Sanctuary,10,Aarvad,upgrade,Granite Block,24,F31129
+Library - Sanctuary,10,Aarvad,repair,Gold Plate,4,F31129
+Library - Sanctuary,10,Aarvad,repair,Aspen Plank,8,F31129
+Library - Sanctuary,10,Aarvad,repair,Stoneblock,40,F31129
+Library - Sanctuary,10,Galantis,upgrade,Gold Plate,160,F31129
+Library - Sanctuary,10,Galantis,upgrade,Gold Stick,80,F31129
+Library - Sanctuary,10,Galantis,upgrade,Aspen Plank,960,F31129
+Library - Sanctuary,10,Galantis,upgrade,Birch Plank,144,F31129
+Library - Sanctuary,10,Galantis,upgrade,Stoneblock,7920,F31129
+Library - Sanctuary,10,Galantis,upgrade,Granite Block,96,F31129
+Library - Sanctuary,10,Galantis,repair,Gold Plate,16,F31129
+Library - Sanctuary,10,Galantis,repair,Aspen Plank,32,F31129
+Library - Sanctuary,10,Galantis,repair,Stoneblock,160,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Gold Plate,60,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Gold Stick,30,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Mythril Stick,24,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Birch Plank,80,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Stoneblock,2100,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Marble Block,80,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Granite Block,80,F31129
+Library - Sanctuary,11,Aarvad,upgrade,Onyx Block,30,F31129
+Library - Sanctuary,11,Aarvad,repair,Mythril Plate,4,F31129
+Library - Sanctuary,11,Aarvad,repair,Birch Plank,8,F31129
+Library - Sanctuary,11,Aarvad,repair,Stoneblock,60,F31129
+Library - Sanctuary,11,Galantis,upgrade,Gold Plate,240,F31129
+Library - Sanctuary,11,Galantis,upgrade,Gold Stick,120,F31129
+Library - Sanctuary,11,Galantis,upgrade,Mythril Stick,96,F31129
+Library - Sanctuary,11,Galantis,upgrade,Birch Plank,320,F31129
+Library - Sanctuary,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Library - Sanctuary,11,Galantis,upgrade,Stoneblock,8400,F31129
+Library - Sanctuary,11,Galantis,upgrade,Marble Block,320,F31129
+Library - Sanctuary,11,Galantis,upgrade,Granite Block,320,F31129
+Library - Sanctuary,11,Galantis,upgrade,Onyx Block,120,F31129
+Library - Sanctuary,11,Galantis,repair,Mythril Plate,16,F31129
+Library - Sanctuary,11,Galantis,repair,Birch Plank,32,F31129
+Library - Sanctuary,11,Galantis,repair,Stoneblock,240,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Gold Plate,30,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Gold Stick,20,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Mythril Stick,60,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Birch Plank,40,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Marble Block,40,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Granite Block,40,F31129
+Library - Sanctuary,12,Aarvad,upgrade,Onyx Block,80,F31129
+Library - Sanctuary,12,Aarvad,repair,Mythril Stick,4,F31129
+Library - Sanctuary,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Library - Sanctuary,12,Aarvad,repair,Stoneblock,60,F31129
+Library - Sanctuary,12,Galantis,upgrade,Gold Plate,120,F31129
+Library - Sanctuary,12,Galantis,upgrade,Gold Stick,80,F31129
+Library - Sanctuary,12,Galantis,upgrade,Mythril Stick,240,F31129
+Library - Sanctuary,12,Galantis,upgrade,Birch Plank,160,F31129
+Library - Sanctuary,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Library - Sanctuary,12,Galantis,upgrade,Stoneblock,9600,F31129
+Library - Sanctuary,12,Galantis,upgrade,Marble Block,160,F31129
+Library - Sanctuary,12,Galantis,upgrade,Granite Block,160,F31129
+Library - Sanctuary,12,Galantis,upgrade,Onyx Block,320,F31129
+Library - Sanctuary,12,Galantis,repair,Mythril Stick,16,F31129
+Library - Sanctuary,12,Galantis,repair,Goldenrain Plank,16,F31129
+Library - Sanctuary,12,Galantis,repair,Stoneblock,240,F31129
+Armory,1,Aarvad,upgrade,Copper Plate,8,F31129
+Armory,1,Aarvad,upgrade,Copper Stick,8,F31129
+Armory,1,Aarvad,upgrade,Oak Timber,4,F31129
+Armory,1,Aarvad,upgrade,Oak Plank,4,F31129
+Armory,1,Aarvad,upgrade,Stoneblock,32,F31129
+Armory,1,Aarvad,repair,Oak Plank,1,F31129
+Armory,1,Aarvad,repair,Stoneblock,2,F31129
+Armory,1,Galantis,upgrade,Copper Plate,32,F31129
+Armory,1,Galantis,upgrade,Copper Stick,32,F31129
+Armory,1,Galantis,upgrade,Oak Timber,16,F31129
+Armory,1,Galantis,upgrade,Oak Plank,16,F31129
+Armory,1,Galantis,upgrade,Stoneblock,128,F31129
+Armory,1,Galantis,repair,Oak Plank,4,F31129
+Armory,1,Galantis,repair,Stoneblock,8,F31129
+Armory,2,Aarvad,upgrade,Copper Plate,16,F31129
+Armory,2,Aarvad,upgrade,Copper Stick,16,F31129
+Armory,2,Aarvad,upgrade,Oak Timber,6,F31129
+Armory,2,Aarvad,upgrade,Oak Plank,6,F31129
+Armory,2,Aarvad,upgrade,Stoneblock,48,F31129
+Armory,2,Aarvad,repair,Copper Plate,1,F31129
+Armory,2,Aarvad,repair,Oak Plank,4,F31129
+Armory,2,Aarvad,repair,Stoneblock,4,F31129
+Armory,2,Galantis,upgrade,Copper Plate,64,F31129
+Armory,2,Galantis,upgrade,Copper Stick,64,F31129
+Armory,2,Galantis,upgrade,Oak Timber,24,F31129
+Armory,2,Galantis,upgrade,Oak Plank,24,F31129
+Armory,2,Galantis,upgrade,Stoneblock,192,F31129
+Armory,2,Galantis,repair,Copper Plate,4,F31129
+Armory,2,Galantis,repair,Oak Plank,16,F31129
+Armory,2,Galantis,repair,Stoneblock,16,F31129
+Armory,3,Aarvad,upgrade,Iron Plate,12,F31129
+Armory,3,Aarvad,upgrade,Copper Stick,24,F31129
+Armory,3,Aarvad,upgrade,Pine Timber,8,F31129
+Armory,3,Aarvad,upgrade,Oak Plank,8,F31129
+Armory,3,Aarvad,upgrade,Stoneblock,100,F31129
+Armory,3,Aarvad,repair,Copper Plate,2,F31129
+Armory,3,Aarvad,repair,Oak Plank,6,F31129
+Armory,3,Aarvad,repair,Stoneblock,6,F31129
+Armory,3,Galantis,upgrade,Iron Plate,48,F31129
+Armory,3,Galantis,upgrade,Copper Stick,96,F31129
+Armory,3,Galantis,upgrade,Pine Timber,32,F31129
+Armory,3,Galantis,upgrade,Oak Plank,32,F31129
+Armory,3,Galantis,upgrade,Stoneblock,400,F31129
+Armory,3,Galantis,repair,Copper Plate,8,F31129
+Armory,3,Galantis,repair,Oak Plank,24,F31129
+Armory,3,Galantis,repair,Stoneblock,24,F31129
+Armory,4,Aarvad,upgrade,Iron Plate,24,F31129
+Armory,4,Aarvad,upgrade,Copper Stick,48,F31129
+Armory,4,Aarvad,upgrade,Pine Timber,12,F31129
+Armory,4,Aarvad,upgrade,Oak Plank,12,F31129
+Armory,4,Aarvad,upgrade,Stoneblock,200,F31129
+Armory,4,Aarvad,repair,Copper Plate,4,F31129
+Armory,4,Aarvad,repair,Oak Plank,8,F31129
+Armory,4,Aarvad,repair,Stoneblock,8,F31129
+Armory,4,Galantis,upgrade,Iron Plate,96,F31129
+Armory,4,Galantis,upgrade,Copper Stick,192,F31129
+Armory,4,Galantis,upgrade,Pine Timber,48,F31129
+Armory,4,Galantis,upgrade,Oak Plank,48,F31129
+Armory,4,Galantis,upgrade,Stoneblock,800,F31129
+Armory,4,Galantis,repair,Copper Plate,16,F31129
+Armory,4,Galantis,repair,Oak Plank,32,F31129
+Armory,4,Galantis,repair,Stoneblock,32,F31129
+Armory,5,Aarvad,upgrade,Iron Bar,32,F31129
+Armory,5,Aarvad,upgrade,Iron Stick,24,F31129
+Armory,5,Aarvad,upgrade,Aspen Timber,12,F31129
+Armory,5,Aarvad,upgrade,Pine Plank,12,F31129
+Armory,5,Aarvad,upgrade,Stoneblock,392,F31129
+Armory,5,Aarvad,repair,Iron Bar,1,F31129
+Armory,5,Aarvad,repair,Pine Plank,4,F31129
+Armory,5,Aarvad,repair,Stoneblock,12,F31129
+Armory,5,Galantis,upgrade,Iron Bar,128,F31129
+Armory,5,Galantis,upgrade,Iron Stick,96,F31129
+Armory,5,Galantis,upgrade,Aspen Timber,48,F31129
+Armory,5,Galantis,upgrade,Pine Plank,48,F31129
+Armory,5,Galantis,upgrade,Stoneblock,1568,F31129
+Armory,5,Galantis,repair,Iron Bar,4,F31129
+Armory,5,Galantis,repair,Pine Plank,16,F31129
+Armory,5,Galantis,repair,Stoneblock,48,F31129
+Armory,6,Aarvad,upgrade,Iron Bar,48,F31129
+Armory,6,Aarvad,upgrade,Iron Stick,36,F31129
+Armory,6,Aarvad,upgrade,Aspen Timber,20,F31129
+Armory,6,Aarvad,upgrade,Pine Plank,20,F31129
+Armory,6,Aarvad,upgrade,Stoneblock,584,F31129
+Armory,6,Aarvad,repair,Iron Plate,2,F31129
+Armory,6,Aarvad,repair,Pine Plank,6,F31129
+Armory,6,Aarvad,repair,Stoneblock,20,F31129
+Armory,6,Galantis,upgrade,Iron Bar,192,F31129
+Armory,6,Galantis,upgrade,Iron Stick,144,F31129
+Armory,6,Galantis,upgrade,Aspen Timber,80,F31129
+Armory,6,Galantis,upgrade,Pine Plank,80,F31129
+Armory,6,Galantis,upgrade,Stoneblock,2336,F31129
+Armory,6,Galantis,repair,Iron Plate,8,F31129
+Armory,6,Galantis,repair,Pine Plank,24,F31129
+Armory,6,Galantis,repair,Stoneblock,80,F31129
+Armory,7,Aarvad,upgrade,Titanium Plate,80,F31129
+Armory,7,Aarvad,upgrade,Iron Stick,60,F31129
+Armory,7,Aarvad,upgrade,Aspen Timber,40,F31129
+Armory,7,Aarvad,upgrade,Pine Plank,40,F31129
+Armory,7,Aarvad,upgrade,Stoneblock,880,F31129
+Armory,7,Aarvad,upgrade,Marble Block,4,F31129
+Armory,7,Aarvad,repair,Iron Plate,4,F31129
+Armory,7,Aarvad,repair,Pine Plank,8,F31129
+Armory,7,Aarvad,repair,Stoneblock,30,F31129
+Armory,7,Galantis,upgrade,Titanium Plate,320,F31129
+Armory,7,Galantis,upgrade,Iron Stick,240,F31129
+Armory,7,Galantis,upgrade,Aspen Timber,160,F31129
+Armory,7,Galantis,upgrade,Pine Plank,160,F31129
+Armory,7,Galantis,upgrade,Stoneblock,3520,F31129
+Armory,7,Galantis,upgrade,Marble Block,16,F31129
+Armory,7,Galantis,repair,Iron Plate,16,F31129
+Armory,7,Galantis,repair,Pine Plank,32,F31129
+Armory,7,Galantis,repair,Stoneblock,120,F31129
+Armory,8,Aarvad,upgrade,Titanium Plate,132,F31129
+Armory,8,Aarvad,upgrade,Iron Stick,100,F31129
+Armory,8,Aarvad,upgrade,Aspen Timber,60,F31129
+Armory,8,Aarvad,upgrade,Aspen Plank,60,F31129
+Armory,8,Aarvad,upgrade,Stoneblock,1760,F31129
+Armory,8,Aarvad,upgrade,Marble Block,8,F31129
+Armory,8,Aarvad,repair,Titanium Plate,2,F31129
+Armory,8,Aarvad,repair,Aspen Plank,1,F31129
+Armory,8,Aarvad,repair,Stoneblock,40,F31129
+Armory,8,Galantis,upgrade,Titanium Plate,528,F31129
+Armory,8,Galantis,upgrade,Iron Stick,400,F31129
+Armory,8,Galantis,upgrade,Aspen Timber,240,F31129
+Armory,8,Galantis,upgrade,Aspen Plank,240,F31129
+Armory,8,Galantis,upgrade,Stoneblock,7040,F31129
+Armory,8,Galantis,upgrade,Marble Block,32,F31129
+Armory,8,Galantis,repair,Titanium Plate,8,F31129
+Armory,8,Galantis,repair,Aspen Plank,4,F31129
+Armory,8,Galantis,repair,Stoneblock,160,F31129
+Armory,9,Aarvad,upgrade,Gold Plate,40,F31129
+Armory,9,Aarvad,upgrade,Titanium Stick,150,F31129
+Armory,9,Aarvad,upgrade,Birch Timber,30,F31129
+Armory,9,Aarvad,upgrade,Aspen Plank,40,F31129
+Armory,9,Aarvad,upgrade,Stoneblock,4440,F31129
+Armory,9,Aarvad,upgrade,Granite Block,12,F31129
+Armory,9,Aarvad,repair,Titanium Plate,4,F31129
+Armory,9,Aarvad,repair,Aspen Plank,2,F31129
+Armory,9,Aarvad,repair,Stoneblock,50,F31129
+Armory,9,Galantis,upgrade,Gold Plate,160,F31129
+Armory,9,Galantis,upgrade,Titanium Stick,600,F31129
+Armory,9,Galantis,upgrade,Birch Timber,120,F31129
+Armory,9,Galantis,upgrade,Aspen Plank,160,F31129
+Armory,9,Galantis,upgrade,Stoneblock,17760,F31129
+Armory,9,Galantis,upgrade,Granite Block,48,F31129
+Armory,9,Galantis,repair,Titanium Plate,16,F31129
+Armory,9,Galantis,repair,Aspen Plank,8,F31129
+Armory,9,Galantis,repair,Stoneblock,200,F31129
+Armory,10,Aarvad,upgrade,Gold Plate,100,F31129
+Armory,10,Aarvad,upgrade,Gold Stick,40,F31129
+Armory,10,Aarvad,upgrade,Birch Timber,48,F31129
+Armory,10,Aarvad,upgrade,Birch Plank,16,F31129
+Armory,10,Aarvad,upgrade,Stoneblock,8800,F31129
+Armory,10,Aarvad,upgrade,Granite Block,20,F31129
+Armory,10,Aarvad,repair,Gold Plate,4,F31129
+Armory,10,Aarvad,repair,Aspen Plank,4,F31129
+Armory,10,Aarvad,repair,Stoneblock,60,F31129
+Armory,10,Galantis,upgrade,Gold Plate,400,F31129
+Armory,10,Galantis,upgrade,Gold Stick,160,F31129
+Armory,10,Galantis,upgrade,Birch Timber,192,F31129
+Armory,10,Galantis,upgrade,Birch Plank,64,F31129
+Armory,10,Galantis,upgrade,Stoneblock,35200,F31129
+Armory,10,Galantis,upgrade,Granite Block,80,F31129
+Armory,10,Galantis,repair,Gold Plate,16,F31129
+Armory,10,Galantis,repair,Aspen Plank,16,F31129
+Armory,10,Galantis,repair,Stoneblock,240,F31129
+Armory,11,Aarvad,upgrade,Gold Stick,60,F31129
+Armory,11,Aarvad,upgrade,Mythril Stick,40,F31129
+Armory,11,Aarvad,upgrade,Goldenrain Timber,40,F31129
+Armory,11,Aarvad,upgrade,Birch Plank,72,F31129
+Armory,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Armory,11,Aarvad,upgrade,Stoneblock,5400,F31129
+Armory,11,Aarvad,upgrade,Marble Block,100,F31129
+Armory,11,Aarvad,upgrade,Granite Block,100,F31129
+Armory,11,Aarvad,upgrade,Onyx Block,40,F31129
+Armory,11,Aarvad,repair,Mythril Plate,4,F31129
+Armory,11,Aarvad,repair,Birch Plank,8,F31129
+Armory,11,Aarvad,repair,Stoneblock,60,F31129
+Armory,11,Galantis,upgrade,Gold Stick,240,F31129
+Armory,11,Galantis,upgrade,Mythril Stick,160,F31129
+Armory,11,Galantis,upgrade,Goldenrain Timber,160,F31129
+Armory,11,Galantis,upgrade,Birch Plank,288,F31129
+Armory,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Armory,11,Galantis,upgrade,Stoneblock,21600,F31129
+Armory,11,Galantis,upgrade,Marble Block,400,F31129
+Armory,11,Galantis,upgrade,Granite Block,400,F31129
+Armory,11,Galantis,upgrade,Onyx Block,160,F31129
+Armory,11,Galantis,repair,Mythril Plate,16,F31129
+Armory,11,Galantis,repair,Birch Plank,32,F31129
+Armory,11,Galantis,repair,Stoneblock,240,F31129
+Armory,12,Aarvad,upgrade,Gold Stick,40,F31129
+Armory,12,Aarvad,upgrade,Mythril Stick,60,F31129
+Armory,12,Aarvad,upgrade,Goldenrain Timber,80,F31129
+Armory,12,Aarvad,upgrade,Birch Plank,36,F31129
+Armory,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Armory,12,Aarvad,upgrade,Stoneblock,3600,F31129
+Armory,12,Aarvad,upgrade,Marble Block,80,F31129
+Armory,12,Aarvad,upgrade,Granite Block,80,F31129
+Armory,12,Aarvad,upgrade,Onyx Block,120,F31129
+Armory,12,Aarvad,repair,Mythril Stick,4,F31129
+Armory,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Armory,12,Aarvad,repair,Stoneblock,60,F31129
+Armory,12,Galantis,upgrade,Gold Stick,160,F31129
+Armory,12,Galantis,upgrade,Mythril Stick,240,F31129
+Armory,12,Galantis,upgrade,Goldenrain Timber,320,F31129
+Armory,12,Galantis,upgrade,Birch Plank,144,F31129
+Armory,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Armory,12,Galantis,upgrade,Stoneblock,14400,F31129
+Armory,12,Galantis,upgrade,Marble Block,320,F31129
+Armory,12,Galantis,upgrade,Granite Block,320,F31129
+Armory,12,Galantis,upgrade,Onyx Block,480,F31129
+Armory,12,Galantis,repair,Mythril Stick,16,F31129
+Armory,12,Galantis,repair,Goldenrain Plank,16,F31129
+Armory,12,Galantis,repair,Stoneblock,240,F31129
+Tavern,1,Aarvad,upgrade,Copper Plate,4,F31129
+Tavern,1,Aarvad,upgrade,Copper Stick,4,F31129
+Tavern,1,Aarvad,upgrade,Oak Timber,8,F31129
+Tavern,1,Aarvad,upgrade,Oak Plank,8,F31129
+Tavern,1,Aarvad,upgrade,Stoneblock,32,F31129
+Tavern,1,Aarvad,repair,Oak Plank,1,F31129
+Tavern,1,Aarvad,repair,Stoneblock,2,F31129
+Tavern,1,Galantis,upgrade,Copper Plate,16,F31129
+Tavern,1,Galantis,upgrade,Copper Stick,16,F31129
+Tavern,1,Galantis,upgrade,Oak Timber,32,F31129
+Tavern,1,Galantis,upgrade,Oak Plank,32,F31129
+Tavern,1,Galantis,upgrade,Stoneblock,128,F31129
+Tavern,1,Galantis,repair,Oak Plank,4,F31129
+Tavern,1,Galantis,repair,Stoneblock,8,F31129
+Tavern,2,Aarvad,upgrade,Copper Plate,8,F31129
+Tavern,2,Aarvad,upgrade,Copper Stick,8,F31129
+Tavern,2,Aarvad,upgrade,Oak Timber,16,F31129
+Tavern,2,Aarvad,upgrade,Oak Plank,16,F31129
+Tavern,2,Aarvad,upgrade,Stoneblock,48,F31129
+Tavern,2,Aarvad,repair,Copper Plate,1,F31129
+Tavern,2,Aarvad,repair,Oak Plank,3,F31129
+Tavern,2,Aarvad,repair,Stoneblock,2,F31129
+Tavern,2,Galantis,upgrade,Copper Plate,32,F31129
+Tavern,2,Galantis,upgrade,Copper Stick,32,F31129
+Tavern,2,Galantis,upgrade,Oak Timber,64,F31129
+Tavern,2,Galantis,upgrade,Oak Plank,64,F31129
+Tavern,2,Galantis,upgrade,Stoneblock,192,F31129
+Tavern,2,Galantis,repair,Copper Plate,4,F31129
+Tavern,2,Galantis,repair,Oak Plank,12,F31129
+Tavern,2,Galantis,repair,Stoneblock,8,F31129
+Tavern,3,Aarvad,upgrade,Iron Plate,8,F31129
+Tavern,3,Aarvad,upgrade,Copper Stick,8,F31129
+Tavern,3,Aarvad,upgrade,Pine Timber,16,F31129
+Tavern,3,Aarvad,upgrade,Oak Plank,24,F31129
+Tavern,3,Aarvad,upgrade,Stoneblock,100,F31129
+Tavern,3,Aarvad,repair,Copper Plate,2,F31129
+Tavern,3,Aarvad,repair,Oak Plank,4,F31129
+Tavern,3,Aarvad,repair,Stoneblock,4,F31129
+Tavern,3,Galantis,upgrade,Iron Plate,32,F31129
+Tavern,3,Galantis,upgrade,Copper Stick,32,F31129
+Tavern,3,Galantis,upgrade,Pine Timber,64,F31129
+Tavern,3,Galantis,upgrade,Oak Plank,96,F31129
+Tavern,3,Galantis,upgrade,Stoneblock,400,F31129
+Tavern,3,Galantis,repair,Copper Plate,8,F31129
+Tavern,3,Galantis,repair,Oak Plank,16,F31129
+Tavern,3,Galantis,repair,Stoneblock,16,F31129
+Tavern,4,Aarvad,upgrade,Iron Plate,12,F31129
+Tavern,4,Aarvad,upgrade,Copper Stick,12,F31129
+Tavern,4,Aarvad,upgrade,Pine Timber,32,F31129
+Tavern,4,Aarvad,upgrade,Oak Plank,48,F31129
+Tavern,4,Aarvad,upgrade,Stoneblock,200,F31129
+Tavern,4,Aarvad,repair,Copper Plate,4,F31129
+Tavern,4,Aarvad,repair,Oak Plank,6,F31129
+Tavern,4,Aarvad,repair,Stoneblock,6,F31129
+Tavern,4,Galantis,upgrade,Iron Plate,48,F31129
+Tavern,4,Galantis,upgrade,Copper Stick,48,F31129
+Tavern,4,Galantis,upgrade,Pine Timber,128,F31129
+Tavern,4,Galantis,upgrade,Oak Plank,192,F31129
+Tavern,4,Galantis,upgrade,Stoneblock,800,F31129
+Tavern,4,Galantis,repair,Copper Plate,16,F31129
+Tavern,4,Galantis,repair,Oak Plank,24,F31129
+Tavern,4,Galantis,repair,Stoneblock,24,F31129
+Tavern,5,Aarvad,upgrade,Iron Bar,12,F31129
+Tavern,5,Aarvad,upgrade,Iron Stick,12,F31129
+Tavern,5,Aarvad,upgrade,Aspen Timber,40,F31129
+Tavern,5,Aarvad,upgrade,Pine Plank,32,F31129
+Tavern,5,Aarvad,upgrade,Stoneblock,392,F31129
+Tavern,5,Aarvad,repair,Iron Bar,1,F31129
+Tavern,5,Aarvad,repair,Pine Plank,8,F31129
+Tavern,5,Aarvad,repair,Stoneblock,8,F31129
+Tavern,5,Galantis,upgrade,Iron Bar,48,F31129
+Tavern,5,Galantis,upgrade,Iron Stick,48,F31129
+Tavern,5,Galantis,upgrade,Aspen Timber,160,F31129
+Tavern,5,Galantis,upgrade,Pine Plank,128,F31129
+Tavern,5,Galantis,upgrade,Stoneblock,1568,F31129
+Tavern,5,Galantis,repair,Iron Bar,4,F31129
+Tavern,5,Galantis,repair,Pine Plank,32,F31129
+Tavern,5,Galantis,repair,Stoneblock,32,F31129
+Tavern,6,Aarvad,upgrade,Iron Bar,20,F31129
+Tavern,6,Aarvad,upgrade,Iron Stick,20,F31129
+Tavern,6,Aarvad,upgrade,Aspen Timber,60,F31129
+Tavern,6,Aarvad,upgrade,Pine Plank,48,F31129
+Tavern,6,Aarvad,upgrade,Stoneblock,584,F31129
+Tavern,6,Aarvad,repair,Iron Plate,2,F31129
+Tavern,6,Aarvad,repair,Pine Plank,10,F31129
+Tavern,6,Aarvad,repair,Stoneblock,12,F31129
+Tavern,6,Galantis,upgrade,Iron Bar,80,F31129
+Tavern,6,Galantis,upgrade,Iron Stick,80,F31129
+Tavern,6,Galantis,upgrade,Aspen Timber,240,F31129
+Tavern,6,Galantis,upgrade,Pine Plank,192,F31129
+Tavern,6,Galantis,upgrade,Stoneblock,2336,F31129
+Tavern,6,Galantis,repair,Iron Plate,8,F31129
+Tavern,6,Galantis,repair,Pine Plank,40,F31129
+Tavern,6,Galantis,repair,Stoneblock,48,F31129
+Tavern,7,Aarvad,upgrade,Titanium Plate,32,F31129
+Tavern,7,Aarvad,upgrade,Iron Stick,24,F31129
+Tavern,7,Aarvad,upgrade,Aspen Timber,100,F31129
+Tavern,7,Aarvad,upgrade,Pine Plank,80,F31129
+Tavern,7,Aarvad,upgrade,Stoneblock,880,F31129
+Tavern,7,Aarvad,upgrade,Marble Block,4,F31129
+Tavern,7,Aarvad,repair,Iron Plate,4,F31129
+Tavern,7,Aarvad,repair,Pine Plank,12,F31129
+Tavern,7,Aarvad,repair,Stoneblock,16,F31129
+Tavern,7,Galantis,upgrade,Titanium Plate,128,F31129
+Tavern,7,Galantis,upgrade,Iron Stick,96,F31129
+Tavern,7,Galantis,upgrade,Aspen Timber,400,F31129
+Tavern,7,Galantis,upgrade,Pine Plank,320,F31129
+Tavern,7,Galantis,upgrade,Stoneblock,3520,F31129
+Tavern,7,Galantis,upgrade,Marble Block,16,F31129
+Tavern,7,Galantis,repair,Iron Plate,16,F31129
+Tavern,7,Galantis,repair,Pine Plank,48,F31129
+Tavern,7,Galantis,repair,Stoneblock,64,F31129
+Tavern,8,Aarvad,upgrade,Titanium Plate,50,F31129
+Tavern,8,Aarvad,upgrade,Iron Stick,36,F31129
+Tavern,8,Aarvad,upgrade,Aspen Timber,160,F31129
+Tavern,8,Aarvad,upgrade,Aspen Plank,50,F31129
+Tavern,8,Aarvad,upgrade,Stoneblock,1760,F31129
+Tavern,8,Aarvad,upgrade,Marble Block,8,F31129
+Tavern,8,Aarvad,repair,Titanium Plate,2,F31129
+Tavern,8,Aarvad,repair,Aspen Plank,2,F31129
+Tavern,8,Aarvad,repair,Stoneblock,20,F31129
+Tavern,8,Galantis,upgrade,Titanium Plate,200,F31129
+Tavern,8,Galantis,upgrade,Iron Stick,144,F31129
+Tavern,8,Galantis,upgrade,Aspen Timber,640,F31129
+Tavern,8,Galantis,upgrade,Aspen Plank,200,F31129
+Tavern,8,Galantis,upgrade,Stoneblock,7040,F31129
+Tavern,8,Galantis,upgrade,Marble Block,32,F31129
+Tavern,8,Galantis,repair,Titanium Plate,8,F31129
+Tavern,8,Galantis,repair,Aspen Plank,8,F31129
+Tavern,8,Galantis,repair,Stoneblock,80,F31129
+Tavern,9,Aarvad,upgrade,Gold Plate,20,F31129
+Tavern,9,Aarvad,upgrade,Titanium Stick,50,F31129
+Tavern,9,Aarvad,upgrade,Birch Timber,60,F31129
+Tavern,9,Aarvad,upgrade,Aspen Plank,120,F31129
+Tavern,9,Aarvad,upgrade,Stoneblock,4440,F31129
+Tavern,9,Aarvad,upgrade,Granite Block,12,F31129
+Tavern,9,Aarvad,repair,Titanium Plate,4,F31129
+Tavern,9,Aarvad,repair,Aspen Plank,4,F31129
+Tavern,9,Aarvad,repair,Stoneblock,24,F31129
+Tavern,9,Galantis,upgrade,Gold Plate,80,F31129
+Tavern,9,Galantis,upgrade,Titanium Stick,200,F31129
+Tavern,9,Galantis,upgrade,Birch Timber,240,F31129
+Tavern,9,Galantis,upgrade,Aspen Plank,480,F31129
+Tavern,9,Galantis,upgrade,Stoneblock,17760,F31129
+Tavern,9,Galantis,upgrade,Granite Block,48,F31129
+Tavern,9,Galantis,repair,Titanium Plate,16,F31129
+Tavern,9,Galantis,repair,Aspen Plank,16,F31129
+Tavern,9,Galantis,repair,Stoneblock,96,F31129
+Tavern,10,Aarvad,upgrade,Gold Plate,32,F31129
+Tavern,10,Aarvad,upgrade,Gold Stick,12,F31129
+Tavern,10,Aarvad,upgrade,Birch Timber,120,F31129
+Tavern,10,Aarvad,upgrade,Birch Plank,60,F31129
+Tavern,10,Aarvad,upgrade,Stoneblock,8800,F31129
+Tavern,10,Aarvad,upgrade,Granite Block,20,F31129
+Tavern,10,Aarvad,repair,Gold Plate,4,F31129
+Tavern,10,Aarvad,repair,Aspen Plank,8,F31129
+Tavern,10,Aarvad,repair,Stoneblock,30,F31129
+Tavern,10,Galantis,upgrade,Gold Plate,128,F31129
+Tavern,10,Galantis,upgrade,Gold Stick,48,F31129
+Tavern,10,Galantis,upgrade,Birch Timber,480,F31129
+Tavern,10,Galantis,upgrade,Birch Plank,240,F31129
+Tavern,10,Galantis,upgrade,Stoneblock,35200,F31129
+Tavern,10,Galantis,upgrade,Granite Block,80,F31129
+Tavern,10,Galantis,repair,Gold Plate,16,F31129
+Tavern,10,Galantis,repair,Aspen Plank,32,F31129
+Tavern,10,Galantis,repair,Stoneblock,120,F31129
+Tavern,11,Aarvad,upgrade,Gold Stick,30,F31129
+Tavern,11,Aarvad,upgrade,Mythril Stick,30,F31129
+Tavern,11,Aarvad,upgrade,Goldenrain Timber,60,F31129
+Tavern,11,Aarvad,upgrade,Birch Plank,100,F31129
+Tavern,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Tavern,11,Aarvad,upgrade,Stoneblock,5400,F31129
+Tavern,11,Aarvad,upgrade,Marble Block,100,F31129
+Tavern,11,Aarvad,upgrade,Granite Block,100,F31129
+Tavern,11,Aarvad,upgrade,Onyx Block,40,F31129
+Tavern,11,Aarvad,repair,Mythril Plate,4,F31129
+Tavern,11,Aarvad,repair,Birch Plank,8,F31129
+Tavern,11,Aarvad,repair,Stoneblock,60,F31129
+Tavern,11,Galantis,upgrade,Gold Stick,120,F31129
+Tavern,11,Galantis,upgrade,Mythril Stick,120,F31129
+Tavern,11,Galantis,upgrade,Goldenrain Timber,240,F31129
+Tavern,11,Galantis,upgrade,Birch Plank,400,F31129
+Tavern,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Tavern,11,Galantis,upgrade,Stoneblock,21600,F31129
+Tavern,11,Galantis,upgrade,Marble Block,400,F31129
+Tavern,11,Galantis,upgrade,Granite Block,400,F31129
+Tavern,11,Galantis,upgrade,Onyx Block,160,F31129
+Tavern,11,Galantis,repair,Mythril Plate,16,F31129
+Tavern,11,Galantis,repair,Birch Plank,32,F31129
+Tavern,11,Galantis,repair,Stoneblock,240,F31129
+Tavern,12,Aarvad,upgrade,Gold Stick,20,F31129
+Tavern,12,Aarvad,upgrade,Mythril Stick,40,F31129
+Tavern,12,Aarvad,upgrade,Goldenrain Timber,120,F31129
+Tavern,12,Aarvad,upgrade,Birch Plank,50,F31129
+Tavern,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Tavern,12,Aarvad,upgrade,Stoneblock,3600,F31129
+Tavern,12,Aarvad,upgrade,Marble Block,80,F31129
+Tavern,12,Aarvad,upgrade,Granite Block,80,F31129
+Tavern,12,Aarvad,upgrade,Onyx Block,120,F31129
+Tavern,12,Aarvad,repair,Mythril Stick,4,F31129
+Tavern,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Tavern,12,Aarvad,repair,Stoneblock,60,F31129
+Tavern,12,Galantis,upgrade,Gold Stick,80,F31129
+Tavern,12,Galantis,upgrade,Mythril Stick,160,F31129
+Tavern,12,Galantis,upgrade,Goldenrain Timber,480,F31129
+Tavern,12,Galantis,upgrade,Birch Plank,200,F31129
+Tavern,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Tavern,12,Galantis,upgrade,Stoneblock,14400,F31129
+Tavern,12,Galantis,upgrade,Marble Block,320,F31129
+Tavern,12,Galantis,upgrade,Granite Block,320,F31129
+Tavern,12,Galantis,upgrade,Onyx Block,480,F31129
+Tavern,12,Galantis,repair,Mythril Stick,16,F31129
+Tavern,12,Galantis,repair,Goldenrain Plank,16,F31129
+Tavern,12,Galantis,repair,Stoneblock,240,F31129
+Monastery - Totem,1,Aarvad,upgrade,Copper Plate,4,F31129
+Monastery - Totem,1,Aarvad,upgrade,Copper Stick,4,F31129
+Monastery - Totem,1,Aarvad,upgrade,Oak Timber,4,F31129
+Monastery - Totem,1,Aarvad,upgrade,Oak Plank,4,F31129
+Monastery - Totem,1,Aarvad,upgrade,Stoneblock,8,F31129
+Monastery - Totem,1,Aarvad,repair,Oak Plank,1,F31129
+Monastery - Totem,1,Aarvad,repair,Stoneblock,2,F31129
+Monastery - Totem,1,Galantis,upgrade,Copper Plate,16,F31129
+Monastery - Totem,1,Galantis,upgrade,Copper Stick,16,F31129
+Monastery - Totem,1,Galantis,upgrade,Oak Timber,16,F31129
+Monastery - Totem,1,Galantis,upgrade,Oak Plank,16,F31129
+Monastery - Totem,1,Galantis,upgrade,Stoneblock,32,F31129
+Monastery - Totem,1,Galantis,repair,Oak Plank,4,F31129
+Monastery - Totem,1,Galantis,repair,Stoneblock,8,F31129
+Monastery - Totem,2,Aarvad,upgrade,Copper Plate,8,F31129
+Monastery - Totem,2,Aarvad,upgrade,Copper Stick,8,F31129
+Monastery - Totem,2,Aarvad,upgrade,Oak Timber,8,F31129
+Monastery - Totem,2,Aarvad,upgrade,Oak Plank,8,F31129
+Monastery - Totem,2,Aarvad,upgrade,Stoneblock,24,F31129
+Monastery - Totem,2,Aarvad,repair,Copper Plate,1,F31129
+Monastery - Totem,2,Aarvad,repair,Oak Plank,3,F31129
+Monastery - Totem,2,Aarvad,repair,Stoneblock,2,F31129
+Monastery - Totem,2,Galantis,upgrade,Copper Plate,32,F31129
+Monastery - Totem,2,Galantis,upgrade,Copper Stick,32,F31129
+Monastery - Totem,2,Galantis,upgrade,Oak Timber,32,F31129
+Monastery - Totem,2,Galantis,upgrade,Oak Plank,32,F31129
+Monastery - Totem,2,Galantis,upgrade,Stoneblock,96,F31129
+Monastery - Totem,2,Galantis,repair,Copper Plate,4,F31129
+Monastery - Totem,2,Galantis,repair,Oak Plank,12,F31129
+Monastery - Totem,2,Galantis,repair,Stoneblock,8,F31129
+Monastery - Totem,3,Aarvad,upgrade,Iron Plate,8,F31129
+Monastery - Totem,3,Aarvad,upgrade,Copper Stick,8,F31129
+Monastery - Totem,3,Aarvad,upgrade,Pine Timber,12,F31129
+Monastery - Totem,3,Aarvad,upgrade,Oak Plank,12,F31129
+Monastery - Totem,3,Aarvad,upgrade,Stoneblock,48,F31129
+Monastery - Totem,3,Aarvad,repair,Copper Plate,2,F31129
+Monastery - Totem,3,Aarvad,repair,Oak Plank,4,F31129
+Monastery - Totem,3,Aarvad,repair,Stoneblock,4,F31129
+Monastery - Totem,3,Galantis,upgrade,Iron Plate,32,F31129
+Monastery - Totem,3,Galantis,upgrade,Copper Stick,32,F31129
+Monastery - Totem,3,Galantis,upgrade,Pine Timber,48,F31129
+Monastery - Totem,3,Galantis,upgrade,Oak Plank,48,F31129
+Monastery - Totem,3,Galantis,upgrade,Stoneblock,192,F31129
+Monastery - Totem,3,Galantis,repair,Copper Plate,8,F31129
+Monastery - Totem,3,Galantis,repair,Oak Plank,16,F31129
+Monastery - Totem,3,Galantis,repair,Stoneblock,16,F31129
+Monastery - Totem,4,Aarvad,upgrade,Iron Plate,12,F31129
+Monastery - Totem,4,Aarvad,upgrade,Copper Stick,12,F31129
+Monastery - Totem,4,Aarvad,upgrade,Pine Timber,16,F31129
+Monastery - Totem,4,Aarvad,upgrade,Oak Plank,24,F31129
+Monastery - Totem,4,Aarvad,upgrade,Stoneblock,96,F31129
+Monastery - Totem,4,Aarvad,repair,Copper Plate,4,F31129
+Monastery - Totem,4,Aarvad,repair,Oak Plank,6,F31129
+Monastery - Totem,4,Aarvad,repair,Stoneblock,6,F31129
+Monastery - Totem,4,Galantis,upgrade,Iron Plate,48,F31129
+Monastery - Totem,4,Galantis,upgrade,Copper Stick,48,F31129
+Monastery - Totem,4,Galantis,upgrade,Pine Timber,64,F31129
+Monastery - Totem,4,Galantis,upgrade,Oak Plank,96,F31129
+Monastery - Totem,4,Galantis,upgrade,Stoneblock,384,F31129
+Monastery - Totem,4,Galantis,repair,Copper Plate,16,F31129
+Monastery - Totem,4,Galantis,repair,Oak Plank,24,F31129
+Monastery - Totem,4,Galantis,repair,Stoneblock,24,F31129
+Monastery - Totem,5,Aarvad,upgrade,Iron Bar,12,F31129
+Monastery - Totem,5,Aarvad,upgrade,Iron Stick,12,F31129
+Monastery - Totem,5,Aarvad,upgrade,Aspen Timber,20,F31129
+Monastery - Totem,5,Aarvad,upgrade,Pine Plank,16,F31129
+Monastery - Totem,5,Aarvad,upgrade,Stoneblock,200,F31129
+Monastery - Totem,5,Aarvad,repair,Iron Bar,1,F31129
+Monastery - Totem,5,Aarvad,repair,Pine Plank,8,F31129
+Monastery - Totem,5,Aarvad,repair,Stoneblock,8,F31129
+Monastery - Totem,5,Galantis,upgrade,Iron Bar,48,F31129
+Monastery - Totem,5,Galantis,upgrade,Iron Stick,48,F31129
+Monastery - Totem,5,Galantis,upgrade,Aspen Timber,80,F31129
+Monastery - Totem,5,Galantis,upgrade,Pine Plank,64,F31129
+Monastery - Totem,5,Galantis,upgrade,Stoneblock,800,F31129
+Monastery - Totem,5,Galantis,repair,Iron Bar,4,F31129
+Monastery - Totem,5,Galantis,repair,Pine Plank,32,F31129
+Monastery - Totem,5,Galantis,repair,Stoneblock,32,F31129
+Monastery - Totem,6,Aarvad,upgrade,Iron Bar,20,F31129
+Monastery - Totem,6,Aarvad,upgrade,Iron Stick,20,F31129
+Monastery - Totem,6,Aarvad,upgrade,Aspen Timber,30,F31129
+Monastery - Totem,6,Aarvad,upgrade,Pine Plank,24,F31129
+Monastery - Totem,6,Aarvad,upgrade,Stoneblock,392,F31129
+Monastery - Totem,6,Aarvad,repair,Iron Plate,2,F31129
+Monastery - Totem,6,Aarvad,repair,Pine Plank,10,F31129
+Monastery - Totem,6,Aarvad,repair,Stoneblock,12,F31129
+Monastery - Totem,6,Galantis,upgrade,Iron Bar,80,F31129
+Monastery - Totem,6,Galantis,upgrade,Iron Stick,80,F31129
+Monastery - Totem,6,Galantis,upgrade,Aspen Timber,120,F31129
+Monastery - Totem,6,Galantis,upgrade,Pine Plank,96,F31129
+Monastery - Totem,6,Galantis,upgrade,Stoneblock,1568,F31129
+Monastery - Totem,6,Galantis,repair,Iron Plate,8,F31129
+Monastery - Totem,6,Galantis,repair,Pine Plank,40,F31129
+Monastery - Totem,6,Galantis,repair,Stoneblock,48,F31129
+Monastery - Totem,7,Aarvad,upgrade,Titanium Plate,32,F31129
+Monastery - Totem,7,Aarvad,upgrade,Iron Stick,24,F31129
+Monastery - Totem,7,Aarvad,upgrade,Aspen Timber,48,F31129
+Monastery - Totem,7,Aarvad,upgrade,Pine Plank,40,F31129
+Monastery - Totem,7,Aarvad,upgrade,Stoneblock,584,F31129
+Monastery - Totem,7,Aarvad,upgrade,Marble Block,4,F31129
+Monastery - Totem,7,Aarvad,repair,Iron Plate,4,F31129
+Monastery - Totem,7,Aarvad,repair,Pine Plank,12,F31129
+Monastery - Totem,7,Aarvad,repair,Stoneblock,16,F31129
+Monastery - Totem,7,Galantis,upgrade,Titanium Plate,128,F31129
+Monastery - Totem,7,Galantis,upgrade,Iron Stick,96,F31129
+Monastery - Totem,7,Galantis,upgrade,Aspen Timber,192,F31129
+Monastery - Totem,7,Galantis,upgrade,Pine Plank,160,F31129
+Monastery - Totem,7,Galantis,upgrade,Stoneblock,2336,F31129
+Monastery - Totem,7,Galantis,upgrade,Marble Block,16,F31129
+Monastery - Totem,7,Galantis,repair,Iron Plate,16,F31129
+Monastery - Totem,7,Galantis,repair,Pine Plank,48,F31129
+Monastery - Totem,7,Galantis,repair,Stoneblock,64,F31129
+Monastery - Totem,8,Aarvad,upgrade,Titanium Plate,50,F31129
+Monastery - Totem,8,Aarvad,upgrade,Iron Stick,36,F31129
+Monastery - Totem,8,Aarvad,upgrade,Aspen Timber,80,F31129
+Monastery - Totem,8,Aarvad,upgrade,Aspen Plank,24,F31129
+Monastery - Totem,8,Aarvad,upgrade,Stoneblock,880,F31129
+Monastery - Totem,8,Aarvad,upgrade,Marble Block,8,F31129
+Monastery - Totem,8,Aarvad,repair,Titanium Plate,2,F31129
+Monastery - Totem,8,Aarvad,repair,Aspen Plank,2,F31129
+Monastery - Totem,8,Aarvad,repair,Stoneblock,20,F31129
+Monastery - Totem,8,Galantis,upgrade,Titanium Plate,200,F31129
+Monastery - Totem,8,Galantis,upgrade,Iron Stick,144,F31129
+Monastery - Totem,8,Galantis,upgrade,Aspen Timber,320,F31129
+Monastery - Totem,8,Galantis,upgrade,Aspen Plank,96,F31129
+Monastery - Totem,8,Galantis,upgrade,Stoneblock,3520,F31129
+Monastery - Totem,8,Galantis,upgrade,Marble Block,32,F31129
+Monastery - Totem,8,Galantis,repair,Titanium Plate,8,F31129
+Monastery - Totem,8,Galantis,repair,Aspen Plank,8,F31129
+Monastery - Totem,8,Galantis,repair,Stoneblock,80,F31129
+Monastery - Totem,9,Aarvad,upgrade,Gold Plate,20,F31129
+Monastery - Totem,9,Aarvad,upgrade,Titanium Stick,50,F31129
+Monastery - Totem,9,Aarvad,upgrade,Birch Timber,30,F31129
+Monastery - Totem,9,Aarvad,upgrade,Aspen Plank,60,F31129
+Monastery - Totem,9,Aarvad,upgrade,Stoneblock,1760,F31129
+Monastery - Totem,9,Aarvad,upgrade,Granite Block,12,F31129
+Monastery - Totem,9,Aarvad,repair,Titanium Plate,4,F31129
+Monastery - Totem,9,Aarvad,repair,Aspen Plank,4,F31129
+Monastery - Totem,9,Aarvad,repair,Stoneblock,24,F31129
+Monastery - Totem,9,Galantis,upgrade,Gold Plate,80,F31129
+Monastery - Totem,9,Galantis,upgrade,Titanium Stick,200,F31129
+Monastery - Totem,9,Galantis,upgrade,Birch Timber,120,F31129
+Monastery - Totem,9,Galantis,upgrade,Aspen Plank,240,F31129
+Monastery - Totem,9,Galantis,upgrade,Stoneblock,7040,F31129
+Monastery - Totem,9,Galantis,upgrade,Granite Block,48,F31129
+Monastery - Totem,9,Galantis,repair,Titanium Plate,16,F31129
+Monastery - Totem,9,Galantis,repair,Aspen Plank,16,F31129
+Monastery - Totem,9,Galantis,repair,Stoneblock,96,F31129
+Monastery - Totem,10,Aarvad,upgrade,Gold Plate,32,F31129
+Monastery - Totem,10,Aarvad,upgrade,Gold Stick,12,F31129
+Monastery - Totem,10,Aarvad,upgrade,Birch Timber,60,F31129
+Monastery - Totem,10,Aarvad,upgrade,Birch Plank,30,F31129
+Monastery - Totem,10,Aarvad,upgrade,Stoneblock,4400,F31129
+Monastery - Totem,10,Aarvad,upgrade,Granite Block,20,F31129
+Monastery - Totem,10,Aarvad,repair,Gold Plate,4,F31129
+Monastery - Totem,10,Aarvad,repair,Aspen Plank,8,F31129
+Monastery - Totem,10,Aarvad,repair,Stoneblock,30,F31129
+Monastery - Totem,10,Galantis,upgrade,Gold Plate,128,F31129
+Monastery - Totem,10,Galantis,upgrade,Gold Stick,48,F31129
+Monastery - Totem,10,Galantis,upgrade,Birch Timber,240,F31129
+Monastery - Totem,10,Galantis,upgrade,Birch Plank,120,F31129
+Monastery - Totem,10,Galantis,upgrade,Stoneblock,17600,F31129
+Monastery - Totem,10,Galantis,upgrade,Granite Block,80,F31129
+Monastery - Totem,10,Galantis,repair,Gold Plate,16,F31129
+Monastery - Totem,10,Galantis,repair,Aspen Plank,32,F31129
+Monastery - Totem,10,Galantis,repair,Stoneblock,120,F31129
+Monastery - Totem,11,Aarvad,upgrade,Gold Stick,30,F31129
+Monastery - Totem,11,Aarvad,upgrade,Mythril Stick,30,F31129
+Monastery - Totem,11,Aarvad,upgrade,Goldenrain Timber,60,F31129
+Monastery - Totem,11,Aarvad,upgrade,Birch Plank,100,F31129
+Monastery - Totem,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Monastery - Totem,11,Aarvad,upgrade,Stoneblock,3600,F31129
+Monastery - Totem,11,Aarvad,upgrade,Marble Block,80,F31129
+Monastery - Totem,11,Aarvad,upgrade,Granite Block,80,F31129
+Monastery - Totem,11,Aarvad,upgrade,Onyx Block,30,F31129
+Monastery - Totem,11,Aarvad,repair,Mythril Plate,4,F31129
+Monastery - Totem,11,Aarvad,repair,Birch Plank,8,F31129
+Monastery - Totem,11,Aarvad,repair,Stoneblock,60,F31129
+Monastery - Totem,11,Galantis,upgrade,Gold Stick,120,F31129
+Monastery - Totem,11,Galantis,upgrade,Mythril Stick,120,F31129
+Monastery - Totem,11,Galantis,upgrade,Goldenrain Timber,240,F31129
+Monastery - Totem,11,Galantis,upgrade,Birch Plank,400,F31129
+Monastery - Totem,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Monastery - Totem,11,Galantis,upgrade,Stoneblock,14400,F31129
+Monastery - Totem,11,Galantis,upgrade,Marble Block,320,F31129
+Monastery - Totem,11,Galantis,upgrade,Granite Block,320,F31129
+Monastery - Totem,11,Galantis,upgrade,Onyx Block,120,F31129
+Monastery - Totem,11,Galantis,repair,Mythril Plate,16,F31129
+Monastery - Totem,11,Galantis,repair,Birch Plank,32,F31129
+Monastery - Totem,11,Galantis,repair,Stoneblock,240,F31129
+Monastery - Totem,12,Aarvad,upgrade,Gold Stick,20,F31129
+Monastery - Totem,12,Aarvad,upgrade,Mythril Stick,40,F31129
+Monastery - Totem,12,Aarvad,upgrade,Goldenrain Timber,120,F31129
+Monastery - Totem,12,Aarvad,upgrade,Birch Plank,50,F31129
+Monastery - Totem,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Monastery - Totem,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Monastery - Totem,12,Aarvad,upgrade,Marble Block,60,F31129
+Monastery - Totem,12,Aarvad,upgrade,Granite Block,60,F31129
+Monastery - Totem,12,Aarvad,upgrade,Onyx Block,90,F31129
+Monastery - Totem,12,Aarvad,repair,Mythril Stick,4,F31129
+Monastery - Totem,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Monastery - Totem,12,Aarvad,repair,Stoneblock,60,F31129
+Monastery - Totem,12,Galantis,upgrade,Gold Stick,80,F31129
+Monastery - Totem,12,Galantis,upgrade,Mythril Stick,160,F31129
+Monastery - Totem,12,Galantis,upgrade,Goldenrain Timber,480,F31129
+Monastery - Totem,12,Galantis,upgrade,Birch Plank,200,F31129
+Monastery - Totem,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Monastery - Totem,12,Galantis,upgrade,Stoneblock,9600,F31129
+Monastery - Totem,12,Galantis,upgrade,Marble Block,240,F31129
+Monastery - Totem,12,Galantis,upgrade,Granite Block,240,F31129
+Monastery - Totem,12,Galantis,upgrade,Onyx Block,360,F31129
+Monastery - Totem,12,Galantis,repair,Mythril Stick,16,F31129
+Monastery - Totem,12,Galantis,repair,Goldenrain Plank,16,F31129
+Monastery - Totem,12,Galantis,repair,Stoneblock,240,F31129
+Altar of Magic,1,Aarvad,upgrade,Copper Plate,8,F31129
+Altar of Magic,1,Aarvad,upgrade,Stoneblock,16,F31129
+Altar of Magic,1,Aarvad,repair,Copper Plate,1,F31129
+Altar of Magic,1,Aarvad,repair,Stoneblock,2,F31129
+Altar of Magic,1,Galantis,upgrade,Copper Plate,32,F31129
+Altar of Magic,1,Galantis,upgrade,Stoneblock,64,F31129
+Altar of Magic,1,Galantis,repair,Copper Plate,4,F31129
+Altar of Magic,1,Galantis,repair,Stoneblock,8,F31129
+Altar of Magic,2,Aarvad,upgrade,Copper Plate,16,F31129
+Altar of Magic,2,Aarvad,upgrade,Stoneblock,30,F31129
+Altar of Magic,2,Aarvad,repair,Copper Plate,2,F31129
+Altar of Magic,2,Aarvad,repair,Stoneblock,4,F31129
+Altar of Magic,2,Galantis,upgrade,Copper Plate,64,F31129
+Altar of Magic,2,Galantis,upgrade,Stoneblock,120,F31129
+Altar of Magic,2,Galantis,repair,Copper Plate,8,F31129
+Altar of Magic,2,Galantis,repair,Stoneblock,16,F31129
+Altar of Magic,3,Aarvad,upgrade,Copper Plate,32,F31129
+Altar of Magic,3,Aarvad,upgrade,Stoneblock,60,F31129
+Altar of Magic,3,Aarvad,repair,Copper Plate,4,F31129
+Altar of Magic,3,Aarvad,repair,Stoneblock,6,F31129
+Altar of Magic,3,Galantis,upgrade,Copper Plate,128,F31129
+Altar of Magic,3,Galantis,upgrade,Stoneblock,240,F31129
+Altar of Magic,3,Galantis,repair,Copper Plate,16,F31129
+Altar of Magic,3,Galantis,repair,Stoneblock,24,F31129
+Altar of Magic,4,Aarvad,upgrade,Copper Plate,60,F31129
+Altar of Magic,4,Aarvad,upgrade,Stoneblock,112,F31129
+Altar of Magic,4,Aarvad,repair,Copper Plate,8,F31129
+Altar of Magic,4,Aarvad,repair,Stoneblock,8,F31129
+Altar of Magic,4,Galantis,upgrade,Copper Plate,240,F31129
+Altar of Magic,4,Galantis,upgrade,Stoneblock,448,F31129
+Altar of Magic,4,Galantis,repair,Copper Plate,32,F31129
+Altar of Magic,4,Galantis,repair,Stoneblock,32,F31129
+Altar of Magic,5,Aarvad,upgrade,Iron Plate,60,F31129
+Altar of Magic,5,Aarvad,upgrade,Stoneblock,272,F31129
+Altar of Magic,5,Aarvad,repair,Iron Plate,8,F31129
+Altar of Magic,5,Aarvad,repair,Stoneblock,12,F31129
+Altar of Magic,5,Galantis,upgrade,Iron Plate,240,F31129
+Altar of Magic,5,Galantis,upgrade,Stoneblock,1088,F31129
+Altar of Magic,5,Galantis,repair,Iron Plate,32,F31129
+Altar of Magic,5,Galantis,repair,Stoneblock,48,F31129
+Altar of Magic,6,Aarvad,upgrade,Iron Plate,120,F31129
+Altar of Magic,6,Aarvad,upgrade,Stoneblock,524,F31129
+Altar of Magic,6,Aarvad,repair,Iron Plate,12,F31129
+Altar of Magic,6,Aarvad,repair,Stoneblock,16,F31129
+Altar of Magic,6,Galantis,upgrade,Iron Plate,480,F31129
+Altar of Magic,6,Galantis,upgrade,Stoneblock,2096,F31129
+Altar of Magic,6,Galantis,repair,Iron Plate,48,F31129
+Altar of Magic,6,Galantis,repair,Stoneblock,64,F31129
+Altar of Magic,7,Aarvad,upgrade,Titanium Plate,150,F31129
+Altar of Magic,7,Aarvad,upgrade,Stoneblock,646,F31129
+Altar of Magic,7,Aarvad,upgrade,Marble Block,12,F31129
+Altar of Magic,7,Aarvad,repair,Titanium Plate,12,F31129
+Altar of Magic,7,Aarvad,repair,Stoneblock,20,F31129
+Altar of Magic,7,Galantis,upgrade,Titanium Plate,600,F31129
+Altar of Magic,7,Galantis,upgrade,Stoneblock,2584,F31129
+Altar of Magic,7,Galantis,upgrade,Marble Block,48,F31129
+Altar of Magic,7,Galantis,repair,Titanium Plate,48,F31129
+Altar of Magic,7,Galantis,repair,Stoneblock,80,F31129
+Altar of Magic,8,Aarvad,upgrade,Titanium Plate,300,F31129
+Altar of Magic,8,Aarvad,upgrade,Stoneblock,1496,F31129
+Altar of Magic,8,Aarvad,upgrade,Marble Block,18,F31129
+Altar of Magic,8,Aarvad,repair,Titanium Plate,16,F31129
+Altar of Magic,8,Aarvad,repair,Stoneblock,24,F31129
+Altar of Magic,8,Galantis,upgrade,Titanium Plate,1200,F31129
+Altar of Magic,8,Galantis,upgrade,Stoneblock,5984,F31129
+Altar of Magic,8,Galantis,upgrade,Marble Block,72,F31129
+Altar of Magic,8,Galantis,repair,Titanium Plate,64,F31129
+Altar of Magic,8,Galantis,repair,Stoneblock,96,F31129
+Altar of Magic,9,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Magic,9,Aarvad,upgrade,Stoneblock,3280,F31129
+Altar of Magic,9,Aarvad,upgrade,Marble Block,24,F31129
+Altar of Magic,9,Aarvad,upgrade,Granite Block,8,F31129
+Altar of Magic,9,Aarvad,repair,Gold Plate,8,F31129
+Altar of Magic,9,Aarvad,repair,Stoneblock,40,F31129
+Altar of Magic,9,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Magic,9,Galantis,upgrade,Stoneblock,13120,F31129
+Altar of Magic,9,Galantis,upgrade,Marble Block,96,F31129
+Altar of Magic,9,Galantis,upgrade,Granite Block,32,F31129
+Altar of Magic,9,Galantis,repair,Gold Plate,32,F31129
+Altar of Magic,9,Galantis,repair,Stoneblock,160,F31129
+Altar of Magic,10,Aarvad,upgrade,Gold Plate,180,F31129
+Altar of Magic,10,Aarvad,upgrade,Stoneblock,5660,F31129
+Altar of Magic,10,Aarvad,upgrade,Marble Block,32,F31129
+Altar of Magic,10,Aarvad,upgrade,Granite Block,12,F31129
+Altar of Magic,10,Aarvad,repair,Gold Plate,10,F31129
+Altar of Magic,10,Aarvad,repair,Stoneblock,60,F31129
+Altar of Magic,10,Galantis,upgrade,Gold Plate,720,F31129
+Altar of Magic,10,Galantis,upgrade,Stoneblock,22640,F31129
+Altar of Magic,10,Galantis,upgrade,Marble Block,128,F31129
+Altar of Magic,10,Galantis,upgrade,Granite Block,48,F31129
+Altar of Magic,10,Galantis,repair,Gold Plate,40,F31129
+Altar of Magic,10,Galantis,repair,Stoneblock,240,F31129
+Altar of Magic,11,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Magic,11,Aarvad,upgrade,Mythril Stick,80,F31129
+Altar of Magic,11,Aarvad,upgrade,Stoneblock,3200,F31129
+Altar of Magic,11,Aarvad,upgrade,Marble Block,60,F31129
+Altar of Magic,11,Aarvad,upgrade,Granite Block,60,F31129
+Altar of Magic,11,Aarvad,upgrade,Onyx Block,60,F31129
+Altar of Magic,11,Aarvad,repair,Mythril Plate,4,F31129
+Altar of Magic,11,Aarvad,repair,Birch Plank,8,F31129
+Altar of Magic,11,Aarvad,repair,Stoneblock,60,F31129
+Altar of Magic,11,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Magic,11,Galantis,upgrade,Mythril Stick,320,F31129
+Altar of Magic,11,Galantis,upgrade,Stoneblock,12800,F31129
+Altar of Magic,11,Galantis,upgrade,Marble Block,240,F31129
+Altar of Magic,11,Galantis,upgrade,Granite Block,240,F31129
+Altar of Magic,11,Galantis,upgrade,Onyx Block,240,F31129
+Altar of Magic,11,Galantis,repair,Mythril Plate,16,F31129
+Altar of Magic,11,Galantis,repair,Birch Plank,32,F31129
+Altar of Magic,11,Galantis,repair,Stoneblock,240,F31129
+Altar of Magic,12,Aarvad,upgrade,Gold Plate,60,F31129
+Altar of Magic,12,Aarvad,upgrade,Mythril Stick,120,F31129
+Altar of Magic,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Altar of Magic,12,Aarvad,upgrade,Marble Block,40,F31129
+Altar of Magic,12,Aarvad,upgrade,Granite Block,40,F31129
+Altar of Magic,12,Aarvad,upgrade,Onyx Block,120,F31129
+Altar of Magic,12,Aarvad,repair,Mythril Stick,4,F31129
+Altar of Magic,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Altar of Magic,12,Aarvad,repair,Stoneblock,60,F31129
+Altar of Magic,12,Galantis,upgrade,Gold Plate,240,F31129
+Altar of Magic,12,Galantis,upgrade,Mythril Stick,480,F31129
+Altar of Magic,12,Galantis,upgrade,Stoneblock,9600,F31129
+Altar of Magic,12,Galantis,upgrade,Marble Block,160,F31129
+Altar of Magic,12,Galantis,upgrade,Granite Block,160,F31129
+Altar of Magic,12,Galantis,upgrade,Onyx Block,480,F31129
+Altar of Magic,12,Galantis,repair,Mythril Stick,16,F31129
+Altar of Magic,12,Galantis,repair,Goldenrain Plank,16,F31129
+Altar of Magic,12,Galantis,repair,Stoneblock,240,F31129
+Altar of Courage,1,Aarvad,upgrade,Copper Plate,8,F31129
+Altar of Courage,1,Aarvad,upgrade,Stoneblock,16,F31129
+Altar of Courage,1,Aarvad,repair,Copper Plate,1,F31129
+Altar of Courage,1,Aarvad,repair,Stoneblock,2,F31129
+Altar of Courage,1,Galantis,upgrade,Copper Plate,32,F31129
+Altar of Courage,1,Galantis,upgrade,Stoneblock,64,F31129
+Altar of Courage,1,Galantis,repair,Copper Plate,4,F31129
+Altar of Courage,1,Galantis,repair,Stoneblock,8,F31129
+Altar of Courage,2,Aarvad,upgrade,Copper Plate,16,F31129
+Altar of Courage,2,Aarvad,upgrade,Stoneblock,30,F31129
+Altar of Courage,2,Aarvad,repair,Copper Plate,2,F31129
+Altar of Courage,2,Aarvad,repair,Stoneblock,4,F31129
+Altar of Courage,2,Galantis,upgrade,Copper Plate,64,F31129
+Altar of Courage,2,Galantis,upgrade,Stoneblock,120,F31129
+Altar of Courage,2,Galantis,repair,Copper Plate,8,F31129
+Altar of Courage,2,Galantis,repair,Stoneblock,16,F31129
+Altar of Courage,3,Aarvad,upgrade,Copper Plate,32,F31129
+Altar of Courage,3,Aarvad,upgrade,Stoneblock,60,F31129
+Altar of Courage,3,Aarvad,repair,Copper Plate,4,F31129
+Altar of Courage,3,Aarvad,repair,Stoneblock,6,F31129
+Altar of Courage,3,Galantis,upgrade,Copper Plate,128,F31129
+Altar of Courage,3,Galantis,upgrade,Stoneblock,240,F31129
+Altar of Courage,3,Galantis,repair,Copper Plate,16,F31129
+Altar of Courage,3,Galantis,repair,Stoneblock,24,F31129
+Altar of Courage,4,Aarvad,upgrade,Copper Plate,60,F31129
+Altar of Courage,4,Aarvad,upgrade,Stoneblock,112,F31129
+Altar of Courage,4,Aarvad,repair,Copper Plate,8,F31129
+Altar of Courage,4,Aarvad,repair,Stoneblock,8,F31129
+Altar of Courage,4,Galantis,upgrade,Copper Plate,240,F31129
+Altar of Courage,4,Galantis,upgrade,Stoneblock,448,F31129
+Altar of Courage,4,Galantis,repair,Copper Plate,32,F31129
+Altar of Courage,4,Galantis,repair,Stoneblock,32,F31129
+Altar of Courage,5,Aarvad,upgrade,Iron Plate,60,F31129
+Altar of Courage,5,Aarvad,upgrade,Stoneblock,272,F31129
+Altar of Courage,5,Aarvad,repair,Iron Plate,8,F31129
+Altar of Courage,5,Aarvad,repair,Stoneblock,12,F31129
+Altar of Courage,5,Galantis,upgrade,Iron Plate,240,F31129
+Altar of Courage,5,Galantis,upgrade,Stoneblock,1088,F31129
+Altar of Courage,5,Galantis,repair,Iron Plate,32,F31129
+Altar of Courage,5,Galantis,repair,Stoneblock,48,F31129
+Altar of Courage,6,Aarvad,upgrade,Iron Plate,120,F31129
+Altar of Courage,6,Aarvad,upgrade,Stoneblock,524,F31129
+Altar of Courage,6,Aarvad,repair,Iron Plate,12,F31129
+Altar of Courage,6,Aarvad,repair,Stoneblock,16,F31129
+Altar of Courage,6,Galantis,upgrade,Iron Plate,480,F31129
+Altar of Courage,6,Galantis,upgrade,Stoneblock,2096,F31129
+Altar of Courage,6,Galantis,repair,Iron Plate,48,F31129
+Altar of Courage,6,Galantis,repair,Stoneblock,64,F31129
+Altar of Courage,7,Aarvad,upgrade,Titanium Plate,150,F31129
+Altar of Courage,7,Aarvad,upgrade,Stoneblock,646,F31129
+Altar of Courage,7,Aarvad,upgrade,Marble Block,12,F31129
+Altar of Courage,7,Aarvad,repair,Titanium Plate,12,F31129
+Altar of Courage,7,Aarvad,repair,Stoneblock,20,F31129
+Altar of Courage,7,Galantis,upgrade,Titanium Plate,600,F31129
+Altar of Courage,7,Galantis,upgrade,Stoneblock,2584,F31129
+Altar of Courage,7,Galantis,upgrade,Marble Block,48,F31129
+Altar of Courage,7,Galantis,repair,Titanium Plate,48,F31129
+Altar of Courage,7,Galantis,repair,Stoneblock,80,F31129
+Altar of Courage,8,Aarvad,upgrade,Titanium Plate,300,F31129
+Altar of Courage,8,Aarvad,upgrade,Stoneblock,1496,F31129
+Altar of Courage,8,Aarvad,upgrade,Marble Block,18,F31129
+Altar of Courage,8,Aarvad,repair,Titanium Plate,16,F31129
+Altar of Courage,8,Aarvad,repair,Stoneblock,24,F31129
+Altar of Courage,8,Galantis,upgrade,Titanium Plate,1200,F31129
+Altar of Courage,8,Galantis,upgrade,Stoneblock,5984,F31129
+Altar of Courage,8,Galantis,upgrade,Marble Block,72,F31129
+Altar of Courage,8,Galantis,repair,Titanium Plate,64,F31129
+Altar of Courage,8,Galantis,repair,Stoneblock,96,F31129
+Altar of Courage,9,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Courage,9,Aarvad,upgrade,Stoneblock,3280,F31129
+Altar of Courage,9,Aarvad,upgrade,Marble Block,24,F31129
+Altar of Courage,9,Aarvad,upgrade,Granite Block,8,F31129
+Altar of Courage,9,Aarvad,repair,Gold Plate,8,F31129
+Altar of Courage,9,Aarvad,repair,Stoneblock,40,F31129
+Altar of Courage,9,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Courage,9,Galantis,upgrade,Stoneblock,13120,F31129
+Altar of Courage,9,Galantis,upgrade,Marble Block,96,F31129
+Altar of Courage,9,Galantis,upgrade,Granite Block,32,F31129
+Altar of Courage,9,Galantis,repair,Gold Plate,32,F31129
+Altar of Courage,9,Galantis,repair,Stoneblock,160,F31129
+Altar of Courage,10,Aarvad,upgrade,Gold Plate,180,F31129
+Altar of Courage,10,Aarvad,upgrade,Stoneblock,5660,F31129
+Altar of Courage,10,Aarvad,upgrade,Marble Block,32,F31129
+Altar of Courage,10,Aarvad,upgrade,Granite Block,12,F31129
+Altar of Courage,10,Aarvad,repair,Gold Plate,10,F31129
+Altar of Courage,10,Aarvad,repair,Stoneblock,60,F31129
+Altar of Courage,10,Galantis,upgrade,Gold Plate,720,F31129
+Altar of Courage,10,Galantis,upgrade,Stoneblock,22640,F31129
+Altar of Courage,10,Galantis,upgrade,Marble Block,128,F31129
+Altar of Courage,10,Galantis,upgrade,Granite Block,48,F31129
+Altar of Courage,10,Galantis,repair,Gold Plate,40,F31129
+Altar of Courage,10,Galantis,repair,Stoneblock,240,F31129
+Altar of Courage,11,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Courage,11,Aarvad,upgrade,Mythril Stick,80,F31129
+Altar of Courage,11,Aarvad,upgrade,Stoneblock,3200,F31129
+Altar of Courage,11,Aarvad,upgrade,Marble Block,60,F31129
+Altar of Courage,11,Aarvad,upgrade,Granite Block,60,F31129
+Altar of Courage,11,Aarvad,upgrade,Onyx Block,60,F31129
+Altar of Courage,11,Aarvad,repair,Mythril Plate,4,F31129
+Altar of Courage,11,Aarvad,repair,Birch Plank,8,F31129
+Altar of Courage,11,Aarvad,repair,Stoneblock,60,F31129
+Altar of Courage,11,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Courage,11,Galantis,upgrade,Mythril Stick,320,F31129
+Altar of Courage,11,Galantis,upgrade,Stoneblock,12800,F31129
+Altar of Courage,11,Galantis,upgrade,Marble Block,240,F31129
+Altar of Courage,11,Galantis,upgrade,Granite Block,240,F31129
+Altar of Courage,11,Galantis,upgrade,Onyx Block,240,F31129
+Altar of Courage,11,Galantis,repair,Mythril Plate,16,F31129
+Altar of Courage,11,Galantis,repair,Birch Plank,32,F31129
+Altar of Courage,11,Galantis,repair,Stoneblock,240,F31129
+Altar of Courage,12,Aarvad,upgrade,Gold Plate,60,F31129
+Altar of Courage,12,Aarvad,upgrade,Mythril Stick,120,F31129
+Altar of Courage,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Altar of Courage,12,Aarvad,upgrade,Marble Block,40,F31129
+Altar of Courage,12,Aarvad,upgrade,Granite Block,40,F31129
+Altar of Courage,12,Aarvad,upgrade,Onyx Block,120,F31129
+Altar of Courage,12,Aarvad,repair,Mythril Stick,4,F31129
+Altar of Courage,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Altar of Courage,12,Aarvad,repair,Stoneblock,60,F31129
+Altar of Courage,12,Galantis,upgrade,Gold Plate,240,F31129
+Altar of Courage,12,Galantis,upgrade,Mythril Stick,480,F31129
+Altar of Courage,12,Galantis,upgrade,Stoneblock,9600,F31129
+Altar of Courage,12,Galantis,upgrade,Marble Block,160,F31129
+Altar of Courage,12,Galantis,upgrade,Granite Block,160,F31129
+Altar of Courage,12,Galantis,upgrade,Onyx Block,480,F31129
+Altar of Courage,12,Galantis,repair,Mythril Stick,16,F31129
+Altar of Courage,12,Galantis,repair,Goldenrain Plank,16,F31129
+Altar of Courage,12,Galantis,repair,Stoneblock,240,F31129
+Altar of Agility,1,Aarvad,upgrade,Copper Plate,8,F31129
+Altar of Agility,1,Aarvad,upgrade,Stoneblock,16,F31129
+Altar of Agility,1,Aarvad,repair,Copper Plate,1,F31129
+Altar of Agility,1,Aarvad,repair,Stoneblock,2,F31129
+Altar of Agility,1,Galantis,upgrade,Copper Plate,32,F31129
+Altar of Agility,1,Galantis,upgrade,Stoneblock,64,F31129
+Altar of Agility,1,Galantis,repair,Copper Plate,4,F31129
+Altar of Agility,1,Galantis,repair,Stoneblock,8,F31129
+Altar of Agility,2,Aarvad,upgrade,Copper Plate,16,F31129
+Altar of Agility,2,Aarvad,upgrade,Stoneblock,30,F31129
+Altar of Agility,2,Aarvad,repair,Copper Plate,2,F31129
+Altar of Agility,2,Aarvad,repair,Stoneblock,4,F31129
+Altar of Agility,2,Galantis,upgrade,Copper Plate,64,F31129
+Altar of Agility,2,Galantis,upgrade,Stoneblock,120,F31129
+Altar of Agility,2,Galantis,repair,Copper Plate,8,F31129
+Altar of Agility,2,Galantis,repair,Stoneblock,16,F31129
+Altar of Agility,3,Aarvad,upgrade,Copper Plate,32,F31129
+Altar of Agility,3,Aarvad,upgrade,Stoneblock,60,F31129
+Altar of Agility,3,Aarvad,repair,Copper Plate,4,F31129
+Altar of Agility,3,Aarvad,repair,Stoneblock,6,F31129
+Altar of Agility,3,Galantis,upgrade,Copper Plate,128,F31129
+Altar of Agility,3,Galantis,upgrade,Stoneblock,240,F31129
+Altar of Agility,3,Galantis,repair,Copper Plate,16,F31129
+Altar of Agility,3,Galantis,repair,Stoneblock,24,F31129
+Altar of Agility,4,Aarvad,upgrade,Copper Plate,60,F31129
+Altar of Agility,4,Aarvad,upgrade,Stoneblock,112,F31129
+Altar of Agility,4,Aarvad,repair,Copper Plate,8,F31129
+Altar of Agility,4,Aarvad,repair,Stoneblock,8,F31129
+Altar of Agility,4,Galantis,upgrade,Copper Plate,240,F31129
+Altar of Agility,4,Galantis,upgrade,Stoneblock,448,F31129
+Altar of Agility,4,Galantis,repair,Copper Plate,32,F31129
+Altar of Agility,4,Galantis,repair,Stoneblock,32,F31129
+Altar of Agility,5,Aarvad,upgrade,Iron Plate,60,F31129
+Altar of Agility,5,Aarvad,upgrade,Stoneblock,272,F31129
+Altar of Agility,5,Aarvad,repair,Iron Plate,8,F31129
+Altar of Agility,5,Aarvad,repair,Stoneblock,12,F31129
+Altar of Agility,5,Galantis,upgrade,Iron Plate,240,F31129
+Altar of Agility,5,Galantis,upgrade,Stoneblock,1088,F31129
+Altar of Agility,5,Galantis,repair,Iron Plate,32,F31129
+Altar of Agility,5,Galantis,repair,Stoneblock,48,F31129
+Altar of Agility,6,Aarvad,upgrade,Iron Plate,120,F31129
+Altar of Agility,6,Aarvad,upgrade,Stoneblock,524,F31129
+Altar of Agility,6,Aarvad,repair,Iron Plate,12,F31129
+Altar of Agility,6,Aarvad,repair,Stoneblock,16,F31129
+Altar of Agility,6,Galantis,upgrade,Iron Plate,480,F31129
+Altar of Agility,6,Galantis,upgrade,Stoneblock,2096,F31129
+Altar of Agility,6,Galantis,repair,Iron Plate,48,F31129
+Altar of Agility,6,Galantis,repair,Stoneblock,64,F31129
+Altar of Agility,7,Aarvad,upgrade,Titanium Plate,150,F31129
+Altar of Agility,7,Aarvad,upgrade,Stoneblock,646,F31129
+Altar of Agility,7,Aarvad,upgrade,Marble Block,12,F31129
+Altar of Agility,7,Aarvad,repair,Titanium Plate,12,F31129
+Altar of Agility,7,Aarvad,repair,Stoneblock,20,F31129
+Altar of Agility,7,Galantis,upgrade,Titanium Plate,600,F31129
+Altar of Agility,7,Galantis,upgrade,Stoneblock,2584,F31129
+Altar of Agility,7,Galantis,upgrade,Marble Block,48,F31129
+Altar of Agility,7,Galantis,repair,Titanium Plate,48,F31129
+Altar of Agility,7,Galantis,repair,Stoneblock,80,F31129
+Altar of Agility,8,Aarvad,upgrade,Titanium Plate,300,F31129
+Altar of Agility,8,Aarvad,upgrade,Stoneblock,1496,F31129
+Altar of Agility,8,Aarvad,upgrade,Marble Block,18,F31129
+Altar of Agility,8,Aarvad,repair,Titanium Plate,16,F31129
+Altar of Agility,8,Aarvad,repair,Stoneblock,24,F31129
+Altar of Agility,8,Galantis,upgrade,Titanium Plate,1200,F31129
+Altar of Agility,8,Galantis,upgrade,Stoneblock,5984,F31129
+Altar of Agility,8,Galantis,upgrade,Marble Block,72,F31129
+Altar of Agility,8,Galantis,repair,Titanium Plate,64,F31129
+Altar of Agility,8,Galantis,repair,Stoneblock,96,F31129
+Altar of Agility,9,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Agility,9,Aarvad,upgrade,Stoneblock,3280,F31129
+Altar of Agility,9,Aarvad,upgrade,Marble Block,24,F31129
+Altar of Agility,9,Aarvad,upgrade,Granite Block,8,F31129
+Altar of Agility,9,Aarvad,repair,Gold Plate,8,F31129
+Altar of Agility,9,Aarvad,repair,Stoneblock,40,F31129
+Altar of Agility,9,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Agility,9,Galantis,upgrade,Stoneblock,13120,F31129
+Altar of Agility,9,Galantis,upgrade,Marble Block,96,F31129
+Altar of Agility,9,Galantis,upgrade,Granite Block,32,F31129
+Altar of Agility,9,Galantis,repair,Gold Plate,32,F31129
+Altar of Agility,9,Galantis,repair,Stoneblock,160,F31129
+Altar of Agility,10,Aarvad,upgrade,Gold Plate,180,F31129
+Altar of Agility,10,Aarvad,upgrade,Stoneblock,5660,F31129
+Altar of Agility,10,Aarvad,upgrade,Marble Block,32,F31129
+Altar of Agility,10,Aarvad,upgrade,Granite Block,12,F31129
+Altar of Agility,10,Aarvad,repair,Gold Plate,10,F31129
+Altar of Agility,10,Aarvad,repair,Stoneblock,60,F31129
+Altar of Agility,10,Galantis,upgrade,Gold Plate,720,F31129
+Altar of Agility,10,Galantis,upgrade,Stoneblock,22640,F31129
+Altar of Agility,10,Galantis,upgrade,Marble Block,128,F31129
+Altar of Agility,10,Galantis,upgrade,Granite Block,48,F31129
+Altar of Agility,10,Galantis,repair,Gold Plate,40,F31129
+Altar of Agility,10,Galantis,repair,Stoneblock,240,F31129
+Altar of Agility,11,Aarvad,upgrade,Gold Plate,120,F31129
+Altar of Agility,11,Aarvad,upgrade,Mythril Stick,80,F31129
+Altar of Agility,11,Aarvad,upgrade,Stoneblock,3200,F31129
+Altar of Agility,11,Aarvad,upgrade,Marble Block,60,F31129
+Altar of Agility,11,Aarvad,upgrade,Granite Block,60,F31129
+Altar of Agility,11,Aarvad,upgrade,Onyx Block,60,F31129
+Altar of Agility,11,Aarvad,repair,Mythril Plate,4,F31129
+Altar of Agility,11,Aarvad,repair,Birch Plank,8,F31129
+Altar of Agility,11,Aarvad,repair,Stoneblock,60,F31129
+Altar of Agility,11,Galantis,upgrade,Gold Plate,480,F31129
+Altar of Agility,11,Galantis,upgrade,Mythril Stick,320,F31129
+Altar of Agility,11,Galantis,upgrade,Stoneblock,12800,F31129
+Altar of Agility,11,Galantis,upgrade,Marble Block,240,F31129
+Altar of Agility,11,Galantis,upgrade,Granite Block,240,F31129
+Altar of Agility,11,Galantis,upgrade,Onyx Block,240,F31129
+Altar of Agility,11,Galantis,repair,Mythril Plate,16,F31129
+Altar of Agility,11,Galantis,repair,Birch Plank,32,F31129
+Altar of Agility,11,Galantis,repair,Stoneblock,240,F31129
+Altar of Agility,12,Aarvad,upgrade,Gold Plate,60,F31129
+Altar of Agility,12,Aarvad,upgrade,Mythril Stick,120,F31129
+Altar of Agility,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Altar of Agility,12,Aarvad,upgrade,Marble Block,40,F31129
+Altar of Agility,12,Aarvad,upgrade,Granite Block,40,F31129
+Altar of Agility,12,Aarvad,upgrade,Onyx Block,120,F31129
+Altar of Agility,12,Aarvad,repair,Mythril Stick,4,F31129
+Altar of Agility,12,Aarvad,repair,Goldenrain Plank,4,F31129
+Altar of Agility,12,Aarvad,repair,Stoneblock,60,F31129
+Altar of Agility,12,Galantis,upgrade,Gold Plate,240,F31129
+Altar of Agility,12,Galantis,upgrade,Mythril Stick,480,F31129
+Altar of Agility,12,Galantis,upgrade,Stoneblock,9600,F31129
+Altar of Agility,12,Galantis,upgrade,Marble Block,160,F31129
+Altar of Agility,12,Galantis,upgrade,Granite Block,160,F31129
+Altar of Agility,12,Galantis,upgrade,Onyx Block,480,F31129
+Altar of Agility,12,Galantis,repair,Mythril Stick,16,F31129
+Altar of Agility,12,Galantis,repair,Goldenrain Plank,16,F31129
+Altar of Agility,12,Galantis,repair,Stoneblock,240,F31129
+Hunter's Camp,1,Aarvad,upgrade,Tanned Leather (Stag),8,F31129
+Hunter's Camp,1,Aarvad,upgrade,Cotton Yarn,1,F31129
+Hunter's Camp,1,Aarvad,upgrade,Fabric,1,F31129
+Hunter's Camp,1,Aarvad,upgrade,Oak Timber,6,F31129
+Hunter's Camp,1,Aarvad,upgrade,Oak Plank,6,F31129
+Hunter's Camp,1,Aarvad,repair,Tanned Leather (Stag),1,F31129
+Hunter's Camp,1,Aarvad,repair,Fabric,1,F31129
+Hunter's Camp,1,Aarvad,repair,Oak Plank,1,F31129
+Hunter's Camp,1,Galantis,upgrade,Tanned Leather (Stag),32,F31129
+Hunter's Camp,1,Galantis,upgrade,Cotton Yarn,4,F31129
+Hunter's Camp,1,Galantis,upgrade,Fabric,4,F31129
+Hunter's Camp,1,Galantis,upgrade,Oak Timber,24,F31129
+Hunter's Camp,1,Galantis,upgrade,Oak Plank,24,F31129
+Hunter's Camp,1,Galantis,repair,Tanned Leather (Stag),4,F31129
+Hunter's Camp,1,Galantis,repair,Fabric,4,F31129
+Hunter's Camp,1,Galantis,repair,Oak Plank,4,F31129
+Hunter's Camp,2,Aarvad,upgrade,Tanned Leather (Stag),6,F31129
+Hunter's Camp,2,Aarvad,upgrade,Tanned Leather (Boar),6,F31129
+Hunter's Camp,2,Aarvad,upgrade,Cotton Yarn,2,F31129
+Hunter's Camp,2,Aarvad,upgrade,Fabric,2,F31129
+Hunter's Camp,2,Aarvad,upgrade,Oak Timber,12,F31129
+Hunter's Camp,2,Aarvad,upgrade,Oak Plank,12,F31129
+Hunter's Camp,2,Aarvad,repair,Tanned Leather (Stag),2,F31129
+Hunter's Camp,2,Aarvad,repair,Fabric,1,F31129
+Hunter's Camp,2,Aarvad,repair,Oak Plank,2,F31129
+Hunter's Camp,2,Galantis,upgrade,Tanned Leather (Stag),24,F31129
+Hunter's Camp,2,Galantis,upgrade,Tanned Leather (Boar),24,F31129
+Hunter's Camp,2,Galantis,upgrade,Cotton Yarn,8,F31129
+Hunter's Camp,2,Galantis,upgrade,Fabric,8,F31129
+Hunter's Camp,2,Galantis,upgrade,Oak Timber,48,F31129
+Hunter's Camp,2,Galantis,upgrade,Oak Plank,48,F31129
+Hunter's Camp,2,Galantis,repair,Tanned Leather (Stag),8,F31129
+Hunter's Camp,2,Galantis,repair,Fabric,4,F31129
+Hunter's Camp,2,Galantis,repair,Oak Plank,8,F31129
+Hunter's Camp,3,Aarvad,upgrade,Tanned Leather (Stag),10,F31129
+Hunter's Camp,3,Aarvad,upgrade,Tanned Leather (Boar),10,F31129
+Hunter's Camp,3,Aarvad,upgrade,Cotton Yarn,4,F31129
+Hunter's Camp,3,Aarvad,upgrade,Fabric,4,F31129
+Hunter's Camp,3,Aarvad,upgrade,Oak Timber,24,F31129
+Hunter's Camp,3,Aarvad,upgrade,Oak Plank,24,F31129
+Hunter's Camp,3,Aarvad,repair,Tanned Leather (Stag),3,F31129
+Hunter's Camp,3,Aarvad,repair,Fabric,2,F31129
+Hunter's Camp,3,Aarvad,repair,Oak Plank,3,F31129
+Hunter's Camp,3,Galantis,upgrade,Tanned Leather (Stag),40,F31129
+Hunter's Camp,3,Galantis,upgrade,Tanned Leather (Boar),40,F31129
+Hunter's Camp,3,Galantis,upgrade,Cotton Yarn,16,F31129
+Hunter's Camp,3,Galantis,upgrade,Fabric,16,F31129
+Hunter's Camp,3,Galantis,upgrade,Oak Timber,96,F31129
+Hunter's Camp,3,Galantis,upgrade,Oak Plank,96,F31129
+Hunter's Camp,3,Galantis,repair,Tanned Leather (Stag),12,F31129
+Hunter's Camp,3,Galantis,repair,Fabric,8,F31129
+Hunter's Camp,3,Galantis,repair,Oak Plank,12,F31129
+Hunter's Camp,4,Aarvad,upgrade,Tanned Leather (Stag),24,F31129
+Hunter's Camp,4,Aarvad,upgrade,Tanned Leather (Boar),16,F31129
+Hunter's Camp,4,Aarvad,upgrade,Cotton Yarn,8,F31129
+Hunter's Camp,4,Aarvad,upgrade,Fabric,8,F31129
+Hunter's Camp,4,Aarvad,upgrade,Oak Timber,40,F31129
+Hunter's Camp,4,Aarvad,upgrade,Oak Plank,60,F31129
+Hunter's Camp,4,Aarvad,repair,Tanned Leather (Stag),4,F31129
+Hunter's Camp,4,Aarvad,repair,Fabric,2,F31129
+Hunter's Camp,4,Aarvad,repair,Oak Plank,4,F31129
+Hunter's Camp,4,Galantis,upgrade,Tanned Leather (Stag),96,F31129
+Hunter's Camp,4,Galantis,upgrade,Tanned Leather (Boar),64,F31129
+Hunter's Camp,4,Galantis,upgrade,Cotton Yarn,32,F31129
+Hunter's Camp,4,Galantis,upgrade,Fabric,32,F31129
+Hunter's Camp,4,Galantis,upgrade,Oak Timber,160,F31129
+Hunter's Camp,4,Galantis,upgrade,Oak Plank,240,F31129
+Hunter's Camp,4,Galantis,repair,Tanned Leather (Stag),16,F31129
+Hunter's Camp,4,Galantis,repair,Fabric,8,F31129
+Hunter's Camp,4,Galantis,repair,Oak Plank,16,F31129
+Hunter's Camp,5,Aarvad,upgrade,Tanned Leather (Stag),60,F31129
+Hunter's Camp,5,Aarvad,upgrade,Tanned Leather (Boar),30,F31129
+Hunter's Camp,5,Aarvad,upgrade,Cotton Yarn,16,F31129
+Hunter's Camp,5,Aarvad,upgrade,Fabric,16,F31129
+Hunter's Camp,5,Aarvad,upgrade,Pine Timber,52,F31129
+Hunter's Camp,5,Aarvad,upgrade,Pine Plank,24,F31129
+Hunter's Camp,5,Aarvad,repair,Tanned Leather (Boar),2,F31129
+Hunter's Camp,5,Aarvad,repair,Fabric,3,F31129
+Hunter's Camp,5,Aarvad,repair,Pine Plank,2,F31129
+Hunter's Camp,5,Galantis,upgrade,Tanned Leather (Stag),240,F31129
+Hunter's Camp,5,Galantis,upgrade,Tanned Leather (Boar),120,F31129
+Hunter's Camp,5,Galantis,upgrade,Cotton Yarn,64,F31129
+Hunter's Camp,5,Galantis,upgrade,Fabric,64,F31129
+Hunter's Camp,5,Galantis,upgrade,Pine Timber,208,F31129
+Hunter's Camp,5,Galantis,upgrade,Pine Plank,96,F31129
+Hunter's Camp,5,Galantis,repair,Tanned Leather (Boar),8,F31129
+Hunter's Camp,5,Galantis,repair,Fabric,12,F31129
+Hunter's Camp,5,Galantis,repair,Pine Plank,8,F31129
+Hunter's Camp,6,Aarvad,upgrade,Tanned Leather (Stag),120,F31129
+Hunter's Camp,6,Aarvad,upgrade,Tanned Leather (Tiger),40,F31129
+Hunter's Camp,6,Aarvad,upgrade,Cotton Yarn,30,F31129
+Hunter's Camp,6,Aarvad,upgrade,Fabric,30,F31129
+Hunter's Camp,6,Aarvad,upgrade,Pine Timber,108,F31129
+Hunter's Camp,6,Aarvad,upgrade,Pine Plank,48,F31129
+Hunter's Camp,6,Aarvad,repair,Tanned Leather (Boar),4,F31129
+Hunter's Camp,6,Aarvad,repair,Fabric,3,F31129
+Hunter's Camp,6,Aarvad,repair,Pine Plank,4,F31129
+Hunter's Camp,6,Galantis,upgrade,Tanned Leather (Stag),480,F31129
+Hunter's Camp,6,Galantis,upgrade,Tanned Leather (Tiger),160,F31129
+Hunter's Camp,6,Galantis,upgrade,Cotton Yarn,120,F31129
+Hunter's Camp,6,Galantis,upgrade,Fabric,120,F31129
+Hunter's Camp,6,Galantis,upgrade,Pine Timber,432,F31129
+Hunter's Camp,6,Galantis,upgrade,Pine Plank,192,F31129
+Hunter's Camp,6,Galantis,repair,Tanned Leather (Boar),16,F31129
+Hunter's Camp,6,Galantis,repair,Fabric,12,F31129
+Hunter's Camp,6,Galantis,repair,Pine Plank,16,F31129
+Hunter's Camp,7,Aarvad,upgrade,Tanned Leather (Stag),210,F31129
+Hunter's Camp,7,Aarvad,upgrade,Tanned Leather (Tiger),72,F31129
+Hunter's Camp,7,Aarvad,upgrade,Cotton Yarn,60,F31129
+Hunter's Camp,7,Aarvad,upgrade,Fabric,60,F31129
+Hunter's Camp,7,Aarvad,upgrade,Pine Timber,180,F31129
+Hunter's Camp,7,Aarvad,upgrade,Pine Plank,80,F31129
+Hunter's Camp,7,Aarvad,repair,Tanned Leather (Boar),6,F31129
+Hunter's Camp,7,Aarvad,repair,Fabric,4,F31129
+Hunter's Camp,7,Aarvad,repair,Pine Plank,6,F31129
+Hunter's Camp,7,Galantis,upgrade,Tanned Leather (Stag),840,F31129
+Hunter's Camp,7,Galantis,upgrade,Tanned Leather (Tiger),288,F31129
+Hunter's Camp,7,Galantis,upgrade,Cotton Yarn,240,F31129
+Hunter's Camp,7,Galantis,upgrade,Fabric,240,F31129
+Hunter's Camp,7,Galantis,upgrade,Pine Timber,720,F31129
+Hunter's Camp,7,Galantis,upgrade,Pine Plank,320,F31129
+Hunter's Camp,7,Galantis,repair,Tanned Leather (Boar),24,F31129
+Hunter's Camp,7,Galantis,repair,Fabric,16,F31129
+Hunter's Camp,7,Galantis,repair,Pine Plank,24,F31129
+Hunter's Camp,8,Aarvad,upgrade,Tanned Leather (Boar),225,F31129
+Hunter's Camp,8,Aarvad,upgrade,Tanned Leather (Tiger),140,F31129
+Hunter's Camp,8,Aarvad,upgrade,Cotton Yarn,96,F31129
+Hunter's Camp,8,Aarvad,upgrade,Fabric,96,F31129
+Hunter's Camp,8,Aarvad,upgrade,Aspen Timber,240,F31129
+Hunter's Camp,8,Aarvad,upgrade,Aspen Plank,80,F31129
+Hunter's Camp,8,Aarvad,repair,Tanned Leather (Boar),8,F31129
+Hunter's Camp,8,Aarvad,repair,Fabric,4,F31129
+Hunter's Camp,8,Aarvad,repair,Pine Plank,8,F31129
+Hunter's Camp,8,Galantis,upgrade,Tanned Leather (Boar),900,F31129
+Hunter's Camp,8,Galantis,upgrade,Tanned Leather (Tiger),560,F31129
+Hunter's Camp,8,Galantis,upgrade,Cotton Yarn,384,F31129
+Hunter's Camp,8,Galantis,upgrade,Fabric,384,F31129
+Hunter's Camp,8,Galantis,upgrade,Aspen Timber,960,F31129
+Hunter's Camp,8,Galantis,upgrade,Aspen Plank,320,F31129
+Hunter's Camp,8,Galantis,repair,Tanned Leather (Boar),32,F31129
+Hunter's Camp,8,Galantis,repair,Fabric,16,F31129
+Hunter's Camp,8,Galantis,repair,Pine Plank,32,F31129
+Hunter's Camp,9,Aarvad,upgrade,Tanned Leather (Boar),440,F31129
+Hunter's Camp,9,Aarvad,upgrade,Tanned Leather (Bear),30,F31129
+Hunter's Camp,9,Aarvad,upgrade,Cotton Yarn,120,F31129
+Hunter's Camp,9,Aarvad,upgrade,Fabric,120,F31129
+Hunter's Camp,9,Aarvad,upgrade,Aspen Timber,480,F31129
+Hunter's Camp,9,Aarvad,upgrade,Aspen Plank,160,F31129
+Hunter's Camp,9,Aarvad,repair,Tanned Leather (Tiger),4,F31129
+Hunter's Camp,9,Aarvad,repair,Fabric,5,F31129
+Hunter's Camp,9,Aarvad,repair,Aspen Plank,4,F31129
+Hunter's Camp,9,Galantis,upgrade,Tanned Leather (Boar),1760,F31129
+Hunter's Camp,9,Galantis,upgrade,Tanned Leather (Bear),120,F31129
+Hunter's Camp,9,Galantis,upgrade,Cotton Yarn,480,F31129
+Hunter's Camp,9,Galantis,upgrade,Fabric,480,F31129
+Hunter's Camp,9,Galantis,upgrade,Aspen Timber,1920,F31129
+Hunter's Camp,9,Galantis,upgrade,Aspen Plank,640,F31129
+Hunter's Camp,9,Galantis,repair,Tanned Leather (Tiger),16,F31129
+Hunter's Camp,9,Galantis,repair,Fabric,20,F31129
+Hunter's Camp,9,Galantis,repair,Aspen Plank,16,F31129
+Hunter's Camp,10,Aarvad,upgrade,Tanned Leather (Tiger),480,F31129
+Hunter's Camp,10,Aarvad,upgrade,Tanned Leather (Bear),60,F31129
+Hunter's Camp,10,Aarvad,upgrade,Cotton Yarn,200,F31129
+Hunter's Camp,10,Aarvad,upgrade,Fabric,200,F31129
+Hunter's Camp,10,Aarvad,upgrade,Birch Timber,240,F31129
+Hunter's Camp,10,Aarvad,upgrade,Birch Plank,60,F31129
+Hunter's Camp,10,Aarvad,repair,Tanned Leather (Tiger),8,F31129
+Hunter's Camp,10,Aarvad,repair,Fabric,5,F31129
+Hunter's Camp,10,Aarvad,repair,Aspen Plank,8,F31129
+Hunter's Camp,10,Galantis,upgrade,Tanned Leather (Tiger),1920,F31129
+Hunter's Camp,10,Galantis,upgrade,Tanned Leather (Bear),240,F31129
+Hunter's Camp,10,Galantis,upgrade,Cotton Yarn,800,F31129
+Hunter's Camp,10,Galantis,upgrade,Fabric,800,F31129
+Hunter's Camp,10,Galantis,upgrade,Birch Timber,960,F31129
+Hunter's Camp,10,Galantis,upgrade,Birch Plank,240,F31129
+Hunter's Camp,10,Galantis,repair,Tanned Leather (Tiger),32,F31129
+Hunter's Camp,10,Galantis,repair,Fabric,20,F31129
+Hunter's Camp,10,Galantis,repair,Aspen Plank,32,F31129
+Hunter's Camp,11,Aarvad,upgrade,Tanned Leather (Tiger),240,F31129
+Hunter's Camp,11,Aarvad,upgrade,Tanned Leather (Bear),80,F31129
+Hunter's Camp,11,Aarvad,upgrade,Tanned Rhino Leather,60,F31129
+Hunter's Camp,11,Aarvad,upgrade,Cotton Yarn,240,F31129
+Hunter's Camp,11,Aarvad,upgrade,Fabric,240,F31129
+Hunter's Camp,11,Aarvad,upgrade,Birch Plank,120,F31129
+Hunter's Camp,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Hunter's Camp,11,Aarvad,repair,Tanned Bear Leather,4,F31129
+Hunter's Camp,11,Aarvad,repair,Tanned Rhino Leather,2,F31129
+Hunter's Camp,11,Aarvad,repair,Fabric,4,F31129
+Hunter's Camp,11,Galantis,upgrade,Tanned Leather (Tiger),960,F31129
+Hunter's Camp,11,Galantis,upgrade,Tanned Leather (Bear),320,F31129
+Hunter's Camp,11,Galantis,upgrade,Tanned Rhino Leather,240,F31129
+Hunter's Camp,11,Galantis,upgrade,Cotton Yarn,960,F31129
+Hunter's Camp,11,Galantis,upgrade,Fabric,960,F31129
+Hunter's Camp,11,Galantis,upgrade,Birch Plank,480,F31129
+Hunter's Camp,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Hunter's Camp,11,Galantis,repair,Tanned Bear Leather,16,F31129
+Hunter's Camp,11,Galantis,repair,Tanned Rhino Leather,8,F31129
+Hunter's Camp,11,Galantis,repair,Fabric,16,F31129
+Hunter's Camp,12,Aarvad,upgrade,Tanned Leather (Tiger),120,F31129
+Hunter's Camp,12,Aarvad,upgrade,Tanned Leather (Bear),160,F31129
+Hunter's Camp,12,Aarvad,upgrade,Tanned Rhino Leather,120,F31129
+Hunter's Camp,12,Aarvad,upgrade,Cotton Yarn,120,F31129
+Hunter's Camp,12,Aarvad,upgrade,Fabric,120,F31129
+Hunter's Camp,12,Aarvad,upgrade,Birch Plank,200,F31129
+Hunter's Camp,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Hunter's Camp,12,Aarvad,repair,Tanned Bear Leather,4,F31129
+Hunter's Camp,12,Aarvad,repair,Tanned Rhino Leather,2,F31129
+Hunter's Camp,12,Aarvad,repair,Fabric,4,F31129
+Hunter's Camp,12,Galantis,upgrade,Tanned Leather (Tiger),480,F31129
+Hunter's Camp,12,Galantis,upgrade,Tanned Leather (Bear),640,F31129
+Hunter's Camp,12,Galantis,upgrade,Tanned Rhino Leather,480,F31129
+Hunter's Camp,12,Galantis,upgrade,Cotton Yarn,480,F31129
+Hunter's Camp,12,Galantis,upgrade,Fabric,480,F31129
+Hunter's Camp,12,Galantis,upgrade,Birch Plank,800,F31129
+Hunter's Camp,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Hunter's Camp,12,Galantis,repair,Tanned Bear Leather,16,F31129
+Hunter's Camp,12,Galantis,repair,Tanned Rhino Leather,8,F31129
+Hunter's Camp,12,Galantis,repair,Fabric,16,F31129
+Scout Camp,1,Aarvad,upgrade,Tanned Leather (Stag),8,F31129
+Scout Camp,1,Aarvad,upgrade,Cotton Yarn,1,F31129
+Scout Camp,1,Aarvad,upgrade,Fabric,1,F31129
+Scout Camp,1,Aarvad,upgrade,Oak Timber,6,F31129
+Scout Camp,1,Aarvad,upgrade,Oak Plank,6,F31129
+Scout Camp,1,Aarvad,repair,Tanned Leather (Stag),1,F31129
+Scout Camp,1,Aarvad,repair,Fabric,1,F31129
+Scout Camp,1,Aarvad,repair,Oak Plank,1,F31129
+Scout Camp,1,Galantis,upgrade,Tanned Leather (Stag),32,F31129
+Scout Camp,1,Galantis,upgrade,Cotton Yarn,4,F31129
+Scout Camp,1,Galantis,upgrade,Fabric,4,F31129
+Scout Camp,1,Galantis,upgrade,Oak Timber,24,F31129
+Scout Camp,1,Galantis,upgrade,Oak Plank,24,F31129
+Scout Camp,1,Galantis,repair,Tanned Leather (Stag),4,F31129
+Scout Camp,1,Galantis,repair,Fabric,4,F31129
+Scout Camp,1,Galantis,repair,Oak Plank,4,F31129
+Scout Camp,2,Aarvad,upgrade,Tanned Leather (Stag),6,F31129
+Scout Camp,2,Aarvad,upgrade,Tanned Leather (Boar),6,F31129
+Scout Camp,2,Aarvad,upgrade,Cotton Yarn,2,F31129
+Scout Camp,2,Aarvad,upgrade,Fabric,2,F31129
+Scout Camp,2,Aarvad,upgrade,Oak Timber,12,F31129
+Scout Camp,2,Aarvad,upgrade,Oak Plank,12,F31129
+Scout Camp,2,Aarvad,repair,Tanned Leather (Stag),2,F31129
+Scout Camp,2,Aarvad,repair,Fabric,1,F31129
+Scout Camp,2,Aarvad,repair,Oak Plank,2,F31129
+Scout Camp,2,Galantis,upgrade,Tanned Leather (Stag),24,F31129
+Scout Camp,2,Galantis,upgrade,Tanned Leather (Boar),24,F31129
+Scout Camp,2,Galantis,upgrade,Cotton Yarn,8,F31129
+Scout Camp,2,Galantis,upgrade,Fabric,8,F31129
+Scout Camp,2,Galantis,upgrade,Oak Timber,48,F31129
+Scout Camp,2,Galantis,upgrade,Oak Plank,48,F31129
+Scout Camp,2,Galantis,repair,Tanned Leather (Stag),8,F31129
+Scout Camp,2,Galantis,repair,Fabric,4,F31129
+Scout Camp,2,Galantis,repair,Oak Plank,8,F31129
+Scout Camp,3,Aarvad,upgrade,Tanned Leather (Stag),10,F31129
+Scout Camp,3,Aarvad,upgrade,Tanned Leather (Boar),10,F31129
+Scout Camp,3,Aarvad,upgrade,Cotton Yarn,4,F31129
+Scout Camp,3,Aarvad,upgrade,Fabric,4,F31129
+Scout Camp,3,Aarvad,upgrade,Oak Timber,24,F31129
+Scout Camp,3,Aarvad,upgrade,Oak Plank,24,F31129
+Scout Camp,3,Aarvad,repair,Tanned Leather (Stag),3,F31129
+Scout Camp,3,Aarvad,repair,Fabric,2,F31129
+Scout Camp,3,Aarvad,repair,Oak Plank,3,F31129
+Scout Camp,3,Galantis,upgrade,Tanned Leather (Stag),40,F31129
+Scout Camp,3,Galantis,upgrade,Tanned Leather (Boar),40,F31129
+Scout Camp,3,Galantis,upgrade,Cotton Yarn,16,F31129
+Scout Camp,3,Galantis,upgrade,Fabric,16,F31129
+Scout Camp,3,Galantis,upgrade,Oak Timber,96,F31129
+Scout Camp,3,Galantis,upgrade,Oak Plank,96,F31129
+Scout Camp,3,Galantis,repair,Tanned Leather (Stag),12,F31129
+Scout Camp,3,Galantis,repair,Fabric,8,F31129
+Scout Camp,3,Galantis,repair,Oak Plank,12,F31129
+Scout Camp,4,Aarvad,upgrade,Tanned Leather (Stag),24,F31129
+Scout Camp,4,Aarvad,upgrade,Tanned Leather (Boar),16,F31129
+Scout Camp,4,Aarvad,upgrade,Cotton Yarn,8,F31129
+Scout Camp,4,Aarvad,upgrade,Fabric,8,F31129
+Scout Camp,4,Aarvad,upgrade,Oak Timber,40,F31129
+Scout Camp,4,Aarvad,upgrade,Oak Plank,60,F31129
+Scout Camp,4,Aarvad,repair,Tanned Leather (Stag),4,F31129
+Scout Camp,4,Aarvad,repair,Fabric,2,F31129
+Scout Camp,4,Aarvad,repair,Oak Plank,4,F31129
+Scout Camp,4,Galantis,upgrade,Tanned Leather (Stag),96,F31129
+Scout Camp,4,Galantis,upgrade,Tanned Leather (Boar),64,F31129
+Scout Camp,4,Galantis,upgrade,Cotton Yarn,32,F31129
+Scout Camp,4,Galantis,upgrade,Fabric,32,F31129
+Scout Camp,4,Galantis,upgrade,Oak Timber,160,F31129
+Scout Camp,4,Galantis,upgrade,Oak Plank,240,F31129
+Scout Camp,4,Galantis,repair,Tanned Leather (Stag),16,F31129
+Scout Camp,4,Galantis,repair,Fabric,8,F31129
+Scout Camp,4,Galantis,repair,Oak Plank,16,F31129
+Scout Camp,5,Aarvad,upgrade,Tanned Leather (Stag),60,F31129
+Scout Camp,5,Aarvad,upgrade,Tanned Leather (Boar),30,F31129
+Scout Camp,5,Aarvad,upgrade,Cotton Yarn,16,F31129
+Scout Camp,5,Aarvad,upgrade,Fabric,16,F31129
+Scout Camp,5,Aarvad,upgrade,Pine Timber,52,F31129
+Scout Camp,5,Aarvad,upgrade,Pine Plank,24,F31129
+Scout Camp,5,Aarvad,repair,Tanned Leather (Boar),2,F31129
+Scout Camp,5,Aarvad,repair,Fabric,3,F31129
+Scout Camp,5,Aarvad,repair,Pine Plank,2,F31129
+Scout Camp,5,Galantis,upgrade,Tanned Leather (Stag),240,F31129
+Scout Camp,5,Galantis,upgrade,Tanned Leather (Boar),120,F31129
+Scout Camp,5,Galantis,upgrade,Cotton Yarn,64,F31129
+Scout Camp,5,Galantis,upgrade,Fabric,64,F31129
+Scout Camp,5,Galantis,upgrade,Pine Timber,208,F31129
+Scout Camp,5,Galantis,upgrade,Pine Plank,96,F31129
+Scout Camp,5,Galantis,repair,Tanned Leather (Boar),8,F31129
+Scout Camp,5,Galantis,repair,Fabric,12,F31129
+Scout Camp,5,Galantis,repair,Pine Plank,8,F31129
+Scout Camp,6,Aarvad,upgrade,Tanned Leather (Stag),120,F31129
+Scout Camp,6,Aarvad,upgrade,Tanned Leather (Tiger),40,F31129
+Scout Camp,6,Aarvad,upgrade,Cotton Yarn,30,F31129
+Scout Camp,6,Aarvad,upgrade,Fabric,30,F31129
+Scout Camp,6,Aarvad,upgrade,Pine Timber,108,F31129
+Scout Camp,6,Aarvad,upgrade,Pine Plank,48,F31129
+Scout Camp,6,Aarvad,repair,Tanned Leather (Boar),4,F31129
+Scout Camp,6,Aarvad,repair,Fabric,3,F31129
+Scout Camp,6,Aarvad,repair,Pine Plank,4,F31129
+Scout Camp,6,Galantis,upgrade,Tanned Leather (Stag),480,F31129
+Scout Camp,6,Galantis,upgrade,Tanned Leather (Tiger),160,F31129
+Scout Camp,6,Galantis,upgrade,Cotton Yarn,120,F31129
+Scout Camp,6,Galantis,upgrade,Fabric,120,F31129
+Scout Camp,6,Galantis,upgrade,Pine Timber,432,F31129
+Scout Camp,6,Galantis,upgrade,Pine Plank,192,F31129
+Scout Camp,6,Galantis,repair,Tanned Leather (Boar),16,F31129
+Scout Camp,6,Galantis,repair,Fabric,12,F31129
+Scout Camp,6,Galantis,repair,Pine Plank,16,F31129
+Scout Camp,7,Aarvad,upgrade,Tanned Leather (Stag),210,F31129
+Scout Camp,7,Aarvad,upgrade,Tanned Leather (Tiger),72,F31129
+Scout Camp,7,Aarvad,upgrade,Cotton Yarn,60,F31129
+Scout Camp,7,Aarvad,upgrade,Fabric,60,F31129
+Scout Camp,7,Aarvad,upgrade,Pine Timber,180,F31129
+Scout Camp,7,Aarvad,upgrade,Pine Plank,80,F31129
+Scout Camp,7,Aarvad,repair,Tanned Leather (Boar),6,F31129
+Scout Camp,7,Aarvad,repair,Fabric,4,F31129
+Scout Camp,7,Aarvad,repair,Pine Plank,6,F31129
+Scout Camp,7,Galantis,upgrade,Tanned Leather (Stag),840,F31129
+Scout Camp,7,Galantis,upgrade,Tanned Leather (Tiger),288,F31129
+Scout Camp,7,Galantis,upgrade,Cotton Yarn,240,F31129
+Scout Camp,7,Galantis,upgrade,Fabric,240,F31129
+Scout Camp,7,Galantis,upgrade,Pine Timber,720,F31129
+Scout Camp,7,Galantis,upgrade,Pine Plank,320,F31129
+Scout Camp,7,Galantis,repair,Tanned Leather (Boar),24,F31129
+Scout Camp,7,Galantis,repair,Fabric,16,F31129
+Scout Camp,7,Galantis,repair,Pine Plank,24,F31129
+Scout Camp,8,Aarvad,upgrade,Tanned Leather (Boar),225,F31129
+Scout Camp,8,Aarvad,upgrade,Tanned Leather (Tiger),140,F31129
+Scout Camp,8,Aarvad,upgrade,Cotton Yarn,96,F31129
+Scout Camp,8,Aarvad,upgrade,Fabric,96,F31129
+Scout Camp,8,Aarvad,upgrade,Aspen Timber,240,F31129
+Scout Camp,8,Aarvad,upgrade,Aspen Plank,80,F31129
+Scout Camp,8,Aarvad,repair,Tanned Leather (Boar),8,F31129
+Scout Camp,8,Aarvad,repair,Fabric,4,F31129
+Scout Camp,8,Aarvad,repair,Pine Plank,8,F31129
+Scout Camp,8,Galantis,upgrade,Tanned Leather (Boar),900,F31129
+Scout Camp,8,Galantis,upgrade,Tanned Leather (Tiger),560,F31129
+Scout Camp,8,Galantis,upgrade,Cotton Yarn,384,F31129
+Scout Camp,8,Galantis,upgrade,Fabric,384,F31129
+Scout Camp,8,Galantis,upgrade,Aspen Timber,960,F31129
+Scout Camp,8,Galantis,upgrade,Aspen Plank,320,F31129
+Scout Camp,8,Galantis,repair,Tanned Leather (Boar),32,F31129
+Scout Camp,8,Galantis,repair,Fabric,16,F31129
+Scout Camp,8,Galantis,repair,Pine Plank,32,F31129
+Scout Camp,9,Aarvad,upgrade,Tanned Leather (Boar),440,F31129
+Scout Camp,9,Aarvad,upgrade,Tanned Leather (Bear),30,F31129
+Scout Camp,9,Aarvad,upgrade,Cotton Yarn,120,F31129
+Scout Camp,9,Aarvad,upgrade,Fabric,120,F31129
+Scout Camp,9,Aarvad,upgrade,Aspen Timber,480,F31129
+Scout Camp,9,Aarvad,upgrade,Aspen Plank,160,F31129
+Scout Camp,9,Aarvad,repair,Tanned Leather (Tiger),4,F31129
+Scout Camp,9,Aarvad,repair,Fabric,5,F31129
+Scout Camp,9,Aarvad,repair,Aspen Plank,4,F31129
+Scout Camp,9,Galantis,upgrade,Tanned Leather (Boar),1760,F31129
+Scout Camp,9,Galantis,upgrade,Tanned Leather (Bear),120,F31129
+Scout Camp,9,Galantis,upgrade,Cotton Yarn,480,F31129
+Scout Camp,9,Galantis,upgrade,Fabric,480,F31129
+Scout Camp,9,Galantis,upgrade,Aspen Timber,1920,F31129
+Scout Camp,9,Galantis,upgrade,Aspen Plank,640,F31129
+Scout Camp,9,Galantis,repair,Tanned Leather (Tiger),16,F31129
+Scout Camp,9,Galantis,repair,Fabric,20,F31129
+Scout Camp,9,Galantis,repair,Aspen Plank,16,F31129
+Scout Camp,10,Aarvad,upgrade,Tanned Leather (Tiger),480,F31129
+Scout Camp,10,Aarvad,upgrade,Tanned Leather (Bear),60,F31129
+Scout Camp,10,Aarvad,upgrade,Cotton Yarn,200,F31129
+Scout Camp,10,Aarvad,upgrade,Fabric,200,F31129
+Scout Camp,10,Aarvad,upgrade,Birch Timber,240,F31129
+Scout Camp,10,Aarvad,upgrade,Birch Plank,60,F31129
+Scout Camp,10,Aarvad,repair,Tanned Leather (Tiger),8,F31129
+Scout Camp,10,Aarvad,repair,Fabric,5,F31129
+Scout Camp,10,Aarvad,repair,Aspen Plank,8,F31129
+Scout Camp,10,Galantis,upgrade,Tanned Leather (Tiger),1920,F31129
+Scout Camp,10,Galantis,upgrade,Tanned Leather (Bear),240,F31129
+Scout Camp,10,Galantis,upgrade,Cotton Yarn,800,F31129
+Scout Camp,10,Galantis,upgrade,Fabric,800,F31129
+Scout Camp,10,Galantis,upgrade,Birch Timber,960,F31129
+Scout Camp,10,Galantis,upgrade,Birch Plank,240,F31129
+Scout Camp,10,Galantis,repair,Tanned Leather (Tiger),32,F31129
+Scout Camp,10,Galantis,repair,Fabric,20,F31129
+Scout Camp,10,Galantis,repair,Aspen Plank,32,F31129
+Scout Camp,11,Aarvad,upgrade,Tanned Leather (Tiger),240,F31129
+Scout Camp,11,Aarvad,upgrade,Tanned Leather (Bear),80,F31129
+Scout Camp,11,Aarvad,upgrade,Tanned Rhino Leather,60,F31129
+Scout Camp,11,Aarvad,upgrade,Cotton Yarn,240,F31129
+Scout Camp,11,Aarvad,upgrade,Fabric,240,F31129
+Scout Camp,11,Aarvad,upgrade,Birch Plank,120,F31129
+Scout Camp,11,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Scout Camp,11,Aarvad,repair,Tanned Bear Leather,4,F31129
+Scout Camp,11,Aarvad,repair,Tanned Rhino Leather,2,F31129
+Scout Camp,11,Aarvad,repair,Fabric,4,F31129
+Scout Camp,11,Galantis,upgrade,Tanned Leather (Tiger),960,F31129
+Scout Camp,11,Galantis,upgrade,Tanned Leather (Bear),320,F31129
+Scout Camp,11,Galantis,upgrade,Tanned Rhino Leather,240,F31129
+Scout Camp,11,Galantis,upgrade,Cotton Yarn,960,F31129
+Scout Camp,11,Galantis,upgrade,Fabric,960,F31129
+Scout Camp,11,Galantis,upgrade,Birch Plank,480,F31129
+Scout Camp,11,Galantis,upgrade,Goldenrain Plank,160,F31129
+Scout Camp,11,Galantis,repair,Tanned Bear Leather,16,F31129
+Scout Camp,11,Galantis,repair,Tanned Rhino Leather,8,F31129
+Scout Camp,11,Galantis,repair,Fabric,16,F31129
+Scout Camp,12,Aarvad,upgrade,Tanned Leather (Tiger),120,F31129
+Scout Camp,12,Aarvad,upgrade,Tanned Leather (Bear),160,F31129
+Scout Camp,12,Aarvad,upgrade,Tanned Rhino Leather,120,F31129
+Scout Camp,12,Aarvad,upgrade,Cotton Yarn,120,F31129
+Scout Camp,12,Aarvad,upgrade,Fabric,120,F31129
+Scout Camp,12,Aarvad,upgrade,Birch Plank,200,F31129
+Scout Camp,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Scout Camp,12,Aarvad,repair,Tanned Bear Leather,4,F31129
+Scout Camp,12,Aarvad,repair,Tanned Rhino Leather,2,F31129
+Scout Camp,12,Aarvad,repair,Fabric,4,F31129
+Scout Camp,12,Galantis,upgrade,Tanned Leather (Tiger),480,F31129
+Scout Camp,12,Galantis,upgrade,Tanned Leather (Bear),640,F31129
+Scout Camp,12,Galantis,upgrade,Tanned Rhino Leather,480,F31129
+Scout Camp,12,Galantis,upgrade,Cotton Yarn,480,F31129
+Scout Camp,12,Galantis,upgrade,Fabric,480,F31129
+Scout Camp,12,Galantis,upgrade,Birch Plank,800,F31129
+Scout Camp,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Scout Camp,12,Galantis,repair,Tanned Bear Leather,16,F31129
+Scout Camp,12,Galantis,repair,Tanned Rhino Leather,8,F31129
+Scout Camp,12,Galantis,repair,Fabric,16,F31129
+Mercenary Camp,1,Aarvad,upgrade,Tanned Leather (Stag),30,F31129
+Mercenary Camp,1,Aarvad,upgrade,Cotton Yarn,4,F31129
+Mercenary Camp,1,Aarvad,upgrade,Fabric,4,F31129
+Mercenary Camp,1,Aarvad,upgrade,Oak Timber,32,F31129
+Mercenary Camp,1,Aarvad,upgrade,Oak Plank,32,F31129
+Mercenary Camp,1,Aarvad,repair,Tanned Leather (Stag),2,F31129
+Mercenary Camp,1,Aarvad,repair,Fabric,2,F31129
+Mercenary Camp,1,Aarvad,repair,Oak Plank,4,F31129
+Mercenary Camp,1,Galantis,upgrade,Tanned Leather (Stag),120,F31129
+Mercenary Camp,1,Galantis,upgrade,Cotton Yarn,16,F31129
+Mercenary Camp,1,Galantis,upgrade,Fabric,16,F31129
+Mercenary Camp,1,Galantis,upgrade,Oak Timber,128,F31129
+Mercenary Camp,1,Galantis,upgrade,Oak Plank,128,F31129
+Mercenary Camp,1,Galantis,repair,Tanned Leather (Stag),8,F31129
+Mercenary Camp,1,Galantis,repair,Fabric,8,F31129
+Mercenary Camp,1,Galantis,repair,Oak Plank,16,F31129
+Mercenary Camp,2,Aarvad,upgrade,Tanned Leather (Stag),40,F31129
+Mercenary Camp,2,Aarvad,upgrade,Tanned Leather (Boar),10,F31129
+Mercenary Camp,2,Aarvad,upgrade,Cotton Yarn,8,F31129
+Mercenary Camp,2,Aarvad,upgrade,Fabric,8,F31129
+Mercenary Camp,2,Aarvad,upgrade,Oak Timber,60,F31129
+Mercenary Camp,2,Aarvad,upgrade,Oak Plank,60,F31129
+Mercenary Camp,2,Aarvad,repair,Tanned Leather (Boar),4,F31129
+Mercenary Camp,2,Aarvad,repair,Fabric,4,F31129
+Mercenary Camp,2,Aarvad,repair,Oak Plank,8,F31129
+Mercenary Camp,2,Galantis,upgrade,Tanned Leather (Stag),160,F31129
+Mercenary Camp,2,Galantis,upgrade,Tanned Leather (Boar),40,F31129
+Mercenary Camp,2,Galantis,upgrade,Cotton Yarn,32,F31129
+Mercenary Camp,2,Galantis,upgrade,Fabric,32,F31129
+Mercenary Camp,2,Galantis,upgrade,Oak Timber,240,F31129
+Mercenary Camp,2,Galantis,upgrade,Oak Plank,240,F31129
+Mercenary Camp,2,Galantis,repair,Tanned Leather (Boar),16,F31129
+Mercenary Camp,2,Galantis,repair,Fabric,16,F31129
+Mercenary Camp,2,Galantis,repair,Oak Plank,32,F31129
+Mercenary Camp,3,Aarvad,upgrade,Tanned Leather (Stag),120,F31129
+Mercenary Camp,3,Aarvad,upgrade,Tanned Leather (Boar),30,F31129
+Mercenary Camp,3,Aarvad,upgrade,Cotton Yarn,24,F31129
+Mercenary Camp,3,Aarvad,upgrade,Fabric,24,F31129
+Mercenary Camp,3,Aarvad,upgrade,Oak Timber,300,F31129
+Mercenary Camp,3,Aarvad,upgrade,Pine Plank,50,F31129
+Mercenary Camp,3,Aarvad,repair,Tanned Leather (Boar),8,F31129
+Mercenary Camp,3,Aarvad,repair,Fabric,6,F31129
+Mercenary Camp,3,Aarvad,repair,Pine Plank,8,F31129
+Mercenary Camp,3,Galantis,upgrade,Tanned Leather (Stag),480,F31129
+Mercenary Camp,3,Galantis,upgrade,Tanned Leather (Boar),120,F31129
+Mercenary Camp,3,Galantis,upgrade,Cotton Yarn,96,F31129
+Mercenary Camp,3,Galantis,upgrade,Fabric,96,F31129
+Mercenary Camp,3,Galantis,upgrade,Oak Timber,1200,F31129
+Mercenary Camp,3,Galantis,upgrade,Pine Plank,200,F31129
+Mercenary Camp,3,Galantis,repair,Tanned Leather (Boar),32,F31129
+Mercenary Camp,3,Galantis,repair,Fabric,24,F31129
+Mercenary Camp,3,Galantis,repair,Pine Plank,32,F31129
+Mercenary Camp,4,Aarvad,upgrade,Tanned Leather (Boar),240,F31129
+Mercenary Camp,4,Aarvad,upgrade,Tanned Leather (Tiger),120,F31129
+Mercenary Camp,4,Aarvad,upgrade,Cotton Yarn,96,F31129
+Mercenary Camp,4,Aarvad,upgrade,Fabric,96,F31129
+Mercenary Camp,4,Aarvad,upgrade,Pine Timber,400,F31129
+Mercenary Camp,4,Aarvad,upgrade,Aspen Plank,80,F31129
+Mercenary Camp,4,Aarvad,repair,Tanned Leather (Tiger),10,F31129
+Mercenary Camp,4,Aarvad,repair,Fabric,8,F31129
+Mercenary Camp,4,Aarvad,repair,Aspen Plank,8,F31129
+Mercenary Camp,4,Galantis,upgrade,Tanned Leather (Boar),960,F31129
+Mercenary Camp,4,Galantis,upgrade,Tanned Leather (Tiger),480,F31129
+Mercenary Camp,4,Galantis,upgrade,Cotton Yarn,384,F31129
+Mercenary Camp,4,Galantis,upgrade,Fabric,384,F31129
+Mercenary Camp,4,Galantis,upgrade,Pine Timber,1600,F31129
+Mercenary Camp,4,Galantis,upgrade,Aspen Plank,320,F31129
+Mercenary Camp,4,Galantis,repair,Tanned Leather (Tiger),40,F31129
+Mercenary Camp,4,Galantis,repair,Fabric,32,F31129
+Mercenary Camp,4,Galantis,repair,Aspen Plank,32,F31129
+Mercenary Camp,5,Aarvad,upgrade,Tanned Leather (Tiger),600,F31129
+Mercenary Camp,5,Aarvad,upgrade,Tanned Leather (Bear),120,F31129
+Mercenary Camp,5,Aarvad,upgrade,Cotton Yarn,380,F31129
+Mercenary Camp,5,Aarvad,upgrade,Fabric,380,F31129
+Mercenary Camp,5,Aarvad,upgrade,Aspen Timber,880,F31129
+Mercenary Camp,5,Aarvad,upgrade,Birch Plank,80,F31129
+Mercenary Camp,5,Aarvad,repair,Tanned Leather (Tiger),12,F31129
+Mercenary Camp,5,Aarvad,repair,Fabric,12,F31129
+Mercenary Camp,5,Aarvad,repair,Aspen Plank,12,F31129
+Mercenary Camp,5,Galantis,upgrade,Tanned Leather (Tiger),2400,F31129
+Mercenary Camp,5,Galantis,upgrade,Tanned Leather (Bear),480,F31129
+Mercenary Camp,5,Galantis,upgrade,Cotton Yarn,1520,F31129
+Mercenary Camp,5,Galantis,upgrade,Fabric,1520,F31129
+Mercenary Camp,5,Galantis,upgrade,Aspen Timber,3520,F31129
+Mercenary Camp,5,Galantis,upgrade,Birch Plank,320,F31129
+Mercenary Camp,5,Galantis,repair,Tanned Leather (Tiger),48,F31129
+Mercenary Camp,5,Galantis,repair,Fabric,48,F31129
+Mercenary Camp,5,Galantis,repair,Aspen Plank,48,F31129
+Magic Tower - Shaman Hut,1,Aarvad,upgrade,Copper Plate,4,F31129
+Magic Tower - Shaman Hut,1,Aarvad,upgrade,Holy Tree Lumber,1,F31129
+Magic Tower - Shaman Hut,1,Aarvad,upgrade,Stoneblock,4,F31129
+Magic Tower - Shaman Hut,1,Aarvad,repair,Oak Plank,2,F31129
+Magic Tower - Shaman Hut,1,Aarvad,repair,Stoneblock,1,F31129
+Magic Tower - Shaman Hut,1,Galantis,upgrade,Copper Plate,16,F31129
+Magic Tower - Shaman Hut,1,Galantis,upgrade,Holy Tree Lumber,4,F31129
+Magic Tower - Shaman Hut,1,Galantis,upgrade,Stoneblock,16,F31129
+Magic Tower - Shaman Hut,1,Galantis,repair,Oak Plank,8,F31129
+Magic Tower - Shaman Hut,1,Galantis,repair,Stoneblock,4,F31129
+Magic Tower - Shaman Hut,2,Aarvad,upgrade,Copper Plate,8,F31129
+Magic Tower - Shaman Hut,2,Aarvad,upgrade,Holy Tree Lumber,2,F31129
+Magic Tower - Shaman Hut,2,Aarvad,upgrade,Stoneblock,8,F31129
+Magic Tower - Shaman Hut,2,Aarvad,repair,Oak Plank,4,F31129
+Magic Tower - Shaman Hut,2,Aarvad,repair,Stoneblock,2,F31129
+Magic Tower - Shaman Hut,2,Galantis,upgrade,Copper Plate,32,F31129
+Magic Tower - Shaman Hut,2,Galantis,upgrade,Holy Tree Lumber,8,F31129
+Magic Tower - Shaman Hut,2,Galantis,upgrade,Stoneblock,32,F31129
+Magic Tower - Shaman Hut,2,Galantis,repair,Oak Plank,16,F31129
+Magic Tower - Shaman Hut,2,Galantis,repair,Stoneblock,8,F31129
+Magic Tower - Shaman Hut,3,Aarvad,upgrade,Copper Plate,20,F31129
+Magic Tower - Shaman Hut,3,Aarvad,upgrade,Holy Tree Lumber,3,F31129
+Magic Tower - Shaman Hut,3,Aarvad,upgrade,Stoneblock,20,F31129
+Magic Tower - Shaman Hut,3,Aarvad,repair,Pine Plank,4,F31129
+Magic Tower - Shaman Hut,3,Aarvad,repair,Stoneblock,4,F31129
+Magic Tower - Shaman Hut,3,Galantis,upgrade,Copper Plate,80,F31129
+Magic Tower - Shaman Hut,3,Galantis,upgrade,Holy Tree Lumber,12,F31129
+Magic Tower - Shaman Hut,3,Galantis,upgrade,Stoneblock,80,F31129
+Magic Tower - Shaman Hut,3,Galantis,repair,Pine Plank,16,F31129
+Magic Tower - Shaman Hut,3,Galantis,repair,Stoneblock,16,F31129
+Magic Tower - Shaman Hut,4,Aarvad,upgrade,Copper Plate,40,F31129
+Magic Tower - Shaman Hut,4,Aarvad,upgrade,Holy Tree Lumber,4,F31129
+Magic Tower - Shaman Hut,4,Aarvad,upgrade,Firefly Lumber,1,F31129
+Magic Tower - Shaman Hut,4,Aarvad,upgrade,Stoneblock,32,F31129
+Magic Tower - Shaman Hut,4,Aarvad,repair,Aspen Plank,4,F31129
+Magic Tower - Shaman Hut,4,Aarvad,repair,Stoneblock,6,F31129
+Magic Tower - Shaman Hut,4,Galantis,upgrade,Copper Plate,160,F31129
+Magic Tower - Shaman Hut,4,Galantis,upgrade,Holy Tree Lumber,16,F31129
+Magic Tower - Shaman Hut,4,Galantis,upgrade,Firefly Lumber,4,F31129
+Magic Tower - Shaman Hut,4,Galantis,upgrade,Stoneblock,128,F31129
+Magic Tower - Shaman Hut,4,Galantis,repair,Aspen Plank,16,F31129
+Magic Tower - Shaman Hut,4,Galantis,repair,Stoneblock,24,F31129
+Magic Tower - Shaman Hut,5,Aarvad,upgrade,Iron Plate,40,F31129
+Magic Tower - Shaman Hut,5,Aarvad,upgrade,Holy Tree Lumber,6,F31129
+Magic Tower - Shaman Hut,5,Aarvad,upgrade,Firefly Lumber,2,F31129
+Magic Tower - Shaman Hut,5,Aarvad,upgrade,Stoneblock,60,F31129
+Magic Tower - Shaman Hut,5,Aarvad,upgrade,Marble Block,4,F31129
+Magic Tower - Shaman Hut,5,Aarvad,repair,Birch Plank,2,F31129
+Magic Tower - Shaman Hut,5,Aarvad,repair,Stoneblock,8,F31129
+Magic Tower - Shaman Hut,5,Galantis,upgrade,Iron Plate,160,F31129
+Magic Tower - Shaman Hut,5,Galantis,upgrade,Holy Tree Lumber,24,F31129
+Magic Tower - Shaman Hut,5,Galantis,upgrade,Firefly Lumber,8,F31129
+Magic Tower - Shaman Hut,5,Galantis,upgrade,Stoneblock,240,F31129
+Magic Tower - Shaman Hut,5,Galantis,upgrade,Marble Block,16,F31129
+Magic Tower - Shaman Hut,5,Galantis,repair,Birch Plank,8,F31129
+Magic Tower - Shaman Hut,5,Galantis,repair,Stoneblock,32,F31129
+Magic Tower - Shaman Hut,6,Aarvad,upgrade,Iron Plate,80,F31129
+Magic Tower - Shaman Hut,6,Aarvad,upgrade,Holy Tree Lumber,8,F31129
+Magic Tower - Shaman Hut,6,Aarvad,upgrade,Firefly Lumber,4,F31129
+Magic Tower - Shaman Hut,6,Aarvad,upgrade,Stoneblock,106,F31129
+Magic Tower - Shaman Hut,6,Aarvad,upgrade,Marble Block,8,F31129
+Magic Tower - Shaman Hut,6,Aarvad,repair,Holy Tree Lumber,1,F31129
+Magic Tower - Shaman Hut,6,Aarvad,repair,Stoneblock,10,F31129
+Magic Tower - Shaman Hut,6,Galantis,upgrade,Iron Plate,320,F31129
+Magic Tower - Shaman Hut,6,Galantis,upgrade,Holy Tree Lumber,32,F31129
+Magic Tower - Shaman Hut,6,Galantis,upgrade,Firefly Lumber,16,F31129
+Magic Tower - Shaman Hut,6,Galantis,upgrade,Stoneblock,424,F31129
+Magic Tower - Shaman Hut,6,Galantis,upgrade,Marble Block,32,F31129
+Magic Tower - Shaman Hut,6,Galantis,repair,Holy Tree Lumber,4,F31129
+Magic Tower - Shaman Hut,6,Galantis,repair,Stoneblock,40,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Titanium Plate,80,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Holy Tree Lumber,12,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Firefly Lumber,6,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Soulsage Lumber,1,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Stoneblock,264,F31129
+Magic Tower - Shaman Hut,7,Aarvad,upgrade,Marble Block,12,F31129
+Magic Tower - Shaman Hut,7,Aarvad,repair,Holy Tree Lumber,2,F31129
+Magic Tower - Shaman Hut,7,Aarvad,repair,Stoneblock,12,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Titanium Plate,320,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Holy Tree Lumber,48,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Firefly Lumber,24,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Soulsage Lumber,4,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Stoneblock,1056,F31129
+Magic Tower - Shaman Hut,7,Galantis,upgrade,Marble Block,48,F31129
+Magic Tower - Shaman Hut,7,Galantis,repair,Holy Tree Lumber,8,F31129
+Magic Tower - Shaman Hut,7,Galantis,repair,Stoneblock,48,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Titanium Plate,120,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Holy Tree Lumber,16,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Firefly Lumber,8,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Soulsage Lumber,2,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Stoneblock,512,F31129
+Magic Tower - Shaman Hut,8,Aarvad,upgrade,Marble Block,24,F31129
+Magic Tower - Shaman Hut,8,Aarvad,repair,Firefly Lumber,1,F31129
+Magic Tower - Shaman Hut,8,Aarvad,repair,Stoneblock,14,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Titanium Plate,480,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Holy Tree Lumber,64,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Firefly Lumber,32,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Soulsage Lumber,8,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Stoneblock,2048,F31129
+Magic Tower - Shaman Hut,8,Galantis,upgrade,Marble Block,96,F31129
+Magic Tower - Shaman Hut,8,Galantis,repair,Firefly Lumber,4,F31129
+Magic Tower - Shaman Hut,8,Galantis,repair,Stoneblock,56,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Gold Plate,60,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Holy Tree Lumber,32,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Firefly Lumber,12,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Soulsage Lumber,4,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Stoneblock,1180,F31129
+Magic Tower - Shaman Hut,9,Aarvad,upgrade,Granite Block,16,F31129
+Magic Tower - Shaman Hut,9,Aarvad,repair,Firefly Lumber,2,F31129
+Magic Tower - Shaman Hut,9,Aarvad,repair,Stoneblock,16,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Gold Plate,240,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Holy Tree Lumber,128,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Firefly Lumber,48,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Soulsage Lumber,16,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Stoneblock,4720,F31129
+Magic Tower - Shaman Hut,9,Galantis,upgrade,Granite Block,64,F31129
+Magic Tower - Shaman Hut,9,Galantis,repair,Firefly Lumber,8,F31129
+Magic Tower - Shaman Hut,9,Galantis,repair,Stoneblock,64,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Gold Plate,112,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Holy Tree Lumber,48,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Firefly Lumber,20,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Soulsage Lumber,8,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Stoneblock,1640,F31129
+Magic Tower - Shaman Hut,10,Aarvad,upgrade,Granite Block,24,F31129
+Magic Tower - Shaman Hut,10,Aarvad,repair,Soulsage,1,F31129
+Magic Tower - Shaman Hut,10,Aarvad,repair,Stoneblock,20,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Gold Plate,448,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Holy Tree Lumber,192,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Firefly Lumber,80,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Soulsage Lumber,32,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Stoneblock,6560,F31129
+Magic Tower - Shaman Hut,10,Galantis,upgrade,Granite Block,96,F31129
+Magic Tower - Shaman Hut,10,Galantis,repair,Soulsage,4,F31129
+Magic Tower - Shaman Hut,10,Galantis,repair,Stoneblock,80,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Gold Plate,60,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Holy Tree Lumber,56,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Firefly Lumber,24,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Soulsage Lumber,12,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Dreamwood Lumber,12,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Mythril Stick,24,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Stoneblock,1200,F31129
+Magic Tower - Shaman Hut,11,Aarvad,upgrade,Onyx Stone,40,F31129
+Magic Tower - Shaman Hut,11,Aarvad,repair,Soulsage,1,F31129
+Magic Tower - Shaman Hut,11,Aarvad,repair,Stoneblock,30,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Gold Plate,240,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Holy Tree Lumber,224,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Firefly Lumber,96,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Soulsage Lumber,48,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Dreamwood Lumber,48,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Mythril Stick,96,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Stoneblock,4800,F31129
+Magic Tower - Shaman Hut,11,Galantis,upgrade,Onyx Stone,160,F31129
+Magic Tower - Shaman Hut,11,Galantis,repair,Soulsage,4,F31129
+Magic Tower - Shaman Hut,11,Galantis,repair,Stoneblock,120,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Gold Plate,40,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Holy Tree Lumber,64,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Firefly Lumber,30,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Soulsage Lumber,16,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Dreamwood Lumber,24,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Mythril Stick,40,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Stoneblock,1600,F31129
+Magic Tower - Shaman Hut,12,Aarvad,upgrade,Onyx Stone,80,F31129
+Magic Tower - Shaman Hut,12,Aarvad,repair,Dreamwood Lumber,1,F31129
+Magic Tower - Shaman Hut,12,Aarvad,repair,Stoneblock,30,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Gold Plate,160,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Holy Tree Lumber,256,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Firefly Lumber,120,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Soulsage Lumber,64,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Dreamwood Lumber,96,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Mythril Stick,160,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Stoneblock,6400,F31129
+Magic Tower - Shaman Hut,12,Galantis,upgrade,Onyx Stone,320,F31129
+Magic Tower - Shaman Hut,12,Galantis,repair,Dreamwood Lumber,4,F31129
+Magic Tower - Shaman Hut,12,Galantis,repair,Stoneblock,120,F31129
+Warehouse,1,Aarvad,upgrade,Copper Plate,2,F31129
+Warehouse,1,Aarvad,upgrade,Copper Stick,2,F31129
+Warehouse,1,Aarvad,upgrade,Oak Plank,8,F31129
+Warehouse,1,Aarvad,upgrade,Stoneblock,12,F31129
+Warehouse,1,Galantis,upgrade,Copper Plate,8,F31129
+Warehouse,1,Galantis,upgrade,Copper Stick,8,F31129
+Warehouse,1,Galantis,upgrade,Oak Plank,32,F31129
+Warehouse,1,Galantis,upgrade,Stoneblock,48,F31129
+Warehouse,2,Aarvad,upgrade,Copper Plate,4,F31129
+Warehouse,2,Aarvad,upgrade,Copper Stick,4,F31129
+Warehouse,2,Aarvad,upgrade,Oak Plank,12,F31129
+Warehouse,2,Aarvad,upgrade,Stoneblock,18,F31129
+Warehouse,2,Galantis,upgrade,Copper Plate,16,F31129
+Warehouse,2,Galantis,upgrade,Copper Stick,16,F31129
+Warehouse,2,Galantis,upgrade,Oak Plank,48,F31129
+Warehouse,2,Galantis,upgrade,Stoneblock,72,F31129
+Warehouse,3,Aarvad,upgrade,Copper Plate,8,F31129
+Warehouse,3,Aarvad,upgrade,Copper Stick,8,F31129
+Warehouse,3,Aarvad,upgrade,Oak Plank,20,F31129
+Warehouse,3,Aarvad,upgrade,Stoneblock,36,F31129
+Warehouse,3,Galantis,upgrade,Copper Plate,32,F31129
+Warehouse,3,Galantis,upgrade,Copper Stick,32,F31129
+Warehouse,3,Galantis,upgrade,Oak Plank,80,F31129
+Warehouse,3,Galantis,upgrade,Stoneblock,144,F31129
+Warehouse,4,Aarvad,upgrade,Copper Plate,12,F31129
+Warehouse,4,Aarvad,upgrade,Copper Stick,12,F31129
+Warehouse,4,Aarvad,upgrade,Oak Plank,30,F31129
+Warehouse,4,Aarvad,upgrade,Pine Plank,8,F31129
+Warehouse,4,Aarvad,upgrade,Stoneblock,84,F31129
+Warehouse,4,Galantis,upgrade,Copper Plate,48,F31129
+Warehouse,4,Galantis,upgrade,Copper Stick,48,F31129
+Warehouse,4,Galantis,upgrade,Oak Plank,120,F31129
+Warehouse,4,Galantis,upgrade,Pine Plank,32,F31129
+Warehouse,4,Galantis,upgrade,Stoneblock,336,F31129
+Warehouse,5,Aarvad,upgrade,Iron Plate,12,F31129
+Warehouse,5,Aarvad,upgrade,Iron Stick,12,F31129
+Warehouse,5,Aarvad,upgrade,Oak Plank,40,F31129
+Warehouse,5,Aarvad,upgrade,Pine Plank,12,F31129
+Warehouse,5,Aarvad,upgrade,Stoneblock,188,F31129
+Warehouse,5,Galantis,upgrade,Iron Plate,48,F31129
+Warehouse,5,Galantis,upgrade,Iron Stick,48,F31129
+Warehouse,5,Galantis,upgrade,Oak Plank,160,F31129
+Warehouse,5,Galantis,upgrade,Pine Plank,48,F31129
+Warehouse,5,Galantis,upgrade,Stoneblock,752,F31129
+Warehouse,6,Aarvad,upgrade,Iron Bar,16,F31129
+Warehouse,6,Aarvad,upgrade,Iron Stick,24,F31129
+Warehouse,6,Aarvad,upgrade,Oak Plank,60,F31129
+Warehouse,6,Aarvad,upgrade,Pine Plank,32,F31129
+Warehouse,6,Aarvad,upgrade,Stoneblock,264,F31129
+Warehouse,6,Galantis,upgrade,Iron Bar,64,F31129
+Warehouse,6,Galantis,upgrade,Iron Stick,96,F31129
+Warehouse,6,Galantis,upgrade,Oak Plank,240,F31129
+Warehouse,6,Galantis,upgrade,Pine Plank,128,F31129
+Warehouse,6,Galantis,upgrade,Stoneblock,1056,F31129
+Warehouse,7,Aarvad,upgrade,Iron Bar,24,F31129
+Warehouse,7,Aarvad,upgrade,Iron Stick,30,F31129
+Warehouse,7,Aarvad,upgrade,Pine Plank,40,F31129
+Warehouse,7,Aarvad,upgrade,Aspen Plank,20,F31129
+Warehouse,7,Aarvad,upgrade,Stoneblock,630,F31129
+Warehouse,7,Aarvad,upgrade,Marble Block,4,F31129
+Warehouse,7,Galantis,upgrade,Iron Bar,96,F31129
+Warehouse,7,Galantis,upgrade,Iron Stick,120,F31129
+Warehouse,7,Galantis,upgrade,Pine Plank,160,F31129
+Warehouse,7,Galantis,upgrade,Aspen Plank,80,F31129
+Warehouse,7,Galantis,upgrade,Stoneblock,2520,F31129
+Warehouse,7,Galantis,upgrade,Marble Block,16,F31129
+Warehouse,8,Aarvad,upgrade,Titanium Plate,40,F31129
+Warehouse,8,Aarvad,upgrade,Titanium Stick,20,F31129
+Warehouse,8,Aarvad,upgrade,Pine Plank,80,F31129
+Warehouse,8,Aarvad,upgrade,Aspen Plank,30,F31129
+Warehouse,8,Aarvad,upgrade,Stoneblock,940,F31129
+Warehouse,8,Aarvad,upgrade,Marble Block,8,F31129
+Warehouse,8,Galantis,upgrade,Titanium Plate,160,F31129
+Warehouse,8,Galantis,upgrade,Titanium Stick,80,F31129
+Warehouse,8,Galantis,upgrade,Pine Plank,320,F31129
+Warehouse,8,Galantis,upgrade,Aspen Plank,120,F31129
+Warehouse,8,Galantis,upgrade,Stoneblock,3760,F31129
+Warehouse,8,Galantis,upgrade,Marble Block,32,F31129
+Warehouse,9,Aarvad,upgrade,Gold Plate,20,F31129
+Warehouse,9,Aarvad,upgrade,Titanium Stick,40,F31129
+Warehouse,9,Aarvad,upgrade,Aspen Plank,62,F31129
+Warehouse,9,Aarvad,upgrade,Birch Plank,20,F31129
+Warehouse,9,Aarvad,upgrade,Stoneblock,1820,F31129
+Warehouse,9,Aarvad,upgrade,Marble Block,16,F31129
+Warehouse,9,Galantis,upgrade,Gold Plate,80,F31129
+Warehouse,9,Galantis,upgrade,Titanium Stick,160,F31129
+Warehouse,9,Galantis,upgrade,Aspen Plank,248,F31129
+Warehouse,9,Galantis,upgrade,Birch Plank,80,F31129
+Warehouse,9,Galantis,upgrade,Stoneblock,7280,F31129
+Warehouse,9,Galantis,upgrade,Marble Block,64,F31129
+Warehouse,10,Aarvad,upgrade,Gold Plate,40,F31129
+Warehouse,10,Aarvad,upgrade,Gold Stick,20,F31129
+Warehouse,10,Aarvad,upgrade,Aspen Plank,140,F31129
+Warehouse,10,Aarvad,upgrade,Birch Plank,30,F31129
+Warehouse,10,Aarvad,upgrade,Stoneblock,2880,F31129
+Warehouse,10,Aarvad,upgrade,Granite Block,24,F31129
+Warehouse,10,Galantis,upgrade,Gold Plate,160,F31129
+Warehouse,10,Galantis,upgrade,Gold Stick,80,F31129
+Warehouse,10,Galantis,upgrade,Aspen Plank,560,F31129
+Warehouse,10,Galantis,upgrade,Birch Plank,120,F31129
+Warehouse,10,Galantis,upgrade,Stoneblock,11520,F31129
+Warehouse,10,Galantis,upgrade,Granite Block,96,F31129
+Warehouse,11,Aarvad,upgrade,Gold Stick,30,F31129
+Warehouse,11,Aarvad,upgrade,Mythril Stick,24,F31129
+Warehouse,11,Aarvad,upgrade,Birch Plank,60,F31129
+Warehouse,11,Aarvad,upgrade,Goldenrain Plank,30,F31129
+Warehouse,11,Aarvad,upgrade,Stoneblock,2400,F31129
+Warehouse,11,Aarvad,upgrade,Marble Block,40,F31129
+Warehouse,11,Aarvad,upgrade,Granite Block,40,F31129
+Warehouse,11,Aarvad,upgrade,Onyx Stone,20,F31129
+Warehouse,11,Galantis,upgrade,Gold Stick,120,F31129
+Warehouse,11,Galantis,upgrade,Mythril Stick,96,F31129
+Warehouse,11,Galantis,upgrade,Birch Plank,240,F31129
+Warehouse,11,Galantis,upgrade,Goldenrain Plank,120,F31129
+Warehouse,11,Galantis,upgrade,Stoneblock,9600,F31129
+Warehouse,11,Galantis,upgrade,Marble Block,160,F31129
+Warehouse,11,Galantis,upgrade,Granite Block,160,F31129
+Warehouse,11,Galantis,upgrade,Onyx Stone,80,F31129
+Warehouse,12,Aarvad,upgrade,Gold Stick,20,F31129
+Warehouse,12,Aarvad,upgrade,Mythril Stick,40,F31129
+Warehouse,12,Aarvad,upgrade,Birch Plank,40,F31129
+Warehouse,12,Aarvad,upgrade,Goldenrain Plank,40,F31129
+Warehouse,12,Aarvad,upgrade,Stoneblock,1600,F31129
+Warehouse,12,Aarvad,upgrade,Marble Block,80,F31129
+Warehouse,12,Aarvad,upgrade,Granite Block,80,F31129
+Warehouse,12,Aarvad,upgrade,Onyx Stone,40,F31129
+Warehouse,12,Galantis,upgrade,Gold Stick,80,F31129
+Warehouse,12,Galantis,upgrade,Mythril Stick,160,F31129
+Warehouse,12,Galantis,upgrade,Birch Plank,160,F31129
+Warehouse,12,Galantis,upgrade,Goldenrain Plank,160,F31129
+Warehouse,12,Galantis,upgrade,Stoneblock,6400,F31129
+Warehouse,12,Galantis,upgrade,Marble Block,320,F31129
+Warehouse,12,Galantis,upgrade,Granite Block,320,F31129
+Warehouse,12,Galantis,upgrade,Onyx Stone,160,F31129
+Marketplace,1,Aarvad,upgrade,Tanned Leather (Stag),40,F31129
+Marketplace,1,Aarvad,upgrade,Oak Timber,30,F31129
+Marketplace,1,Aarvad,upgrade,Oak Plank,30,F31129
+Marketplace,1,Aarvad,upgrade,Stoneblock,60,F31129
+Marketplace,1,Galantis,upgrade,Tanned Leather (Stag),160,F31129
+Marketplace,1,Galantis,upgrade,Oak Timber,120,F31129
+Marketplace,1,Galantis,upgrade,Oak Plank,120,F31129
+Marketplace,1,Galantis,upgrade,Stoneblock,240,F31129
+Marketplace,2,Aarvad,upgrade,Tanned Leather (Stag),60,F31129
+Marketplace,2,Aarvad,upgrade,Oak Timber,60,F31129
+Marketplace,2,Aarvad,upgrade,Oak Plank,60,F31129
+Marketplace,2,Aarvad,upgrade,Stoneblock,100,F31129
+Marketplace,2,Galantis,upgrade,Tanned Leather (Stag),240,F31129
+Marketplace,2,Galantis,upgrade,Oak Timber,240,F31129
+Marketplace,2,Galantis,upgrade,Oak Plank,240,F31129
+Marketplace,2,Galantis,upgrade,Stoneblock,400,F31129
+Marketplace,3,Aarvad,upgrade,Tanned Leather (Stag),100,F31129
+Marketplace,3,Aarvad,upgrade,Oak Timber,90,F31129
+Marketplace,3,Aarvad,upgrade,Oak Plank,90,F31129
+Marketplace,3,Aarvad,upgrade,Stoneblock,160,F31129
+Marketplace,3,Galantis,upgrade,Tanned Leather (Stag),400,F31129
+Marketplace,3,Galantis,upgrade,Oak Timber,360,F31129
+Marketplace,3,Galantis,upgrade,Oak Plank,360,F31129
+Marketplace,3,Galantis,upgrade,Stoneblock,640,F31129
+Marketplace,4,Aarvad,upgrade,Tanned Leather (Stag),160,F31129
+Marketplace,4,Aarvad,upgrade,Oak Timber,120,F31129
+Marketplace,4,Aarvad,upgrade,Oak Plank,120,F31129
+Marketplace,4,Aarvad,upgrade,Stoneblock,240,F31129
+Marketplace,4,Galantis,upgrade,Tanned Leather (Stag),640,F31129
+Marketplace,4,Galantis,upgrade,Oak Timber,480,F31129
+Marketplace,4,Galantis,upgrade,Oak Plank,480,F31129
+Marketplace,4,Galantis,upgrade,Stoneblock,960,F31129
+Marketplace,5,Aarvad,upgrade,Tanned Leather (Boar),180,F31129
+Marketplace,5,Aarvad,upgrade,Pine Timber,80,F31129
+Marketplace,5,Aarvad,upgrade,Oak Plank,160,F31129
+Marketplace,5,Aarvad,upgrade,Stoneblock,400,F31129
+Marketplace,5,Galantis,upgrade,Tanned Leather (Boar),720,F31129
+Marketplace,5,Galantis,upgrade,Pine Timber,320,F31129
+Marketplace,5,Galantis,upgrade,Oak Plank,640,F31129
+Marketplace,5,Galantis,upgrade,Stoneblock,1600,F31129
+Marketplace,6,Aarvad,upgrade,Tanned Leather (Boar),240,F31129
+Marketplace,6,Aarvad,upgrade,Pine Timber,120,F31129
+Marketplace,6,Aarvad,upgrade,Pine Plank,120,F31129
+Marketplace,6,Aarvad,upgrade,Stoneblock,720,F31129
+Marketplace,6,Galantis,upgrade,Tanned Leather (Boar),960,F31129
+Marketplace,6,Galantis,upgrade,Pine Timber,480,F31129
+Marketplace,6,Galantis,upgrade,Pine Plank,480,F31129
+Marketplace,6,Galantis,upgrade,Stoneblock,2880,F31129
+Marketplace,7,Aarvad,upgrade,Tanned Leather (Boar),300,F31129
+Marketplace,7,Aarvad,upgrade,Aspen Timber,80,F31129
+Marketplace,7,Aarvad,upgrade,Pine Plank,160,F31129
+Marketplace,7,Aarvad,upgrade,Stoneblock,1200,F31129
+Marketplace,7,Aarvad,upgrade,Marble Block,8,F31129
+Marketplace,7,Galantis,upgrade,Tanned Leather (Boar),1200,F31129
+Marketplace,7,Galantis,upgrade,Aspen Timber,320,F31129
+Marketplace,7,Galantis,upgrade,Pine Plank,640,F31129
+Marketplace,7,Galantis,upgrade,Stoneblock,4800,F31129
+Marketplace,7,Galantis,upgrade,Marble Block,32,F31129
+Marketplace,8,Aarvad,upgrade,Tanned Leather (Tiger),200,F31129
+Marketplace,8,Aarvad,upgrade,Aspen Timber,120,F31129
+Marketplace,8,Aarvad,upgrade,Aspen Plank,120,F31129
+Marketplace,8,Aarvad,upgrade,Stoneblock,1600,F31129
+Marketplace,8,Aarvad,upgrade,Marble Block,12,F31129
+Marketplace,8,Galantis,upgrade,Tanned Leather (Tiger),800,F31129
+Marketplace,8,Galantis,upgrade,Aspen Timber,480,F31129
+Marketplace,8,Galantis,upgrade,Aspen Plank,480,F31129
+Marketplace,8,Galantis,upgrade,Stoneblock,6400,F31129
+Marketplace,8,Galantis,upgrade,Marble Block,48,F31129
+Marketplace,9,Aarvad,upgrade,Tanned Leather (Tiger),240,F31129
+Marketplace,9,Aarvad,upgrade,Birch Timber,60,F31129
+Marketplace,9,Aarvad,upgrade,Aspen Plank,160,F31129
+Marketplace,9,Aarvad,upgrade,Stoneblock,2400,F31129
+Marketplace,9,Aarvad,upgrade,Granite Block,12,F31129
+Marketplace,9,Galantis,upgrade,Tanned Leather (Tiger),960,F31129
+Marketplace,9,Galantis,upgrade,Birch Timber,240,F31129
+Marketplace,9,Galantis,upgrade,Aspen Plank,640,F31129
+Marketplace,9,Galantis,upgrade,Stoneblock,9600,F31129
+Marketplace,9,Galantis,upgrade,Granite Block,48,F31129
+Marketplace,10,Aarvad,upgrade,Tanned Leather (Bear),160,F31129
+Marketplace,10,Aarvad,upgrade,Birch Timber,120,F31129
+Marketplace,10,Aarvad,upgrade,Birch Plank,80,F31129
+Marketplace,10,Aarvad,upgrade,Stoneblock,4800,F31129
+Marketplace,10,Aarvad,upgrade,Granite Block,16,F31129
+Marketplace,10,Galantis,upgrade,Tanned Leather (Bear),640,F31129
+Marketplace,10,Galantis,upgrade,Birch Timber,480,F31129
+Marketplace,10,Galantis,upgrade,Birch Plank,320,F31129
+Marketplace,10,Galantis,upgrade,Stoneblock,19200,F31129
+Marketplace,10,Galantis,upgrade,Granite Block,64,F31129
+Marketplace,11,Aarvad,upgrade,Tanned Rhino Leather,120,F31129
+Marketplace,11,Aarvad,upgrade,Birch Plank,80,F31129
+Marketplace,11,Aarvad,upgrade,Goldenrain Plank,60,F31129
+Marketplace,11,Aarvad,upgrade,Stoneblock,3200,F31129
+Marketplace,11,Aarvad,upgrade,Marble Block,40,F31129
+Marketplace,11,Aarvad,upgrade,Granite Block,40,F31129
+Marketplace,11,Aarvad,upgrade,Onyx Stone,20,F31129
+Marketplace,11,Galantis,upgrade,Tanned Rhino Leather,480,F31129
+Marketplace,11,Galantis,upgrade,Birch Plank,320,F31129
+Marketplace,11,Galantis,upgrade,Goldenrain Plank,240,F31129
+Marketplace,11,Galantis,upgrade,Stoneblock,12800,F31129
+Marketplace,11,Galantis,upgrade,Marble Block,160,F31129
+Marketplace,11,Galantis,upgrade,Granite Block,160,F31129
+Marketplace,11,Galantis,upgrade,Onyx Stone,80,F31129
+Marketplace,12,Aarvad,upgrade,Tanned Rhino Leather,160,F31129
+Marketplace,12,Aarvad,upgrade,Birch Plank,40,F31129
+Marketplace,12,Aarvad,upgrade,Goldenrain Plank,80,F31129
+Marketplace,12,Aarvad,upgrade,Stoneblock,2400,F31129
+Marketplace,12,Aarvad,upgrade,Marble Block,80,F31129
+Marketplace,12,Aarvad,upgrade,Granite Block,80,F31129
+Marketplace,12,Aarvad,upgrade,Onyx Stone,40,F31129
+Marketplace,12,Galantis,upgrade,Tanned Rhino Leather,640,F31129
+Marketplace,12,Galantis,upgrade,Birch Plank,160,F31129
+Marketplace,12,Galantis,upgrade,Goldenrain Plank,320,F31129
+Marketplace,12,Galantis,upgrade,Stoneblock,9600,F31129
+Marketplace,12,Galantis,upgrade,Marble Block,320,F31129
+Marketplace,12,Galantis,upgrade,Granite Block,320,F31129
+Marketplace,12,Galantis,upgrade,Onyx Stone,160,F31129

@@ -1,0 +1,688 @@
+//! A chest is not re-rolled by the room it finds (fix round 1 of Task 30's review, m-9): the room
+//! for the chest's largest reward set is checked before any draw, so a refused opening draws
+//! nothing and the opening that follows gives what it would have given without the refusal.
+
+use ro_content::{
+    ChestChance, ChestLot, DropGroupId, DropMember, DropReward, Expiration, ItemBase, Nation,
+};
+use ro_game::instance::LootRpc;
+use ro_game::item::{Container, ItemInstance, SlotRef, TxnError};
+use ro_game::loot::chest::{Opener, RewardRoom, largest_rewards};
+use ro_game::persist::PersistJob;
+use ro_protocol::TcpMessage;
+use ro_protocol::enums::ItemFlag;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_protocol::ue::ObjectRef;
+use ro_util::{ItemId, ItemSerial};
+use tokio::sync::mpsc;
+
+use super::{ARROW, CHEST, POTION, SPECIAL, SWORD, content, harness, next_job};
+use crate::remote::Harness;
+
+/// The inventory slot of the chest.
+pub(super) const CHEST_SLOT: u8 = 3;
+
+/// A lot of `item` with an independent chance of half (basis points).
+pub(super) fn half_chance(slot_number: u16, item: ItemId) -> ChestLot {
+    ChestLot {
+        slot_number,
+        reward: DropReward::Item(item),
+        count: Some(1),
+        duration: None,
+        expiration: None,
+        item_flag: ItemFlag::ItemFlagNone,
+        nation: Nation::All,
+        level_minimum: 0,
+        level_maximum: 0,
+        chance: Some(ChestChance::BasisPoints(5_000)),
+        is_active: true,
+    }
+}
+
+/// The flow's content and a chest of four lots of half a chance each (16 outcomes).
+fn chest_content() -> ro_content::test_support::ContentBuilder {
+    content(|b| {
+        [SWORD, POTION, ARROW, SPECIAL]
+            .into_iter()
+            .zip(1..)
+            .fold(b, |b, (item, n)| b.chest_lot(CHEST, half_chance(n, item)))
+    })
+}
+
+/// The viewer holds two chests.
+pub(super) fn hold_chests(h: &mut Harness) {
+    let player = h.instance.player_mut(h.viewer).unwrap();
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    let chests = ItemInstance::plain(ItemSerial(9), CHEST, 2, 0);
+    player.inventory.place(at, chests, true).unwrap();
+}
+
+fn open_chest(h: &mut Harness) {
+    let viewer = h.viewer;
+    h.instance.loot_request(
+        viewer,
+        LootRpc::OpenChest {
+            npc: ObjectRef::new(0),
+            item: CHEST.0,
+            slot: CHEST_SLOT,
+        },
+    );
+}
+
+/// The item changes of the next queued Exchange.
+fn made(jobs: &mut mpsc::Receiver<PersistJob>) -> String {
+    format!("{:?}", next_job(jobs).record.ops)
+}
+
+// covers: rpc:SocialSystemComponent_C.Server_ExchangeItemRun
+#[tokio::test]
+async fn a_refused_chest_draws_nothing_and_the_retry_gives_the_same_rewards() {
+    let (mut refused, _, mut refused_jobs) = harness(chest_content()).await;
+    let (mut direct, _, mut direct_jobs) = harness(chest_content()).await;
+    hold_chests(&mut refused);
+    hold_chests(&mut direct);
+    // No weight room: refused, nothing planned.
+    let viewer = refused.viewer;
+    refused.instance.player_mut(viewer).unwrap().weight.maximum = 0;
+    open_chest(&mut refused);
+    assert!(refused_jobs.try_recv().is_err(), "refused");
+    // With room again, the opening gives what the same opening gives without the refusal.
+    refused.instance.player_mut(viewer).unwrap().weight.maximum = 5000;
+    open_chest(&mut refused);
+    open_chest(&mut direct);
+    assert_eq!(made(&mut refused_jobs), made(&mut direct_jobs));
+}
+
+/// The last chest is used up by its opening: the client is told to clear its slot beside the list with
+/// the reward (`UpdateInventory` writes filled slots only).
+#[tokio::test]
+async fn a_used_up_chest_disappears_from_the_client_too() {
+    let certain = ChestLot {
+        chance: Some(ChestChance::BasisPoints(10_000)),
+        ..half_chance(1, SWORD)
+    };
+    let (mut h, _, mut jobs) = harness(content(|b| b.chest_lot(CHEST, certain))).await;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    let viewer = h.viewer;
+    let player = h.instance.player_mut(viewer).unwrap();
+    let chest = ItemInstance::plain(ItemSerial(9), CHEST, 1, 0);
+    player.inventory.place(at, chest, true).unwrap();
+    player.weight.maximum = 5000;
+    let mark = h.client.delivered.len();
+    open_chest(&mut h);
+    next_job(&mut jobs).done.send(Ok(())).unwrap();
+    h.tick();
+    let inventory = &h.instance.player(viewer).unwrap().player.inventory;
+    assert!(inventory.get(at).is_none(), "vacuum guard: used up");
+    assert_eq!(inventory.len(), 1, "vacuum guard: the reward");
+    let pawn_channel = h.pawn_channel();
+    let removed: Vec<(Option<i32>, bool)> = h
+        .calls_since::<pawn::UpdateInventoryNativeRobItemClinetParams>(mark, pawn_channel)
+        .into_iter()
+        .map(|r| (r.slot, r.is_remove))
+        .collect();
+    assert_eq!(removed, [(Some(i32::from(CHEST_SLOT)), true)]);
+}
+
+/// K198 (2): a protected chest is not opened. Nothing is drawn or used, and the player hears why; the
+/// same chest opens when its protection is gone.
+#[tokio::test]
+async fn a_protected_chest_is_not_opened() {
+    let (mut h, _, mut jobs) = harness(chest_content()).await;
+    let (mut open, _, mut open_jobs) = harness(chest_content()).await;
+    for (h, flag) in [
+        (&mut h, ItemFlag::ItemFlagSealedNone),
+        (&mut open, ItemFlag::ItemFlagNone),
+    ] {
+        let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+        let viewer = h.viewer;
+        let player = h.instance.player_mut(viewer).unwrap();
+        let chests = ItemInstance {
+            flag,
+            ..ItemInstance::plain(ItemSerial(9), CHEST, 2, 0)
+        };
+        player.inventory.place(at, chests, true).unwrap();
+        player.weight.maximum = 5000;
+    }
+    h.tcp.drain().await;
+    open_chest(&mut h);
+    assert!(jobs.try_recv().is_err(), "refused");
+    h.tick();
+    let lines: Vec<String> = h
+        .tcp
+        .drain()
+        .await
+        .into_iter()
+        .filter_map(|msg| match msg {
+            TcpMessage::WriteLogFromServer(line) => {
+                Some(line.log_text.to_str().unwrap().to_owned())
+            }
+            _ => None,
+        })
+        .collect();
+    assert!(
+        matches!(&lines[..], [text] if text.contains("protected")),
+        "{lines:?}"
+    );
+    // Without the protection it opens, with the roll the refusal did not draw.
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    let viewer = h.viewer;
+    let player = h.instance.player_mut(viewer).unwrap();
+    let protected = player.inventory.get(at).copied().unwrap();
+    let mut inventory = ro_game::item::Inventory::new();
+    let chests = ItemInstance {
+        flag: ItemFlag::ItemFlagNone,
+        ..protected
+    };
+    inventory.place(at, chests, true).unwrap();
+    player.inventory = inventory;
+    open_chest(&mut h);
+    open_chest(&mut open);
+    assert_eq!(made(&mut jobs), made(&mut open_jobs));
+}
+
+#[test]
+fn chest_opening_is_one_exchange_of_chest_for_rewards() {
+    let content = super::item_content(|b| {
+        b.chest_lot(
+            CHEST,
+            ChestLot {
+                slot_number: 1,
+                reward: DropReward::Item(SWORD),
+                count: Some(1),
+                duration: None,
+                expiration: None,
+                item_flag: ItemFlag::ItemFlagNone,
+                nation: Nation::All,
+                level_minimum: 0,
+                level_maximum: 0,
+                chance: Some(ChestChance::BasisPoints(10_000)),
+                is_active: true,
+            },
+        )
+        .chest_lot(
+            CHEST,
+            ChestLot {
+                slot_number: 2,
+                reward: DropReward::Item(POTION),
+                count: Some(1),
+                duration: None,
+                expiration: None,
+                item_flag: ItemFlag::ItemFlagNone,
+                nation: Nation::All,
+                level_minimum: 0,
+                level_maximum: 0,
+                chance: None,
+                is_active: true,
+            },
+        )
+    });
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    let at = SlotRef::new(Container::Inventory, 3).unwrap();
+    player
+        .inventory
+        .place(
+            at,
+            ro_game::item::ItemInstance::plain(ro_util::ItemSerial(9), CHEST, 2, 0),
+            true,
+        )
+        .unwrap();
+    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    assert_eq!(txn.class(), ro_game::item::TxnClass::Exchange);
+    // One piece of the chest given, the sword received; the lot without a chance never gives.
+    let ops = txn.ops();
+    assert!(
+        ops.iter().any(
+            |op| matches!(op, ro_game::item::ItemOp::SetAmount { at: a, to: 1, .. } if *a == at)
+        )
+    );
+    assert!(ops.iter().any(
+        |op| matches!(op, ro_game::item::ItemOp::Create { instance, .. } if instance.item == SWORD)
+    ));
+    assert!(!ops.iter().any(
+        |op| matches!(op, ro_game::item::ItemOp::Create { instance, .. } if instance.item == POTION)
+    ));
+}
+
+#[test]
+fn a_chest_without_room_is_refused_before_its_seed_is_drawn() {
+    let content = super::item_content(|b| {
+        [SWORD, POTION]
+            .into_iter()
+            .zip(1..)
+            .fold(b, |b, (item, n)| b.chest_lot(CHEST, half_chance(n, item)))
+    });
+    let opener = Opener {
+        nation: Nation::All,
+        level: 1,
+    };
+    // Two lots of a chance each: two slots, the two items' weights (1 each).
+    assert_eq!(
+        largest_rewards(CHEST, &content, opener),
+        RewardRoom {
+            slots: 2,
+            weight: 2
+        }
+    );
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 0;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let mut drawn = 0;
+    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
+        drawn += 1;
+        1
+    });
+    assert!(matches!(refused, Err(TxnError::Overweight)), "{refused:?}");
+    assert_eq!(drawn, 0, "no seed drawn for a refused opening");
+    player.weight.maximum = 5000;
+    let opened = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
+        drawn += 1;
+        1
+    });
+    assert!(opened.is_ok());
+    assert_eq!(drawn, 1);
+}
+
+#[tokio::test]
+async fn a_dead_player_opens_no_chest() {
+    // Review n-7: like `TryToLootBox` and `LootItem`, the chest request of a dead player is refused.
+    let (mut h, _, mut jobs) = harness(chest_content()).await;
+    hold_chests(&mut h);
+    let viewer = h.viewer;
+    let now = ro_util::Clock::now(h.clock.as_ref());
+    h.instance.player_mut(viewer).unwrap().unit.life = ro_game::unit::Life::Dead { since: now };
+    open_chest(&mut h);
+    assert!(
+        jobs.try_recv().is_err(),
+        "nothing planned for a dead player"
+    );
+    h.instance.player_mut(viewer).unwrap().unit.life = ro_game::unit::Life::Alive;
+    open_chest(&mut h);
+    let _opened = next_job(&mut jobs);
+}
+
+/// A lot of `reward` with `chance`.
+fn lot(
+    slot_number: u16,
+    reward: DropReward,
+    count: Option<u32>,
+    chance: Option<ChestChance>,
+) -> ChestLot {
+    ChestLot {
+        slot_number,
+        reward,
+        count,
+        chance,
+        ..half_chance(slot_number, SWORD)
+    }
+}
+
+/// A chest group member: `amount` pieces of `item`, duration 0, never expiring.
+fn member(item: ItemId, amount: u32) -> DropMember {
+    DropMember {
+        item,
+        amount,
+        duration: 0,
+        expiration: Expiration::Never,
+        weight: 1,
+    }
+}
+
+/// The chest group of the room tests: a sword, then 30 potions (the heavier second).
+const GROUP: DropGroupId = DropGroupId(41);
+
+#[test]
+fn the_largest_reward_set_counts_one_slot_per_choice_and_its_heaviest_candidate() {
+    // Review r-1. Every test item weighs 1 a piece (a stack weighs its pieces).
+    let content = super::item_content(|b| {
+        b.chest_group(GROUP, vec![member(SWORD, 1), member(POTION, 30)])
+            // The weighted pick: one choice between a sword (1) and 10 potions (10).
+            .chest_lot(
+                CHEST,
+                lot(
+                    1,
+                    DropReward::Item(SWORD),
+                    Some(1),
+                    Some(ChestChance::Weight(5)),
+                ),
+            )
+            .chest_lot(
+                CHEST,
+                lot(
+                    2,
+                    DropReward::Item(POTION),
+                    Some(10),
+                    Some(ChestChance::Weight(5)),
+                ),
+            )
+            // A group lot on its own chance: one choice, its heaviest member (30 potions).
+            .chest_lot(
+                CHEST,
+                lot(
+                    3,
+                    DropReward::Group(GROUP),
+                    None,
+                    Some(ChestChance::BasisPoints(5_000)),
+                ),
+            )
+            // A lot that never gives: a chance of 0, and a lot without a chance.
+            .chest_lot(
+                CHEST,
+                lot(
+                    4,
+                    DropReward::Item(ARROW),
+                    Some(1),
+                    Some(ChestChance::BasisPoints(0)),
+                ),
+            )
+            .chest_lot(CHEST, lot(5, DropReward::Item(SPECIAL), Some(1), None))
+    });
+    let opener = Opener {
+        nation: Nation::All,
+        level: 1,
+    };
+    assert_eq!(
+        largest_rewards(CHEST, &content, opener),
+        RewardRoom {
+            slots: 2,
+            weight: 10 + 30
+        }
+    );
+    assert_eq!(
+        largest_rewards(ARROW, &content, opener),
+        RewardRoom::default(),
+        "no chest"
+    );
+}
+
+#[test]
+fn a_chest_without_free_slots_is_refused_as_no_room_before_its_seed_is_drawn() {
+    // Review r-1: two lots of a chance each need two free slots; the player keeps one.
+    let content = super::item_content(|b| {
+        [SWORD, POTION]
+            .into_iter()
+            .zip(1..)
+            .fold(b, |b, (item, n)| b.chest_lot(CHEST, half_chance(n, item)))
+    });
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let last = Container::Inventory.slot_count() - 1;
+    for index in (0..last).filter(|i| *i != u16::from(CHEST_SLOT)) {
+        let slot = SlotRef::new(Container::Inventory, index).unwrap();
+        let sword = ItemInstance::plain(ItemSerial(100 + i64::from(index)), SWORD, 1, 0);
+        player.inventory.place(slot, sword, false).unwrap();
+    }
+    assert_eq!(player.inventory.free_slots(Container::Inventory), 1);
+    let mut drawn = 0;
+    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
+        drawn += 1;
+        1
+    });
+    assert!(matches!(refused, Err(TxnError::NoRoom)), "{refused:?}");
+    assert_eq!(drawn, 0, "no seed drawn");
+}
+
+#[test]
+fn a_chest_reward_without_a_duration_gets_its_rows() {
+    // Review r-2: an item lot without a duration and a group member of duration 0 both arrive with
+    // their item row's (7500, `main.rs`), as a picked-up item does.
+    let content = super::item_content(|b| {
+        b.chest_group(GROUP, vec![member(POTION, 2)])
+            .chest_lot(
+                CHEST,
+                lot(
+                    1,
+                    DropReward::Item(SWORD),
+                    Some(1),
+                    Some(ChestChance::BasisPoints(10_000)),
+                ),
+            )
+            .chest_lot(
+                CHEST,
+                lot(
+                    2,
+                    DropReward::Group(GROUP),
+                    None,
+                    Some(ChestChance::BasisPoints(10_000)),
+                ),
+            )
+    });
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let made: Vec<(ItemId, i32)> = txn
+        .ops()
+        .iter()
+        .filter_map(|op| match op {
+            ro_game::item::ItemOp::Create { instance, .. } => {
+                Some((instance.item, instance.duration))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(made, [(SWORD, 7500), (POTION, 7500)]);
+}
+
+#[test]
+fn a_chest_without_a_candidate_that_takes_part_is_refused_and_kept() {
+    // Final review fix wave: `exchange_reward.md` 2d step 2: when no candidate takes part the
+    // opening is refused and the chest is not consumed (before: the chest was taken for nothing).
+    // None of these takes part: a lot without a chance, a lot of the other nation (the player is
+    // Karus), a lot above the player's level, and a group lot whose group has no member (a lot that
+    // names no group at all is refused by the content's checks).
+    const EMPTY_GROUP: DropGroupId = DropGroupId(42);
+    let lots = |b: ro_content::test_support::ContentBuilder| {
+        b.chest_group(EMPTY_GROUP, Vec::new())
+            .chest_lot(CHEST, lot(1, DropReward::Item(SWORD), Some(1), None))
+            .chest_lot(
+                CHEST,
+                ChestLot {
+                    nation: Nation::Elmorad,
+                    ..half_chance(2, POTION)
+                },
+            )
+            .chest_lot(
+                CHEST,
+                ChestLot {
+                    level_minimum: 2,
+                    ..half_chance(3, ARROW)
+                },
+            )
+            .chest_lot(
+                CHEST,
+                lot(
+                    4,
+                    DropReward::Group(EMPTY_GROUP),
+                    None,
+                    Some(ChestChance::Weight(5)),
+                ),
+            )
+    };
+    let content = super::item_content(lots);
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    assert_eq!(player.nation, Nation::Karus);
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let mut drawn = 0;
+    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
+        drawn += 1;
+        1
+    });
+    assert!(
+        matches!(refused, Err(TxnError::NoCandidate(chest)) if chest == CHEST),
+        "{refused:?}"
+    );
+    assert_eq!(drawn, 0, "no seed drawn for a refused opening");
+    // Vacuum guard: the same chest with one lot that takes part opens, and takes one chest piece.
+    let content = super::item_content(|b| lots(b).chest_lot(CHEST, half_chance(5, SPECIAL)));
+    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
+        drawn += 1;
+        1
+    })
+    .unwrap();
+    assert_eq!(drawn, 1);
+    assert!(
+        txn.ops().iter().any(
+            |op| matches!(op, ro_game::item::ItemOp::SetAmount { at: a, to: 1, .. } if *a == at)
+        )
+    );
+}
+
+/// `Mega health potion`: a single item that counts its uses in its duration (`Kind` 255).
+const PACK: ItemId = ItemId(810_410_700);
+
+/// The item row of [`PACK`] with its base.
+fn with_pack(
+    b: ro_content::test_support::ContentBuilder,
+) -> ro_content::test_support::ContentBuilder {
+    let mut pack = super::item(PACK, 0, 1);
+    pack.item.kind = 255;
+    pack.item.duration = 1000;
+    b.item_base(ItemBase {
+        item_base_id: ItemId(PACK.0 / 1000 * 1000),
+        extension_number: 0,
+    })
+    .item_def(pack)
+}
+
+/// G-P4-180 (guessed): the pieces of a reward that counts its uses are the uses of one pack, from an item
+/// lot and from a group; one piece without a duration gets its row's, and a stack keeps its pieces.
+#[test]
+fn a_chest_gives_a_pack_of_uses_as_one_item() {
+    let always = Some(ChestChance::BasisPoints(10_000));
+    let content = super::item_content(|b| {
+        with_pack(b)
+            .chest_group(
+                GROUP,
+                vec![DropMember {
+                    duration: 1,
+                    ..member(PACK, 25)
+                }],
+            )
+            .chest_lot(
+                CHEST,
+                ChestLot {
+                    duration: Some(1),
+                    ..lot(1, DropReward::Item(PACK), Some(500), always)
+                },
+            )
+            .chest_lot(CHEST, lot(2, DropReward::Group(GROUP), None, always))
+            .chest_lot(CHEST, lot(3, DropReward::Item(PACK), Some(1), always))
+            .chest_lot(
+                CHEST,
+                ChestLot {
+                    duration: Some(1),
+                    ..lot(4, DropReward::Item(POTION), Some(30), always)
+                },
+            )
+    });
+    let opener = Opener {
+        nation: Nation::All,
+        level: 1,
+    };
+    // A pack weighs one piece.
+    assert_eq!(
+        largest_rewards(CHEST, &content, opener),
+        RewardRoom {
+            slots: 4,
+            weight: 1 + 1 + 1 + 30
+        }
+    );
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    // Exactly the room of the rewards beside the two chests.
+    player.weight.maximum = 2 + 33;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let made: Vec<(ItemId, u32, i32)> = txn
+        .ops()
+        .iter()
+        .filter_map(|op| match op {
+            ro_game::item::ItemOp::Create { instance, .. } => {
+                Some((instance.item, instance.amount, instance.duration))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        made,
+        [
+            (PACK, 1, 500),
+            (PACK, 1, 25),
+            (PACK, 1, 1000),
+            (POTION, 30, 1)
+        ]
+    );
+}
+
+/// An item whose row stands in another ext table than its base names cannot be looked up by the client, so
+/// none may be made: its lot takes part in nothing, and the chest gives the rest instead of being refused
+/// after the roll. Three chests of the build hold such a lot.
+#[test]
+fn a_lot_the_client_cannot_look_up_does_not_block_its_chest() {
+    const LOST: ItemId = ItemId(136_160_041);
+    let always = Some(ChestChance::BasisPoints(10_000));
+    let with_lost = |b: ro_content::test_support::ContentBuilder| {
+        b.item_base(ItemBase {
+            item_base_id: ItemId(136_160_000),
+            extension_number: 8,
+        })
+        .item_def(super::item(LOST, 0, 1))
+        .chest_lot(CHEST, lot(1, DropReward::Item(LOST), Some(1), always))
+    };
+    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+    player.weight.maximum = 5000;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+        .unwrap();
+    let content = super::item_content(|b| {
+        with_lost(b).chest_lot(CHEST, lot(2, DropReward::Item(SWORD), Some(1), always))
+    });
+    assert!(!content.items.is_reachable(LOST), "vacuum guard");
+    let opener = Opener {
+        nation: Nation::All,
+        level: 1,
+    };
+    assert_eq!(largest_rewards(CHEST, &content, opener).slots, 1);
+    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let made: Vec<ItemId> = txn
+        .ops()
+        .iter()
+        .filter_map(|op| match op {
+            ro_game::item::ItemOp::Create { instance, .. } => Some(instance.item),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(made, [SWORD]);
+    // Alone it leaves nothing to give: the chest is refused and kept.
+    let content = super::item_content(with_lost);
+    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1);
+    assert!(
+        matches!(refused, Err(TxnError::NoCandidate(chest)) if chest == CHEST),
+        "{refused:?}"
+    );
+}

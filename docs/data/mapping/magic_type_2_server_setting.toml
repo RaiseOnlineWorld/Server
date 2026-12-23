@@ -1,0 +1,25 @@
+# COMMENT ON TABLE content.magic_type_2_server_setting: server: operator settings for magic_type_2, inspired by HDKO; never written by the import
+target = "content.magic_type_2_server_setting"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart; columns inspired by HDKO (K40), added by user decision 2026-12-07; kept apart from the imported magic_type_2 by K52"
+origin = "none"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "primary key; the magic_id of content.magic_type_2 this setting applies to"
+
+[[column]]
+target = "player_damage_percent"
+ty = "integer"
+nullable = true
+unit = "percent_x1"
+note = "inspired by HDKO magic_type2.adddmgperctouser (PvP multiplier)"
+
+[[column]]
+target = "monster_damage_percent"
+ty = "integer"
+nullable = true
+unit = "percent_x1"
+note = "inspired by HDKO magic_type2.adddmgperctonpc (PvE multiplier)"

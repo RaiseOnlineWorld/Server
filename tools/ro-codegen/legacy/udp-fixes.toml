@@ -1,0 +1,299 @@
+# Decisions for `ro-codegen import-legacy udp|rpc|nmt|constants` (Task 9). Embedded into the binary,
+# so a rerun on a client patch (K36) needs no extra path. Every row says what it is based on.
+
+# --- Phase 1 ---------------------------------------------------------------------------------------
+# The same capture and boundary as the TCP marker (tcp-fixes.toml [phase1]): the zone capture of the
+# Dorion login up to the s2c 0x05 `actor_init_transform` of the own actor, which is frame 3822 of
+# that capture (`import-legacy tcp` reports it). Actor channels opened up to that frame belong to
+# Phase 1, and so do the NMT messages of the capture up to it.
+[phase1]
+capture = "zone-20261204-141121-multi"
+boundary_frame = 3822
+boundary_basis = "frame of the s2c TCP 0x05 actor_init_transform of the own actor, computed by import-legacy tcp from the same capture"
+# What must be in the set; otherwise the rule, the boundary or the channel map is wrong.
+required_classes = [
+    "MMOPlayerController_C",
+    "ModularPlayerCharacter_C",
+    "MMOPlayerState_C",
+    "SocialGameState_C",
+    "WorldSettings",
+    "NPC_C",
+]
+required_nmt = ["Hello", "Challenge", "Login", "Welcome", "Netspeed", "Join"]
+
+# --- Classes ---------------------------------------------------------------------------------------
+# A class that the sources replicate with the tables of its parent: it gets the parent's fields and
+# RPCs under its own name. The import checks in the dump that the class adds no replicated property
+# and no net function.
+[[alias]]
+class = "ChatAreaMaradon_C"
+table = "ChatArea_Base_C"
+basis = "static-actor-classes.json: the level actor of class ChatAreaMaradon_C (parent ChatArea_Base_C) walks with the ChatArea_Base_C table to 0 bits left"
+
+# --- Names ------------------------------------------------------------------------------------------
+# A parameter, struct member or field whose client name cannot be a Rust identifier or is a
+# placeholder (R-PROTO-1) gets a new name; `client_name` keeps the client's. `owner` is
+# `<declaring class>.<function>` for a parameter and the struct name for a member.
+#
+# Mechanical rule, applied before this table: a name that becomes a Rust keyword (`Type`) takes the
+# name of its enum without the `E` prefix when its type is an enum (`EUpgradeRequestType` →
+# `UpgradeRequestType`), otherwise the suffix `Value` (`TypeValue`), as `import-legacy enums` does
+# for `Self`.
+
+# `Flag` is a placeholder word. Where the other parameters are those of an inventory slot
+# (InventorySlotInfo: item, count, duration, rental and expiration time, bFlag), it is read as the
+# item flag; the meaning of the values stays open (gap list).
+[[rename]]
+owner = "SocialSystemNativeComponet.Server_GmGiveRewardItem"
+name = "Flag"
+new = "ItemFlag"
+guessed = true
+basis = "next to ItemId, iRewardCount, RuneSlotData, iRewardDuration, ExpirationTime, RentalTime, the members of InventorySlotInfo, whose last one is the item flag bFlag"
+
+[[rename]]
+owner = "SocialSystemNativeComponet.Server_UserItemShowWithRegion"
+name = "Flag"
+new = "ItemFlag"
+guessed = true
+basis = "next to ItemId, ItemCount, ItemDuration, ItemRentalTime, ItemExpirationTime, RuneDetails, the members of InventorySlotInfo, whose bFlag is the item flag"
+
+[[rename]]
+owner = "CollectionRacePlusRewardItem"
+name = "Flag"
+new = "ItemFlag"
+guessed = true
+basis = "a reward item: Num, Count, Duration, Flag, Expiration as in InventorySlotInfo, whose bFlag is the item flag"
+
+[[rename]]
+owner = "CharacterAnimals"
+name = "Flag"
+new = "ItemFlag"
+guessed = true
+basis = "an item of the character (ItemId, UnixExprationTime) like InventorySlotInfo, whose bFlag is the item flag"
+
+[[rename]]
+owner = "SocialSystemComponent_C.ClinetGetGuildMemberInfo"
+name = "Flag"
+new = "GuildInfoFlag"
+guessed = true
+basis = "a byte after the guild member list, Points and ClanPointFund; the sources do not say what it means (gap list)"
+
+# Two RPCs of SocialSystemComponent_C become the same Rust identifier: the native
+# Client_UpdatePlayerAuthority (AuthorityTypes) and the blueprint's ClientUpdatePlayerAuthority
+# (byte). The blueprint one gets the suffix Bp; client_name keeps its name.
+[[rpc_rename]]
+class = "SocialSystemComponent_C"
+name = "ClientUpdatePlayerAuthority"
+new = "ClientUpdatePlayerAuthorityBp"
+basis = "declared by the blueprint SocialSystemComponent_C; Client_UpdatePlayerAuthority of SocialSystemNativeComponet has the same identifier"
+
+# --- NMT ------------------------------------------------------------------------------------------
+# Types of nmt-wire-formats.md that are not plain NMT types.
+[[nmt_type]]
+name = "EEngineNetworkRuntimeFeatures"
+type = "u16"
+basis = "enum class EEngineNetworkRuntimeFeatures : uint16 (EngineVersion.h); nmt-wire-formats.md: NetFeatures is a uint16 bitflag"
+
+[[nmt_type]]
+name = "ENetPingControlMessage"
+type = "u8"
+basis = "enum class ENetPingControlMessage : uint8 (NetPing.h:89-96)"
+
+# Parameters the document lists by type only (DEFINE_CONTROL_CHANNEL_MESSAGE names no parameter).
+[[nmt_param]]
+message = "Skip"
+name = "PackageGuid"
+meaning = "package the client asks to skip"
+basis = "DataChannel.h:182: Skip(FGuid), client request to skip an optional package"
+
+[[nmt_param]]
+message = "Abort"
+name = "PackageGuid"
+meaning = "package whose load the client aborted"
+basis = "DataChannel.h:183: Abort(FGuid), client aborted a not-yet-verified package"
+
+# DestructionInfo has no typed argument; an FActorDestructionInfo stream follows that the catalog has
+# no type for. Gap list.
+[[nmt_param]]
+message = "DestructionInfo"
+name = "DestructionInfo"
+type = "unresolved:FActorDestructionInfo"
+meaning = "destruction record of a level actor, opaque stream after the message index"
+basis = "DataChannel.h:191 and nmt-wire-formats.md: typed args empty, opaque FActorDestructionInfo stream follows"
+
+# Meanings of the parameters of the handshake messages (UE 5.8 PendingNetGame.cpp, World.cpp).
+[[nmt_meaning]]
+message = "Hello"
+param = "bIsLittleEndian"
+meaning = "1 when the client is little-endian"
+
+[[nmt_meaning]]
+message = "Hello"
+param = "LocalNetworkVersion"
+meaning = "network version of the client (FNetworkVersion::GetLocalNetworkVersion), compared with the server's"
+
+[[nmt_meaning]]
+message = "Hello"
+param = "EncryptionToken"
+meaning = "token for packet encryption; empty when the client does not encrypt"
+
+[[nmt_meaning]]
+message = "Hello"
+param = "NetFeatures"
+meaning = "runtime network features of the client (EEngineNetworkRuntimeFeatures bit flags)"
+
+[[nmt_meaning]]
+message = "Challenge"
+param = "Challenge"
+meaning = "challenge string the client echoes in Login"
+
+[[nmt_meaning]]
+message = "Login"
+param = "ClientResponse"
+meaning = "the client's response to the challenge"
+
+[[nmt_meaning]]
+message = "Login"
+param = "URL"
+meaning = "login URL with the options of the player (GuidHash and others, see udp.token facts)"
+
+[[nmt_meaning]]
+message = "Login"
+param = "UniqueId"
+meaning = "unique net id of the player"
+
+[[nmt_meaning]]
+message = "Login"
+param = "OnlinePlatformName"
+meaning = "name of the online platform of the client"
+
+[[nmt_meaning]]
+message = "Welcome"
+param = "LevelName"
+meaning = "map the client loads"
+
+[[nmt_meaning]]
+message = "Welcome"
+param = "GameName"
+meaning = "game mode class of the map"
+
+[[nmt_meaning]]
+message = "Welcome"
+param = "RedirectURL"
+meaning = "URL the client is redirected to; empty without redirect"
+
+[[nmt_meaning]]
+message = "Netspeed"
+param = "Rate"
+meaning = "transfer rate the client requests"
+
+[[nmt_meaning]]
+message = "CloseReason"
+param = "Reason"
+meaning = "why the connection is closed, for logging"
+
+# GameSpecific(uint8, FString): the document calls them Type and Data, a Rust keyword and a
+# placeholder; the engine's receiver calls them MessageByte and MessageStr.
+[[nmt_param]]
+message = "GameSpecific"
+replaces = "Type"
+name = "MessageByte"
+meaning = "game-specific message kind, passed to UGameInstance::HandleGameNetControlMessage"
+basis = "DataChannel.cpp:1910: FNetControlMessage<NMT_GameSpecific>::Receive(Bunch, MessageByte, MessageStr)"
+
+[[nmt_param]]
+message = "GameSpecific"
+replaces = "Data"
+name = "MessageStr"
+meaning = "game-specific message text"
+basis = "DataChannel.cpp:1910: FNetControlMessage<NMT_GameSpecific>::Receive(Bunch, MessageByte, MessageStr)"
+
+# --- Parameter types ------------------------------------------------------------------------------
+# The dump leaves out the enum of a ByteProperty parameter (TEnumAsByte). Where the engine source
+# declares the parameter, it decides: a plain uint8 is u8 (verified), a TEnumAsByte its enum.
+[[param_type]]
+owner = "Character.*"
+basis = "Character.h:398-470 (UE 5.8): the byte parameters of the movement RPCs (CompressedMoveFlags, ClientRoll, ClientMovementMode, NewFlags, PendingFlags, OldMoveFlags, ServerMovementMode) are declared uint8"
+
+[[param_type]]
+owner = "PlayerController.ClientTravelInternal"
+name = "TravelType"
+enum = "ETravelType"
+basis = "PlayerController.h:1426 (UE 5.8): enum ETravelType TravelType; EngineBaseTypes.h:767, TRAVEL_MAX = 3"
+
+# --- Secrets --------------------------------------------------------------------------------------
+# Parameters, members and fields that carry a credential (G-Q-30, R-SEC-1): the catalog marks them
+# `secret`, so that the generated `Debug` prints them redacted and they are never logged. `owner` as
+# in [[rename]]; `NMT_<message>` for an NMT parameter.
+[[secret]]
+owner = "PlayerControllerNative.ClinetTravelZone"
+name = "TravelSessionKey"
+basis = "the session key of the login, handed to the zone the client travels to (it logs in with it as SessionKey)"
+
+[[secret]]
+owner = "PlayerControllerNative.Server_ProtectItem"
+name = "ProtectionPassword"
+basis = "the item protection password the player types"
+
+[[secret]]
+owner = "PlayerControllerNative.CreateNftCharter"
+name = "ProtectionPassword"
+basis = "the item protection password the player types"
+
+[[secret]]
+owner = "SocialSystemNativeComponet.TestOTPLambdaMethod"
+name = "OtpKey"
+basis = "a one-time password key"
+
+[[secret]]
+owner = "NMT_Hello"
+name = "EncryptionToken"
+basis = "DataChannel.h:173: the token the packet encryption key is looked up with"
+
+[[secret]]
+owner = "NMT_Login"
+name = "URL"
+basis = "the login URL carries the options of the player, the GuidHash of the zone ticket among them (udp.token facts)"
+
+[[secret]]
+owner = "NMT_JoinSplit"
+name = "SplitURL"
+basis = "the login URL of a split-screen player, with the same options as NMT_Login's URL"
+
+[[secret]]
+owner = "BeaconTeleportUser"
+name = "TeleportGuid"
+basis = "a GUID of a beacon teleport record whose meaning no source gives; a teleport is redeemed with a hash in the zone login options, so it is treated as a credential (precaution)"
+
+# Parameters and members that carry personal data (decision of the user in the Task 39c review):
+# identifiers of the player's machine or connection. The catalog marks them `sensitive`, so that the
+# generated `Debug` prints them redacted and they are never logged.
+[[sensitive]]
+owner = "PlayerControllerNative.Server_SetMyMacAddressAndHardwareID"
+name = "MacAddrStr"
+basis = "the digest of the MAC address of the player's network adapter"
+
+[[sensitive]]
+owner = "PlayerControllerNative.Server_SetMyMacAddressAndHardwareID"
+name = "HardwareIDStr"
+basis = "the hardware GUID of the player's machine"
+
+[[sensitive]]
+owner = "PlayerControllerNative.SetClientType"
+name = "PlayerIP"
+basis = "the IP address of the player"
+
+[[sensitive]]
+owner = "PREMIUM_INFOEX"
+name = "IPAddress"
+basis = "an IP address in a premium record, no source says whose; treated as the player's (precaution)"
+
+[[sensitive]]
+owner = "PlayerControllerNative.CreateNftCharter"
+name = "WalletAddress"
+basis = "the address of the player's chain wallet: public on the chain, but it links the player to an identity"
+
+[[sensitive]]
+owner = "LuckyDrawParticipantInfo"
+name = "PlayerWalletAddress"
+basis = "the address of a participant's chain wallet: public on the chain, but it links the player to an identity"

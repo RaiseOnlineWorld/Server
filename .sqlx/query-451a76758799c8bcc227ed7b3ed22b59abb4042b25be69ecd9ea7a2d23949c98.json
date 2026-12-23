@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT nation, character_class, gold, bank_money, loyalty, loyalty_monthly, action_points, premium_type, premium_hours, clan_id FROM content.character_new_value ORDER BY nation, character_class",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "character_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "bank_money",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "bank_money"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "loyalty",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "loyalty"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "loyalty_monthly",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "loyalty_monthly"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "premium_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "premium_type"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "premium_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "premium_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_value",
+            "name": "clan_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "451a76758799c8bcc227ed7b3ed22b59abb4042b25be69ecd9ea7a2d23949c98"
+}

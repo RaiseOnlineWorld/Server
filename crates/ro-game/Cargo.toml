@@ -1,0 +1,75 @@
+[package]
+name = "ro-game"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ro-util = { workspace = true }
+ro-protocol = { workspace = true }
+ro-db = { workspace = true }
+# Class factors and zone rows the player entity reads (R-ARCH-5: ro-content <- ro-game).
+ro-content = { workspace = true }
+# The catalog frame kind of each message the player writes (K94 P3); the zone TCP endpoint (Task 31).
+ro-net-tcp = { workspace = true }
+# The zone UDP endpoint (Task 31): the stateless handshake; the UDP join (Task 33).
+ro-net-ue = { workspace = true }
+# The UDP join writes and reads bunch content (Task 33).
+ro-bitstream = { workspace = true }
+bytes = { workspace = true }
+glam = { workspace = true }
+# The character row's logout time (ro_db::CharacterSnapshot).
+jiff = { workspace = true }
+metrics = { workspace = true }
+# Credentials come from the injected RNG (R-ARCH-8).
+rand = { workspace = true }
+# The web shop's order tokens (Phase 4 Task 28): HMAC-SHA256 of the order under a key drawn at boot.
+hmac = { workspace = true }
+sha2 = { workspace = true }
+serde = { workspace = true }
+slotmap = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+# Wipes the item protection password (Phase 4 Task 11c).
+zeroize = { workspace = true }
+
+[dev-dependencies]
+# The interest grid's candidates against a brute-force scan (interest_grid.rs).
+proptest = { workspace = true }
+# The endpoint tests play the client: the UDP packet bits and the TCP frame codec.
+ro-bitstream = { workspace = true }
+tokio-util = { workspace = true }
+# In-memory content for the player tests.
+ro-content = { workspace = true, features = ["test-support"] }
+# The golden TCP fixture and its vacuum guard (login_burst_golden).
+ro-pcap = { workspace = true }
+hex = { workspace = true }
+# Inflates the captured envelopes to compare their payloads.
+ro-zlib = { workspace = true }
+serde_json = { workspace = true }
+# A seeded CSPRNG for the World tests.
+rand = { workspace = true, features = ["std_rng"] }
+metrics-exporter-prometheus = { workspace = true }
+# Counts heap blocks in the allocation test of the AI pass (`tests/ai_alloc.rs`, Task 21 review I-2).
+dhat = { workspace = true }
+# Captures World's log lines to prove no credential is logged (R-SEC-1).
+tracing-subscriber = { workspace = true }
+# Paused time for the tick-rate and persistence tests; the endpoint tests read and write sockets.
+tokio = { workspace = true, features = ["test-util", "io-util"] }
+# Test databases (`TestDb`) for the persistence tests against Postgres (persist_db.rs).
+ro-db = { workspace = true, features = ["test-support"] }
+# Seeds the content rows the character's foreign keys need, and an unreachable pool (persist_db.rs).
+sqlx = { workspace = true }
+# The `logged_out_at` instant of a saved snapshot (persist_db.rs).
+jiff = { workspace = true }
+# Imports the real snapshot into a test database: the Dorion seeds against the captured answers
+# (level_actors_content.rs).
+ro-import = { workspace = true, features = ["test-support"] }
+tempfile = { workspace = true }
+# Parses a `[persistence]` configuration section as the server's TOML loader would (persist.rs).
+toml = { workspace = true }
+
+[lints]
+workspace = true

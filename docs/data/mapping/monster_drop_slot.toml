@@ -1,0 +1,48 @@
+target = "content.monster_drop_slot"
+kind = "server_owned"
+status = "verified"
+basis = "SDK KMONSTERITEMTABLE and the native row the client drop generator reads (body 0x1457921B0, fpl 5.3: iItem[12], sPercent[12] u16, RuinType[12]); no row data in the client (K27)"
+origin = "SDK KMONSTERITEMTABLE; client drop generator 0x1457921B0"
+
+[[column]]
+target = "drop_table_id"
+original = "sIndex"
+ty = "integer"
+
+[[column]]
+target = "slot_number"
+ty = "smallint"
+note = "position 1..12 in the native row (check)"
+
+[[column]]
+target = "item_id"
+original = "iItem"
+ty = "integer"
+nullable = true
+note = "a slot value above 1,000,000: a direct item (check)"
+
+[[column]]
+target = "drop_group_id"
+original = "iItem"
+ty = "integer"
+nullable = true
+note = "a slot value of at most 1,000,000: a group (generator 0x1457921B0, fpl 5.3; check)"
+
+[[column]]
+target = "drop_rate"
+original = "sPercent"
+ty = "integer"
+nullable = true
+note = "unit: basis points (a chance of 10,000; generator 0x1457921B0, fpl 5.3); the name is kept, a recorded exception to N-15 (K144), so the unit is in the comment only; NULL = off"
+
+[[column]]
+target = "rune_type"
+original = "RuinType"
+ty = "integer"
+note = "rune layout code (rune slots 0x14579D730, fpl 5.4; check, an N-19 exception, K144)"
+
+[[column]]
+target = "verified_on"
+ty = "date"
+nullable = true
+note = "the day of the recording the chance was measured in; NULL = not measured by a recording (K239)"

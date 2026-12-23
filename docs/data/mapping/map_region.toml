@@ -1,0 +1,226 @@
+target = "content.map_region"
+kind = "imported"
+status = "verified"
+basis = "region actors of the client levels (Region_C 50, SafeTown_Base_C 243, RegionAreaEvent_C 43, QuestAreaRegion_C 5, BP_AntiAllianceArea_C 3, SafetyAreaRegion_C 2, BP_SpecialRegionArea_C 2, BP_SpecialSkillArea_C 1), exported with CUE4Parse"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); proposed snapshot file, needs user approval (14f approval paper D2)"
+extractor = "level_actor"
+params = { part = "region" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "actor_class"
+source = "ActorClass"
+ty = "text"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+
+[[column]]
+target = "rotation_pitch"
+source = "Rotation.Pitch"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "rotation_yaw"
+source = "Rotation.Yaw"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "rotation_roll"
+source = "Rotation.Roll"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_x"
+source = "Scale3D.X"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_y"
+source = "Scale3D.Y"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_z"
+source = "Scale3D.Z"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "box_extent_x"
+source = "BoxExtent.X"
+ty = "double precision"
+nullable = true
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"
+
+[[column]]
+target = "box_extent_y"
+source = "BoxExtent.Y"
+ty = "double precision"
+nullable = true
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"
+
+[[column]]
+target = "box_extent_z"
+source = "BoxExtent.Z"
+ty = "double precision"
+nullable = true
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"
+
+[[column]]
+target = "region_name"
+source = "RegionName"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "is_fast_region"
+source = "isFastRegion"
+ty = "boolean"
+nullable = true
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "region_info"
+source = "RegionInfo"
+ty = "smallint"
+nullable = true
+enum = "SpecialRegionInfo"
+
+[[column]]
+target = "area_info_flag"
+source = "AreaInfoFlag"
+ty = "smallint"
+nullable = true
+enum = "SpecialAreaInfo"
+
+[[column]]
+target = "area_nation"
+source = "AreaNation"
+ty = "smallint"
+nullable = true
+enum = "Nation"
+
+[[column]]
+target = "safe_nation"
+source = "SafeNation"
+ty = "smallint"
+nullable = true
+enum = "Nation"
+
+[[column]]
+target = "is_team_safe"
+source = "TeamSafe"
+ty = "boolean"
+nullable = true
+
+[[column]]
+target = "team_id"
+source = "TeamId"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "safe_team"
+source = "SafeTeam"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "is_attack_disabled"
+source = "AttackDisabled"
+ty = "boolean"
+nullable = true
+
+[[column]]
+target = "is_teleport_base"
+source = "TeleportBase"
+ty = "boolean"
+nullable = true
+status = "guessed"
+basis = "name"
+
+[[column]]
+target = "quest_area_type"
+source = "QuestAreaType"
+ty = "smallint"
+nullable = true
+enum = "EQuestAreaType"
+
+[[column]]
+target = "area_in_message"
+source = "AreaInMessage"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "area_out_message"
+source = "AreaOutMessage"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "protean_base_point_name"
+source = "ProteanBasePoint"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "lunaskar_base_point_name"
+source = "LunaskarBasePoint"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "protean_base_radius"
+source = "ProteanBaseRadius"
+ty = "real"
+nullable = true
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"
+
+[[column]]
+target = "lunaskar_base_radius"
+source = "LunaskarBaseRadius"
+ty = "real"
+nullable = true
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"
+
+[[column]]
+target = "room_number"
+source = "RoomNumber"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "event room the area belongs to, by name"
+note = "class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent"

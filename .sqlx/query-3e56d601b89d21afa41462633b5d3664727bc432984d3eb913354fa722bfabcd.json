@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, fishing_rod_asset FROM content.map_fishing_area_rod ORDER BY level_path, actor_name, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_rod",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_rod",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fishing_rod_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_rod",
+            "name": "fishing_rod_asset"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3e56d601b89d21afa41462633b5d3664727bc432984d3eb913354fa722bfabcd"
+}

@@ -1,0 +1,285 @@
+# Facts about the login HTTP API. Conventions: see catalog/tcp/facts.toml.
+# The cited server logs contain credentials; they are cited by line and must not be copied.
+
+# Whether the client checks the signature or the exact bytes of the JSON Web Tokens it gets. false:
+# to the client a token is an opaque string that it sends back, so the server may use its own secret
+# and any order of the header keys. If this were true, http.jwt.header_order would be needed.
+# Not settled: all runs used a replacement EOS DLL with an EAC bypass. http.jwt.sign_key makes the
+# question harmless.
+[[fact]]
+key = "http.jwt.byte_exact_required"
+value = false
+source = "the client used tokens signed with two different secrets and with a different header key order up to the zone login: official ones (logs/server_proxy5.log:149,169,184) and own ones (logs/server_iter65.log:143,162,176,321) in a run without logged bytecode patches (logs/eos_shim.log:14055-14236); the class dump of 2026-12-04 has no HMAC or SHA-256 function. Contradiction: server/components/login-http-api.js:539-549 says the MMOInstance Blueprint stores http.jwt.sign_key as an HMAC verify key (the prototype's tokens verify with it, the official ones do not), while docs/mmoinstance-and-playerstate-login-flow.md section 2 finds it only as a pepper of the request field ticket"
+status = "observed"
+
+# Signature algorithm of the tokens.
+[[fact]]
+key = "http.jwt.alg"
+value = "HS256"
+source = "header of the official tokens (logs/server_proxy5.log:149,169) and of the prototype's tokens accepted by the client"
+status = "observed"
+
+# The JWT literal compiled into the client (MMOInstance Blueprint). Phase 1 signed the session token
+# and the character ticket with it; since decision K123 every token is signed with a key derived from
+# a secret the server draws at start (the client does not verify signatures), so this record only
+# documents the literal (K47).
+[[fact]]
+key = "http.jwt.sign_key"
+value = "=b1zimSe2retKey!here"
+source = "string constant at 0x70FD and 0x7185 of zendecoded/Content/MMO/Blueprints/GameModes/MMOInstance.uexp; used by server/components/login-http-api.js:549, whose tokens the client accepted up to the zone login (logs/server_iter65.log:143-321)"
+status = "observed"
+
+# Form of the field "password" in POST /login. "raw": as typed, protected only by TLS. "derived": a
+# hash or another function of it.
+[[fact]]
+key = "http.login.password_form"
+value = "raw"
+source = "197 logged bodies of POST /login (52 in logs/*.log, 23 of them equal to the user name; 145 in logs/server.log.*.bak, 97 equal): plain text of 5 to 13 characters, never a digest; same form accepted by the official server (logs/server_proxy5.log:147,149)"
+status = "verified"
+
+# The client version number POST /login answers with (`lastVersion`). The client compares it with
+# its build tag (K94), so it belongs to the build: the build layer restates it for every build
+# (catalog/builds/<build>/http/facts.toml), and this base value is the one of the first cataloged
+# build.
+[[fact]]
+key = "http.login.last_version"
+value = 6
+source = "6 in every official /login response (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147); build-specific, restated by the build layer"
+status = "observed"
+
+# ---------------------------------------------------------------------------------------------
+# Values the login API writes into its bodies and headers (Task 19). The client shows the texts to
+# the player unchanged; the official ones are Turkish, our own two are English (user decision).
+
+# Content-Type of every JSON response.
+[[fact]]
+key = "http.response.content_type"
+value = "application/json; charset=utf-8"
+source = "response headers of the official /login response cached by the prototype (login-cache/*.json, `content-type`)"
+status = "observed"
+
+# `type` of a successful response.
+[[fact]]
+key = "http.outcome.success"
+value = "success"
+source = "`type` of every official success body (prototype logs/server_fullproxy2.log:128,147,160,175,193; login-cache/*.json)"
+status = "observed"
+
+# `type` of a refusal (ErrorEnvelope).
+[[fact]]
+key = "http.outcome.error"
+value = "error"
+source = "official refusals of /login (prototype logs/server_fullproxy.log:146,181)"
+status = "observed"
+
+# `nation` of an accepted /login: always 0 (catalog LoginResponse.nation, verified).
+[[fact]]
+key = "http.login.nation"
+value = 0
+source = "the official server sent 0 for an account whose characters are nation 1 (prototype logs/server_fullproxy3.log:147 and 175); the client assigns it without a branch (.superpowers/sdd/phase-1/peer-re-results.md \"Login API keys\")"
+status = "verified"
+
+# `redirect` of an accepted /login.
+[[fact]]
+key = "http.login.redirect"
+value = "authorized"
+source = "official /login responses (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147)"
+status = "observed"
+
+# `message` of an accepted /login.
+[[fact]]
+key = "http.login.message"
+value = "Giriş başarılı."
+source = "official /login responses (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147)"
+status = "observed"
+
+# `version` of the /pre-login response.
+[[fact]]
+key = "http.pre_login.api_version"
+value = 0.1
+source = "official /pre-login responses (prototype logs/server_fullproxy2.log:128, server_fullproxy3.log:128)"
+status = "observed"
+
+# `High` (load level) of every listed server. The mapping of other values to the label and the
+# load bar of the server list is not decoded (peer RE, .superpowers/sdd/phase-1/peer-re-results.md
+# "Login API keys").
+[[fact]]
+key = "http.servers.load_level"
+value = 3
+source = "`High` of both official servers (prototype logs/server_fullproxy2.log:160, server_fullproxy3.log:160)"
+status = "observed"
+
+# `Clan` of a character without a clan.
+[[fact]]
+key = "http.characters.no_clan"
+value = -1
+source = "catalog/http/endpoints.toml CharacterListEntry.clan_id range (-1 without a clan); prototype server/components/character-wire.js:386 with a clanless character"
+status = "observed"
+
+# Refusal of /login whose ticket is empty, forged or expired.
+[[fact]]
+key = "http.refusal.ticket_invalid"
+value = "Giriş bileti geçersiz veya süresi dolmuş olabilir, lütfen tekrar giriş yapınız."
+source = "official refusal of a /login with an empty ticket (prototype logs/server_fullproxy.log:144-146, 181)"
+status = "observed"
+
+# Refusal of /login: unknown name (auto_register off), wrong password, closed account.
+[[fact]]
+key = "http.refusal.credentials"
+value = "Geçersiz kullanıcı adı veya şifre."
+source = "prototype server/components/login-http-api.js:429,437; no official refusal of a wrong password was recorded"
+status = "guessed"
+
+# Refusal of a request without a valid login session (/servers, /characters).
+[[fact]]
+key = "http.refusal.not_logged_in"
+value = "Lütfen giriş yapınız."
+source = "prototype server/components/login-http-api.js:690-691,868 (the prototype states the official server answers so); no official response was recorded"
+status = "guessed"
+
+# Refusal of a path no endpoint has, or of a method the endpoint does not answer.
+[[fact]]
+key = "http.refusal.not_found"
+value = "İstek yaptığınız adres bulunamadı veya taşınmış olabilir."
+source = "prototype server/components/login-http-api.js:1038-1041; no official response was recorded"
+status = "guessed"
+
+# Refusal of a body that is not the endpoint's JSON object, or is larger than the body limit.
+[[fact]]
+key = "http.refusal.bad_request"
+value = "Invalid request."
+source = "our text (user decision 2026-12-09): no official response to a malformed body was recorded"
+status = "guessed"
+
+# Refusal when the server cannot answer (database or World unavailable).
+[[fact]]
+key = "http.refusal.server_error"
+value = "Server error, please try again later."
+source = "our text (user decision 2026-12-09): no official response to a server-side failure was recorded"
+status = "guessed"
+
+# `message` of the /logout response.
+[[fact]]
+key = "http.logout.message"
+value = "Logged out"
+source = "prototype server/components/login-http-api.js:624; the client never called /logout in a logged session"
+status = "guessed"
+
+# ---------------------------------------------------------------------------------------------
+# /create-character and /select-character (Task 28). The official /select-character message is
+# Turkish; the texts no official response shows are our own and English (user decision 2026-12-09).
+
+# `message` of an accepted /create-character. The client compares only `type`, then asks for the
+# character list again.
+[[fact]]
+key = "http.create_character.message"
+value = "Character created."
+source = "our text (user decision 2026-12-09): no official /create-character response was recorded; the client reads `type` and `message` (prototype data/character-creation-rules.json createRequest.response)"
+status = "guessed"
+
+# `message` of an accepted /select-character is this prefix, the `ZoneName` of the response, then
+# http.select_character.message_suffix.
+[[fact]]
+key = "http.select_character.message_prefix"
+value = "Lütfen bekleyiniz, "
+source = "official /select-character responses (prototype logs/server_fullproxy2.log:193, server_fullproxy3.log:193): `Lütfen bekleyiniz, <ZoneName> giriş yapılıyor..` with the ZoneName of the same body"
+status = "observed"
+
+# The end of the /select-character message, after the zone name.
+[[fact]]
+key = "http.select_character.message_suffix"
+value = " giriş yapılıyor.."
+source = "official /select-character responses (prototype logs/server_fullproxy2.log:193, server_fullproxy3.log:193)"
+status = "observed"
+
+# Refusal of /create-character: the name breaks the name rule (K97: 3 to 20 of A-Z a-z 0-9 _).
+[[fact]]
+key = "http.refusal.character_name_invalid"
+value = "This character name is not allowed."
+source = "our text (user decision 2026-12-09): no official refusal of a creation was recorded"
+status = "guessed"
+
+# Refusal of /create-character: a living character has the name (case ignored, K68).
+[[fact]]
+key = "http.refusal.character_name_taken"
+value = "This character name is already taken."
+source = "our text (user decision 2026-12-09): no official refusal of a creation was recorded"
+status = "guessed"
+
+# Refusal of /create-character: the account's four character slots are taken.
+[[fact]]
+key = "http.refusal.character_slots_full"
+value = "There is no free character slot."
+source = "our text (user decision 2026-12-09): no official refusal of a creation was recorded"
+status = "guessed"
+
+# Refusal of /create-character: the account's characters belong to the other nation.
+[[fact]]
+key = "http.refusal.character_nation_mismatch"
+value = "Your account belongs to the other nation."
+source = "our text (user decision 2026-12-09): no official refusal of a creation was recorded"
+status = "guessed"
+
+# Refusal of /create-character: the race, nation, class or appearance cannot be created (Kurian,
+# K45; values the character creator never sends).
+[[fact]]
+key = "http.refusal.character_not_creatable"
+value = "This character cannot be created."
+source = "our text (user decision 2026-12-09): no official refusal of a creation was recorded; prototype server/components/character-creation.js refuses an uncreatable class with its own text"
+status = "guessed"
+
+# Refusal of /select-character: the ticket's character is not a character of the session's account.
+[[fact]]
+key = "http.refusal.character_not_found"
+value = "Character not found."
+source = "our text (user decision 2026-12-09); the prototype refuses the same case with its own text (server/components/login-http-api.js /select-character); no official refusal was recorded"
+status = "guessed"
+
+# Refusal of /select-character: no instance here runs the character's zone.
+[[fact]]
+key = "http.refusal.zone_unavailable"
+value = "The character's zone is not available."
+source = "our text (user decision 2026-12-09): no official refusal of a selection was recorded"
+status = "guessed"
+
+# Refusal of /select-character: every channel of the character's zone is full.
+[[fact]]
+key = "http.refusal.zone_full"
+value = "The zone is full, please try again later."
+source = "our text (user decision 2026-12-09): no official refusal of a selection was recorded"
+status = "guessed"
+
+# Refusal of /select-character: a second selection of the account within the selection interval.
+[[fact]]
+key = "http.refusal.select_too_soon"
+value = "Please wait a moment and try again."
+source = "our text (user decision 2026-12-09): the selection limit is ours (ro-login config::SELECT_MIN_INTERVAL)"
+status = "guessed"
+
+# Claim `is_login` of the session token and the character ticket.
+[[fact]]
+key = "http.token.is_login"
+value = true
+source = "every official session token and character ticket (prototype logs/server_fullproxy2.log:147,189, server_fullproxy3.log:147,189); decision K123"
+status = "observed"
+
+# Claim `mobile_login` of the session token and the character ticket (0 = the game client).
+[[fact]]
+key = "http.token.mobile_login"
+value = 0
+source = "every official session token and character ticket (prototype logs/server_fullproxy2.log:147,189, server_fullproxy3.log:147,189); decision K123"
+status = "observed"
+
+# Claim `security` of the session token and the character ticket: empty, no two-factor login.
+[[fact]]
+key = "http.token.security"
+value = ""
+source = "empty in every official session token and character ticket (prototype logs/server_fullproxy2.log:147,189, server_fullproxy3.log:147,189); decision K123 (no two-factor login)"
+status = "observed"
+
+# Random bytes of a character's `world_route` claim (64 lower-case hexadecimal characters).
+[[fact]]
+key = "http.token.world_route_bytes"
+value = 32
+source = "64 lower-case hexadecimal characters in every official character ticket (prototype logs/server_fullproxy2.log:189,191, server_fullproxy3.log:189,191); decision K123: random bytes, stored per character and instance"
+status = "guessed"

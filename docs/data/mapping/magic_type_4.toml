@@ -1,0 +1,231 @@
+# COMMENT ON TABLE content.magic_type_4: Rise: MAGIC_TYPE4; buffs and debuffs
+target = "content.magic_type_4"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE4.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE4) and SDK struct MAGIC_TYPE4; meanings in docs/data/tables/magic_type_4.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE4.jsonl"
+table = "MAGIC_TYPE4"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "buff_type"
+source = "BuffType"
+ty = "integer"
+note = "enum unresolved"
+
+[[column]]
+target = "radius"
+source = "Radius"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "duration_seconds"
+source = "Duration"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "attack_speed_percent"
+source = "AttackSpeed"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "movement_speed_percent"
+source = "Speed"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "defense"
+source = "AC"
+ty = "integer"
+
+[[column]]
+target = "defense_percent"
+source = "ACPct"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "attack"
+source = "Attack"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "32 of 33 descriptions: 120 = \"+20%\"; the 13 other rows do not fit, so the unit depends on buff_type"
+
+[[column]]
+target = "magic_attack"
+source = "MagicAttack"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "14 of 17 descriptions; the unit depends on buff_type"
+
+[[column]]
+target = "maximum_health"
+source = "MaxHP"
+ty = "integer"
+
+[[column]]
+target = "maximum_health_percent"
+source = "MaxHPPct"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "maximum_mana"
+source = "MaxMP"
+ty = "integer"
+
+[[column]]
+target = "maximum_mana_percent"
+source = "MaxMPPct"
+ty = "integer"
+unit = "percent_x1"
+status = "guessed"
+basis = "whether 0 and 100 both mean unchanged is open"
+
+[[column]]
+target = "hit_rate"
+source = "HitRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "10 rows differ from 100, one description agrees"
+
+[[column]]
+target = "avoid_rate"
+source = "AvoidRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "17 rows are neither 0 nor 100"
+
+[[column]]
+target = "strength"
+source = "Str"
+ty = "integer"
+
+[[column]]
+target = "stamina"
+source = "Sta"
+ty = "integer"
+
+[[column]]
+target = "dexterity"
+source = "Dex"
+ty = "integer"
+
+[[column]]
+target = "intelligence"
+source = "Intel"
+ty = "integer"
+
+[[column]]
+target = "charisma"
+source = "Cha"
+ty = "integer"
+
+[[column]]
+target = "fire_resistance"
+source = "FireR"
+ty = "integer"
+
+[[column]]
+target = "cold_resistance"
+source = "ColdR"
+ty = "integer"
+
+[[column]]
+target = "lightning_resistance"
+source = "LightningR"
+ty = "integer"
+
+[[column]]
+target = "magic_resistance"
+source = "MagicR"
+ty = "integer"
+
+[[column]]
+target = "disease_resistance"
+source = "DiseaseR"
+ty = "integer"
+
+[[column]]
+target = "poison_resistance"
+source = "PoisonR"
+ty = "integer"
+
+[[column]]
+target = "experience_percent"
+source = "ExpPct"
+ty = "integer"
+unit = "percent_x1"
+status = "guessed"
+basis = "33 of 34 descriptions name the bonus; the form per buff type is open"
+
+[[column]]
+target = "special_amount"
+source = "SpecialAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "38 of 63 descriptions name it; no common unit"
+
+[[column]]
+target = "special_warrior_amount"
+source = "SpecialWarriorAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "column name; 0, 95, 100 or 105, always the same value in all five columns"
+
+[[column]]
+target = "special_rogue_amount"
+source = "SpecialRogueAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "column name; 0, 95, 100 or 105, always the same value in all five columns"
+
+[[column]]
+target = "special_mage_amount"
+source = "SpecialMageAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "column name; 0, 95, 100 or 105, always the same value in all five columns"
+
+[[column]]
+target = "special_priest_amount"
+source = "SpecialPriestAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "column name; 0, 95, 100 or 105, always the same value in all five columns"
+
+[[column]]
+target = "special_priest_attacker_amount"
+source = "SpecialPriestAttackerAmount"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "column name; 0, 95, 100 or 105, always the same value in all five columns"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 5

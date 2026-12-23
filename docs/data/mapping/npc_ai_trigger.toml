@@ -1,0 +1,77 @@
+target = "content.npc_ai_trigger"
+kind = "imported"
+status = "verified"
+basis = "data/database/monster-info.jsonl: MonsterInfoDb DataTable (row struct MonsterStructe) from the client paks, 1104 rows = 1104 in the live client (authoritative-source-map 9c)"
+key = ["row_name", "behavior_configuration", "trigger_list", "trigger_index"]
+
+[[source]]
+file = "data/database/monster-info.jsonl"
+no_table_reason = "MonsterInfoDb DataTable (pak), flattened by the Node peer; not a client schema table"
+extractor = "monster_info"
+params = { part = "npc_ai_trigger" }
+
+[[column]]
+target = "row_name"
+source = "RowName"
+ty = "text"
+
+[[column]]
+target = "npc_id"
+source = "NpcId"
+ty = "integer"
+
+[[column]]
+target = "behavior_configuration"
+source = "Config"
+ty = "text"
+
+[[column]]
+target = "trigger_list"
+source = "TriggerList"
+ty = "text"
+
+[[column]]
+target = "trigger_index"
+source = "TriggerIndex"
+ty = "smallint"
+
+[[column]]
+target = "actor_tag"
+source = "ActorTag"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "behavior_to"
+source = "BehaviorTo"
+ty = "smallint"
+enum = "Enum_BehaviorType"
+note = "value of the Blueprint enum Enum_BehaviorType (entries are named NewEnumeratorN); each behaviour config carries its own kind with the value of EAIBehaviorType (Idle 0 ... Investigate 9), see the table document"
+
+[[column]]
+target = "distance"
+source = "Distance"
+ty = "real"
+nullable = true
+
+[[column]]
+target = "line_of_sight"
+source = "LineOfSight"
+ty = "boolean"
+nullable = true
+
+[[column]]
+target = "scan_type"
+source = "ScanType"
+ty = "smallint"
+nullable = true
+enum = "Enum_ScanType"
+note = "Tag 0, TagDusman 1, TagDost 2, Dusman 3, Dost 4: names of the Blueprint enum asset's display names (docs/phase-3/enum-review.md 4.1)"
+
+[[column]]
+target = "message_tag"
+source = "MessageTag"
+ty = "smallint"
+nullable = true
+enum = "Enum_MessageTag"
+note = "Talk 0, Lure 1, Threat 2, Damage 3, Help 4: names of the Blueprint enum asset's display names (docs/phase-3/enum-review.md 4.1)"

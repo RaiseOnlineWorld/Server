@@ -1,0 +1,44 @@
+target = "content.specific_title_bonus"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK SPESIFIC_TITLE_BONUS"
+key = ["specific_title_bonus_id"]
+
+[[source]]
+file = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl"
+table = "SPESIFIC_TITLE_BONUS"
+
+[[source.ignored]]
+source = "bonus"
+reason = "JSON list; stored row by row in content.specific_title_bonus_effect"
+
+[[column]]
+target = "specific_title_bonus_id"
+source = "Id"
+ty = "integer"
+
+[[column]]
+target = "title"
+source = "title"
+ty = "text"
+
+[[column]]
+target = "rank_index"
+source = "rank_idx"
+ty = "integer"
+
+[[column]]
+target = "rank_type"
+source = "rank_type"
+ty = "integer"
+enum = "EPlayerRankingGroups"
+
+[[column]]
+target = "description"
+source = "description"
+ty = "text"
+
+[[column]]
+target = "status"
+source = "status"
+ty = "integer"

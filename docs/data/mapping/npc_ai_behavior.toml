@@ -1,0 +1,98 @@
+target = "content.npc_ai_behavior"
+kind = "imported"
+status = "verified"
+basis = "data/database/monster-info.jsonl: MonsterInfoDb DataTable (row struct MonsterStructe) from the client paks, 1104 rows = 1104 in the live client (authoritative-source-map 9c)"
+key = ["row_name", "behavior_configuration"]
+
+[[source]]
+file = "data/database/monster-info.jsonl"
+no_table_reason = "MonsterInfoDb DataTable (pak), flattened by the Node peer; not a client schema table"
+extractor = "monster_info"
+params = { part = "npc_ai_behavior" }
+
+[[column]]
+target = "row_name"
+source = "RowName"
+ty = "text"
+
+[[column]]
+target = "npc_id"
+source = "NpcId"
+ty = "integer"
+
+[[column]]
+target = "behavior_configuration"
+source = "Config"
+ty = "text"
+
+[[column]]
+target = "behavior_type"
+source = "BehaviorType"
+ty = "smallint"
+enum = "Enum_BehaviorType"
+note = "value of the Blueprint enum Enum_BehaviorType (entries are named NewEnumeratorN); each behaviour config carries its own kind with the value of EAIBehaviorType (Idle 0 ... Investigate 9), see the table document"
+
+[[column]]
+target = "ascending_order_animation"
+source = "AscendingOrderAnim"
+ty = "boolean"
+
+[[column]]
+target = "delay_behavior_to"
+source = "DelayTrigger.BehaviorTo"
+ty = "smallint"
+enum = "Enum_BehaviorType"
+note = "value of the Blueprint enum Enum_BehaviorType (entries are named NewEnumeratorN); each behaviour config carries its own kind with the value of EAIBehaviorType (Idle 0 ... Investigate 9), see the table document"
+
+[[column]]
+target = "delay"
+source = "DelayTrigger.Delay"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "delay_random_deviation"
+source = "DelayTrigger.RandomDeviation"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "movement_speed"
+source = "MovementSpeed"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "prioritize_list"
+source = "PrioritizeList"
+ty = "boolean"
+
+[[column]]
+target = "random_animation"
+source = "RandomAnim"
+ty = "boolean"
+
+[[column]]
+target = "scan_type"
+source = "ScanType"
+ty = "smallint"
+enum = "Enum_ScanType"
+note = "Tag 0, TagDusman 1, TagDost 2, Dusman 3, Dost 4: names of the Blueprint enum asset's display names (docs/phase-3/enum-review.md 4.1)"
+
+[[column]]
+target = "target_tag_1"
+source = "TargetTags.0"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "target_tag_2"
+source = "TargetTags.1"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "animation_count"
+source = "Animations.Num"
+ty = "smallint"
+note = "length of the config's Animations list (AnimMontage references, client presentation, not imported); the s2c 0x26 index of a basic swing selects into the AttackMelee config's list (G-P3-70, docs/phase-3/npc-attack-montage-count.md)"

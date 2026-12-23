@@ -1,0 +1,153 @@
+# Phase 3 Task 17 (pre-flight M5): the loot box, a replicated Blueprint actor (docs/phase-3/blockers.md
+# R3-04). Its RepLayout is the 15 AActor commands (classes/actor.toml, copied here) and the three
+# replicated properties the class owns.
+
+[[class]]
+name = "DropBox_C"
+path = "/Game/MMO/Blueprints/DropBox/DropBox.DropBox_C"
+phase = 3
+source = "dump-20261204-193545-Ingame.jsonl: path, super NativeSafeGarbageActor; the replicated properties (CPF_Net) of DropBox_C are the AActor ones and the three it owns, BoxType (ByteProperty without an enum), OwnerID (StrProperty), OwnerParty (IntProperty), in that declaration order; the export checksum proves the order and that the super class owns none: every archetype export Default__DropBox_C of the official captures carries 0xd9acb8d3, the AActor checksum 0x295e1466 folded with [BoxType uint8, OwnerID FString, OwnerParty int32] in that order by the G-P1-06 algorithm (docs/phase-1/blockers.md; any other order gives another value), so FRepLayout::InitFromClass numbers them 16, 17, 18 after the 15 AActor commands (RepLayout.cpp:6104; ro-pcap walk-zone, Phase 3 Task 17: the 2026-12-12 official session, 117 opens, and the 2026-12-06 capture proxy-20261206-195717, 3 opens). A dynamic actor: each box is opened with spawn information and closed by a plain close bunch, reason Destroyed when its life ends and Relevancy when it leaves the viewer (docs/phase-3/official-session-mining.md §12). The spawn information of the captured opens: the archetype Default__DropBox_C, the level, a location and a rotation, no scale and no velocity; the initial tape carries the roles, Instigator, OwnerID and OwnerParty (tests/golden/2026-12-04/phase3/official/udp-opens.jsonl). The members the class does not replicate (BoxOwnerNPC, BoxInventory, LootRights, FareOver, OpenTime, BoxLife, IsHideLoot, PlayerSpecialItem) are server-side Blueprint state and are not catalogued here."
+status = "verified"
+
+[[class.fields]]
+name = "bReplicateMovement"
+type = "bool"
+meaning = "Actor replicates ReplicatedMovement"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bHidden"
+type = "bool"
+meaning = "Actor hidden in game"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bTearOff"
+type = "bool"
+meaning = "Actor torn off (no further replication)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bCanBeDamaged"
+type = "bool"
+meaning = "Actor can take damage"
+value_source = "cdo"
+
+[[class.fields]]
+name = "RemoteRole"
+type = "enum:ENetRole"
+bits = 3
+meaning = "ENetRole the receiving client holds after role swap"
+value_source = "role:remote"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachParent"
+type = "object"
+cond = "custom"
+meaning = "Attach parent actor"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.LocationOffset"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach location offset"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RelativeScale3D"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach relative scale"
+unit = "ratio"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RotationOffset"
+type = "rotator"
+cond = "custom"
+meaning = "Attach rotation offset"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachSocket"
+type = "fname"
+cond = "custom"
+meaning = "Attach socket name"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachComponent"
+type = "object"
+cond = "custom"
+meaning = "Attach component"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "ReplicatedMovement"
+type = "rep_movement"
+cond = "simulated_or_physics"
+quantization = { location = "round_whole_number", velocity = "round_whole_number", rotation = "byte_components" }
+meaning = "Location/rotation/velocity snapshot (FRepMovement)"
+value_source = "world:ReplicatedMovement"
+note = "replication condition COND_SimulatedOrPhysics: ActorReplication.cpp:580-581; active only while the actor replicates movement (Actor.cpp:2049); no capture sends it for these classes; `quantization`: the FRepMovement defaults (ReplicatedState.cpp:24-37); a class can change them in its defaults"
+
+[[class.fields]]
+name = "Owner"
+type = "object"
+meaning = "Owning actor (PlayerController for pawns/player state)"
+value_source = "ref:Owner"
+
+[[class.fields]]
+name = "Role"
+type = "enum:ENetRole"
+bits = 3
+meaning = "Server-side ENetRole (Authority); client swaps with RemoteRole"
+value_source = "role:authority"
+
+[[class.fields]]
+name = "Instigator"
+type = "object"
+meaning = "Instigating pawn: the monster whose death spawned the box"
+value_source = "ref: the dead monster's actor"
+status = "observed"
+note = "Phase 3 Task 17 (ro-pcap walk-zone): every captured opening of a box carries it; in the 38 of 120 where the viewer had a channel of the actor, it is a BP_NPC_Base_C actor"
+
+[[class.fields]]
+name = "BoxType"
+type = "u8"
+meaning = "the box mode the monster's death hands to the box: NpcTable.m_iItem as OnNpcDropBoxSpawn's BoxType (0 one roll for the owner, above 0 one roll per player around the corpse)"
+unit = "code"
+range = "0..=255; never sent in the 120 captured opens (the default 0)"
+value_source = "none: the writer leaves it at its default 0, as every captured box"
+status = "guessed"
+note = "Phase 3 Task 17: the ByteProperty carries no enum (dump). That the Blueprint copies the event's BoxType parameter (docs/phase-3/formulas-progression-loot.md 5.1: OnNpcDropBoxSpawn(BoxType = npc.i32[+0xF2C], the box mode of NpcTable.m_iItem)) into this property is a reading: the box's Blueprint graph is not in the executable (fpl 5.5). The property is catalogued for the RepLayout (its handle is proven by the class checksum); no captured box sent it"
+
+[[class.fields]]
+name = "OwnerID"
+type = "fstring"
+meaning = "the name of the box's owner: the loot owner's character name (pBoxPlayer, docs/phase-3/formulas-progression-loot.md 5.1)"
+value_source = "character: name of the loot owner"
+status = "observed"
+note = "Phase 3 Task 17 (ro-pcap walk-zone): every one of the 120 captured box opens carries it (4 to 12 characters, never digits only); in all 27 boxes of the observation character's own kills it equals the PlayerNamePrivate of the character's own player state, which the official server replicates to its owner only. A player's name: logged as its length only (K125), and replaced in the fixtures"
+
+[[class.fields]]
+name = "OwnerParty"
+type = "i32"
+meaning = "the party of the box's owner, -1 when the owner is in no party"
+unit = "id"
+range = "-1 = no party; captured -1, 299, 305, 389"
+value_source = "party: id of the loot owner's party, or -1"
+status = "observed"
+note = "Phase 3 Task 17 (ro-pcap walk-zone): every captured opening of a box carries it; -1 on all boxes of the solo observation character, a party number on boxes of other players; the members of that party may loot (LootPlayerList, docs/phase-3/formulas-progression-loot.md 5.5)"

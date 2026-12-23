@@ -1,0 +1,5 @@
+topic,item,value,unit,certainty,source,note
+reset,daily entry reset,12:00,time_gmt3,OFFICIAL,PN3.3.1,Kaleb also PN 8.0.0
+access,premium needed,yes,yes_no,OFFICIAL,Shop,"""Access to dungeons"" is a benefit of every premium, Elite included"
+group,starts at,8,players,OFFICIAL,PN4.0.0,
+entries,spent when,the dungeon map is reached,rule,OFFICIAL,PN2.0.8,

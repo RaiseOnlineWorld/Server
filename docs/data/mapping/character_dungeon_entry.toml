@@ -1,0 +1,26 @@
+target = "game.character_dungeon_entry"
+kind = "dynamic"
+status = "guessed"
+basis = "fields verified (SDK); that counter counts daily entries is inferred from DUNGEON_INFO.DailyLimit and clientResetDungeonDailyLimit"
+origin = "SDK Dungeon_Characters_Info (PlayerControllerNative.DungeonCharacterInfoDb); DUNGEON_INFO.DailyLimit"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "verified"
+basis = "owner of the array"
+note = "Character (foreign key, 14a)"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+original = "ZonePort"
+status = "verified"
+basis = "int32"
+note = "Dungeon (14g content.dungeon, whose key is the same ZoneMainPort = ZonePort = zone number: 8000, 9000 …)"
+
+[[column]]
+target = "entry_count"
+ty = "integer"
+original = "counter"
+note = "Entries since the last reset. Basis: meaning inferred"

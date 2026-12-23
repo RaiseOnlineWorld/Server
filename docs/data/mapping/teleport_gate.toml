@@ -1,0 +1,48 @@
+target = "content.teleport_gate"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Zone/DT_TeleportGateInfoDB (row struct GateTeleportInfoDT, SDK)"
+key = ["gate_name"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Zone/DT_TeleportGateInfoDB", row_struct = "GateTeleportInfoDT", key_field = "Name", assert_default = "PlayerTown", drop = "Warning|Texture|Texture_Button_Active|Texture_Button_Passive|TeleportInfo|TeleportInfoTR|MapButtonDesc=texts and images of the teleport window, client UI only" }
+
+[[column]]
+target = "gate_name"
+source = "_row"
+ty = "text"
+note = "row key = Name = GateName of the PlayerTown actor in the level (destination point)"
+
+[[column]]
+target = "minimum_level"
+source = "MinLevel"
+ty = "integer"
+
+[[column]]
+target = "maximum_level"
+source = "MaxLevel"
+ty = "integer"
+
+[[column]]
+target = "zone_id"
+source = "LevelNumber"
+ty = "integer"
+note = "LevelNumber: zone number of the destination (7000 Dorion, 1000, 2000, ...); 0 for 15 villages and camps inside a zone. Checked reference to the server-owned content.zone_definition (14f): the loader and the import report check it; no database key (R-DATA-4), 0 means no own zone"
+
+[[column]]
+target = "teleport_cost"
+source = "TeleportCost"
+ty = "bigint"
+status = "guessed"
+basis = "value verified (SDK int32); the currency (gold) is read from the teleport window and the clan Marketplace text, not from a client check"
+note = "bigint by N-16 (money)"
+
+[[reference]]
+from = "zone_id"
+to = "content.zone_definition(zone_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

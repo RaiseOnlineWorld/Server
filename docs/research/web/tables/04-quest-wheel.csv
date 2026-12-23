@@ -1,0 +1,21 @@
+list,row,target_as_on_forum,reward_as_on_forum,time_limit_hours,player_kills,source
+solo,1,"NecroMancer 50, Player Kill 20x",2x Epic Upgrade Scroll,4,20,F21027
+solo,2,"Black Mummy 50, Player Kill 25x",2x Unique Upgrade Scroll,4,25,F21027
+solo,3,"Black Mummy 50, Player Kill 35x",3x Unique Upgrade Scroll,4,35,F21027
+solo,4,Manticlaw 2x / 30 Player Kill,1x Royal Chest,4,30,F21027
+solo,5,FrostFist & FireFist 4x / 30 Kill,1x Red Crystal,4,30,F21027
+solo,6,FrostFist & FireFist 4x / 20 Kill,1x Yellow Crystal,4,20,F21027
+solo,7,25 Player Kill,1x Dorion Sigl,4,25,F21027
+solo,8,1x /BloodSpiler & CentarCheftain & Chupabat &CobraKing & LizardDragon / 20 Kill,1x Golden Jade Chest 1x,4,20,F21027
+solo,9,Overlord & Naiad & Phonix &RazorClaw & SpiderQueen 1x / 20 Kill,1x Epic Rune,4,20,F21027
+solo,10,"Manticlaw 5x , BloodSpiler & CentarCheftain & Chupabat &CobraKing & LizardDragon 1x , 25 Kill","2x Epic Upgrade Scroll, 2x Unique Upgrade Scroll, 1x Glory Chest",4,25,F21027
+party,1,"NecroMancer 100, Player Kill 40x",4x Epic Upgrade Scroll,4,40,F21027
+party,2,"Black Mummy 100, Player Kill 50x",4x Unique Upgrade Scroll,4,50,F21027
+party,3,"Black Mummy 100, Player Kill 50x",3x Unique Upgrade Scroll,4,50,F21027
+party,4,Manticlaw 4x / 60 Player Kill,1x Royal Chest,4,60,F21027
+party,5,FrostFist & FireFist 6x / 60 Kill,1x Onyx Crystal,4,60,F21027
+party,6,FrostFist & FireFist 6x / 40 Kill,1x Red Crystal,4,40,F21027
+party,7,50 Player Kill,2x Dorion Sigil,4,50,F21027
+party,8,BloodSpiler & CentarCheftain & Chupabat &CobraKing & LizardDragon 1x / 40 Kill,1x Celestial Chest,4,40,F21027
+party,9,Overlord & Naiad & Phonix &RazorClaw & SpiderQueen 1x / 40 Kill,1x Epic Rune,4,40,F21027
+party,10,"Manticlaw 5x , BloodSpiler & CentarCheftain & Chupabat &CobraKing & LizardDragon 1x , 50 Kill","3x Epic Upgrade Scroll , 3x Unique Scroll , Glory Chest 1x",4,50,F21027

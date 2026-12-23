@@ -1,0 +1,61 @@
+target = "content.fishing_rod"
+kind = "imported"
+status = "verified"
+basis = "29 MMOFishEquip data assets exported read-only from the paks; SDK MMOFishEquip"
+key = ["fishing_rod_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "MMOFishEquip", fields = "ItemId=0|ItemLevel=0|MinWatchFishTime=10|MaxWatchFishTime=15|WachSpeedBonus=0|RateBonus=0|XpBonus=0" }
+
+[[column]]
+target = "fishing_rod_asset"
+source = "_asset"
+ty = "text"
+note = "object path; fishing areas list allowed rods by it"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+note = "rod item (FK item)"
+
+[[column]]
+target = "item_level"
+source = "ItemLevel"
+ty = "smallint"
+note = "rod level (1, 10, 20, 30, 40)"
+
+[[column]]
+target = "minimum_watch_fish_time"
+source = "MinWatchFishTime"
+ty = "real"
+unit = "unresolved"
+note = "start of the catch time window; absent in BigRodLevel3 and Enhanced_BigRodLevel3 = native default 10.0 (between the 12-18 of level 2 and the 8-12 of level 4)"
+
+[[column]]
+target = "maximum_watch_fish_time"
+source = "MaxWatchFishTime"
+ty = "real"
+unit = "unresolved"
+note = "end of the catch time window; absent in the same 2 rods = native default 15.0"
+
+[[column]]
+target = "watch_speed_bonus"
+source = "WachSpeedBonus"
+ty = "real"
+note = "Rise WachSpeedBonus (typo of Watch); set in 3 rods, else 0"
+
+[[column]]
+target = "rate_bonus"
+source = "RateBonus"
+ty = "real"
+note = "Rise RateBonus; set in 13 rods, else 0"
+
+[[column]]
+target = "experience_bonus"
+source = "XpBonus"
+ty = "real"
+note = "Rise XpBonus; set in 13 rods, else 0"

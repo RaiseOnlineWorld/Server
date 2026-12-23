@@ -1,0 +1,268 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_id, code, name, module, room_type, zone_id, run_mode, minimum_level,\n               maximum_level, minimum_battle_point, duration_minutes, preparation_minutes,\n               pause_minutes, winning_score, priority, exclusive_group,\n               rule_override::text AS \"rule_override!\", configuration::text AS \"configuration!\",\n               configuration_version, is_enabled, row_status, row_basis\n           FROM content.event_definition",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "module",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "module"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "room_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "room_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "run_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "run_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_battle_point",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "minimum_battle_point"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "duration_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "duration_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "preparation_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "preparation_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "pause_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "pause_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "winning_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "winning_score"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "priority",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "exclusive_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "exclusive_group"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "rule_override!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "configuration!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "configuration_version",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "configuration_version"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "is_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "row_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "row_status"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "row_basis",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_definition",
+            "name": "row_basis"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9a934767b1707f3c0d8649b455e1bf4ddbb7646ad7515038bd4e28cbe9044dc3"
+}

@@ -1,0 +1,319 @@
+{
+ "comment": "Enum member names with their FName number (task 14E-3, docs/tools/ro-uexport.md section 9): every member of a native enum whose FName number is not 0, as UE displays it, applied to the usmap enums before decoding. `aliases` lists values two members share where the usmap keeps the other member (expected usmap name); any other mismatch, or an enum that still gives one name to several values, stops the export. Re-read on every client patch (K36) together with native-defaults.json.",
+ "enums": {
+  "ACLRotationFormat": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/ACLPlugin.ACLRotationFormat",
+   "names": {
+    "0": "ACLRF_Quat_128",
+    "1": "ACLRF_QuatDropW_96"
+   }
+  },
+  "ACLVectorFormat": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/ACLPlugin.ACLVectorFormat",
+   "names": {
+    "0": "ACLVF_Vector3_96"
+   }
+  },
+  "EApvMediaBitDepth": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/ApvMedia.EApvMediaBitDepth",
+   "names": {
+    "10": "BitDepth_10",
+    "12": "BitDepth_12"
+   }
+  },
+  "EApvMediaColorTransfer": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/ApvMedia.EApvMediaColorTransfer",
+   "names": {
+    "11": "Iec61966_2_4",
+    "13": "Iec61966_2_1",
+    "14": "Bt2020_10",
+    "15": "Bt2020_12"
+   }
+  },
+  "EApvMediaProfile": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/ApvMedia.EApvMediaProfile",
+   "names": {
+    "0": "YCbCr422_10",
+    "1": "YCbCr422_12",
+    "2": "YCbCr444_10",
+    "3": "YCbCr444_12",
+    "4": "YCbCr4444_10",
+    "5": "YCbCr4444_12",
+    "6": "YCbCr400_10"
+   }
+  },
+  "EPixelFormat": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/CoreUObject.EPixelFormat",
+   "names": {
+    "64": "PF_PLATFORM_HDR_0",
+    "65": "PF_PLATFORM_HDR_1",
+    "66": "PF_PLATFORM_HDR_2"
+   }
+  },
+  "EDatasmithImportLightmapMax": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/DatasmithContent.EDatasmithImportLightmapMax",
+   "names": {
+    "0": "LIGHTMAP_64",
+    "1": "LIGHTMAP_128",
+    "2": "LIGHTMAP_256",
+    "3": "LIGHTMAP_512",
+    "4": "LIGHTMAP_1024",
+    "5": "LIGHTMAP_2048",
+    "6": "LIGHTMAP_4096"
+   }
+  },
+  "EDatasmithImportLightmapMin": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/DatasmithContent.EDatasmithImportLightmapMin",
+   "names": {
+    "0": "LIGHTMAP_16",
+    "1": "LIGHTMAP_32",
+    "2": "LIGHTMAP_64",
+    "3": "LIGHTMAP_128",
+    "4": "LIGHTMAP_256",
+    "5": "LIGHTMAP_512"
+   }
+  },
+  "EMaterialFeatureLevel": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Engine.EMaterialFeatureLevel",
+   "names": {
+    "1": "ES3_1"
+   }
+  },
+  "ERayTracingGroupCullingPriority": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Engine.ERayTracingGroupCullingPriority",
+   "names": {
+    "1": "CP_1",
+    "2": "CP_2",
+    "3": "CP_3",
+    "5": "CP_5",
+    "6": "CP_6",
+    "7": "CP_7"
+   }
+  },
+  "ERendererStencilMask": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Engine.ERendererStencilMask",
+   "names": {
+    "1": "ERSM_255",
+    "2": "ERSM_1",
+    "3": "ERSM_2",
+    "4": "ERSM_4",
+    "5": "ERSM_8",
+    "6": "ERSM_16",
+    "7": "ERSM_32",
+    "8": "ERSM_64",
+    "9": "ERSM_128"
+   }
+  },
+  "ESoundWaveFFTSize": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Engine.ESoundWaveFFTSize",
+   "names": {
+    "0": "VerySmall_64",
+    "1": "Small_256",
+    "2": "Medium_512",
+    "3": "Large_1024",
+    "4": "VeryLarge_2048"
+   }
+  },
+  "ETextureRenderTargetSampleCount": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Engine.ETextureRenderTargetSampleCount",
+   "names": {
+    "0": "RTSC_1",
+    "1": "RTSC_2",
+    "2": "RTSC_4",
+    "3": "RTSC_8"
+   }
+  },
+  "EMediaSoundComponentFFTSize": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/MediaAssets.EMediaSoundComponentFFTSize",
+   "names": {
+    "0": "Min_64",
+    "1": "Small_256",
+    "2": "Medium_512",
+    "3": "Large_1024"
+   }
+  },
+  "EMoviePipelineMP4EncodeLevel": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/MovieRenderPipelineMP4Encoder.EMoviePipelineMP4EncodeLevel",
+   "names": {
+    "11": "Level1_1",
+    "12": "Level1_2",
+    "13": "Level1_3",
+    "21": "Level2_1",
+    "22": "Level2_2",
+    "31": "Level3_1",
+    "32": "Level3_2",
+    "41": "Level4_1",
+    "42": "Level4_2",
+    "51": "Level5_1",
+    "52": "Level5_2"
+   }
+  },
+  "ENDISkelMesh_GpuUniformSamplingFormat": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Niagara.ENDISkelMesh_GpuUniformSamplingFormat",
+   "names": {
+    "1": "Limited_24_8",
+    "2": "Limited_23_9"
+   }
+  },
+  "EOceanologyGerstnerWaveSummarize": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/Oceanology_Plugin.EOceanologyGerstnerWaveSummarize",
+   "names": {
+    "0": "Waves_4",
+    "1": "Waves_8",
+    "2": "Waves_12",
+    "3": "Waves_16",
+    "4": "Waves_20"
+   }
+  },
+  "EAuctionHouseErrorCode": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/RiseOnline.EAuctionHouseErrorCode",
+   "names": {
+    "23": "Hash_Object_String_1",
+    "24": "Hash_Object_String_2"
+   }
+  },
+  "EGameLevelNameGroup": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/RiseOnline.EGameLevelNameGroup",
+   "names": {
+    "18": "NarunTower_Floor_1",
+    "19": "NarunTower_Floor_2",
+    "20": "NarunTower_Floor_3",
+    "21": "NarunTower_Floor_4",
+    "22": "NarunTower_Floor_5",
+    "23": "NarunTower_Floor_6",
+    "24": "NarunTower_Floor_7",
+    "25": "NarunTower_Floor_8",
+    "26": "NarunTower_Floor_9",
+    "27": "NarunTower_Floor_10",
+    "28": "NarunTower_Floor_11",
+    "29": "NarunTower_Floor_12",
+    "30": "NarunTower_Floor_13",
+    "31": "NarunTower_Floor_14",
+    "32": "NarunTower_Floor_15",
+    "33": "NarunTower_Floor_16",
+    "34": "NarunTower_Floor_17",
+    "35": "NarunTower_Floor_18",
+    "36": "NarunTower_Floor_19",
+    "37": "NarunTower_Floor_20"
+   }
+  },
+  "ELaunchBrowserURLType": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/RiseOnline.ELaunchBrowserURLType",
+   "names": {
+    "7": "URLOtherType_1",
+    "8": "URLOtherType_2",
+    "9": "URLOtherType_3",
+    "10": "URLOtherType_4",
+    "11": "URLOtherType_5",
+    "12": "URLOtherType_6",
+    "13": "URLOtherType_7",
+    "14": "URLOtherType_8",
+    "15": "URLOtherType_9",
+    "16": "URLOtherType_10"
+   }
+  },
+  "ESkyDataPreset": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/RiseOnline.ESkyDataPreset",
+   "names": {
+    "1": "Midnight_FromTOD_0",
+    "2": "SunRise_FromTOD_6",
+    "3": "Noon_FromTOD_12",
+    "4": "SunSet_FromTOD_18"
+   }
+  },
+  "PlayerResHpType": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/RiseOnline.PlayerResHpType",
+   "names": {
+    "6": "Player_USER_IS_FARM_1",
+    "7": "Player_USER_IS_FARM_2",
+    "8": "Player_USER_IS_FARM_3",
+    "9": "Player_USER_IS_FARM_4",
+    "10": "Player_USER_IS_FARM_5"
+   }
+  },
+  "ESlatePostRT": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/SlateCore.ESlatePostRT",
+   "names": {
+    "1": "ESlatePostRT_0",
+    "2": "ESlatePostRT_1",
+    "4": "ESlatePostRT_2",
+    "8": "ESlatePostRT_3",
+    "16": "ESlatePostRT_4"
+   }
+  },
+  "EWaveTableBitDepth": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/WaveTable.EWaveTableBitDepth",
+   "names": {
+    "0": "PCM_16"
+   }
+  },
+  "EWaveTableResolution": {
+   "status": "verified",
+   "source": "memory dump RiseOnline_InZone_20261203_173509.dmp (build 2026-12-04), read with tools/ro-ramtables (object table and FName pool of tools/ro-ramtables/builds/2026-12-04.toml): every object of class Enum under /Script/ (2,639 objects; 2,638 enums read, the one skipped is the class default object /Script/CoreUObject.Default__Enum, which has no names). UEnum layout of this build: +0x40 pointer to the FName array (8 bytes per member: uint32 name index, uint32 number; the pointer is LOW-BIT TAGGED, clear bit 0 before reading), +0x48 pointer to the int64 value array (also tagged), +0x50 int32 member count. Validated on PlayerResHpType (12 members, 6..10 = numbers 2..6) and Nation (5 members, all number 0). A member with FName number N > 0 is written as Base_{N-1} (FName::ToString); the usmap keeps only the base",
+   "object": "/Script/WaveTable.EWaveTableResolution",
+   "names": {
+    "3": "Res_8",
+    "4": "Res_16",
+    "5": "Res_32",
+    "6": "Res_64",
+    "7": "Res_128",
+    "8": "Res_256",
+    "9": "Res_512",
+    "10": "Res_1024",
+    "11": "Res_2048",
+    "12": "Res_4096"
+   },
+   "aliases": {
+    "12": "Res_Max"
+   }
+  }
+ }
+}

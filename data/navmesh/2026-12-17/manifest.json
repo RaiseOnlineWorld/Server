@@ -1,0 +1,1733 @@
+{
+ "build": "2026-12-17",
+ "cue4parse": "1.2.2+f2add6564b4b0b0a2e94bec24cdcee25d5281b9c",
+ "format": "ronm",
+ "levels": [
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 848
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 986
+    }
+   ],
+   "bytes": 27148,
+   "cells": 528,
+   "corners": 7058,
+   "file": "8v8/L_8v8Arena.ronm",
+   "level": "/Game/Maps/8v8/L_8v8Arena",
+   "links": 5260,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 37,
+   "maxRoundingCm": 0.23828125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 141866,
+   "payloadSha256": "b270af042b650d4e45c960afda5771af11fdc95b04863ebd18795fd9c2ed735f",
+   "polygons": 1834,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "8da68b068ff2d76daefcf02ec317bc696a344bc0805579b23e3eb8f0e12a3d62",
+   "sourceSha256": "abca4f0d4ca67cb6197c4de56fb45f89cdb44bb0f24a7062cb3497ce2abc41c5",
+   "tileSize": 988.0,
+   "tiles": 566,
+   "vertices": 4538
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 454
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 437
+    }
+   ],
+   "bytes": 13730,
+   "cells": 215,
+   "corners": 3482,
+   "file": "AbondenersCave/MAP/L_AbondenersCaveDungeon.ronm",
+   "level": "/Game/Maps/AbondenersCave/MAP/L_AbondenersCaveDungeon",
+   "links": 2774,
+   "maxLinksPerPolygon": 7,
+   "maxPolygonsPerCell": 25,
+   "maxRoundingCm": 0.3023681640625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 72023,
+   "payloadSha256": "3218a941d66d0f1092bfb81c069f0cad9287b053fd2f083def6fdeed2c3e790e",
+   "polygons": 891,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "1453c645151b897272cb666d96dbe54cac8410876559e8faef243c0d857e9c10",
+   "sourceSha256": "d4cae70acd0f82c9471ddedbc0ca753286b8b77c356d9fad629a42565cdfae52",
+   "tileSize": 988.0,
+   "tiles": 298,
+   "vertices": 2323
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 58487
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 6847
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3148
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 122876
+    }
+   ],
+   "bytes": 2563929,
+   "cells": 52646,
+   "corners": 751713,
+   "file": "ArdenValley/L_65LVLMap.ronm",
+   "level": "/Game/Maps/ArdenValley/L_65LVLMap",
+   "links": 506460,
+   "maxLinksPerPolygon": 12,
+   "maxPolygonsPerCell": 109,
+   "maxRoundingCm": 0.0703125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 15154758,
+   "payloadSha256": "a0825174b5788e537fd6c3833dabe74212e71e3c74ffc0557acc8c54a8106042",
+   "polygons": 191358,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 25,
+   "sha256": "d16f09fed8b4f14df936c3b2e5083073ba54ba4fda9bb648f561f485168736f7",
+   "sourceSha256": "4b6dfa364c450e4e38627b28a26c820ab54f31d6b1a0d5e735fe4a98e99f56b4",
+   "tileSize": 988.0,
+   "tiles": 63363,
+   "vertices": 531995
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 173
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 86301
+    }
+   ],
+   "bytes": 1335811,
+   "cells": 22133,
+   "corners": 337762,
+   "file": "ArdenValley/L_ArdenValley.ronm",
+   "level": "/Game/Maps/ArdenValley/L_ArdenValley",
+   "links": 218516,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 63,
+   "maxRoundingCm": 0.19921875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 6941998,
+   "payloadSha256": "f442954c093cf511716deb755437f86b7cb140db761ed405ef3f737f24bd0e37",
+   "polygons": 86474,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "770e45ade69cb59862979c1dc6c746ece3db915ad8380b18ae0e12d6d9cffe05",
+   "sourceSha256": "2cd03b16ec79c9d1a63e97edcebfbb6dc218bf66e4107d92c6b6c9a2bc0e772a",
+   "tileSize": 988.0,
+   "tiles": 35049,
+   "vertices": 258274
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/BaseSahne/L_BaseSahne",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 130700
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 2
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 14703
+    }
+   ],
+   "bytes": 2137818,
+   "cells": 11772,
+   "corners": 574243,
+   "file": "BloodValley/L_BloodValley.ronm",
+   "level": "/Game/Maps/BloodValley/L_BloodValley",
+   "links": 287144,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 102,
+   "maxRoundingCm": 0.23046875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 10172407,
+   "payloadSha256": "adc0ae6293e0da08040f315494ea2bf793e1864c37864032f14daa524a59dfbc",
+   "polygons": 145405,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 12,
+   "sha256": "10f429c463ab5158dae8b8ecdfd17ad9242df86a24006b4d772f4ba9b7f15ca7",
+   "sourceSha256": "ee01ad0210684b59f44600d9b8477128eb5b182ac7691e1335b4c389dd899b47",
+   "tileSize": 988.0,
+   "tiles": 24099,
+   "vertices": 392805
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 393
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 3165
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 7435
+    }
+   ],
+   "bytes": 152908,
+   "cells": 6042,
+   "corners": 43121,
+   "file": "CastleDefenceWar/L_CastleDefenceWar.ronm",
+   "level": "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar",
+   "links": 38216,
+   "maxLinksPerPolygon": 11,
+   "maxPolygonsPerCell": 36,
+   "maxRoundingCm": 0.42578125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1018967,
+   "payloadSha256": "ff264e39b874f095b1601b642d1ee20f4137fd594c15121485a86d947715cc86",
+   "polygons": 10993,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "2553085ef7a6e197e46a22211236e927e06ad5f50a5112a86a9846a25f4f5b12",
+   "sourceSha256": "92afee2a9f060279c215bf85a60db0e84cabae8b2cda0395454e8a126c39ddc5",
+   "tileSize": 988.0,
+   "tiles": 6227,
+   "vertices": 33088
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/CharacterSelect/L_CharacterSelect",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 1853
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 995
+    }
+   ],
+   "bytes": 43412,
+   "cells": 716,
+   "corners": 11103,
+   "file": "ClanBoss/L_ClanBoss.ronm",
+   "level": "/Game/Maps/ClanBoss/L_ClanBoss",
+   "links": 7680,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 37,
+   "maxRoundingCm": 0.49560546875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 221748,
+   "payloadSha256": "b799b5173dd6c8c6b0c6fceeb30f8345f3d10791dc8a595ef14830c3537d31d8",
+   "polygons": 2848,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "21bc2e3b58a45d42cdb4ea470f4ec25a07be182cdcf5f71f5feda5763daad197",
+   "sourceSha256": "104bd9086bd3b3555499665592de1716b8962eb69775635a125fbdeebed81486",
+   "tileSize": 988.0,
+   "tiles": 845,
+   "vertices": 7590
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 628
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 23287
+    }
+   ],
+   "bytes": 278872,
+   "cells": 8811,
+   "corners": 92759,
+   "file": "ClanBoss5v5/L_ClanBoss_5v5.ronm",
+   "level": "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5",
+   "links": 65842,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 49,
+   "maxRoundingCm": 0.19921875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1952483,
+   "payloadSha256": "b1b07f53f878c4fef4643be44f95ac399619281c6ed224074be60ed6a168f0d3",
+   "polygons": 23915,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 2,
+   "sha256": "8c06f1bd9ed90a84dfa6525529572fa8741c476acb1658ae3711c718e2409b6c",
+   "sourceSha256": "a3a5a4805add123256438d20fc1031dede503a4f822cb68ff54dd33682f889d8",
+   "tileSize": 988.0,
+   "tiles": 10308,
+   "vertices": 67616
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 3520
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 61909
+    }
+   ],
+   "bytes": 992047,
+   "cells": 3521,
+   "corners": 257725,
+   "file": "ClanDungeon/L_ClanDungeon.ronm",
+   "level": "/Game/Maps/ClanDungeon/L_ClanDungeon",
+   "links": 134410,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 116,
+   "maxRoundingCm": 0.380859375,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 4543657,
+   "payloadSha256": "505814d792648277ad6755b49fbb80621f249fa1e2f937e6dea53143164b1d66",
+   "polygons": 65429,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 7,
+   "sha256": "d09cb2aad6728a6583a76351c7c5339496b70f5904d129fc701284c190093fa0",
+   "sourceSha256": "6f939710fa45cd6c82e67c313ce88ed9c72ae3436819c5afa4c2b1ca5ab9eb73",
+   "tileSize": 988.0,
+   "tiles": 11849,
+   "vertices": 172044
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 12827
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 15790
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 1881
+    }
+   ],
+   "bytes": 474384,
+   "cells": 1351,
+   "corners": 121162,
+   "file": "CrystalFortress/L_CrystalFortress.ronm",
+   "level": "/Game/Maps/CrystalFortress/L_CrystalFortress",
+   "links": 62094,
+   "maxLinksPerPolygon": 9,
+   "maxPolygonsPerCell": 115,
+   "maxRoundingCm": 0.376953125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 2138572,
+   "payloadSha256": "039e36ce9a3678fe564b13488a2d547f62e2d6447b500cc5dbee9bd7265300ba",
+   "polygons": 30498,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 3,
+   "sha256": "55e5f26a28bd28f32dc703366e78875fe87e40fb88244cc63a8974d12bee2135",
+   "sourceSha256": "68ca821684a87afbd859b13d8aed3293929021a2afd43e559c061e3e5fe17087",
+   "tileSize": 988.0,
+   "tiles": 5100,
+   "vertices": 82281
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 11688
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 109034
+    }
+   ],
+   "bytes": 1647638,
+   "cells": 39042,
+   "corners": 461255,
+   "file": "DeathValley/L_IsleOfConquest_Revize.ronm",
+   "level": "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+   "links": 352796,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 82,
+   "maxRoundingCm": 0.197265625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 9360002,
+   "payloadSha256": "3afc93d89c3a8f6f0b2dac4d45dacc44bc3a8f66c5a7eb740a072ffe006c70b0",
+   "polygons": 120722,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 2,
+   "sha256": "fdbe89786fef7341dc235678713fbe39e1d4ec64ab7ceffc89ed7b2a47baf1ff",
+   "sourceSha256": "c2cd32b0784ca823fb07521bfde711a86068447dec84f8ff76edde1dd22ecc00",
+   "tileSize": 988.0,
+   "tiles": 40181,
+   "vertices": 292429
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 7198
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 2890
+    }
+   ],
+   "bytes": 150630,
+   "cells": 1060,
+   "corners": 39412,
+   "file": "Deathmatch/MAP/L_DeathMatch.ronm",
+   "level": "/Game/Maps/Deathmatch/MAP/L_DeathMatch",
+   "links": 23196,
+   "maxLinksPerPolygon": 9,
+   "maxPolygonsPerCell": 59,
+   "maxRoundingCm": 0.479736328125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 725440,
+   "payloadSha256": "eaa18bf37e662676d60bb4dd722104e2697eaed18f132c74a274bda4f0476e7a",
+   "polygons": 10088,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "dbace0d60d83c7d7ee8f4821f3f00ec3f60c974afa54b4fb1eb5bdf092f18ea6",
+   "sourceSha256": "420f74e6fc088538bbe75e71ece771776d3d25cd2b3a511a4706465528a0defd",
+   "tileSize": 988.0,
+   "tiles": 2056,
+   "vertices": 26337
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 7354
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 3634
+    }
+   ],
+   "bytes": 163962,
+   "cells": 1060,
+   "corners": 42921,
+   "file": "Deathmatch/MAP/L_MageTournement.ronm",
+   "level": "/Game/Maps/Deathmatch/MAP/L_MageTournement",
+   "links": 25274,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 56,
+   "maxRoundingCm": 0.479736328125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 784338,
+   "payloadSha256": "6d2484f88cf277a87df8180d669769cc4597f5fa362c68a6c03f4814b301046d",
+   "polygons": 10988,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "c47a09bc7716fb5a5a59a359752c1db955dede7cb824e4eca0ee2cf7fd6731c9",
+   "sourceSha256": "b9f18549ff3a44f5d7125fc6c5c45df747bbf6bb06d445715b3ec5b0d3a22edc",
+   "tileSize": 988.0,
+   "tiles": 2133,
+   "vertices": 28292
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 7296
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 2940
+    }
+   ],
+   "bytes": 152079,
+   "cells": 1060,
+   "corners": 39983,
+   "file": "Deathmatch/MAP/L_SnowBall.ronm",
+   "level": "/Game/Maps/Deathmatch/MAP/L_SnowBall",
+   "links": 23480,
+   "maxLinksPerPolygon": 9,
+   "maxPolygonsPerCell": 59,
+   "maxRoundingCm": 0.479736328125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 734180,
+   "payloadSha256": "ad5b797bc5b8ad552cf9b26a97754a49ebd79481e1ce0925efbb0f1f1e3bf6e1",
+   "polygons": 10236,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "17bc409286e492412636bc10fd4548996b3812cd00336a94a0565b13633b74fc",
+   "sourceSha256": "562742d7bf703912fdd8fe491a07075186f77e0308f07afc6c4cf39c10d49028",
+   "tileSize": 988.0,
+   "tiles": 2056,
+   "vertices": 26625
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 15230
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3030
+    },
+    {
+     "class": "PlayerAreaOtoban_C",
+     "id": 4,
+     "polygons": 1306
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 190879
+    }
+   ],
+   "bytes": 3209037,
+   "cells": 20094,
+   "corners": 827177,
+   "file": "Dorion/L_Dorion.ronm",
+   "level": "/Game/Maps/Dorion/L_Dorion",
+   "links": 477252,
+   "maxLinksPerPolygon": 11,
+   "maxPolygonsPerCell": 97,
+   "maxRoundingCm": 0.103759765625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 14936423,
+   "payloadSha256": "34fb9db58b6337013e17e77a0af4c78de5e10bc18289eb8070d1956e5a16bc97",
+   "polygons": 210445,
+   "polygonsMadeConvex": 1,
+   "polygonsWithoutArea": 10,
+   "sha256": "0c2c2720acc1e3ae75f4c9a8fb27645027f2ff26fd5b8aebe79ca4cea0f93959",
+   "sourceSha256": "0a71e7117290d72658d1acf52cc70ce94e5e1013ea52346017d90d070fe3c39b",
+   "tileSize": 988.0,
+   "tiles": 39082,
+   "vertices": 538332
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/Dorion/L_DorionNewYear",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 104255
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 61445
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3176
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 87888
+    }
+   ],
+   "bytes": 3960745,
+   "cells": 37228,
+   "corners": 1008937,
+   "file": "HaddarLighlands/L_HaddarLighlands.ronm",
+   "level": "/Game/Maps/HaddarLighlands/L_HaddarLighlands",
+   "links": 583252,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 112,
+   "maxRoundingCm": 0.16015625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 19162468,
+   "payloadSha256": "a25e23b68e71d737f0c93f3697cae3aa0b45c1b229abcb4ac3c1d62ae72b9974",
+   "polygons": 256764,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 9,
+   "sha256": "4d7d26290f7dae3d1bce2587f183d0d38a0ab35f71b6b4045cac593a3bf16413",
+   "sourceSha256": "e4f0315ab94b4c0262e6def117697e6d6669c4ef70456a33d9ff3d0a50fb4890",
+   "tileSize": 988.0,
+   "tiles": 69134,
+   "vertices": 721702
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 86332
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 81777
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3252
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 109873
+    }
+   ],
+   "bytes": 4341925,
+   "cells": 40857,
+   "corners": 1107016,
+   "file": "HagardCastle/L_HagardCastle.ronm",
+   "level": "/Game/Maps/HagardCastle/L_HagardCastle",
+   "links": 637632,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 110,
+   "maxRoundingCm": 0.37109375,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 21035182,
+   "payloadSha256": "bc6f043abeb80e25770e4616c7a8add364720b85b91e0127f891b8afa9f6305e",
+   "polygons": 281234,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 12,
+   "sha256": "17ba87d3297726ba159a43b72d46a84206272cd737b7c6c60dc4f502a2008d0d",
+   "sourceSha256": "a2a5aeef0d18b42647b3250ad7b6b97cc4df08dd0acc8a222edac919928dd13c",
+   "tileSize": 988.0,
+   "tiles": 76361,
+   "vertices": 794537
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 927
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 2370
+    }
+   ],
+   "bytes": 42283,
+   "cells": 1255,
+   "corners": 12818,
+   "file": "Inferno/L_InfernoTemple.ronm",
+   "level": "/Game/Maps/Inferno/L_InfernoTemple",
+   "links": 10038,
+   "maxLinksPerPolygon": 7,
+   "maxPolygonsPerCell": 19,
+   "maxRoundingCm": 0.474609375,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 272177,
+   "payloadSha256": "a24f2196057e23c70334f090d7328e1a4e93cb19582ecbdc00853deab3b9dba6",
+   "polygons": 3297,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "b7e462d6edaf70f9b8eb52960fdd7c199b69dbefcf9b5593fc5740a46ee535ec",
+   "sourceSha256": "c50db3b5ba8897fc15feaf3bbfe177fe2ff8213a6fbdb54742db711025dd0aa5",
+   "tileSize": 988.0,
+   "tiles": 1305,
+   "vertices": 8801
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/JailIsland/L_JailIsland",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 4404
+    },
+    {
+     "class": "SpawnArea_C",
+     "id": 5,
+     "polygons": 47
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 31476
+    }
+   ],
+   "bytes": 418376,
+   "cells": 13510,
+   "corners": 142605,
+   "file": "KalebDungeon/L_KalebDungeon.ronm",
+   "level": "/Game/Maps/KalebDungeon/L_KalebDungeon",
+   "links": 99528,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 87,
+   "maxRoundingCm": 0.25,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 3133809,
+   "payloadSha256": "7b6c71f906089c5884ca931e9f15b65e06fc0eec3c5d0e735579764413c939a6",
+   "polygons": 35927,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "5efa0a5e7739e372e8d1b605c4a5902f67eef5347ccb5c635b819fecaec39e40",
+   "sourceSha256": "2d85b236cbcb232ead981142223b37c942b0ba1dae44664336bb4f6febe9742e",
+   "tileSize": 988.0,
+   "tiles": 18765,
+   "vertices": 116478
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 56292
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 6012
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 2853
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 89522
+    }
+   ],
+   "bytes": 2226597,
+   "cells": 30410,
+   "corners": 605597,
+   "file": "L_DeathValleyClassic.ronm",
+   "level": "/Game/Maps/L_DeathValleyClassic",
+   "links": 382900,
+   "maxLinksPerPolygon": 12,
+   "maxPolygonsPerCell": 109,
+   "maxRoundingCm": 0.0703125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 11465621,
+   "payloadSha256": "6f51ce3426c88413fb8fe915d82c554549d4e92495f486edf7d8d5e7df6f5aab",
+   "polygons": 154679,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 25,
+   "sha256": "a7ca66274d5e2f9b8f3db1ace46fde1a4567a7b954035dbaf5168cf6f2709302",
+   "sourceSha256": "42ac4b17fd52f6386b6efa6d9dfe5986b82e7c938f698536c631f5bb737d0d68",
+   "tileSize": 988.0,
+   "tiles": 35736,
+   "vertices": 397348
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 12372
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 17064
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 212
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 1585
+    }
+   ],
+   "bytes": 492028,
+   "cells": 4131,
+   "corners": 122399,
+   "file": "L_SoloDungeon.ronm",
+   "level": "/Game/Maps/L_SoloDungeon",
+   "links": 70148,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 82,
+   "maxRoundingCm": 0.318359375,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 2248559,
+   "payloadSha256": "7a73736227fbc1d785d4e10930ebdeaaf2d3aa00d123eeb3871cccb899a71a9b",
+   "polygons": 31233,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 2,
+   "sha256": "5b8ac5085f2c09330931b2419ed772011905e8582658c5cb8b42e93f836a8b83",
+   "sourceSha256": "c35093338e7a9e66f22b701a1445f1e8c89300d4194543b8b9aadbaa90f4e18f",
+   "tileSize": 988.0,
+   "tiles": 6838,
+   "vertices": 82030
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 1101
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 681
+    }
+   ],
+   "bytes": 29524,
+   "cells": 176,
+   "corners": 7080,
+   "file": "LavaDungeon/L_LavaDungeon.ronm",
+   "level": "/Game/Maps/LavaDungeon/L_LavaDungeon",
+   "links": 5414,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 33,
+   "maxRoundingCm": 0.03961181640625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 125736,
+   "payloadSha256": "297d785bd4d0b4e7d759009507676f22b21f07055bcbeb8c1cd0d10ff35dfce4",
+   "polygons": 1782,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "16dc5c783bf89f8dd996d193c480aa94a2fbce31a35a3384de2648c343243d39",
+   "sourceSha256": "cc347906faaa5200b1354511c87eda439087ac83c0f62586123a251f83fae7d6",
+   "tileSize": 988.0,
+   "tiles": 217,
+   "vertices": 3436
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 30982
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 92719
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3429
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 71037
+    }
+   ],
+   "bytes": 3018724,
+   "cells": 32414,
+   "corners": 774700,
+   "file": "LunaskarKingdom/L_LunaskarKingdom.ronm",
+   "level": "/Game/Maps/LunaskarKingdom/L_LunaskarKingdom",
+   "links": 471234,
+   "maxLinksPerPolygon": 11,
+   "maxPolygonsPerCell": 111,
+   "maxRoundingCm": 0.076171875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 14563807,
+   "payloadSha256": "ca1639c59b401d15b68171b080481312a4280edcb0d5043ef3687527c05caaa1",
+   "polygons": 198167,
+   "polygonsMadeConvex": 1,
+   "polygonsWithoutArea": 11,
+   "sha256": "280c2ba3a4f1fb4c3cadacfaa80886ed939cdd0d1d025b8ca6e25006cad101b8",
+   "sourceSha256": "f9f7d0bd3f7d1342d739ad0acde308ad9a39cf85b51193a61a9de81db5b8c432",
+   "tileSize": 988.0,
+   "tiles": 46770,
+   "vertices": 520036
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 9526
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 6488
+    }
+   ],
+   "bytes": 243946,
+   "cells": 3901,
+   "corners": 60612,
+   "file": "MountRace/L_MountRace.ronm",
+   "level": "/Game/Maps/MountRace/L_MountRace",
+   "links": 45002,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 37,
+   "maxRoundingCm": 0.2740478515625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1183008,
+   "payloadSha256": "8038959c5ffafdf7348b21b59fd4140fec994285a7c763a5de00e8dfd8eac905",
+   "polygons": 16014,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 1,
+   "sha256": "b9ebfca7e3e8d8e4918cfde6778b4198bfd2a19ca08a94cb50394a4e1fc880dd",
+   "sourceSha256": "99c0f93f4b823116cea7435475f8779a8182b1f46931ef3e00e78251ebce7304",
+   "tileSize": 988.0,
+   "tiles": 4193,
+   "vertices": 36724
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 2633
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 116
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 16974
+    }
+   ],
+   "bytes": 272210,
+   "cells": 4738,
+   "corners": 76624,
+   "file": "NarunTower/L_NarunTower.ronm",
+   "level": "/Game/Maps/NarunTower/L_NarunTower",
+   "links": 45026,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 35,
+   "maxRoundingCm": 0.376953125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1492471,
+   "payloadSha256": "b3a9716cc7a4a46b9c0fe72e498aaa2e7b1014dd784b73cb0e2f1740000e46ae",
+   "polygons": 19723,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 3,
+   "sha256": "37007e77f2fcae13e19f9b99d18aa82545b7ca3af22ef0427a42fdc1e9015403",
+   "sourceSha256": "9ce3ce48f8d6e7c24dd9e6eeef9024f059b919a1b7c0f622af61bb8f8e8b17a8",
+   "tileSize": 988.0,
+   "tiles": 5655,
+   "vertices": 55393
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat10_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat11_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat12_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat13_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat14_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat15_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat16_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat17_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat18_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat19_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat1_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat20_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat2_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat3_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat4_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat5_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat6_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat7_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat8_P",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/NarunTower/Sublevel/L_NarunTowerKat9_P",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 10230
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 8913
+    }
+   ],
+   "bytes": 272794,
+   "cells": 5995,
+   "corners": 74477,
+   "file": "Narungard/L_Narungard.ronm",
+   "level": "/Game/Maps/Narungard/L_Narungard",
+   "links": 51334,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 85,
+   "maxRoundingCm": 0.42578125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1537415,
+   "payloadSha256": "57776e940e8488237cfaf1e45b1d7c2f7c0c1e51809711b2cb09bf80f3126970",
+   "polygons": 19143,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 2,
+   "sha256": "09e54c39935c872a7b1d674c8822d3e3087f158ce5bf9fd184033193ddbe260e",
+   "sourceSha256": "1a9c2c6e8fb9ca85d3c608713cf48c03a4d719d0208e81e6e0c57d1da0053811",
+   "tileSize": 988.0,
+   "tiles": 7056,
+   "vertices": 54011
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/PortalMap/L_PortalMap",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 31334
+    },
+    {
+     "class": "PlayerArea_C",
+     "id": 2,
+     "polygons": 110739
+    },
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 3767
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 48440
+    }
+   ],
+   "bytes": 3013930,
+   "cells": 26444,
+   "corners": 759685,
+   "file": "ProteanKingdom/L_ProteanKingdom.ronm",
+   "level": "/Game/Maps/ProteanKingdom/L_ProteanKingdom",
+   "links": 444530,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 149,
+   "maxRoundingCm": 0.26953125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 14135134,
+   "payloadSha256": "4442996870fae56563e377f2cf58884a3570c4fd74acbccb40ef2f0a82ff9cd2",
+   "polygons": 194280,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 20,
+   "sha256": "b476a133bfa40405527e2da0fa091f4acc52c310ec280acb6b0f83e773e9f269",
+   "sourceSha256": "113224ed6f6c4ba213ee5fdab4d00cdceb74599274990ea83ff979076262d31f",
+   "tileSize": 988.0,
+   "tiles": 43824,
+   "vertices": 516288
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/REMAKE/CharacterSelect/L_CharacterSelect_Lunaskar",
+   "reason": "no navmesh"
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/REMAKE/CharacterSelect/L_CharacterSelect_Protean",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 5916
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 545134
+    }
+   ],
+   "bytes": 8363816,
+   "cells": 24776,
+   "corners": 2179437,
+   "file": "REMAKE/HaddarHagard/L_HaddarLighlandsNew.ronm",
+   "level": "/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew",
+   "links": 1023508,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 231,
+   "maxRoundingCm": 0.42578125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 38017158,
+   "payloadSha256": "16cefffc92fe86a8bcfec7f4de3274ea94ab2dd9975ff1e2e15cef6fd6a7c2f5",
+   "polygons": 551050,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 54,
+   "sha256": "c2141807b22a043d035ed2eedad492be841204237993273aa755318fa8e04bfc",
+   "sourceSha256": "3a129814eac4a471b7bd4965da1bcf2dd212f0ef2cd3db294bf265c1c0427264",
+   "tileSize": 988.0,
+   "tiles": 87069,
+   "vertices": 1511448
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 5882
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 548852
+    }
+   ],
+   "bytes": 8421947,
+   "cells": 24784,
+   "corners": 2194629,
+   "file": "REMAKE/HaddarHagard/L_HagardCastleNew.ronm",
+   "level": "/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew",
+   "links": 1030260,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 232,
+   "maxRoundingCm": 0.423828125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 38287866,
+   "payloadSha256": "77724caf6c1e15bf2870e6167b00fa61797de59803151707124bfee345b39f6f",
+   "polygons": 554734,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 54,
+   "sha256": "ab7d7d2b9f01e0cb2b43a027fa7c686fddcdadec208092e58c55fc0c5dde3338",
+   "sourceSha256": "efcf6a08688d0e84a3bf0f34cd3b1133fe01bce706e1c82fe1dd06244b114ec9",
+   "tileSize": 988.0,
+   "tiles": 87388,
+   "vertices": 1522950
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 10220
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 412238
+    }
+   ],
+   "bytes": 6150031,
+   "cells": 22952,
+   "corners": 1671990,
+   "file": "REMAKE/LunaskarKingdom/L_LunaskarKingdomNew.ronm",
+   "level": "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
+   "links": 759816,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 191,
+   "maxRoundingCm": 0.1103515625,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 29156130,
+   "payloadSha256": "06b89017de5c5329c0db50b74feea5609b246eaef63e074da83861c73b05ab21",
+   "polygons": 422458,
+   "polygonsMadeConvex": 1,
+   "polygonsWithoutArea": 56,
+   "sha256": "d4761915e211620f86d3b331aece393833b3206785ae508a58bf943802479471",
+   "sourceSha256": "53e991bb2d365d79b24e2902b0edfcbfe2855b293d166faa8e7542a8389725bc",
+   "tileSize": 988.0,
+   "tiles": 63079,
+   "vertices": 1173919
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew_NewYear",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "PlayerAreaKaldirim_C",
+     "id": 3,
+     "polygons": 8349
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 301391
+    }
+   ],
+   "bytes": 4559155,
+   "cells": 17049,
+   "corners": 1226122,
+   "file": "REMAKE/ProteanKingdom/L_ProteanKingdomNew.ronm",
+   "level": "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
+   "links": 564044,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 202,
+   "maxRoundingCm": 0.12060546875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 21262048,
+   "payloadSha256": "233e51ec54359ae122b43bd8cb8486b6f521cc038f1c1e58beacbf034c961808",
+   "polygons": 309740,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 43,
+   "sha256": "954bb62d34b675af1c6237609a934d3df0115cdbf72472dcdfdf4dc29d1844d4",
+   "sourceSha256": "4dbbb581463a0cef9833387c8225aef4762e54215fcc77707fa89b63d664a834",
+   "tileSize": 988.0,
+   "tiles": 42845,
+   "vertices": 845613
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew_NewYear",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 613
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 23076
+    }
+   ],
+   "bytes": 330200,
+   "cells": 6487,
+   "corners": 91368,
+   "file": "SevenFold/L_SevenFold.ronm",
+   "level": "/Game/Maps/SevenFold/L_SevenFold",
+   "links": 60142,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 52,
+   "maxRoundingCm": 0.48046875,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 1802145,
+   "payloadSha256": "bffcba21dd67d548dca5a60e233914a868b41b3ed3786ee6e4a61ea06ae28c50",
+   "polygons": 23689,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "01c2b2c3195ce724e58cc073293c998dfa834767d1682602ad28b68198155118",
+   "sourceSha256": "24beb4822fe6c79e535d0190dc3bf40eeb9702319c96a73784d848bcc25f05fd",
+   "tileSize": 988.0,
+   "tiles": 8032,
+   "vertices": 62207
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/Start",
+   "reason": "no navmesh"
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "SpawnArea_C",
+     "id": 5,
+     "polygons": 52
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 990
+    }
+   ],
+   "bytes": 16718,
+   "cells": 210,
+   "corners": 4096,
+   "file": "Svaland/L_Svaland.ronm",
+   "level": "/Game/Maps/Svaland/L_Svaland",
+   "links": 2598,
+   "maxLinksPerPolygon": 8,
+   "maxPolygonsPerCell": 27,
+   "maxRoundingCm": 0.3408203125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 75352,
+   "payloadSha256": "bee4d5dec77a75d5bb9ceae85444f5bf1dadf6a463929465443a3e752ea55e33",
+   "polygons": 1042,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "402575c61e06bc80d9aaafdb24498bb5166684eb62989a86a9e98e3e668f7408",
+   "sourceSha256": "2f7da541af0836139666896861f7c9a2b588936e327891d96d8754bc7a254c91",
+   "tileSize": 988.0,
+   "tiles": 250,
+   "vertices": 2495
+  },
+  {
+   "agentClimb": 35.0,
+   "agentHeight": 144.0,
+   "agentRadius": 35.0,
+   "areas": [
+    {
+     "class": "NavArea_Obstacle",
+     "id": 1,
+     "polygons": 6003
+    },
+    {
+     "class": "NavArea_Default",
+     "id": 63,
+     "polygons": 2871
+    }
+   ],
+   "bytes": 133628,
+   "cells": 2548,
+   "corners": 34520,
+   "file": "SwampDungeon/L_SwampDungeon.ronm",
+   "level": "/Game/Maps/SwampDungeon/L_SwampDungeon",
+   "links": 27418,
+   "maxLinksPerPolygon": 10,
+   "maxPolygonsPerCell": 37,
+   "maxRoundingCm": 0.0020751953125,
+   "nullAreaPolygons": 0,
+   "offMeshConnections": 0,
+   "offMeshPolygons": 0,
+   "offMeshSegments": 0,
+   "oneWayLinks": 0,
+   "originX": 0.0,
+   "originY": 0.0,
+   "payloadBytes": 707732,
+   "payloadSha256": "24d46d43345de2d72248c74c05e73de86351e244344142426e15bdde110b27ba",
+   "polygons": 8874,
+   "polygonsMadeConvex": 0,
+   "polygonsWithoutArea": 0,
+   "sha256": "1230fe88564477359cb48436c395afabffd1654f2fb2884d382e98a5a01f82c4",
+   "sourceSha256": "52b94ae1e37af170e78ec701e3cf2cfbe9ffb9c38a9522338c1cf8d532f9d8d2",
+   "tileSize": 988.0,
+   "tiles": 2626,
+   "vertices": 22141
+  },
+  {
+   "file": null,
+   "level": "/Game/Maps/TeleportWait/L_TeleportWait",
+   "reason": "no navmesh"
+  }
+ ],
+ "tool": "ro-uexport",
+ "totalBytes": 59651982,
+ "usmapSha256": "080e177ae985f4a950af2454b947b2ac9ebfa346679f81e79c7d0e2c05138562",
+ "version": 1
+}

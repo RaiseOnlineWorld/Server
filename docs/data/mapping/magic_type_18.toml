@@ -1,0 +1,56 @@
+# COMMENT ON TABLE content.magic_type_18: Rise: MAGIC_TYPE18; placed actors, mounts, pets, emotes and dashes
+target = "content.magic_type_18"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE18.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE18) and SDK struct MAGIC_TYPE18; meanings in docs/data/tables/magic_type_18.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE18.jsonl"
+table = "MAGIC_TYPE18"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "action_id"
+source = "skillID"
+ty = "integer"
+note = "plain skill number space, not a magic_id"
+
+[[column]]
+target = "action_type"
+source = "skillType"
+ty = "integer"
+note = "enum unresolved"
+
+[[column]]
+target = "lifetime"
+source = "lifreTime"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "radius"
+source = "radious"
+ty = "real"
+unit = "unresolved"
+status = "guessed"
+basis = "source misspelled; unit open"
+
+# Checked references (_format.md section 5a); counts from magic.md section 4.3 and magic_type_18.md section 3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0
+
+[[reference]]
+from = "action_id"
+to = "content.skill_actor(action_id)"
+kind = "checked"
+when = { column = "action_type", equals = 1 }
+expected_violations = 4

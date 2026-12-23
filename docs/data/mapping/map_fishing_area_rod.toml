@@ -1,0 +1,35 @@
+target = "content.map_fishing_area_rod"
+kind = "imported"
+status = "verified"
+basis = "EquipItem arrays of the 148 fishing areas (28, 12, 7 or 1 rods)"
+key = ["level_path", "actor_name", "position"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "fishing_area_rod" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position"
+
+[[column]]
+target = "fishing_rod_asset"
+source = "EquipItem"
+ty = "text"
+note = "allowed rod (FK fishing_rod)"

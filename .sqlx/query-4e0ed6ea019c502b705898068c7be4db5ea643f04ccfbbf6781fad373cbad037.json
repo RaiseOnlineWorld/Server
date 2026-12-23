@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.nspname::text AS \"schema!\", t.relname::text AS \"table!\",\n                ARRAY(SELECT a.attname::text FROM unnest(c.conkey) WITH ORDINALITY AS k (attnum, position)\n                      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum\n                      ORDER BY k.position) AS \"columns!\",\n                ARRAY(SELECT a.attname::text FROM unnest(c.confkey) WITH ORDINALITY AS k (attnum, position)\n                      JOIN pg_attribute a ON a.attrelid = c.confrelid AND a.attnum = k.attnum\n                      ORDER BY k.position) AS \"parent_columns!\"\n         FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid\n              JOIN pg_namespace n ON n.oid = t.relnamespace\n         WHERE c.contype = 'f' AND c.confrelid = 'content.quest_map'::regclass AND c.conparentid = 0\n         ORDER BY n.nspname, t.relname, c.conname",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "schema!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "table!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "columns!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "parent_columns!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "4e0ed6ea019c502b705898068c7be4db5ea643f04ccfbbf6781fad373cbad037"
+}

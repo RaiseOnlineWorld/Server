@@ -1,0 +1,25 @@
+target = "content.bonus_max_limit"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_BONUS_MAXLIMIT.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK BONUS_MAXLIMIT"
+key = ["limit_type"]
+
+[[source]]
+file = "dump_ram_BONUS_MAXLIMIT.jsonl"
+table = "BONUS_MAXLIMIT"
+
+[[column]]
+target = "limit_type"
+source = "Id"
+ty = "integer"
+enum = "EBonusMaximumLimitType"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "value"
+source = "Value"
+ty = "integer"

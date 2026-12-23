@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The `full` category of ro-uexport (docs/tools/ci.md): tests that read the installed client and the
+       build snapshot. Not in ro-uexport.slnx, so the `uexport` scope (unit tests only) never runs them;
+       scripts/ci.ps1 builds and runs this project in the `full` scope. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="dorion-off-ground-spawns.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RoUexport\RoUexport.csproj" />
+  </ItemGroup>
+</Project>

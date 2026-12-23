@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account\n                 SET last_login_at = TIMESTAMPTZ 'epoch' + $2::bigint * INTERVAL '1 microsecond'\n                 WHERE account_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e215bb6ddc0d6929fed84afee2714d9b80b5496f9727d5fe2e86fccf0e7120c"
+}

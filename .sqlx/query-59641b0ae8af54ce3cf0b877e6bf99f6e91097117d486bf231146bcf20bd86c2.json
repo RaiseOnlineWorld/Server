@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.account_cash_shop_favourite\n                     (account_id, cash_shop_product_id, added_at)\n                 VALUES ($1, $2, TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond')\n                 ON CONFLICT (account_id, cash_shop_product_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59641b0ae8af54ce3cf0b877e6bf99f6e91097117d486bf231146bcf20bd86c2"
+}

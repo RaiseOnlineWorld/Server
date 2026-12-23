@@ -1,0 +1,35 @@
+target = "content.race_tattoo_option"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Character/DT_TattooImageInfoDB (row struct TattooImageInfoDT, SDK); TattoImageIdxHead indexes TattooInfos (UmgSkin2, character-creation-rules.json appearance)"
+key = ["race", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Character/DT_TattooImageInfoDB", row_struct = "TattooImageInfoDT", key_field = "CharacterRace", enum_fields = "CharacterRace", array = "TattooInfos", drop = "[].ViewUMG_Image|[].AlfaMask_Image|[].NormalTexture_Image|[].RmaTexture_Image=icon and render textures of the tattoo, client rendering only" }
+
+[[source.ignored]]
+source = "_array"
+reason = "always TattooInfos"
+
+[[column]]
+target = "race"
+source = "_row"
+ty = "smallint"
+convert = "str_to_int"
+enum = "ClassRace"
+note = "row key; equals CharacterRace (key_field)"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+note = "0-based position = TattoImageIdxHead; 255 means no tattoo and has no row"
+
+[[column]]
+target = "base_color_image"
+source = "BaseColor_Image"
+ty = "text"
+note = "soft object path of the tattoo texture; 160 distinct in 162 rows (two races share a texture), so the position, not the texture, is the key"

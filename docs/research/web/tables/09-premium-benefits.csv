@@ -1,0 +1,119 @@
+benefit,premium_type,value,unit,source
+price,Complete,6150,rise_cash,Shop
+"switch between Farm, Battle and XP",Complete,yes,yes_no,Shop
+auction sell orders,Complete,15,orders,Shop
+auction sale duration,Complete,48,hours,Shop
+access to dungeons,Complete,yes,yes_no,Shop
+vote in the king election,Complete,yes,yes_no,Shop
+additional rewards,Complete,no,yes_no,Shop
+price,Craft,4900,rise_cash,Shop
+XP bonus all levels,Craft,50,percent,Shop
+gathering speed bonus,Craft,50,percent,Shop
+gathering XP bonus,Craft,30,percent,Shop
+crafting speed bonus,Craft,30,percent,Shop
+crafting XP bonus,Craft,30,percent,Shop
+crafting cooldown reduction,Craft,20,percent,Shop
+cooldown between different materials,Craft,30,seconds,Shop
+fishing speed bonus,Craft,30,percent,Shop
+fishing XP bonus,Craft,30,percent,Shop
+fishing success bonus,Craft,30,percent,Shop
+drop bonus,Craft,20,percent,Shop
+gold bonus,Craft,20,percent,Shop
+auction sell orders,Craft,20,orders,Shop
+auction sale duration,Craft,48,hours,Shop
+NPC sell price increase,Craft,10,percent,Shop
+travel cost discount,Craft,30,percent,Shop
+repair cost discount,Craft,50,percent,Shop
+item upgrade cost discount,Craft,10,percent,Shop
+rune cost discount,Craft,10,percent,Shop
+crafting cost discount,Craft,20,percent,Shop
+XP loss on death reduced by,Craft,90,percent,Shop
+free skill and stat reset,Craft,yes,yes_no,Shop
+access to dungeons,Craft,yes,yes_no,Shop
+vote in the king election,Craft,yes,yes_no,Shop
+max weight bonus,Craft,50,percent,Shop
+gift: Material bag (30 days),Craft,1,pieces,Shop
+gift: Mount (30 days),Craft,1,pieces,Shop
+price,XP,4340,rise_cash,Shop
+XP bonus level 1-30,XP,500,percent,Shop
+XP bonus level 31-50,XP,400,percent,Shop
+XP bonus level 51-65,XP,300,percent,Shop
+XP bonus level 66-75,XP,200,percent,Shop
+XP bonus level 76-80,XP,150,percent,Shop
+XP bonus level 81-85,XP,100,percent,Shop
+drop bonus,XP,20,percent,Shop
+gold bonus,XP,80,percent,Shop
+battle point bonus,XP,10,points,Shop
+free skill and stat reset,XP,yes,yes_no,Shop
+XP loss on death reduced by,XP,80,percent,Shop
+NPC sell price increase,XP,10,percent,Shop
+travel cost discount,XP,25,percent,Shop
+repair cost discount,XP,50,percent,Shop
+crafting speed bonus,XP,10,percent,Shop
+crafting XP bonus,XP,10,percent,Shop
+gathering speed bonus,XP,10,percent,Shop
+gathering XP bonus,XP,10,percent,Shop
+max weight bonus,XP,10,percent,Shop
+access to dungeons,XP,yes,yes_no,Shop
+vote in the king election,XP,yes,yes_no,Shop
+gift: Magic Puppet,XP,2,pieces,Shop
+gift: Power Up Scroll,XP,1,pieces,Shop
+gift: Repair Hammer,XP,10,pieces,Shop
+gift: Mega Mana Potion,XP,1000,pieces,Shop
+gift: Mega HP Potion,XP,1000,pieces,Shop
+price,Battle,4700,rise_cash,Shop
+XP bonus all levels,Battle,100,percent,Shop
+drop bonus,Battle,20,percent,Shop
+gold bonus,Battle,25,percent,Shop
+battle point bonus,Battle,20,points,Shop
+item upgrade cost discount,Battle,15,percent,Shop
+rune cost discount,Battle,15,percent,Shop
+free skill and stat reset,Battle,yes,yes_no,Shop
+XP loss on death reduced by,Battle,50,percent,Shop
+NPC sell price increase,Battle,10,percent,Shop
+travel cost discount,Battle,25,percent,Shop
+crafting cost discount,Battle,20,percent,Shop
+repair cost discount,Battle,50,percent,Shop
+max weight bonus,Battle,20,percent,Shop
+access to dungeons,Battle,yes,yes_no,Shop
+vote in the king election,Battle,yes,yes_no,Shop
+gift: Mega Mana Potion,Battle,2000,pieces,Shop
+gift: Mega HP Potion,Battle,2000,pieces,Shop
+gift: 2500 HP Scroll,Battle,50,pieces,Shop
+gift: 300 AC Scroll,Battle,50,pieces,Shop
+price,Farm,3980,rise_cash,Shop
+XP bonus all levels,Farm,50,percent,Shop
+drop bonus,Farm,100,percent,Shop
+gold bonus,Farm,100,percent,Shop
+battle point bonus,Farm,10,points,Shop
+XP loss on death reduced by,Farm,50,percent,Shop
+NPC sell price increase,Farm,15,percent,Shop
+travel cost discount,Farm,25,percent,Shop
+crafting cost discount,Farm,10,percent,Shop
+repair cost discount,Farm,50,percent,Shop
+crafting speed bonus,Farm,10,percent,Shop
+crafting XP bonus,Farm,10,percent,Shop
+gathering speed bonus,Farm,10,percent,Shop
+gathering XP bonus,Farm,10,percent,Shop
+max weight bonus,Farm,10,percent,Shop
+access to dungeons,Farm,yes,yes_no,Shop
+vote in the king election,Farm,yes,yes_no,Shop
+gift: Arcana Scroll,Farm,1,pieces,Shop
+gift: Magic Puppet,Farm,1,pieces,Shop
+gift: Repair Hammer,Farm,10,pieces,Shop
+price,Elite,900,rise_cash,Shop
+XP loss on death reduced by,Elite,50,percent,Shop
+XP bonus level 1-30,Elite,100,percent,Shop
+XP bonus level 31-50,Elite,50,percent,Shop
+XP bonus level 51-60,Elite,20,percent,Shop
+XP bonus level 61-75,Elite,10,percent,Shop
+XP bonus level 76-85,Elite,5,percent,Shop
+gold bonus,Elite,20,percent,Shop
+drop bonus,Elite,5,percent,Shop
+repair cost discount,Elite,50,percent,Shop
+battle point bonus,Elite,5,points,Shop
+access to dungeons,Elite,yes,yes_no,Shop
+NPC sell price increase,Elite,10,percent,Shop
+may set up a buy stall,Elite,no,yes_no,Shop
+ROW Assistant,Elite,no,yes_no,Shop
+gift: Rise Cash,Elite,350,pieces,Shop

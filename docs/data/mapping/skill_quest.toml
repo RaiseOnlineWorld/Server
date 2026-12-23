@@ -1,0 +1,55 @@
+target = "content.skill_quest"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: USkillQuest from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor"
+key = ["magic_id"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "USkillQuest: data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "skill_quest" }
+
+[[column]]
+target = "magic_id"
+source = "SkillId"
+ty = "integer"
+note = "foreign key to content.magic (group 14c, K53)"
+
+[[column]]
+target = "asset_path"
+source = "AssetPath"
+ty = "text"
+note = "built by the extractor: <Package>.<Name>"
+
+[[column]]
+target = "quest_nation"
+source = "QuestNation"
+ty = "smallint"
+enum = "Nation"
+note = "enum name converted by the extractor"
+
+[[column]]
+target = "quest_class_player"
+source = "QuestClassPlayer"
+ty = "smallint"
+enum = "EPlayerClass"
+note = "client code 0x1455E19A0; enum name converted by the extractor"
+
+[[column]]
+target = "quest_player_level"
+source = "QuestPlayerLvl"
+ty = "integer"
+note = "client code 0x1455E18C0; class default 80 (constructor 0x1455A74F0), used by 24 assets"
+
+[[column]]
+target = "gold_cost"
+source = "GoldReward"
+ty = "bigint"
+note = "N-16; the source name says reward, but client code 0x1455CF2F0 (SkillQuest.QuestRobItem) takes it"
+
+[[column]]
+target = "secondary_gold_cost"
+source = "SecondaryGoldReward"
+ty = "bigint"
+note = "N-16; as gold_cost"

@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.event_definition (event_id, code, name, module, room_type, zone_id, run_mode, minimum_level, maximum_level, minimum_battle_point, duration_minutes, preparation_minutes, pause_minutes, winning_score, priority, exclusive_group, rule_override, configuration, configuration_version, is_enabled, row_status, row_basis) SELECT event_id, code, name, module, room_type, zone_id, run_mode, minimum_level, maximum_level, minimum_battle_point, duration_minutes, preparation_minutes, pause_minutes, winning_score, priority, exclusive_group, rule_override::jsonb, configuration::jsonb, configuration_version, is_enabled, row_status, row_basis FROM UNNEST($1::integer[], $2::text[], $3::text[], $4::text[], $5::smallint[], $6::integer[], $7::text[], $8::integer[], $9::integer[], $10::integer[], $11::integer[], $12::integer[], $13::integer[], $14::integer[], $15::smallint[], $16::text[], $17::text[], $18::text[], $19::smallint[], $20::boolean[], $21::text[], $22::text[]) AS t(event_id, code, name, module, room_type, zone_id, run_mode, minimum_level, maximum_level, minimum_battle_point, duration_minutes, preparation_minutes, pause_minutes, winning_score, priority, exclusive_group, rule_override, configuration, configuration_version, is_enabled, row_status, row_basis)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Int4Array",
+        "TextArray",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int2Array",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "BoolArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "00e7fc782b28bceb704f98a692a4fdb765a694fdce8d7304cc1db080e9f84f84"
+}

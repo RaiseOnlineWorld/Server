@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fish_asset, drop_item_id, fish_weight, watch_minimum, watch_rate, fish_experience FROM content.fish ORDER BY fish_asset",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fish_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "fish_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "drop_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "drop_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fish_weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "fish_weight"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "watch_minimum",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "watch_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "watch_rate",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "watch_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "fish_experience",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fish",
+            "name": "fish_experience"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e8834ecf041cad0b0811b428b4107a9c9baa6bb39bc931921d877d3937e9d094"
+}

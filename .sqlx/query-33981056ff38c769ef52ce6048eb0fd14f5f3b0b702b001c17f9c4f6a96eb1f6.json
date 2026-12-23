@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cash_shop_product_id FROM game.account_cash_shop_favourite\n             WHERE account_id = $1 ORDER BY cash_shop_product_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_product_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.account_cash_shop_favourite",
+            "name": "cash_shop_product_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "33981056ff38c769ef52ce6048eb0fd14f5f3b0b702b001c17f9c4f6a96eb1f6"
+}

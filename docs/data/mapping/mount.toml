@@ -1,0 +1,34 @@
+target = "content.mount"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Mount/DT_MountInfoDB (row struct MountInfoDT, SDK); the SDK server form MountInfoServerDT has exactly ItemNum and Speed"
+key = ["item_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Mount/DT_MountInfoDB", row_struct = "MountInfoDT", key_field = "Name", drop = "mesh|AnimInstance|LeftKneeLocation|RightKneeLocation|AttackLocation|MountLocation|MountRotation|Image|Image_Enable|Image_Big|MountNameplateCoordinate|CharacterSocketData=mesh, animation, rider pose and images, client rendering only;NameShow|Star=display name and star rating of the mount window, client UI only;Status=SDK bool, false in all 48 rows, meaning not traced (report, open question)" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key; equals Name (checked by key_field) and ItemNum (checked by the validator)"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+note = "mount item (content.item(item_id)); 48 of 48 exist in the item tables"
+
+[[column]]
+target = "speed"
+source = "Speed"
+ty = "real"
+unit = "unresolved"
+note = "SDK float; 900..1100; unit guessed UE units per second"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0

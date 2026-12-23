@@ -1,0 +1,72 @@
+target = "content.quest_reward_item"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest.RewardsItemList (QuestRewardsItem) from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id", "reward_number"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest.RewardsItemList (QuestRewardsItem): data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "reward_item" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "reward_number"
+source = "reward_number"
+ty = "smallint"
+note = "server: new; list position written by the extractor, 0-based as in the source array"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "integer"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+note = "client code 0x1455CDA00; same meaning as ITEMTABLE.Duration (group 14b)"
+
+[[column]]
+target = "player_class_type"
+source = "PlayerClassType"
+ty = "integer"
+note = "enum unresolved: class group without SDK enum; client code 0x1455CDA00"
+
+[[column]]
+target = "give_flag"
+source = "GiveFlag"
+ty = "smallint"
+enum = "ItemFlag"
+status = "guessed"
+basis = "field and values verified; enum inferred: the value is passed on when the item is created, and 10 and 21 are no-trade members of ItemFlag"
+note = "ByteProperty"
+
+[[column]]
+target = "give_hours"
+source = "GiveHours"
+ty = "integer"
+unit = "hours"
+status = "guessed"
+basis = "field and values verified; unit taken from the source name, effect unknown"
+
+[[column]]
+target = "expiration_time"
+source = "ExpirationTime"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "field and values verified; meaning and unit inferred from name and round values"

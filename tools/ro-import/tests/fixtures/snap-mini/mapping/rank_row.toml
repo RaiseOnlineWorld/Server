@@ -1,0 +1,22 @@
+target = "content.rank_row"
+kind = "imported"
+status = "verified"
+basis = "live_ram_LEVEL_UP.jsonl: client RAM rows (authoritative-source-map section 1) and sqlite_master_game_db.sql"
+key = ["level"]
+
+[[source]]
+file = "live_ram_LEVEL_UP.jsonl"
+table = "LEVEL_UP"
+
+[[column]]
+target = "level"
+source = "Level"
+ty = "integer"
+note = "schema INT"
+
+[[column]]
+target = "max_exp"
+source = "MaxExp"
+ty = "bigint"
+convert = "str_to_int"
+note = "schema CHAR(128); decimal string in RAM, so bigint"

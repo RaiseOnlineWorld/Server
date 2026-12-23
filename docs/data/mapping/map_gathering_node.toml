@@ -1,0 +1,194 @@
+target = "content.map_gathering_node"
+kind = "imported"
+status = "verified"
+basis = "3,387 placed actors of the 94 NativeObjectBaseActor_C subclasses in 14 client levels, exported read-only from the paks with the pinned provider (profession-sources.md section 2a); value = level instance, else Blueprint class default chain (class > BP_*Base_C > NativeObjectBaseActor_C), else the native NativeObjeActor default read from the memory dump; SDK NativeObjeActor"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "gathering_node" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "node_class"
+source = "ActorClass"
+ty = "text"
+note = "Blueprint class, e.g. Herbalism_Lv2_Dill_C (94 classes)"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+note = "world position (UE units)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "rotation_pitch"
+source = "Rotation.Pitch"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "rotation_yaw"
+source = "Rotation.Yaw"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "rotation_roll"
+source = "Rotation.Roll"
+ty = "double precision"
+note = "degrees"
+
+[[column]]
+target = "gathering_object_id"
+source = "ObjectDropID"
+ty = "integer"
+note = "gathering object (class default in all 3,387; one object per class; the class crafting type equals the object crafting type in all 3,347 resolvable nodes)"
+
+[[column]]
+target = "object_drop_zone_id"
+source = "ObjectDropZone"
+ty = "integer"
+note = "zone number of the node's drops; equals the zone of its level (L_Dorion 7000, L_KalebDungeon 9000, L_ClanDungeon 15500, ...); 0 (native default) in L_65LVLMap and L_DeathValleyClassic"
+
+[[column]]
+target = "crafting_type"
+source = "CraftingType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "gathering profession"
+
+[[column]]
+target = "profession_asset"
+source = "CraftLevelInfo"
+ty = "text"
+note = "career asset of the profession (FK profession)"
+
+[[column]]
+target = "object_level"
+source = "ObjectLevel"
+ty = "integer"
+note = "object level 1..5 (Rise int32; instance override in 27 nodes)"
+
+[[column]]
+target = "game_object_type"
+source = "GameObjectType"
+ty = "smallint"
+enum = "MMOObjeType"
+note = "Mine, Tree, Farm, Archaeology"
+
+[[column]]
+target = "game_object_spawn_type"
+source = "GameObjectSpawnType"
+ty = "smallint"
+enum = "MMOObjeSpawnType"
+note = "spawn group, e.g. Herbalism10"
+
+[[column]]
+target = "animation_type"
+source = "AnimType"
+ty = "smallint"
+enum = "PlayerResHpType"
+note = "player state while gathering, one value per node class: IS_MINING 3 (stone and sand), IS_WOOD 4 (trees), IS_FARM_1 6 (crops), IS_FARM_2 7 (herbs), IS_FARM_3 8 (skins), IS_FARM_4 9 (excavation), IS_FARM_5 10 (ore mines); the FName numbers come from export v3 (task 14E-3)"
+
+[[column]]
+target = "is_respawn"
+source = "IsReSpawn"
+ty = "boolean"
+note = "the node respawns after depletion (native default true in all)"
+
+[[column]]
+target = "spawn_time"
+source = "SpawnTime"
+ty = "real"
+unit = "unresolved"
+note = "respawn time: 10 (Blueprint default, 82 small herb nodes) .. 43200 (Agac_BOSS); mostly 300 .. 1350; native default 60; seconds likely"
+
+[[column]]
+target = "turn_item_maximum_count"
+source = "TurnItemMaxCount"
+ty = "smallint"
+note = "gathering turns until depleted (Rise byte; 1 .. 20 for normal nodes, 50 .. 92 for the 10 BOSS nodes)"
+
+[[column]]
+target = "maximum_player_count"
+source = "MaxPlayerPosses"
+ty = "smallint"
+note = "players gathering at once (Rise byte; 1 .. 40, 4 in 3,277 nodes)"
+
+[[column]]
+target = "minimum_gear_score"
+source = "MinGearScoreForPosses"
+ty = "integer"
+note = "lowest gear score to gather (0 = none in all)"
+
+[[column]]
+target = "maximum_gear_score"
+source = "MaxGearScoreForPosses"
+ty = "integer"
+note = "highest gear score (0 = none in all)"
+
+[[column]]
+target = "minimum_action_points"
+source = "MinActionPointsForPosses"
+ty = "integer"
+note = "lowest action points (0 in all)"
+
+[[column]]
+target = "maximum_action_points"
+source = "MaxActionPointsForPosses"
+ty = "integer"
+note = "highest action points (0 in all)"
+
+[[column]]
+target = "minimum_grand_master_level"
+source = "MinGrandMasterLevelForPosses"
+ty = "integer"
+note = "lowest grand master level (3 in 7 nodes, else 0)"
+
+[[column]]
+target = "maximum_grand_master_level"
+source = "MaxGrandMasterLevelForPosses"
+ty = "integer"
+note = "highest grand master level (0 in all)"
+
+# planned foreign key, not declared (map_gathering_node.md section 3): 40 nodes name the objects
+# 3005 (20) and 3007 (20), which DT_GatheringObjectInfo lacks
+[[reference]]
+from = "gathering_object_id"
+to = "content.gathering_object(gathering_object_id)"
+kind = "checked"
+expected_violations = 40
+
+# import check node_object_profession (map_gathering_node.md section 3): the node's profession is
+# its object's; 0 mismatches today, so only the 40 nodes without an object row break it
+[[reference]]
+from = ["gathering_object_id", "crafting_type"]
+to = "content.gathering_object(gathering_object_id, crafting_type)"
+kind = "checked"
+expected_violations = 40

@@ -1,0 +1,57 @@
+target = "content.morph_random_limit"
+kind = "imported"
+status = "verified"
+basis = "pak DataTables of the character creator's random and preset buttons (row struct MorpshSliderValueBaseDT, SDK), all imported by the creator widget /Game/UI/CharacterCreatorUmg/UI/UMG_MorphMain (buttons Random Male, Random Female, StrongMale, StrongFemale; RandomFloatInRange over MinValue..MaxValue); row key = EMorfKey member = byte position in MorfArray. DT_StrongMale_RandomMorphSliderBaseDB has no rows and is not listed"
+key = ["morph_table", "morph_key"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Character/DT_Male_RandomMorphSliderBaseDB|/Game/MMO/DataTables/Character/DT_Female_RandomMorphSliderBaseDB|/Game/MMO/DataTables/Character/DT_StrongFemale_RandomMorphSliderBaseDB|/Game/MMO/DataTables/Character/DT_MaleMorf", row_struct = "MorpshSliderValueBaseDT", row_enum = "EMorfKey", enum_fields = "MorphSlider" }
+
+[[column]]
+target = "morph_table"
+source = "_table"
+ty = "text"
+note = "DT_Male_RandomMorphSliderBaseDB, DT_Female_RandomMorphSliderBaseDB, DT_StrongFemale_RandomMorphSliderBaseDB or DT_MaleMorf; which button reads which table is not fully traced (table document 5)"
+
+[[column]]
+target = "morph_key"
+source = "_row"
+ty = "text"
+note = "row key, an EMorfKey member name"
+
+[[column]]
+target = "morph_index"
+source = "_row_enum"
+ty = "smallint"
+enum = "EMorfKey"
+note = "integer value of the EMorfKey member = byte position in MorfArray (0..122)"
+
+[[column]]
+target = "morph_slider"
+source = "MorphSlider"
+ty = "smallint"
+enum = "EMorphSlider"
+status = "guessed"
+basis = "EnumProperty (uint8) in the SDK; like morph_slider_limit.morph_slider it differs from the row key in most rows, so its use is unknown"
+
+[[column]]
+target = "minimum_value"
+source = "MinValue"
+ty = "real"
+note = "lowest value the random button rolls (float); MorfArray stores trunc(slider * 10) as int8"
+
+[[column]]
+target = "maximum_value"
+source = "MaxValue"
+ty = "real"
+note = "highest value the random button rolls"
+
+[[column]]
+target = "default_value"
+source = "DefaultValue"
+ty = "real"
+status = "guessed"
+basis = "SDK float DefaultValue; non-zero only in DT_StrongFemale_RandomMorphSliderBaseDB (28 rows, where MinValue = MaxValue = 0 in most), so taken as the value a preset button sets"

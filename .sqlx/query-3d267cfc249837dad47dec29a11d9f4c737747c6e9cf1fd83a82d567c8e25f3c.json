@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.conname::text AS \"name!\", cn.nspname::text AS \"child_schema!\",\n                ct.relname::text AS \"child_table!\", pt.relname::text AS \"parent_table!\",\n                ARRAY(SELECT a.attname::text FROM unnest(c.conkey) WITH ORDINALITY AS k (attnum, position)\n                      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum\n                      ORDER BY k.position) AS \"child_columns!\",\n                ARRAY(SELECT a.attname::text FROM unnest(c.confkey) WITH ORDINALITY AS k (attnum, position)\n                      JOIN pg_attribute a ON a.attrelid = c.confrelid AND a.attnum = k.attnum\n                      ORDER BY k.position) AS \"parent_columns!\",\n                c.confupdtype::text AS \"update_action!\"\n         FROM pg_constraint c\n         JOIN pg_class ct ON ct.oid = c.conrelid JOIN pg_namespace cn ON cn.oid = ct.relnamespace\n         JOIN pg_class pt ON pt.oid = c.confrelid JOIN pg_namespace pn ON pn.oid = pt.relnamespace\n         WHERE c.contype = 'f' AND pn.nspname = 'content' AND c.conparentid = 0\n         ORDER BY cn.nspname, ct.relname, c.conname",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "child_schema!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "child_table!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "parent_table!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "child_columns!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "parent_columns!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "update_action!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3d267cfc249837dad47dec29a11d9f4c737747c6e9cf1fd83a82d567c8e25f3c"
+}

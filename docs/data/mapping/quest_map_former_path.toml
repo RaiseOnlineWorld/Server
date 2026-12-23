@@ -1,0 +1,20 @@
+target = "content.quest_map_former_path"
+kind = "registry"
+status = "verified"
+basis = "user decision 2026-12-07 (moved assets keep their id)"
+origin = "none"
+
+[[column]]
+target = "quest_path"
+ty = "text"
+note = "may occur in several rows (a path can move away twice); may not appear as a new path again without a declaration"
+
+[[column]]
+target = "quest_id"
+ty = "integer"
+note = "foreign key to content.quest_map"
+
+[[column]]
+target = "replaced_in_build"
+ty = "text"
+note = "server: new; written by the registry step (quest_map.md section 4)"

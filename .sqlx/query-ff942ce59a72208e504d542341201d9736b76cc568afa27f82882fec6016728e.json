@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT drop_group_id FROM content.monster_drop_group ORDER BY drop_group_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drop_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group",
+            "name": "drop_group_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ff942ce59a72208e504d542341201d9736b76cc568afa27f82882fec6016728e"
+}

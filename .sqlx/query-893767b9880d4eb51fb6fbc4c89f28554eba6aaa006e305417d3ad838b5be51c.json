@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT nation, character_class, container, slot_number, item_id, amount, duration, item_flag, expiration_hours FROM content.character_new_item ORDER BY nation, character_class, container, slot_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "character_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "container",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "slot_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "slot_number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "expiration_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_item",
+            "name": "expiration_hours"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "893767b9880d4eb51fb6fbc4c89f28554eba6aaa006e305417d3ad838b5be51c"
+}

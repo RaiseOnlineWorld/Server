@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.exchange_reward_group_item (drop_group_id, member_number, item_id, amount, duration, expiration_time, weight) SELECT * FROM UNNEST($1::integer[], $2::smallint[], $3::integer[], $4::integer[], $5::integer[], $6::integer[], $7::integer[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6f6b455abc9d3fd1a57f2bcf541f769a0b9ad08cb6612f6e9ea94b6b89603593"
+}

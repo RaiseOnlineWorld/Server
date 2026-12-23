@@ -1,0 +1,267 @@
+# Zone UDP facts of client build 2026-12-04 (R-PROTO-11): the relevancy values of the class default
+# objects (Phase 2 Task 16, R-01), restating the base layer's catalog/udp/facts.toml.
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of ModularPlayerCharacter_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.always_relevant"
+value = false
+source = "class default object of ModularPlayerCharacter_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.only_relevant_to_owner"
+value = false
+source = "class default object of ModularPlayerCharacter_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_update_frequency"
+value = 5.0
+source = "class default object of ModularPlayerCharacter_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_priority"
+value = 3.0
+source = "class default object of ModularPlayerCharacter_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of MMOPlayerState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.always_relevant"
+value = false
+source = "class default object of MMOPlayerState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.only_relevant_to_owner"
+value = true
+source = "class default object of MMOPlayerState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_update_frequency"
+value = 2.0
+source = "class default object of MMOPlayerState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_priority"
+value = 3.0
+source = "class default object of MMOPlayerState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.npc_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of NPC_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.npc_c.always_relevant"
+value = false
+source = "class default object of NPC_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.npc_c.only_relevant_to_owner"
+value = false
+source = "class default object of NPC_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.npc_c.net_update_frequency"
+value = 5.0
+source = "class default object of NPC_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.npc_c.net_priority"
+value = 3.0
+source = "class default object of NPC_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object Default__BP_NPC_Base_C in client build 2026-12-04, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_update_frequency"
+value = 5.0
+source = "class default object Default__BP_NPC_Base_C in client build 2026-12-04, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17)"
+status = "verified"
+
+# MinNetUpdateFrequency of the class default object: the update rate an actor that changes nothing falls back to, per second.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.min_net_update_frequency"
+value = 2.0
+source = "class default object Default__BP_NPC_Base_C in client build 2026-12-04, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17)"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_priority"
+value = 3.0
+source = "class default object Default__BP_NPC_Base_C in client build 2026-12-04, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17)"
+status = "verified"
+
+# bNetLoadOnClient of the class default object: false, so a spawned NPC is a dynamic actor (opened with spawn information, closed by a plain close bunch, never a destruction info; R3-05, G-P3-21).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_load_on_client"
+value = false
+source = "class default object Default__BP_NPC_Base_C in client build 2026-12-04, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17)"
+status = "verified"
+
+# bAlwaysRelevant of the class: false, a spawned NPC is relevant by distance (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.always_relevant"
+value = false
+source = "the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Tasks 15a and 17): 139 of 139 closed BP_NPC_Base_C channels close with reason Relevancy as the player moves away (docs/phase-3/observation-offline.md §6), so the class is not always relevant"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a spawned NPC sees it (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.only_relevant_to_owner"
+value = false
+source = "the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Tasks 15a and 17): every captured monster channel is opened for the observing player, who owns no monster (579 opens in the six zone sessions of phase3-official-20261212-173003, 30 in proxy-20261206-195717), so the class is not relevant to its owner only"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_cull_distance_sq"
+value = 225000000
+source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetCullDistanceSquared = 225000000.0f, 150 m) for the DropBox_C class default object in client build 2026-12-04, until a live read of Default__DropBox_C (Phase 3 Task 30)"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_update_frequency"
+value = 100.0
+source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the DropBox_C class default object in client build 2026-12-04, until a live read of Default__DropBox_C (Phase 3 Task 30)"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a loot box is relevant by distance (Phase 3 Task 30).
+[[fact]]
+key = "udp.relevancy.drop_box_c.always_relevant"
+value = false
+source = "the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Task 30): DropBox_C channels of the official session 2026-12-12 close with reason Relevancy as the player moves away (official-session-mining.md 12), so the class is not always relevant"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a loot box sees it (Phase 3 Task 30).
+[[fact]]
+key = "udp.relevancy.drop_box_c.only_relevant_to_owner"
+value = false
+source = "the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Task 17): the 117 box opens of the official session 2026-12-12 include boxes of other players (OwnerParty 299, 305, 389), so the class is not relevant to its owner only"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.pet_c.net_cull_distance_sq"
+value = 64000000
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), which a Blueprint child inherits unless it overrides it in client build 2026-12-04, until a live read of Default__Pet_C (Phase 4 Task 13)"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.pet_c.net_update_frequency"
+value = 5.0
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency) in client build 2026-12-04, until a live read of Default__Pet_C (Phase 4 Task 13)"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a pet is relevant by distance (Phase 4 Task 13).
+[[fact]]
+key = "udp.relevancy.pet_c.always_relevant"
+value = false
+source = "the captures in client build 2026-12-04 (ro-pcap walk-zone, docs/phase-4/re-mount-pet.md section 24): every closed Pet_C channel closed with reason Relevancy, so the class is not always relevant"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a pet sees it (Phase 4 Task 13).
+[[fact]]
+key = "udp.relevancy.pet_c.only_relevant_to_owner"
+value = false
+source = "the captures in client build 2026-12-04 (docs/phase-4/re-mount-pet.md section 24): 40 captured Pet_C channels are pets of other players than the observing one, so the class is not relevant to its owner only"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_cull_distance_sq"
+value = 225000000
+source = "class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.always_relevant"
+value = false
+source = "class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes)"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.only_relevant_to_owner"
+value = false
+source = "class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_update_frequency"
+value = 100.0
+source = "class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes)"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_priority"
+value = 1.0
+source = "class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.social_game_state_c.always_relevant"
+value = true
+source = "class default object of SocialGameState_C in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.world_settings.always_relevant"
+value = true
+source = "class default object of WorldSettings in client build 2026-12-04, read live (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md)"
+status = "verified"
+
+[[fact]]
+key = "udp.npc.placed_is_spawned"
+value = false
+source = "every NPC_C channel of the captures of this build is opened by its path under PersistentLevel (zone-20261204-141121-multi, seven opens); the official session 2026-12-12 has no dynamic open of the class"
+status = "verified"

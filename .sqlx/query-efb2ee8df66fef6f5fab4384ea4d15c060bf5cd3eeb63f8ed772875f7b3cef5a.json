@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.game_server_zone_endpoint\n                 SET listen_ip = CASE WHEN $3 THEN $4::text::inet ELSE listen_ip END,\n                     advertised_ip = CASE WHEN $5 THEN $6::text::inet ELSE advertised_ip END,\n                     udp_port = CASE WHEN $7 THEN $8 ELSE udp_port END,\n                     updated_at = now()\n                 WHERE game_server_id = $1 AND endpoint_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Bool",
+        "Text",
+        "Bool",
+        "Text",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "efb2ee8df66fef6f5fab4384ea4d15c060bf5cd3eeb63f8ed772875f7b3cef5a"
+}

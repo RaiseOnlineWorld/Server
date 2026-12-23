@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT game_server_id, name, shard_name, state, sort_order,\n                      host(lan_public_ip) AS \"lan_public_ip?\"\n               FROM game.game_server\n               ORDER BY sort_order, game_server_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "game_server_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "game_server_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "shard_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "shard_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sort_order",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "sort_order"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "lan_public_ip?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "dc46e4bcf558e925acaea76e4fd03fc81eb5c165ac2f97177ce92c11ee52db8d"
+}

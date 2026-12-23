@@ -1,0 +1,74 @@
+target = "content.race_appearance_option"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/SkinSystem/CharacterSkins/DT_CharacterSkinMaterial (row struct CharacterSkinMaterialRow, SDK); the creator reads it by race (UmgSkin2 SetRaceDbMateraily, character-creation-rules.json appearance)"
+key = ["race", "option_list", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/SkinSystem/CharacterSkins/DT_CharacterSkinMaterial", row_struct = "CharacterSkinMaterialRow", key_field = "Race", enum_fields = "Race", array = "Skin_Color", child = "Eye_Texture|Hair_Mesh|Hair_Texture", assert_default = "Template_Hair_Mesh|Templates_Tattoo_Idx", drop = "Skin_Material|Head_Material|Eye_Material|Scale|Basic_Pauldron|Basic_Pad|Basic_Gauntlet|Basic_Boot|Basic_Pauldron_Mask|Basic_Pad_Mask|Basic_Gauntlet_Mask|Basic_Boot_Mask|Templates=material, mesh and preview assets of the character model, client rendering only;[].Hex=computed by the exporter (CUE4Parse) from R, G, B, not a member of the Rise struct LinearColor" }
+absent = ["_value"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/SkinSystem/CharacterSkins/DT_CharacterSkinMaterial", row_struct = "CharacterSkinMaterialRow", key_field = "Race", enum_fields = "Race", array = "Eye_Texture|Hair_Mesh|Hair_Texture", child = "Skin_Color", assert_default = "Template_Hair_Mesh|Templates_Tattoo_Idx", drop = "Skin_Material|Head_Material|Eye_Material|Scale|Basic_Pauldron|Basic_Pad|Basic_Gauntlet|Basic_Boot|Basic_Pauldron_Mask|Basic_Pad_Mask|Basic_Gauntlet_Mask|Basic_Boot_Mask|Templates=material, mesh and preview assets of the character model, client rendering only" }
+absent = ["R", "G", "B", "A"]
+
+[[column]]
+target = "race"
+source = "_row"
+ty = "smallint"
+convert = "str_to_int"
+enum = "ClassRace"
+note = "row key; the extractor checks it equals the enum value of Race (key_field); ClassRace is a ByteProperty"
+
+[[column]]
+target = "option_list"
+source = "_array"
+ty = "text"
+note = "Rise struct member the option comes from: Skin_Color, Eye_Texture, Hair_Mesh, Hair_Texture"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+note = "0-based position in the list = the index the client sends (SkinColorIndex, EyeIndex, HairIndex)"
+
+[[column]]
+target = "color_red"
+source = "R"
+ty = "real"
+nullable = true
+note = "LinearColor.R (float); only for Skin_Color"
+
+[[column]]
+target = "color_green"
+source = "G"
+ty = "real"
+nullable = true
+note = "LinearColor.G"
+
+[[column]]
+target = "color_blue"
+source = "B"
+ty = "real"
+nullable = true
+note = "LinearColor.B"
+
+[[column]]
+target = "color_alpha"
+source = "A"
+ty = "real"
+nullable = true
+note = "LinearColor.A"
+
+[[column]]
+target = "asset_path"
+source = "_value"
+ty = "text"
+nullable = true
+note = "soft object path of the texture or mesh; only for Eye_Texture, Hair_Mesh, Hair_Texture"

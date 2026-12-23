@@ -1,0 +1,22 @@
+target = "content.level_exp"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_LEVEL_UP.jsonl: client RAM rows extracted by tools/ro-ramtables; shape confirmed by the client schema LEVEL_UP and SDK struct LEVEL_UP"
+key = ["level"]
+
+[[source]]
+file = "dump_ram_LEVEL_UP.jsonl"
+table = "LEVEL_UP"
+
+[[column]]
+target = "level"
+source = "Level"
+ty = "integer"
+note = "schema INT, SDK int32"
+
+[[column]]
+target = "maximum_experience"
+source = "MaxExp"
+ty = "bigint"
+convert = "str_to_int"
+note = "schema CHAR(128), SDK FString; decimal string in RAM; 26 of 100 values exceed int32"

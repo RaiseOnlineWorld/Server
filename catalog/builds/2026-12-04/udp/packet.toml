@@ -1,0 +1,7 @@
+# Build-specific values of the zone UDP packet layer (R-PROTO-11). Base records: catalog/udp/packet.toml.
+
+[[constant]]
+name = "NETWORK_VERSION"
+value = { hex = "0xf30096dd" }
+source = "tests/golden/2026-12-04/nmt.jsonl: LocalNetworkVersion of every captured NMT_Hello (zone-20261204-141121-multi_00001_20261204141122.pcap#1087, zone-subnet-all.pcap#13); prototype udp-protocol-constants.md section 3 and zone-udp-server.js handshake echo"
+status = "verified"

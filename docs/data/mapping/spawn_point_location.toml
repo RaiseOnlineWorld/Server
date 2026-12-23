@@ -1,0 +1,55 @@
+target = "content.spawn_point_location"
+kind = "server_owned"
+status = "verified"
+basis = "level export; not overridden by the server database; random pick verified in boss_NPC_Base_Child (RandomIntegerInRange over BossPointLocationArray, then a random navigable point inside the radius)"
+origin = "Level actors bossPoint_C referenced by pointList; SDK BossPointLocation"
+
+[[column]]
+target = "level_path"
+ty = "text"
+note = "Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`). Basis: level package of the actor"
+
+[[column]]
+target = "slot_object_name"
+ty = "text"
+note = "Spawn point"
+
+[[column]]
+target = "location_number"
+ty = "smallint"
+note = "Position in pointList, 0-based. Basis: server: new; list position"
+
+[[column]]
+target = "position_x"
+ty = "real"
+note = "X, cm. Basis: bossPoint root location; 2368/2368 f32-exact"
+
+[[column]]
+target = "position_y"
+ty = "real"
+note = "Y, cm"
+
+[[column]]
+target = "position_z"
+ty = "real"
+note = "Z, cm"
+
+[[column]]
+target = "radius"
+ty = "double precision"
+original = "Radius"
+note = "Random radius around the location, cm; 0 = exactly there. Basis: bossPoint_C Radius (DoubleProperty), class default 0 for the 1444 points without the property"
+
+[[column]]
+target = "row_status"
+ty = "text"
+status = "guessed"
+basis = "server: new; same column as in the 14f tables"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10)"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+status = "guessed"
+basis = "server: new"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty"

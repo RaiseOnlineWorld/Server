@@ -1,0 +1,80 @@
+[package]
+name = "ro-server"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "ro_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ro-server"
+path = "src/main.rs"
+
+[dependencies]
+ro-util = { workspace = true }
+# The target point of the development correction command (dev_commands.rs, Task 37).
+glam = { workspace = true }
+ro-zlib = { workspace = true }
+ro-db = { workspace = true }
+ro-admin = { workspace = true }
+ro-protocol = { workspace = true }
+# Phase 1 wiring (R-ARCH-5: only ro-server wires the crates together).
+ro-game = { workspace = true }
+ro-login = { workspace = true }
+ro-social = { workspace = true }
+ro-content = { workspace = true }
+ro-net-tcp = { workspace = true }
+anyhow = { workspace = true }
+# The side services' directory returns `futures::future::BoxFuture`.
+futures = { workspace = true }
+# The production CSPRNGs (World credentials, login tokens, TCP nonces, UDP handshake secrets):
+# `StdRng` (ChaCha12) seeded from the operating system (`SysRng`) (Task 21 review).
+rand = { workspace = true, features = ["std_rng", "sys_rng"] }
+clap = { workspace = true }
+confique = { workspace = true }
+dotenvy = { workspace = true }
+ipnet = { workspace = true }
+jiff = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+# Reads a config file once more to refuse the keys K116 moved into the game-server tables.
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+nu-ansi-term = { workspace = true }
+
+[dev-dependencies]
+# Counts the heap the metrics recorder holds (`tests/metrics_upkeep.rs`).
+dhat = { workspace = true }
+metrics = { workspace = true }
+# The wire log tests encode RPC parameters (Task 41).
+ro-bitstream = { workspace = true }
+sqlx = { workspace = true }
+ro-db = { workspace = true, features = ["test-support"] }
+# In-memory content for the boot and wiring tests (no import needed).
+ro-content = { workspace = true, features = ["test-support"] }
+# The development game-server rows of the zone boot test (Task 24).
+ro-import = { workspace = true }
+# Test certificates generated at run time: no key material in the repository (R-SEC-1).
+rcgen = { workspace = true }
+# The wiring tests play the client's zone TCP login (frame codec and buffers).
+bytes = { workspace = true }
+tokio-util = { workspace = true }
+glam = { workspace = true }
+# The zone TCP test client reads and writes its socket.
+tokio = { workspace = true, features = ["io-util"] }
+reqwest = { workspace = true }
+tempfile = { workspace = true }
+temp-env = { workspace = true }
+
+[lints]
+workspace = true

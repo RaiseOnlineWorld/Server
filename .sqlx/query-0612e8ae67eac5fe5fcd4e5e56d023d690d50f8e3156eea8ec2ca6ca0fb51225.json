@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT npc_id AS \"npc_id!\" FROM content.npc_template\n           UNION SELECT npc_id FROM content.npc_server_template",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "npc_id!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0612e8ae67eac5fe5fcd4e5e56d023d690d50f8e3156eea8ec2ca6ca0fb51225"
+}

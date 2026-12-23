@@ -1,0 +1,263 @@
+target = "content.crafting_recipe_reward"
+kind = "imported"
+status = "verified"
+basis = "RewardItemArray and RewardItemExArray of the exported recipe assets; SDK ExchangeRewardItemInfo and ItemRuinSlot (rune columns named as in 14b item_instance)"
+key = ["recipe_asset", "reward_array", "position"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "CraftingExchangeAsset", fields = "AssetHash=0|bIsActive=true|cType=0|CraftLevelInfo=null|NeedWeight=0|MinCraftLevel=1|SuccesTime=1|TimeMinutes=0|bGiveAllReward=false|GainCraftingExp=0|LoseCraftingExp=0|cLoseType=0|LoseGold=0|cNonCareeringType=0|bGiveAllRewardEx=false|NeedReqLevel=0|NeedMainItemNum=0", array = "RewardItemArray|RewardItemExArray", element_fields = "ItemNum=0|Amount=0|Duration=0|RemainingRentalTime=0|ExpirationTime=0|Droprate=0|bFlag=0|RuneDetails.*=default", zero_is_null = "[].ItemNum", enum_fields = "[].RuneDetails.Slot*.SlotType|[].RuneDetails.Slot*.LimitedSlot|[].RuneDetails.Slot*.RuinFlag", drop = "Description|FilterText|CategoryText=client UI texts;Level=meaning unresolved (R-PROTO-1)", child = "NeedItemArray|NeedCraftTypeAndXPInfo" }
+
+[[column]]
+target = "recipe_asset"
+source = "_asset"
+ty = "text"
+note = "recipe (FK crafting_recipe)"
+
+[[column]]
+target = "reward_array"
+source = "_array"
+ty = "text"
+note = "RewardItemArray (4,629 rows) or RewardItemExArray (68)"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position in that array"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+nullable = true
+note = "full item number of the reward; NULL where the asset has 0 (no item)"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "integer"
+note = "number of items given"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+note = "ExchangeRewardItemInfo.Duration (1 in most rows; same member as 14e exchange_reward_info.duration)"
+
+[[column]]
+target = "remaining_rental_time"
+source = "RemainingRentalTime"
+ty = "integer"
+unit = "unresolved"
+note = "rental time of the item (0 in every row)"
+
+[[column]]
+target = "expiration_time"
+source = "ExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "expiry of the item; 1440, 4320, 10080, 21600, 43200 are 1, 3, 7, 15, 30 days if minutes (guessed)"
+
+[[column]]
+target = "drop_rate"
+source = "Droprate"
+ty = "integer"
+unit = "unresolved"
+note = "chance of this reward; 10000 and 2000 most frequent; scale 1/10000 likely, not proven (N-15)"
+
+[[column]]
+target = "is_rune1_slot_empty"
+source = "RuneDetails.Slot1.isSlotEmpty"
+ty = "boolean"
+note = "rune socket 1 of the given item: isSlotEmpty (as 14b item_instance)"
+
+[[column]]
+target = "is_rune1_slot_open"
+source = "RuneDetails.Slot1.isSlotOpen"
+ty = "boolean"
+note = "rune socket 1 is open on the given item"
+
+[[column]]
+target = "rune1_type"
+source = "RuneDetails.Slot1.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "rune socket 1: 0 locked, 1 open, 2+ bonus type"
+
+[[column]]
+target = "rune1_value"
+source = "RuneDetails.Slot1.SlotValue"
+ty = "integer"
+note = "rune socket 1: bonus value"
+
+[[column]]
+target = "rune1_limited_slot"
+source = "RuneDetails.Slot1.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "rune socket 1: equipment position the rune is limited to"
+
+[[column]]
+target = "rune1_flag"
+source = "RuneDetails.Slot1.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "rune socket 1: rune flag"
+
+[[column]]
+target = "rune1_expiration_time"
+source = "RuneDetails.Slot1.RuinExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "rune socket 1: end of the rune bonus as stored (0 in every row)"
+
+[[column]]
+target = "is_rune2_slot_empty"
+source = "RuneDetails.Slot2.isSlotEmpty"
+ty = "boolean"
+note = "rune socket 2 of the given item: isSlotEmpty (as 14b item_instance)"
+
+[[column]]
+target = "is_rune2_slot_open"
+source = "RuneDetails.Slot2.isSlotOpen"
+ty = "boolean"
+note = "rune socket 2 is open on the given item"
+
+[[column]]
+target = "rune2_type"
+source = "RuneDetails.Slot2.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "rune socket 2: 0 locked, 1 open, 2+ bonus type"
+
+[[column]]
+target = "rune2_value"
+source = "RuneDetails.Slot2.SlotValue"
+ty = "integer"
+note = "rune socket 2: bonus value"
+
+[[column]]
+target = "rune2_limited_slot"
+source = "RuneDetails.Slot2.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "rune socket 2: equipment position the rune is limited to"
+
+[[column]]
+target = "rune2_flag"
+source = "RuneDetails.Slot2.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "rune socket 2: rune flag"
+
+[[column]]
+target = "rune2_expiration_time"
+source = "RuneDetails.Slot2.RuinExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "rune socket 2: end of the rune bonus as stored (0 in every row)"
+
+[[column]]
+target = "is_rune3_slot_empty"
+source = "RuneDetails.Slot3.isSlotEmpty"
+ty = "boolean"
+note = "rune socket 3 of the given item: isSlotEmpty (as 14b item_instance)"
+
+[[column]]
+target = "is_rune3_slot_open"
+source = "RuneDetails.Slot3.isSlotOpen"
+ty = "boolean"
+note = "rune socket 3 is open on the given item"
+
+[[column]]
+target = "rune3_type"
+source = "RuneDetails.Slot3.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "rune socket 3: 0 locked, 1 open, 2+ bonus type"
+
+[[column]]
+target = "rune3_value"
+source = "RuneDetails.Slot3.SlotValue"
+ty = "integer"
+note = "rune socket 3: bonus value"
+
+[[column]]
+target = "rune3_limited_slot"
+source = "RuneDetails.Slot3.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "rune socket 3: equipment position the rune is limited to"
+
+[[column]]
+target = "rune3_flag"
+source = "RuneDetails.Slot3.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "rune socket 3: rune flag"
+
+[[column]]
+target = "rune3_expiration_time"
+source = "RuneDetails.Slot3.RuinExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "rune socket 3: end of the rune bonus as stored (0 in every row)"
+
+[[column]]
+target = "is_rune4_slot_empty"
+source = "RuneDetails.Slot4.isSlotEmpty"
+ty = "boolean"
+note = "rune socket 4 of the given item: isSlotEmpty (as 14b item_instance)"
+
+[[column]]
+target = "is_rune4_slot_open"
+source = "RuneDetails.Slot4.isSlotOpen"
+ty = "boolean"
+note = "rune socket 4 is open on the given item"
+
+[[column]]
+target = "rune4_type"
+source = "RuneDetails.Slot4.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "rune socket 4: 0 locked, 1 open, 2+ bonus type"
+
+[[column]]
+target = "rune4_value"
+source = "RuneDetails.Slot4.SlotValue"
+ty = "integer"
+note = "rune socket 4: bonus value"
+
+[[column]]
+target = "rune4_limited_slot"
+source = "RuneDetails.Slot4.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "rune socket 4: equipment position the rune is limited to"
+
+[[column]]
+target = "rune4_flag"
+source = "RuneDetails.Slot4.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "rune socket 4: rune flag"
+
+[[column]]
+target = "rune4_expiration_time"
+source = "RuneDetails.Slot4.RuinExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "rune socket 4: end of the rune bonus as stored (0 in every row)"
+
+[[column]]
+target = "item_flag"
+source = "bFlag"
+ty = "smallint"
+enum = "ItemFlag"
+status = "guessed"
+basis = "server body 0x1456D2AA0 passes the byte to its give call at the place of the flag; the live struct has bFlag at offset 20 (docs/phase-4/re-professions-server.md, K209 (1)); the meaning is inferred"
+note = "flag of the item given; 8 in 59 rows, else 0"

@@ -1,0 +1,1856 @@
+# On which client version a record was checked, and how (K254). Written by
+# tools/capture-inventory/mark_verified.py; do not edit by hand. docs/tools/capture-inventory.md
+
+[[verified]]
+id = "nmt:Challenge"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "nmt:CloseReason"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 21:07:55"
+
+[[verified]]
+id = "nmt:Hello"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "nmt:Join"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:29"
+
+[[verified]]
+id = "nmt:Netspeed"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "nmt:Welcome"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "rpc:CharacterHelperComponent_C.ClinetGetStatus"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 106 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:CharacterHelperComponent_C.ServerGetStatus"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 106 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:CharacterHelperComponent_C.StartHelperServer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 47 times, first at 20:13:04"
+
+[[verified]]
+id = "rpc:CharacterHelperComponent_C.TownForce"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 21:37:04"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.AntiCheatMessageToClient"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 611 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.AntiCheatMessageToServer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 611 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.AuthorizeEnterGame"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.AuthorizeEnterGame"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.B9C2B9E"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientCapBandwidth"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientEnableNetworkVoice"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientFlushLevelStreaming"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientReceiveLocalizedMessage"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 746 times, first at 20:11:35"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientReceiveMacroReporting"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientRestart"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientRetryClientRestart"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientSetCameraMode"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientSetHUD"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientSetViewTarget"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 6 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientUpdateAnimal"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:22:46"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClientVoiceHandshakeComplete"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.Client_LoadPlayer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.Client_LoadPlayer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.Client_SetAutoLootingOptionsResult"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 6 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.Client_UpdateServerTime"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 203 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClinetGameEventEnter"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ClinetSendWebShop"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:53:26"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.E106F975E"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.InitNpcClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 63 times, first at 20:12:19"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ItemBoxRec"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.JailEscape"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.PlayerPostBegin"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.PlayerPostBegin"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerAcknowledgePossession"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerCaptchaSystemLog"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerCheckClientPossessionReliable"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerGetNpcClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 63 times, first at 20:12:19"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerPlayerAnimalExchange"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:22:46"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerPlayerHelperUpdate"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:23:41"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerRandomMacroCaptcha"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerRecvObjeTrigger"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerReportingPlayer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:42:11"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerReportingPlayer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerController_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerSendWebShop"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:53:26"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerShortTimeout"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.ServerVerifyViewTarget"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.Server_SetMyMacAddressAndHardwareID"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerController_C.autoParty"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:35"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ClientEventStartNotifyMount"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ClientZehirNotify"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ClinetEventPause"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ClinetEventResumeWaitStatus"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.FireTheLight"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.OnClientScoreUpdate"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ServerForceResetAndRefundPVP"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.ServerGetEventStatusMap"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.SetZoneName"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.SetZoneName"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.TeleportUserSucces"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 21:07:50"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.UpdateSwampBigMap"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.kalebWidgetRemove"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:MMOPlayerState_C.removeAllPartyTournement"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerState_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.AcceptQuest"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 17 times, first at 20:12:46"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.AcceptQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.AskServerIfPazarCreationAllowed"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.BuyingError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangeAbilty"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:30"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangeAbilty"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangeExpClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 325 times, first at 20:13:05"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangeGoldClinetSend"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 301 times, first at 20:13:08"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangePlayerClass"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangePlayerHelper"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 56 times, first at 20:13:05"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangePlayerLevelMulticast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 53 times, first at 20:13:20"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangePlayerLvlClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 41 times, first at 20:13:37"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChangePlayerLvlMultiCast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 53 times, first at 20:13:20"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ChatWhoResponse"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientExternalBonusInfo"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientGetDungoenRemainingEntrance"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientPazarCreationNotAllowed"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientRandomMacroCaptcha"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientReceiveLoot"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 145 times, first at 20:12:47"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientReciveAnimalsInfo"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClientReciveCraftInfo"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Client_AtanPlayerNotify"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Client_ClanInvite"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetBagProcess"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 15 times, first at 20:54:37"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetCoplateAcceptQuest"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 15 times, first at 20:12:47"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetCoplateAcceptQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetGiveQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetMonsterLocation"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetNewAcceptQuest"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 17 times, first at 20:12:46"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetRecvSkillOpen"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetRegenePlayerWait"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetTradeBaslatilmadi"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ClinetUprageError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.CloseMerhantBakan"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.CloseMerhantKuran"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DeathNotify"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DestroyInventoryStack"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 18 times, first at 20:18:01"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DestroyInventoryStack"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DestroyInventoryStackClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 18 times, first at 20:18:02"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DestroyInventoryStackClinet"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DropItemSucces"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 411 times, first at 20:13:08"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.DropItemSucces"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.GMMonsterSpawn"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.GetPazarOflineServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.GetPazarPlayerServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.GetServerQuest"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.GetServerQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.HelmetHidingEquip_Multicast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 43 times, first at 20:11:36"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.HelmetHidingEquip_Server"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 13 times, first at 20:11:34"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.HizliKalk"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.InventoryFullError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.InventoryRepair"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.InventorySortServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.InventoryYenileServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.LootItem"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 8 times, first at 20:29:01"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.LootItem"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.LootItemSpecial"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.LootNotificationMultiCast"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MoveItemFailed"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiCastHideArmor"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:45:28"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiCastHideHelmet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 43 times, first at 20:11:36"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiCastHideWing"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 32 times, first at 20:11:36"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiCastHideWing"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiCastWeponDisable"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.MultiChangeLocamatif"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.NationChangeTest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.NotifyAuctionHouseUser"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.NpcMesafeError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.OpenLootContainer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 14 times, first at 20:28:51"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PartyLootNotification"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PazarItemCekilldi"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PazarItemlerBitti"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PazarItemlerBittiSatinAlan"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PazarKurmaFailed"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PazaraBakiyor"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PointChangeClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 97 times, first at 20:39:12"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.PointChangeServer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 114 times, first at 20:39:12"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RaceTest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RandomizeQuestAccept_Client"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RegeneServer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 21:55:23"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RegeneServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RespawnClient"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 21:55:23"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.RespawnClient"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SellingError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendClinetBankaIslem"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 6 times, first at 20:27:11"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendClinetUpdateQuestTask"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 86 times, first at 20:27:40"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendMyInfo"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendServerShopSelling"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:26:52"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendServerTradeBLock"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SendSkillPoint"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerBagProcess"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 15 times, first at 20:54:37"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerBankaIslem"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 21 times, first at 20:27:11"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerChangeLocamatif"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerGetDungoenRemainingEntrance"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerGetPazarItem"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerGiveQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerHideHelmet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 13 times, first at 20:11:34"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerRegeneSkillIsOkey"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerResetGroupDungeon"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerSaveShortCut"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 13 times, first at 20:11:49"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerSetRotation"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerTradeCancel"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerTradeCancelWait"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_ClanInviteAccepted"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_ClanInviteRejected"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_ClanMemberRemoved"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_InviteClanMember"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_PvpEscape"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_SetDisableXPGain"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_TeleportQuestSlot"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 11 times, first at 20:27:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.Server_TeleportQuestSlot"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerhideWing"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 6 times, first at 20:11:35"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ServerhideWing"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.ShowAnvilFx"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SkillPointChangeClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 91 times, first at 20:39:19"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SkillPointChangeServer"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 91 times, first at 20:39:19"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.SpawnMonsterMessage"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TeleportFinishServer"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TeleportTest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TestRandomizeQuestPool"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TryToLootBox"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 14 times, first at 20:28:51"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TryToLootBox"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TryToLootBoxSpecialbox"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TurnInQuest"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 21 times, first at 20:12:46"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TurnInQuest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.TyLooatMagic"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.UcusDurum"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.UpdateAcceptedCompletedQuests"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.UpdateExpClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 284 times, first at 20:13:05"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.UpdateInventoryNativeRobItemClinet"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 167 times, first at 20:12:47"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.UseItemError"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.multiCastRunMontage"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.multiCastSetMovementMode"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.playerAt"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of ModularPlayerCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.serverRunMontage"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:ModularPlayerCharacter_C.serverSetMovementMode"
+version = "17.0.0"
+how = "removed"
+evidence = "the package of ModularPlayerCharacter_C of build 2026-12-17 does not have it"
+
+[[verified]]
+id = "rpc:NPC_C.AIFlyAtack"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 29 times, first at 20:42:51"
+
+[[verified]]
+id = "rpc:NPC_C.AIFlyAtack"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of AICharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.ChangeAbilty"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.ChangePlayerClass"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.DeathNotify"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.MultiCastAgreModePlayAnim"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 32 times, first at 20:42:50"
+
+[[verified]]
+id = "rpc:NPC_C.MultiCastAgreModePlayAnim"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of BP_NPC_Base_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.MultiCastAlanEmiter"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of BP_NPC_Base_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.MultiCastAlanNiagra"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of BP_NPC_Base_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.MulticastAgreeReSpawmEmit"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of BP_NPC_Base_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.MulticastAgreeReSpawmNiagara"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of BP_NPC_Base_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:NPC_C.SendMyInfo"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of MMOCharacter_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_BuyBattlePointsStatus"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_CommandBan"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_CommandNpcKill"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_CommandPm"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_CommandUnBan"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_GetBingoTicketData"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:17:42"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_GetDailySignInRewardItemResult"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:11:36"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_ReceiveSystemMessage"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Client_UpdateSequentialDetails"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ClinetGuiInviteUI"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ClinetPartyInviteUI"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ClinetPing"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.DumpAIKillArr"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.DumpCheckExistsAIKillArr"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.JobChangeRequest"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ReloadMagicClinet"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ServerGetGuildMemberInfo"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ServerGetPlayerRank"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.ServerPing"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_CreateEmoteMessage"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_CreatePrivateMessage"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_ExecutePartyCommand"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_ExecuteServerCommand"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_GetDailySignInRewardData"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 20:11:32"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_GetDailySignInRewardItem"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:11:36"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_RaceTestCallback"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_RankReset"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_RemoveSeekingParty"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_SetStatus"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_SocialCommand_GetMapCount"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.Server_isOnline"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "rpc:SocialSystemComponent_C.server_CommandNpckill"
+version = "17.0.0"
+how = "unchanged"
+evidence = "verified on build 2026-12-04, unchanged since; the package of SocialSystemComponent_C declares it with the same parameters; index known"
+
+[[verified]]
+id = "tcp:0x01:login_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "tcp:0x02:position_smoothsync_broadcast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 143128 times, first at 20:11:33"
+
+[[verified]]
+id = "tcp:0x02:position_smoothsync_state"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 15588 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x03:actor_list_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 719 times, first at 20:11:34"
+
+[[verified]]
+id = "tcp:0x03:actor_self_compact_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x03:actor_self_full_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x03:actor_self_setup_complete"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:33"
+
+[[verified]]
+id = "tcp:0x03:actor_spawn_compact_remote_list"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 719 times, first at 20:11:34"
+
+[[verified]]
+id = "tcp:0x03:actor_spawn_full_list"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 719 times, first at 20:11:34"
+
+[[verified]]
+id = "tcp:0x03:actor_spawn_self_compact"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x03:actor_spawn_self_full"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x05:actor_init_transform"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 47 times, first at 20:12:18"
+
+[[verified]]
+id = "tcp:0x05:channel_change_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1 times, first at 21:08:54"
+
+[[verified]]
+id = "tcp:0x05:gate_teleport_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 21:07:09"
+
+[[verified]]
+id = "tcp:0x05:town_return_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 27 times, first at 20:12:18"
+
+[[verified]]
+id = "tcp:0x06:basic_attack_request"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 11 times, first at 20:42:43"
+
+[[verified]]
+id = "tcp:0x06:player_attack_event"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 460 times, first at 20:12:48"
+
+[[verified]]
+id = "tcp:0x08:party_member_hp_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1267 times, first at 20:11:33"
+
+[[verified]]
+id = "tcp:0x08:party_member_mp_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 784 times, first at 20:11:30"
+
+[[verified]]
+id = "tcp:0x08:party_member_status_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 17 times, first at 20:42:44"
+
+[[verified]]
+id = "tcp:0x09:actor_state_delta"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 24 times, first at 20:11:46"
+
+[[verified]]
+id = "tcp:0x11:bp_u8_u32_u8_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 24 times, first at 20:11:50"
+
+[[verified]]
+id = "tcp:0x12:item_weight_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 394 times, first at 20:11:30"
+
+[[verified]]
+id = "tcp:0x13:char_state_attr_delta"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 288 times, first at 20:11:30"
+
+[[verified]]
+id = "tcp:0x14:actor_skill_effect"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2030 times, first at 20:12:47"
+
+[[verified]]
+id = "tcp:0x15:name_message_hp_2"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2587 times, first at 20:13:05"
+
+[[verified]]
+id = "tcp:0x16:send_remove_skill_lock"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 115 times, first at 20:13:09"
+
+[[verified]]
+id = "tcp:0x16:skill_lock_removed_broadcast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 127 times, first at 20:12:43"
+
+[[verified]]
+id = "tcp:0x18:actor_state_flag_00"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 477 times, first at 20:13:04"
+
+[[verified]]
+id = "tcp:0x18:actor_state_flag_01"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 721 times, first at 20:12:40"
+
+[[verified]]
+id = "tcp:0x18:actor_state_flag_broadcast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2049 times, first at 20:12:21"
+
+[[verified]]
+id = "tcp:0x19:skill_cast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3928 times, first at 20:11:50"
+
+[[verified]]
+id = "tcp:0x19:skill_cast_phase_broadcast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 4166 times, first at 20:11:50"
+
+[[verified]]
+id = "tcp:0x20:magic_attack_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1393 times, first at 20:11:50"
+
+[[verified]]
+id = "tcp:0x21:magic_attack_arrow_apply"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1482 times, first at 20:13:05"
+
+[[verified]]
+id = "tcp:0x21:server_player_magic_attack_arrow_targeted"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2331 times, first at 20:13:05"
+
+[[verified]]
+id = "tcp:0x23:magic_type4_damage"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 126 times, first at 20:11:33"
+
+[[verified]]
+id = "tcp:0x25:magic_type3_time_damage_self"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 4 times, first at 20:42:44"
+
+[[verified]]
+id = "tcp:0x26:ai_play_montage"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 1079 times, first at 20:12:50"
+
+[[verified]]
+id = "tcp:0x27:write_log_from_server"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 17 times, first at 20:51:49"
+
+[[verified]]
+id = "tcp:0x29:equip_item_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 13 times, first at 20:12:50"
+
+[[verified]]
+id = "tcp:0x29:equip_item_visual_multicast"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 83 times, first at 20:11:35"
+
+[[verified]]
+id = "tcp:0x29:send_equip_item"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 16 times, first at 20:12:50"
+
+[[verified]]
+id = "tcp:0x29:send_unequip_item"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 4 times, first at 20:42:39"
+
+[[verified]]
+id = "tcp:0x29:unequip_item_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:42:39"
+
+[[verified]]
+id = "tcp:0x30:inventory_move_stack_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:44:51"
+
+[[verified]]
+id = "tcp:0x30:server_move_inventory_stack"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2 times, first at 20:44:51"
+
+[[verified]]
+id = "tcp:0x31:inventory_full_sync"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x33:player_change_mount"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 40 times, first at 20:11:50"
+
+[[verified]]
+id = "tcp:0x34:item_durability_update_self"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 2746 times, first at 20:13:05"
+
+[[verified]]
+id = "tcp:0x35:zone_info"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:29"
+
+[[verified]]
+id = "tcp:0x37:event_score_update"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 215 times, first at 20:30:08"
+
+[[verified]]
+id = "tcp:0x38:town_teleport_reject"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 23 times, first at 20:12:18"
+
+[[verified]]
+id = "tcp:0x79:login_push"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:28"
+
+[[verified]]
+id = "tcp:0x80:ping_keepalive"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 621 times, first at 20:11:44"
+
+[[verified]]
+id = "tcp:0x80:ping_session_init_skill_token_seed"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 3 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x80:pong"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 624 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x82:client_clean_status_report"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 123 times, first at 20:11:32"
+
+[[verified]]
+id = "tcp:0x83:player_helper_start_result"
+version = "17.0.0"
+how = "recording"
+evidence = "official-drop-all-MERGED.pcapng: 50 times, first at 20:13:04"

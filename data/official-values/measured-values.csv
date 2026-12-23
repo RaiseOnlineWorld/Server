@@ -1,0 +1,277 @@
+npc_id,column_name,value,low,high,confidence,observations,capture_dates,builds,basis
+40001,attack_delay,2769,2050,3440,rough,460,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+40001,damage,151,151,151,good,495,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+40001,defense,160,159,161,good,447,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+40001,experience,608,606,609,good,8,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+40001,level,26,26,26,good,16,2026-12-22,2026-12-17,read from the server's spawn entry
+40001,maximum_gold_drop_level,56,56,56,good,48,2026-12-22,2026-12-17,"gold up to character level 56, none from 57; monster level 26 + 30 explains the cut too, the column may be higher"
+40001,maximum_health,1250,1250,1250,good,16,2026-12-22,2026-12-17,read from the server's spawn entry
+40001,maximum_mana,1264,1264,1264,good,16,2026-12-22,2026-12-17,read from the server's spawn entry
+40001,money,431,425,455,good,8,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+40001,poison_resistance,45,40,50,good,447,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+40002,attack_delay,2433,2050,3450,rough,11,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+40002,level,27,27,27,good,10,2026-12-22,2026-12-17,read from the server's spawn entry
+40002,maximum_health,1550,1550,1550,good,10,2026-12-22,2026-12-17,read from the server's spawn entry
+40002,maximum_mana,1440,1440,1440,good,10,2026-12-22,2026-12-17,read from the server's spawn entry
+40008,level,30,30,30,good,4,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40008,maximum_health,1050,1050,1050,good,4,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40008,maximum_mana,1103,1103,1103,good,4,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40018,attack_delay,2470,2175,2805,rough,39,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40018,level,36,36,36,good,15,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40018,maximum_health,3184,3184,3184,good,15,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40018,maximum_mana,4473,4473,4473,good,15,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40021,level,38,38,38,good,1,2026-12-06,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40021,maximum_health,2226,2226,2226,good,1,2026-12-06,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40021,maximum_mana,2824,2824,2824,good,1,2026-12-06,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40031,level,46,46,46,good,3,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40031,maximum_health,1445,1445,1445,good,3,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40031,maximum_mana,5064,5064,5064,good,3,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40036,attack_delay,2463,1695,3195,rough,5,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40036,damage,517,503,528,rough,6,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+40036,defense,393,232,395,rough,6,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0
+40036,level,49,49,49,good,6,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40036,maximum_health,3440,3440,3440,good,6,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40036,maximum_mana,5991,5991,5991,good,6,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40036,poison_resistance,0,0,400,rough,6,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+40038,attack_delay,1732,1650,1785,rough,29,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40038,damage,667,657,682,rough,15,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+40038,defense,366,270,372,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0
+40038,level,51,51,51,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40038,maximum_health,2896,2896,2896,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40038,maximum_mana,1440,1440,1440,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40038,poison_resistance,3,0,162,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+40039,attack_delay,2268,2205,2340,rough,5,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40039,damage,669,666,688,rough,7,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+40039,defense,395,244,419,rough,6,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0
+40039,level,52,52,52,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40039,maximum_health,3296,3296,3296,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40039,maximum_mana,1631,1631,1631,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40039,poison_resistance,16,0,400,rough,6,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+40042,level,53,53,53,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40042,maximum_health,4700,4700,4700,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40042,maximum_mana,3115,3115,3115,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40046,level,55,55,55,good,7,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40046,maximum_health,1740,1740,1740,good,7,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40046,maximum_mana,5491,5491,5491,good,7,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40053,level,59,59,59,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40053,maximum_health,3525,3525,3525,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40053,maximum_mana,5491,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40054,attack_delay,2591,2505,2700,only seen,4,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40054,damage,1698,1674,1850,rough,5,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+40054,level,60,60,60,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40054,maximum_health,11370,11370,11370,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40054,maximum_mana,5492,5492,5492,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40055,level,61,61,61,good,2,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40055,maximum_health,18590,18590,18590,good,2,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40055,maximum_mana,5492,5492,5492,good,2,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40057,attack_delay,2070,1440,2865,rough,9,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+40057,damage,1768,1749,1806,rough,10,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+40057,level,63,63,63,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40057,maximum_health,16390,16390,16390,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+40057,maximum_mana,5492,5492,5492,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+52001,attack_delay,3228,3110,3320,good,6,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52001,experience,8,7,8,good,36,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52001,level,2,2,2,good,20,2026-12-22,2026-12-17,read from the server's spawn entry
+52001,maximum_gold_drop_level,16,16,,only seen,33,2026-12-22,2026-12-17,"gold up to character level 16, none from any level seen"
+52001,maximum_health,18,18,18,good,20,2026-12-22,2026-12-17,read from the server's spawn entry
+52001,maximum_mana,80,80,80,good,20,2026-12-22,2026-12-17,read from the server's spawn entry
+52001,money,11,10,11,good,33,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52002,attack_delay,2492,1610,3440,rough,23,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52002,damage,3,3,3,good,10,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52002,defense,124,0,248,only seen,3,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52002,experience,10,10,10,good,84,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52002,level,3,3,3,good,24,2026-12-22,2026-12-17,read from the server's spawn entry
+52002,maximum_gold_drop_level,16,16,,only seen,74,2026-12-22,2026-12-17,"gold up to character level 16, none from any level seen"
+52002,maximum_health,30,30,30,good,24,2026-12-22,2026-12-17,read from the server's spawn entry
+52002,maximum_mana,143,143,143,good,24,2026-12-22,2026-12-17,read from the server's spawn entry
+52002,money,13,13,14,good,74,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52002,poison_resistance,5,0,10,only seen,3,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52003,attack_delay,2257,2120,2420,good,19,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52003,damage,5,5,5,good,17,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52003,defense,103,0,206,only seen,1,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52003,experience,12,11,12,good,25,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52003,level,3,3,3,good,17,2026-12-22,2026-12-17,read from the server's spawn entry
+52003,maximum_gold_drop_level,16,16,,only seen,25,2026-12-22,2026-12-17,"gold up to character level 16, none from any level seen"
+52003,maximum_health,34,34,34,good,17,2026-12-22,2026-12-17,read from the server's spawn entry
+52003,maximum_mana,48,48,48,good,17,2026-12-22,2026-12-17,read from the server's spawn entry
+52003,money,15,13,15,good,25,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52003,poison_resistance,5,0,10,only seen,1,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52004,attack_delay,2070,2070,2070,only seen,1,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52004,damage,9,9,9,good,6,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52004,experience,24,23,24,good,19,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52004,level,6,6,6,good,28,2026-12-22,2026-12-17,read from the server's spawn entry
+52004,maximum_gold_drop_level,16,16,,only seen,19,2026-12-22,2026-12-17,"gold up to character level 16, none from any level seen"
+52004,maximum_health,46,46,46,good,28,2026-12-22,2026-12-17,read from the server's spawn entry
+52004,maximum_mana,120,120,120,good,28,2026-12-22,2026-12-17,read from the server's spawn entry
+52004,money,29,25,32,good,19,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52006,attack_delay,2172,2110,2240,only seen,4,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52006,damage,12,12,14,good,6,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52006,defense,46,46,47,good,39,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52006,experience,30,30,30,rough,38,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52006,level,7,7,7,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52006,maximum_gold_drop_level,17,17,,only seen,36,2026-12-22,2026-12-17,"gold up to character level 17, none from any level seen"
+52006,maximum_health,55,55,55,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52006,maximum_mana,443,443,443,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52006,money,42,39,42,good,36,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52006,poison_resistance,5,0,10,good,39,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52008,attack_delay,2195,2170,2220,only seen,2,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52008,damage,13,13,14,good,10,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52008,defense,63,61,66,good,39,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52008,experience,52,52,52,good,13,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52008,level,9,9,9,good,9,2026-12-22,2026-12-17,read from the server's spawn entry
+52008,maximum_gold_drop_level,17,17,,only seen,13,2026-12-22,2026-12-17,"gold up to character level 17, none from any level seen"
+52008,maximum_health,140,140,140,good,9,2026-12-22,2026-12-17,read from the server's spawn entry
+52008,maximum_mana,489,489,489,good,9,2026-12-22,2026-12-17,read from the server's spawn entry
+52008,money,69,66,72,good,13,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52008,poison_resistance,10,0,21,good,39,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52009,attack_delay,2354,2200,2790,rough,17,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52009,damage,22,22,22,good,34,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52009,defense,80,80,80,good,86,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52009,experience,71,71,71,good,22,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52009,level,10,10,10,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52009,maximum_gold_drop_level,20,20,,only seen,22,2026-12-22,2026-12-17,"gold up to character level 20, none from any level seen"
+52009,maximum_health,210,210,210,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52009,maximum_mana,642,642,642,good,26,2026-12-22,2026-12-17,read from the server's spawn entry
+52009,money,95,91,101,good,22,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52009,poison_resistance,16,11,21,good,86,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52010,attack_delay,3020,2120,4210,only seen,4,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52010,damage,60,57,64,good,6,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52010,defense,105,93,106,good,11,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52010,experience,160,160,160,only seen,1,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52010,level,13,13,13,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52010,maximum_gold_drop_level,20,20,,only seen,2,2026-12-22,2026-12-17,"gold up to character level 20, none from any level seen"
+52010,maximum_health,280,280,280,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52010,maximum_mana,1182,1182,1182,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52010,money,113,105,152,rough,2,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52010,poison_resistance,5,0,21,good,11,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52011,attack_delay,2384,2180,2740,rough,83,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52011,damage,37,37,37,good,82,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52011,defense,109,109,110,good,79,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52011,experience,136,135,136,good,11,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52011,level,13,13,13,good,7,2026-12-22,2026-12-17,read from the server's spawn entry
+52011,maximum_gold_drop_level,40,40,41,rough,18,2026-12-22,2026-12-17,"gold up to character level 40, none from 42"
+52011,maximum_health,500,500,500,good,7,2026-12-22,2026-12-17,read from the server's spawn entry
+52011,maximum_mana,2000,2000,2000,good,7,2026-12-22,2026-12-17,read from the server's spawn entry
+52011,money,114,109,121,good,10,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52011,poison_resistance,15,11,19,good,79,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52012,attack_delay,1356,1270,1450,good,68,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52012,damage,68,68,68,good,69,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52012,defense,109,107,109,good,41,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52012,experience,184,183,184,good,9,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52012,level,14,14,14,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52012,maximum_gold_drop_level,39,39,40,rough,16,2026-12-22,2026-12-17,"gold up to character level 39, none from 41"
+52012,maximum_health,312,312,312,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52012,maximum_mana,1731,1731,1731,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52012,money,135,128,158,good,6,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52012,poison_resistance,15,11,19,good,41,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52013,attack_delay,2466,1970,3150,rough,19,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52013,damage,78,78,79,good,20,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52013,defense,141,139,141,good,21,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52013,level,15,15,15,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52013,maximum_health,380,380,380,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52013,maximum_mana,1731,1731,1731,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52013,poison_resistance,15,11,19,good,21,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52014,attack_delay,1585,1550,1620,good,11,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52014,damage,60,58,61,good,16,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52014,defense,115,115,116,good,15,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52014,level,14,14,14,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52014,maximum_health,335,335,335,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52014,maximum_mana,2058,2058,2058,good,4,2026-12-22,2026-12-17,read from the server's spawn entry
+52014,poison_resistance,15,11,19,good,15,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52015,attack_delay,2131,1740,2530,rough,86,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52015,damage,68,68,68,good,84,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52015,defense,174,174,175,good,96,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52015,experience,256,256,256,good,3,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52015,level,16,16,16,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52015,maximum_gold_drop_level,24,24,47,rough,8,2026-12-22,2026-12-17,"gold up to character level 24, none from 48; monster level 16 + 30 explains the cut too, the column may be higher"
+52015,maximum_health,850,850,850,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52015,maximum_mana,642,642,642,good,5,2026-12-22,2026-12-17,read from the server's spawn entry
+52015,money,157,149,184,rough,3,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52015,poison_resistance,15,11,19,good,96,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52018,level,22,22,22,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52018,maximum_health,1850,1850,1850,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52018,maximum_mana,1631,1631,1631,good,1,2026-12-22,2026-12-17,read from the server's spawn entry
+52021,attack_delay,2411,2160,2760,rough,37,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52021,damage,24,23,24,good,47,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52021,defense,48,18,86,rough,28,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52021,experience,71,71,71,good,6,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52021,level,10,10,10,good,2,2026-12-22,2026-12-17,read from the server's spawn entry
+52021,maximum_gold_drop_level,16,16,,only seen,6,2026-12-22,2026-12-17,"gold up to character level 16, none from any level seen"
+52021,maximum_health,210,210,210,good,2,2026-12-22,2026-12-17,read from the server's spawn entry
+52021,maximum_mana,642,642,642,good,2,2026-12-22,2026-12-17,read from the server's spawn entry
+52021,money,96,93,105,good,6,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52021,poison_resistance,92,11,348,rough,28,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52022,attack_delay,1885,1550,2520,rough,12,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52022,damage,32,31,32,good,23,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52022,defense,70,69,92,good,62,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52022,experience,55,55,55,good,21,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52022,level,9,9,9,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52022,maximum_gold_drop_level,19,19,,only seen,21,2026-12-22,2026-12-17,"gold up to character level 19, none from any level seen"
+52022,maximum_health,153,153,153,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52022,maximum_mana,1351,1351,1351,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52022,money,90,89,94,good,21,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52022,poison_resistance,42,0,49,good,62,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+52023,attack_delay,1936,1520,2460,rough,16,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+52023,damage,16,16,16,good,25,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+52023,defense,84,73,86,good,45,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+52023,experience,59,58,59,good,13,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+52023,level,10,10,10,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52023,maximum_gold_drop_level,19,19,,only seen,13,2026-12-22,2026-12-17,"gold up to character level 19, none from any level seen"
+52023,maximum_health,176,176,176,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52023,maximum_mana,537,537,537,good,6,2026-12-22,2026-12-17,read from the server's spawn entry
+52023,money,96,89,107,good,13,2026-12-22,2026-12-17,"solved from the gold per box, the gold premium of 80 % taken off"
+52023,poison_resistance,28,22,49,good,45,2026-12-22,2026-12-17,solved together with the defence from the weapon's elemental damage
+55006,level,4,4,4,good,18,2026-12-22,2026-12-17,read from the server's spawn entry
+55006,maximum_health,20,20,20,good,18,2026-12-22,2026-12-17,read from the server's spawn entry
+55006,maximum_mana,120,120,120,good,18,2026-12-22,2026-12-17,read from the server's spawn entry
+62002,attack_delay,3090,1390,3490,rough,8,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+62002,experience,6,6,6,only seen,1,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off"
+62002,level,70,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+62002,maximum_health,200,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+62002,maximum_mana,25,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+62006,level,70,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+62006,maximum_health,200,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+62006,maximum_mana,25,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry
+70001,level,72,72,72,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70001,maximum_health,54400,54400,54400,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70001,maximum_mana,5492,5492,5492,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70002,attack_delay,2077,1590,2205,rough,209,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70002,damage,1812,1812,1814,rough,133,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 2 hits do not fit; measured before patch 17.0.0"
+70002,defense,350,347,352,outdated,42,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; patch 17.0.0 changed this monster's HP and defence afterwards
+70002,level,60,60,60,good,45,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70002,maximum_gold_drop_level,82,82,,only seen,17,2026-12-12,2026-12-04,"gold up to character level 82, none from any level seen"
+70002,maximum_health,16480,16480,16480,outdated,45,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards
+70002,maximum_mana,5492,5492,5492,good,45,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70002,money,1638,1638,1638,good,17,2026-12-12,2026-12-04,"solved from the gold per box, the gold premium of 0 % taken off"
+70002,poison_resistance,191,174,210,rough,42,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+70003,attack_delay,1804,1590,1905,rough,24,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70003,damage,1848,1838,1876,rough,19,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 2 hits do not fit; measured before patch 17.0.0"
+70003,defense,429,409,459,outdated,24,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; patch 17.0.0 changed this monster's HP and defence afterwards
+70003,level,63,63,63,good,20,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70003,maximum_gold_drop_level,82,82,,only seen,1,2026-12-12,2026-12-04,"gold up to character level 82, none from any level seen"
+70003,maximum_health,27952,27952,27952,outdated,20,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards
+70003,maximum_mana,5492,5492,5492,good,20,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70003,money,1460,1460,2098,only seen,1,2026-12-12,2026-12-04,"solved from the gold per box, the gold premium of 0 % taken off"
+70003,poison_resistance,124,19,269,rough,24,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+70009,attack_delay,2820,2175,4290,rough,7,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70009,damage,2561,2543,2709,rough,8,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+70009,defense,420,358,426,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0
+70009,level,68,68,68,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70009,maximum_health,37900,37900,37900,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70009,maximum_mana,641,641,641,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70009,poison_resistance,7,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0
+70011,attack_delay,2595,2595,2595,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70011,level,65,65,65,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70011,maximum_health,13870,13870,13870,outdated,9,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards
+70011,maximum_mana,5492,5492,5492,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70020,attack_delay,2182,2130,2235,only seen,2,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70020,level,61,61,61,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70020,maximum_health,21200,21200,21200,outdated,5,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards
+70020,maximum_mana,5491,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70021,attack_delay,2475,2475,2475,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0"
+70021,damage,4996,3331,5416,only seen,2,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0"
+70021,defense,1016,793,1034,only seen,2,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0
+70021,level,70,70,70,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70021,maximum_health,51820,51820,51820,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70021,maximum_mana,5491,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0
+70021,poison_resistance,4,0,400,only seen,2,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0

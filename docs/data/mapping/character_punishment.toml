@@ -1,0 +1,62 @@
+target = "game.character_punishment"
+kind = "dynamic"
+status = "verified"
+basis = "SDK struct PunishmentDetails, element of PlayerInfoDb.PlayerPunishmentArray"
+origin = "SDK PunishmentDetails"
+
+[[column]]
+target = "character_punishment_id"
+ty = "bigint"
+status = "guessed"
+basis = "new surrogate key; the Rise struct has no identifier"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "owner of a punishment of EPunishmentGroups::Account; the struct itself carries no owner"
+note = "exactly one of account_id and character_id is set; PunishmentGroup follows from which one"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "owner of a punishment of EPunishmentGroups::Character; the struct itself carries no owner"
+
+[[column]]
+target = "punishment_type"
+original = "PunishmentType"
+ty = "smallint"
+enum = "EPunishmentTypes"
+
+[[column]]
+target = "starts_at"
+original = "PunishmentStartAt"
+ty = "timestamptz"
+note = "int32 Unix seconds in Rise"
+
+[[column]]
+target = "ends_at"
+original = "PunishmentEndAt"
+ty = "timestamptz"
+nullable = true
+note = "int32 Unix seconds in Rise; NULL = no end, how Rise sends that is an open question"
+
+[[column]]
+target = "is_ip_address_affected"
+original = "AffectIP"
+ty = "boolean"
+
+[[column]]
+target = "is_hardware_affected"
+original = "AffectHardware"
+ty = "boolean"
+
+[[column]]
+target = "parameters"
+original = "PunishmentParameters"
+ty = "text"
+status = "guessed"
+basis = "SDK FString; content never captured, meaning unresolved"

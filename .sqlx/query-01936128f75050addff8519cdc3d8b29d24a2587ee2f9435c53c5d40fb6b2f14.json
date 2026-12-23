@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_type, item_class, item_grade, item_sub_grade, required_item_id, rate_basis_points, boosted_rate_basis_points, server_id FROM content.upgrade_rate ORDER BY upgrade_rate_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "item_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_grade",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "item_grade"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_sub_grade",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "item_sub_grade"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "required_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "required_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rate_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "rate_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "boosted_rate_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "boosted_rate_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "server_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_rate",
+            "name": "server_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "01936128f75050addff8519cdc3d8b29d24a2587ee2f9435c53c5d40fb6b2f14"
+}

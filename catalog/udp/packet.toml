@@ -1,0 +1,813 @@
+# The zone UDP packet layer below the channels (UE 5.8.2 engine source at
+# C:/riseonlinepoc/UnrealEngine-5.8.2-release, paths below relative to Engine/Source/Runtime/).
+#
+# Every datagram starts with the StatelessHeader. With `is_handshake = 1` a HandshakePacket
+# follows (stateless connect handshake); with 0 a PacketHeader (packet notify and packet info)
+# follows, then bunches, each a BunchHeader and `bunch_data_bits` payload bits, then the
+# termination bit. Bits are written LSB first; multi-byte integers little-endian, byte by byte
+# (FBitWriter). Prototype references: C:/riseonlinepoc/docs/udp-protocol-constants.md,
+# udp-nmt-bunch-format.md, zone-udp-handshake.md, pcap-udp-byte-truth.md,
+# pcap-udp-frame-0084-structure.md and server/components/zone-udp-server.js.
+#
+# Codec rules for `[[packet]]` records: see tools/ro-codegen/src/model/packet.rs.
+
+# --- Enums ------------------------------------------------------------------------------------
+
+[[enum]]
+name = "EHandshakeVersion"
+underlying = "u8"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:29-41; captured client handshakes send MinVersion 3, CurVersion 4 (prototype zone-udp-handshake.md, zone-udp-server.js:2893-2899)"
+status = "verified"
+values = [
+    { name = "EHandshakeVersion::Original", value = 0 },
+    { name = "EHandshakeVersion::Randomized", value = 1 },
+    { name = "EHandshakeVersion::NetCLVersion", value = 2 },
+    { name = "EHandshakeVersion::SessionClientId", value = 3 },
+    { name = "EHandshakeVersion::NetCLUpgradeMessage", value = 4 },
+    { name = "EHandshakeVersion::Latest", value = 4 },
+]
+
+[[enum]]
+name = "EHandshakePacketType"
+underlying = "u8"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:50-61; types 0 to 3 captured in every zone session (prototype zone-udp-handshake.md, udp-handshake-replay.json)"
+status = "verified"
+values = [
+    { name = "EHandshakePacketType::InitialPacket", value = 0 },
+    { name = "EHandshakePacketType::Challenge", value = 1 },
+    { name = "EHandshakePacketType::Response", value = 2 },
+    { name = "EHandshakePacketType::Ack", value = 3 },
+    { name = "EHandshakePacketType::RestartHandshake", value = 4 },
+    { name = "EHandshakePacketType::RestartResponse", value = 5 },
+    { name = "EHandshakePacketType::VersionUpgrade", value = 6 },
+]
+
+[[enum]]
+name = "EChannelCloseReason"
+underlying = "u8"
+source = "CoreUObject/Public/UObject/CoreNetTypes.h:45-55; close bunches captured: 380 of 5695 bunches of the prototype corpus data/chindex-corpus.jsonl have bClose = 1, data/udp-channel-map.json names reason Dormancy"
+status = "verified"
+values = [
+    { name = "EChannelCloseReason::Destroyed", value = 0 },
+    { name = "EChannelCloseReason::Dormancy", value = 1 },
+    { name = "EChannelCloseReason::LevelUnloaded", value = 2 },
+    { name = "EChannelCloseReason::Relevancy", value = 3 },
+    { name = "EChannelCloseReason::TearOff", value = 4 },
+    { name = "EChannelCloseReason::Migrated", value = 5 },
+    { name = "EChannelCloseReason::MAX", value = 15 },
+]
+
+# --- Records ----------------------------------------------------------------------------------
+
+[[packet]]
+name = "StatelessHeader"
+meaning = "The first bits of every datagram, written by StatelessConnectHandlerComponent (BeginHandshakePacket for handshake packets, Outgoing for connection packets). The magic header (net.MagicHeader) is empty, see fact udp.packet.magic_header_bits. A handshake datagram ends in one termination bit, a connection datagram in two (facts udp.packet.handshake_termination_bits, udp.packet.connection_termination_bits). The layout assumes handshake version >= HANDSHAKE_MIN_VERSION (3, SessionClientId): older versions have no session and client id; the server never speaks them."
+phase = 1
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:668-675 (BeginHandshakePacket), 1271-1283 (Outgoing), 1318-1327 (IncomingConnectionless); prototype pcap-udp-byte-truth.md 'Common packet header (verified)', pcap-udp-frame-0084-structure.md bits 0..5"
+status = "verified"
+
+[[packet.fields]]
+name = "session_id"
+client_name = "SessionID"
+type = "uint"
+bits = 2
+meaning = "net travel count of the sender (UEngine::GetCachedGlobalNetTravelCount() & 3); the server drops a handshake packet whose session id differs from its own unless it is an initial packet (net.VerifyNetSessionID = 1)"
+unit = "id"
+range = "0..=3"
+value_source = "server: its own cached net travel count; client: read and compared"
+
+[[packet.fields]]
+name = "client_id"
+client_name = "ClientID"
+type = "uint"
+bits = 3
+meaning = "id the client keeps across connections (CachedClientID in GEngineIni); the server answers a handshake packet with the client id of that packet and writes the id of the accepted handshake into its connection packets"
+unit = "id"
+range = "0..=7"
+value_source = "server: the client id of the handshake it accepted"
+
+[[packet.fields]]
+name = "is_handshake"
+client_name = "bHandshakePacket"
+type = "bool"
+meaning = "1: a HandshakePacket follows; 0: a connection packet, a PacketHeader follows"
+
+[[packet]]
+name = "HandshakePacket"
+meaning = "A stateless connect handshake packet after the StatelessHeader (is_handshake = 1). BASE_PACKET_SIZE_BITS counts from is_handshake to network_features; the body of the packet types InitialPacket, Challenge, Response and Ack brings it to HANDSHAKE_PACKET_SIZE_BITS, that of RestartResponse to RESTART_RESPONSE_SIZE_BITS. CapHandshakePacket then appends the random padding and the termination bit. The layout assumes handshake version >= HANDSHAKE_MIN_VERSION (3): Original and Randomized packets have another layout (ParseHandshakePacketOriginal) and are never accepted."
+phase = 1
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:653-700 (BeginHandshakePacket), 467-613 (bodies of every packet type), 783-834 (CapHandshakePacket), 1489-1618 (ParseHandshakePacket); prototype zone-udp-handshake.md 'Exact packet layouts' and zone-udp-server.js:2891-2935, 3029-3060, handshake completed with the real client"
+status = "verified"
+
+[[packet.fields]]
+name = "restart_handshake"
+client_name = "bRestartHandshake"
+type = "bool"
+meaning = "1 in RestartHandshake (server asks a known client to redo the handshake) and in the client's packets of a restarted handshake (EHandshakePacketModifier::RestartHandshake)"
+
+[[packet.fields]]
+name = "min_version"
+client_name = "MinVersion"
+type = "u8"
+meaning = "lowest handshake version the sender supports (net.MinHandshakeVersion, EHandshakeVersion); the server rejects a sender whose minimum is below its own minimum or above its current version (CheckVersion)"
+unit = "version (EHandshakeVersion)"
+range = "EHandshakeVersion values; the client sends HANDSHAKE_MIN_VERSION"
+value_source = "server: HANDSHAKE_MIN_VERSION"
+
+[[packet.fields]]
+name = "cur_version"
+client_name = "CurVersion"
+type = "u8"
+meaning = "handshake version the packet is written in (EHandshakeVersion); a plain byte, not checked against the enum, because a newer peer may send a higher version and gets a VersionUpgrade answer"
+unit = "version (EHandshakeVersion)"
+range = "EHandshakeVersion values; the client sends HANDSHAKE_CURRENT_VERSION"
+value_source = "server: the version negotiated by CheckVersion (the lower of both current versions)"
+
+[[packet.fields]]
+name = "packet_type"
+client_name = "HandshakePacketType"
+type = "u8"
+enum = "EHandshakePacketType"
+meaning = "which handshake step the packet is; the reader accepts a type only together with its packet size"
+
+[[packet.fields]]
+name = "sent_count"
+client_name = "SentHandshakePacketCount_LocalOrRemote"
+type = "u8"
+meaning = "handshake packet counter for debugging: the client sends its own counter; the server echoes the counter of the client packet it answers in Challenge and Ack, and sends its own counter in RestartHandshake and VersionUpgrade; wraps at 256"
+unit = "packets"
+range = "0..=255, wrapping"
+
+[[packet.fields]]
+name = "network_version"
+client_name = "LocalNetworkVersion"
+type = "u32"
+when = "cur_version >= 2"
+meaning = "network version checksum of the sender (FNetworkVersion::GetLocalNetworkVersion); present from EHandshakeVersion::NetCLVersion on; a shipping server does not compare it (net.HandshakeEnforceNetworkCLVersion = 0)"
+unit = "checksum"
+range = "0..=u32::MAX"
+value_source = "server: NETWORK_VERSION of the build layer"
+
+[[packet.fields]]
+name = "network_features"
+client_name = "LocalNetworkFeatures"
+type = "u16"
+when = "cur_version >= 2"
+meaning = "EEngineNetworkRuntimeFeatures bit flags of the sender (1 Iris, 2 remote object references); both sides must be equal (AreNetworkRuntimeFeaturesCompatible)"
+unit = "flags"
+range = "0..=65535"
+value_source = "server: NETWORK_FEATURES"
+
+[[packet.fields]]
+name = "secret_id"
+client_name = "SecretId"
+type = "uint"
+bits = 1
+when = "packet_type <= 3 || packet_type == 5"
+meaning = "which of the two server secrets made the cookie (ActiveSecret); 0 in InitialPacket (SecretIdPad), 1 in Ack (ActiveSecret_Unused); in Response and RestartResponse the client echoes the Challenge's value"
+unit = "index"
+range = "0..=1"
+
+[[packet.fields]]
+name = "timestamp"
+client_name = "Timestamp"
+type = "f64"
+when = "packet_type <= 3 || packet_type == 5"
+meaning = "server time the cookie was made at (Driver->GetElapsedTime() when sending the Challenge), echoed by the client; 0.0 in InitialPacket (marks an initial connect), -1.0 in Ack; the server accepts a Response only while the cookie is younger than MAX_COOKIE_LIFETIME_S"
+range = "any finite f64 (the sender's platform time)"
+unit = "s"
+
+[[packet.fields]]
+name = "cookie"
+client_name = "Cookie"
+type = "bytes"
+len = 20
+when = "packet_type <= 3 || packet_type == 5"
+meaning = "HMAC-SHA1 of the timestamp (f64 LE) and the client address string, keyed with the secret secret_id (GenerateCookie); zero in InitialPacket (PacketSizeFiller); bytes 0..2 and 2..4 as i16 LE masked with MAX_PACKETID - 1 are the initial packet sequence of the server and of the client"
+
+[[packet.fields]]
+name = "orig_cookie"
+client_name = "OrigCookie"
+type = "bytes"
+len = 20
+when = "packet_type == 5"
+meaning = "cookie of the original handshake (the client's AuthorisedCookie), sent in RestartResponse; the server restores it as the authorised cookie, so the sequences of the connection stay"
+status = "guessed"
+note = "engine source only: no restarted handshake was captured"
+
+[[packet.fields]]
+name = "random_padding"
+type = "rest_bytes"
+min = 8
+max = 16
+meaning = "random bytes that vary the packet size (CapHandshakePacket: RANDOM_DATA_BASE_BYTES minus RandRange(0, RANDOM_DATA_VARIANCE_BYTES)); they carry no information; the termination bit follows them"
+unit = "bytes"
+range = "8..=16 whole bytes; fewer, more or a partial byte is a decode error (the engine always writes 8 to 16 whole bytes; its reader accepts a wider size window; rejected per R-PROTO-7)"
+
+[[packet]]
+name = "PacketHeader"
+meaning = "Header of a connection packet after the StatelessHeader (is_handshake = 0): the packed FNetPacketNotify header (one u32: history_word_count_code in bits 0..3, acked_seq in 4..17, seq in 18..31), the sequence history, AckedHistorySeq, then the packet info. Bunches follow."
+phase = 1
+source = "Engine/Private/Net/NetPacketNotify.cpp:161-282 (FPackedHeader, WriteHeader, ReadHeader), Engine/Public/Net/Util/SequenceHistory.h, Engine/Private/NetConnection.cpp:2900-3040 (WriteDummyPacketInfo, WriteFinalPacketInfo, ReadPacketInfo), 3316-3330 (ReceivedPacket); prototype pcap-udp-frame-0084-structure.md (s2c frame decoded and rebuilt byte-exact), pcap-udp-byte-truth.md frame 0006 (c2s)"
+status = "verified"
+
+[[packet.fields]]
+name = "history_word_count_code"
+client_name = "HistoryWordCount"
+type = "uint"
+bits = 4
+meaning = "number of sequence history words minus one; 15 (ResetHistoryValue) when the sender waits for a sequence history flush, then all NOTIFY_HISTORY_WORDS words follow; 8 to 14 are never written"
+unit = "code"
+range = "0..=7 or 15; 8..=14 is a decode error (the engine never writes it; its reader would clamp to 8 words; rejected per R-PROTO-7 so that round trips stay exact)"
+
+[[packet.fields]]
+name = "acked_seq"
+client_name = "AckedSeq"
+type = "uint"
+bits = 14
+meaning = "the newest packet sequence of the other side this header acknowledges (InAckSeq; InSeq while the sender waits for a history flush)"
+unit = "sequence number"
+range = "0..MAX_PACKETID, wrapping"
+
+[[packet.fields]]
+name = "seq"
+client_name = "Seq"
+type = "uint"
+bits = 14
+meaning = "sequence number of this packet (OutSeq), one more than the previous packet of the sender"
+unit = "sequence number"
+range = "0..MAX_PACKETID, wrapping"
+
+[[packet.fields]]
+name = "history"
+client_name = "InSeqHistory"
+type = "notify_history"
+count = "history_word_count_code"
+max = 8
+reset = "PACKET_HEADER_RESET_HISTORY_CODE"
+meaning = "delivery history of the packets of the other side: bit i (word i / 32, bit i % 32, TSequenceHistory::IsDelivered) is 1 when packet acked_seq - i was received, 0 when it was lost; with code 15 bit i is for acked_history_seq - i, and the packets after acked_history_seq up to acked_seq count as lost (FNetPacketNotify::ProcessReceivedAcks, NetPacketNotify.h:213-300; prototype docs/pc-rpc-sequence.md iter-61)"
+
+[[packet.fields]]
+name = "acked_history_seq"
+client_name = "AckedHistorySeq"
+type = "u16"
+meaning = "newest packet sequence the history covers (InAckSeq of the sender); equals acked_seq except while the sender waits for a history flush (code 15); the receiver masks it to SEQUENCE_BITS"
+unit = "sequence number"
+range = "0..MAX_PACKETID as written"
+
+[[packet.fields]]
+name = "has_packet_info"
+client_name = "bHasPacketInfoPayload"
+type = "bool"
+meaning = "1 in the first packet the sender sends in a frame (bFlushedNetThisFrame false): the jitter clock and the frame time flag follow"
+
+[[packet.fields]]
+name = "jitter_clock_ms"
+client_name = "JitterClockTime"
+type = "serialize_int"
+max = 1024
+when = "has_packet_info == 1"
+meaning = "millisecond part of the send time (GetClockTimeMilliseconds & 1023) for the receiver's jitter estimate; 1023 when a second or more passed since the previous packet, the receiver then ignores it"
+unit = "ms"
+range = "0..=1023"
+
+[[packet.fields]]
+name = "has_server_frame_time"
+client_name = "bHasServerFrameTime"
+type = "bool"
+when = "has_packet_info == 1"
+meaning = "client: asks the server for its frame time (net.PingExcludeFrameTime > 0); server: answers the last request of the client (bLastHasServerFrameTime) and then writes server_frame_time_ms"
+
+[[packet.fields]]
+name = "server_frame_time_ms"
+client_name = "ServerFrameTime"
+type = "u8"
+when = "has_packet_info == 1 && has_server_frame_time == 1"
+direction = "s2c"
+meaning = "duration of the server's last frame, min(floor(FrameTime * 1000), 255), which the client subtracts from the round trip time; only the server writes it"
+unit = "ms"
+range = "0..=255"
+status = "guessed"
+note = "engine source only: in the captured s2c packets bHasServerFrameTime is 0 (fact udp.packet.server_sends_frame_time)"
+
+[[packet]]
+name = "BunchHeader"
+meaning = "Header of one bunch inside a connection packet; bunch_data_bits payload bits follow it. The engine writes it in UNetConnection::SendRawBunch and reads it in ReceivedPacket."
+phase = 1
+source = "Engine/Private/NetConnection.cpp:4518-4570 (SendRawBunch), 3636-3800 (ReceivedPacket); prototype pcap-udp-byte-truth.md 'Bunch header (verified against pcap frames 0083 + 0084)', pcap-udp-frame-0084-structure.md (7 bunches, byte-exact rebuild), data/chindex-corpus.jsonl (5695 captured bunch headers)"
+status = "verified"
+
+[[packet.fields]]
+name = "open_or_close"
+client_name = "bIsOpenOrClose"
+type = "bool"
+meaning = "bOpen || bClose (bControl in the reader); open and close follow only when it is 1; 1 with open = close = 0 is accepted and kept (the engine reads it, its writer never produces it)"
+
+[[packet.fields]]
+name = "open"
+client_name = "bOpen"
+type = "bool"
+when = "open_or_close == 1"
+meaning = "the bunch opens the channel; the channel name follows"
+
+[[packet.fields]]
+name = "close"
+client_name = "bClose"
+type = "bool"
+when = "open_or_close == 1"
+meaning = "the bunch closes the channel; the close reason follows"
+
+[[packet.fields]]
+name = "close_reason"
+client_name = "CloseReason"
+type = "serialize_int"
+max = 15
+enum = "EChannelCloseReason"
+when = "open_or_close == 1 && close == 1"
+meaning = "why the channel closes (EChannelCloseReason, SerializeInt with EChannelCloseReason::MAX); absent means Destroyed"
+range = "0..=5 (EChannelCloseReason values); 6..=14 is a decode error (no such reason exists; the engine reader would cast it unchecked; rejected per R-PROTO-7)"
+
+[[packet.fields]]
+name = "is_replication_paused"
+client_name = "bIsReplicationPaused"
+type = "bool"
+meaning = "the sender paused replication of the channel's actor (UActorChannel replication pause, set with a reliable bunch); the receiver applies it in ProcessBunch (DataChannel.cpp:3383-3387); deprecated in the engine API but still on the wire"
+
+[[packet.fields]]
+name = "reliable"
+client_name = "bReliable"
+type = "bool"
+meaning = "the bunch is resent until acknowledged and delivered in ch_sequence order; ch_sequence and the channel name follow"
+
+[[packet.fields]]
+name = "ch_index"
+client_name = "ChIndex"
+type = "int_packed"
+meaning = "channel index; 0 is the control channel; the receiver closes the connection for an index at or above its channel count (BunchBadChannelIndex)"
+unit = "index"
+range = "0..MAX_CHANNELS, enforced by the connection layer (the engine closes with BunchBadChannelIndex), not by this codec; a packed form with superfluous bytes is a decode error (NonCanonical, R-PROTO-7)"
+
+[[packet.fields]]
+name = "has_package_map_exports"
+client_name = "bHasPackageMapExports"
+type = "bool"
+meaning = "the payload starts with NetGUID exports of the package map"
+
+[[packet.fields]]
+name = "has_must_be_mapped_guids"
+client_name = "bHasMustBeMappedGUIDs"
+type = "bool"
+meaning = "the payload starts with a list of NetGUIDs the receiver must have resolved before it processes the bunch"
+
+[[packet.fields]]
+name = "partial"
+client_name = "bPartial"
+type = "bool"
+meaning = "the bunch is one piece of a bunch split over several packets; the three partial flags follow"
+
+[[packet.fields]]
+name = "ch_sequence"
+client_name = "ChSequence"
+type = "serialize_int"
+max = 1024
+when = "reliable == 1"
+meaning = "reliable sequence of the bunch in its channel modulo MAX_CHSEQUENCE (WriteIntWrapped); the receiver makes it relative to the channel's last received reliable sequence (MakeRelative); written because game connections are not internal-ack (fact udp.packet.internal_ack)"
+unit = "sequence number"
+range = "0..MAX_CHSEQUENCE"
+
+[[packet.fields]]
+name = "partial_initial"
+client_name = "bPartialInitial"
+type = "bool"
+when = "partial == 1"
+meaning = "first piece of a partial bunch"
+
+[[packet.fields]]
+name = "partial_custom_exports_final"
+client_name = "bPartialCustomExportsFinal"
+type = "bool"
+when = "partial == 1"
+meaning = "last piece that carries custom package map exports of a partial bunch"
+
+[[packet.fields]]
+name = "partial_final"
+client_name = "bPartialFinal"
+type = "bool"
+when = "partial == 1"
+meaning = "last piece of a partial bunch"
+
+[[packet.fields]]
+name = "ch_name"
+client_name = "ChName"
+type = "fname"
+when = "open == 1 || reliable == 1"
+meaning = "channel type name (UPackageMap::StaticSerializeName): hard-coded ENAME_CONTROL for the control channel, ENAME_ACTOR for actor channels; must match the type of an existing channel"
+
+[[packet.fields]]
+name = "bunch_data_bits"
+client_name = "BunchDataBits"
+type = "serialize_int"
+max = 8192
+meaning = "number of payload bits after this header (WriteIntWrapped with UNetConnection::MaxPacket * 8, MaxPacket = MAX_PACKET_BYTES); the receiver closes the connection when the packet holds fewer bits (BunchDataOverflow)"
+unit = "bits"
+range = "0..8192"
+
+# --- Constants --------------------------------------------------------------------------------
+
+[[constant]]
+name = "MAX_PACKET_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 1024 }
+meaning = "largest datagram the client receives; larger datagrams are lost (the client reads into a MAX_PACKET_SIZE buffer), also UNetConnection::MaxPacket"
+source = "CoreUObject/Public/UObject/CoreNet.h:794 (MAX_PACKET_SIZE), Engine/Private/NetConnection.cpp:687; prototype docs/live-kick-investigation.md: datagrams over 1024 bytes kicked the client, captured maximum 1020 bytes"
+status = "verified"
+
+[[constant]]
+name = "SESSION_ID_BITS"
+module = "packet"
+type = "u32"
+value = { int = 2 }
+meaning = "width of StatelessHeader.session_id"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:543 (SessionIDSizeBits)"
+status = "verified"
+
+[[constant]]
+name = "CLIENT_ID_BITS"
+module = "packet"
+type = "u32"
+value = { int = 3 }
+meaning = "width of StatelessHeader.client_id"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:546 (ClientIDSizeBits)"
+status = "verified"
+
+[[constant]]
+name = "BASE_PACKET_SIZE_BITS"
+module = "packet"
+type = "u32"
+value = { int = 82 }
+meaning = "bits of a handshake packet from is_handshake to network_features (also the size of RestartHandshake and VersionUpgrade)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:214, 216, 218"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_PACKET_SIZE_BITS"
+module = "packet"
+type = "u32"
+value = { int = 307 }
+meaning = "bits of InitialPacket, Challenge, Response and Ack from is_handshake to the cookie, without random padding and termination bit"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:215 (BASE_PACKET_SIZE_BITS + 225)"
+status = "verified"
+
+[[constant]]
+name = "RESTART_RESPONSE_SIZE_BITS"
+module = "packet"
+type = "u32"
+value = { int = 467 }
+meaning = "bits of RestartResponse from is_handshake to orig_cookie"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:217 (BASE_PACKET_SIZE_BITS + 385)"
+status = "verified"
+
+[[constant]]
+name = "RANDOM_DATA_BASE_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 16 }
+meaning = "most random padding bytes of a handshake packet"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:312 (BaseRandomDataLengthBytes)"
+status = "verified"
+
+[[constant]]
+name = "RANDOM_DATA_VARIANCE_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 8 }
+meaning = "how many bytes fewer than RANDOM_DATA_BASE_BYTES the random padding may have"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:315 (RandomDataLengthVarianceBytes)"
+status = "verified"
+
+[[constant]]
+name = "COOKIE_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 20 }
+meaning = "size of a handshake cookie (HMAC-SHA1)"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:21 (COOKIE_BYTE_SIZE)"
+status = "verified"
+
+[[constant]]
+name = "SECRET_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 64 }
+meaning = "size of one server secret the cookies are keyed with"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:19 (SECRET_BYTE_SIZE)"
+status = "verified"
+
+[[constant]]
+name = "SECRET_COUNT"
+module = "packet"
+type = "u32"
+value = { int = 2 }
+meaning = "number of server secrets; secret_id selects one"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:20 (SECRET_COUNT)"
+status = "verified"
+
+[[constant]]
+name = "SECRET_UPDATE_TIME_S"
+module = "packet"
+type = "u32"
+value = { int = 15 }
+meaning = "seconds between two secret rotations at least; each rotation adds a random 0 to SECRET_UPDATE_TIME_VARIANCE_S (FRandRange(0, SECRET_UPDATE_TIME_VARIANCE), StatelessConnectHandlerComponent.cpp:1883, 1889)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:221 (SECRET_UPDATE_TIME)"
+status = "verified"
+
+[[constant]]
+name = "SECRET_UPDATE_TIME_VARIANCE_S"
+module = "packet"
+type = "u32"
+value = { int = 5 }
+meaning = "largest random addition to SECRET_UPDATE_TIME_S, drawn anew after each rotation (0 to this value, never less than SECRET_UPDATE_TIME_S in total)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:222 (SECRET_UPDATE_TIME_VARIANCE)"
+status = "verified"
+
+[[constant]]
+name = "MAX_COOKIE_LIFETIME_S"
+module = "packet"
+type = "u32"
+value = { int = 40 }
+meaning = "a Response whose cookie is this old or older is ignored: (SECRET_UPDATE_TIME_S + SECRET_UPDATE_TIME_VARIANCE_S) * SECRET_COUNT"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:225 (MAX_COOKIE_LIFETIME), 1432-1434"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_MIN_VERSION"
+module = "packet"
+type = "u8"
+value = { int = 3 }
+meaning = "lowest handshake version the server accepts and sends as min_version (EHandshakeVersion::SessionClientId)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:251-255, 264-267 (net.MinHandshakeVersion default); captured client handshakes carry MinVersion 3 (prototype zone-udp-handshake.md)"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_CURRENT_VERSION"
+module = "packet"
+type = "u8"
+value = { int = 4 }
+meaning = "handshake version the server speaks (EHandshakeVersion::Latest = NetCLUpgradeMessage)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:258-262, 269-272 (net.CurrentHandshakeVersion default); captured client handshakes carry CurVersion 4 (prototype zone-udp-handshake.md)"
+status = "verified"
+
+[[constant]]
+name = "NETWORK_FEATURES"
+module = "packet"
+type = "u16"
+value = { int = 0 }
+meaning = "EEngineNetworkRuntimeFeatures of the game: none (generic replication, no Iris)"
+source = "tests/golden/2026-12-04/nmt.jsonl: NetFeatures 0 in every captured NMT_Hello; prototype udp-protocol-constants.md section 4"
+status = "verified"
+
+[[constant]]
+name = "NETWORK_VERSION"
+module = "packet"
+type = "u32"
+per_build = true
+meaning = "network version checksum of the client build (FNetworkVersion::GetLocalNetworkVersion), sent in every handshake packet and in NMT_Hello"
+source = "Core/Private/Misc/NetworkVersion.cpp:223-261 (derivation); the value is in the build layer"
+status = "verified"
+
+[[constant]]
+name = "SEQUENCE_BITS"
+module = "packet"
+type = "u32"
+value = { int = 14 }
+meaning = "width of the packet sequence numbers seq and acked_seq"
+source = "Engine/Public/Net/NetPacketNotify.h:41 (SequenceNumberBits)"
+status = "verified"
+
+[[constant]]
+name = "MAX_PACKETID"
+module = "packet"
+type = "u32"
+value = { int = 16384 }
+meaning = "number of packet sequence numbers (1 << SEQUENCE_BITS); sequences wrap at it"
+source = "Engine/Classes/Engine/NetConnection.h:83 (FNetPacketNotify::SequenceNumberT::SeqNumberCount)"
+status = "verified"
+
+[[constant]]
+name = "HISTORY_WINDOW"
+module = "packet"
+type = "u32"
+value = { int = 256 }
+meaning = "packets the sequence history covers (MaxSequenceHistoryLength); a sender with more unacknowledged packets in flight overflows the receiver's history"
+source = "Engine/Public/Net/NetPacketNotify.h:42 (MaxSequenceHistoryLength); prototype docs/pc-rpc-sequence.md iter-61: a 364-packet join burst overflowed the window"
+status = "verified"
+
+[[constant]]
+name = "NOTIFY_HISTORY_WORDS"
+module = "packet"
+type = "u32"
+value = { int = 8 }
+meaning = "u32 words of a full sequence history (HISTORY_WINDOW / 32)"
+source = "Engine/Public/Net/Util/SequenceHistory.h:19-20 (WordCount = HistorySize / BitsPerWord, WordT uint32)"
+status = "verified"
+
+[[constant]]
+name = "MAX_CHSEQUENCE"
+module = "packet"
+type = "u32"
+value = { int = 1024 }
+meaning = "number of reliable bunch sequence numbers per channel; ch_sequence wraps at it"
+source = "Engine/Classes/Engine/NetConnection.h:84"
+status = "verified"
+
+[[constant]]
+name = "MAX_CHANNELS"
+module = "packet"
+type = "u32"
+value = { int = 32767 }
+meaning = "channel count of a connection; a bunch with ch_index at or above it closes the connection"
+source = "Engine/Private/NetConnection.cpp:405, 450-461 (DefaultMaxChannelSize, unless net.MaxChannelSize or the net driver's MaxChannelsOverride is set); the game's DefaultEngine.ini is not available; captured channel indices go up to 473 (prototype data/chindex-corpus.jsonl)"
+status = "guessed"
+
+[[constant]]
+name = "ENAME_CONTROL"
+module = "packet"
+type = "u32"
+value = { int = 255 }
+meaning = "hard-coded FName index of NAME_Control, the channel name of the control channel"
+source = "Core/Public/UObject/UnrealNames.inl:208 (REGISTER_NAME(255, Control)); captured control bunches carry ChName hard-coded 255 (prototype pcap-udp-byte-truth.md frame 0006)"
+status = "verified"
+
+[[constant]]
+name = "ENAME_ACTOR"
+module = "packet"
+type = "u32"
+value = { int = 102 }
+meaning = "hard-coded FName index of NAME_Actor, the channel name of actor channels"
+source = "Core/Public/UObject/UnrealNames.inl:116 (REGISTER_NAME(102, Actor)); captured actor channel opens carry ChName hard-coded 102 (prototype pcap-udp-byte-truth.md)"
+status = "verified"
+
+[[constant]]
+name = "ENAME_DEFAULT"
+module = "packet"
+type = "u32"
+value = { int = 204 }
+meaning = "hard-coded FName index of NAME_Default, the camera mode APlayerController::ResetCameraMode sends in ClientSetCameraMode"
+source = "Core/Public/UObject/UnrealNames.inl (REGISTER_NAME(204, Default)); Engine/Private/PlayerController.cpp ResetCameraMode → ClientSetCameraMode(NAME_Default); pcap zone-20261204-141121-multi frame 1484 NewCamMode hard-coded 204 (prototype docs/rpc-value-matrix.md)"
+status = "verified"
+
+[[constant]]
+name = "PACKET_HEADER_RESET_HISTORY_CODE"
+module = "packet"
+type = "u8"
+value = { int = 15 }
+meaning = "PacketHeader.history_word_count_code of a sender that waits for a sequence history flush (FPackedHeader::ResetHistoryValue, the all-ones value of the 4-bit code); all NOTIFY_HISTORY_WORDS words follow"
+source = "Engine/Private/Net/NetPacketNotify.cpp:167-172 (HistoryWordCountBits = 4, ResetHistoryValue = HistoryWordCountMask), 181-185 (Pack), 260-263 (ReadHeader); pcap: c2s reset headers 1937 and 1987 (prototype docs/pc-rpc-sequence.md iter-61), the reset header of tests/golden/2026-12-04/udp-packets.jsonl session 0"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_ACK_SECRET_ID"
+module = "packet"
+type = "u8"
+value = { int = 1 }
+meaning = "HandshakePacket.secret_id of an Ack (ActiveSecret_Unused)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:600 (SendChallengeAck); every captured Ack carries 1 (tests/golden/2026-12-04/udp-packets.jsonl, 8 sessions)"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_ACK_TIMESTAMP_S"
+module = "packet"
+type = "i32"
+value = { int = -1 }
+meaning = "HandshakePacket.timestamp of an Ack, written as the f64 -1.0; the client accepts an Ack only with a negative timestamp"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:599 (SendChallengeAck), 1024 (client check); every captured Ack carries -1.0 (tests/golden/2026-12-04/udp-packets.jsonl, 8 sessions)"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_INITIAL_TIMESTAMP_S"
+module = "packet"
+type = "i32"
+value = { int = 0 }
+meaning = "HandshakePacket.timestamp of an InitialPacket, the f64 0.0 (the client writes a zero filler there); an InitialPacket with this timestamp is an initial connect, the only packet the server answers regardless of its session id; a Challenge must carry a larger timestamp (the client ignores a Challenge whose timestamp is not positive)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:483-488 (SendInitialPacket: SecretIdPad and PacketSizeFiller zeroed), 1390 (bInitialConnect), 993 (client: Challenge timestamp > 0.0); every captured InitialPacket carries 0.0"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_NET_CL_UPGRADE_MESSAGE_VERSION"
+module = "packet"
+type = "u8"
+value = { int = 4 }
+meaning = "EHandshakeVersion::NetCLUpgradeMessage: a client of at least this handshake version whose versions or runtime features the server refuses gets a VersionUpgrade answer to its InitialPacket"
+source = "Engine/Public/PacketHandlers/StatelessConnectHandlerComponent.h:38 (NetCLUpgradeMessage = 4), Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1407"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_UPGRADE_MESSAGES_PER_PERIOD"
+module = "packet"
+type = "u32"
+value = { int = 512 }
+meaning = "most VersionUpgrade answers the server sends per HANDSHAKE_UPGRADE_MESSAGE_PERIOD_S (server policy against reflection)"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1410 (NumUpgradeMessagesPerPeriod), 1413-1426"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_UPGRADE_MESSAGE_PERIOD_S"
+module = "packet"
+type = "u32"
+value = { int = 300 }
+meaning = "length of the period of HANDSHAKE_UPGRADE_MESSAGES_PER_PERIOD"
+source = "Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1411 (UpgradeMessagePeriod)"
+status = "verified"
+
+[[constant]]
+name = "HANDSHAKE_RESTART_MESSAGES_PER_PERIOD"
+module = "packet"
+type = "u32"
+value = { int = 512 }
+meaning = "most RestartHandshake answers to connection packets from addresses without connection per HANDSHAKE_RESTART_MESSAGE_PERIOD_S (server policy against reflection, decision K107)"
+source = "our design (K107): the engine answers every such packet (StatelessConnectHandlerComponent.cpp:1343-1356, no limit); the values are those of the engine's VersionUpgrade limit (cpp:1410-1411)"
+status = "guessed"
+
+[[constant]]
+name = "HANDSHAKE_RESTART_MESSAGE_PERIOD_S"
+module = "packet"
+type = "u32"
+value = { int = 300 }
+meaning = "length of the period of HANDSHAKE_RESTART_MESSAGES_PER_PERIOD"
+source = "our design (K107), the engine's VersionUpgrade period (StatelessConnectHandlerComponent.cpp:1411)"
+status = "guessed"
+
+# --- Channels and bunches (Task 30) -------------------------------------------------------------
+
+[[constant]]
+name = "RELIABLE_BUFFER"
+module = "packet"
+type = "u32"
+value = { int = 512 }
+meaning = "reliable bunches one channel may hold unacknowledged (sender, NumOutRec; a send that would reach it closes the connection with ReliableBufferOverflow) or queued out of order (receiver, NumInRec; reaching it closes the connection with MaxReliableExceeded)"
+source = "Engine/Classes/Engine/NetConnection.h:82 (RELIABLE_BUFFER, a compile-time enum); Engine/Private/DataChannel.cpp:681 (receiver), 1414 (sender), 1623 (IsNetReady)"
+status = "verified"
+
+[[constant]]
+name = "MAX_SINGLE_BUNCH_BITS"
+module = "packet"
+type = "u32"
+value = { int = 7604 }
+meaning = "most payload bits of one bunch (UNetConnection::GetMaxSingleBunchSizeBits): MAX_PACKET_BYTES * 8 minus MAX_BUNCH_HEADER_BITS 256, MAX_PACKET_TRAILER_BITS 1, MAX_PACKET_HEADER_BITS 324 (32 packed header + 16 history sequence + 256 history + 1 + 10 jitter + 1 + 8 frame time) and the packet handler's 7 bits (stateless header 6 + termination 1); a larger bunch is split into partial bunches of the whole bytes of this size, 950 bytes = 7600 bits"
+source = "Engine/Classes/Engine/NetConnection.h:85-89 (MAX_BUNCH_HEADER_BITS, MAX_PACKET_*_BITS), 1361-1364 (GetMaxSingleBunchSizeBits); Engine/Private/DataChannel.cpp:1295-1302, 1371-1394 (split); Engine/Private/PacketHandlers/StatelessConnectHandlerComponent.cpp:1803-1813 (6 reserved bits, magic header 0 bits per fact udp.packet.magic_header_bits); PacketHandlers/PacketHandler/Private/PacketHandler.cpp:1281-1285 (termination bit); every captured non-final partial bunch without exports carries 7600 payload bits (tests/golden/2026-12-04/udp-bunches.jsonl, prototype docs/live-kick-investigation.md)"
+status = "verified"
+
+[[constant]]
+name = "MAX_CONSTRUCTED_PARTIAL_BUNCH_BYTES"
+module = "packet"
+type = "u32"
+value = { int = 65536 }
+meaning = "largest bunch in bytes, sent whole or reassembled from partial bunches; the sender refuses a larger bunch, the receiver closes the connection (PartialTooLarge)"
+source = "Engine/Private/DataChannel.cpp:105-110 (net.MaxConstructedPartialBunchSizeBytes default 1024 * 64), 199-202 (IsBunchTooLarge), 971-979 (receiver), 1259-1264 (sender); the game's DefaultEngine.ini, which could override the console variable, is not available"
+status = "guessed"
+
+[[constant]]
+name = "PARTIAL_BUNCH_RELIABLE_THRESHOLD"
+module = "packet"
+type = "u32"
+value = { int = 8 }
+meaning = "an unreliable bunch split into this many partial bunches or more is sent reliable (unless that would overflow RELIABLE_BUFFER)"
+source = "Engine/Private/DataChannel.cpp:92-96 (net.PartialBunchReliableThreshold default 8), 1416-1428; the game's DefaultEngine.ini, which could override the console variable, is not available"
+status = "guessed"
+
+[[constant]]
+name = "FIRST_ACTOR_CHANNEL_INDEX"
+module = "packet"
+type = "u32"
+value = { int = 3 }
+meaning = "lowest index an actor channel gets: the engine gives a new actor channel the lowest free index from 1 (GetFreeChannelIndex), and indices 1 (Voice) and 2 (DataStream) are static channels the server connection creates at once (bInitialServer)"
+source = "Engine/Config/BaseEngine.ini:1842-1846 ([/Script/Engine.NetDriver] ChannelDefinitions: Control 0, Voice 1, DataStream 2, Actor dynamic); Engine/Private/NetConnection.cpp:4648-4677 (GetFreeChannelIndex), Engine/Private/NetDriver.cpp:8293-8305 (CreateInitialServerChannels); the captured session opens its PlayerController on channel 3, the first actor channel (tests/golden/2026-12-04/udp-bunches.jsonl session 0)"
+status = "verified"
+
+[[constant]]
+name = "JITTER_CLOCK_IGNORED_MS"
+module = "packet"
+type = "u32"
+value = { int = 1023 }
+meaning = "PacketHeader.jitter_clock_ms written when JITTER_CLOCK_PRECISION_MS or more passed since the previous packet with packet info (also the first one); the receiver ignores it (MaxJitterClockTimeValue, the largest 10-bit value)"
+source = "Engine/Private/NetConnection.cpp:207-208 (MaxJitterClockTimeValue), 2959-2976 (WriteFinalPacketInfo); the first packet of every captured session carries 1023 (tests/golden/2026-12-04/udp-packets.jsonl)"
+status = "verified"
+
+[[constant]]
+name = "JITTER_CLOCK_PRECISION_MS"
+module = "packet"
+type = "u32"
+value = { int = 1000 }
+meaning = "milliseconds per second of the jitter clock: jitter_clock_ms is the millisecond part of the send time, valid only when the previous packet with packet info is less than this long ago"
+source = "Engine/Private/NetConnection.cpp:210-211 (MaxJitterPrecisionInMS), 216-221 (GetClockTimeMilliseconds), 2959-2976"
+status = "verified"
+
+[[constant]]
+name = "MAX_QUEUED_CONTROL_MESSAGES"
+module = "packet"
+type = "u32"
+value = { int = 32768 }
+meaning = "control messages the control channel holds back while its reliable list is full (RELIABLE_BUFFER - 1 unacknowledged bunches) or older messages still wait; one more closes the connection"
+source = "Engine/Classes/Engine/ControlChannel.h:52-64 (MAX_QUEUED_CONTROL_MESSAGES, a compile-time enum); Engine/Private/DataChannel.cpp:2166-2211 (QueueMessage, UControlChannel::SendBunch), 2252-2280 (Tick sends the queue)"
+status = "verified"

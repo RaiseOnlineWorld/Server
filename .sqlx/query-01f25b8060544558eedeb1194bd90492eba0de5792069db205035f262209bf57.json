@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_helper AS h\n             (character_id, magic_puppet_bought_seconds, power_up_bought_seconds)\n         VALUES ($1, $2, $3)\n         ON CONFLICT (character_id) DO UPDATE SET\n             magic_puppet_bought_seconds =\n                 h.magic_puppet_bought_seconds + excluded.magic_puppet_bought_seconds,\n             power_up_bought_seconds = h.power_up_bought_seconds + excluded.power_up_bought_seconds",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "01f25b8060544558eedeb1194bd90492eba0de5792069db205035f262209bf57"
+}

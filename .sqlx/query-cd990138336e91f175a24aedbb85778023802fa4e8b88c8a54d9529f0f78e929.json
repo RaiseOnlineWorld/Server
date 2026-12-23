@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.inventory_slot s\n         WHERE s.item_serial = $1 AND s.character_id IS NOT DISTINCT FROM $2\n           AND s.account_id IS NOT DISTINCT FROM $6 AND s.container = $3 AND s.slot_number = $4\n           AND EXISTS (SELECT 1 FROM game.item_instance i\n                       WHERE i.item_serial = s.item_serial AND i.amount = $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cd990138336e91f175a24aedbb85778023802fa4e8b88c8a54d9529f0f78e929"
+}

@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (extract(epoch FROM period_started_at) * 1000000)::bigint AS \"started_us?\",\n                  magic_puppet_bought_seconds, magic_puppet_used_seconds,\n                  power_up_bought_seconds, power_up_used_seconds,\n                  free_left_seconds, magic_puppet_day_left_seconds,\n                  power_up_day_left_seconds, used_today_seconds\n           FROM game.character_helper WHERE character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "started_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "magic_puppet_bought_seconds",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "magic_puppet_bought_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "magic_puppet_used_seconds",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "magic_puppet_used_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "power_up_bought_seconds",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "power_up_bought_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "power_up_used_seconds",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "power_up_used_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "free_left_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "free_left_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "magic_puppet_day_left_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "magic_puppet_day_left_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "power_up_day_left_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "power_up_day_left_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "used_today_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_helper",
+            "name": "used_today_seconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "be3c887b9ddb4f769fed1645b5207a52763a4ce4fe3f9b41150282bb5bc5379c"
+}

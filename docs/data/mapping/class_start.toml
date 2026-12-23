@@ -1,0 +1,191 @@
+target = "content.class_start"
+kind = "imported"
+status = "verified"
+basis = "race, nation and class of a row: pak DataTable /Game/MMO/DataTables/Character/DT_CharacterGenderDefineGroupDB (16 rows), from which the creation screen builds its race buttons; (race, nation, class) is also unique and the target of game.character"
+key = ["race"]
+
+[[source]]
+file = ["data/database/pak_mmo_datatables.jsonl", "data/levels/level-actors.jsonl", "dump_ram_COEFFICIENT.jsonl"]
+no_table_reason = "no client schema table: the official start values live on the server; rows are built from the race DataTable, the start actors of L_Dorion, the parameters below and COEFFICIENT"
+extractor = "class_start"
+
+# Level-1 base values per class family. Evidence and derivation: docs/data/tables/class_start.md section 1c.
+# A later observation corrects the value here, together with its status.
+[source.params]
+# LevelNumber of the start actors in L_Dorion that a new character is placed at (guessed, column zone_id).
+start_zone = 7000
+# All stats and unspent points of a level-1 character: 300 + 3 * (min(L, 60) - 1) + 5 * max(0, L - 60).
+stat_total = 300
+stat_points = 10
+warrior_strength = 70
+warrior_stamina = 70
+warrior_dexterity = 60
+warrior_intelligence = 50
+warrior_charisma = 40
+warrior_stat_status = "observed"
+warrior_vital_status = "observed"
+rogue_strength = 60
+rogue_stamina = 55
+rogue_dexterity = 70
+rogue_intelligence = 55
+rogue_charisma = 50
+rogue_stat_status = "guessed"
+rogue_vital_status = "observed"
+mage_strength = 50
+mage_stamina = 40
+mage_dexterity = 50
+mage_intelligence = 75
+mage_charisma = 75
+mage_stat_status = "guessed"
+mage_vital_status = "guessed"
+priest_strength = 50
+priest_stamina = 60
+priest_dexterity = 55
+priest_intelligence = 75
+priest_charisma = 50
+priest_stat_status = "guessed"
+priest_vital_status = "guessed"
+
+[[column]]
+target = "race"
+source = "race"
+ty = "integer"
+enum = "ClassRace"
+
+[[column]]
+target = "nation"
+source = "nation"
+ty = "integer"
+enum = "Nation"
+
+[[column]]
+target = "character_class"
+source = "character_class"
+ty = "integer"
+enum = "CharacterClass"
+note = "value of the request field classid of POST create-character"
+
+[[column]]
+target = "class"
+source = "class"
+ty = "integer"
+enum = "EPlayerClass"
+status = "guessed"
+basis = "class = 100 * nation + 6 + 2 * character_class; seen on captured level-1 actors for 106, 206, 208 only (class_start.md decision 3)"
+
+[[column]]
+target = "strength"
+source = "strength"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+
+[[column]]
+target = "stamina"
+source = "stamina"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+
+[[column]]
+target = "dexterity"
+source = "dexterity"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+
+[[column]]
+target = "intelligence"
+source = "intelligence"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+
+[[column]]
+target = "charisma"
+source = "charisma"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+
+[[column]]
+target = "stat_points"
+source = "stat_points"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in stat_status"
+note = "unspent stat points of a new character"
+
+[[column]]
+target = "stat_status"
+source = "stat_status"
+ty = "text"
+note = "observed or guessed: status of strength .. stat_points in this row"
+
+[[column]]
+target = "maximum_health"
+source = "maximum_health"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in vital_status"
+
+[[column]]
+target = "maximum_mana"
+source = "maximum_mana"
+ty = "integer"
+status = "guessed"
+basis = "weakest row; the status of each row is in vital_status"
+note = "SP for classes with COEFFICIENT.SP, MP for classes with COEFFICIENT.mp; the client has one field for both"
+
+[[column]]
+target = "vital_status"
+source = "vital_status"
+ty = "text"
+note = "observed or guessed: status of maximum_health and maximum_mana in this row"
+
+[[column]]
+target = "zone_id"
+source = "zone"
+ty = "integer"
+status = "guessed"
+basis = "client map actor PlayerTown_C of the nation in L_Dorion (LevelNumber 7000); that the official server starts new characters there is inferred"
+
+[[column]]
+target = "position_x"
+source = "x"
+ty = "double precision"
+status = "guessed"
+basis = "as zone_id"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "position_y"
+source = "y"
+ty = "double precision"
+status = "guessed"
+basis = "as zone_id"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "position_z"
+source = "z"
+ty = "double precision"
+status = "guessed"
+basis = "as zone_id"
+note = "centimetres (UE units)"
+
+[[column]]
+target = "rotation_yaw"
+source = "yaw"
+ty = "real"
+status = "guessed"
+basis = "the map actor stores no rotation, so 0"
+note = "degrees"
+
+[[column]]
+target = "random_radius"
+source = "randomRadius"
+ty = "real"
+status = "guessed"
+basis = "MMOPlayerStart.RandomRadius (SDK float) of the map actor; whether the official server scatters new characters inside it is inferred"
+note = "centimetres (UE units)"

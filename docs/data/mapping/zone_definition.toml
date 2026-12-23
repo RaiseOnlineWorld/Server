@@ -1,0 +1,224 @@
+target = "content.zone_definition"
+kind = "server_owned"
+status = "verified"
+basis = "columns = SDK struct ZoneInfo (the rules the server sends in TCP 0x35, field-level verified) + ZoneNetWork; row values: wire for 7000/2000/6000, level defaults for the rest (row_status)"
+origin = "SDK ZoneInfo and ZoneNetWork; TCP 0x35 ZONE_INFO; level ChatArea defaults (Zone Info, ZoneNetwork)"
+
+[[column]]
+target = "zone_id"
+original = "m_nZoneNumber"
+ty = "integer"
+
+[[column]]
+target = "zone_name"
+original = "ZoneName"
+ty = "text"
+status = "guessed"
+basis = "suffix rule inferred from 3 captures (channel 1) and the 14h capture \"Dorion 7\" = 7006"
+
+[[column]]
+target = "zone_packet_name"
+original = "ZoneNamePacket"
+ty = "text"
+
+[[column]]
+target = "room_type"
+original = "RoomType"
+ty = "smallint"
+enum = "RoomType"
+
+[[column]]
+target = "event_room_type"
+original = "EventRoomType"
+ty = "smallint"
+nullable = true
+enum = "EEVTRoomType"
+
+[[column]]
+target = "dungeon_type"
+original = "DungeonType"
+ty = "smallint"
+nullable = true
+enum = "EDungeonType"
+
+[[column]]
+target = "zone_type"
+original = "m_zoneType"
+ty = "smallint"
+enum = "ZoneAbilityType"
+
+[[column]]
+target = "zone_flags"
+original = "m_zoneFlags"
+ty = "integer"
+
+[[column]]
+target = "tariff"
+original = "m_byTariff"
+ty = "smallint"
+unit = "unresolved"
+
+[[column]]
+target = "minimum_level"
+original = "m_byMinLevel"
+ty = "smallint"
+
+[[column]]
+target = "maximum_level"
+original = "m_byMaxLevel"
+ty = "smallint"
+
+[[column]]
+target = "general_chat_id"
+original = "m_GenaralChatID"
+ty = "integer"
+
+[[column]]
+target = "trade_chat_id"
+original = "m_TradeChatIDChatID"
+ty = "integer"
+
+[[column]]
+target = "loyalty_source"
+original = "m_LoyaltySource"
+ty = "bigint"
+note = "int32 in Rise; bigint by N-16 (loyalty amount)"
+
+[[column]]
+target = "loyalty_target"
+original = "m_LoyaltyTarget"
+ty = "bigint"
+note = "int32 in Rise; bigint by N-16"
+
+[[column]]
+target = "is_pvp_coin_drop"
+original = "m_PvpCoinDrop"
+ty = "boolean"
+
+[[column]]
+target = "is_add_loyalty_monthly"
+original = "bIsAddLoyaltyMonthly"
+ty = "boolean"
+
+[[column]]
+target = "is_trade_other_nation"
+original = "ZF_TradeOtherNation"
+ty = "boolean"
+
+[[column]]
+target = "is_trade_same_nation"
+original = "ZF_TradeSameNation"
+ty = "boolean"
+
+[[column]]
+target = "trade_player_merchant"
+original = "ZF_TradePlayerMercant"
+ty = "smallint"
+status = "guessed"
+basis = "value 1 in every capture; other values not seen"
+
+[[column]]
+target = "is_talk_other_nation"
+original = "ZF_TalkOtherNation"
+ty = "boolean"
+
+[[column]]
+target = "is_talk_same_nation"
+original = "ZF_TalkSameNation"
+ty = "boolean"
+
+[[column]]
+target = "is_attack_same_nation"
+original = "ZF_AtackSameNation"
+ty = "boolean"
+
+[[column]]
+target = "is_attack_other_nation"
+original = "ZF_AtackOtherNation"
+ty = "boolean"
+
+[[column]]
+target = "is_war_zone"
+original = "ZF_WarZone"
+ty = "boolean"
+
+[[column]]
+target = "is_friendly_npc"
+original = "ZF_FriendlyNpc"
+ty = "boolean"
+
+[[column]]
+target = "is_clan_update"
+original = "ZF_ClanUpdate"
+ty = "boolean"
+
+[[column]]
+target = "is_blink_enabled"
+original = "ZF_BlinkEnabled"
+ty = "boolean"
+
+[[column]]
+target = "is_player_kill_zone"
+original = "ZF_PkZone"
+ty = "boolean"
+
+[[column]]
+target = "is_player_kill_event_zone"
+original = "ZF_PkEventZone"
+ty = "boolean"
+
+[[column]]
+target = "is_event_zone"
+original = "ZF_EventZone"
+ty = "boolean"
+
+[[column]]
+target = "is_block_pawn"
+original = "ZF_BlockPawn"
+ty = "boolean"
+
+[[column]]
+target = "main_zone_id"
+original = "MainZoneNumber"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "meaning (zone this one belongs to) inferred from the name; -1 is stored as in the source"
+
+[[column]]
+target = "maximum_users"
+original = "MaxUser"
+ty = "integer"
+
+[[column]]
+target = "maximum_logins"
+original = "MaxLogin"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "premium_users_percent"
+original = "PremUsersPercent"
+ty = "integer"
+unit = "percent_x1"
+status = "guessed"
+basis = "meaning (share reserved for premium users) inferred from the name"
+
+[[column]]
+target = "zone_load"
+original = "IsZoneLoad"
+ty = "integer"
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "server: new"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "server: new"

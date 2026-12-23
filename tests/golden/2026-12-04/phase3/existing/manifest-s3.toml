@@ -1,0 +1,125 @@
+# Frame manifest of `ro-pcap convert-combat` for the nine monster kills K4 to K12 of the official
+# capture of 2026-12-10 22:05 (docs/phase-3/observation-offline.md §1.2, §1.3 and §1.6): which zone
+# TCP records make each kill. Frames are Wireshark frame numbers of the capture named below; a
+# record's frame is the frame of the TCP segment that completes it. `spawn` is the frame of the s2c
+# 0x03/0x05 list that announced the monster (the last one before the kill when it was listed more
+# than once). The manifest holds no value of any record.
+#
+# A basic attack kill (K4 to K11), in capture order: the client's 0x06 with the target, the
+# server's weapon durability update 0x34/0x00, the client's 0x18/0x01, the server's
+# HP message 0x15/0x02 and attack event 0x06 (one frame), and the server's 0x18 with flag 1 for the
+# attacker. The skill kill K12: the client's cast 0x19, then in one frame the server's skill hit
+# 0x19, MP update 0x08/0x01, effect 0x14, durability update 0x34/0x00, HP message 0x15/0x02 and
+# skill result 0x20.
+build = "2026-12-04"
+capture = "proxy-20261210-220526_00001_20261210220537.pcapng"
+tag = "s3"
+
+[[kill]]
+id = "K4"
+spawn = 5386
+records = [
+    "c2s 11883 0x06",
+    "c2s 11889 0x18/0x01",
+    "s2c 11891 0x34/0x00",
+    "s2c 11891 0x15/0x02",
+    "s2c 11891 0x06",
+    "s2c 11894 0x18/0x01",
+]
+
+[[kill]]
+id = "K5"
+spawn = 4842
+records = [
+    "c2s 12721 0x06",
+    "s2c 12724 0x34/0x00",
+    "c2s 12727 0x18/0x01",
+    "s2c 12732 0x15/0x02",
+    "s2c 12732 0x06",
+    "s2c 12739 0x18/0x01",
+]
+
+[[kill]]
+id = "K6"
+spawn = 2240
+records = [
+    "c2s 13339 0x06",
+    "s2c 13341 0x34/0x00",
+    "c2s 13345 0x18/0x01",
+    "s2c 13348 0x15/0x02",
+    "s2c 13348 0x06",
+    "s2c 13361 0x18/0x01",
+]
+
+[[kill]]
+id = "K7"
+spawn = 5660
+records = [
+    "c2s 13796 0x06",
+    "c2s 13804 0x18/0x01",
+    "s2c 13806 0x34/0x00",
+    "s2c 13806 0x15/0x02",
+    "s2c 13806 0x06",
+    "s2c 13809 0x18/0x01",
+]
+
+[[kill]]
+id = "K8"
+spawn = 59493
+records = [
+    "c2s 68427 0x06",
+    "s2c 68431 0x34/0x00",
+    "c2s 68436 0x18/0x01",
+    "s2c 68439 0x15/0x02",
+    "s2c 68439 0x06",
+    "s2c 68443 0x18/0x01",
+]
+
+[[kill]]
+id = "K9"
+spawn = 59493
+records = [
+    "c2s 69233 0x06",
+    "s2c 69236 0x34/0x00",
+    "c2s 69239 0x18/0x01",
+    "s2c 69242 0x15/0x02",
+    "s2c 69242 0x06",
+    "s2c 69246 0x18/0x01",
+]
+
+[[kill]]
+id = "K10"
+spawn = 59493
+records = [
+    "c2s 72200 0x06",
+    "s2c 72203 0x34/0x00",
+    "c2s 72205 0x18/0x01",
+    "s2c 72208 0x15/0x02",
+    "s2c 72208 0x06",
+    "s2c 72268 0x18/0x01",
+]
+
+[[kill]]
+id = "K11"
+spawn = 67920
+records = [
+    "c2s 84617 0x06",
+    "c2s 84625 0x18/0x01",
+    "s2c 84628 0x34/0x00",
+    "s2c 84628 0x15/0x02",
+    "s2c 84628 0x06",
+    "s2c 85168 0x18/0x01",
+]
+
+[[kill]]
+id = "K12"
+spawn = 363958
+records = [
+    "c2s 401192 0x19",
+    "s2c 401199 0x19",
+    "s2c 401199 0x08/0x01",
+    "s2c 401199 0x14",
+    "s2c 401199 0x34/0x00",
+    "s2c 401199 0x15/0x02",
+    "s2c 401199 0x20",
+]

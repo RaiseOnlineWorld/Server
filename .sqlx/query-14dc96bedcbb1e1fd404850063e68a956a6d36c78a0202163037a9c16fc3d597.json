@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, slot_object_name, npc_id, count, respawn_time_seconds, maximum_respawn_time_seconds, disappear_time_seconds FROM content.spawn_point_entry ORDER BY level_path, slot_object_name, entry_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_object_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "slot_object_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "respawn_time_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "respawn_time_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "maximum_respawn_time_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "maximum_respawn_time_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "disappear_time_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "disappear_time_seconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "14dc96bedcbb1e1fd404850063e68a956a6d36c78a0202163037a9c16fc3d597"
+}

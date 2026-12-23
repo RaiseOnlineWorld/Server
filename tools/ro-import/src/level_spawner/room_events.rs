@@ -1,0 +1,657 @@
+//! The calendar and room events (K77, approved list K82): their definitions, the schedules of the
+//! calendar (14g `content.event_calendar`, DT_EventCalender; seeded **disabled**, decision 6) and the
+//! rewards of their placed rooms (`rewards.rs`). Pure.
+//!
+//! An event is one row of [`EVENTS`]: adding an event later (a researched room, K82) is one more row
+//! there; its schedules come from the calendar rows that name it, its rewards from its room alone.
+
+use std::collections::BTreeMap;
+
+use serde_json::{Map, Value};
+
+use super::events::{
+    CONFIGURATION_VERSION, DEFAULT_PRIORITY, EventSeed, MISSED_SKIP, RUN_MODE_ATTACH,
+    empty_schedule,
+};
+use super::export::LevelSpawners;
+use super::rewards::rewards;
+use super::rooms::EventRoom;
+use super::rows::{EventDefinition, EventSchedule, Provenance, RowStatus};
+use super::seed::Context;
+use crate::extract::EnumCatalog;
+
+/// One row of 14g `content.event_calendar`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CalendarRow {
+    pub event_key: String,
+    pub event_name: String,
+    pub event_day: i32,
+    pub event_hour: String,
+    pub event_minute: String,
+    pub need_level: String,
+}
+
+/// World creates instances of the zone for a run (K12).
+const RUN_MODE_INSTANCE: &str = "instance";
+const ROOM_TYPE_ENUM: &str = "EEVTRoomType";
+const KIND_DAILY: &str = "daily";
+const KIND_WEEKLY: &str = "weekly";
+const KIND_ONCE: &str = "once";
+const CHANNEL_SCOPE_ALL: &str = "all";
+/// `EventDay` 0 = every day; 1..7 = one weekday (1 = Monday assumed, event_schedule.md open question 2).
+const EVERY_DAY: i32 = 0;
+const DAYS_PER_WEEK: i32 = 7;
+const HOURS_PER_DAY: i32 = 24;
+const MINUTES_PER_HOUR: i32 = 60;
+/// The configuration key of the number of pool draws (event_definition.md `configuration`).
+const COMPLETION_REWARD_COUNT: &str = "completion_reward_count";
+
+/// An event of the approved list.
+#[derive(Debug)]
+pub struct EventSpec {
+    pub event_id: i32,
+    pub code: &'static str,
+    /// The client's name: the calendar `EventName`, else as listed (K82).
+    pub name: &'static str,
+    pub module: &'static str,
+    pub run_mode: &'static str,
+    /// `EEVTRoomType` member; `None` for events without a room.
+    pub room_type: Option<&'static str>,
+    /// The level whose 14f `zone_map` zone hosts the event; also the level of its room. `None` =
+    /// server-wide.
+    pub level: Option<&'static str>,
+    pub has_room: bool,
+    /// The calendar `EventName` of its schedules.
+    pub calendar_name: Option<&'static str>,
+    /// `duration_minutes` from the room's `EventEndTime`.
+    pub duration_from_room: bool,
+    /// `winning_score` from the room's `WinningScore`.
+    pub score_from_room: bool,
+    /// Where the name comes from, for `row_basis`.
+    pub name_source: &'static str,
+    /// Values from outside the room (K83), all guessed: the lowest level when no
+    /// calendar row gives the range, a fixed running time and preparation when no room gives them.
+    pub minimum_level: Option<i32>,
+    pub duration_minutes: Option<i32>,
+    pub preparation_minutes: Option<i32>,
+    /// A single dated start (`once` schedule, seeded disabled), RFC 3339 with offset.
+    pub once_start: Option<&'static str>,
+    /// The source of these values, for `row_basis`; empty when there are none.
+    pub research_source: &'static str,
+}
+
+/// Where the values of the researched rooms (K83) stand. None of them rests on the player guide (K220
+/// (4)): a value without another source is absent, and the rewards of these rooms are open (G-P7-10).
+const SOURCE_KALEB: &str =
+    "the lowest level of its difficulties in the client (DT_DungeonInfoDB, zone 9000)";
+const SOURCE_SOLO: &str = "official patch notes 2.0.0: Land of Despair opens at level 55 (that L_SoloDungeon hosts it is not proven)";
+const SOURCE_SVALAND: &str =
+    "the lowest level of its difficulties in the client (DT_DungeonInfoDB, zone 8500)";
+const SOURCE_CASTLE: &str = "official patch notes 12.0.1 (https://www.riseonlineworld.com/en/patch-notes/12-0-1-patch-notes): 60 minutes, first war of the new form on 2026-01-03, the defender holds the Monument for 30 minutes (no column holds it); the hour 21:30 from the official event calendar, 10 minutes of preparation from the official event thread F 20959";
+
+/// The fields every event of the K77 list leaves at their default.
+pub const BASE: EventSpec = EventSpec {
+    event_id: 0,
+    code: "",
+    name: "",
+    module: "",
+    run_mode: RUN_MODE_INSTANCE,
+    room_type: None,
+    level: None,
+    has_room: false,
+    calendar_name: None,
+    duration_from_room: false,
+    score_from_room: false,
+    name_source: "",
+    minimum_level: None,
+    duration_minutes: None,
+    preparation_minutes: None,
+    once_start: None,
+    research_source: "",
+};
+
+const CALENDAR: &str = "DT_EventCalender EventName";
+
+/// The approved lists: K77/K82 (task-14h-seed-report.md section 1) and the researched rooms of K83
+/// (every value guessed, the source in `research_source`).
+pub const EVENTS: [EventSpec; 19] = [
+    EventSpec {
+        event_id: -5,
+        code: "crystal_fortress_war",
+        name: "Crystal Fortress War",
+        module: "team_war",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("CrystalFortress"),
+        level: Some("/Game/Maps/CrystalFortress/L_CrystalFortress"),
+        has_room: true,
+        calendar_name: Some("Crystal Fortress War"),
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -6,
+        code: "blood_valley",
+        name: "Blood Valley",
+        module: "team_war",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("BloodValley"),
+        level: Some("/Game/Maps/BloodValley/L_BloodValley"),
+        has_room: true,
+        calendar_name: Some("Blood Valley"),
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -7,
+        code: "lucky_draw",
+        name: "Lucky Draw",
+        module: "lucky_draw",
+        run_mode: RUN_MODE_ATTACH,
+        room_type: None,
+        level: None,
+        has_room: false,
+        calendar_name: Some("Lucky Draw"),
+        duration_from_room: false,
+        score_from_room: false,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -8,
+        code: "mount_race",
+        name: "Mount Race",
+        module: "mount_race",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("MountRace"),
+        level: Some("/Game/Maps/MountRace/L_MountRace"),
+        has_room: true,
+        calendar_name: Some("Mount Race"),
+        // K88: the client class default `EventEndTime(DK)` = 30 minutes
+        duration_from_room: true,
+        score_from_room: false,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -9,
+        code: "inferno_temple",
+        name: "Inferno Temple",
+        module: "team_war",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("InfernoTemple"),
+        level: Some("/Game/Maps/Inferno/L_InfernoTemple"),
+        has_room: true,
+        calendar_name: Some("Inferno Temple"),
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -10,
+        code: "deathmatch",
+        name: "Deathmatch",
+        module: "deathmatch",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("Deathmatch"),
+        level: Some("/Game/Maps/Deathmatch/MAP/L_DeathMatch"),
+        has_room: true,
+        calendar_name: Some("Deathmatch"),
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -11,
+        code: "sevenfold",
+        name: "Sevenfold",
+        module: "sevenfold",
+        run_mode: RUN_MODE_ATTACH,
+        room_type: None,
+        level: Some("/Game/Maps/SevenFold/L_SevenFold"),
+        has_room: false,
+        calendar_name: Some("Sevenfold"),
+        duration_from_room: false,
+        score_from_room: false,
+        name_source: CALENDAR,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -12,
+        code: "snowball_war",
+        name: "Snowball War",
+        module: "deathmatch",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("SnowballWar"),
+        level: Some("/Game/Maps/Deathmatch/MAP/L_SnowBall"),
+        has_room: true,
+        calendar_name: None,
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: "EEVTRoomType::SnowballWar (no client event name)",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -13,
+        code: "abandoners_cave_dungeon",
+        name: "Abandoners Cave",
+        module: "dungeon",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("SoloDungeon"),
+        level: Some("/Game/Maps/AbondenersCave/MAP/L_AbondenersCaveDungeon"),
+        has_room: true,
+        calendar_name: None,
+        duration_from_room: true,
+        score_from_room: false,
+        name_source: "14f content.zone_definition 17500",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -14,
+        code: "lava_dungeon",
+        name: "Arachne's Den",
+        module: "dungeon",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("SoloDungeon"),
+        level: Some("/Game/Maps/LavaDungeon/L_LavaDungeon"),
+        has_room: true,
+        calendar_name: None,
+        duration_from_room: true,
+        score_from_room: false,
+        name_source: "14f content.zone_definition 16500",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -15,
+        code: "swamp_dungeon",
+        name: "Darkness Cavern",
+        module: "dungeon",
+        run_mode: RUN_MODE_INSTANCE,
+        room_type: Some("SoloDungeon"),
+        level: Some("/Game/Maps/SwampDungeon/L_SwampDungeon"),
+        has_room: true,
+        calendar_name: None,
+        duration_from_room: true,
+        score_from_room: false,
+        name_source: "14f content.zone_definition 17000",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -16,
+        code: "party_arena_8v8",
+        name: "8v8 Arena",
+        module: "team_war",
+        level: Some("/Game/Maps/8v8/L_8v8Arena"),
+        has_room: true,
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: "the level name L_8v8Arena and item 810415900 (\"Melee 8v8 Tournament\")",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -17,
+        code: "clan_boss",
+        name: "Clan Boss",
+        module: "dungeon",
+        room_type: Some("ClanBoss"),
+        level: Some("/Game/Maps/ClanBoss/L_ClanBoss"),
+        has_room: true,
+        duration_from_room: true,
+        name_source: "14f content.zone_definition 8000",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -18,
+        code: "clan_dungeon",
+        name: "Clan Dungeon",
+        module: "dungeon",
+        room_type: Some("ClanDungeon"),
+        level: Some("/Game/Maps/ClanDungeon/L_ClanDungeon"),
+        has_room: true,
+        duration_from_room: true,
+        name_source: "EEVTRoomType::ClanDungeon and the level L_ClanDungeon",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -19,
+        code: "kaleb_dungeon",
+        name: "Kaleb's Dungeon",
+        module: "dungeon",
+        room_type: Some("KalebDungeon"),
+        level: Some("/Game/Maps/KalebDungeon/L_KalebDungeon"),
+        has_room: true,
+        duration_from_room: true,
+        name_source: "14f content.zone_definition 9000",
+        minimum_level: Some(80),
+        research_source: SOURCE_KALEB,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -20,
+        code: "solo_dungeon",
+        name: "Solo Dungeon",
+        module: "dungeon",
+        room_type: Some("SoloDungeon"),
+        level: Some("/Game/Maps/L_SoloDungeon"),
+        has_room: true,
+        duration_from_room: true,
+        name_source: "EEVTRoomType::SoloDungeon and the level L_SoloDungeon",
+        minimum_level: Some(55),
+        research_source: SOURCE_SOLO,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -21,
+        code: "svaland_dungeon",
+        name: "Svaland",
+        module: "dungeon",
+        room_type: Some("SvalandDungeon"),
+        level: Some("/Game/Maps/Svaland/L_Svaland"),
+        has_room: true,
+        duration_from_room: true,
+        name_source: "14f content.zone_definition 8500",
+        minimum_level: Some(80),
+        research_source: SOURCE_SVALAND,
+        ..BASE
+    },
+    EventSpec {
+        event_id: -22,
+        code: "mage_tournament",
+        name: "Mage Tournament",
+        module: "team_war",
+        level: Some("/Game/Maps/Deathmatch/MAP/L_MageTournement"),
+        has_room: true,
+        duration_from_room: true,
+        score_from_room: true,
+        name_source: "14f content.zone_definition -2 and the room class EventRoom_MageTournement_C",
+        ..BASE
+    },
+    EventSpec {
+        event_id: -23,
+        code: "castle_defence_war",
+        name: "Castle Defence War",
+        module: "castle_war",
+        run_mode: RUN_MODE_ATTACH,
+        room_type: Some("CastleDefenseWar"),
+        level: Some("/Game/Maps/CastleDefenceWar/L_CastleDefenceWar"),
+        name_source: "EEVTRoomType::CastleDefenseWar and 14f content.zone_definition -4",
+        duration_minutes: Some(60),
+        preparation_minutes: Some(10),
+        once_start: Some("2026-01-03T21:30:00+03:00"),
+        research_source: SOURCE_CASTLE,
+        ..BASE
+    },
+];
+
+/// The definitions, calendar schedules and rewards of the events of `context.room_events` ([`EVENTS`]), and the errors (events or calendar
+/// rows that are skipped).
+pub fn room_events(levels: &[LevelSpawners], context: &Context) -> (EventSeed, Vec<String>) {
+    let mut seed = EventSeed::default();
+    let mut errors = Vec::new();
+    let mut calendar: BTreeMap<&str, Vec<&CalendarRow>> = BTreeMap::new();
+    for row in &context.calendar {
+        if context
+            .room_events
+            .iter()
+            .any(|e| e.calendar_name == Some(row.event_name.as_str()))
+        {
+            calendar
+                .entry(row.event_name.as_str())
+                .or_default()
+                .push(row);
+        } else {
+            errors.push(format!(
+                "calendar row {} ({}): no event definition names it (room_events.rs EVENTS); not seeded",
+                row.event_key, row.event_name
+            ));
+        }
+    }
+    for spec in context.room_events {
+        let rows: &[&CalendarRow] = spec
+            .calendar_name
+            .and_then(|name| calendar.get(name))
+            .map_or(&[], Vec::as_slice);
+        match event(spec, rows, levels, context) {
+            Ok((definition, schedules, room)) => {
+                seed.definitions.push(definition);
+                seed.schedules.extend(schedules);
+                let outcome = rewards(spec.event_id, room, context);
+                seed.rewards.extend(outcome.rows);
+                errors.extend(outcome.errors);
+            }
+            Err(reason) => errors.push(format!(
+                "event {} ({}): {reason}; the event, its schedules and rewards are not seeded",
+                spec.code, spec.event_id
+            )),
+        }
+    }
+    (seed, errors)
+}
+
+type Built<'l> = (
+    EventDefinition,
+    Vec<EventSchedule>,
+    Option<(&'l str, &'l EventRoom)>,
+);
+
+fn event<'l>(
+    spec: &EventSpec,
+    calendar: &[&CalendarRow],
+    levels: &'l [LevelSpawners],
+    context: &Context,
+) -> Result<Built<'l>, String> {
+    let zone_id = match spec.level {
+        Some(level) => {
+            let zones = context
+                .zone_levels
+                .get(level)
+                .ok_or_else(|| format!("{level} has no row in content.zone_map"))?;
+            match zones.iter().collect::<Vec<_>>().as_slice() {
+                [zone] => Some(**zone),
+                _ => {
+                    return Err(format!(
+                        "{level} belongs to several zones in content.zone_map"
+                    ));
+                }
+            }
+        }
+        None => None,
+    };
+    let room = if spec.has_room {
+        let level = spec.level.ok_or("an event with a room needs a level")?;
+        let rooms: Vec<(&str, &EventRoom)> = levels
+            .iter()
+            .filter(|l| l.level_path == level)
+            .flat_map(|l| l.rooms.iter().map(move |r| (l.level_path.as_str(), r)))
+            .collect();
+        match rooms.as_slice() {
+            [room] => Some(*room),
+            _ => return Err(format!("{level} has {} event rooms, not one", rooms.len())),
+        }
+    } else {
+        None
+    };
+    let room_type = match spec.room_type {
+        Some(member) => {
+            let catalog = EnumCatalog::get()?;
+            let value = catalog.value(ROOM_TYPE_ENUM, &format!("{ROOM_TYPE_ENUM}::{member}"))?;
+            Some(i16::try_from(value).map_err(|_| format!("room type {value} out of range"))?)
+        }
+        None => None,
+    };
+    let levels_range = level_range(calendar)?;
+    let mut configuration = Map::new();
+    if let Some((_, room)) = room
+        && let (Some(pool), Some(draws)) = (&room.pool, room.pool_draws)
+        && !pool.gifts.is_empty()
+    {
+        configuration.insert(COMPLETION_REWARD_COUNT.to_owned(), Value::from(draws));
+    }
+    let room_text = room.map_or_else(String::new, |(level, r)| {
+        let time = match (spec.duration_from_room, r.end_time_source) {
+            (true, Some((member, placed))) => format!(
+                ", running time from {member}{}",
+                if placed { "" } else { " (class default)" }
+            ),
+            _ => String::new(),
+        };
+        format!("; room {level}:{} ({}){time}", r.name, r.class)
+    });
+    let definition = EventDefinition {
+        event_id: spec.event_id,
+        code: spec.code.to_owned(),
+        name: spec.name.to_owned(),
+        module: spec.module.to_owned(),
+        room_type,
+        zone_id,
+        run_mode: spec.run_mode.to_owned(),
+        minimum_level: levels_range.map_or(spec.minimum_level, |(minimum, _)| Some(minimum)),
+        maximum_level: levels_range.map(|(_, maximum)| maximum),
+        minimum_battle_point: None,
+        duration_minutes: room
+            .filter(|_| spec.duration_from_room)
+            .and_then(|(_, r)| r.end_time_minutes)
+            .or(spec.duration_minutes),
+        preparation_minutes: spec.preparation_minutes,
+        pause_minutes: None,
+        winning_score: room
+            .filter(|_| spec.score_from_room)
+            .map(|(_, r)| r.winning_score),
+        priority: DEFAULT_PRIORITY,
+        exclusive_group: None,
+        rule_override: Map::new(),
+        configuration,
+        configuration_version: CONFIGURATION_VERSION,
+        is_enabled: true,
+        provenance: Provenance::new(
+            RowStatus::Guessed,
+            format!(
+                "{}: provisional event number (decision 7); name from {}; zone from content.zone_map{}{}; module and run mode are design choices{}",
+                if spec.research_source.is_empty() {
+                    "K77/K82"
+                } else {
+                    "K83"
+                },
+                spec.name_source,
+                spec.level.map_or_else(String::new, |l| format!(" of {l}")),
+                room_text,
+                if spec.research_source.is_empty() {
+                    String::new()
+                } else {
+                    format!("; researched (guessed): {}", spec.research_source)
+                }
+            ),
+        ),
+    };
+    let mut schedules = calendar
+        .iter()
+        .enumerate()
+        .map(|(index, row)| schedule(spec.event_id, index, row))
+        .collect::<Result<Vec<_>, _>>()?;
+    if let Some(start) = spec.once_start {
+        schedules.push(once(spec, schedules.len(), start)?);
+    }
+    Ok((definition, schedules, room))
+}
+
+/// The single dated start of a researched event as a disabled `once` schedule.
+fn once(spec: &EventSpec, index: usize, start: &str) -> Result<EventSchedule, String> {
+    let at = start
+        .parse::<jiff::Timestamp>()
+        .map_err(|e| format!("start {start}: {e}"))?;
+    let number = i16::try_from(index.saturating_add(1)).map_err(|e| e.to_string())?;
+    Ok(EventSchedule {
+        event_id: spec.event_id,
+        schedule_number: number,
+        kind: KIND_ONCE.to_owned(),
+        start_at_seconds: Some(at.as_second()),
+        channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
+        missed_start: MISSED_SKIP.to_owned(),
+        is_enabled: false,
+        ..empty_schedule(Provenance::new(
+            RowStatus::Guessed,
+            format!(
+                "K83: the only dated start found ({start}); its recurrence is unknown; seeded disabled; {}",
+                spec.research_source
+            ),
+        ))
+    })
+}
+
+/// The level range of the calendar rows (`NeedLevel` `min-max`); all rows must agree.
+fn level_range(calendar: &[&CalendarRow]) -> Result<Option<(i32, i32)>, String> {
+    let mut range = None;
+    for row in calendar {
+        let parsed = row
+            .need_level
+            .split_once('-')
+            .and_then(|(a, b)| Some((a.parse::<i32>().ok()?, b.parse::<i32>().ok()?)))
+            .filter(|(a, b)| a <= b)
+            .ok_or_else(|| {
+                format!(
+                    "calendar row {}: NeedLevel `{}` is not min-max",
+                    row.event_key, row.need_level
+                )
+            })?;
+        if range.is_some_and(|r| r != parsed) {
+            return Err(format!(
+                "calendar row {}: NeedLevel `{}` differs from the other rows of the event",
+                row.event_key, row.need_level
+            ));
+        }
+        range = Some(parsed);
+    }
+    Ok(range)
+}
+
+/// One calendar row as a disabled schedule.
+fn schedule(event_id: i32, index: usize, row: &CalendarRow) -> Result<EventSchedule, String> {
+    let at = |what: &str| format!("calendar row {}: {what}", row.event_key);
+    let hour: i32 = row
+        .event_hour
+        .parse()
+        .ok()
+        .filter(|h| (0..HOURS_PER_DAY).contains(h))
+        .ok_or_else(|| at(&format!("EventHour `{}` is no hour", row.event_hour)))?;
+    let minute: i32 = row
+        .event_minute
+        .parse()
+        .ok()
+        .filter(|m| (0..MINUTES_PER_HOUR).contains(m))
+        .ok_or_else(|| at(&format!("EventMinute `{}` is no minute", row.event_minute)))?;
+    let start = i16::try_from(hour.saturating_mul(MINUTES_PER_HOUR).saturating_add(minute))
+        .map_err(|e| at(&e.to_string()))?;
+    let (kind, weekday_mask) = match row.event_day {
+        EVERY_DAY => (KIND_DAILY, None),
+        day if (1..=DAYS_PER_WEEK).contains(&day) => (KIND_WEEKLY, Some(1_i16 << (day - 1))),
+        day => {
+            return Err(at(&format!(
+                "EventDay {day} is neither 0 nor a weekday 1..7"
+            )));
+        }
+    };
+    let number = i16::try_from(index.saturating_add(1)).map_err(|e| at(&e.to_string()))?;
+    Ok(EventSchedule {
+        event_id,
+        schedule_number: number,
+        kind: kind.to_owned(),
+        weekday_mask,
+        start_minute_of_day: Some(start),
+        channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
+        missed_start: MISSED_SKIP.to_owned(),
+        is_enabled: false,
+        calendar_event_key: Some(row.event_key.clone()),
+        ..empty_schedule(Provenance::new(
+            RowStatus::Guessed,
+            format!(
+                "content.event_calendar {} (DT_EventCalender, shown as GMT+3): EventDay {}, EventHour {}, EventMinute {}; EventDay 1 = Monday assumed; seeded disabled (decision 6)",
+                row.event_key, row.event_day, row.event_hour, row.event_minute
+            ),
+        ))
+    })
+}

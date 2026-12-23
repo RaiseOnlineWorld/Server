@@ -1,0 +1,59 @@
+target = "content.item_rune_gear_score"
+kind = "imported"
+status = "verified"
+basis = "client RAM table read from a full memory dump of build 2026-12-04 (ram-table-extraction); container named by the client loader, members by SDK RuneGearScoreDB; text and numbers agree"
+key = ["item_rune_gear_score_id"]
+
+[[source]]
+file = "dump_ram_ITEM_RUNEGEARSCORE.jsonl"
+table = "ITEM_RUNEGEARSCORE"
+
+[[column]]
+target = "item_rune_gear_score_id"
+source = "Id"
+ty = "integer"
+note = "row id, 0..272 without gaps"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+note = "rune type and quality as text, e.g. ACBONUS_COMMON"
+
+[[column]]
+target = "rune_type"
+source = "RuneType"
+ty = "integer"
+enum = "ERuinType"
+note = "rune bonus type"
+
+[[column]]
+target = "item_class"
+source = "ItemClass"
+ty = "integer"
+enum = "EItemClassQuality"
+note = "quality class of the item that holds the rune; the client loads only 1, 2, 3, 5 and 33..41"
+
+[[column]]
+target = "warrior_gear_score_multiplier"
+source = "WarriorGearScoreMultiplier"
+ty = "real"
+note = "gear score per point of rune value for a warrior"
+
+[[column]]
+target = "rogue_gear_score_multiplier"
+source = "RogueGearScoreMultiplier"
+ty = "real"
+note = "gear score per point of rune value for a rogue"
+
+[[column]]
+target = "mage_gear_score_multiplier"
+source = "MageGearScoreMultiplier"
+ty = "real"
+note = "gear score per point of rune value for a mage"
+
+[[column]]
+target = "priest_gear_score_multiplier"
+source = "PriestGearScoreMultiplier"
+ty = "real"
+note = "gear score per point of rune value for a priest"

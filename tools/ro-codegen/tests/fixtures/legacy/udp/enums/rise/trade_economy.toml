@@ -1,0 +1,13 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "EPazarOpType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "EPazarOpType::Offline", value = 0 },
+    { name = "EPazarOpType::Normal", value = 1 },
+    { name = "EPazarOpType::SellPazar", value = 2 },
+    { name = "EPazarOpType::BuyPazar", value = 3 },
+    { name = "EPazarOpType::EPazarOpType_MAX", value = 4 },
+]

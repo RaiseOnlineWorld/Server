@@ -1,0 +1,37 @@
+topic,item,value,unit,certainty,source,note
+members,start limit,30,members,OFFICIAL,PN5.0.4,
+members,limit at Main Hall 12,54,members,OFFICIAL,PN5.0.4+F31129,our sum: 30 at the start + 24 member slots of the hall
+clan premium,price,10000,clan_rise_cash,OFFICIAL,F31205,taken from the clan's Rise Cash balance; only the leader buys
+clan premium,duration,30,days,OFFICIAL,F31205,
+clan premium,XP bonus,20,percent,OFFICIAL,F31205,
+clan premium,gold bonus,5,percent,OFFICIAL,F31205,
+clan premium,battle point bonus,5,points,OFFICIAL,F31205,
+clan premium,free faction change of the clan,1,times,OFFICIAL,F31205,
+clan premium,clan name animation,yes,yes_no,OFFICIAL,F31205,
+clan bank,minimum clan level,3,clan_grade,OFFICIAL,F31205,needs an active Clan Premium
+clan bank,deposit,all members,right,OFFICIAL,F31205,items and coins
+clan bank,withdraw,leader and assistant,right,OFFICIAL,F31205,others cannot take back even their own deposits
+clan bank,log filters,"ALL, DEPOSITED, WITHDRAWN",list,OFFICIAL,F31205,slot count and coin limit not named
+symbol,cost,100000000,gold_coins,OFFICIAL,PN17.0.0,from the clan treasury
+symbol,minimum clan level,5,clan_grade,OFFICIAL,PN17.0.0,
+cape,exists since version,8.0.0,version,OFFICIAL,PN8.0.0,permanent; look follows the clan grade 1 to 6
+cape,colours at grade 6,3,colours,OFFICIAL,PN14.0.0,
+alliance,allied clans at one time,1,clans,OFFICIAL,PN12.0.1,both leaders agree
+alliance,wait after leaving,7,days,OFFICIAL,PN12.0.1,
+donations,returned when a member leaves,0,percent,OFFICIAL,F17977,text of 2023
+donations,returned when a member is removed,50,percent,OFFICIAL,F17977,text of 2023
+buildings,bonus can be activated again after,24,hours,OFFICIAL,F17974,text of 2023; running time and activation price not named
+buildings,who may activate,leader and assistants,right,OFFICIAL,F17974,
+clan dungeon,time inside,30,minutes,OFFICIAL,F17977,
+clan dungeon,minimum players,8,players,OFFICIAL,F17977,
+clan dungeon,raid size,50,players,OFFICIAL,F17977,
+clan dungeon,free entries,1,per_day,OFFICIAL,F17977,"""until the new update"""
+clan dungeon,planned entries,3,per_day,OFFICIAL,F17977,"1st paid in BP, 2nd in gold, 3rd in Rise Cash; amounts printed as ?? for grades 1 to 5"
+clan dungeon,entries per account,1,per_reset,OFFICIAL,PN10.0.4,
+clan dungeon,level choice,"none, equals clan level",rule,OFFICIAL,PN9.1.0,
+clan dungeon,level 5 requirement at the start,10000,clan_action_points,OFFICIAL,PN11.0.3,total held by the clan
+clan dungeon,level 6 requirement,10000,clan_action_points,OFFICIAL,PN14.0.0,PN 14.0.0 moves the level 5 requirement to level 6; number from PN 11.0.3
+clan dungeon,level 5 requirement now,the former level 4 amount,rule,OFFICIAL,PN14.0.0,number never named
+clan dungeon,level 4 requirement now,0,clan_action_points,OFFICIAL,PN14.0.0,requirement removed
+clan dungeon,boss,Shallow Fever,name,OFFICIAL,F17977,
+castle war,clans that may enter,15,clans,OFFICIAL,PN10.0.0,first 15 of the common ranking

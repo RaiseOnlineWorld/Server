@@ -1,0 +1,198 @@
+npc_id,name,column,old,new
+8004,[Armor Merchant] Jonas,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+8104,[Trainer] Morison,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+8106,[Justice Bringer] Gaius,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+8108,[Battle Master] Quentin,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+8122,Ramadan,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+40001,Troll,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40002,Elder Troll,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40004,Troll Chieftain,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40006,Pit Scorpion,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40007,Zombie Axeman,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40009,Bloody Zombie,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40010,Red Scorpion,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40010,Red Scorpion,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40011,Ghoul,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40014,Enraged Beast,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40014,Enraged Beast,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40015,Goblin,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40016,Furious Goblin,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40016,Furious Goblin,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40017,Goblin Warrior,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40018,Awful Beast,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40018,Awful Beast,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40019,Giant Hornet,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40019,Giant Hornet,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40021,Beast,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40021,Beast,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40022,Angry Crab,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40023,Stenchbeast,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40023,Stenchbeast,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40024,Orthrus,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40025,Beholder,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40026,Mattas Ice Guard,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40026,Mattas Ice Guard,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40027,Elemental Caster,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40027,Elemental Caster,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40028,Mattas Fire Guard,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40028,Mattas Fire Guard,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40029,Barbarian,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40029,Barbarian,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40030,Barbarian Orc,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40030,Barbarian Orc,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40031,Frost Soldier,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40031,Frost Soldier,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40032,Poisonous Skeleton,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40032,Poisonous Skeleton,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40033,Frost Warrior,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40033,Frost Warrior,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40034,Frost Knight,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40034,Frost Knight,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40035,Frost Guard,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40035,Frost Guard,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40036,Treant,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40036,Treant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40037,Fiery Skeleton,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40037,Fiery Skeleton,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40038,Stalker,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40038,Stalker,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40039,Bandit Mage,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40039,Bandit Mage,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40040,Orlaith,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40040,Orlaith,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40041,Beastman Mage,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40041,Beastman Mage,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40042,Axe Brute,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40042,Axe Brute,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40043,Burning Treant,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40043,Burning Treant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40044,Giant Troll,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40044,Giant Troll,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40045,Gorgon,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40045,Gorgon,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40046,Saboteur,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40046,Saboteur,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40048,Cyclops,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40048,Cyclops,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40049,Dread Cyclops,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40050,Snake Queen,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40050,Snake Queen,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40051,Dire Troll,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40051,Dire Troll,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40052,Manticore,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40052,Manticore,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40053,Fat Ogre,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40053,Fat Ogre,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40054,Poisonous Rock,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40054,Poisonous Rock,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40055,Charming Centaur,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40056,Harpy,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40056,Harpy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40057,Flame Rock,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40058,Scavenging Harpy,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40058,Scavenging Harpy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40059,Soothsayer,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40060,Ravenous Harpy,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+40060,Ravenous Harpy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+40061,Harpy Queen,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+52001,Turtle,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52002,Ragabound,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52003,Rabbitus,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52004,Slythertooth,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52005,Shroom,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52006,Lepicorn,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52007,Thornspore,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52008,Glimmerwing,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52009,Manki,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52010,Monkster,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52011,Gnoll Worker,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52013,Gnoll Warrior,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52015,Kobold,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52016,Kobold Alchemist,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52017,Kobold Champion,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52018,Ogre,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52019,Two-headed Ogre,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52020,Ogre Warrior,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52021,Azurak,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52022,Dire Boar,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+52023,Ravenous Boar,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60004,Treant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60005,Burning Treant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60006,Cyclops,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60007,Dread Cyclops,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60008,Poisonous Rock,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60009,Black Mummy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60010,Diviner,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60011,Flame Rock,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60012,Scavenging Harpy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60013,Ravenous Harpy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60014,Necromancer,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60015,Polyarmed,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60016,Undead King,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60017,Deathlord,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+60018,Archdemon,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70001,Tyrant,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70001,Tyrant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70002,Mountain Harpie,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70002,Mountain Harpie,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70003,Cunning Harpie,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70003,Cunning Harpie,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70004,Crimson Harpie,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70004,Crimson Harpie,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70005,Wingrend,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70005,Wingrend,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70006,Black Mummy,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70006,Black Mummy,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70007,Overseer,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70007,Overseer,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70008,Archdemon,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70008,Archdemon,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70009,Gloomgong,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70009,Gloomgong,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70010,Undead King,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70010,Undead King,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70011,Venom Golem,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70011,Venom Golem,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70012,Gaze branch,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70012,Gaze branch,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70013,Iron Thorn,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70013,Iron Thorn,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70014,Vampiric Bat,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70014,Vampiric Bat,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70015,Stinger,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70015,Stinger,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70016,Gravecrawler,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70017,Graveguard,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70017,Graveguard,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70018,Dread Servant,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70018,Dread Servant,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70019,Runic Golem,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 800.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70019,Runic Golem,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70020,Lizardman,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70020,Lizardman,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70021,Ogre,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70022,Ogre Beast,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70022,Ogre Beast,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70023,Hellfire,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70025,Lord of the Undead,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70026,Bone Dragon,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70026,Bone Dragon,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70027,Orc Commander,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 500.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": false, ""ScanType"": ""Enum_ScanType::NewEnumerator...",[]
+70027,Orc Commander,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70029,Xayroth,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70029,Xayroth,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70030,Rhoc,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70031,Earth Golem,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70031,Earth Golem,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70032,Paralyzed Dragonkin,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70033,Bael,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70033,Bael,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70034,Soul,AISetting.AttackSetting.Melee.MeleAtackSpeed,(not stored),0.8
+70035,Paralyzed Dragonkin,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70036,Paralyzed Dragonkin,AISetting.IdleSetting.IdleBehaviorConfig.WithinDistanceTriggers,"[{""ActorTag"": ""Player"", ""Distance"": 200.0, ""BehaviorTo"": ""Enum_BehaviorType::NewEnumerator4"", ""LineOfSight"": true, ""ScanType"": ""Enum_ScanType::NewEnumerator0""}]",[]
+70037,Hexcaller,(whole row),,row
+80010,[Quest] Sjurd,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+80023,[Quest] Ned,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+81009,[Quest] Ryug,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+81012,[Quest] Makhul,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C
+81019,[Quest] Uzara,AnimInstance.AssetPathName,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_Meshes_Skeleton_AnimBlueprint_C,/Game/Characters/Meshes/NPCs/Uzara/Mesh/All_meshes_Skeleton_AnimBlueprint.All_meshes_Skeleton_AnimBlueprint_C

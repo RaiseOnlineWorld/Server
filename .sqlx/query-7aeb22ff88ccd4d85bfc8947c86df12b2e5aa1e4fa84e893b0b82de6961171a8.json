@@ -1,0 +1,230 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.magic_id, m.english_name, m.skill_page_id, m.required_skill_points, m.target_action, m.mana_cost, m.required_item_id, m.cast_time, m.cooldown_seconds, m.cast_range, m.target_type, m.special_type, m.first_effect_type, m.second_effect_type, m.success_rate, m.item_group, s.ice_lightning_status_rate AS \"ice_lightning_status_rate?\", s.is_operator_skill AS \"is_operator_skill?\" FROM content.magic m LEFT JOIN content.magic_server_setting s USING (magic_id) ORDER BY m.magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "english_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "english_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "skill_page_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "skill_page_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "required_skill_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "required_skill_points"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "target_action",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "target_action"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "mana_cost",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "mana_cost"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "required_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "required_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "cast_time",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "cast_time"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "cooldown_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "cooldown_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "cast_range",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "cast_range"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "target_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "target_type"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "special_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "special_type"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "first_effect_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "first_effect_type"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "second_effect_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "second_effect_type"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "item_group",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic",
+            "name": "item_group"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "ice_lightning_status_rate?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_server_setting",
+            "name": "ice_lightning_status_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_operator_skill?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.magic_server_setting",
+            "name": "is_operator_skill"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "7aeb22ff88ccd4d85bfc8947c86df12b2e5aa1e4fa84e893b0b82de6961171a8"
+}

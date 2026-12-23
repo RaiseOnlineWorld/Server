@@ -1,0 +1,70 @@
+# Frame manifest of `ro-pcap convert-combat` for the item requests of the official session of
+# 2026-12-12 and their answers (Phase 4 Task 22; G-P3-43, G-P3-64; docs/phase-3/official-session-
+# mining.md section 11): the five inventory moves of stream 4 (c2s 0x30, s2c 0x30/0x01; plain
+# stacks), the unequips (c2s 0x29/0x00, s2c 0x29/0x03) and the equips (c2s 0x29/0x01, s2c
+# 0x29/0x01) of stream 1 and stream 4. The two equip requests of stream 1 without an s2c 0x29/0x01
+# answer (frames 16490 and 16582) are not cut. One section per request; frames are Wireshark frame
+# numbers of the capture below; the manifest holds no value of any record.
+build = "2026-12-04"
+capture = "phase3-official-20261212-173003_00001_20261212173003.pcapng"
+tag = "items"
+
+[[item]]
+id = "U1"
+records = ["c2s 16028 0x29/0x00", "s2c 16035 0x29/0x03"]
+
+[[item]]
+id = "E1"
+records = ["c2s 16712 0x29/0x01", "s2c 16722 0x29/0x01"]
+
+[[item]]
+id = "U2"
+records = ["c2s 16877 0x29/0x00", "s2c 16887 0x29/0x03"]
+
+[[item]]
+id = "E2"
+records = ["c2s 17011 0x29/0x01", "s2c 17028 0x29/0x01"]
+
+[[item]]
+id = "U3"
+records = ["c2s 17367 0x29/0x00", "s2c 17375 0x29/0x03"]
+
+[[item]]
+id = "E3"
+records = ["c2s 17443 0x29/0x01", "s2c 17452 0x29/0x01"]
+
+[[item]]
+id = "U4"
+records = ["c2s 17526 0x29/0x00", "s2c 17535 0x29/0x03"]
+
+[[item]]
+id = "E4"
+records = ["c2s 17651 0x29/0x01", "s2c 17660 0x29/0x01"]
+
+[[item]]
+id = "M1"
+records = ["c2s 206492 0x30", "s2c 206494 0x30/0x01"]
+
+[[item]]
+id = "M2"
+records = ["c2s 206584 0x30", "s2c 206587 0x30/0x01"]
+
+[[item]]
+id = "M3"
+records = ["c2s 206696 0x30", "s2c 206697 0x30/0x01"]
+
+[[item]]
+id = "M4"
+records = ["c2s 206861 0x30", "s2c 206863 0x30/0x01"]
+
+[[item]]
+id = "M5"
+records = ["c2s 207056 0x30", "s2c 207059 0x30/0x01"]
+
+[[item]]
+id = "U5"
+records = ["c2s 207258 0x29/0x00", "s2c 207270 0x29/0x03"]
+
+[[item]]
+id = "E5"
+records = ["c2s 207353 0x29/0x01", "s2c 207363 0x29/0x01"]

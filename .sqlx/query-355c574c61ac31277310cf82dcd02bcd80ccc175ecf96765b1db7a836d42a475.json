@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.item_instance i\n                 SET expires_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond'\n                 WHERE i.item_serial = $1\n                   AND EXISTS (SELECT 1 FROM game.inventory_slot s\n                               WHERE s.item_serial = i.item_serial\n                                 AND s.character_id IS NOT DISTINCT FROM $2\n                                 AND s.account_id IS NOT DISTINCT FROM $6\n                                 AND s.container = $3 AND s.slot_number = $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "355c574c61ac31277310cf82dcd02bcd80ccc175ecf96765b1db7a836d42a475"
+}

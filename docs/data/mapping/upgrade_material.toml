@@ -1,0 +1,38 @@
+target = "content.upgrade_material"
+kind = "server_owned"
+status = "verified"
+basis = "client functions 0x14574C0A0 (count) and 0x14574C790 (shard), executed in an emulator"
+origin = "client code getItemUpgradeRequiredItems"
+
+[[reference]]
+from = "material_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "item_type"
+original = "GetItemUpgradeItemType result"
+ty = "smallint"
+note = "1 armor, 2 weapon, as upgrade_rate.item_type"
+
+[[column]]
+target = "item_class"
+original = "ItemClass"
+ty = "smallint"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_grade"
+original = "getItemNameToGrade result"
+ty = "smallint"
+
+[[column]]
+target = "material_item_id"
+original = "getItemUpgradeRequiredItems shard"
+ty = "integer"
+
+[[column]]
+target = "material_count"
+original = "getItemUpgradeRequiredItems shard count"
+ty = "smallint"

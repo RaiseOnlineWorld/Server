@@ -1,0 +1,44 @@
+target = "content.dungeon_displayed_drop"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB, arrays DungeonDropItems_Grade1..6 (TArray<int32>, SDK); display lists stay unchanged (K51)"
+key = ["zone_id", "grade_list", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB", row_struct = "DungeonsInfoDT", array = "DungeonDropItems_Grade1|DungeonDropItems_Grade2|DungeonDropItems_Grade3|DungeonDropItems_Grade4|DungeonDropItems_Grade5|DungeonDropItems_Grade6", parent = "ZoneMainPort", child = "DungeonQuest|EasyDungeonFeatures|HardDungeonFeatures|HellDungeonFeatures|DeathDungeonFeatures|LevelDungeon", assert_default = "DungeonInfoText", drop = "DungeonImage|DungeonImage_Hovered|DungeonImage_Selected|DungeonImage_Info|MaterialColor1|MaterialColor2|BottomEffect=images, colours and the bottom effect of the dungeon window, client UI only;DungeonMapEditorName|DungeonTitle|DungeonSoloMaxPlayers|DungeonGroupMaxPlayers|DungeonClanMaxPlayers|DungeonRaidMaxPlayers=columns of the parent table content.dungeon" }
+
+[[source.ignored]]
+source = "_row"
+reason = "parent row key; the child refers to the parent by zone_id"
+
+[[column]]
+target = "zone_id"
+source = "^ZoneMainPort"
+ty = "integer"
+
+[[column]]
+target = "grade_list"
+source = "_array"
+ty = "text"
+note = "DungeonDropItems_Grade1 .. DungeonDropItems_Grade6"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+note = "the same item may appear twice in one list (181510501 in row 1); kept"
+
+[[column]]
+target = "item_id"
+source = "_value"
+ty = "integer"
+note = "content.item(item_id) (full item number, 14b); 239 distinct, all exist in the dump item tables"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0

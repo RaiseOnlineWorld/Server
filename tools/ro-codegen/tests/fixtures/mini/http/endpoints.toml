@@ -1,0 +1,112 @@
+# Example login HTTP API: a request with bounded strings and a number-or-string, a response with a
+# nested list, a refusal object, and an endpoint without a request body.
+
+[[endpoint]]
+name = "login"
+method = ["POST"]
+path = "/login"
+request = "LoginRequest"
+response = "LoginResponse"
+error = "ErrorEnvelope"
+source = "fixture: login exchange"
+status = "verified"
+
+[[endpoint]]
+name = "check"
+method = ["GET"]
+path = "/check"
+response = "CheckResponse"
+source = "fixture: availability probe"
+status = "guessed"
+
+[[http_object]]
+name = "LoginRequest"
+direction = "c2s"
+source = "fixture: client body"
+status = "verified"
+
+[[http_object.fields]]
+name = "user_name"
+wire = "username"
+type = "string"
+max_len = 16
+meaning = "account name"
+
+[[http_object.fields]]
+name = "server_id"
+wire = "serverId"
+type = "string_or_number"
+max_len = 8
+meaning = "id of the chosen server"
+unit = "id"
+range = "1..=99"
+
+[[http_object]]
+name = "LoginResponse"
+direction = "s2c"
+source = "fixture: server body"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "`success`"
+
+[[http_object.fields]]
+name = "user_id"
+wire = "userid"
+type = "i32"
+meaning = "account id"
+unit = "id"
+range = "1..=2147483647"
+
+[[http_object.fields]]
+name = "api_version"
+wire = "version"
+type = "f64"
+meaning = "version of the API"
+unit = "version number"
+range = "0.1"
+
+[[http_object.fields]]
+name = "servers"
+wire = "results"
+type = "list:ServerEntry"
+meaning = "the servers"
+
+[[http_object]]
+name = "ServerEntry"
+direction = "s2c"
+source = "fixture: server body"
+status = "verified"
+
+[[http_object.fields]]
+name = "server_name"
+wire = "Name"
+type = "string"
+meaning = "name of the server"
+
+[[http_object]]
+name = "ErrorEnvelope"
+direction = "s2c"
+source = "fixture: refusal body"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "`error`"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "text shown to the player"
+
+[[http_object]]
+name = "CheckResponse"
+direction = "s2c"
+source = "fixture: probe body"
+status = "guessed"

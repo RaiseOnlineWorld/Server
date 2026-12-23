@@ -1,0 +1,649 @@
+{
+ "handleSpace": "cmd",
+ "generated_by": "scripts/build_handle_value_matrix.py (iter-58)",
+ "tapeGrammar": "bit bDoChecksum(=0) ; ( IntPacked handle ; NetSerializeItem )* ; IntPacked 0 (RepLayout.cpp:579/3811)",
+ "categories": [
+  "constant",
+  "session",
+  "user",
+  "character",
+  "event",
+  "world",
+  "map",
+  "computed"
+ ],
+ "classes": {
+  "MerchantProxyLite_C": [
+   {
+    "handle": 1,
+    "name": "bReplicateMovement",
+    "parentName": "bReplicateMovement",
+    "type": "BoolProperty",
+    "kind": "bool",
+    "width": 1,
+    "category": "constant",
+    "semantic": "Actor replicates ReplicatedMovement",
+    "valueSource": "cdo",
+    "cdoDefault": "false (bit 4, mask 0x10)",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 2,
+    "name": "bHidden",
+    "parentName": "bHidden",
+    "type": "BoolProperty",
+    "kind": "bool",
+    "width": 1,
+    "category": "constant",
+    "semantic": "Actor hidden in game",
+    "valueSource": "cdo",
+    "cdoDefault": "false (bit 7, mask 0x80)",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 3,
+    "name": "bTearOff",
+    "parentName": "bTearOff",
+    "type": "BoolProperty",
+    "kind": "bool",
+    "width": 1,
+    "category": "event",
+    "semantic": "Actor torn off (no further replication)",
+    "valueSource": "cdo",
+    "cdoDefault": "false (bit 0, mask 0x01)",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 4,
+    "name": "bCanBeDamaged",
+    "parentName": "bCanBeDamaged",
+    "type": "BoolProperty",
+    "kind": "bool",
+    "width": 1,
+    "category": "constant",
+    "semantic": "Actor can take damage",
+    "valueSource": "cdo",
+    "cdoDefault": "true (bit 2, mask 0x04)",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 5,
+    "name": "RemoteRole",
+    "parentName": "RemoteRole",
+    "type": "ByteProperty",
+    "kind": "bits",
+    "width": 3,
+    "enum": "ENetRole",
+    "category": "session",
+    "semantic": "ENetRole the receiving client holds after role swap",
+    "valueSource": "role:remote",
+    "cdoDefault": "ROLE_None",
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 6,
+    "name": "AttachmentReplication.AttachParent",
+    "parentName": "AttachmentReplication",
+    "type": "ObjectProperty<Actor>",
+    "kind": "netguid",
+    "category": "world",
+    "semantic": "Attach parent actor",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 7,
+    "name": "AttachmentReplication.LocationOffset",
+    "parentName": "AttachmentReplication",
+    "type": "StructProperty<Vector_NetQuantize100>",
+    "kind": "vector_q100",
+    "category": "world",
+    "semantic": "Attach location offset",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 8,
+    "name": "AttachmentReplication.RelativeScale3D",
+    "parentName": "AttachmentReplication",
+    "type": "StructProperty<Vector_NetQuantize100>",
+    "kind": "vector_q100",
+    "category": "world",
+    "semantic": "Attach relative scale",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 9,
+    "name": "AttachmentReplication.RotationOffset",
+    "parentName": "AttachmentReplication",
+    "type": "StructProperty<Rotator>",
+    "kind": "rotator",
+    "category": "world",
+    "semantic": "Attach rotation offset",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 10,
+    "name": "AttachmentReplication.AttachSocket",
+    "parentName": "AttachmentReplication",
+    "type": "NameProperty",
+    "kind": "fname",
+    "category": "world",
+    "semantic": "Attach socket name",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 11,
+    "name": "AttachmentReplication.AttachComponent",
+    "parentName": "AttachmentReplication",
+    "type": "ObjectProperty<SceneComponent>",
+    "kind": "netguid",
+    "category": "world",
+    "semantic": "Attach component",
+    "valueSource": "cdo",
+    "cdoDefault": "{AttachParent=null, AttachSocket=None, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 12,
+    "name": "ReplicatedMovement",
+    "parentName": "ReplicatedMovement",
+    "type": "StructProperty<RepMovement>",
+    "kind": "rep_movement",
+    "category": "world",
+    "semantic": "Location/rotation/velocity snapshot (FRepMovement)",
+    "valueSource": "world:ReplicatedMovement",
+    "cdoDefault": "{bSimulatedPhysicSleep=false, bRepPhysics=false, ...}",
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "inactive: CDO bReplicateMovement=false on every class and Actor.cpp:2049 DOREPLIFETIME_ACTIVE_OVERRIDE(ReplicatedMovement, IsReplicatingMovement()); pcap never carries h12 (open or update). Pawn movement rides SmoothSync / MMORelplicationComponet RPCs."
+   },
+   {
+    "handle": 13,
+    "name": "Owner",
+    "parentName": "Owner",
+    "type": "ObjectProperty<Actor>",
+    "kind": "netguid",
+    "category": "session",
+    "semantic": "Owning actor (PlayerController for pawns/player state)",
+    "valueSource": "ref:Owner",
+    "cdoDefault": null,
+    "pcap": {
+     "openChannels": 0,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": false,
+    "notOnOpenReason": "value equals CDO default and never changed in any pcap actor's lifetime changelist"
+   },
+   {
+    "handle": 14,
+    "name": "Role",
+    "parentName": "Role",
+    "type": "ByteProperty",
+    "kind": "bits",
+    "width": 3,
+    "enum": "ENetRole",
+    "category": "constant",
+    "semantic": "Server-side ENetRole (Authority); client swaps with RemoteRole",
+    "valueSource": "role:authority",
+    "cdoDefault": "ROLE_Authority",
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 15,
+    "name": "Instigator",
+    "parentName": "Instigator",
+    "type": "ObjectProperty<Pawn>",
+    "kind": "netguid",
+    "category": "session",
+    "semantic": "Instigating pawn",
+    "valueSource": "ref:Instigator",
+    "cdoDefault": null,
+    "nullable": true,
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 16,
+    "name": "PlayerID",
+    "parentName": "PlayerID",
+    "type": "IntProperty",
+    "kind": "int32",
+    "width": 32,
+    "category": "world",
+    "semantic": "Merchant owner's character id",
+    "valueSource": "world:PlayerID",
+    "cdoDefault": "0",
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 17,
+    "name": "PlayerRace",
+    "parentName": "PlayerRace",
+    "type": "EnumProperty",
+    "kind": "bits",
+    "width": 8,
+    "enum": "ClassRace",
+    "category": "world",
+    "semantic": "Merchant owner's ClassRace",
+    "valueSource": "world:PlayerRace",
+    "cdoDefault": "ClassRace::Human_Warrior_Female",
+    "pcap": {
+     "openChannels": 171,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 18,
+    "name": "PlayerName",
+    "parentName": "PlayerName",
+    "type": "StrProperty",
+    "kind": "fstring",
+    "category": "world",
+    "semantic": "Merchant owner's character name",
+    "valueSource": "world:PlayerName",
+    "cdoDefault": "(empty)",
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   },
+   {
+    "handle": 19,
+    "name": "PazarPreviewItem",
+    "parentName": "PazarPreviewItem",
+    "type": "ArrayProperty<StructProperty<PazarPreview>>",
+    "kind": "array",
+    "category": "world",
+    "semantic": "Stall preview items (FPazarPreview array)",
+    "valueSource": "world:PazarPreviewItem",
+    "cdoDefault": null,
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true,
+    "arrayNumBits": 16,
+    "numHandlesPerElement": 31,
+    "inner": [
+     {
+      "handle": 1,
+      "name": "PazarPreviewItem[].ItemId",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.ItemId",
+      "width": 32
+     },
+     {
+      "handle": 2,
+      "name": "PazarPreviewItem[].Duration",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Duration",
+      "width": 32
+     },
+     {
+      "handle": 3,
+      "name": "PazarPreviewItem[].Ruin.Slot1.isSlotEmpty",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.isSlotEmpty",
+      "width": 1
+     },
+     {
+      "handle": 4,
+      "name": "PazarPreviewItem[].Ruin.Slot1.isSlotOpen",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.isSlotOpen",
+      "width": 1
+     },
+     {
+      "handle": 5,
+      "name": "PazarPreviewItem[].Ruin.Slot1.SlotType",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.SlotType",
+      "width": 6,
+      "enum": "ERuinType"
+     },
+     {
+      "handle": 6,
+      "name": "PazarPreviewItem[].Ruin.Slot1.SlotValue",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.SlotValue",
+      "width": 32
+     },
+     {
+      "handle": 7,
+      "name": "PazarPreviewItem[].Ruin.Slot1.LimitedSlot",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.LimitedSlot",
+      "width": 3,
+      "enum": "ERuinLimitedSlotType"
+     },
+     {
+      "handle": 8,
+      "name": "PazarPreviewItem[].Ruin.Slot1.RuinFlag",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.RuinFlag",
+      "width": 2,
+      "enum": "ERuinFlagType"
+     },
+     {
+      "handle": 9,
+      "name": "PazarPreviewItem[].Ruin.Slot1.RuinExpirationTime",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot1.RuinExpirationTime",
+      "width": 32
+     },
+     {
+      "handle": 10,
+      "name": "PazarPreviewItem[].Ruin.Slot2.isSlotEmpty",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.isSlotEmpty",
+      "width": 1
+     },
+     {
+      "handle": 11,
+      "name": "PazarPreviewItem[].Ruin.Slot2.isSlotOpen",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.isSlotOpen",
+      "width": 1
+     },
+     {
+      "handle": 12,
+      "name": "PazarPreviewItem[].Ruin.Slot2.SlotType",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.SlotType",
+      "width": 6,
+      "enum": "ERuinType"
+     },
+     {
+      "handle": 13,
+      "name": "PazarPreviewItem[].Ruin.Slot2.SlotValue",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.SlotValue",
+      "width": 32
+     },
+     {
+      "handle": 14,
+      "name": "PazarPreviewItem[].Ruin.Slot2.LimitedSlot",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.LimitedSlot",
+      "width": 3,
+      "enum": "ERuinLimitedSlotType"
+     },
+     {
+      "handle": 15,
+      "name": "PazarPreviewItem[].Ruin.Slot2.RuinFlag",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.RuinFlag",
+      "width": 2,
+      "enum": "ERuinFlagType"
+     },
+     {
+      "handle": 16,
+      "name": "PazarPreviewItem[].Ruin.Slot2.RuinExpirationTime",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot2.RuinExpirationTime",
+      "width": 32
+     },
+     {
+      "handle": 17,
+      "name": "PazarPreviewItem[].Ruin.Slot3.isSlotEmpty",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.isSlotEmpty",
+      "width": 1
+     },
+     {
+      "handle": 18,
+      "name": "PazarPreviewItem[].Ruin.Slot3.isSlotOpen",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.isSlotOpen",
+      "width": 1
+     },
+     {
+      "handle": 19,
+      "name": "PazarPreviewItem[].Ruin.Slot3.SlotType",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.SlotType",
+      "width": 6,
+      "enum": "ERuinType"
+     },
+     {
+      "handle": 20,
+      "name": "PazarPreviewItem[].Ruin.Slot3.SlotValue",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.SlotValue",
+      "width": 32
+     },
+     {
+      "handle": 21,
+      "name": "PazarPreviewItem[].Ruin.Slot3.LimitedSlot",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.LimitedSlot",
+      "width": 3,
+      "enum": "ERuinLimitedSlotType"
+     },
+     {
+      "handle": 22,
+      "name": "PazarPreviewItem[].Ruin.Slot3.RuinFlag",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.RuinFlag",
+      "width": 2,
+      "enum": "ERuinFlagType"
+     },
+     {
+      "handle": 23,
+      "name": "PazarPreviewItem[].Ruin.Slot3.RuinExpirationTime",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot3.RuinExpirationTime",
+      "width": 32
+     },
+     {
+      "handle": 24,
+      "name": "PazarPreviewItem[].Ruin.Slot4.isSlotEmpty",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.isSlotEmpty",
+      "width": 1
+     },
+     {
+      "handle": 25,
+      "name": "PazarPreviewItem[].Ruin.Slot4.isSlotOpen",
+      "kind": "bool",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.isSlotOpen",
+      "width": 1
+     },
+     {
+      "handle": 26,
+      "name": "PazarPreviewItem[].Ruin.Slot4.SlotType",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.SlotType",
+      "width": 6,
+      "enum": "ERuinType"
+     },
+     {
+      "handle": 27,
+      "name": "PazarPreviewItem[].Ruin.Slot4.SlotValue",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.SlotValue",
+      "width": 32
+     },
+     {
+      "handle": 28,
+      "name": "PazarPreviewItem[].Ruin.Slot4.LimitedSlot",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.LimitedSlot",
+      "width": 3,
+      "enum": "ERuinLimitedSlotType"
+     },
+     {
+      "handle": 29,
+      "name": "PazarPreviewItem[].Ruin.Slot4.RuinFlag",
+      "kind": "bits",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.RuinFlag",
+      "width": 2,
+      "enum": "ERuinFlagType"
+     },
+     {
+      "handle": 30,
+      "name": "PazarPreviewItem[].Ruin.Slot4.RuinExpirationTime",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Ruin.Slot4.RuinExpirationTime",
+      "width": 32
+     },
+     {
+      "handle": 31,
+      "name": "PazarPreviewItem[].Gold",
+      "kind": "int32",
+      "category": "world",
+      "semantic": "FPazarPreview.Gold",
+      "width": 32
+     }
+    ]
+   },
+   {
+    "handle": 20,
+    "name": "PazarType",
+    "parentName": "PazarType",
+    "type": "EnumProperty",
+    "kind": "bits",
+    "width": 3,
+    "enum": "EPazarOpType",
+    "category": "world",
+    "semantic": "EPazarOpType (SellPazar=2 / BuyPazar=3)",
+    "valueSource": "world:PazarType",
+    "cdoDefault": "EPazarOpType::Offline",
+    "pcap": {
+     "openChannels": 174,
+     "ofChannels": 174,
+     "onUpdate": false
+    },
+    "emittedOnOpen": true
+   }
+  ]
+ }
+}

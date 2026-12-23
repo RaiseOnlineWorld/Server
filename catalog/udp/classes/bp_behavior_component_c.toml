@@ -1,0 +1,20 @@
+# Base record of a class the server exports by path in Phase 1 (G-P1-06, docs/phase-1/blockers.md). Maintained by hand.
+
+[[class]]
+name = "BP_BehaviorComponent_C"
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/BP_BehaviorComponent.BP_BehaviorComponent_C"
+phase = 1
+source = "dump-20261204-193545-Ingame.jsonl: class BP_BehaviorComponent_C (super NativeBehaviorComponet, super ActorComponent), the class of the sub-object BehaviorComponent of every level NPC (property of BP_NPC_Base_C); exported by path with each NPC open (prototype data/level-actor-opens.jsonl); it owns no replicated property (its checksum is that of UActorComponent, G-P1-06 in docs/phase-1/blockers.md), so its fields are the two of UActorComponent (UE 5.8.2 Engine/Private/Components/ActorComponent.cpp:3068-3081, no condition)"
+status = "verified"
+
+[[class.fields]]
+name = "bReplicates"
+type = "bool"
+meaning = "Component replicates (UActorComponent::bReplicates)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bIsActive"
+type = "bool"
+meaning = "Component is active (UActorComponent::bIsActive, RepNotify OnRep_IsActive)"
+value_source = "cdo"

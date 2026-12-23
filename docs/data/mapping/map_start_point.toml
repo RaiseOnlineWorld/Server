@@ -1,0 +1,140 @@
+target = "content.map_start_point"
+kind = "imported"
+status = "verified"
+basis = "PlayerTown_C actors of 35 client levels, exported read-only from the paks with CUE4Parse (188 actors); SDK MMOPlayerStart and PlayerTown_C"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); proposed snapshot file, needs user approval (14f approval paper D2)"
+extractor = "level_actor"
+params = { part = "start_point" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+
+[[column]]
+target = "rotation_pitch"
+source = "Rotation.Pitch"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "rotation_yaw"
+source = "Rotation.Yaw"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "rotation_roll"
+source = "Rotation.Roll"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_x"
+source = "Scale3D.X"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_y"
+source = "Scale3D.Y"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "scale_z"
+source = "Scale3D.Z"
+ty = "double precision"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "town_nation"
+source = "TownNation"
+ty = "smallint"
+enum = "Nation"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "random_radius"
+source = "RandomRadius"
+ty = "real"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "player_level_cap"
+source = "PlayerLevelCap"
+ty = "integer"
+status = "guessed"
+basis = "name"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "is_zone_owner_area"
+source = "IsZoneOwnerArea"
+ty = "boolean"
+status = "guessed"
+basis = "name"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "nation"
+source = "Nation"
+ty = "smallint"
+enum = "Nation"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "minimum_level"
+source = "LvlMin"
+ty = "integer"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "maximum_level"
+source = "LvlMax"
+ty = "integer"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "level_number"
+source = "LevelNumber"
+ty = "integer"
+status = "guessed"
+basis = "values equal zone numbers (zone-ids.md) except 21 and 22000; GateTeleportInfoDT.LevelNumber has the same name"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "gate_name"
+source = "GateName"
+ty = "text"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"
+
+[[column]]
+target = "sphere_radius"
+source = "Sphere.SphereRadius"
+ty = "real"
+note = "NOT NULL after resolution (mapping nullable = false): a value absent in the level instance comes from the Blueprint component template / parent Blueprint / native default (docs/data/level-export.md); the prototype does not resolve, so it shows NULL"

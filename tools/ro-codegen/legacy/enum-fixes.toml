@@ -1,0 +1,1096 @@
+# Corrections the enum converter (`ro-codegen import-legacy enums`) applies to the enum dump.
+#
+# The dump (UE5CEDumper, `kind == "enum"` records) is the full source of the client's enums, but it has
+# two known defects, and the catalog needs a file for every enum. Everything here was established
+# against the unpacked client image of the same build (PE timestamp 0xCF418050) and the blueprint enum
+# assets; see the Task 8 report. Maintained by hand: when a client patch adds an entry the converter
+# cannot place, it stops and names it.
+#
+# - `restored`: the dumper drops `FName::Number` (UE5CEDumper `Ubel.cpp` `ParseEnumTable`), so
+#   `NarunTower_Floor_1` arrives as `NarunTower_Floor`. The real names come from the UHT static enum
+#   tables (`{const char* name, int64 value}` arrays in `.rdata`) at `uht_table`.
+# - `blueprint`: blueprint enum values are `NewEnumeratorN` in the dump, which says nothing (R-PROTO-1).
+#   `name` is the display name of the enum asset with every run of other characters than letters and
+#   digits replaced by `_`; `client_name` keeps `NewEnumeratorN`.
+# - `rise_topics`: the file under `rise/` of every enum of `/Script/RiseOnline`.
+
+[[restored]]
+path = "/Script/CoreUObject/EPixelFormat"
+uht_table = "0x148f3beb0"
+values = [
+    { value = 64, dump_name = "PF_PLATFORM_HDR", name = "PF_PLATFORM_HDR_0" },
+    { value = 65, dump_name = "PF_PLATFORM_HDR", name = "PF_PLATFORM_HDR_1" },
+    { value = 66, dump_name = "PF_PLATFORM_HDR", name = "PF_PLATFORM_HDR_2" },
+]
+
+[[restored]]
+path = "/Script/SlateCore/ESlatePostRT"
+uht_table = "0x148f7d6b0"
+values = [
+    { value = 1, dump_name = "ESlatePostRT", name = "ESlatePostRT_0" },
+    { value = 2, dump_name = "ESlatePostRT", name = "ESlatePostRT_1" },
+    { value = 4, dump_name = "ESlatePostRT", name = "ESlatePostRT_2" },
+    { value = 8, dump_name = "ESlatePostRT", name = "ESlatePostRT_3" },
+    { value = 16, dump_name = "ESlatePostRT", name = "ESlatePostRT_4" },
+]
+
+[[restored]]
+path = "/Script/Chaos/ChaosDeformableSimSpace"
+uht_table = "0x148fe8728"
+values = [
+    { value = 2, dump_name = "bone", name = "Bone" },
+]
+
+[[restored]]
+path = "/Script/Engine/ERendererStencilMask"
+uht_table = "0x1493bac40"
+values = [
+    { value = 1, dump_name = "ERSM", name = "ERSM_255" },
+    { value = 2, dump_name = "ERSM", name = "ERSM_1" },
+    { value = 3, dump_name = "ERSM", name = "ERSM_2" },
+    { value = 4, dump_name = "ERSM", name = "ERSM_4" },
+    { value = 5, dump_name = "ERSM", name = "ERSM_8" },
+    { value = 6, dump_name = "ERSM", name = "ERSM_16" },
+    { value = 7, dump_name = "ERSM", name = "ERSM_32" },
+    { value = 8, dump_name = "ERSM", name = "ERSM_64" },
+    { value = 9, dump_name = "ERSM", name = "ERSM_128" },
+]
+
+[[restored]]
+path = "/Script/Engine/ERayTracingGroupCullingPriority"
+uht_table = "0x1493bbe00"
+values = [
+    { value = 1, dump_name = "CP", name = "CP_1" },
+    { value = 2, dump_name = "CP", name = "CP_2" },
+    { value = 3, dump_name = "CP", name = "CP_3" },
+    { value = 5, dump_name = "CP", name = "CP_5" },
+    { value = 6, dump_name = "CP", name = "CP_6" },
+    { value = 7, dump_name = "CP", name = "CP_7" },
+]
+
+[[restored]]
+path = "/Script/Engine/EMaterialFeatureLevel"
+uht_table = "0x14955f450"
+values = [
+    { value = 1, dump_name = "ES3", name = "ES3_1" },
+]
+
+[[restored]]
+path = "/Script/Engine/ESoundWaveFFTSize"
+uht_table = "0x149668680"
+values = [
+    { value = 0, dump_name = "VerySmall", name = "VerySmall_64" },
+    { value = 1, dump_name = "Small", name = "Small_256" },
+    { value = 2, dump_name = "Medium", name = "Medium_512" },
+    { value = 3, dump_name = "Large", name = "Large_1024" },
+    { value = 4, dump_name = "VeryLarge", name = "VeryLarge_2048" },
+]
+
+[[restored]]
+path = "/Script/Engine/ETextureRenderTargetSampleCount"
+uht_table = "0x1496a20b0"
+values = [
+    { value = 0, dump_name = "RTSC", name = "RTSC_1" },
+    { value = 1, dump_name = "RTSC", name = "RTSC_2" },
+    { value = 2, dump_name = "RTSC", name = "RTSC_4" },
+    { value = 3, dump_name = "RTSC", name = "RTSC_8" },
+]
+
+[[restored]]
+path = "/Script/MediaAssets/EMediaSoundComponentFFTSize"
+uht_table = "0x1498d8350"
+values = [
+    { value = 0, dump_name = "Min", name = "Min_64" },
+    { value = 1, dump_name = "Small", name = "Small_256" },
+    { value = 2, dump_name = "Medium", name = "Medium_512" },
+    { value = 3, dump_name = "Large", name = "Large_1024" },
+]
+
+[[restored]]
+path = "/Script/Niagara/ENDISkelMesh_GpuUniformSamplingFormat"
+uht_table = "0x149cc3058"
+values = [
+    { value = 1, dump_name = "Limited_24", name = "Limited_24_8" },
+    { value = 2, dump_name = "Limited_23", name = "Limited_23_9" },
+]
+
+[[restored]]
+path = "/Script/RiseOnline/EGameLevelNameGroup"
+uht_table = "0x149e7ec50"
+values = [
+    { value = 18, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_1" },
+    { value = 19, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_2" },
+    { value = 20, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_3" },
+    { value = 21, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_4" },
+    { value = 22, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_5" },
+    { value = 23, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_6" },
+    { value = 24, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_7" },
+    { value = 25, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_8" },
+    { value = 26, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_9" },
+    { value = 27, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_10" },
+    { value = 28, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_11" },
+    { value = 29, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_12" },
+    { value = 30, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_13" },
+    { value = 31, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_14" },
+    { value = 32, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_15" },
+    { value = 33, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_16" },
+    { value = 34, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_17" },
+    { value = 35, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_18" },
+    { value = 36, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_19" },
+    { value = 37, dump_name = "NarunTower_Floor", name = "NarunTower_Floor_20" },
+]
+
+[[restored]]
+path = "/Script/RiseOnline/ELaunchBrowserURLType"
+uht_table = "0x149dd80b0"
+values = [
+    { value = 7, dump_name = "URLOtherType", name = "URLOtherType_1" },
+    { value = 8, dump_name = "URLOtherType", name = "URLOtherType_2" },
+    { value = 9, dump_name = "URLOtherType", name = "URLOtherType_3" },
+    { value = 10, dump_name = "URLOtherType", name = "URLOtherType_4" },
+    { value = 11, dump_name = "URLOtherType", name = "URLOtherType_5" },
+    { value = 12, dump_name = "URLOtherType", name = "URLOtherType_6" },
+    { value = 13, dump_name = "URLOtherType", name = "URLOtherType_7" },
+    { value = 14, dump_name = "URLOtherType", name = "URLOtherType_8" },
+    { value = 15, dump_name = "URLOtherType", name = "URLOtherType_9" },
+    { value = 16, dump_name = "URLOtherType", name = "URLOtherType_10" },
+]
+
+[[restored]]
+path = "/Script/RiseOnline/EAuctionHouseErrorCode"
+uht_table = "0x149e44370"
+values = [
+    { value = 23, dump_name = "Hash_Object_String", name = "Hash_Object_String_1" },
+    { value = 24, dump_name = "Hash_Object_String", name = "Hash_Object_String_2" },
+]
+
+[[restored]]
+path = "/Script/RiseOnline/ESkyDataPreset"
+uht_table = "0x149e6bd40"
+values = [
+    { value = 1, dump_name = "Midnight_FromTOD", name = "Midnight_FromTOD_0" },
+    { value = 2, dump_name = "SunRise_FromTOD", name = "SunRise_FromTOD_6" },
+    { value = 3, dump_name = "Noon_FromTOD", name = "Noon_FromTOD_12" },
+    { value = 4, dump_name = "SunSet_FromTOD", name = "SunSet_FromTOD_18" },
+]
+
+[[restored]]
+path = "/Script/RiseOnline/PlayerResHpType"
+uht_table = "0x149dfd8b0"
+values = [
+    { value = 6, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_1" },
+    { value = 7, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_2" },
+    { value = 8, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_3" },
+    { value = 9, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_4" },
+    { value = 10, dump_name = "Player_USER_IS_FARM", name = "Player_USER_IS_FARM_5" },
+]
+
+[[restored]]
+path = "/Script/ACLPlugin/ACLRotationFormat"
+uht_table = "0x149f472f0"
+values = [
+    { value = 0, dump_name = "ACLRF_Quat", name = "ACLRF_Quat_128" },
+    { value = 1, dump_name = "ACLRF_QuatDropW", name = "ACLRF_QuatDropW_96" },
+]
+
+[[restored]]
+path = "/Script/ACLPlugin/ACLVectorFormat"
+uht_table = "0x149f473a8"
+values = [
+    { value = 0, dump_name = "ACLVF_Vector3", name = "ACLVF_Vector3_96" },
+]
+
+[[restored]]
+path = "/Script/DatasmithContent/EDatasmithImportLightmapMin"
+uht_table = "0x14a2707a0"
+values = [
+    { value = 0, dump_name = "LIGHTMAP", name = "LIGHTMAP_16" },
+    { value = 1, dump_name = "LIGHTMAP", name = "LIGHTMAP_32" },
+    { value = 2, dump_name = "LIGHTMAP", name = "LIGHTMAP_64" },
+    { value = 3, dump_name = "LIGHTMAP", name = "LIGHTMAP_128" },
+    { value = 4, dump_name = "LIGHTMAP", name = "LIGHTMAP_256" },
+    { value = 5, dump_name = "LIGHTMAP", name = "LIGHTMAP_512" },
+]
+
+[[restored]]
+path = "/Script/DatasmithContent/EDatasmithImportLightmapMax"
+uht_table = "0x14a270980"
+values = [
+    { value = 0, dump_name = "LIGHTMAP", name = "LIGHTMAP_64" },
+    { value = 1, dump_name = "LIGHTMAP", name = "LIGHTMAP_128" },
+    { value = 2, dump_name = "LIGHTMAP", name = "LIGHTMAP_256" },
+    { value = 3, dump_name = "LIGHTMAP", name = "LIGHTMAP_512" },
+    { value = 4, dump_name = "LIGHTMAP", name = "LIGHTMAP_1024" },
+    { value = 5, dump_name = "LIGHTMAP", name = "LIGHTMAP_2048" },
+    { value = 6, dump_name = "LIGHTMAP", name = "LIGHTMAP_4096" },
+]
+
+[[restored]]
+path = "/Script/WaveTable/EWaveTableBitDepth"
+uht_table = "0x14a536818"
+values = [
+    { value = 0, dump_name = "PCM", name = "PCM_16" },
+]
+
+[[restored]]
+path = "/Script/WaveTable/EWaveTableResolution"
+uht_table = "0x14a536ae0"
+values = [
+    { value = 3, dump_name = "Res", name = "Res_8" },
+    { value = 4, dump_name = "Res", name = "Res_16" },
+    { value = 5, dump_name = "Res", name = "Res_32" },
+    { value = 6, dump_name = "Res", name = "Res_64" },
+    { value = 7, dump_name = "Res", name = "Res_128" },
+    { value = 8, dump_name = "Res", name = "Res_256" },
+    { value = 9, dump_name = "Res", name = "Res_512" },
+    { value = 10, dump_name = "Res", name = "Res_1024" },
+    { value = 11, dump_name = "Res", name = "Res_2048" },
+    { value = 12, dump_name = "Res", name = "Res_4096" },
+]
+
+[[restored]]
+path = "/Script/MovieRenderPipelineMP4Encoder/EMoviePipelineMP4EncodeLevel"
+uht_table = "0x14a56d720"
+values = [
+    { value = 11, dump_name = "Level1", name = "Level1_1" },
+    { value = 12, dump_name = "Level1", name = "Level1_2" },
+    { value = 13, dump_name = "Level1", name = "Level1_3" },
+    { value = 21, dump_name = "Level2", name = "Level2_1" },
+    { value = 22, dump_name = "Level2", name = "Level2_2" },
+    { value = 31, dump_name = "Level3", name = "Level3_1" },
+    { value = 32, dump_name = "Level3", name = "Level3_2" },
+    { value = 41, dump_name = "Level4", name = "Level4_1" },
+    { value = 42, dump_name = "Level4", name = "Level4_2" },
+    { value = 51, dump_name = "Level5", name = "Level5_1" },
+    { value = 52, dump_name = "Level5", name = "Level5_2" },
+]
+
+[[restored]]
+path = "/Script/Oceanology_Plugin/EOceanologyGerstnerWaveSummarize"
+uht_table = "0x14a5bc270"
+values = [
+    { value = 0, dump_name = "Waves", name = "Waves_4" },
+    { value = 1, dump_name = "Waves", name = "Waves_8" },
+    { value = 2, dump_name = "Waves", name = "Waves_12" },
+    { value = 3, dump_name = "Waves", name = "Waves_16" },
+    { value = 4, dump_name = "Waves", name = "Waves_20" },
+]
+
+[[restored]]
+path = "/Script/ApvMedia/EApvMediaProfile"
+uht_table = "0x14a7fd4e0"
+values = [
+    { value = 0, dump_name = "YCbCr422", name = "YCbCr422_10" },
+    { value = 1, dump_name = "YCbCr422", name = "YCbCr422_12" },
+    { value = 2, dump_name = "YCbCr444", name = "YCbCr444_10" },
+    { value = 3, dump_name = "YCbCr444", name = "YCbCr444_12" },
+    { value = 4, dump_name = "YCbCr4444", name = "YCbCr4444_10" },
+    { value = 5, dump_name = "YCbCr4444", name = "YCbCr4444_12" },
+    { value = 6, dump_name = "YCbCr400", name = "YCbCr400_10" },
+]
+
+[[restored]]
+path = "/Script/ApvMedia/EApvMediaBitDepth"
+uht_table = "0x14a7fd670"
+values = [
+    { value = 10, dump_name = "BitDepth", name = "BitDepth_10" },
+    { value = 12, dump_name = "BitDepth", name = "BitDepth_12" },
+]
+
+[[restored]]
+path = "/Script/ApvMedia/EApvMediaColorTransfer"
+uht_table = "0x14a7fd7e0"
+values = [
+    { value = 11, dump_name = "Iec61966_2", name = "Iec61966_2_4" },
+    { value = 13, dump_name = "Iec61966_2", name = "Iec61966_2_1" },
+    { value = 14, dump_name = "Bt2020", name = "Bt2020_10" },
+    { value = 15, dump_name = "Bt2020", name = "Bt2020_12" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType/ESystemMessageType"
+assets = ["zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset", "zendecoded/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset", "pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset", "pakunpack/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator7", name = "Normal" },
+    { value = 1, client_name = "NewEnumerator0", name = "Alert" },
+    { value = 2, client_name = "NewEnumerator11", name = "Error" },
+    { value = 3, client_name = "NewEnumerator1", name = "Party" },
+    { value = 4, client_name = "NewEnumerator8", name = "Guild" },
+    { value = 5, client_name = "NewEnumerator2", name = "Friends" },
+    { value = 6, client_name = "NewEnumerator3", name = "Status" },
+    { value = 7, client_name = "NewEnumerator5", name = "Loot" },
+    { value = 8, client_name = "NewEnumerator6", name = "Experience" },
+    { value = 9, client_name = "NewEnumerator12", name = "NotifierLog" },
+]
+
+[[blueprint]]
+path = "/Game/UI/QualityMenu/Blueprints/Util/EModifySetting/EModifySetting"
+assets = ["pakunpack/Content/UI/QualityMenu/Blueprints/Util/EModifySetting.uasset", "pakunpack/UI/QualityMenu/Blueprints/Util/EModifySetting.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Apply" },
+    { value = 1, client_name = "NewEnumerator1", name = "Default" },
+    { value = 2, client_name = "NewEnumerator2", name = "Revert" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Struct/LocamatifEnum/LocamatifEnum"
+assets = ["zendecoded/Content/MMO/Struct/LocamatifEnum.uasset", "zendecoded/MMO/Struct/LocamatifEnum.uasset", "pakunpack/Content/MMO/Struct/LocamatifEnum.uasset", "pakunpack/MMO/Struct/LocamatifEnum.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "BasiniEg" },
+    { value = 1, client_name = "NewEnumerator1", name = "Walk1" },
+    { value = 2, client_name = "NewEnumerator2", name = "Walk2" },
+    { value = 3, client_name = "NewEnumerator3", name = "Default" },
+]
+
+[[blueprint]]
+path = "/Game/UI/QualityMenu/SoundClasses/EAudioType/EAudioType"
+assets = ["pakunpack/Content/UI/QualityMenu/SoundClasses/EAudioType.uasset", "pakunpack/UI/QualityMenu/SoundClasses/EAudioType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator4", name = "Master" },
+    { value = 1, client_name = "NewEnumerator0", name = "Music" },
+    { value = 2, client_name = "NewEnumerator1", name = "Voice" },
+    { value = 3, client_name = "NewEnumerator2", name = "Effect" },
+    { value = 4, client_name = "NewEnumerator3", name = "Ambient" },
+    { value = 5, client_name = "NewEnumerator5", name = "UI" },
+]
+
+[[blueprint]]
+path = "/Game/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyConflict/EKeyConflict"
+assets = ["pakunpack/Content/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyConflict.uasset", "pakunpack/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyConflict.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Equal" },
+    { value = 1, client_name = "NewEnumerator2", name = "Subset" },
+    { value = 2, client_name = "NewEnumerator3", name = "Superset" },
+    { value = 3, client_name = "NewEnumerator1", name = "Overlapping" },
+    { value = 4, client_name = "NewEnumerator4", name = "OverlappingModifier" },
+    { value = 5, client_name = "NewEnumerator5", name = "None" },
+]
+
+[[blueprint]]
+path = "/Game/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyCombinationDisplay/EKeyCombinationDisplay"
+assets = ["pakunpack/Content/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyCombinationDisplay.uasset", "pakunpack/UI/QualityMenu/Blueprints/Util/Keybinding/EKeyCombinationDisplay.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Short_Unicode" },
+    { value = 1, client_name = "NewEnumerator1", name = "Short_Ascii" },
+    { value = 2, client_name = "NewEnumerator2", name = "Raw_Ascii" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/Social/EChannelTypes/EChannelTypes"
+assets = ["zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EChannelTypes.uasset", "pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EChannelTypes.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "General" },
+    { value = 1, client_name = "NewEnumerator1", name = "Trade" },
+    { value = 2, client_name = "NewEnumerator2", name = "Party" },
+    { value = 3, client_name = "NewEnumerator3", name = "Guild" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/RequestType/RequestType"
+assets = ["zendecoded/Content/MMO/Blueprints/RequestType.uasset", "pakunpack/Content/MMO/Blueprints/RequestType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Login" },
+    { value = 1, client_name = "NewEnumerator1", name = "CheckClient" },
+    { value = 2, client_name = "NewEnumerator2", name = "GetCharacter" },
+    { value = 3, client_name = "NewEnumerator3", name = "GetAllCharacters" },
+    { value = 4, client_name = "NewEnumerator4", name = "SaveCharacter" },
+    { value = 5, client_name = "NewEnumerator5", name = "NewCharacter" },
+    { value = 6, client_name = "NewEnumerator6", name = "Registration" },
+    { value = 7, client_name = "NewEnumerator7", name = "DeleteCharacter" },
+    { value = 8, client_name = "NewEnumerator8", name = "ServerSelect" },
+    { value = 9, client_name = "NewEnumerator9", name = "EquipSlot" },
+    { value = 10, client_name = "NewEnumerator10", name = "OpenPvpServer" },
+    { value = 11, client_name = "NewEnumerator11", name = "Security" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Hostility/Hostility"
+assets = ["zendecoded/Content/MMO/Hostility.uasset", "zendecoded/MMO/Hostility.uasset", "pakunpack/Content/MMO/Hostility.uasset", "pakunpack/MMO/Hostility.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Friendly" },
+    { value = 1, client_name = "NewEnumerator1", name = "Neutral" },
+    { value = 2, client_name = "NewEnumerator2", name = "Hostile" },
+    { value = 3, client_name = "NewEnumerator3", name = "AttackTarget" },
+    { value = 4, client_name = "NewEnumerator4", name = "Dead" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/Social/ECommandType/ECommandType"
+assets = ["zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ECommandType.uasset", "pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ECommandType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "System" },
+    { value = 1, client_name = "NewEnumerator5", name = "Server" },
+    { value = 2, client_name = "NewEnumerator1", name = "Chat" },
+    { value = 3, client_name = "NewEnumerator2", name = "Emote" },
+    { value = 4, client_name = "NewEnumerator3", name = "Party" },
+    { value = 5, client_name = "NewEnumerator4", name = "Guild" },
+    { value = 6, client_name = "NewEnumerator6", name = "GM" },
+]
+
+[[blueprint]]
+path = "/Game/Characters/Meshes/Characters/CharacterSelectScreen/Protean/Protean_Normal_MAN_RACE/Protean_Emu/Protean_Emu"
+assets = ["pakunpack/Content/Characters/Meshes/Characters/CharacterSelectScreen/Protean/Protean_Normal_MAN_RACE/Protean_Emu.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator36", name = "Default_Pose" },
+    { value = 1, client_name = "NewEnumerator0", name = "Protean_Normal_Man_Run_1" },
+    { value = 2, client_name = "NewEnumerator1", name = "Protean_Normal_Man_Walk" },
+    { value = 3, client_name = "NewEnumerator2", name = "Protean_Normal_Man_Run_3" },
+    { value = 4, client_name = "NewEnumerator6", name = "Protean_Warrior_Man_idle" },
+    { value = 5, client_name = "NewEnumerator7", name = "Protean_Warrior_Man_Walk" },
+    { value = 6, client_name = "NewEnumerator11", name = "Protean_Warrior_Man_Run" },
+    { value = 7, client_name = "NewEnumerator15", name = "Lunaskar_Normal_Man_idle" },
+    { value = 8, client_name = "NewEnumerator16", name = "Lunaskar_Normal_Man_Walk" },
+    { value = 9, client_name = "NewEnumerator17", name = "Lunaskar_Normal_Man_Run" },
+    { value = 10, client_name = "NewEnumerator18", name = "Lunaskar_Warrior_Man_idle" },
+    { value = 11, client_name = "NewEnumerator19", name = "Lunaskar_Warrior_Man_Walk" },
+    { value = 12, client_name = "NewEnumerator20", name = "Lunaskar_Warrior_Man_Run" },
+    { value = 13, client_name = "NewEnumerator29", name = "Genel_Etrafa_Bakma_1" },
+    { value = 14, client_name = "NewEnumerator30", name = "Genel_Etrafa_Bakma_2" },
+    { value = 15, client_name = "NewEnumerator31", name = "Genel_Etrafa_Bakma_3" },
+    { value = 16, client_name = "NewEnumerator32", name = "Genel_Etrafa_Bakma_4" },
+    { value = 17, client_name = "NewEnumerator33", name = "Only_Woman_Pose" },
+    { value = 18, client_name = "NewEnumerator34", name = "Genel_Uzun_Ziplama_1" },
+    { value = 19, client_name = "NewEnumerator35", name = "Genel_Uzun_Ziplama_2" },
+    { value = 20, client_name = "NewEnumerator28", name = "Genel_Kisa_Ziplama" },
+    { value = 21, client_name = "NewEnumerator37", name = "Genel_Uzun_Ziplama_3" },
+    { value = 22, client_name = "NewEnumerator38", name = "Genel_Uzun_Ziplama_4" },
+    { value = 23, client_name = "NewEnumerator39", name = "ilk_ziplama_1" },
+    { value = 24, client_name = "NewEnumerator40", name = "ilk_ziplama_2" },
+    { value = 25, client_name = "NewEnumerator41", name = "Geri_Bakma" },
+    { value = 26, client_name = "NewEnumerator42", name = "Geri_Bakma_Loop" },
+    { value = 27, client_name = "NewEnumerator43", name = "Bakma_Loop" },
+    { value = 28, client_name = "NewEnumerator44", name = "Yukari_Bakma" },
+    { value = 29, client_name = "NewEnumerator45", name = "Talking_1" },
+    { value = 30, client_name = "NewEnumerator46", name = "Talking_2" },
+    { value = 31, client_name = "NewEnumerator47", name = "Sit_Talking" },
+    { value = 32, client_name = "NewEnumerator48", name = "oturup_konusma" },
+    { value = 33, client_name = "NewEnumerator49", name = "Geri_Bakma_Only" },
+    { value = 34, client_name = "NewEnumerator50", name = "Asagi_Bakip_Konusma" },
+    { value = 35, client_name = "NewEnumerator51", name = "Kalkma" },
+    { value = 36, client_name = "NewEnumerator52", name = "get_up_sleepy" },
+    { value = 37, client_name = "NewEnumerator53", name = "Short_Jump_New" },
+    { value = 38, client_name = "NewEnumerator54", name = "Sarmasik" },
+    { value = 39, client_name = "NewEnumerator55", name = "Short_Jump_Woman" },
+    { value = 40, client_name = "NewEnumerator56", name = "Place_To_Hide_Erkek" },
+    { value = 41, client_name = "NewEnumerator57", name = "Kalkma_Kadin" },
+    { value = 42, client_name = "NewEnumerator58", name = "Get_Up_Sleepy_Kadin" },
+    { value = 43, client_name = "NewEnumerator59", name = "Asagi_Bakip_Konusma_Kadin" },
+    { value = 44, client_name = "NewEnumerator60", name = "Place_to_Hide_Woman" },
+    { value = 45, client_name = "NewEnumerator61", name = "Yeni_Ziplama_1" },
+    { value = 46, client_name = "NewEnumerator62", name = "Yeni_Ziplama_2" },
+    { value = 47, client_name = "NewEnumerator63", name = "Yeni_Ziplama_3" },
+    { value = 48, client_name = "NewEnumerator64", name = "Sarmasik_Yeni" },
+    { value = 49, client_name = "NewEnumerator65", name = "Kayik_Kurek" },
+    { value = 50, client_name = "NewEnumerator66", name = "Kayiktan_Atlama" },
+]
+
+[[blueprint]]
+path = "/Game/UI/SenToRiousMinimap/MOS/UMG/EMarkerCheckpointState/EMarkerCheckpointState"
+assets = ["pakunpack/Content/UI/SenToRiousMinimap/MOS/UMG/EMarkerCheckpointState.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Mission" },
+    { value = 1, client_name = "NewEnumerator1", name = "Custom" },
+    { value = 2, client_name = "NewEnumerator2", name = "GotoMove" },
+]
+
+[[blueprint]]
+path = "/Game/Marketplace/EasySwim/Blueprints/Enum_SwimStates/Enum_SwimStates"
+assets = ["pakunpack/Content/Marketplace/EasySwim/Blueprints/Enum_SwimStates.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator3", name = "Default" },
+    { value = 1, client_name = "NewEnumerator0", name = "Swimming" },
+    { value = 2, client_name = "NewEnumerator4", name = "Locked" },
+    { value = 3, client_name = "NewEnumerator2", name = "JumpingIn" },
+    { value = 4, client_name = "NewEnumerator5", name = "WalkingThroughWater" },
+    { value = 5, client_name = "NewEnumerator6", name = "Submerged" },
+]
+
+[[blueprint]]
+path = "/Game/UI/CharacterCreatorUmg/Enum/CreateRace/CreateRace"
+assets = ["pakunpack/Content/UI/CharacterCreatorUmg/Enum/CreateRace.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator4", name = "Human_Warrior_Female" },
+    { value = 1, client_name = "NewEnumerator0", name = "Human_Warrior_Male" },
+    { value = 2, client_name = "NewEnumerator5", name = "Human_Rogue_Female" },
+    { value = 3, client_name = "NewEnumerator2", name = "Human_Rogue_Male" },
+    { value = 4, client_name = "NewEnumerator6", name = "Human_Mage_Female" },
+    { value = 5, client_name = "NewEnumerator3", name = "Human_Mage_Male" },
+    { value = 6, client_name = "NewEnumerator15", name = "Human_Priest_Female" },
+    { value = 7, client_name = "NewEnumerator7", name = "Human_Priest_Male" },
+    { value = 8, client_name = "NewEnumerator8", name = "Orc_Warrior_Male" },
+    { value = 9, client_name = "NewEnumerator9", name = "Orc_Rogue_Male" },
+    { value = 10, client_name = "NewEnumerator1", name = "Human_Warrior_Barbar" },
+    { value = 11, client_name = "NewEnumerator10", name = "Orc_Mage_Female" },
+    { value = 12, client_name = "NewEnumerator11", name = "Orc_Priest_Female" },
+    { value = 13, client_name = "NewEnumerator12", name = "Orc_Priest_Male" },
+    { value = 14, client_name = "NewEnumerator16", name = "Orc_Rogue_Female" },
+    { value = 15, client_name = "NewEnumerator17", name = "Orc_Warrior_Female" },
+    { value = 16, client_name = "NewEnumerator18", name = "Orc_Mage_Male" },
+]
+
+[[blueprint]]
+path = "/Game/UI/SenToRiousMinimap/MOS/UMG/EMarkerState/EMarkerState"
+assets = ["pakunpack/Content/UI/SenToRiousMinimap/MOS/UMG/EMarkerState.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator9", name = "Player" },
+    { value = 1, client_name = "NewEnumerator2", name = "Enemy" },
+    { value = 2, client_name = "NewEnumerator3", name = "Neutral" },
+    { value = 3, client_name = "NewEnumerator4", name = "Friendly" },
+    { value = 4, client_name = "NewEnumerator7", name = "Vehicle" },
+    { value = 5, client_name = "NewEnumerator8", name = "Weapon" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectLayer/EEffectLayer"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectLayer.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectLayer.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Foreground" },
+    { value = 1, client_name = "NewEnumerator1", name = "Background" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_BehaviorType/Enum_BehaviorType"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_BehaviorType.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_BehaviorType.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_BehaviorType.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_BehaviorType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Idle" },
+    { value = 1, client_name = "NewEnumerator1", name = "Follow" },
+    { value = 2, client_name = "NewEnumerator2", name = "Flee" },
+    { value = 3, client_name = "NewEnumerator3", name = "Patrol" },
+    { value = 4, client_name = "NewEnumerator5", name = "Seek" },
+    { value = 5, client_name = "NewEnumerator4", name = "AttackMelee" },
+    { value = 6, client_name = "NewEnumerator9", name = "AttackRanged" },
+    { value = 7, client_name = "NewEnumerator6", name = "Defend" },
+    { value = 8, client_name = "NewEnumerator10", name = "Hit" },
+    { value = 9, client_name = "NewEnumerator11", name = "Investigate" },
+    { value = 10, client_name = "NewEnumerator12", name = "StopAll" },
+    { value = 11, client_name = "NewEnumerator13", name = "GotoBox" },
+    { value = 12, client_name = "NewEnumerator14", name = "SleepNpc" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes/SPMessageBoxTypes"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset", "zendecoded/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset", "pakunpack/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "SPMB_OK" },
+    { value = 1, client_name = "NewEnumerator1", name = "SPMB_OKCANCEL" },
+    { value = 2, client_name = "NewEnumerator2", name = "SPMB_OKCANCELRETRY" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/AutomaticAttack/TypeSkillSlot/TypeSkillSlot"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/AutomaticAttack/TypeSkillSlot.uasset", "zendecoded/MMO/Blueprints/UserInterface/AutomaticAttack/TypeSkillSlot.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/AutomaticAttack/TypeSkillSlot.uasset", "pakunpack/MMO/Blueprints/UserInterface/AutomaticAttack/TypeSkillSlot.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "None" },
+    { value = 1, client_name = "NewEnumerator1", name = "isAttack" },
+    { value = 2, client_name = "NewEnumerator2", name = "isSupportAttack" },
+    { value = 3, client_name = "NewEnumerator3", name = "isHpPot" },
+    { value = 4, client_name = "NewEnumerator4", name = "isMpPot" },
+    { value = 5, client_name = "NewEnumerator5", name = "isRecoverySkills" },
+    { value = 6, client_name = "NewEnumerator6", name = "isPartySkills" },
+    { value = 7, client_name = "NewEnumerator7", name = "isDragDropClose" },
+    { value = 8, client_name = "NewEnumerator8", name = "isMount" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/Social/EChatChannel/EChatChannel"
+assets = ["zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EChatChannel.uasset", "zendecoded/MMO/AdvancedSocialSystem/Blueprints/Social/EChatChannel.uasset", "pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EChatChannel.uasset", "pakunpack/MMO/AdvancedSocialSystem/Blueprints/Social/EChatChannel.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Say" },
+    { value = 1, client_name = "NewEnumerator1", name = "Yell" },
+    { value = 2, client_name = "NewEnumerator2", name = "Emote" },
+    { value = 3, client_name = "NewEnumerator3", name = "Party" },
+    { value = 4, client_name = "NewEnumerator4", name = "Guild" },
+    { value = 5, client_name = "NewEnumerator12", name = "Whisper" },
+    { value = 6, client_name = "NewEnumerator13", name = "Reply" },
+    { value = 7, client_name = "NewEnumerator5", name = "General" },
+    { value = 8, client_name = "NewEnumerator6", name = "Trade" },
+    { value = 9, client_name = "NewEnumerator14", name = "Notice" },
+    { value = 10, client_name = "NewEnumerator15", name = "GmMessage" },
+    { value = 11, client_name = "NewEnumerator16", name = "Alliance" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/MMOObje/FishSystem/MMOOltaState/MMOOltaState"
+assets = ["zendecoded/Content/MMO/MMOObje/FishSystem/MMOOltaState.uasset", "zendecoded/MMO/MMOObje/FishSystem/MMOOltaState.uasset", "pakunpack/Content/MMO/MMOObje/FishSystem/MMOOltaState.uasset", "pakunpack/MMO/MMOObje/FishSystem/MMOOltaState.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "FishOltaAt" },
+    { value = 1, client_name = "NewEnumerator1", name = "FishCatch" },
+    { value = 2, client_name = "NewEnumerator2", name = "FishEscape" },
+    { value = 3, client_name = "NewEnumerator3", name = "FishEnd" },
+    { value = 4, client_name = "NewEnumerator5", name = "FishPull" },
+    { value = 5, client_name = "NewEnumerator6", name = "FishPullBegin" },
+    { value = 6, client_name = "NewEnumerator7", name = "FishEndForce" },
+    { value = 7, client_name = "NewEnumerator8", name = "FihsAnimationStart" },
+    { value = 8, client_name = "NewEnumerator9", name = "FihsAnimationStop" },
+    { value = 9, client_name = "NewEnumerator10", name = "FishPullEnd" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/ETriggerMethod/ETriggerMethod"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/ETriggerMethod.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/ETriggerMethod.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator8", name = "Always" },
+    { value = 1, client_name = "NewEnumerator0", name = "On_Increasing_Progress" },
+    { value = 2, client_name = "NewEnumerator1", name = "On_Decreasing_Progress" },
+    { value = 3, client_name = "NewEnumerator2", name = "On_Progress_Changing" },
+    { value = 4, client_name = "NewEnumerator3", name = "On_Specific_Percent_Value_Increasing" },
+    { value = 5, client_name = "NewEnumerator4", name = "On_Specific_Percent_Value_Decreasing" },
+    { value = 6, client_name = "NewEnumerator5", name = "On_Specific_Percent_Value_Both" },
+    { value = 7, client_name = "NewEnumerator6", name = "On_Percent_Value_Full" },
+    { value = 8, client_name = "NewEnumerator7", name = "On_Percent_Value_Empty" },
+    { value = 9, client_name = "NewEnumerator9", name = "On_Below_Specific_Percent_Value" },
+    { value = 10, client_name = "NewEnumerator10", name = "On_Above_Specific_Percent_Value" },
+    { value = 11, client_name = "NewEnumerator11", name = "Always_On_Specific_Percent_Value" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/ItemToolTip/SlotToolTip/SlotToolTip"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/ItemToolTip/SlotToolTip.uasset", "zendecoded/MMO/Blueprints/UserInterface/ItemToolTip/SlotToolTip.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/ItemToolTip/SlotToolTip.uasset", "pakunpack/MMO/Blueprints/UserInterface/ItemToolTip/SlotToolTip.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "NormalSlot" },
+    { value = 1, client_name = "NewEnumerator1", name = "SellingSlot" },
+    { value = 2, client_name = "NewEnumerator2", name = "NpcBuyingSlot" },
+    { value = 3, client_name = "NewEnumerator3", name = "PlayerBuyingSlot" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_MessageTag/Enum_MessageTag"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_MessageTag.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_MessageTag.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_MessageTag.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_MessageTag.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator3", name = "Talk" },
+    { value = 1, client_name = "NewEnumerator1", name = "Lure" },
+    { value = 2, client_name = "NewEnumerator0", name = "Threat" },
+    { value = 3, client_name = "NewEnumerator2", name = "Damage" },
+    { value = 4, client_name = "NewEnumerator5", name = "Help" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EProgressMethod/EProgressMethod"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EProgressMethod.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EProgressMethod.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Static" },
+    { value = 1, client_name = "NewEnumerator1", name = "Interpolated" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EGradientTypes/EGradientTypes"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EGradientTypes.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EGradientTypes.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Wide" },
+    { value = 1, client_name = "NewEnumerator1", name = "Normal" },
+    { value = 2, client_name = "NewEnumerator2", name = "NormalSoft" },
+    { value = 3, client_name = "NewEnumerator3", name = "Squeezed" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMethod/EMarqueeMethod"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMethod.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMethod.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Current_Progress" },
+    { value = 1, client_name = "NewEnumerator1", name = "Target_Progress" },
+    { value = 2, client_name = "NewEnumerator2", name = "Current_and_Target_Progress" },
+    { value = 3, client_name = "NewEnumerator3", name = "Complete_Progress_Bar" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_ScanType/Enum_ScanType"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_ScanType.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_ScanType.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_ScanType.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_ScanType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Tag" },
+    { value = 1, client_name = "NewEnumerator5", name = "TagDusman" },
+    { value = 2, client_name = "NewEnumerator6", name = "TagDost" },
+    { value = 3, client_name = "NewEnumerator7", name = "Dusman" },
+    { value = 4, client_name = "NewEnumerator8", name = "Dost" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_IdleType/Enum_IdleType"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_IdleType.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_IdleType.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_IdleType.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_IdleType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Stationary" },
+    { value = 1, client_name = "NewEnumerator1", name = "RandomLocation" },
+    { value = 2, client_name = "NewEnumerator2", name = "RandomWork" },
+    { value = 3, client_name = "NewEnumerator4", name = "RandomTalking" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AdvancedSocialSystem/Blueprints/Social/EMessageType/EMessageType"
+assets = ["zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EMessageType.uasset", "zendecoded/MMO/AdvancedSocialSystem/Blueprints/Social/EMessageType.uasset", "pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/EMessageType.uasset", "pakunpack/MMO/AdvancedSocialSystem/Blueprints/Social/EMessageType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator7", name = "System" },
+    { value = 1, client_name = "NewEnumerator0", name = "Say" },
+    { value = 2, client_name = "NewEnumerator1", name = "Yell" },
+    { value = 3, client_name = "NewEnumerator8", name = "Emote" },
+    { value = 4, client_name = "NewEnumerator2", name = "Party" },
+    { value = 5, client_name = "NewEnumerator3", name = "Guild" },
+    { value = 6, client_name = "NewEnumerator5", name = "Whisper" },
+    { value = 7, client_name = "NewEnumerator6", name = "Reply" },
+    { value = 8, client_name = "NewEnumerator4", name = "Global" },
+    { value = 9, client_name = "NewEnumerator10", name = "MOTD" },
+    { value = 10, client_name = "NewEnumerator11", name = "GmMessage" },
+    { value = 11, client_name = "NewEnumerator12", name = "Notice" },
+    { value = 12, client_name = "NewEnumerator13", name = "Alliance" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/UI_Kit/Widgets/Window/ResizeType/ResizeType"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/UI_Kit/Widgets/Window/ResizeType.uasset", "zendecoded/MMO/Blueprints/UserInterface/UI_Kit/Widgets/Window/ResizeType.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/UI_Kit/Widgets/Window/ResizeType.uasset", "pakunpack/MMO/Blueprints/UserInterface/UI_Kit/Widgets/Window/ResizeType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "None" },
+    { value = 1, client_name = "NewEnumerator1", name = "Normal" },
+    { value = 2, client_name = "NewEnumerator2", name = "Reverse" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_PatrolType/Enum_PatrolType"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_PatrolType.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_PatrolType.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_PatrolType.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_PatrolType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Sigle" },
+    { value = 1, client_name = "NewEnumerator1", name = "Lop" },
+    { value = 2, client_name = "NewEnumerator2", name = "BackFront" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/Chat/TradeStatusMessage/TradeStatusMessage"
+assets = ["zendecoded/Content/MMO/Blueprints/Chat/TradeStatusMessage.uasset", "zendecoded/MMO/Blueprints/Chat/TradeStatusMessage.uasset", "pakunpack/Content/MMO/Blueprints/Chat/TradeStatusMessage.uasset", "pakunpack/MMO/Blueprints/Chat/TradeStatusMessage.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "TradeAccept" },
+    { value = 1, client_name = "NewEnumerator1", name = "TradeCancel" },
+    { value = 2, client_name = "NewEnumerator2", name = "TradeItemKoyduTarget" },
+    { value = 3, client_name = "NewEnumerator3", name = "TradeItemKoyduOwner" },
+    { value = 4, client_name = "NewEnumerator4", name = "TradeGoldFailed" },
+    { value = 5, client_name = "NewEnumerator5", name = "TradeBitti" },
+    { value = 6, client_name = "NewEnumerator6", name = "TradeGold" },
+    { value = 7, client_name = "NewEnumerator8", name = "TradeItemFailed" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectType/EEffectType"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectType.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EEffectType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Texture_Stretched" },
+    { value = 1, client_name = "NewEnumerator1", name = "Texture_Punctiform" },
+    { value = 2, client_name = "NewEnumerator2", name = "Texture_Particles" },
+    { value = 3, client_name = "NewEnumerator3", name = "Sound_Effect" },
+    { value = 4, client_name = "NewEnumerator4", name = "Sound_Effect_Looped" },
+    { value = 5, client_name = "NewEnumerator5", name = "Progress_Change_Color" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_OperationType/Enum_OperationType"
+assets = ["zendecoded/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_OperationType.uasset", "zendecoded/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_OperationType.uasset", "pakunpack/Content/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_OperationType.uasset", "pakunpack/MMO/AI/AIBehaviorToolkit/Blueprints/Enums/Enum_OperationType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Equal_To" },
+    { value = 1, client_name = "NewEnumerator1", name = "Not_Equal_To" },
+    { value = 2, client_name = "NewEnumerator2", name = "Less_Than" },
+    { value = 3, client_name = "NewEnumerator3", name = "Less_Than_Or_Equal_To" },
+    { value = 4, client_name = "NewEnumerator4", name = "Greater_Than" },
+    { value = 5, client_name = "NewEnumerator5", name = "Greater_Than_Or_Equal_To" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/NPCSelling/ItemSlotType/ItemSlotType"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/NPCSelling/ItemSlotType.uasset", "zendecoded/MMO/Blueprints/UserInterface/NPCSelling/ItemSlotType.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/NPCSelling/ItemSlotType.uasset", "pakunpack/MMO/Blueprints/UserInterface/NPCSelling/ItemSlotType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Selling" },
+    { value = 1, client_name = "NewEnumerator1", name = "Buying" },
+    { value = 2, client_name = "NewEnumerator3", name = "Player" },
+    { value = 3, client_name = "NewEnumerator4", name = "SellingNpc" },
+    { value = 4, client_name = "NewEnumerator5", name = "PlayerBanka" },
+    { value = 5, client_name = "NewEnumerator6", name = "PlayerTradeSlot" },
+    { value = 6, client_name = "NewEnumerator7", name = "TargetTradeSlot" },
+    { value = 7, client_name = "NewEnumerator8", name = "PazarPrewiev" },
+    { value = 8, client_name = "NewEnumerator9", name = "PazarKurma" },
+    { value = 9, client_name = "NewEnumerator10", name = "PazarSatinAlma" },
+]
+
+[[blueprint]]
+path = "/Game/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMask/EMarqueeMask"
+assets = ["pakunpack/Content/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMask.uasset", "pakunpack/UI/HQUI_ProgressBars/Blueprints/Enums/EMarqueeMask.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Marquee1" },
+    { value = 1, client_name = "NewEnumerator1", name = "Marquee2" },
+    { value = 2, client_name = "NewEnumerator2", name = "Marquee3" },
+    { value = 3, client_name = "NewEnumerator3", name = "Marquee4" },
+    { value = 4, client_name = "NewEnumerator5", name = "Marquee5" },
+    { value = 5, client_name = "NewEnumerator4", name = "CustomMask" },
+]
+
+[[blueprint]]
+path = "/Game/MMO/Blueprints/UserInterface/ItemUprage/GameSlotType/GameSlotType"
+assets = ["zendecoded/Content/MMO/Blueprints/UserInterface/ItemUprage/GameSlotType.uasset", "zendecoded/MMO/Blueprints/UserInterface/ItemUprage/GameSlotType.uasset", "pakunpack/Content/MMO/Blueprints/UserInterface/ItemUprage/GameSlotType.uasset", "pakunpack/MMO/Blueprints/UserInterface/ItemUprage/GameSlotType.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "PlayerInventory" },
+    { value = 1, client_name = "NewEnumerator1", name = "UprageScroll" },
+    { value = 2, client_name = "NewEnumerator2", name = "UprageItem" },
+    { value = 3, client_name = "NewEnumerator3", name = "PreviewSlot" },
+    { value = 4, client_name = "NewEnumerator4", name = "RuneSlotStype" },
+    { value = 5, client_name = "NewEnumerator5", name = "ExchangeItemMain" },
+    { value = 6, client_name = "NewEnumerator6", name = "ExchangeItemRandomEffect" },
+    { value = 7, client_name = "NewEnumerator7", name = "ExchangeItemResult" },
+    { value = 8, client_name = "NewEnumerator8", name = "LuckyDrawRequiredItem" },
+    { value = 9, client_name = "NewEnumerator9", name = "LuckyDrawRewardItem" },
+    { value = 10, client_name = "NewEnumerator10", name = "CosPlayRune" },
+    { value = 11, client_name = "NewEnumerator11", name = "ItemChangeInventory" },
+    { value = 12, client_name = "NewEnumerator12", name = "ItemChange" },
+    { value = 13, client_name = "NewEnumerator13", name = "WareHouse" },
+    { value = 14, client_name = "NewEnumerator14", name = "ItemConbine" },
+]
+
+[[blueprint]]
+path = "/Game/Marketplace/VirtualKeyboardUE4/Enums/EVirtualKeyTypes/EVirtualKeyTypes"
+assets = ["pakunpack/RiseOnline/Content/Marketplace/VirtualKeyboardUE4/Enums/EVirtualKeyTypes.uasset"]
+values = [
+    { value = 0, client_name = "NewEnumerator0", name = "Letter" },
+    { value = 1, client_name = "NewEnumerator1", name = "Number" },
+    { value = 2, client_name = "NewEnumerator2", name = "SpecialCharacter" },
+    { value = 3, client_name = "NewEnumerator3", name = "Done" },
+    { value = 4, client_name = "NewEnumerator4", name = "CapsLock" },
+    { value = 5, client_name = "NewEnumerator5", name = "Space" },
+    { value = 6, client_name = "NewEnumerator6", name = "Backspace" },
+    { value = 7, client_name = "NewEnumerator7", name = "Clear" },
+]
+
+[rise_topics]
+AIAgreeModeAtack = "npc_world"
+AbilityType = "combat_skill"
+AgreeTringerInfo = "npc_world"
+ArenaType = "event"
+AuthorityTypes = "system"
+ChangeIdleType = "character"
+CharacterClass = "character"
+CharacterNFTMintOpcodes = "item"
+ClassRace = "character"
+ClassType = "character"
+CraftSytemGrup = "item"
+CraftSytemType = "item"
+CraftSytemTypeNonCareering = "item"
+DualWinnerMode = "event"
+EAIBehaviorType = "npc_world"
+EAIScanType = "npc_world"
+EAbilityPageModulator = "combat_skill"
+EActionState = "character"
+EAquaticBuoyancyShapeType = "client"
+EAuctionHouseErrorCode = "trade_economy"
+EAudioType = "client"
+EBPChangeProcessTye = "character"
+EBPLogOpTypes = "system"
+EBankaServer = "item"
+EBingoRetCodeFromNodeServer = "event"
+EBonusMaximumLimitType = "character"
+ECLANYETKI = "social"
+ECandleBurnType = "client"
+ECaptchaType = "system"
+ECastleDefenseWarStatement = "event"
+EChannelTypes = "social"
+ECharacterAnimBlendMode = "client"
+ECharacterGender = "character"
+ECharacterWeaponType = "character"
+EChaseGiveUpReason = "npc_world"
+EChatChannelType = "social"
+EChatMessageType = "social"
+ECheckBoxWidgetVisibilityType = "client"
+EClanTypeFlag = "social"
+EClassReduceTypes = "combat_skill"
+EClientBotBehaviour = "character"
+ECollectionRaceLogSubType = "event"
+ECollectionRacePlusClassType = "event"
+ECollectionRacePlusEndReason = "event"
+ECollectionRacePlusPortalNotifyType = "event"
+ECollectionRacePlusPortalRequestType = "event"
+ECollectionRacePlusRace = "event"
+ECollectionRacePlusResultCode = "event"
+ECollectionRacePlusRewardType = "event"
+EColorPicketType = "client"
+ECommandType = "social"
+EDeathNoticeType = "combat_skill"
+EDialogType = "client"
+EDisabledSkillTypes = "combat_skill"
+EDismantleEquipType = "item"
+EDoTeleportType = "npc_world"
+EDungeonDifficulty = "event"
+EDungeonType = "event"
+EEVTRoomStatement = "event"
+EEVTRoomType = "event"
+EEquipmentSlotDef = "item"
+EEventGrades = "event"
+EEventParameterType = "event"
+EEventProcessType = "event"
+EEventRoomWinnerType = "event"
+EExpChangeProcessTye = "character"
+EExternalBonusGroup = "character"
+EExternalBonusTypes = "character"
+EExternalTitleTag = "character"
+EFindPartyType = "social"
+EFxType = "client"
+EGMCommandType = "system"
+EGameLevelNameGroup = "npc_world"
+EGameUpgradeErrorCodes = "item"
+EGameUpgradeMaterialType = "item"
+EGameUpgradeScrollType = "item"
+EGateObjectType = "npc_world"
+EGatheringItemSubBonusType = "item"
+EGiftGroupTypes = "item"
+EGiveItemType = "item"
+EGmModeType = "system"
+EGoldLogType = "trade_economy"
+EGoldLossType = "trade_economy"
+EHasQuestLevelErrorCodes = "quest"
+EItemClass = "item"
+EItemClassQuality = "item"
+EItemDeleteOperationType = "item"
+EItemDeleteType = "item"
+EItemUpgradeExternalBoosterItemClass = "item"
+EJsonPostType = "client"
+EJsontContentType = "client"
+ELaunchBrowserURLType = "client"
+ELevelGlobalType = "npc_world"
+ELocusClassRepNodeMapping = "system"
+ELogTimingProcessSourceType = "system"
+ELogTimingProcessType = "system"
+ELogType = "system"
+ELogWindowTypeGroup = "client"
+ELoginGateFailure = "system"
+ELoginGateState = "system"
+ELootErrorCodes = "item"
+EMagicEtcTypes = "combat_skill"
+EMagicTriggerBaseType = "combat_skill"
+EMagicTriggerChargeType = "combat_skill"
+EMagicTriggerExecutionTypes = "combat_skill"
+EMatchMakingActions = "event"
+EMerchantStatementOpcodes = "trade_economy"
+EMonsterRankTypes = "npc_world"
+EMorfKey = "character"
+EMorphCategory = "character"
+EMorphSlider = "character"
+EMoveDirection = "character"
+ENativeSystemMessageType = "social"
+EObjectErrorMessageType = "system"
+EPazarOpType = "trade_economy"
+EPerforType = "client"
+EPerformanceMode = "client"
+EPerformanceType = "client"
+EPlayerClass = "character"
+EPlayerEventTimingDataTypes = "event"
+EPlayerEventTimingTimeIndexes = "event"
+EPlayerInfoChangeType = "character"
+EPlayerRankingGroups = "character"
+EPlayerSolaceCoinRewardType = "event"
+EPlayerStateMessageType = "social"
+EPointResetType = "character"
+EPremiumType = "trade_economy"
+EProgressionStat = "character"
+EPunishmentGroups = "system"
+EPunishmentTypes = "system"
+EQuestAreaType = "quest"
+EQuestDailyResetType = "quest"
+EQuestOperationType = "quest"
+EQuestStatus = "quest"
+EQuestSystemType = "quest"
+EQuestTaskUpValueTypes = "quest"
+EQuestTimeProcessType = "quest"
+EQuestTurnStatus = "quest"
+ERainStyle = "client"
+EReportType = "social"
+ERiseCospreWingsTable = "item"
+ERiseUIStateAction = "client"
+ERiseUIWindowAction = "client"
+ERuinFlagType = "item"
+ERuinLimitedSlotType = "item"
+ERuinType = "item"
+ERuneStoneGroupType = "item"
+ESavedImageFormat = "client"
+ESequentialRetCodeFromNodeServer = "event"
+EServerEventInfoLogType = "system"
+EServerInfoLogType = "system"
+ESetItemGroupType = "item"
+ESetUserAbilityPacketBonusType = "character"
+ESevenFoldState = "event"
+EShoutEventInfoType = "social"
+EShoutItemInfoType = "social"
+EShoutTargetInfoType = "social"
+ESkyDataCloudStyle = "client"
+ESkyDataCloudsCoverage = "client"
+ESkyDataEffects = "client"
+ESkyDataMeshType = "client"
+ESkyDataPreset = "client"
+ESlotTooltipTypes = "client"
+ESnowStyle = "client"
+ESolaceItemGroupTypes = "item"
+ESpecialAreaType = "npc_world"
+ESpesificRuneBonusType = "item"
+ESpinBoardFailTypes = "trade_economy"
+ESquadGameSubCode = "event"
+ESquadPlayerRole = "event"
+EStateMove = "character"
+ESwitchPremiumResultCode = "trade_economy"
+ESystemMessageType = "social"
+ETattooTransformType = "character"
+ETournamentDataType = "event"
+ETradeType = "trade_economy"
+EUpgradeRequestType = "item"
+EUpgradeType = "item"
+EVFXSocket = "client"
+EVFXTypes = "client"
+EWalkType = "character"
+EZoneRankWindowType = "client"
+EquipmentSlotType = "item"
+EquipmentType = "item"
+EventTeam = "event"
+ExtrapolationMode = "system"
+FCameraViewTargetMode = "client"
+FMMOPlayerHelperStartMode = "character"
+GMBonusEventTypes = "event"
+GamePriorityClass = "client"
+ItemFlag = "item"
+ItemQuality = "item"
+LuckyDrawResultType = "trade_economy"
+MMOBagInvOpr = "item"
+MMOFishingState = "character"
+MMOObjeSpawnType = "npc_world"
+MMOObjeStatus = "npc_world"
+MMOObjeType = "npc_world"
+MagicOpcodeBluePrint = "combat_skill"
+MagicSendType = "combat_skill"
+MerchantState = "trade_economy"
+MonstersFamilyGroup = "npc_world"
+NFTCostumeBonusTypes = "item"
+Nation = "character"
+NativeLocomatifState = "character"
+NativeSitSate = "character"
+NativeWeaponState = "character"
+PVPDuelError = "event"
+PlayerAbnormalType = "combat_skill"
+PlayerBowStatus = "character"
+PlayerContorllerMessage = "system"
+PlayerFishingState = "character"
+PlayerIdle = "character"
+PlayerResHpType = "character"
+PlayerStatType = "character"
+PremiumPropertyOpCodes = "trade_economy"
+PremiumType = "trade_economy"
+ReplicationType = "system"
+RestState = "character"
+RiseMonomentType = "npc_world"
+RoomType = "event"
+SequentialFlag = "event"
+SkillFailedType = "combat_skill"
+SkillHata = "combat_skill"
+SkillMoral = "combat_skill"
+SkillPointCategory = "combat_skill"
+SkinUsedBonusType = "item"
+SpecialAreaInfo = "npc_world"
+SpecialRegionInfo = "npc_world"
+SpinBoardPriceType = "trade_economy"
+SteahSkillInitTye = "combat_skill"
+SyncMode = "system"
+TagTrigerGroup = "npc_world"
+TagTrigerMoveType = "npc_world"
+TradeStatus = "trade_economy"
+TriggerSetItemType = "item"
+Type4SpeedType = "combat_skill"
+UnitType = "character"
+UserStatus = "combat_skill"
+UserStatusBehaviour = "combat_skill"
+WaitPlayerState = "character"
+ZoneAbilityType = "npc_world"

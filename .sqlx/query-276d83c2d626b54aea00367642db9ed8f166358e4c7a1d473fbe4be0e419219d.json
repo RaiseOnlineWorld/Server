@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT spawn_group_code, level_path FROM content.zone_spawn_group",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "spawn_group_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_spawn_group",
+            "name": "spawn_group_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_spawn_group",
+            "name": "level_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "276d83c2d626b54aea00367642db9ed8f166358e4c7a1d473fbe4be0e419219d"
+}

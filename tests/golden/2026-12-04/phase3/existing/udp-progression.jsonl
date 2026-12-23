@@ -1,0 +1,2 @@
+{"session":3,"dir":"s2c","class":"ModularPlayerCharacter_C","rpc":"ChangePlayerLvlMultiCast","field_index":82,"bits":16,"param_bits":0,"hex":"5200","source_ref":"proxy-20261206-195717_00001_20261206195720.pcapng#56309"}
+{"session":3,"dir":"s2c","class":"ModularPlayerCharacter_C","rpc":"ChangePlayerLevelMulticast","field_index":80,"bits":26,"param_bits":10,"hex":"50147500","source_ref":"proxy-20261206-195717_00001_20261206195720.pcapng#56309"}

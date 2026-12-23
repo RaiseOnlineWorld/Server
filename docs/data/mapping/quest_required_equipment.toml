@@ -1,0 +1,35 @@
+target = "content.quest_required_equipment"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest.NeedEquipments (QuestNeedEquipments) from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id", "requirement_number", "equipment_slot", "item_id"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest.NeedEquipments (QuestNeedEquipments): data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "required_equipment" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "requirement_number"
+source = "requirement_number"
+ty = "smallint"
+note = "server: new; list position written by the extractor, 0-based as in the source array"
+
+[[column]]
+target = "equipment_slot"
+source = "EquipmentSlots"
+ty = "smallint"
+note = "uint8; client code 0x1455E1D90 (Quest.IsQuestLevel); enum unresolved: 21 is not in EEquipmentSlotDef"
+
+[[column]]
+target = "item_id"
+source = "ItemIDs"
+ty = "integer"

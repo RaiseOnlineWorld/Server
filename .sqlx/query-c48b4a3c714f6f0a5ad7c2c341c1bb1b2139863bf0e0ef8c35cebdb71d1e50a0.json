@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT race, option_list, position, color_red, color_green, color_blue, color_alpha, asset_path FROM content.race_appearance_option ORDER BY race, option_list, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "race",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "option_list",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "option_list"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "color_red",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "color_red"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "color_green",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "color_green"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "color_blue",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "color_blue"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "color_alpha",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "color_alpha"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "asset_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.race_appearance_option",
+            "name": "asset_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "c48b4a3c714f6f0a5ad7c2c341c1bb1b2139863bf0e0ef8c35cebdb71d1e50a0"
+}

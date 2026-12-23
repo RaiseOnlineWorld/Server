@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ro-uexport</AssemblyName>
+    <RootNamespace>RoUexport</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CUE4Parse" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RoUexport.Tests" />
+    <InternalsVisibleTo Include="RoUexport.FullTests" />
+  </ItemGroup>
+</Project>

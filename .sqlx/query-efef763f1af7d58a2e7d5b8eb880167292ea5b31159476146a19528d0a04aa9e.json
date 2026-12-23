@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id, effect1 FROM content.item WHERE effect1 <> 0 AND name LIKE '%(+%' ORDER BY item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "effect1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "effect1"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "efef763f1af7d58a2e7d5b8eb880167292ea5b31159476146a19528d0a04aa9e"
+}

@@ -1,0 +1,67 @@
+# COMMENT ON TABLE content.character_new_item: server: new; start items of a new character per nation and class (K98 O-2, K101), never written by the import
+target = "content.character_new_item"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart: no client table names start items; start template of K98 (O-2), table design approved by K101; idea from HDKO:create_new_char_set (inspiration only, K40)"
+origin = "none"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+note = "part of the primary key; nation of the new character"
+
+[[column]]
+target = "character_class"
+ty = "integer"
+enum = "CharacterClass"
+note = "part of the primary key; class as the client sends it in create-character (0-3)"
+
+[[column]]
+target = "container"
+ty = "smallint"
+enum = "ELogTimingProcessSourceType"
+note = "part of the primary key; 2 Inventory, 3 Equipment, 4 Bag (the bank is not a start container); checked by the content loader"
+
+[[column]]
+target = "slot_number"
+ty = "integer"
+note = "part of the primary key; index inside the container, below 32, 40 or 100 as game.inventory_slot"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+note = "the item, content.item.item_id; checked by the content loader"
+
+[[column]]
+target = "amount"
+ty = "integer"
+note = "stack count; 1 for a single item"
+
+[[column]]
+target = "duration"
+ty = "integer"
+nullable = true
+unit = "unresolved"
+note = "durability, uses or hours left as game.item_instance.duration; NULL = the item's full content.item.duration"
+
+[[column]]
+target = "item_flag"
+ty = "smallint"
+enum = "ItemFlag"
+note = "binding, trade and seal state of the given item; 2, 18 and 19 are refused by the content loader"
+
+[[column]]
+target = "expiration_hours"
+ty = "integer"
+nullable = true
+unit = "hours"
+note = "lifetime of the given item from the creation; NULL = never expires"
+
+# character_new_item.md section 3: no foreign key, a server-owned table never ties the import (K52, K69);
+# the content loader refuses to start on an unknown item
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0

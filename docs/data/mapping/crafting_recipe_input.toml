@@ -1,0 +1,35 @@
+target = "content.crafting_recipe_input"
+kind = "imported"
+status = "verified"
+basis = "NeedItemArray of the 1,485 exported recipe assets; SDK ExchangeNeedItemInfo"
+key = ["recipe_asset", "position"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "CraftingExchangeAsset", fields = "AssetHash=0|bIsActive=true|cType=0|CraftLevelInfo=null|NeedWeight=0|MinCraftLevel=1|SuccesTime=1|TimeMinutes=0|bGiveAllReward=false|GainCraftingExp=0|LoseCraftingExp=0|cLoseType=0|LoseGold=0|cNonCareeringType=0|bGiveAllRewardEx=false|NeedReqLevel=0|NeedMainItemNum=0", array = "NeedItemArray", element_fields = "ItemNum=0|Amount=0", drop = "Description|FilterText|CategoryText=client UI texts;Level=meaning unresolved (R-PROTO-1)", child = "NeedCraftTypeAndXPInfo|RewardItemArray|RewardItemExArray" }
+
+[[column]]
+target = "recipe_asset"
+source = "_asset"
+ty = "text"
+note = "recipe (FK crafting_recipe)"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position in NeedItemArray"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+note = "full item number needed"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "integer"
+note = "number needed (1..)"

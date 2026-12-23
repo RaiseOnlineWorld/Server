@@ -1,0 +1,40 @@
+target = "content.item_drop_limit"
+kind = "server_owned"
+status = "verified"
+basis = "SDK DopLimit (structure only; no row data in the client, K27)"
+origin = "SDK DopLimit"
+
+[[column]]
+target = "item_id"
+original = "ItemId"
+ty = "integer"
+
+[[column]]
+target = "item_maximum_drop"
+original = "ItemMaxDrop"
+ty = "integer"
+status = "guessed"
+basis = "member name only"
+
+[[column]]
+target = "reset_minutes"
+original = "ResetMinutes"
+ty = "integer"
+unit = "minutes"
+status = "guessed"
+basis = "member name only"
+
+[[column]]
+target = "item_rune_maximum_drop"
+original = "ItemRuinMaxDrop"
+ty = "integer"
+status = "guessed"
+basis = "member name only"
+
+[[column]]
+target = "reset_rune_minutes"
+original = "ResetRuinMinutes"
+ty = "integer"
+unit = "minutes"
+status = "guessed"
+basis = "member name only"

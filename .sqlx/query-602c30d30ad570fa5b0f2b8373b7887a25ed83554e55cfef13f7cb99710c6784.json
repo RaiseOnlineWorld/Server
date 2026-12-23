@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE content.cash_shop_product SET stock = stock - $2\n                     WHERE cash_shop_product_id = $1 AND stock >= $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "602c30d30ad570fa5b0f2b8373b7887a25ed83554e55cfef13f7cb99710c6784"
+}

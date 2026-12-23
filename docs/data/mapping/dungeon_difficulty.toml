@@ -1,0 +1,38 @@
+target = "content.dungeon_difficulty"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB, array LevelDungeon (TArray<FString>, SDK)"
+key = ["zone_id", "difficulty"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB", row_struct = "DungeonsInfoDT", array = "LevelDungeon", parent = "ZoneMainPort", child = "DungeonQuest|DungeonDropItems_Grade1|DungeonDropItems_Grade2|DungeonDropItems_Grade3|DungeonDropItems_Grade4|DungeonDropItems_Grade5|DungeonDropItems_Grade6|EasyDungeonFeatures|HardDungeonFeatures|HellDungeonFeatures|DeathDungeonFeatures", assert_default = "DungeonInfoText", drop = "DungeonImage|DungeonImage_Hovered|DungeonImage_Selected|DungeonImage_Info|MaterialColor1|MaterialColor2|BottomEffect=images, colours and the bottom effect of the dungeon window, client UI only;DungeonMapEditorName|DungeonTitle|DungeonSoloMaxPlayers|DungeonGroupMaxPlayers|DungeonClanMaxPlayers|DungeonRaidMaxPlayers=columns of the parent table content.dungeon" }
+
+[[source.ignored]]
+source = "_row"
+reason = "parent row key; the child refers to the parent by zone_id"
+
+[[source.ignored]]
+source = "_array"
+reason = "always LevelDungeon"
+
+[[column]]
+target = "zone_id"
+source = "^ZoneMainPort"
+ty = "integer"
+
+[[column]]
+target = "difficulty"
+source = "_index"
+ty = "smallint"
+enum = "EDungeonDifficulty"
+status = "guessed"
+basis = "position in LevelDungeon; 4 entries for most dungeons, 5 for the clan dungeons; read as EDungeonDifficulty (0 normal, 1 hard, 2 hell, 3 death, 4 heroes) because the feature texts come in the order Easy, Hard, Hell, Death; not traced in client code"
+
+[[column]]
+target = "level_range"
+source = "_value"
+ty = "text"
+note = "verbatim: 'min-max' (e.g. 55-85) or 'NOT ACTIVE' (4 rows); consumers parse min-max, NOT ACTIVE = closed, anything else is a load error (dungeon_difficulty.md)"

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.monster_drop_group (drop_group_id, description) SELECT * FROM UNNEST($1::integer[], $2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dc1dbab052c47f2d09c722fe5e0699282a9a09302cd79e78a6270205465b30f5"
+}

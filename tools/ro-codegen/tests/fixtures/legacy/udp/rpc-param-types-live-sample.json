@@ -1,0 +1,14 @@
+{
+ "MMO_Native_Player.Client_JewelryUpgradeResult.ResultCode": {
+  "enum": "EGameUpgradeErrorCodes",
+  "enumMax": 15
+ },
+ "MMO_Native_Player.Client_JewelryUpgradeResult.Type": {
+  "enum": "EUpgradeRequestType",
+  "enumMax": 3
+ },
+ "MMO_Native_Player.ClinetBagProcess.Opr": {
+  "enum": "MMOBagInvOpr",
+  "enumMax": 6
+ }
+}

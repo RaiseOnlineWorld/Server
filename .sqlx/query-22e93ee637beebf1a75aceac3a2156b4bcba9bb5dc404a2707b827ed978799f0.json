@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.item_instance i SET amount = i.amount - $5\n                 WHERE i.item_serial = $1 AND i.amount > $5\n                   AND EXISTS (SELECT 1 FROM game.inventory_slot s\n                               WHERE s.item_serial = i.item_serial\n                                 AND s.character_id IS NOT DISTINCT FROM $2\n                                 AND s.account_id IS NOT DISTINCT FROM $6\n                                 AND s.container = $3 AND s.slot_number = $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "22e93ee637beebf1a75aceac3a2156b4bcba9bb5dc404a2707b827ed978799f0"
+}

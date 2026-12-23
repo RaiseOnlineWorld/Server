@@ -1,0 +1,1663 @@
+# Facts about the zone UDP connection (Unreal NetDriver). Conventions: see catalog/tcp/facts.toml.
+# "8 sessions" are the zone UDP connections that were captured from their first packet, in the
+# captures named there.
+
+# Who numbers the NetGUIDs. "instance": one counter per running world, all its connections see the
+# same NetGUID for the same object. "session": one counter per connection; the prototype does that.
+[[fact]]
+key = "udp.netguid.scope"
+value = "instance"
+source = "two connections to the same server share 27 (198.51.100.173:2000), 10 (.42:2000) and 177 (.41:7000) NetGUIDs, all with the same class and archetype; a new connection gets a PlayerController NetGUID between 41580 and 563348 in 8 of 8 sessions; engine: UNetDriver::GuidCache (NetDriver.h:1007), PackageMapClient.cpp:3294"
+status = "verified"
+
+# Whether the NetGUIDs of the same actors differ between sessions. true: values cannot be compared
+# with a capture; golden tests have to map NetGUIDs before they compare bytes.
+[[fact]]
+key = "udp.netguid.values_session_dependent"
+value = true
+source = "PlayerController NetGUID differs in 8 of 8 sessions (41580 to 563348); SocialGameState_C has 12, 22, 30 or 128 depending on the server; archetype of ModularPlayerCharacter_C is 57, 59, 61 or 157"
+status = "verified"
+
+# --- Session token ------------------------------------------------------------------------------
+# The zone answers an accepted c2s TCP 0x01 with a new token (s2c TCP 0x01, result 1). The client
+# sends it in the UDP login, which connects the two connections. It is not the teleport token: the
+# UDP login has no option TeleportHash.
+
+# Where the token is. "nmt-login-url-option": option of the URL string of NMT_Login (message type 5).
+[[fact]]
+key = "udp.token.wire"
+value = "nmt-login-url-option"
+source = "NMT_Login in 8 of 8 sessions, 0.15 to 0.75 s after the s2c TCP 0x01"
+status = "verified"
+
+[[fact]]
+key = "udp.token.login_option"
+value = "GuidHash"
+source = "format string 0x149F226C8; NMT_Login in 8 of 8 sessions"
+status = "verified"
+
+# The zone TCP opcode (server to client) that issues the token.
+[[fact]]
+key = "udp.token.issued_by_tcp_opcode"
+value = 0x01
+source = "GuidHash equals the string of the s2c TCP 0x01 before it in 8 of 8 sessions; this contradicts docs/PROTOCOL-SPEC.md:301 (computed by the client)"
+status = "verified"
+
+# "fguid-unique-object-guid": see tcp.teleport_token.format.
+[[fact]]
+key = "udp.token.format"
+value = "fguid-unique-object-guid"
+source = "8 different tokens in 8 sessions match the format"
+status = "observed"
+
+# --- Control channel login ----------------------------------------------------------------------
+# Text of the NMT_Challenge the server answers NMT_Hello with; the client echoes no part of it that
+# the server checks (ClientResponse is not verified by the engine's default login).
+# "upper-hex-u32": a u32 written as 8 uppercase hex digits (printf "%08X").
+[[fact]]
+key = "udp.nmt.challenge_format"
+value = "upper-hex-u32"
+source = "4 of 4 captured NMT_Challenge bodies are FStrings of 8 uppercase hex digits (tests/golden/2026-12-04/nmt.jsonl); engine: UNetConnection::SendChallengeControlMessage writes FString::Printf(TEXT(\"%08X\"), FPlatformTime::Cycles())"
+status = "observed"
+
+# --- Connection timeouts of the net driver ------------------------------------------------------
+# UIpNetDriver settings of [/Script/OnlineSubsystemUtils.IpNetDriver] in the engine's BaseEngine.ini.
+# The game's own DefaultEngine.ini could override them; the live UIpNetDriver has the properties at
+# the offsets named below (class dump), so a live read can confirm them.
+
+# A connection that is not open yet (handshake and NMT login) is closed after this long.
+[[fact]]
+key = "udp.net_driver.initial_connect_timeout_ms"
+value = 360000
+source = "UNetDriver.InitialConnectTimeout (FloatProperty, offset 236) = 360.0 s in a live read of the running 2026-12-04 client's UIpNetDriver object (outer /Engine/Transient, player in-world, peer session 2026-12-09); the cooked build has no loose DefaultEngine.ini, the value comes from the baked NetDriverDefinitions config; overrides the UE 5.8 engine default 60.0"
+status = "verified"
+
+# An open connection without any received packet for this long is closed.
+[[fact]]
+key = "udp.net_driver.connection_timeout_ms"
+value = 180000
+source = "UNetDriver.ConnectionTimeout (FloatProperty, offset 240) = 180.0 s in a live read of the running 2026-12-04 client's UIpNetDriver object (outer /Engine/Transient, player in-world, peer session 2026-12-09); the cooked build has no loose DefaultEngine.ini, the value comes from the baked NetDriverDefinitions config; overrides the UE 5.8 engine default 60.0"
+status = "verified"
+
+# Packets from the address of a recently closed connection are not answered with RestartHandshake
+# for this long (bFromRecentlyDisconnected, StatelessConnectHandlerComponent.cpp:1349).
+[[fact]]
+key = "udp.net_driver.recently_disconnected_tracking_ms"
+value = 120000
+source = "UIpNetDriver.RecentlyDisconnectedTrackingTime (IntProperty, offset 376) = 120 s in a live read of the running 2026-12-04 client's UIpNetDriver object (outer /Engine/Transient, player in-world, peer session 2026-12-09); the cooked build has no loose DefaultEngine.ini, the value comes from the baked NetDriverDefinitions config; equals the UE 5.8 engine default"
+status = "verified"
+
+# --- Rates --------------------------------------------------------------------------------------
+# Measured from arrival times. The client does not demand a rate. Positions of characters are sent
+# over TCP (opcode 0x02), so these rates do not describe movement.
+
+# Property updates per second of an actor that changes all the time. Only SocialGameState_C does, so
+# this is the rate of one class. Other classes send only changes and may have other limits.
+[[fact]]
+key = "udp.net_update_hz"
+value = 10
+source = "SocialGameState_C, 4996 intervals in 6 sessions of quiet zones: median 100 to 103 ms; in 2 crowded zones the official server falls behind (median 185 and 341 ms)"
+status = "observed"
+
+# Network ticks per second of the official server without load: all packets leave at a tick.
+[[fact]]
+key = "udp.server_tick_hz"
+value = 60
+source = "best-fitting period of the s2c packet times in windows of 1 s: 16.6 ms (31 windows) and 16.8 ms (14) in the 2 sessions with dense traffic in zones without overload; 30.8 ms (24) and 56.8 ms (250) in 2 crowded zones; not separable in the others"
+status = "observed"
+
+# --- Packet layer -------------------------------------------------------------------------------
+# Records and constants: catalog/udp/packet.toml.
+
+# Bits of net.MagicHeader in front of every datagram. 0: none, the StatelessHeader starts at bit 0.
+[[fact]]
+key = "udp.packet.magic_header_bits"
+value = 0
+source = "every captured zone datagram decodes with SessionID at bit 0 (prototype pcap-udp-byte-truth.md, pcap-udp-frame-0084-structure.md, udp-protocol-constants.md section 13: 'Observed pcaps show no magic header'); engine: StatelessConnectHandlerComponent.cpp:235-238, 670-673"
+status = "verified"
+
+# Whether game connections are internal-ack (replay) connections. false: reliable bunches carry
+# ch_sequence and packets carry the packet notify header.
+[[fact]]
+key = "udp.packet.internal_ack"
+value = false
+source = "captured reliable bunches carry ChSequence (prototype pcap-udp-byte-truth.md frame 0006: ChSeq=397; data/chindex-corpus.jsonl chSeq on every reliable bunch); engine: NetConnection.cpp:4558-4561 (SendRawBunch), 3743-3755"
+status = "verified"
+
+# Whether the official server writes bHasServerFrameTime = 1 (and the frame time byte) in its packet
+# info. The client asks for it (bHasServerFrameTime = 1 in its packets).
+[[fact]]
+key = "udp.packet.server_sends_frame_time"
+value = false
+source = "prototype pcap-udp-frame-0084-structure.md: s2c frame 0084 has bHasServerFrameTime = 0 while the client's frame 0006 (pcap-udp-byte-truth.md) has 1; one capture only; engine: NetConnection.cpp:2985-2997 would answer the request"
+status = "observed"
+
+# Termination bits at the end of a connection datagram (after the last bunch, before the zero pad):
+# UNetConnection::FlushNet writes one, PacketHandler::Outgoing_Internal a second. With one only the
+# client closes the connection (ZeroLastByte).
+[[fact]]
+key = "udp.packet.connection_termination_bits"
+value = 2
+source = "pcap zone-20261204-141121-multi_00001_20261204141122.pcap frame 1088 (NMT_Challenge) ends in 0x03; engine: NetConnection.cpp:2460 (FlushNet), PacketHandlers/PacketHandler/Private/PacketHandler.cpp:787, 850-856; prototype docs/ue5-two-termination-bits-BREAKTHROUGH.md (live: one bit gives ZeroLastByte, two pass)"
+status = "verified"
+
+# Termination bits of a handshake datagram: CapHandshakePacket writes one; the packet is sent raw
+# (SetRawSend), so the PacketHandler adds none.
+[[fact]]
+key = "udp.packet.handshake_termination_bits"
+value = 1
+source = "engine: StatelessConnectHandlerComponent.cpp:831 (CapHandshakePacket), 710 and 753 (SetRawSend), PacketHandler.cpp:787 (no handler processing for raw sends); prototype zone-udp-server.js:3029-3060 handshake accepted by the real client with one bit"
+status = "verified"
+
+# Interval after which a connection sends a packet even without bunches, so that acks and NAKs keep
+# flowing (UNetConnection::Tick/FlushNet with Driver->KeepAliveTime).
+[[fact]]
+key = "udp.packet.keep_alive_ms"
+value = 200
+source = "UE BaseEngine.ini:1859 ([/Script/OnlineSubsystemUtils.IpNetDriver] KeepAliveTime=0.2), NetConnection.cpp:2424; pcap: 1176 of 2663 s2c datagrams carry no bunch (prototype docs/pc-rpc-sequence.md iter-61); user decision K94 P12"
+status = "verified"
+
+# History words that follow the reset code 15 of the packet notify header (8, not 16).
+[[fact]]
+key = "udp.packet.reset_history_words"
+value = 8
+source = "engine: NetPacketNotify.cpp:260-263 (ReadHeader: ResetHistoryValue gives SequenceHistoryT::WordCount), SequenceHistory.h:19-20 (256 / 32); pcap: c2s reset headers 1937 and 1987 (prototype docs/pc-rpc-sequence.md iter-61, which corrects the earlier 16 of udp-nmt-bunch-format.md); user decision K94 P12"
+status = "verified"
+
+# SessionID the server writes into every packet (StatelessHeader.session_id): its own net travel
+# count, UEngine::GetCachedGlobalNetTravelCount() & 3, cached by the connectionless handler. A zone
+# server never travels, so the count stays at its start value 0. The server also drops a
+# non-initial handshake packet whose session id differs from it (net.VerifyNetSessionID = 1).
+[[fact]]
+key = "udp.packet.server_session_id"
+value = 0
+source = "engine: StatelessConnectHandlerComponent.cpp:856 (CachedGlobalNetTravelCount from the driver), 668-675 (BeginHandshakePacket), 1278-1283 (Outgoing), 1324-1330 (IncomingConnectionless check); pcap: every s2c handshake and connection packet of the 8 sessions of tests/golden/2026-12-04/udp-packets.jsonl carries SessionID 0"
+status = "verified"
+
+# --- Player pawn movement (K93, K96) ------------------------------------------------------------
+# Base of the server's speed check (Task 36). The pawn ModularPlayerCharacter_C moves with the
+# component NativeCharacterMovementComponent "CharMoveComp" (dump-20261204-193545-Ingame.jsonl line
+# 3373; offsets in RiseOnline-Win64-Shipping_SDK-Ingame.h from line 33126). The dump and the SDK
+# hold no default values; the values are a live read of the in-world pawn (UE5CEDumper
+# read_instance, a Priest in Dorion, no buff, no mount), recorded in repo docs/phase-1/character-values.md
+# section 5a. Unit: cm/s (= Unreal units per second).
+
+# Engine field MaxWalkSpeed (float, offset 648): the ground speed cap of the pawn.
+[[fact]]
+key = "pawn.movement.max_walk_speed_cm_per_s"
+value = 450
+source = "live read_instance of CharMoveComp on the in-world ModularPlayerCharacter_C: MaxWalkSpeed @648 = 0000E143 (450.0); repo docs/phase-1/character-values.md §5a"
+status = "observed"
+
+# Rise field MaxPlayerWalkSpeed (float, offset 0x1018) of the same component.
+[[fact]]
+key = "pawn.movement.max_player_walk_speed_cm_per_s"
+value = 150
+source = "live read_instance of CharMoveComp on the in-world ModularPlayerCharacter_C: MaxPlayerWalkSpeed @4120 = 00001643 (150.0); repo docs/phase-1/character-values.md §5a"
+status = "observed"
+
+# Which of the two fields above is the base speed of a movement mode (EWalkType, enums/rise/character.toml).
+# Values: "MaxWalkSpeed", "MaxPlayerWalkSpeed".
+[[fact]]
+key = "pawn.movement.run_base"
+value = "MaxWalkSpeed"
+source = "EWalkType::Sprint (0); the live read shows MaxWalkSpeed 450 with SpeedPercend 1.0; the selector PlayerWalkType -> speed is native code (not decompiled); alternative reading (run = MaxPlayerWalkSpeed x SpeedPercend) not excluded; user decision K98 (O-5); repo docs/phase-1/character-values.md §5b"
+status = "guessed"
+
+[[fact]]
+key = "pawn.movement.walk_base"
+value = "MaxPlayerWalkSpeed"
+source = "EWalkType::Walk (1); MaxPlayerWalkSpeed 150 is the only other speed field of the component and lower than MaxWalkSpeed; the selector is native code (not decompiled); user decision K98 (O-5); repo docs/phase-1/character-values.md §5b"
+status = "guessed"
+
+# --- Join (Task 33) -----------------------------------------------------------------------------
+# Values the server writes when a client joins a zone over UDP (NMT_Join → PostLogin → possession;
+# prototype docs/pc-rpc-sequence.md "Sequence"). Engine constants are "verified" with the engine
+# source; values seen on the wire whose server-side origin is configuration are "observed".
+
+# NMT_Netspeed: the server takes the client's rate clamped to 1800..=MaxClientRate as the
+# connection's CurrentNetSpeed, which PostLogin passes to ClientCapBandwidth.
+[[fact]]
+key = "udp.net_driver.min_client_rate"
+value = 1800
+source = "UE 5.8.2 Engine/Private/World.cpp NMT_Netspeed in UWorld::NotifyControlMessage: Connection->CurrentNetSpeed = FMath::Clamp(Rate, 1800, NetDriver->MaxClientRate); catalog/udp/nmt.toml Netspeed.Rate range"
+status = "verified"
+
+[[fact]]
+key = "udp.net_driver.max_client_rate"
+value = 100000
+source = "pcap zone-20261204-141121-multi: the client's NMT_Netspeed asks 100000 (frame 1093, tests/golden/2026-12-04/nmt.jsonl) and the server's ClientCapBandwidth carries 100000 (frame 1450, udp-bunches.jsonl), so MaxClientRate >= 100000; UE 5.8 BaseEngine.ini [/Script/OnlineSubsystemUtils.IpNetDriver] MaxClientRate=100000 (engine default); the game's override is not read"
+status = "observed"
+
+# FDateTime ticks (100 ns since 0001-01-01) of the Unix epoch, and ticks per millisecond: the
+# server clock of Client_UpdateServerTime (FDateTime::UtcNow: the official server sends real UTC in every
+# recording of 2026-12-04, 2026-12-12 and 2026-12-22, about 250 records within 6 s of the capture clock).
+[[fact]]
+key = "udp.date_time.unix_epoch_ticks"
+value = 621355968000000000
+source = "UE 5.8.2 Core/Public/Misc/DateTime.h FDateTime::FromUnixTimestamp (FDateTime(1970, 1, 1) + FTimespan::FromSeconds); Core/Public/Misc/Timespan.h ETimespan::TicksPerDay 864000000000 x 719162 days"
+status = "verified"
+
+[[fact]]
+key = "udp.date_time.ticks_per_ms"
+value = 10000
+source = "UE 5.8.2 Core/Public/Misc/Timespan.h ETimespan::TicksPerMillisecond = 10000"
+status = "verified"
+
+# The official server writes the end of a timed thing in its local time as if it were UTC
+# (docs/phase-4/wire-times.md): 720 h items arrive with 723 h, 24 h animals with 26.998 h.
+[[fact]]
+key = "udp.date_time.server_local_offset_s"
+value = 10800
+source = "official recordings of 2026-12-04, 2026-12-12 and 2026-12-22: ends of items, bindings, animals and premiums are sent 3 h later than their real moment (docs/phase-4/wire-times.md)"
+status = "observed"
+
+# Name of a world's persistent level object (outer of every level actor; the level chain of every
+# captured export is <package>/<world>/PersistentLevel).
+[[fact]]
+key = "udp.level.persistent_level_name"
+value = "PersistentLevel"
+source = "UE 5.8.2 Engine/Private/World.cpp UWorld::InitializeNewWorld (NewObject<ULevel>(this, TEXT(\"PersistentLevel\"))); every captured open exports PersistentLevel under L_Dorion (tests/golden/2026-12-04/udp-bunches.jsonl, frames 1450-1486)"
+status = "verified"
+
+# Prefix of a class default object's name: the archetype of a spawned actor is Default__<Class>.
+[[fact]]
+key = "udp.netguid.default_object_prefix"
+value = "Default__"
+source = "UE 5.8.2 CoreUObject/Public/UObject/ObjectMacros.h DEFAULT_OBJECT_PREFIX; captured archetype exports Default__MMOPlayerController_C, Default__MMOPlayerState_C, Default__ModularPlayerCharacter_C, Default__SocialGameState_C (frames 1450-1484)"
+status = "verified"
+
+# The HUD class the PlayerController gets in ClientSetHUD (the game mode's HUDClass).
+[[fact]]
+key = "udp.join.hud_class"
+value = "MMOHud_C"
+source = "pcap zone-20261204-141121-multi frame 1450: ClientSetHUD NewHUDClass = export of /Game/MMO/Blueprints/MMOHud.MMOHud_C (prototype docs/pc-rpc-sequence.md Sequence); catalog/udp/classes/mmo_hud_c.toml"
+status = "observed"
+
+# The game mode class (NMT_Welcome GameName, SocialGameState_C GameModeClass) and the spectator
+# class (SocialGameState_C SpectatorClass) of the zone.
+[[fact]]
+key = "udp.game_state.game_mode_class"
+value = "MMOGame_C"
+source = "pcap zone-20261204-141121-multi: NMT_Welcome GameName /Game/MMO/Blueprints/GameModes/MMOGame.MMOGame_C (frame 1092, tests/golden/2026-12-04/nmt.jsonl) and the GameModeClass export of the SocialGameState_C open (frame 1484); catalog/udp/classes/mmo_game_c.toml"
+status = "observed"
+
+[[fact]]
+key = "udp.game_state.spectator_class"
+value = "SpectatorPawn"
+source = "pcap zone-20261204-141121-multi frame 1484: SpectatorClass export /Script/Engine.SpectatorPawn of the SocialGameState_C open; catalog/udp/classes/spectator_pawn.toml"
+status = "observed"
+
+# AGameState MatchState while the match runs (the zone never ends its match).
+[[fact]]
+key = "udp.game_state.match_state_in_progress"
+value = "InProgress"
+source = "UE 5.8.2 Engine/Private/GameMode.cpp MatchState::InProgress = FName(TEXT(\"InProgress\")); pcap frame 1484: SocialGameState_C open MatchState 'InProgress' (prototype data/pcap-actor-opens-walk.jsonl)"
+status = "verified"
+
+# AWorldSettings WorldGravityZ the server replicates (no level override: the physics default).
+[[fact]]
+key = "udp.world_settings.world_gravity_z"
+value = -980.0
+source = "pcap zone-20261204-141121-multi frame 1486: WorldSettings_1 open WorldGravityZ -980.0 (prototype data/pcap-actor-opens-walk.jsonl); UE 5.8.2 PhysicsSettings DefaultGravityZ default -980"
+status = "observed"
+
+# --- PlayerController sub-object and zone-entry text (K136, Phase 3 Task 1) -----------------------
+# The SocialSystemComponent_C the local PlayerController owns: the server's s2c RPCs of the social
+# system (Client_ReceiveSystemMessage) are calls on this sub-object.
+[[fact]]
+key = "udp.pc.social_component_name"
+value = "SocialSystemComponent"
+source = "docs/phase-1/blockers.md class checksum table: sub-object `SocialSystemComponent` of the local controller, checksum 0xa012a0a3 (catalog/udp/classes/social_system_component_c.toml), c2s frame 1544, s2c frame 1547 of zone-20261204-141121-multi; prototype docs/pc-rpc-sequence.md row 1547/1548 (sub-object 141898 SocialSystemComponent)"
+status = "verified"
+
+[[fact]]
+key = "udp.pc.helper_component_name"
+value = "CharacterHelperComponent"
+source = "the object name both sides export for the controller's helper sub-object (c2s frame 1911, s2c frame 1917 of the 2026-12-04 capture, docs/phase-1/blockers.md; every ServerGetStatus and ClinetGetStatus of the six captures of 2026-12-06, 2026-12-10 and 2026-12-12)"
+status = "verified"
+
+# The text before the zone name and channel of the zone-entry system message.
+[[fact]]
+key = "udp.zone_entry_message_prefix"
+value = "You have entered "
+source = "official session capture zone-20261204-141121-multi frame 1547: Client_ReceiveSystemMessage(Alert, \"You have entered Dorion 1\") in the reply to AuthorizeEnterGame, between ClientSetViewTarget and Client_LoadPlayer (246 parameter bits, golden ro-protocol::phase2_udp_golden); the zone name and channel are the SetZoneName text of the same reply (K136, G-P3-24)"
+status = "verified"
+
+# --- Level NPCs (Task 35) -----------------------------------------------------------------------
+# The default sub-object every placed NPC_C carries (property BehaviorComponent of BP_NPC_Base_C):
+# the NPC's open exports it under the actor and writes an empty content block for it.
+[[fact]]
+key = "udp.npc.behavior_component_name"
+value = "BehaviorComponent"
+source = "prototype docs/RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: ObjectProperty BehaviorComponent (obj_class BP_BehaviorComponent_C) of BP_NPC_Base_C, the super of NPC_C; pcap zone-20261204-141121-multi: every NPC_C open exports BehaviorComponent with the NPC actor as its outer and carries a stably named sub-object block for it (frames 1693, 1720, 1724, 1930, 2107, 2113; tests/golden/2026-12-04/udp-bunches.jsonl, prototype data/level-actor-opens.jsonl)"
+status = "verified"
+
+[[fact]]
+key = "udp.npc.behavior_component_class"
+value = "BP_BehaviorComponent_C"
+source = "prototype docs/RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl: obj_class of the BehaviorComponent property of BP_NPC_Base_C (no subclass in the dump); its exports in the NPC_C opens carry the class checksum 0xcaaaee3e of catalog/udp/classes/bp_behavior_component_c.toml (frames 1693-2113)"
+status = "verified"
+
+# bProxyIsCharacterMovementActive of a placed NPC: ACharacter::PreReplication copies
+# CharacterMovement->IsActive(); the NPC's movement component is active.
+[[fact]]
+key = "udp.npc.character_movement_active"
+value = true
+source = "pcap zone-20261204-141121-multi: 7 of 7 NPC_C opens send bProxyIsCharacterMovementActive 1 (frames 1693, 1720, 1724, 1930, 2107, 2113; prototype data/world-actor-repstate.jsonl); UE 5.8.2 Engine/Private/Character.cpp ACharacter::PreReplication"
+status = "observed"
+
+# bProxyIsCharacterMovementActive of a player's pawn as another connection sees it (a simulated
+# proxy; the condition is simulated_only, so the own pawn's open never carries it): ACharacter::
+# PreReplication copies CharacterMovement->IsActive(); the pawn's movement component is active.
+[[fact]]
+key = "udp.pawn.character_movement_active"
+value = true
+source = "pcap zone-20261204-141121-multi: 49 of 49 remote ModularPlayerCharacter_C opens (RemoteRole SimulatedProxy) send bProxyIsCharacterMovementActive 1, zone-full-20261204-194822: 2 of 2 (prototype data/pcap-actor-opens-walk.jsonl); UE 5.8.2 Engine/Private/Character.cpp ACharacter::PreReplication. Phase 2 Task 19"
+status = "observed"
+
+# ReplicatedMovementMode of a player's pawn as another connection sees it (EMovementMode name):
+# the server models no falling or flying player (positions travel over TCP 0x02), so the pawn walks.
+[[fact]]
+key = "udp.pawn.movement_mode"
+value = "MOVE_Walking"
+source = "pcap zone-20261204-141121-multi: 49 of 49 remote ModularPlayerCharacter_C opens send ReplicatedMovementMode 1 = MOVE_Walking, zone-full-20261204-194822: 2 of 2 (prototype data/pcap-actor-opens-walk.jsonl); UE 5.8.2 Engine/Private/Character.cpp ACharacter::PreReplication (CharacterMovement->PackNetworkMovementMode()). Phase 2 Task 19"
+status = "observed"
+
+# ReplicatedMovementMode of a placed NPC (EMovementMode name; no custom mode): the NPC stands on
+# the ground, UCharacterMovementComponent::DefaultLandMovementMode.
+[[fact]]
+key = "udp.npc.movement_mode"
+value = "MOVE_Walking"
+source = "pcap zone-20261204-141121-multi: 7 of 7 NPC_C opens send ReplicatedMovementMode 1 = MOVE_Walking (frames 1693, 1720, 1724, 1930, 2107, 2113; prototype data/world-actor-repstate.jsonl); UE 5.8.2 Engine/Private/Character.cpp ACharacter::PreReplication (CharacterMovement->PackNetworkMovementMode()), Engine/Classes/GameFramework/CharacterMovementComponent.h DefaultLandMovementMode MOVE_Walking"
+status = "observed"
+
+# ClientEnableNetworkVoice(bEnable) of PostLogin: the zone has no voice chat.
+[[fact]]
+key = "udp.join.network_voice_enabled"
+value = false
+source = "pcap zone-20261204-141121-multi frame 1450: ClientEnableNetworkVoice bEnable 0 (prototype data/rpc-value-matrix.json)"
+status = "observed"
+
+# The rotation ClientSetRotation sends at the restart ("zero": FRotator::ZeroRotator) and its
+# bResetCamera (AGameModeBase::FinishRestartPlayer passes true).
+[[fact]]
+key = "udp.join.restart_rotation"
+value = "zero"
+source = "pcap zone-20261204-141121-multi frame 1484: ClientSetRotation NewRotation compressed shorts 0,0,0 while the pawn faces yaw 167.34 (prototype docs/rpc-value-matrix.md ClientSetRotation)"
+status = "observed"
+
+[[fact]]
+key = "udp.join.restart_reset_camera"
+value = true
+source = "UE 5.8.2 Engine/Private/GameModeBase.cpp AGameModeBase::FinishRestartPlayer (ClientSetRotation(..., true)); pcap frame 1484 bResetCamera 1"
+status = "verified"
+
+# FViewTargetTransitionParams defaults of ClientSetViewTarget (possession and ServerVerifyViewTarget).
+[[fact]]
+key = "udp.view_target.blend_time_s"
+value = 0.0
+source = "UE 5.8.2 Engine/Classes/Camera/PlayerCameraManager.h FViewTargetTransitionParams BlendTime(0.f); pcap frames 1484 and 1547 BlendTime 0"
+status = "verified"
+
+[[fact]]
+key = "udp.view_target.blend_function"
+value = "VTBlend_Cubic"
+source = "UE 5.8.2 Engine/Classes/Camera/PlayerCameraManager.h FViewTargetTransitionParams BlendFunction(VTBlend_Cubic); pcap frames 1484 and 1547 BlendFunction 1"
+status = "verified"
+
+[[fact]]
+key = "udp.view_target.blend_exp"
+value = 2.0
+source = "UE 5.8.2 Engine/Classes/Camera/PlayerCameraManager.h FViewTargetTransitionParams BlendExp(2.f); pcap frames 1484 and 1547 BlendExp 2"
+status = "verified"
+
+[[fact]]
+key = "udp.view_target.lock_outgoing"
+value = false
+source = "UE 5.8.2 Engine/Classes/Camera/PlayerCameraManager.h FViewTargetTransitionParams bLockOutgoing(false); pcap frames 1484 and 1547 bLockOutgoing 0"
+status = "verified"
+
+# --- Relevancy (Phase 2 Task 16) ----------------------------------------------------------------
+# The engine's relevancy values of the replicated classes the interest management of an instance
+# sees (spec 9.5, K113 Q4; ro_game::instance::InterestRadii takes the radius as the square root of
+# net_cull_distance_sq). Values of the class default objects, read live from the client (R-01). They
+# belong to the build (R-PROTO-11): the build layer restates them
+# (catalog/builds/<build>/udp/facts.toml), and these base values are the ones of the first cataloged
+# build. Not read yet: the chat areas' CDOs (ChatAreaMaradon_C, ChatArea_Base_C; Phase 2 Task 8a).
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of ModularPlayerCharacter_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.always_relevant"
+value = false
+source = "class default object of ModularPlayerCharacter_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.only_relevant_to_owner"
+value = false
+source = "class default object of ModularPlayerCharacter_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_update_frequency"
+value = 5.0
+source = "class default object of ModularPlayerCharacter_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_priority"
+value = 3.0
+source = "class default object of ModularPlayerCharacter_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of MMOPlayerState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.always_relevant"
+value = false
+source = "class default object of MMOPlayerState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.only_relevant_to_owner"
+value = true
+source = "class default object of MMOPlayerState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_update_frequency"
+value = 2.0
+source = "class default object of MMOPlayerState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_priority"
+value = 3.0
+source = "class default object of MMOPlayerState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.npc_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object of NPC_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.npc_c.always_relevant"
+value = false
+source = "class default object of NPC_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.npc_c.only_relevant_to_owner"
+value = false
+source = "class default object of NPC_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.npc_c.net_update_frequency"
+value = 5.0
+source = "class default object of NPC_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.npc_c.net_priority"
+value = 3.0
+source = "class default object of NPC_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); build-specific, restated by the build layer"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object Default__BP_NPC_Base_C, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17); build-specific, restated by the build layer"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_update_frequency"
+value = 5.0
+source = "class default object Default__BP_NPC_Base_C, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17); build-specific, restated by the build layer"
+status = "verified"
+
+# MinNetUpdateFrequency of the class default object: the update rate an actor that changes nothing falls back to, per second.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.min_net_update_frequency"
+value = 2.0
+source = "class default object Default__BP_NPC_Base_C, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17); build-specific, restated by the build layer"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_priority"
+value = 3.0
+source = "class default object Default__BP_NPC_Base_C, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17); build-specific, restated by the build layer"
+status = "verified"
+
+# bNetLoadOnClient of the class default object: false, so a spawned NPC is a dynamic actor (opened with spawn information, closed by a plain close bunch, never a destruction info; R3-05, G-P3-21).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_load_on_client"
+value = false
+source = "class default object Default__BP_NPC_Base_C, read live from our own client (UE5CEDumper, docs/phase-3/blockers.md R3-05; Phase 3 Task 17); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class: false, a spawned NPC is relevant by distance (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.always_relevant"
+value = false
+source = "the captures (ro-pcap walk-zone, Phase 3 Tasks 15a and 17): 139 of 139 closed BP_NPC_Base_C channels close with reason Relevancy as the player moves away (docs/phase-3/observation-offline.md §6), so the class is not always relevant; build-specific, restated by the build layer"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a spawned NPC sees it (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.only_relevant_to_owner"
+value = false
+source = "the captures (ro-pcap walk-zone, Phase 3 Tasks 15a and 17): every captured monster channel is opened for the observing player, who owns no monster (579 opens in the six zone sessions of phase3-official-20261212-173003, 30 in proxy-20261206-195717), so the class is not relevant to its owner only; build-specific, restated by the build layer"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_cull_distance_sq"
+value = 225000000
+source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetCullDistanceSquared = 225000000.0f, 150 m) for the DropBox_C class default object until a live read of Default__DropBox_C (Phase 3 Task 30); build-specific, restated by the build layer"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_update_frequency"
+value = 100.0
+source = "not read (G-P3-37): the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the DropBox_C class default object until a live read of Default__DropBox_C (Phase 3 Task 30); build-specific, restated by the build layer"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a loot box is relevant by distance (Phase 3 Task 30).
+[[fact]]
+key = "udp.relevancy.drop_box_c.always_relevant"
+value = false
+source = "the captures (ro-pcap walk-zone, Phase 3 Task 30): DropBox_C channels of the official session 2026-12-12 close with reason Relevancy as the player moves away (official-session-mining.md 12), so the class is not always relevant; build-specific, restated by the build layer"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a loot box sees it (Phase 3 Task 30).
+[[fact]]
+key = "udp.relevancy.drop_box_c.only_relevant_to_owner"
+value = false
+source = "the captures (ro-pcap walk-zone, Phase 3 Task 17): the 117 box opens of the official session 2026-12-12 include boxes of other players (OwnerParty 299, 305, 389), so the class is not relevant to its owner only; build-specific, restated by the build layer"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.pet_c.net_cull_distance_sq"
+value = 64000000
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), which a Blueprint child inherits unless it overrides it, until a live read of Default__Pet_C (Phase 4 Task 13); build-specific, restated by the build layer"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.pet_c.net_update_frequency"
+value = 5.0
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency), until a live read of Default__Pet_C (Phase 4 Task 13); build-specific, restated by the build layer"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a pet is relevant by distance (Phase 4 Task 13).
+[[fact]]
+key = "udp.relevancy.pet_c.always_relevant"
+value = false
+source = "the captures (ro-pcap walk-zone, docs/phase-4/re-mount-pet.md section 24): every closed Pet_C channel closed with reason Relevancy, so the class is not always relevant; build-specific, restated by the build layer"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a pet sees it (Phase 4 Task 13).
+[[fact]]
+key = "udp.relevancy.pet_c.only_relevant_to_owner"
+value = false
+source = "the captures (docs/phase-4/re-mount-pet.md section 24): 40 captured Pet_C channels are pets of other players than the observing one, so the class is not relevant to its owner only; build-specific, restated by the build layer"
+status = "observed"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_cull_distance_sq"
+value = 225000000
+source = "class default object of MerchantProxyLite_C, read live from the client (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.always_relevant"
+value = false
+source = "class default object of MerchantProxyLite_C, read live from the client (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes); build-specific, restated by the build layer"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object: replicated to its owning connection only.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.only_relevant_to_owner"
+value = false
+source = "class default object of MerchantProxyLite_C, read live from the client (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes); build-specific, restated by the build layer"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_update_frequency"
+value = 100.0
+source = "class default object of MerchantProxyLite_C, read live from the client (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes); build-specific, restated by the build layer"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_priority"
+value = 1.0
+source = "class default object of MerchantProxyLite_C, read live from the client (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.social_game_state_c.always_relevant"
+value = true
+source = "class default object of SocialGameState_C, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); its other relevancy values were not read (an always-relevant actor is never culled); build-specific, restated by the build layer"
+status = "verified"
+
+# bAlwaysRelevant of the class default object: relevant to every connection at any distance.
+[[fact]]
+key = "udp.relevancy.world_settings.always_relevant"
+value = true
+source = "class default object of WorldSettings, read live from the client (Phase 2 RE Task 3, R-01: docs/phase-2/re/R-01-15-relevancy.md); its other relevancy values were not read (an always-relevant actor is never culled); build-specific, restated by the build layer"
+status = "verified"
+
+# ChannelSpesificRulesData.ChannelId the official server sends, in every zoneChannelInfo row and in
+# CurrentChannelSpesificRules: always 1, whatever the channel (its meaning is open).
+[[fact]]
+key = "udp.channel_rules.channel_id"
+value = 1
+source = "official session 2 (captures/session2-game.pcapng walked by ro-pcap walk-zone, Phase 2 Task 16b; docs/phase-2/blockers.md R-06 #2): every zoneChannelInfo row carries ChannelId 1 (Dorion 1 frame 158, Dorion 2 frames 5670 and 5737, Lunaskar Kingdom 1 frame 8099) and CurrentChannelSpesificRules.ChannelId is 1 on Dorion 2 too; not the channel's index; what it means is open (struct ChannelSpesificRulesData.ChannelId)"
+status = "observed"
+
+# BeaconTeleportUser.ZoneKanalID the official server sends in TeleportUserSucces: 1 in both
+# captured changes, also the one to channel 2 (its meaning is open; it is not the destination
+# channel).
+[[fact]]
+key = "udp.teleport.zone_kanal_id"
+value = 1
+source = "official session 2 (captures/session2-game.pcapng walked by ro-pcap walk-zone, Phase 2 Task 16b; docs/phase-2/blockers.md R-05 #3): TeleportUserSucces frames 5314 (to Dorion 2) and 7990 (to Lunaskar Kingdom 1) both carry ZoneKanalID 1 (struct BeaconTeleportUser.ZoneKanalID)"
+status = "observed"
+
+# --- Gold and the NPC shop (Phase 3 Task 23) ------------------------------------------------------
+# ChangeGoldClinetSend.Type is a plain byte (no Enum pointer, live-read batch R3-11); the official
+# server sends 1 with every purchase and gate cost, 2 with every sale and 3 with every gold pick-up.
+# Its client meaning is not EGoldLogType (Gain 0, Loss 1, Default 2), so the values are kept as
+# observed codes.
+
+# ChangeGoldClinetSend.Type of gold spent: a purchase or a gate cost.
+[[fact]]
+key = "udp.gold_change.type_spent"
+value = 1
+source = "official session 2026-12-12 (docs/phase-3/official-session-mining.md section 11): Type 1 with both purchases (newGold 2 and 200) and with every gate and zone change cost (5000, 7000, 12000)"
+status = "observed"
+
+# ChangeGoldClinetSend.Type of gold paid for a sale.
+[[fact]]
+key = "udp.gold_change.type_sale"
+value = 2
+source = "official session 2026-12-12 (docs/phase-3/official-session-mining.md section 11): Type 2 with all three sales (newGold not sent for the two arrow sales worth 0, 129,600 for the Falchion)"
+status = "observed"
+
+# ChangeGoldClinetSend.Type of gold picked up from a loot box.
+[[fact]]
+key = "udp.gold_change.type_loot"
+value = 3
+source = "official session 2026-12-12 (docs/phase-3/official-session-mining.md section 12; tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): Type 3 with each of the 18 gold pick-ups, newGold the box's gold entry"
+status = "observed"
+
+# OpenLootContainer: the SlotNumber of a box entry the player may take (an InventorySlotInfo that is no inventory slot).
+[[fact]]
+key = "udp.loot.offered_entry_slot_number"
+value = -1
+source = "official session 2026-12-12 (tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): SlotNumber -1, SerialNum 0 and bFlag 0 in all 22 offered entries of the 38 OpenLootContainer calls; a taken entry is the empty InventorySlotInfo (all zero, 14 entries)"
+status = "observed"
+
+# ClientReceiveLoot.Picket of an item picked up from a loot box.
+[[fact]]
+key = "udp.loot.picket_of_a_pick_up"
+value = true
+source = "official session 2026-12-12 (tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): Picket true in the three ClientReceiveLoot of the three looted items, false in the two of the purchases; its meaning is read from the name only (the received item was picked up), K69"
+status = "observed"
+
+# InitNpcClinet.NpcType of a merchant: the client opens its shop window for it.
+[[fact]]
+key = "udp.npc_type.merchant"
+value = 22
+source = "docs/data/tables/npc_stat.md column npc_type (NpcTable.m_tNpcType sent in InitNpcClinet; 22 merchant, verified): the weapon and armour merchants of Dorion (Adrian, Groth, Marcus, Draga, Shael, Sylas, Ruknar, Jaden; npc_shop_item.md 2c)"
+status = "verified"
+
+# InitNpcClinet.NpcType of a potion merchant: the client opens its shop window for it.
+[[fact]]
+key = "udp.npc_type.potion_merchant"
+value = 21
+source = "docs/data/tables/npc_stat.md column npc_type (21 potion merchant, verified): Althea and Grishka of Dorion, selling group 253 (npc_shop_item.md 2c)"
+status = "verified"
+
+# InitNpcClinet.NpcType of a banker: the client opens the bank window for it and the server serves the bank
+# requests at it only.
+[[fact]]
+key = "udp.npc_type.banker"
+value = 31
+source = "ServerBankaIslem_Impl 0x1457B6A70 (pawn vtable +0xA38) and BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): the NPC of the request needs +0xF04 == 0x1F; docs/data/tables/npc_stat.md column npc_type (31: the [Bank] NPCs)"
+status = "verified"
+
+# --- Bags (Phase 4 Task 7; docs/phase-4/re-bags.md) ----------------------------------------------
+# ServerBagProcess_Impl is the official server's handler of c2s ServerBagProcess (0x1457B52A0, pawn
+# vtable +0xF08, decompiled with Ghidra 2026-12-19). Its refusal texts are FText literals of the
+# namespace "MMONativePlayer", keys ServerBagProcess_Log01..24, each passed with the arguments
+# (16 ErrorMsg, text, 2 Error, false, 2 Item) to a call whose body is stripped from the client
+# build; those arguments are the fields of s2c 0x27/0x15 write_log_from_server in their order, so the
+# server sends the text there (the carrier is guessed, docs/phase-3/guessed-values.md).
+
+# Slots per bag tab: BagsArray index = SourceBagTab * 25 + slot, tab 0 at 0.
+[[fact]]
+key = "udp.bag.tab_slots"
+value = 25
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 2: TargetSlotIndex must lie in [SourceBagTab * 0x19, SourceBagTab * 0x19 + 0x19); Inventoryv2_C.loadBagsItems (cooked BP, disk 0x15f5c): SlotBegin = tabIndex * SlotCount; live read 2026-12-19: BagsArray (pawn +0x11D8) holds 100 entries (docs/phase-4/re-bags.md)"
+status = "verified"
+
+# The highest bag tab: a SourceBagTab above it is ignored without an answer.
+[[fact]]
+key = "udp.bag.last_tab"
+value = 3
+source = "ServerBagProcess_Impl 0x1457B52A0: `if (3 < SourceBagTab) goto cleanup` before every operation (unsigned compare: a negative tab is ignored as well); InventoryBags_C has four tab buttons (docs/phase-4/re-bags.md)"
+status = "verified"
+
+# The item number of a Bag Expansion (ITEMBASE 700011001, Slot 17, Duration 720): worn in
+# equipment slot 19 (COSP_BAG1), or 20 (COSP_BAG2) when 19 is taken; it opens tab 0 or tab 1.
+[[fact]]
+key = "udp.bag.expansion_item"
+value = 700011001
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 3: item number 0x29B951F9 (= 700011001) -> EquipmentArray[0x13], or [0x14] when [0x13] holds an item; data/builds/2026-12-04 dump_ram_ITEMBASE: Num 700011001 \"Bag Expansion\", Duration 720"
+status = "verified"
+
+# The item number of a Material Bag (ITEMBASE 700012001): worn in equipment slot 23 (COSP_BAG3); it
+# opens tab 2, which takes stackable items only.
+[[fact]]
+key = "udp.bag.material_expansion_item"
+value = 700012001
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 3: item number 0x29B955E1 (= 700012001) -> EquipmentArray[0x17]; operation 2 into tab 2 refuses a non-stackable item (ServerBagProcess_Log11); dump_ram_ITEMBASE: Num 700012001 \"Material Bag\", Duration 720"
+status = "verified"
+
+# The item number of a Crafted Bag (ITEMBASE 700013001): worn in equipment slot 36 (COSP_BAG4); it
+# opens tab 3.
+[[fact]]
+key = "udp.bag.crafted_expansion_item"
+value = 700013001
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 3: item number 0x29B959C9 (= 700013001) -> EquipmentArray[0x24]; dump_ram_ITEMBASE: Num 700013001 \"Crafted Bag\", Duration 720"
+status = "verified"
+
+# Seconds per hour of a bag expansion's Duration: the worn bag expires Duration * 3600 seconds after it
+# is put on.
+[[fact]]
+key = "udp.bag.expansion_seconds_per_duration"
+value = 3600
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 3: EquipmentArray[slot].ExpirationTime = InventoryArray[SourceSlotIndex].Duration * 0xE10 + now; InventoryBags_C shows that ExpirationTime as the bag's rental date (BagRentalTime, disk 0x1884)"
+status = "verified"
+
+# TargetSlotIndex of a ClinetBagProcess with operation 4 (BagItemRemove): the client clears the bag slot
+# SourceSlotIndex only for this target.
+[[fact]]
+key = "udp.bag.remove_target_slot"
+value = -1
+source = "ClinetBagProcess_Implementation 0x145780110 operation 4: `if (TargetSlotIndex != -1) return`, then BagsArray[SourceSlotIndex] is set to the empty entry and the tab is redrawn (docs/phase-4/re-bags.md). That the official server sends it when an item expires is guessed (K191, docs/phase-3/guessed-values.md)"
+status = "verified"
+
+# The refusal texts of ServerBagProcess_Impl (0x1457B52A0), as the binary holds them (the double space
+# of the index text included).
+[[fact]]
+key = "udp.bag.text.item_not_found"
+value = "Item number not found!"
+source = "ServerBagProcess_Log02 (operation 1) and ServerBagProcess_Log10 (operation 2): the item row of the source item is not found; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.amount_not_equal"
+value = "Amount not equal!"
+source = "ServerBagProcess_Log03 (operation 1) and ServerBagProcess_Log12 (operation 2): Amount above the source stack; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.too_heavy"
+value = "Item weight is too much!"
+source = "ServerBagProcess_Log04 (operation 1): carried weight + item weight * Amount above the maximum, or no inventory slot takes the item (FUN_145785750 returns -1); ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.item_not_equal"
+value = "Item number not equal!"
+source = "ServerBagProcess_Log05 (operation 1) and ServerBagProcess_Log13 (operation 2): the target slot holds another item (operation 2 also compares bFlag and ExpirationTime); ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.max_amount"
+value = "Max Amount!"
+source = "ServerBagProcess_Log06 (operation 1) and ServerBagProcess_Log14 (operation 2): the merged stack would pass 9999; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.only_empty_slot"
+value = "Item only empty slot!"
+source = "ServerBagProcess_Log07 (operation 1) and ServerBagProcess_Log15 (operation 2): a non-stackable item onto a filled slot of its kind; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.slot_error"
+value = "Slot Error!"
+source = "ServerBagProcess_Log08 (operation 1: the inventory already holds a stack of the item, 0x14577C8B0 with count 1) and ServerBagProcess_Log16 (operation 2: the target tab already holds the item); ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.index_not_correct"
+value = "Your  item's index is not correct #1"
+source = "ServerBagProcess_Log09 (operation 1) and ServerBagProcess_Log17 (operation 2): a slot index outside BagsArray or InventoryArray; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.stackable_only"
+value = "You can put only stackable items in this bag."
+source = "ServerBagProcess_Log11 (operation 2 into tab 2, the material bag): a non-stackable item; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.expansion_full"
+value = "Couldn't use Bag Expansion! Slot's are full. #1"
+source = "ServerBagProcess_Log18 (operation 3): a Bag Expansion while equipment slots 19 and 20 both hold one; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.material_expansion_full"
+value = "Couldn't use Material Bag Expansion! Slot's are full. #2"
+source = "ServerBagProcess_Log19 (operation 3): a Material Bag while equipment slot 23 holds one; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.crafted_expansion_full"
+value = "Couldn't use Crafted Bag Expansion! Slot's are full. #3"
+source = "ServerBagProcess_Log20 (operation 3): a Crafted Bag while equipment slot 36 holds one; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.unknown_expansion"
+value = "Unknown Bag Expansion init error! #1"
+source = "ServerBagProcess_Log21 (operation 3): the inventory slot holds none of the three bag expansions (an empty slot included); ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.bad_item"
+value = "Bad Item #1"
+source = "ServerBagProcess_Log22 (operation 3): the equipment slot does not hold the bag after the equip call (FUN_1457BD7F0); ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+[[fact]]
+key = "udp.bag.text.invalid_item_slot"
+value = "Invalid Item Slot! #3"
+source = "ServerBagProcess_Log24 (operation 3): SourceSlotIndex outside InventoryArray; ServerBagProcess_Impl 0x1457B52A0"
+status = "verified"
+
+# --- Item upgrade (Phase 4 Task 11b; docs/phase-4/re-upgrade.md) ------------------------------
+# ServerUprageItemBp.Type: the real upgrade and the preview (docs/phase-4/upgrade-parity.md section 6).
+[[fact]]
+key = "udp.upgrade.type_commit"
+value = 1
+source = "AnvilUprageUI_C (cooked Blueprint): the Confirm button sets UprageType 1 (ubergraph 0x139E); the server half of ServerUprageItemBp (ModularPlayerCharacter_C ubergraph 0x250BD) answers a success with ClinetUprageItemSonuc for 1 only; Q-UP-10 (docs/phase-4/RE-queue.md): one of exactly two call sites, reached only after the OK of its dialog"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.type_preview"
+value = 2
+source = "AnvilUprageUI_C: the Preview button sets UprageType 2 (ubergraph 0x1132), and SendUpragePacket sends a literal 2 for an item in the preview slot; the server half answers it with ClinetUprageItemPreview; Q-UP-10 (docs/phase-4/RE-queue.md): the other call site, sent at once; no further value or caller exists"
+status = "verified"
+
+# ShowAnvilFx.succes.
+[[fact]]
+key = "udp.upgrade.anvil_fx_fail"
+value = 0
+source = "Bp_Anvil_C.ClinetAnvillFx (cooked Blueprint): 0 plays FXFailed; the server half of ServerUprageItemBp sends it with a failure (docs/phase-4/RE.md P4-RE-11)"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.anvil_fx_success"
+value = 1
+source = "the server half of ServerUprageItemBp sends it with a committed success; captured 4 times (phase3-anvil-20261212-203244, frames 13865, 14080, 14233, 14428)"
+status = "observed"
+
+# What an upgrade adds to the current second for its cooldown stamp.
+[[fact]]
+key = "udp.upgrade.cooldown_s"
+value = 1
+source = "the relic executor 0x1457BA9D0 (pawn +0x2C38): an upgrade is refused while the server's whole game seconds are at most the stamp, and stamps the current second + 1; the 4 captured anvil effects are 1.88 to 2.34 s apart, although the client's text says 'You can make upgrade every 3 seconds.'"
+status = "verified"
+
+# How far an upgrade's anvil may be from the player, in cm (3D, the two actors' locations; K197).
+[[fact]]
+key = "udp.upgrade.anvil_range_cm"
+value = 1500
+source = "Bp_Anvil_C ExecuteUbergraph_Bp_Anvil (cooked Blueprint, m0x307 and m0x49d): selecting and using the anvil is refused when VSize(anvil location - pawn location) is greater than 1500.0 ('Too far from the selected target.'); the server uses the same bound (docs/data/tables/map_anvil.md)"
+status = "verified"
+
+# Free weight units an upgrade needs.
+[[fact]]
+key = "udp.upgrade.free_weight"
+value = 10
+source = "the relic executor 0x1457BA9D0: m_sMaxWeight (+0x129C) must be at least m_sItemWeight (+0x12A0) + 10"
+status = "verified"
+
+# The scrolls and boosters whose item number decides what an upgrade does (docs/data/tables/upgrade_rate.md section 7).
+[[fact]]
+key = "udp.upgrade.item.refinement_scroll"
+value = 379256000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Refinement Scroll'; getItemUpgradeCostPrice 0x14574CCB0 prices it for +7 to +10"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.refined_upgrade_scroll"
+value = 379257000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Refined Item Upgrade Scroll'; getItemUpgradeCostPrice prices it for the refined classes"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.restoration_scroll"
+value = 379261000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Restoration Scroll'; getItemUpgradeCostPrice prices it at sub grade 1 only"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.arcana_scroll"
+value = 810411200
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Arcana Scroll'; IsItemUpgradeBooster"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.guaranteed_scroll"
+value = 810419000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Guaranteed item upgrade scroll'; IsItemUpgradeBooster"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.lucky_charm"
+value = 379258000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Lucky Charm'; IsItemRebitUpgradeBooster; BoosterItemNum of every relic and Nyra recipe"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.guaranteed_refined_scroll"
+value = 810420000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Guaranteed refinement upgrade scroll'; IsItemRebitUpgradeBooster"
+status = "verified"
+
+[[fact]]
+key = "udp.upgrade.item.relic_pass_coupon"
+value = 810421000
+source = "content.item (build 2026-12-04, dump_ram_ITEMEXT) 'Guaranteed relic upgrade scroll'; the immediate 0x304E0B08 of the relic executor 0x1457BA9D0"
+status = "verified"
+
+# --- The bank (Phase 4 Task 8; docs/phase-4/re-bank.md) -------------------------------------------
+# ServerBankaIslem_Impl (0x1457B6A70) and BankaGoldIslemServer_Impl (0x14577B930) are the official
+# server's handlers, decompiled with Ghidra 2026-12-20. The refusal texts are FText literals of the
+# namespace "MMONativePlayer", keys ServerBankaIslem_Log01..23, passed with the same arguments as the
+# bag texts above, so they ride s2c 0x27/0x15 too (the carrier is guessed).
+
+# The farthest a player may stand from the banker, in cm (3D).
+[[fact]]
+key = "udp.bank.range_cm"
+value = 1000
+source = "ServerBankaIslem_Impl 0x1457B6A70 (pawn vtable +0xA38) and BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): the squared distance of the two actors must not pass 1000000.0"
+status = "verified"
+
+# Slots of one page of the bank window: a deposit looks for a place on the page of the wished slot first.
+[[fact]]
+key = "udp.bank.page_slots"
+value = 32
+source = "FUN_145787140 (the stack search of ServerBankaIslem_Impl): BankSlotIndex >> 5 gives the page, the page is searched before the whole bank; the single item search runs BankSlotIndex .. BankSlotIndex + 0x20 first"
+status = "verified"
+
+# ItemBase Kind of the costumes: a timed or rented costume may be put into the bank, no other timed or
+# rented item.
+[[fact]]
+key = "udp.bank.timed_item_kind"
+value = 252
+source = "ServerBankaIslem_Impl 0x1457B6A70 (pawn vtable +0xA38) operation 2: the refusals of bFlag 1 and of an ExpirationTime above 0 hold only while the item row's Kind (+0x34) is not 0xFC; data/builds/2026-12-04 dump_ram_ITEMBASE: the 204 rows of Kind 252 are costumes and capes"
+status = "verified"
+
+# The Type of a gold request and of its answer.
+[[fact]]
+key = "udp.bank.gold.refused"
+value = 0
+source = "BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): every refusal answers Type 0 with both balances as they are; the client shows 'You can't carry more gold' for it"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.gold.withdraw"
+value = 1
+source = "BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60): bType 1 moves gold from the bank to the character"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.gold.deposit"
+value = 2
+source = "BankaUI_C (cooked Blueprint, ubergraph 0x85a) sends GoldType 2 for a deposit; BankaGoldIslemServer_Impl 0x14577B930 (pawn vtable +0xC60) takes every bType but 1 for one and echoes it; the client shows 'coins were deposited' for 2"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.far_npc"
+value = "Far NPC"
+source = "ServerBankaIslem_Log03: the player stands more than 1000 cm from the banker; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.busy"
+value = "You are busy right now!"
+source = "ServerBankaIslem_Log04: the player is busy with another service; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.bank_index"
+value = "Your bank item's index is not correct"
+source = "ServerBankaIslem_Log05, Log14, Log15, Log16 and Log17: a slot index outside BankaArray (Log17: outside InventoryArray, with the same text); ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.bag_index"
+value = "Your bag item's index is not correct"
+source = "ServerBankaIslem_Log06 (operation 0): the target slot is outside InventoryArray; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.count"
+value = "Your inventory item count is not correct"
+source = "ServerBankaIslem_Log07 (operation 0) and Log20 (operation 2): Amount above the source stack; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.item_not_found"
+value = "Item number not found!"
+source = "ServerBankaIslem_Log08, Log09 (operation 0), Log18 and Log21 (operation 2): an empty source slot or an item without a row; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.too_heavy"
+value = "Item weight is too much!"
+source = "ServerBankaIslem_Log10 (operation 0): carried weight + item weight * Amount above the maximum, or no inventory slot takes the item (FUN_145785750); ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.max_limit"
+value = "Item Max Limit!"
+source = "ServerBankaIslem_Log11 (operation 0): the pieces in the target inventory slot and Amount together pass 9999; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.inventory_full"
+value = "Your Inventory is full"
+source = "ServerBankaIslem_Log12 and Log13 (operation 0): no inventory slot is free; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.bad_slot"
+value = "Item Bad slot!"
+source = "ServerBankaIslem_Log19 (operation 2): the item may not be put into the bank (its bFlag, or a time limit); ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+[[fact]]
+key = "udp.bank.text.bank_full"
+value = "Your Bank is full"
+source = "ServerBankaIslem_Log22 and Log23 (operation 2): no bank slot takes the item; ServerBankaIslem_Impl 0x1457B6A70"
+status = "verified"
+
+# --- The item services beside the upgrade (Phase 4 Task 11c; docs/phase-4/re-item-services.md) -------
+
+# Client_CrossExchangeResult.ResultCode: the codes OnCrossExchangeResult (SocialSystemComponent_C) gives a
+# text of their own.
+[[fact]]
+key = "udp.cross_exchange.result.done"
+value = 0
+source = "SocialSystemComponent_C.OnCrossExchangeResult (cooked Blueprint, ubergraph 0xe3fb): refreshes the window and logs 'Cross Exchange process was successful.'"
+status = "verified"
+
+[[fact]]
+key = "udp.cross_exchange.result.too_soon"
+value = 1
+source = "OnCrossExchangeResult (ubergraph 0xe1ec): 'Please wait {delaysec} seconds. You can't use Cross Exchange quickly.', the seconds from MainItemID"
+status = "verified"
+
+[[fact]]
+key = "udp.cross_exchange.result.busy"
+value = 4
+source = "OnCrossExchangeResult (ubergraph 0xe187): 'You can't use Cross Exchange. (Character is busy)'"
+status = "verified"
+
+[[fact]]
+key = "udp.cross_exchange.result.not_equipable"
+value = 5
+source = "OnCrossExchangeResult (ubergraph 0xe11f): 'You can't Exchange this Item. (Can't equipable item)'"
+status = "verified"
+
+[[fact]]
+key = "udp.cross_exchange.result.not_enough_gold"
+value = 10
+source = "OnCrossExchangeResult (ubergraph 0xe059): 'Cross Exchange process failed - Not enough Gold!'"
+status = "verified"
+
+# Every other refusal: the client shows 2, 3, 7, 8, 9 and 12 with one text and the number. Which of them the
+# official server sends for which cause is not known; the lowest is taken.
+[[fact]]
+key = "udp.cross_exchange.result.unsuccessful"
+value = 2
+source = "OnCrossExchangeResult (ubergraph 0xddfd): 'Cross Exchange was unsuccessful {errcode}' for 2, 3, 7, 8, 9 and 12; the choice of 2 is ours"
+status = "guessed"
+
+# --- Player helper, the "ROW Assistant" (Phase 4 Task 33, docs/data/tables/character_helper.md) -------
+# The two items that add time, each for its Duration in hours (ITEMEXT_22: Magic Puppet 7, Power Up 3;
+# official patch notes 3.0.3: "Magic Puppet (7 hours)", "Power Up (3 hours)").
+[[fact]]
+key = "udp.helper.magic_puppet_item"
+value = 810413000
+source = "data/builds/2026-12-04 ITEMEXT_22: 810413000 'Magic Puppet', 'Adds auto-attack balance to the R.O.W. Assistant'; official patch notes 3.0.3"
+status = "verified"
+
+[[fact]]
+key = "udp.helper.power_up_item"
+value = 810411000
+source = "data/builds/2026-12-04 ITEMEXT_22: 810411000 'Power Up', 'Adds auto-attack balance to the R.O.W. Assistant'; official patch notes 3.0.3"
+status = "verified"
+
+[[fact]]
+key = "udp.helper.seconds_per_duration"
+value = 3600
+source = "ITEMEXT_22 Duration 7 and 3 beside the 7 and 3 hours of the official patch notes 3.0.3"
+status = "verified"
+
+# How long each kind of bought time may run in one daily period.
+[[fact]]
+key = "udp.helper.magic_puppet_daily_s"
+value = 64800
+source = "official forum guide 'R.o.w Assistant Guide' (thread 14051): Magic Puppet daily usage 18 hours; patch 5.0.0 said 15 (older)"
+status = "guessed"
+
+[[fact]]
+key = "udp.helper.power_up_daily_s"
+value = 21600
+source = "official forum guide 'R.o.w Assistant Guide' (thread 14051): Power Up daily usage 6 hours"
+status = "guessed"
+
+# The daily period starts at 22:00 of the server's clock, UTC+3 (K219 (5)): 19:00 UTC.
+[[fact]]
+key = "udp.helper.reset_local_s"
+value = 79200
+source = "AutomaticAttack_C 'Free charges reset daily (22:00 server time)' and 'Server Time UTC +3'; captured FreeBegin 2024-06-12 22:00:00 (player-helper.jsonl)"
+status = "verified"
+
+[[fact]]
+key = "udp.helper.server_utc_offset_s"
+value = 10800
+source = "AutomaticAttack_C 'Free charges reset daily ({1}:{2}0 Server Time UTC +3)'; patch notes 9.2.0 (22:00 Turkish time); decision K219 (5)"
+status = "verified"
+
+# The refusal texts of s2c 0x83.
+[[fact]]
+key = "tcp.player_helper.text_no_premium"
+value = "ROWA is unavailable for non-Premium and Elite Premium users."
+source = "all four captured s2c 0x83 records (player-helper.jsonl)"
+status = "verified"
+
+[[fact]]
+key = "tcp.player_helper.text_channel"
+value = "Auto Attack Disabled"
+source = "official forum guide (thread 14051): 'Auto Attack Disabled: a warning indicating that you cannot use ROWA in your current channel'; the exact record is not captured"
+status = "guessed"
+
+[[fact]]
+key = "tcp.player_helper.text_no_time"
+value = "Auto Attack Wait Minutes"
+source = "official forum guide (thread 14051): 'Auto Attack Wait Minutes: indicates that your daily usage duration has ended'; the exact record is not captured"
+status = "guessed"
+
+# `ClinetSendWebShop.code`: what the shop page is told about a sent order. The page also knows 1 (the item
+# cannot be sent to this server); every other number is shown as "error <code>".
+[[fact]]
+key = "udp.web_shop.send_result.sent"
+value = 0
+source = "the official shop page's own handler of the call, ue.interface.withdrawStatus(\"{ID}|{WebShop}|{code}\") (page saved 2026-12-20): 0 = sent; recorded on 2026-12-22 (the parameter is not sent, so 0)"
+status = "observed"
+
+[[fact]]
+key = "udp.web_shop.send_result.not_in_game"
+value = 11
+source = "the official shop page's own handler of the call, ue.interface.withdrawStatus(\"{ID}|{WebShop}|{code}\") (page saved 2026-12-20): 11 = \"make sure that you are in the game and your character is alive\""
+status = "verified"
+
+[[fact]]
+key = "udp.web_shop.send_result.no_room"
+value = 12
+source = "the official shop page's own handler of the call, ue.interface.withdrawStatus(\"{ID}|{WebShop}|{code}\") (page saved 2026-12-20): 12 = \"your inventory is full\""
+status = "verified"
+
+[[fact]]
+key = "udp.web_shop.send_result.too_heavy"
+value = 13
+source = "the official shop page's own handler of the call, ue.interface.withdrawStatus(\"{ID}|{WebShop}|{code}\") (page saved 2026-12-20): 13 = \"your inventory weight is at its maximum\""
+status = "verified"
+
+# Mounts and pets (Phase 4 Task 13, docs/phase-4/re-mount-pet.md). Right-clicking an inventory item of
+# these kinds opens the registration dialog Mount_Apply_Info, whose confirm button sends
+# ServerPlayerAnimalExchange((u8) slot index, item number).
+[[fact]]
+key = "udp.animal.pet_item_kind"
+value = 221
+source = "Inventoryv2_C.IsMountPets (cooked BP, Inventoryv2.uexp 0x147b6..0x14896): ItemTable.Kind == 223 || == 221 || == 222 -> MountApplyInfoShowUI(ItemNo, Index); data/builds/2026-12-04 ITEMEXT: the 71 items whose Effect1 is a MAGIC_TYPE18 skill of skillType 3 (pet) are Kind 221"
+status = "verified"
+
+[[fact]]
+key = "udp.animal.mount_item_kind"
+value = 222
+source = "Inventoryv2_C.IsMountPets (as udp.animal.pet_item_kind); ITEMEXT: the 79 items whose Effect1 is a MAGIC_TYPE18 skill of skillType 2 (mount) are Kind 222"
+status = "verified"
+
+# The third kind the dialog takes: 100 items (800550010 "Cheer" ...) whose Effect1 is an emote skill
+# (MAGIC_TYPE18 skillType 4). What the official server does with them is not known; they are refused.
+[[fact]]
+key = "udp.animal.other_item_kind"
+value = 223
+source = "Inventoryv2_C.IsMountPets (as udp.animal.pet_item_kind); ITEMEXT: Kind 223 holds the 100 emote items"
+status = "verified"
+
+# Kind of the items whose `Duration` counts uses (scrolls, potion packs; hours for a bag or a premium).
+[[fact]]
+key = "udp.item.uses_kind"
+value = 255
+source = "RobItemItemTable body 0x1457AF1B0: for an item row with Kind (+0x34) -1 (u8 255) the pieces taken come off Duration (+0xC), else off Amount (+0x4), and the slot is cleared below 1; UpdateInventoryNativeRobItemClinet body 0x1457C4900 writes its Amount into Duration for that kind alone"
+status = "verified"
+
+# Seconds per hour of a mount or pet item's Duration (720 for every one of them): the registered entry
+# ends Duration * 3600 seconds after the registration. Taken from the bag expansion's rule
+# (udp.bag.expansion_seconds_per_duration); the cash shop sells the mounts "for 30 days" (K200).
+[[fact]]
+key = "udp.animal.seconds_per_duration"
+value = 3600
+source = "ServerBagProcess_Impl 0x1457B52A0 operation 3 for bags (Duration * 0xE10 + now); for animals guessed by analogy: docs/data/tables/cash_shop_product_item.md 'Mount (30 days)' = Duration 720; docs/phase-3/guessed-values.md"
+status = "guessed"
+
+# How far from itself a pet goes for a box: decided by the user (K238 (4), which amends K202).
+[[fact]]
+key = "udp.pet.loot_range_cm"
+value = 6000
+source = "K238 (4): 60 m measured from the pet, as Pet_C.GetLootNpc scans (docs/phase-4/re-mount-pet.md section 8); a pet of the capture 2026-12-22 went 5412 cm"
+status = "verified"
+
+# How a pet moves and loots (Phase 4 Task 13): measured on 194 pick-ups of the user's own pet on the
+# official server (docs/phase-4/re-mount-pet.md section 24); what the measurement does not settle is ours.
+[[fact]]
+key = "udp.pet.follow_speed_cm_s"
+value = 750
+source = "capture 2026-12-22, build 2026-12-17: following without a box mostly 750 cm/s, range 404 to 1182"
+status = "observed"
+
+[[fact]]
+key = "udp.pet.catch_up_speed_cm_s"
+value = 1182
+source = "capture 2026-12-22, build 2026-12-17: the fastest following state; a pet far behind catches up faster, what sets its speed is guessed"
+status = "guessed"
+
+[[fact]]
+key = "udp.pet.fetch_speed_cm_s"
+value = 600
+source = "capture 2026-12-22, build 2026-12-17: 1303 of 1309 states of a pet on its way to a box"
+status = "observed"
+
+# A called pet comes out this far behind its owner.
+[[fact]]
+key = "udp.pet.spawn_distance_cm"
+value = 200
+source = "capture 2026-12-22, build 2026-12-17: straight behind the player in 5 of 7 summons (the others 468 and 51 cm, also behind)"
+status = "observed"
+
+# A following pet stops this near to its owner (horizontal).
+[[fact]]
+key = "udp.pet.follow_distance_cm"
+value = 250
+source = "official pets rest 234 to 437 cm from a standing owner (median 292, 23 stops, proxy-20261210-220526, docs/phase-4/re-mount-pet.md section 24)"
+status = "guessed"
+
+# A resting pet sets off once its owner is farther than this.
+[[fact]]
+key = "udp.pet.follow_start_cm"
+value = 500
+source = "guessed: just above the farthest rest seen from a standing owner, 437 cm (docs/phase-4/re-mount-pet.md section 24)"
+status = "guessed"
+
+# Beyond this distance the pet runs at the catch-up speed.
+[[fact]]
+key = "udp.pet.catch_up_distance_cm"
+value = 1500
+source = "guessed: no capture settles it"
+status = "guessed"
+
+# Beyond this distance the pet is placed beside its owner; it lies past the loot range, so a loot run
+# never ends by it.
+[[fact]]
+key = "udp.pet.leash_cm"
+value = 8000
+source = "guessed: past the pet's loot range (6000 from the pet), so a run from beside its owner never ends by it"
+status = "guessed"
+
+# This near to a box the pet stops and takes it.
+[[fact]]
+key = "udp.pet.take_distance_cm"
+value = 350
+source = "capture 2026-12-22, build 2026-12-17: the pick-up comes with the pet a median 304 cm from the box (95 % within 504, largest 591); a pet that already stands within 350 cm takes without a walk"
+status = "observed"
+
+# How long the pet stands at a box before it takes it.
+[[fact]]
+key = "udp.pet.take_delay_ms"
+value = 180
+source = "capture 2026-12-22, build 2026-12-17: about 0.18 s from standing within 350 cm of the box to the pick-up"
+status = "observed"
+
+# The Magical Looter (Phase 4 Task 31, docs/phase-4/re-mount-pet.md section 17): TyLooatMagic picks
+# up a whole box for a player who wears an item of this ITEMTABLE Slot code, within this range.
+[[fact]]
+key = "udp.magic_loot.item_slot_code"
+value = 13
+source = "guessed as the server's gate: ITEMTABLE (dump_ram_ITEMEXT_22.jsonl) 800751000 'Magical Looter' ('A magical hand helps you to loot items within 20m including pvp zones.') has Slot 13, the only item of any ITEMEXT table with that code; read worn at EquipmentArray 5 (Shoulder, the slot code 13 gives) on 2026-12-21; the client's own gate (the pawn's native CanCheckForLoot) was not read (docs/phase-3/guessed-values.md, P4 T31)"
+status = "guessed"
+
+[[fact]]
+key = "udp.magic_loot.range_cm"
+value = 3300
+source = "server body of TyLooatMagic (cooked MMOPlayerCharacter, ubergraph 0x113EF to 0x114FB, docs/phase-4/re-mount-pet.md section 23): Less_DoubleDouble(distance, 3300.0) of the pawn to the box or to its BoxOwnerNPC; the client (DropBox_C, 0x66D) asks up to 2000.0"
+status = "verified"
+# Player trade (Phase 4 Task 10, docs/phase-4/re-player-trade.md).
+[[fact]]
+key = "udp.trade.request_range_cm"
+value = 1000
+source = "MMOPlayerCharacter_C SendServerTradeTarget (cooked Blueprint, entry 68018): refused when the distance of the two pawns is 1000.0 or more (Less_DoubleDouble at disk 0x2c75d); the open trade keeps the same limit (guessed: no check of an open trade was found)"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.refused_item_a"
+value = 810410700
+source = "ServerTradeItem_Impl 0x1457B9E70 and the client check 0x1457B9C90: this item number is refused (0x304DE2CC)"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.refused_item_b"
+value = 810410800
+source = "ServerTradeItem_Impl 0x1457B9E70 and the client check 0x1457B9C90: this item number is refused (0x304DE330)"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.offer_slots"
+value = 12
+source = "ExchangeBegin 0x145783700: each side's offer has 12 slots; ServerTradeItem_Impl 0x1457B9E70 answers nothing when all are taken (docs/phase-4/re-player-trade.md)"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.side.refused"
+value = 0
+source = "ServerTradeGold_Impl 0x1457B9B70: Type 0 answers a refused gold offer"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.side.own"
+value = 1
+source = "ServerTradeGold_Impl 0x1457B9B70 and Trade_C TradeDecideUI: 1 names the receiving player's own offer or confirmation"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.side.partner"
+value = 2
+source = "ServerTradeGold_Impl 0x1457B9B70: 2 names the partner's offer; the same value for the partner's confirmation is guessed (ExchangeDecide has no body in the client)"
+status = "guessed"
+
+[[fact]]
+key = "udp.trade.cancel.own"
+value = 1
+source = "ExchangeCancel 0x145783850: ExchangeCancelClinetSend(1) to a player that cancels without a partner"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.cancel.partner"
+value = 2
+source = "ExchangeCancel 0x145783850: ExchangeCancelClinetSend(2) to the partner"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.cancel.request"
+value = 3
+source = "ExchangeWaitCancel 0x145783ED0 and ExchangeAgree 0x1457831A0: ExchangeCancelClinetSend(3) to both sides of a request that ends before the window opened"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.request_timeout_s"
+value = 30
+source = "guessed: the client shows the question without a time limit and the official limit is not in the client; a question nobody answers ends after this time (docs/phase-3/guessed-values.md, P4 T10)"
+status = "guessed"
+
+[[fact]]
+key = "udp.trade.request_cooldown_ms"
+value = 2000
+source = "guessed: no limit of the official server is in the client; one request per player in this time (docs/phase-3/guessed-values.md, P4 T10)"
+status = "guessed"
+
+[[fact]]
+key = "udp.trade.text.blocked"
+value = "Trade request has been blocked."
+source = "MMOPlayerCharacter_C SendServerTradeTarget (cooked Blueprint, entry 68018): ClinetWriteLogFromServer(16, ...) to the asker when the player asked refuses every request"
+status = "verified"
+
+[[fact]]
+key = "udp.trade.text.no_room"
+value = "The trade cannot be completed: not enough room or carrying capacity."
+source = "guessed: our own text for a confirmed trade whose items do not fit one side (docs/phase-3/guessed-values.md, P4 T10)"
+status = "guessed"
+
+# Crafting and dismantling (Phase 4 Task 32, docs/phase-4/re-professions-server.md): the codes the server bodies
+# 0x1456D2AA0 and 0x1456D4D30 answer with, in the order of their checks.
+
+[[fact]]
+key = "udp.crafting.result.done"
+value = 0
+source = "0x1456D2AA0; Crafting widget: Item has been successfully crafted."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.busy"
+value = 1
+source = "0x1456D2AA0; Crafting widget: no text; the player is dead, trading or at a stall"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.weight"
+value = 2
+source = "0x1456D2AA0; Crafting widget: You cannot exceed the weight limit!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.gold"
+value = 3
+source = "0x1456D2AA0; Crafting widget: Insufficient gold!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.lost_experience"
+value = 4
+source = "0x1456D2AA0; Crafting widget: You don't have enough experience to sacrifice."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.not_enough_material"
+value = 5
+source = "0x1456D2AA0; Crafting widget: Missing materials!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.missing_material"
+value = 6
+source = "0x1456D2AA0; Crafting widget: Missing materials!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.exchange_failed"
+value = 7
+source = "0x1456D2AA0; Crafting widget: Missing materials!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.profession"
+value = 8
+source = "0x1456D2AA0; Crafting widget: Exp or Level"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.inventory_full"
+value = 9
+source = "0x1456D2AA0; Crafting widget: You cannot carry more. Inventory is full!"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.gathering"
+value = 10
+source = "0x1456D2AA0; Crafting widget: You cannot craft item while gathering."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.mounted"
+value = 11
+source = "0x1456D2AA0; Crafting widget: You cannot perform this action while on mount"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.not_started"
+value = 12
+source = "0x1456D2AA0; Crafting widget: You're already crafting. Please wait for it to be completed."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.too_early"
+value = 13
+source = "0x1456D2AA0; Crafting widget: You're busy. Please wait until the current work is complete."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.cooldown"
+value = 14
+source = "0x1456D2AA0; Crafting widget: You're busy. Please wait until the current work is complete."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.result.character_level"
+value = 15
+source = "0x1456D2AA0; Crafting widget: Not enough character level."
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.xp_manipulation.set"
+value = 1
+source = "0x1456CD410: ManupulationType 1 writes xpAmount"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.xp_manipulation.change"
+value = 2
+source = "0x1456CD410: ManupulationType 2 adds or removes xpAmount"
+status = "verified"
+
+[[fact]]
+key = "udp.crafting.start_time_percent"
+value = 75
+source = "0x1456D2AA0: seconds since the start below (int)(final success time * float 0x14BEEB75C = 0.75) are too early"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.done"
+value = 0
+source = "0x1456D4D30: done"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.bad_request"
+value = 1
+source = "0x1456D4D30: no asset, slot -1, item 0 or a reward list that cannot be drawn"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.rule_off"
+value = 2
+source = "0x1456D4D30: inactive asset or EquipType 0"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.not_allowed"
+value = 5
+source = "0x1456D4D30: the item's slot, flag, expiry, quality or upgrade level"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.other_quality"
+value = 6
+source = "0x1456D4D30: ItemClass is not OwnerItemClass"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.gold"
+value = 7
+source = "0x1456D4D30: LoseGold above the gold"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.weight"
+value = 8
+source = "0x1456D4D30: NeedWeight above the free weight"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.inventory_full"
+value = 9
+source = "0x1456D4D30: free slots"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.not_removed"
+value = 10
+source = "0x1456D4D30: the item could not be removed"
+status = "verified"
+
+[[fact]]
+key = "udp.dismantle.result.busy"
+value = 13
+source = "0x1456D4D30: busy, dead, trading or at a stall"
+status = "verified"
+
+# How the client takes the level's NPC_C actors: false = placed actors, named by their path in the
+# level; true = spawned actors with an archetype and spawn information. Differs by build.
+[[fact]]
+key = "udp.npc.placed_is_spawned"
+value = false
+source = "docs/phase-4/build-17-report.md section 4; build-specific, restated by the build layer"
+status = "verified"

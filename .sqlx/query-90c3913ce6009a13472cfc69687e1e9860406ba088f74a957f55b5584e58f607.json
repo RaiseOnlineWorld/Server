@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character\n         SET awake_level = $3, experience = $4, action_points = action_points - $5\n         WHERE character_id = $1 AND deleted_at IS NULL\n           AND awake_level = $2 AND $5 >= 0 AND action_points >= $5",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90c3913ce6009a13472cfc69687e1e9860406ba088f74a957f55b5584e58f607"
+}

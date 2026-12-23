@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT client_build FROM content.build_info WHERE id = 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "client_build",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.build_info",
+            "name": "client_build"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "188da88b6eccb7c3bc63418fc434cb0d27c865966cb00e759b989acfb64eb25c"
+}

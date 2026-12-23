@@ -1,0 +1,19 @@
+# Enum forms for the generated-code tests: a second name for a value, a scoped name, a `_MAX`
+# entry, negative values.
+[[enum]]
+name = "EResult"
+source = "fixture: wire forms"
+status = "verified"
+values = [
+    { name = "EResult::Ok", value = 0 },
+    { name = "EResult::Failed", value = 1 },
+    { name = "EResult::Success", value = 0 },
+    { name = "EResult::EResult_MAX", value = 2 },
+]
+
+[[enum]]
+name = "ESigned"
+underlying = "i8"
+source = "fixture: wire forms"
+status = "verified"
+values = [{ name = "Minus", value = -1 }, { name = "Zero", value = 0 }]

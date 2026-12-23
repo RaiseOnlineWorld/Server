@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.nation, s.character_class, s.bar, s.slot, s.magic_id,\n               EXISTS (SELECT 1 FROM content.magic m WHERE m.magic_id = s.magic_id) AS \"magic_exists!\"\n           FROM content.character_new_skillbar s\n           ORDER BY s.nation, s.character_class, s.bar, s.slot",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_skillbar",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_skillbar",
+            "name": "character_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "bar",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_skillbar",
+            "name": "bar"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_skillbar",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.character_new_skillbar",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "magic_exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "34d99ac321fae62e4dff843242896993b4878dbe6526177b8f436ca3e1e213df"
+}

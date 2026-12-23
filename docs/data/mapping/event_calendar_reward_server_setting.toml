@@ -1,0 +1,47 @@
+target = "content.event_calendar_reward_server_setting"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart (Rise gives calendar rewards by result only); added by user decision K67 (2026-12-07): event rewards keep a rank range and a chance; rank columns and rank check copied from content.event_completion_reward (14h, K64), chance column as content.exchange_reward (14e, ruling P58); kept apart from the imported content.event_calendar_reward by K52"
+origin = "none"
+
+[[column]]
+target = "event_key"
+ty = "text"
+note = "part of the primary key; the row of content.event_calendar_reward this setting applies to (event_key, reward_list, position)"
+
+[[column]]
+target = "reward_list"
+ty = "text"
+note = "RewardWinner.GiftInfo, RewardLose.GiftInfo or RewardDraw.GiftInfo"
+
+[[column]]
+target = "position"
+ty = "integer"
+note = "position of the reward in its list"
+
+[[column]]
+target = "minimum_rank"
+ty = "smallint"
+nullable = true
+note = "Best placement (1 = first) that receives this reward; NULL = every participant. Same column as content.event_completion_reward (14h)"
+
+[[column]]
+target = "maximum_rank"
+ty = "smallint"
+nullable = true
+note = "Worst placement that receives this reward (equal to minimum_rank for a single place); NULL together with minimum_rank"
+
+[[column]]
+target = "chance_basis_points"
+ty = "integer"
+nullable = true
+unit = "basis_points"
+note = "Chance of the reward in basis points: 10000 = always, 5000 = 50 %; NULL = given without a draw. Same name and check as content.exchange_reward.chance_basis_points (14e, ruling P58)"
+
+# event_calendar_reward_server_setting.md section 3: the reward a setting applies to; no key, an operator
+# table must not hold back the import (R-DATA-4); the report lists settings whose reward no longer exists
+[[reference]]
+from = ["event_key", "reward_list", "position"]
+to = "content.event_calendar_reward(event_key, reward_list, position)"
+kind = "checked"
+expected_violations = 0

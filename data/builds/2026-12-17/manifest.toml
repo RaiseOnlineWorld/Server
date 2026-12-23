@@ -1,0 +1,546 @@
+# Files of one client build snapshot. Written by `ro-import snapshot`; do not edit.
+# The files themselves are not in git (spec 18.4).
+client_build = "2026-12-17"
+created_at = "2026-12-23T02:09:24Z"
+generated_by = "ro-import snapshot --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-17"
+
+[source_root]
+ramtables = "dump2-inzone-17.0.0"
+uexport = "2026-12-17"
+
+[[file]]
+path = "data/assets/pak_data_assets.jsonl"
+origin = "uexport"
+sha256 = "e41ad6b466c182e94d57589db9fa98810d011645549130bc40061660d8550d6e"
+rows = 1954
+
+[[file]]
+path = "data/database/monster-info.jsonl"
+origin = "uexport"
+sha256 = "b8632da33eaf5de24c4b20ddf93458bc67fb493722662666e8831030e0e23683"
+rows = 1105
+
+[[file]]
+path = "data/database/pak_mmo_datatables.jsonl"
+origin = "uexport"
+sha256 = "df7ccc1393591217f8614d29eae950e7c4304924d34196bde62ae28b2753722d"
+rows = 149
+
+[[file]]
+path = "data/levels/DefaultGame.ini"
+origin = "uexport"
+sha256 = "3d0ea6a2b541e7b684cf10aebc00ca37e8e1c1b134b10cd962d5b2a56e7a212b"
+
+[[file]]
+path = "data/levels/level-actors.jsonl"
+origin = "uexport"
+sha256 = "7932db8a34c871fd4a216530c66d78a8448b98ca79081f3a1a461fd2ebe811c5"
+rows = 216
+
+[[file]]
+path = "data/quests/pak_quest_assets.jsonl"
+origin = "uexport"
+sha256 = "d63f8a1d0a6b666a538452904a098e718382b7eb23c3f215e810f36412e70c64"
+rows = 1033
+
+[[file]]
+path = "data/worldmap/worldmap-maps.json"
+origin = "uexport"
+sha256 = "6059e446534a46bfdf9cbe3baec64eb686814758ad053dbaf2863e6b0b738778"
+
+[[file]]
+path = "data/worldmap/worldmap-pois.jsonl"
+origin = "uexport"
+sha256 = "2a93f370d3c5b66cbd07105bbfcf34efc16cc9cb4a9c3b514fca44e1dccebb49"
+rows = 1765
+
+[[file]]
+path = "dump_ram_BONUS_CLAMPLIMIT.jsonl"
+origin = "ramtables"
+sha256 = "c31f170fd86fc3c465fa61bf6bb3602af1e993db83ea548e29eeaa255b2bad64"
+rows = 51
+
+[[file]]
+path = "dump_ram_BONUS_MAXLIMIT.jsonl"
+origin = "ramtables"
+sha256 = "58cd1ebd57d9f93d0d0a5c1aef0d91a86f9f0b502089b7d76daf5ab316c91255"
+rows = 60
+
+[[file]]
+path = "dump_ram_CHANGE_ITEM.jsonl"
+origin = "ramtables"
+sha256 = "dee1bab84eb6180b1d8af21c68158908dcd12ca58373ffb2d02ff2d09837aa45"
+rows = 2681
+
+[[file]]
+path = "dump_ram_CLASS_REDUCE.jsonl"
+origin = "ramtables"
+sha256 = "e4075a749d8f3eac33a386af038dd5a1a09c6ae6fb95f5fa203368cf79477662"
+rows = 4
+
+[[file]]
+path = "dump_ram_COEFFICIENT.jsonl"
+origin = "ramtables"
+sha256 = "7f881f726646be5ff9292cf2f9575548e2bce70ec982f9e2659d7b9c33c13ca4"
+rows = 30
+
+[[file]]
+path = "dump_ram_DMCharacterData.jsonl"
+origin = "ramtables"
+sha256 = "b11fa7961e6a3e5ddac0af82793fab7961f44e27c40bbab670453b081800ac28"
+rows = 48
+
+[[file]]
+path = "dump_ram_GATHERING_BONUS.jsonl"
+origin = "ramtables"
+sha256 = "14a39df21bcf7d9231dda70a7a2c2769bad7f869f6890e2cf1649b54d1042620"
+rows = 18
+
+[[file]]
+path = "dump_ram_GATHERING_TOOLS.jsonl"
+origin = "ramtables"
+sha256 = "eae8f4d2af22c6a676170f991e366aef9654d6eb9249e0ce0556405c78416bcb"
+rows = 979
+
+[[file]]
+path = "dump_ram_ITEMBASE.jsonl"
+origin = "ramtables"
+sha256 = "9cbe21e6c1fa0bd4513558940e7f61600518eb14ddf17358e5474bded1f40d6c"
+rows = 2834
+
+[[file]]
+path = "dump_ram_ITEMEXT_0.jsonl"
+origin = "ramtables"
+sha256 = "b4d7e663cb78c73cde703d321403fbdda90b87919e410bd74355404dc987713e"
+rows = 249
+
+[[file]]
+path = "dump_ram_ITEMEXT_1.jsonl"
+origin = "ramtables"
+sha256 = "323f6931ee6471a6e55ec489a4ed0962770c2cf7f29779676d482ba9addab743"
+rows = 1152
+
+[[file]]
+path = "dump_ram_ITEMEXT_10.jsonl"
+origin = "ramtables"
+sha256 = "b4d5ac5178cc102d9f8de50f27fa5752e04de8513d389409cc361f4324684b7d"
+rows = 405
+
+[[file]]
+path = "dump_ram_ITEMEXT_11.jsonl"
+origin = "ramtables"
+sha256 = "3f828920925b90017ac825b23bc75930cfca0c8ee1b28ea7247d7ad7b6af7be9"
+rows = 144
+
+[[file]]
+path = "dump_ram_ITEMEXT_12.jsonl"
+origin = "ramtables"
+sha256 = "9c228b6200b8348f20a72c7c38dca726f7d4e2a0840795cfd860493b88cbc2d0"
+rows = 142
+
+[[file]]
+path = "dump_ram_ITEMEXT_13.jsonl"
+origin = "ramtables"
+sha256 = "18f3a9ce329f7a5108db4e99dcf5d8bc4b9128e18a21e047b847d846c3a11a35"
+rows = 1236
+
+[[file]]
+path = "dump_ram_ITEMEXT_14.jsonl"
+origin = "ramtables"
+sha256 = "eb249d3f0243394e7c2a44e0ea1db649a685ed4816ea42cd4264b9c34f3bd832"
+rows = 1236
+
+[[file]]
+path = "dump_ram_ITEMEXT_15.jsonl"
+origin = "ramtables"
+sha256 = "643acf88f35604d418ad20c21fe13cbf778a4e0dee5dadad899cff36303a6c62"
+rows = 1236
+
+[[file]]
+path = "dump_ram_ITEMEXT_16.jsonl"
+origin = "ramtables"
+sha256 = "2d288d3cf3e8eefe32b287e296be72f5f3219f0fc514ed808839db54842f3cd1"
+rows = 1260
+
+[[file]]
+path = "dump_ram_ITEMEXT_17.jsonl"
+origin = "ramtables"
+sha256 = "5e95d3b8b9c93cc6b2f8e4632fb3ca0277329e2ea7d31c60173ba164f76f6f2f"
+rows = 1256
+
+[[file]]
+path = "dump_ram_ITEMEXT_18.jsonl"
+origin = "ramtables"
+sha256 = "5327df993cef32eda3b8d7828763c706931e0f249361f5e2bb471312c931790a"
+rows = 231
+
+[[file]]
+path = "dump_ram_ITEMEXT_19.jsonl"
+origin = "ramtables"
+sha256 = "0e2adf7dfab5fe7a0652bdf0776af14f673cd359274b605479f98fd01e9e59cd"
+rows = 237
+
+[[file]]
+path = "dump_ram_ITEMEXT_2.jsonl"
+origin = "ramtables"
+sha256 = "e5a5f8cef4a50d76a437938b3becd49779f5a877c1c72f2832e89b2ea370da32"
+rows = 232
+
+[[file]]
+path = "dump_ram_ITEMEXT_20.jsonl"
+origin = "ramtables"
+sha256 = "084021ff8c213638d7c25a13b4672e01df27d063a7932b014d1247ccd7ffb907"
+rows = 231
+
+[[file]]
+path = "dump_ram_ITEMEXT_21.jsonl"
+origin = "ramtables"
+sha256 = "65c0ed645b7949c1a47971452ad4108ac4fbea15c583a98a194a94905d9a5cef"
+rows = 282
+
+[[file]]
+path = "dump_ram_ITEMEXT_22.jsonl"
+origin = "ramtables"
+sha256 = "391d0ed089091c2e94a9b1a5630020215b56f6cff8f5b4702a9cec99c8aba39f"
+rows = 2773
+
+[[file]]
+path = "dump_ram_ITEMEXT_23.jsonl"
+origin = "ramtables"
+sha256 = "ac30b68edb63cd27441140cfbe9bf19afd3ad974fa52898b7000b9cfadc9eae5"
+rows = 1370
+
+[[file]]
+path = "dump_ram_ITEMEXT_24.jsonl"
+origin = "ramtables"
+sha256 = "dc4f342654f9d5f42f58054634fe50d0db6b5f36011de3eaecf99feb0a2a1280"
+rows = 420
+
+[[file]]
+path = "dump_ram_ITEMEXT_25.jsonl"
+origin = "ramtables"
+sha256 = "6e9544f68ab273e9bdcdee23b378aec8b155da93bc041ecec659bb7c62a9b8d3"
+rows = 252
+
+[[file]]
+path = "dump_ram_ITEMEXT_26.jsonl"
+origin = "ramtables"
+sha256 = "71514a2d2e428851838027176478408c22dadbb8bed7da49d299fcb15849c1d0"
+rows = 315
+
+[[file]]
+path = "dump_ram_ITEMEXT_27.jsonl"
+origin = "ramtables"
+sha256 = "d0dc8ddbb661a4456d0a64f6c4ae664cdcf12d39749852894bf27b33ac19247f"
+rows = 231
+
+[[file]]
+path = "dump_ram_ITEMEXT_28.jsonl"
+origin = "ramtables"
+sha256 = "2cf1b7509725cb4cc508927044324d93d587fe57fa86fdae3252b6bb1a6e1b52"
+rows = 273
+
+[[file]]
+path = "dump_ram_ITEMEXT_29.jsonl"
+origin = "ramtables"
+sha256 = "17693d94b387af84b37099a94c43e69db711c0da21d0ca4a63e2a5a4f48c09e8"
+rows = 63
+
+[[file]]
+path = "dump_ram_ITEMEXT_3.jsonl"
+origin = "ramtables"
+sha256 = "c69d9a8f1e4f8f9b55055ae7f3b4ea23c2cb8d251323317228dac3f8bc6178c0"
+rows = 203
+
+[[file]]
+path = "dump_ram_ITEMEXT_30.jsonl"
+origin = "ramtables"
+sha256 = "430a7183e996f3b57afa8f62a4c5e3e6435a66426d09edac91e66f85bc59cfc3"
+rows = 147
+
+[[file]]
+path = "dump_ram_ITEMEXT_31.jsonl"
+origin = "ramtables"
+sha256 = "de2e3fbf04aa4a3c304fe9281c7330808f345047bc5c9088668f8146bf8014b6"
+rows = 231
+
+[[file]]
+path = "dump_ram_ITEMEXT_32.jsonl"
+origin = "ramtables"
+sha256 = "3602c476cc22ee9f123b6dae25e66856f6fd7b9030d313ad434d9a2ce853406f"
+rows = 357
+
+[[file]]
+path = "dump_ram_ITEMEXT_33.jsonl"
+origin = "ramtables"
+sha256 = "01ec2955bca10914c73f5cdd9da0158e982e56f788c6e6ea3615a7b56ec40d5a"
+rows = 336
+
+[[file]]
+path = "dump_ram_ITEMEXT_34.jsonl"
+origin = "ramtables"
+sha256 = "4a997ba6ab59445fe9ea4ed53e06827edc932da8e344bc7bb6e05d5b60058101"
+rows = 525
+
+[[file]]
+path = "dump_ram_ITEMEXT_35.jsonl"
+origin = "ramtables"
+sha256 = "f7e85d8fd448d13494e5f8710653b741eae77c23395f84f89a71346c71fa8ced"
+rows = 294
+
+[[file]]
+path = "dump_ram_ITEMEXT_36.jsonl"
+origin = "ramtables"
+sha256 = "0a57a4b13509180f3e54205938f20e45dd6241afc4573996306a5459b0d58bd8"
+rows = 399
+
+[[file]]
+path = "dump_ram_ITEMEXT_37.jsonl"
+origin = "ramtables"
+sha256 = "2525b10351f4c0adf3262578e2f446bf37dca827c2a35d32606ad3e7335d8db7"
+rows = 1218
+
+[[file]]
+path = "dump_ram_ITEMEXT_38.jsonl"
+origin = "ramtables"
+sha256 = "0ccad8f506391137d23ddeb6f6c2cfb6b4b93d8cb8f5d6238663e1ab4934c08f"
+rows = 1218
+
+[[file]]
+path = "dump_ram_ITEMEXT_39.jsonl"
+origin = "ramtables"
+sha256 = "f6c14811dd43d475381dd0a85031449793c8a12ebf94adee61d6c5bdc99fea64"
+rows = 1218
+
+[[file]]
+path = "dump_ram_ITEMEXT_4.jsonl"
+origin = "ramtables"
+sha256 = "dee7feddd7ce0597bb1394c5c8a330df0cd24b2f94fb037615a0d3b8acadd847"
+rows = 131
+
+[[file]]
+path = "dump_ram_ITEMEXT_40.jsonl"
+origin = "ramtables"
+sha256 = "b8de0246210487c9144cd873c88496cf5f1b6081d4ed64378afc7b3cbd4b0f2a"
+rows = 1218
+
+[[file]]
+path = "dump_ram_ITEMEXT_41.jsonl"
+origin = "ramtables"
+sha256 = "cbc5c4fb94bb3c464e15775f0116c2099b7e78626140a9b322c26ae60eb490d6"
+rows = 1260
+
+[[file]]
+path = "dump_ram_ITEMEXT_42.jsonl"
+origin = "ramtables"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+rows = 0
+
+[[file]]
+path = "dump_ram_ITEMEXT_43.jsonl"
+origin = "ramtables"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+rows = 0
+
+[[file]]
+path = "dump_ram_ITEMEXT_44.jsonl"
+origin = "ramtables"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+rows = 0
+
+[[file]]
+path = "dump_ram_ITEMEXT_5.jsonl"
+origin = "ramtables"
+sha256 = "ca0844ff357450255c6a25aadca68e260cf1b742b173b980a80e3a5e57d3178c"
+rows = 61
+
+[[file]]
+path = "dump_ram_ITEMEXT_6.jsonl"
+origin = "ramtables"
+sha256 = "a32c74974bd62d8869f5d9b782c707b1dcf88ba93dfb68029a973aa741a398e0"
+rows = 3198
+
+[[file]]
+path = "dump_ram_ITEMEXT_7.jsonl"
+origin = "ramtables"
+sha256 = "3bfce297615691f03179e540956f61da30d8c2437122085491762c8a90f62851"
+rows = 130
+
+[[file]]
+path = "dump_ram_ITEMEXT_8.jsonl"
+origin = "ramtables"
+sha256 = "4bba4cefa34b730f393d01596bc8893c1f9e4d5a9f76dc46853adab90e7c55f7"
+rows = 155
+
+[[file]]
+path = "dump_ram_ITEMEXT_9.jsonl"
+origin = "ramtables"
+sha256 = "c6f053ac04c791595214ea2870e8fbb376c1adbf9d603f3e08642a57e1ad9a75"
+rows = 186
+
+[[file]]
+path = "dump_ram_ITEM_RUNEGEARSCORE.jsonl"
+origin = "ramtables"
+sha256 = "f6066fb022e45071cba71e518dffcdc7749688ca685c71ae4b01c43156c560d2"
+rows = 273
+
+[[file]]
+path = "dump_ram_LEVEL_UP.jsonl"
+origin = "ramtables"
+sha256 = "57c84335d7ad9994354f1e8a20c78a49de4db1c7398cfb23ef9c7d66224247f3"
+rows = 100
+
+[[file]]
+path = "dump_ram_MAGIC.jsonl"
+origin = "ramtables"
+sha256 = "6f0f576f1395d8d03045f2ca3c3c6cdadf4aa0ff693ac3beaee112ebb57cb829"
+rows = 1894
+
+[[file]]
+path = "dump_ram_MAGIC_TRIGGER.jsonl"
+origin = "ramtables"
+sha256 = "277d70c3fbf6429f27e8ee23820f438a39728ee09e3eb88b0b9e1f62b59a51c8"
+rows = 24
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE1.jsonl"
+origin = "ramtables"
+sha256 = "c1946602521a95338bafc1f4929eb6b18c82026104464cae9ddd3ae0a441cf6d"
+rows = 276
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE18.jsonl"
+origin = "ramtables"
+sha256 = "80172692dca10ddb5f39815c9cd46374272a2c269296c77b8aa92e7d99c41687"
+rows = 226
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE2.jsonl"
+origin = "ramtables"
+sha256 = "3be9eabe67ea44631429c80936ddc21ff89b68efd3308a0d18eaf6f198a4401c"
+rows = 86
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE3.jsonl"
+origin = "ramtables"
+sha256 = "d58885fb2c3d64d9e775989617ddad0230043726f725af0c858215281c92cf28"
+rows = 665
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE4.jsonl"
+origin = "ramtables"
+sha256 = "c3aae72ce959f8977efc9b6687e45df23c2313bd095279dcda99fec7352b2f70"
+rows = 740
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE5.jsonl"
+origin = "ramtables"
+sha256 = "3db681a719a26cce6e70317cdaee08e6ba0bb2075dd2da83eb3f25d1ebd3d475"
+rows = 26
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE6.jsonl"
+origin = "ramtables"
+sha256 = "4d5789687ec96cfeabbff7ac3896b7ea4826023bd32bfd743a88d23799c0a48a"
+rows = 1
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE7.jsonl"
+origin = "ramtables"
+sha256 = "2ab1886c6e1c0bfb37112da1ace40ee9614a34ad79dd9b18b2f1e59bcce5a533"
+rows = 18
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE8.jsonl"
+origin = "ramtables"
+sha256 = "3c8b97ef142cb209a5a80ea375790f7559eddc8a4c95766f2bce453a82fc441b"
+rows = 33
+
+[[file]]
+path = "dump_ram_MAGIC_TYPE9.jsonl"
+origin = "ramtables"
+sha256 = "bfe2093a0c1eff4dc40016eb9c8ecdd85eea280a6f3a4c0b794bb04155ffd51f"
+rows = 17
+
+[[file]]
+path = "dump_ram_MMOCraftInfoLevel_ExpLevel.jsonl"
+origin = "ramtables"
+sha256 = "2d0ee1b9aa83b89bb73d73a26686b724fcfcb4376d5d6b6b1d0cac031db9d62b"
+rows = 900
+
+[[file]]
+path = "dump_ram_PREMIUM_ITEM.jsonl"
+origin = "ramtables"
+sha256 = "6301a7590ef011cff3b2ca8e8a4e898f6d31631afd1109e742544e264007f84b"
+rows = 9
+
+[[file]]
+path = "dump_ram_PREMIUM_ITEM_EXP.jsonl"
+origin = "ramtables"
+sha256 = "699d588789a08de3c544cba8a7b7df53c819d2576288d8567d49a821ac0813a0"
+rows = 31
+
+[[file]]
+path = "dump_ram_QUEST_MANAGER.jsonl"
+origin = "ramtables"
+sha256 = "fc2e783d6400373bd1f9dfc3d2e7b67d8cec003e120c29bf030a37d1d4dabb55"
+rows = 797
+
+[[file]]
+path = "dump_ram_RANK_REWARDS.jsonl"
+origin = "ramtables"
+sha256 = "c7d1bc74ecf5f554ac08d97ef4da63fe60fb9c895d53d77ea8e1571859d516fe"
+rows = 10
+
+[[file]]
+path = "dump_ram_RATE_INFO_EXCHANGE.jsonl"
+origin = "ramtables"
+sha256 = "0427285744a8bfc6b3e74b69082ffd42fc4777f9e64adfae3cd51d960f7206df"
+rows = 1695
+
+[[file]]
+path = "dump_ram_RATE_INFO_EXCHANGE_POOL.jsonl"
+origin = "ramtables"
+sha256 = "1b43541ddb65afbf87983dc4e1d8b8ffc214079246be65b30ab3fc0801110229"
+rows = 936
+
+[[file]]
+path = "dump_ram_RATE_INFO_MONSTER.jsonl"
+origin = "ramtables"
+sha256 = "32273dabcb091709c22f0674f309dcf06b59866a7455af8f45219ceb33f67f0d"
+rows = 3189
+
+[[file]]
+path = "dump_ram_RATE_INFO_MONSTER_POOL.jsonl"
+origin = "ramtables"
+sha256 = "84adc20d918993c03ebea106b005f43894e873ebee7c222ac48117e78bbe10f2"
+rows = 2937
+
+[[file]]
+path = "dump_ram_SELLINGITEM.jsonl"
+origin = "ramtables"
+sha256 = "f67a39dade914df4758b5257a2fee45fbbbd7486a668df9d3bb0a9c41c8600e4"
+rows = 615
+
+[[file]]
+path = "dump_ram_SET_ITEM.jsonl"
+origin = "ramtables"
+sha256 = "e2dce8cb40031b45037c35eb9d546ddbbdc2ea9fad2cdc28d9b7ff04d541d39d"
+rows = 6045
+
+[[file]]
+path = "dump_ram_SET_ITEMEXTRA.jsonl"
+origin = "ramtables"
+sha256 = "dd5194f535162e1d0604ecc12de780c22133858563114679e80e817be9b3a3a4"
+rows = 1976
+
+[[file]]
+path = "dump_ram_SPESIFIC_TITLE_BONUS.jsonl"
+origin = "ramtables"
+sha256 = "7e5066e420b2cf1910ad9fd836d2482b4bf8901061438cb903cce6b3428977cc"
+rows = 21
+
+[[file]]
+path = "schema/client_schema.sql"
+origin = "ramtables"
+sha256 = "f22429d6ab780f71ff0d9295f8b8f135e880e3e21dca86b08aa5519386453568"

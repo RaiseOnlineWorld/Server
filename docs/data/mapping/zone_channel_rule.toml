@@ -1,0 +1,45 @@
+target = "content.zone_channel_rule"
+kind = "server_owned"
+status = "verified"
+basis = "SDK struct ChannelSpesificRulesData; no row data in the client (zoneChannelInfo is empty in both memory dumps)"
+origin = "SDK ChannelSpesificRulesData (ZoneNetworkChannel, ZoneNetWorkOnlineServer, MMOGameState.CurrentChannelSpesificRules)"
+
+[[column]]
+target = "zone_id"
+original = "m_nZoneNumber"
+ty = "integer"
+
+[[column]]
+target = "channel_id"
+original = "ChannelId"
+ty = "integer"
+
+[[column]]
+target = "is_row_enable"
+original = "IsRowEnable"
+ty = "boolean"
+
+[[column]]
+target = "is_crafting_disabled"
+original = "IsCraftingDisabled"
+ty = "boolean"
+
+[[column]]
+target = "is_fishing_disabled"
+original = "IsFishingDisabled"
+ty = "boolean"
+
+[[column]]
+target = "is_all_drop_disabled"
+original = "IsAllDropDisabled"
+ty = "boolean"
+
+[[column]]
+target = "is_item_drop_disabled"
+original = "IsItemDropDisabled"
+ty = "boolean"
+
+[[column]]
+target = "is_gold_drop_disabled"
+original = "IsGoldDropDisabled"
+ty = "boolean"

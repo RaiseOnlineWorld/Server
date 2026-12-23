@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, tier, fish_asset, drop_count FROM content.map_fishing_area_fish ORDER BY level_path, actor_name, tier, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_fish",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_fish",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "tier",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_fish",
+            "name": "tier"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "fish_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_fish",
+            "name": "fish_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "drop_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_fishing_area_fish",
+            "name": "drop_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8d4f944884a5703260b8c2d54ee511c7cc91cbe10886e3a1128978f41bc790b9"
+}

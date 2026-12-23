@@ -1,0 +1,77 @@
+target = "content.map_gathering_spawner"
+kind = "imported"
+status = "verified"
+basis = "8 ObjectSpawner_C actors in L_ClanDungeon; Blueprint properties"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "gathering_spawner" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+note = "world position (UE units)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "object_class"
+source = "ObjectType"
+ty = "text"
+note = "Blueprint class spawned, e.g. /Game/MMO/MMOObje/GameObject/incirednormal.incirednormal_C (pearls; ids 8000-8007 by name, guessed)"
+
+[[column]]
+target = "spawn_count"
+source = "SpawnCount"
+ty = "integer"
+note = "objects spawned (2 or 4)"
+
+[[column]]
+target = "spawn_add_z"
+source = "SpawnAddZ"
+ty = "real"
+note = "height added to the spawn position"
+
+[[column]]
+target = "is_force_spawn"
+source = "ForceSpawn"
+ty = "boolean"
+note = "true in the 4 normal-pearl spawners, absent (false, Blueprint default) in the 4 fake ones"
+
+[[column]]
+target = "object_zone_id"
+source = "ObjectZoneID"
+ty = "integer"
+note = "zone number 15500 (14f: Dragon's Lair, provisional -5)"
+
+[[column]]
+target = "spawn_radius"
+source = "SphereRadius"
+ty = "real"
+note = "radius of the spawn sphere (5000)"

@@ -1,0 +1,297 @@
+# Facts about the auxiliary Socket.IO services (chat, auction, clan). Conventions: see
+# catalog/tcp/facts.toml.
+#
+# The zone announces the three URLs in s2c TCP 0x35 (sub 0x01). The ports differ between zone
+# servers, two sets were seen; the client connects to the announced port. There is no "+1" rule in
+# the client: the ports 8444 and 2097 come from the zone. A server of our own announces the ports it
+# listens on.
+
+# Where the client takes the URLs from. "tcp-zone-info": s2c TCP 0x35.
+[[fact]]
+key = "socketio.url_source"
+value = "tcp-zone-info"
+source = "0x35 of 8 of 8 sessions carries https://chat., auction. and clan.riseonlineworld.com URLs; in captures/proxy-20261206-195717 the client opens connections to exactly the announced ports right after each zone login (client ports 49625/49626 after 49613, 58033/58034 after 58011, 49195/49196 after 49194, 53564/53565 after 49201); this contradicts the +1 inference of C:/rizeonline/tmp/protocol-answers-from-riseonlinepoc.md 4b"
+status = "verified"
+
+# Ports announced by the zone servers 198.51.100.41 and .42 (12-04 and 12-06).
+[[fact]]
+key = "socketio.chat.port"
+value = 8443
+source = "0x35 of 4 sessions (TCP client ports 62798, 64730, 49613, 58011)"
+status = "observed"
+
+[[fact]]
+key = "socketio.auction.port"
+value = 8443
+source = "0x35 of the same 4 sessions"
+status = "observed"
+
+[[fact]]
+key = "socketio.clan.port"
+value = 2096
+source = "0x35 of the same 4 sessions"
+status = "observed"
+
+# Ports announced by the zone servers 198.51.100.171, .173 and .198 (12-06).
+[[fact]]
+key = "socketio.chat.port_alt"
+value = 8444
+source = "0x35 of 4 sessions (TCP client ports 51328, 51369, 49194, 49201)"
+status = "observed"
+
+[[fact]]
+key = "socketio.auction.port_alt"
+value = 8444
+source = "0x35 of the same 4 sessions"
+status = "observed"
+
+[[fact]]
+key = "socketio.clan.port_alt"
+value = 2097
+source = "0x35 of the same 4 sessions"
+status = "observed"
+
+# Host names of the URLs the zone announces in 0x35. The client sends them as TLS SNI and as the
+# HTTP Host header; chat and auction share one listener and are told apart by the Host header
+# (Phase 1 Task 27). The certificate must cover them (K91 item 11).
+[[fact]]
+key = "socketio.chat.host"
+value = "chat.riseonlineworld.com"
+source = "https://chat.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the chat connection in the Socket.IO spike (docs/phase-0/socketio-spike.md)"
+status = "observed"
+
+[[fact]]
+key = "socketio.auction.host"
+value = "auction.riseonlineworld.com"
+source = "https://auction.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the auction connection in the Socket.IO spike, same listener as chat (docs/phase-0/socketio-spike.md)"
+status = "observed"
+
+[[fact]]
+key = "socketio.clan.host"
+value = "clan.riseonlineworld.com"
+source = "https://clan.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the clan connection in the Socket.IO spike (docs/phase-0/socketio-spike.md)"
+status = "observed"
+
+# The `seek_open` key of the `handshake_login` character (catalog socketio_event handshake_login, param
+# character). Its meaning is not resolved; the user decided to send it as captured (Task 27 review I-4).
+[[fact]]
+key = "socketio.clan.handshake_login.seek_open"
+value = 0
+source = "captured handshake_login (prototype docs/auxiliary-sockets.md 6.2: 0); Node social-model.js:212 ('not in store -> default 0'); the real client accepted 0 in the Socket.IO spike; meaning unresolved, sent as captured by user decision (Task 27 review I-4)"
+status = "guessed"
+
+# ---------------------------------------------------------------------------------------------
+# Side services (G-P1-10, Phase 1 Task 5). Sources: peer research (Ghidra static, binary strings)
+# and the Node prototype C:/riseonlinepoc; no recording was made (K93). Details and evidence:
+# docs/phase-1/side-services.md. Every payload shape is guessed and has a register row in
+# docs/phase-1/guessed-values.md (K94 P11).
+# ---------------------------------------------------------------------------------------------
+
+# --- 8435 subevent (lucky draw) ---
+[[fact]]
+key = "socketio.subevent.port"
+value = 8435
+source = "client URL https://subevent.riseonlineworld.com:8435/ (docs/client-login-response-shape.md All URL Paths Found; peer research Item 5A); not seen on the wire in any capture (docs/pcap-all-ports-inventory.md row 25)"
+status = "verified"
+
+[[fact]]
+key = "socketio.subevent.host"
+value = "subevent.riseonlineworld.com"
+source = "client URL string, same as socketio.subevent.port"
+status = "verified"
+
+[[fact]]
+key = "socketio.subevent.tls"
+value = true
+source = "https:// scheme in the client URL string; same stack as chat (socket.io-client-cpp + websocketpp 0.8.1 + OpenSSL); K94 P11"
+status = "verified"
+
+[[fact]]
+key = "socketio.subevent.transport"
+value = "socket.io-v4-websocket"
+source = "peer research Item 5A: GET /socket.io/?EIO=4&transport=websocket&t=<unix_ts>[&sid=<sid>] (Ghidra UE_WebSocket_BuildSocketIOUrl @ 0x1453a7e40); Node luckydraw-socket-server.js transports ['websocket']"
+status = "verified"
+
+[[fact]]
+key = "socketio.subevent.connect_time"
+value = "unconfirmed"
+source = "no capture shows the connection (inventory row 25, '0 - not observed'); the Node emulator serves it from login on; bound regardless (K22)"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.events_c2s"
+value = "Server_SubEventAuth,Server_LuckyDrawOpen,Server_LuckyDrawClose,Server_LuckyDrawSession,Server_LuckyDrawCleanSession"
+source = "client binary strings @ 0x149eefc70+ (peer research Item 5A; docs/auxiliary-sockets.md 3.4)"
+status = "verified"
+
+[[fact]]
+key = "socketio.subevent.events_s2c"
+value = "Client_SubEventAuthResult,Client_SubEventList,Client_LuckyDrawInterplayResult,Client_LuckyDrawResult,Client_LuckyDrawRollingResult"
+source = "client binary strings @ 0x149eefc70+ (peer research Item 5A; docs/auxiliary-sockets.md 3.4)"
+status = "verified"
+
+# Priming ACK on connect (and on Server_SubEventAuth). Payload shapes follow the Node prototype.
+[[fact]]
+key = "socketio.subevent.on_connect_emit"
+value = "Client_SubEventAuthResult,Client_SubEventList"
+source = "Node server/components/luckydraw-socket-server.js:59-60 and 82-87; peer research Item 5A"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.payload.Client_SubEventAuthResult"
+value = "{\"success\":true}"
+source = "Node luckydraw-socket-server.js:59; JSON shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.payload.Client_SubEventList"
+value = "{\"events\":[]}"
+source = "Node luckydraw-socket-server.js:60; JSON shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.reply.Server_LuckyDrawOpen"
+value = "Client_LuckyDrawInterplayResult {success:true, sessionId:<generated>}"
+source = "Node luckydraw-socket-server.js:91-95; shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.reply.Server_LuckyDrawClose"
+value = "Client_LuckyDrawRollingResult {ended:true}"
+source = "Node luckydraw-socket-server.js:96-99; shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.reply.Server_LuckyDrawSession"
+value = "Client_LuckyDrawResult {success:true, rewards:[]}"
+source = "Node luckydraw-socket-server.js:100-102; shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.reply.Server_LuckyDrawCleanSession"
+value = "Client_LuckyDrawResult {cleaned:true}"
+source = "Node luckydraw-socket-server.js:103-105; shape not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.http_root"
+value = "{\"server\":\"RiseOnline SubEvent (LuckyDraw)\",\"status\":\"online\"}"
+source = "Node server/index.js:222 (GET / of the subevent listener); not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.subevent.session_id_prefix"
+value = "lucky-"
+source = "Node luckydraw-socket-server.js:96 (sessionId `lucky-${Date.now()}`); ro-social appends a per-process counter instead of the clock (R-ARCH-8); not captured"
+status = "guessed"
+
+# --- 3492 game events ---
+[[fact]]
+key = "socketio.game_events.port"
+value = 3492
+source = "client URL http://game-events.riseonlineworld.com:3492/ (docs/client-login-response-shape.md); peer research Item 5B"
+status = "verified"
+
+[[fact]]
+key = "socketio.game_events.host"
+value = "game-events.riseonlineworld.com"
+source = "client URL string, same as socketio.game_events.port"
+status = "verified"
+
+[[fact]]
+key = "socketio.game_events.tls"
+value = false
+source = "http:// scheme in the client URL string (plaintext WS, the only side service without TLS); Node server/index.js:148-158 forcePlaintext; K94 P11"
+status = "verified"
+
+[[fact]]
+key = "socketio.game_events.transport"
+value = "socket.io-v4-websocket"
+source = "Node server/index.js:152 transports ['websocket']; peer research Item 5B; client stack assumed equal to the other Socket.IO services"
+status = "guessed"
+
+[[fact]]
+key = "socketio.game_events.connect_time"
+value = "unconfirmed"
+source = "not observed in any capture (inventory row 27); whether the client opens it in the Phase 1 enter-world flow is unconfirmed; the port is bound so a connection is answered without error (K22, K94 P11)"
+status = "guessed"
+
+[[fact]]
+key = "socketio.game_events.events"
+value = "none-cataloged"
+source = "no event set is documented (inventory C.4, D.9); the Node GameServer Server_*/Client_* set (server/components/game-server.js) is speculative KO-lineage naming and is NOT cataloged; the server accepts the connection, emits nothing and ignores every event"
+status = "guessed"
+
+[[fact]]
+key = "socketio.game_events.http_root"
+value = "{\"server\":\"RiseOnline Game Events\",\"status\":\"online\"}"
+source = "Node server/index.js:158"
+status = "guessed"
+
+# --- 8084 clan HTTP ---
+[[fact]]
+key = "socketio.clan_http.port"
+value = 8084
+source = "client URL https://clan.riseonlineworld.com:8084/ (docs/client-login-response-shape.md All URL Paths Found); inventory row 24; K94 P11 binds it"
+status = "verified"
+
+[[fact]]
+key = "socketio.clan_http.host"
+value = "clan.riseonlineworld.com"
+source = "client URL string, same as socketio.clan_http.port"
+status = "verified"
+
+[[fact]]
+key = "socketio.clan_http.tls"
+value = true
+source = "https:// scheme in the client URL string; inventory row 24 'HTTPS JSON'; K94 P11"
+status = "verified"
+
+[[fact]]
+key = "socketio.clan_http.transport"
+value = "https-json-rest"
+source = "docs/pcap-all-ports-inventory.md B.4.5 ('plain JSON REST', routes not extracted); NOT Socket.IO (the clan Socket.IO is 2096/2097)"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.connect_time"
+value = "unconfirmed"
+source = "not observed in any capture (inventory row 24); endpoints undocumented (D.8); the one-shot 7th TLS connection to 160.79.104.10:443 in B.5 is the only possible trace"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.routes"
+value = "GET /,GET /api/clan/list,GET /api/clan/:id"
+source = "Node server/index.js:253-257 (prototype routes, not confirmed against the client); replies {server,status}, {clans:[]}, {id,name:'Unknown',members:[]}"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.http_root"
+value = "{\"server\":\"RiseOnline Clan API\",\"status\":\"online\"}"
+source = "Node server/index.js:255 (GET / of the clan HTTP API); not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.clan_list"
+value = "{\"clans\":[]}"
+source = "Node server/index.js:256 (GET /api/clan/list, no clans); not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.unknown_clan_name"
+value = "Unknown"
+source = "Node server/index.js:257 (GET /api/clan/:id replies {id, name:'Unknown', members:[]}); not captured"
+status = "guessed"
+
+# The clan HTTP routes of socketio.clan_http.routes, one fact per path (GET / is the root).
+[[fact]]
+key = "socketio.clan_http.list_route"
+value = "/api/clan/list"
+source = "Node server/index.js:256 (GET /api/clan/list); not captured"
+status = "guessed"
+
+[[fact]]
+key = "socketio.clan_http.clan_route_prefix"
+value = "/api/clan/"
+source = "Node server/index.js:257 (GET /api/clan/:id, the id follows this prefix); not captured"
+status = "guessed"

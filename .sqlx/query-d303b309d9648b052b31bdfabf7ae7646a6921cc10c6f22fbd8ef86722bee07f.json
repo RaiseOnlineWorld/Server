@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT base_id, base_type, required_charge_count, charge_cooldown_seconds, reset_charge_after_death, charge_type, trigger_success_rate, execution_type, executed_magic_id, charge_lifetime_seconds FROM content.magic_trigger ORDER BY base_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "base_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "base_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "base_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "base_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "required_charge_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "required_charge_count"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "charge_cooldown_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "charge_cooldown_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "reset_charge_after_death",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "reset_charge_after_death"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "charge_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "charge_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "trigger_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "trigger_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "execution_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "execution_type"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "executed_magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "executed_magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "charge_lifetime_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_trigger",
+            "name": "charge_lifetime_seconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d303b309d9648b052b31bdfabf7ae7646a6921cc10c6f22fbd8ef86722bee07f"
+}

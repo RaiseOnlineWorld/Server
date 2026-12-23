@@ -1,0 +1,273 @@
+target = "content.quest"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest: data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "quest" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+
+[[column]]
+target = "text_offered"
+source = "TextOffered"
+ty = "text"
+
+[[column]]
+target = "text_objectives"
+source = "TextObjectives"
+ty = "text"
+
+[[column]]
+target = "text_dialog"
+source = "TextDialog"
+ty = "text"
+
+[[column]]
+target = "text_remind"
+source = "TextRemind"
+ty = "text"
+
+[[column]]
+target = "text_completed"
+source = "TextCompleted"
+ty = "text"
+
+[[column]]
+target = "minimum_level"
+source = "MinLevel"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "maximum_level"
+source = "MaxLevel"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "quest_zones"
+source = "QuestZones"
+ty = "text"
+
+[[column]]
+target = "repeat_hours"
+source = "Hour"
+ty = "integer"
+unit = "hours"
+note = "client code 0x145534110 (MMOUtility.GetQuestProcessDateTime): Hour * 36000000000 ticks"
+
+[[column]]
+target = "experience"
+source = "exp"
+ty = "bigint"
+note = "N-16"
+
+[[column]]
+target = "experience_with_premium"
+source = "ExpWithPremium"
+ty = "bigint"
+note = "N-16; K53 (words written out); client code 0x1455E7060 (Quest.QuestGiveRewardPlusPlayer)"
+
+[[column]]
+target = "gold"
+source = "Gold"
+ty = "bigint"
+note = "N-16"
+
+[[column]]
+target = "battle_point"
+source = "RP"
+ty = "bigint"
+note = "N-16 loyalty; client code 0x1455BCC20 copies RP into QuestLog.RewardBattlePoint, which spells the name out"
+
+[[column]]
+target = "is_other_npc"
+source = "OtherNpc"
+ty = "boolean"
+note = "client code 0x1455C62C0 (QuestSubsystem.GetNpcQuestLists)"
+
+[[column]]
+target = "other_npc_name"
+source = "OtherNpcName"
+ty = "text"
+
+[[column]]
+target = "owner_npc_name"
+source = "OwnerNpcName"
+ty = "text"
+
+[[column]]
+target = "is_party"
+source = "IsParty"
+ty = "boolean"
+status = "guessed"
+basis = "field and values verified (class default true, constructor 0x1455B1B60); how party kills count is inferred from the name only"
+
+[[column]]
+target = "is_only_solo"
+source = "IsOnlySolo"
+ty = "boolean"
+status = "guessed"
+basis = "field and values verified; effect inferred from the name only"
+
+[[column]]
+target = "is_all_item_give"
+source = "AllItemGive"
+ty = "boolean"
+note = "client code 0x1455CDA00 (Quest.QuestGiveItemPlayer)"
+
+[[column]]
+target = "lock_quest_id"
+source = "LockQuest"
+ty = "integer"
+nullable = true
+id_map = "content.quest_map"
+note = "client code 0x1455C8150; foreign key to content.quest_map (K74: the registry keeps removed quests); resolved through content.quest_map (id_map)"
+
+[[column]]
+target = "quest_nation"
+source = "QuestNation"
+ty = "smallint"
+enum = "Nation"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel); ByteProperty"
+
+[[column]]
+target = "is_tutorial"
+source = "IsTutorial"
+ty = "boolean"
+
+[[column]]
+target = "is_account_quest"
+source = "IsAccountQuest"
+ty = "boolean"
+note = "client code 0x145747800"
+
+[[column]]
+target = "is_randomize_pool_quest"
+source = "IsRandomizePoolQuest"
+ty = "boolean"
+
+[[column]]
+target = "regional_limit"
+source = "RegionalLimit"
+ty = "smallint"
+enum = "EQuestAreaType"
+note = "enum name converted by the extractor"
+
+[[column]]
+target = "quest_system_type"
+source = "QuestSystemType"
+ty = "smallint"
+enum = "EQuestSystemType"
+note = "enum name converted by the extractor"
+
+[[column]]
+target = "quest_expiration_minute"
+source = "QuestExpirationMinute"
+ty = "integer"
+note = "unit: minutes (client code 0x145534110: * 600000000 ticks); _format.md has no unit value for minutes"
+
+[[column]]
+target = "is_auto_complete_quest"
+source = "IsAutoCompleteQuest"
+ty = "boolean"
+status = "guessed"
+basis = "field and values verified; link to IsRemote inferred from the names"
+
+[[column]]
+target = "minimum_gear_score"
+source = "MinGearScore"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "maximum_gear_score"
+source = "MaxGearScore"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "minimum_action_points"
+source = "MinActionPoints"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "maximum_action_points"
+source = "MaxActionPoints"
+ty = "integer"
+note = "client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "minimum_monthly_battle_points"
+source = "MinMonthlyBattlePoints"
+ty = "bigint"
+note = "N-16 loyalty; client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "maximum_monthly_battle_points"
+source = "MaxMonthlyBattlePoints"
+ty = "bigint"
+note = "N-16 loyalty; client code 0x1455E1D90 (Quest.IsQuestLevel)"
+
+[[column]]
+target = "is_repeatable_quest"
+source = "IsRepeatableQuest"
+ty = "boolean"
+note = "client code 0x1455C8150"
+
+[[column]]
+target = "is_teleportable_slot_quest"
+source = "IsTeleportableSlotQuest"
+ty = "boolean"
+
+[[column]]
+target = "slot_teleport_cost_price"
+source = "SlotTeleportCostPrice"
+ty = "bigint"
+note = "N-16 price"
+
+[[column]]
+target = "slot_teleport_item_id"
+source = "SlotTeleportItemNum"
+ty = "integer"
+
+[[column]]
+target = "slot_teleport_add_cooldown"
+source = "SlotTeleportAddCooldown"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "quest_hash"
+source = "QuestHash"
+ty = "integer"
+note = "signed int32; not unique (430 values for 727 quests)"
+
+[[column]]
+target = "friend_quest_hash"
+source = "FirendQuestHash"
+ty = "integer"
+note = "source typo Firend; client code 0x1455C7AA0 (Quest.IsFirendQuest). Set in 376 quests: 306 own hash, 14 a hash of no quest, 56 another quest (all 40 wheel quests point to 75CelestialKill2Aarvard)"
+
+[[reference]]
+from = "slot_teleport_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

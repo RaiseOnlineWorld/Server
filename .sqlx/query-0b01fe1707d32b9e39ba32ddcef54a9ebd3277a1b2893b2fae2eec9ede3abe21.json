@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.spawn_point_entry (level_path, slot_object_name, entry_number, npc_id, count, difficulty, respawn_time_seconds, maximum_respawn_time_seconds, disappear_time_seconds, announce_spawn, announce_death, row_status, row_basis) SELECT * FROM UNNEST($1::text[], $2::text[], $3::smallint[], $4::integer[], $5::integer[], $6::smallint[], $7::real[], $8::real[], $9::real[], $10::boolean[], $11::boolean[], $12::text[], $13::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int2Array",
+        "Float4Array",
+        "Float4Array",
+        "Float4Array",
+        "BoolArray",
+        "BoolArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b01fe1707d32b9e39ba32ddcef54a9ebd3277a1b2893b2fae2eec9ede3abe21"
+}

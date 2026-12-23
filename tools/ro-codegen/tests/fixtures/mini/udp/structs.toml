@@ -1,0 +1,17 @@
+[[struct]]
+name = "PazarPreview"
+source = "fixture: class dump"
+status = "verified"
+fields = [
+    { name = "ItemId", type = "i32", meaning = "item number" },
+    { name = "Slot1", type = "struct:RuinSlotDetails", meaning = "first rune socket" },
+]
+
+[[struct]]
+name = "RuinSlotDetails"
+source = "fixture: class dump"
+status = "verified"
+fields = [
+    { name = "isSlotOpen", type = "bool", meaning = "socket is open" },
+    { name = "SlotValue", type = "i32", meaning = "bonus amount" },
+]

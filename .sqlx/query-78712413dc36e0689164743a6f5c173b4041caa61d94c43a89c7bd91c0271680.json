@@ -1,0 +1,206 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT npc_id, name, actor_class_path, skeletal_mesh_path, animation_instance_path, capsule_height, capsule_radius, pawn_capsule_height, pawn_capsule_radius, scale_x, scale_y, scale_z, family_type, npc_title, is_target_select_disabled, box_life FROM content.npc_template ORDER BY npc_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor_class_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "actor_class_path"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "skeletal_mesh_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "skeletal_mesh_path"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "animation_instance_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "animation_instance_path"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "capsule_height",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "capsule_height"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "capsule_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "capsule_radius"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "pawn_capsule_height",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "pawn_capsule_height"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "pawn_capsule_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "pawn_capsule_radius"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "scale_x",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "scale_x"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "scale_y",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "scale_y"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "scale_z",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "scale_z"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "family_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "family_type"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "npc_title",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "npc_title"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "is_target_select_disabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "is_target_select_disabled"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "box_life",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "box_life"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "78712413dc36e0689164743a6f5c173b4041caa61d94c43a89c7bd91c0271680"
+}

@@ -1,0 +1,34 @@
+target = "game.character_collection_race_fish_counter"
+kind = "dynamic"
+status = "verified"
+basis = "SDK CollectionRacePlusFishCounter in CollectionRacePlusCurrentStatus.{Warrior,Rogue,Mage,Priest}FishCounters"
+origin = "SDK CollectionRacePlusFishCounter"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+
+[[column]]
+target = "character_class"
+ty = "smallint"
+enum = "CharacterClass"
+
+[[column]]
+target = "rule_id"
+ty = "integer"
+original = "KillId"
+
+[[column]]
+target = "catch_count"
+ty = "integer"
+original = "CatchCount"
+
+[[column]]
+target = "escape_count"
+ty = "integer"
+original = "EscapeCount"
+note = "fish that escaped"

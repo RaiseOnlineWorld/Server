@@ -1,0 +1,31 @@
+group,level_min,target,reward_battle_points,reward_xp,reward_item,source
+player kill,60,10 enemy players,120,2400000,,TM-dv
+player kill,60,20 enemy players,240,4800000,,TM-dv
+player kill,60,50 enemy players,600,12000000,,TM-dv
+player kill,60,100 enemy players,1200,24000000,,TM-dv
+player kill,60,250 enemy players,2500,50000000,,TM-dv
+player kill,65,250 enemy players (II),5000,100000000,,TM-dv
+player kill,70,300 enemy players,7500,150000000,,TM-dv
+player kill,75,300 enemy players (II),10000,200000000,,TM-dv
+monster,60,40 Flame Rock,250,5000000,,TM-dv
+monster,60,30 Brutal Frog,150,3000000,,TM-dv
+monster,60,"20 Treant, 20 Burning Treant",200,4000000,,TM-dv
+monster,60,20 Elite Guardfish,100,2000000,,TM-dv
+monster,60,40 Matta's Lightning Guard,200,4000000,,TM-dv
+monster,60,40 Poisonous Rock,250,5000000,,TM-dv
+monster,60,40 Ravenous Harpy,300,6000000,,TM-dv
+monster,60,"20 Cyclops, 20 Dread Cyclops",200,4000000,,TM-dv
+monster,60,40 Scavenging Harpy,300,6000000,,TM-dv
+monster,65,80 Necromancer,600,12000000,,TM-dv
+monster,65,80 Black Mummy,500,10000000,,TM-dv
+monster,65,60 Archdemon,400,8000000,,TM-dv
+monster,65,80 Diviner,500,10000000,,TM-dv
+monster,65,60 Polyarmed,400,8000000,,TM-dv
+monster,65,120 Undead King,1000,20000000,,TM-dv
+monster,65,80 Deathlord,800,16000000,,TM-dv
+"event, that level only",80,"40 Necromancer, 10 enemy players",,2000000000,,TM-dv
+"event, that level only",81,"40 Undead King, 10 enemy players",,2000000000,,TM-dv
+"event, that level only",82,"40 Deathlord, 10 enemy players",,2000000000,,TM-dv
+"event, that level only",83,"40 Archdemon, 10 enemy players",,2000000000,,TM-dv
+"event, 84 and above",84,"40 Bael, 10 enemy players",,2000000000,,TM-dv
+item,84,7 Dorion Sigil,,,class Holy weapon +1,TM-dv

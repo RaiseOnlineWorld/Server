@@ -1,0 +1,17 @@
+topic,item,value,unit,certainty,source,note
+sign-in,days in the cycle,28,days,OFFICIAL,F17260,list of 23 Mar 2023; the renewed list of 12 Jun 2024 is a picture
+sign-in,unused rewards are deleted after,30,days,OFFICIAL,F17260,not tradable
+spin,price of 1 spin,5000000,gold_coins,OFFICIAL,F20152,
+spin,price of 10 spins,50000000,gold_coins,OFFICIAL,F20152,
+spin,price of 100 spins,500000000,gold_coins,OFFICIAL,F20152,
+spin,minimum level,80,level,OFFICIAL,F20152,
+spin,"daily limit, May 2024",20,spins,OFFICIAL,PN9.3.1,
+spin,"daily limit, Mar 2025",30,spins,OFFICIAL,PN10.0.4,
+spin,limit since Nov 2025,50,spins,OFFICIAL,PN11.0.4,5 purchases of 10; period not named
+bingo,rows,3,rows,OFFICIAL,F31189,"one reward per row: HP, Def and Heroism Scroll"
+bingo,scrolls per row,10,pieces,OFFICIAL,EV-bingo,edition of Dec 2022
+bingo,price of the Regalia of Ayas Han,100000000,gold_coins,OFFICIAL,F31189,after all three rows; lasts 1 month
+bingo,cards per account,1,cards,OFFICIAL,EV-bingo,edition of Dec 2022
+lucky draw,wait between two tickets,10,seconds,OFFICIAL,F14797,
+lucky draw,example 2022: ticket price,10000,gold_coins,OFFICIAL,F14797,"10,000 participants at most"
+lucky draw,Kill Coin per kill,1,pieces,OFFICIAL,PN10.0.6,"Death Valley, only while a draw runs; centre zone only since PN 14.0.0"

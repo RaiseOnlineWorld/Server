@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.level_path, p.actor_name, p.value_x, p.value_y, p.value_z FROM content.map_region_point p JOIN (SELECT DISTINCT level_path, actor_name FROM content.map_region_skill_rule) r USING (level_path, actor_name) WHERE p.curve = 'Position' ORDER BY p.level_path, p.actor_name, p.point_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_x"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "value_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_y"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "value_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_z"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "bc7c4965dd3b3368f51bd478387cb7ccd9c5868aafcf24eed308101f70d4f432"
+}

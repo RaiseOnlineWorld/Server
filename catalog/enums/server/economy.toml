@@ -1,0 +1,59 @@
+# Server-defined enums of the economy audit (`game.economy_log`, docs/data/tables/economy_log.md; K133)
+# and of the cash shop's product tables (docs/data/tables/cash_shop_product.md; K196). They have no
+# client counterpart. Maintained by hand.
+
+[[enum]]
+name = "EconomyCounterpartKind"
+source = "K133 (docs/data/tables/economy_log.md section 2, column counterpart_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash_shop_order_id: the row the order was paid with (section 8)"
+status = "guessed"
+values = [
+    { name = "EconomyCounterpartKind::Npc", value = 1 },
+    { name = "EconomyCounterpartKind::Ground", value = 2 },
+    { name = "EconomyCounterpartKind::Gm", value = 3 },
+    { name = "EconomyCounterpartKind::TestShop", value = 4 },
+    { name = "EconomyCounterpartKind::Player", value = 5 },
+    { name = "EconomyCounterpartKind::Merchant", value = 6 },
+    { name = "EconomyCounterpartKind::CashShop", value = 7 },
+    { name = "EconomyCounterpartKind::CashShopOrder", value = 8 },
+]
+
+[[enum]]
+name = "ServerEconomyReason"
+source = "K133 (docs/data/tables/economy_log.md section 2, decoding rule of reason): reasons of an economy_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift"
+status = "guessed"
+values = [
+    { name = "ServerEconomyReason::BankDeposit", value = 1002 },
+    { name = "ServerEconomyReason::BankWithdrawal", value = 1003 },
+    { name = "ServerEconomyReason::ItemUpgraded", value = 1004 },
+    { name = "ServerEconomyReason::TradeGiven", value = 1005 },
+    { name = "ServerEconomyReason::CashShopPurchase", value = 1006 },
+    { name = "ServerEconomyReason::CharacterService", value = 1007 },
+    { name = "ServerEconomyReason::CashShopGift", value = 1008 },
+]
+
+[[enum]]
+name = "CashShopCurrency"
+source = "K196 (docs/data/tables/cash_shop_product.md): the three currencies of the official web shop of 2026-12-20; the numbers are ours, the client never sees them"
+status = "guessed"
+values = [
+    { name = "CashShopCurrency::RiseCash", value = 1 },
+    { name = "CashShopCurrency::ActionPoint", value = 2 },
+    { name = "CashShopCurrency::Coin", value = 3 },
+]
+
+[[enum]]
+name = "CashShopCategory"
+source = "K196 (docs/data/tables/cash_shop_product_category.md): the pages of the official web shop of 2026-12-20 that list products; the numbers are ours, the client never sees them"
+status = "guessed"
+values = [
+    { name = "CashShopCategory::Popular", value = 1 },
+    { name = "CashShopCategory::Costumes", value = 2 },
+    { name = "CashShopCategory::Pets", value = 3 },
+    { name = "CashShopCategory::Mounts", value = 4 },
+    { name = "CashShopCategory::Cosmetics", value = 5 },
+    { name = "CashShopCategory::GloryShop", value = 6 },
+    { name = "CashShopCategory::General", value = 7 },
+    { name = "CashShopCategory::Bundles", value = 8 },
+    { name = "CashShopCategory::Discounts", value = 9 },
+    { name = "CashShopCategory::Rewards", value = 10 },
+]

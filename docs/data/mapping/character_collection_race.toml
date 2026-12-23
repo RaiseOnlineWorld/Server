@@ -1,0 +1,34 @@
+target = "game.character_collection_race"
+kind = "dynamic"
+status = "verified"
+basis = "SDK CollectionRacePlusCurrentStatus, a member of the character pawn MMO_Native_Player (so the owner is the character); RPCs Server_CollectionRacePlusAcceptRequest, _Complete, _GetStatusAll"
+origin = "SDK CollectionRacePlusCurrentStatus"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "Character (foreign key, 14a)"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+note = "Run (foreign key to game.collection_race_run); the status repeats ScenarioId and the run times, which are kept in the run"
+
+[[column]]
+target = "is_accepted"
+ty = "boolean"
+original = "bAccepted"
+note = "the character accepted the race (Server_CollectionRacePlusAcceptRequest)"
+
+[[column]]
+target = "accepted_at"
+ty = "timestamptz"
+original = "AcceptUnixTimeUTC"
+nullable = true
+note = "Unix seconds UTC in Rise; NULL before acceptance"
+
+[[column]]
+target = "completed_count"
+ty = "integer"
+original = "CompletedCount"
+note = "completions of this character in the run; checked against per_user_limit (Server_CollectionRacePlusComplete)"

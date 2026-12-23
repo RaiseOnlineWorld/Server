@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_class, item_grade, is_degrade, scroll_item_id, gold_cost, material_item_id, material_count FROM content.jewelry_upgrade ORDER BY item_class, item_grade, is_degrade",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_grade",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "item_grade"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_degrade",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "is_degrade"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "scroll_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "scroll_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "gold_cost",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "gold_cost"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "material_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "material_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "material_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.jewelry_upgrade",
+            "name": "material_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eea8359a5ea6f0104fbce3fed658235cd8dfeea41f0c749b8e91a18d90dccbae"
+}

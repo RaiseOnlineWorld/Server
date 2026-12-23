@@ -1,0 +1,30 @@
+target = "game.character_profession"
+kind = "dynamic"
+status = "verified"
+basis = "SDK PlayerCraftInfo {cType, cXP int64, TimeDuration int64}; RPC Client_CraftSytemXp"
+origin = "SDK PlayerCraftInfo / PlayerCraftInfoDb"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "owner character (FK game.character, 14a)"
+
+[[column]]
+target = "crafting_type"
+original = "cType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "profession"
+
+[[column]]
+target = "experience"
+original = "cXP"
+ty = "bigint"
+note = "profession experience; the level follows from profession_level"
+
+[[column]]
+target = "cooldown_ends_at"
+original = "TimeDuration"
+ty = "timestamptz"
+nullable = true
+note = "when the crafting cooldown ends (FDateTime ticks in Rise); NULL = none; migration game/0070, K207 (5)"

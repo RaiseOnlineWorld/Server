@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT crafting_type, experience,\n                  (extract(epoch FROM cooldown_ends_at) * 1000000)::bigint AS \"cooldown_us?\"\n           FROM game.character_profession WHERE character_id = $1 ORDER BY crafting_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "crafting_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_profession",
+            "name": "crafting_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_profession",
+            "name": "experience"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cooldown_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "ffe74b3b89c3fc17147b1d5e7fde48c532bfaa6a1a32a0f1ddeee880b72267ab"
+}

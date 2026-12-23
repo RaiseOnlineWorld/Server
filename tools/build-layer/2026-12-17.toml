@@ -1,0 +1,155 @@
+# What a recording of client build 2026-12-17 shows of its calls: the index of each, compared with the class
+# net cache by derive_rpcs.py. `cache`: the class whose cache is meant, where a subclass adds no field.
+
+build = "2026-12-17"
+# Records of a beacon, not of a replicated actor: no index in any layer.
+no_cache = ["MMOOnlineBeaconClientServer"]
+
+[[class]]
+name = "ModularPlayerCharacter_C"
+calls = [
+    { name = "ChangeCapeSkinBonusType", index = 75, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ChangeExpClinet", index = 76, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ChangeGoldClinetSend", index = 77, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ChangePlayerHelper", index = 78, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ChangePlayerLevelMulticast", index = 79, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ChangePlayerLvlClinet", index = 80, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ChangePlayerLvlMultiCast", index = 81, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientReceiveLoot", index = 108, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ClinetBagProcess", index = 112, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "PointChangeClinet", index = 125, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "PointChangeServer", index = 126, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SendClinetBankaIslem", index = 132, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SendClinetUpdateQuestTask", index = 141, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "Server_ClientReviveReady", index = 147, source = "official recording of 2026-12-22: one empty call in the second of RegeneServer and RespawnClient; three functions fit the empty payload, this one by time and by the shift of the calls after it" },
+    { name = "Server_SetDisableXPGain", index = 155, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerBagProcess", index = 156, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ServerBankaIslem", index = 157, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SkillPointChangeClinet", index = 171, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SkillPointChangeServer", index = 172, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "UpdateExpClinet", index = 175, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "UpdateInventoryNativeRobItemClinet", index = 177, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ChangeAbilty", index = 182, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "DeathNotify", index = 184, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "AcceptQuest", index = 189, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "AddInfoLogWindow", index = 190, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ClientExternalBonusInfo", index = 197, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientReciveAnimalsInfo", index = 201, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientReciveCraftInfo", index = 202, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClinetCoplateAcceptQuest", index = 203, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ClinetNewAcceptQuest", index = 206, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ClinetRecvSkillOpen", index = 207, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "DestroyInventoryStack", index = 212, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "DestroyInventoryStackClinet", index = 213, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "DropItemSucces", index = 214, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "GetServerQuest", index = 215, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "LootItem", index = 221, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "OpenLootContainer", index = 228, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "RegeneServer", index = 232, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "RespawnClient", index = 233, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SendServerShopSelling", index = 236, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Server_TeleportQuestSlot", index = 245, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "TryToLootBox", index = 260, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "TurnInQuest", index = 262, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "UpdateAcceptedCompletedQuests", index = 264, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "HelmetHidingEquip_Multicast", index = 285, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "HelmetHidingEquip_Server", index = 286, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "MultiCastHideArmor", index = 290, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "MultiCastHideHelmet", index = 291, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "MultiCastHideWing", index = 292, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerHideHelmet", index = 307, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerhideWing", index = 308, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerSaveShortCut", index = 309, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+]
+
+[[class]]
+name = "NPC_C"
+calls = [
+    { name = "DeathNotify", index = 184, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "AIFlyAtack", index = 188, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "MultiCastAgreeAlanSkill", index = 191, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "MultiCastAgreModePlayAnim", index = 194, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+]
+
+[[class]]
+name = "MMOPlayerController_C"
+calls = [
+    { name = "ClientSetRotation", index = 13, source = "official recording of 2026-12-22: no layout to test; chosen by order, direction and how often it comes" },
+    { name = "ClientAckUpdateLevelVisibility", index = 17, source = "official recording of 2026-12-22: no layout to test; chosen by order, direction and how often it comes" },
+    { name = "ClientCapBandwidth", index = 20, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientEnableNetworkVoice", index = 23, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientFlushLevelStreaming", index = 25, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientReceiveLocalizedMessage", index = 38, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientRestart", index = 41, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientRetryClientRestart", index = 42, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientSetCameraMode", index = 46, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientSetHUD", index = 49, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientSetViewTarget", index = 52, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientUpdateMultipleLevelsStreamingStatus", index = 64, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientVoiceHandshakeComplete", index = 65, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerAcknowledgePossession", index = 68, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerCheckClientPossessionReliable", index = 73, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerShortTimeout", index = 82, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerUpdateLevelVisibility", index = 88, source = "official recording of 2026-12-22: no layout to test; chosen by order, direction and how often it comes" },
+    { name = "ServerVerifyViewTarget", index = 90, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "AntiCheatMessageToClient", index = 94, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "AntiCheatMessageToServer", index = 95, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "autoParty", index = 96, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_SetAutoLootingOptionsResult", index = 108, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_UpdateServerTime", index = 114, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClientUpdateAnimal", index = 116, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ClinetGameEventEnter", index = 123, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClinetLoginPlayerController", index = 125, source = "official recording of 2026-12-22: no layout to test; chosen by order, direction and how often it comes" },
+    { name = "ClinetSendNft", index = 132, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ClinetSendWebShop", index = 133, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "InitNpcClinet", index = 136, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Server_GetBingoTicketInformation", index = 153, source = "official recording of 2026-12-22: one empty call in the second of the answer Client_GetBingoTicketData; seven functions fit the empty payload, this one by time and by the shift of the calls before it" },
+    { name = "Server_SetMyMacAddressAndHardwareID", index = 163, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerGetNpcClinet", index = 175, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerPlayerAnimalExchange", index = 179, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ServerPlayerHelperUpdate", index = 180, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "ServerSendWebShop", index = 185, source = "official recording of 2026-12-22: the layout reads every payload to the last bit and the values agree" },
+    { name = "AuthorizeEnterGame", index = 187, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_LoadPlayer", index = 189, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "PlayerPostBegin", index = 194, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerReportingPlayer", index = 198, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+]
+
+[[class]]
+name = "MMOPlayerState_C"
+calls = [
+    { name = "ClientRecvEventStatusMap", index = 27, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerGetEventStatusMap", index = 44, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "TeleportUserSucces", index = 48, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "SetZoneName", index = 62, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+]
+
+[[class]]
+name = "SocialSystemComponent_C"
+calls = [
+    { name = "Client_GetBingoTicketData", index = 23, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_GetDailySignInRewardItemResult", index = 24, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_UpdateSequentialDetails", index = 59, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Server_GetDailySignInRewardData", index = 93, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Server_GetDailySignInRewardItem", index = 94, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "Client_ReceiveSystemMessage", index = 182, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+]
+
+[[class]]
+name = "CharacterHelperComponent_C"
+calls = [
+    { name = "ClinetGetStatus", index = 2, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "ServerGetStatus", index = 3, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "StartHelperServer", index = 6, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+    { name = "TownForce", index = 7, source = "official recording of 2026-12-22: the layout reads every payload to the last bit; chosen among the fitting functions by order and shift" },
+]
+
+[[class]]
+name = "ChatAreaMaradon_C"
+cache = "ChatArea_Base_C"
+
+[[class]]
+name = "ChatArea_Base_C"
+
+[[class]]
+name = "MerchantProxyLite_C"

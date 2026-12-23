@@ -1,0 +1,1166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_set_id, health_bonus, mana_bonus, strength_bonus, stamina_bonus, dexterity_bonus, intelligence_bonus, charisma_bonus, flame_resistance, glacier_resistance, lightning_resistance, poison_resistance, magic_resistance, curse_resistance, experience_bonus_percent, coin_bonus_percent, attack_bonus_percent, attack_bonus_class_type, attack_bonus_class_percent, defense_bonus, defense_bonus_class_type, defense_bonus_class_percent, maximum_weight_bonus, national_point_bonus, attack_bonus_family_1, attack_bonus_against_family_1, attack_bonus_family_2, attack_bonus_against_family_2, attack_bonus_family_3, attack_bonus_against_family_3, attack_bonus_family_4, attack_bonus_against_family_4, defense_bonus_family_1, defense_bonus_against_family_1, defense_bonus_family_2, defense_bonus_against_family_2, defense_bonus_family_3, defense_bonus_against_family_3, defense_bonus_family_4, defense_bonus_against_family_4, all_family_attack_bonus, all_family_defense_bonus, boss_attack_bonus, boss_defense_bonus, warrior_attack_bonus, warrior_defense_bonus, rogue_attack_bonus, rogue_defense_bonus, mage_attack_bonus, mage_defense_bonus, priest_attack_bonus, priest_defense_bonus, health_drain_bonus, mana_drain_bonus, mana_damage_bonus, increase_drop_rate, increase_speed_debuff_rate, decrease_speed_debuff_rate, increase_health_regeneration_value, increase_health_potion_recovery_success_rate, increase_health_potion_recovery, increase_mana_regeneration_value, increase_mana_potion_recovery_success_rate, increase_mana_potion_recovery, increase_damage_success_rate, increase_damage_rate, increase_mount_speed, increase_health_regeneration_success_rate, increase_health_regeneration_rate, increase_mana_regeneration_success_rate, increase_mana_regeneration_rate, increase_upgrade_rate, increase_rewindable_upgrade_rate, increase_dungeon_monster_damage_rate, increase_party_member_experience_rate, trigger_extras_id, use_skill_at_health_10, use_skill_at_health_20, receive_damage_skill_monster, receive_damage_success_rate_monster, receive_damage_skill_player, receive_damage_success_rate_player, cause_damage_skill_monster, cause_damage_success_rate_monster, cause_damage_skill_player, cause_damage_success_rate_player, use_automatic_anti_defense_skill, reduce_debuff_duration_percent, health_leech_success_rate, mana_leech_success_rate, mana_burn_success_rate, gathering_bonus_group, gathering_bonus_rate, gathering_double_drop_rate, gathering_double_experience_rate, crafting_double_experience_rate FROM content.item_set ORDER BY item_set_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_set_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "item_set_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "health_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "health_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mana_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mana_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "strength_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "strength_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "stamina_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "stamina_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "dexterity_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "dexterity_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "intelligence_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "intelligence_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "charisma_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "charisma_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "flame_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "flame_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "glacier_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "glacier_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "lightning_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "lightning_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "poison_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "poison_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "magic_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "magic_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "curse_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "curse_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "experience_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "experience_bonus_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "coin_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "coin_bonus_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "attack_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "attack_bonus_class_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_class_type"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "attack_bonus_class_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_class_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "defense_bonus_class_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_class_type"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "defense_bonus_class_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_class_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "maximum_weight_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "maximum_weight_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "national_point_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "national_point_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "attack_bonus_family_1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_family_1"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "attack_bonus_against_family_1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_against_family_1"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "attack_bonus_family_2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_family_2"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "attack_bonus_against_family_2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_against_family_2"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "attack_bonus_family_3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_family_3"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "attack_bonus_against_family_3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_against_family_3"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "attack_bonus_family_4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_family_4"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "attack_bonus_against_family_4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "attack_bonus_against_family_4"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "defense_bonus_family_1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_family_1"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "defense_bonus_against_family_1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_against_family_1"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "defense_bonus_family_2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_family_2"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "defense_bonus_against_family_2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_against_family_2"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "defense_bonus_family_3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_family_3"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "defense_bonus_against_family_3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_against_family_3"
+          }
+        }
+      },
+      {
+        "ordinal": 38,
+        "name": "defense_bonus_family_4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_family_4"
+          }
+        }
+      },
+      {
+        "ordinal": 39,
+        "name": "defense_bonus_against_family_4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "defense_bonus_against_family_4"
+          }
+        }
+      },
+      {
+        "ordinal": 40,
+        "name": "all_family_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "all_family_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 41,
+        "name": "all_family_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "all_family_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 42,
+        "name": "boss_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "boss_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 43,
+        "name": "boss_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "boss_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 44,
+        "name": "warrior_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "warrior_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 45,
+        "name": "warrior_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "warrior_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 46,
+        "name": "rogue_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "rogue_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 47,
+        "name": "rogue_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "rogue_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 48,
+        "name": "mage_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mage_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 49,
+        "name": "mage_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mage_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 50,
+        "name": "priest_attack_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "priest_attack_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 51,
+        "name": "priest_defense_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "priest_defense_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 52,
+        "name": "health_drain_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "health_drain_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 53,
+        "name": "mana_drain_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mana_drain_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 54,
+        "name": "mana_damage_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mana_damage_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 55,
+        "name": "increase_drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_drop_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 56,
+        "name": "increase_speed_debuff_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_speed_debuff_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 57,
+        "name": "decrease_speed_debuff_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "decrease_speed_debuff_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 58,
+        "name": "increase_health_regeneration_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_health_regeneration_value"
+          }
+        }
+      },
+      {
+        "ordinal": 59,
+        "name": "increase_health_potion_recovery_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_health_potion_recovery_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 60,
+        "name": "increase_health_potion_recovery",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_health_potion_recovery"
+          }
+        }
+      },
+      {
+        "ordinal": 61,
+        "name": "increase_mana_regeneration_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mana_regeneration_value"
+          }
+        }
+      },
+      {
+        "ordinal": 62,
+        "name": "increase_mana_potion_recovery_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mana_potion_recovery_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 63,
+        "name": "increase_mana_potion_recovery",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mana_potion_recovery"
+          }
+        }
+      },
+      {
+        "ordinal": 64,
+        "name": "increase_damage_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_damage_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 65,
+        "name": "increase_damage_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_damage_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 66,
+        "name": "increase_mount_speed",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mount_speed"
+          }
+        }
+      },
+      {
+        "ordinal": 67,
+        "name": "increase_health_regeneration_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_health_regeneration_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 68,
+        "name": "increase_health_regeneration_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_health_regeneration_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 69,
+        "name": "increase_mana_regeneration_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mana_regeneration_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 70,
+        "name": "increase_mana_regeneration_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_mana_regeneration_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 71,
+        "name": "increase_upgrade_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_upgrade_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 72,
+        "name": "increase_rewindable_upgrade_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_rewindable_upgrade_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 73,
+        "name": "increase_dungeon_monster_damage_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_dungeon_monster_damage_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 74,
+        "name": "increase_party_member_experience_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "increase_party_member_experience_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 75,
+        "name": "trigger_extras_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "trigger_extras_id"
+          }
+        }
+      },
+      {
+        "ordinal": 76,
+        "name": "use_skill_at_health_10",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "use_skill_at_health_10"
+          }
+        }
+      },
+      {
+        "ordinal": 77,
+        "name": "use_skill_at_health_20",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "use_skill_at_health_20"
+          }
+        }
+      },
+      {
+        "ordinal": 78,
+        "name": "receive_damage_skill_monster",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "receive_damage_skill_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 79,
+        "name": "receive_damage_success_rate_monster",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "receive_damage_success_rate_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 80,
+        "name": "receive_damage_skill_player",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "receive_damage_skill_player"
+          }
+        }
+      },
+      {
+        "ordinal": 81,
+        "name": "receive_damage_success_rate_player",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "receive_damage_success_rate_player"
+          }
+        }
+      },
+      {
+        "ordinal": 82,
+        "name": "cause_damage_skill_monster",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "cause_damage_skill_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 83,
+        "name": "cause_damage_success_rate_monster",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "cause_damage_success_rate_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 84,
+        "name": "cause_damage_skill_player",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "cause_damage_skill_player"
+          }
+        }
+      },
+      {
+        "ordinal": 85,
+        "name": "cause_damage_success_rate_player",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "cause_damage_success_rate_player"
+          }
+        }
+      },
+      {
+        "ordinal": 86,
+        "name": "use_automatic_anti_defense_skill",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "use_automatic_anti_defense_skill"
+          }
+        }
+      },
+      {
+        "ordinal": 87,
+        "name": "reduce_debuff_duration_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "reduce_debuff_duration_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 88,
+        "name": "health_leech_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "health_leech_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 89,
+        "name": "mana_leech_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mana_leech_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 90,
+        "name": "mana_burn_success_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "mana_burn_success_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 91,
+        "name": "gathering_bonus_group",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "gathering_bonus_group"
+          }
+        }
+      },
+      {
+        "ordinal": 92,
+        "name": "gathering_bonus_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "gathering_bonus_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 93,
+        "name": "gathering_double_drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "gathering_double_drop_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 94,
+        "name": "gathering_double_experience_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "gathering_double_experience_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 95,
+        "name": "crafting_double_experience_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_set",
+            "name": "crafting_double_experience_rate"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "05fd2bf781ee5b4f635439325d5936327cdd5a5c4afd6e55fc13b27c2d983950"
+}

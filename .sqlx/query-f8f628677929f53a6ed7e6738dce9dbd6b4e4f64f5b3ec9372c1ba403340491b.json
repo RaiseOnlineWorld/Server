@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT bank_money, seal_password_hash FROM game.account WHERE account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bank_money",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "bank_money"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "seal_password_hash",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "seal_password_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "f8f628677929f53a6ed7e6738dce9dbd6b4e4f64f5b3ec9372c1ba403340491b"
+}

@@ -1,0 +1,406 @@
+//! The translation of spawner actors into rows (`seed.rs`, `events.rs`; `spawn_point.md` section 7).
+#![allow(clippy::unwrap_used, clippy::panic, reason = "test")]
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde_json::Map;
+
+use super::export::{
+    BossPoint, LevelSpawners, SlotEntry, SlotSettings, Spawner, SpawnerClass, Spawns,
+};
+use super::rows::RowStatus;
+use super::seed::{Context, seed};
+
+const ISLE: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
+const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
+
+fn settings(is_load_db: bool, is_time_boss: bool) -> SlotSettings {
+    SlotSettings {
+        slot_name: "slot".to_owned(),
+        map_label: Some("Map".to_owned()),
+        zone_id: 7000,
+        radius: 200.0,
+        is_enabled: true,
+        is_load_db,
+        is_map_npc: true,
+        hide_on_world_map: false,
+        is_final_boss: false,
+        is_dungeon: false,
+        is_swamp_monster: false,
+        is_time_boss,
+    }
+}
+
+fn member(npc_id: i32, reg: f32, max: f32) -> SlotEntry {
+    SlotEntry {
+        npc_id,
+        count: 1,
+        respawn_time_seconds: reg,
+        maximum_respawn_time_seconds: max,
+        disappear_time_seconds: 60.0,
+    }
+}
+
+fn spawner(level: &str, class: SpawnerClass, name: &str, lists: Vec<Vec<SlotEntry>>) -> Spawner {
+    let level_name = level.rsplit('/').next().unwrap();
+    Spawner {
+        class,
+        name: name.to_owned(),
+        source_reference: format!("{level_name}:PersistentLevel.{name}"),
+        position: [1.0, 2.0, 3.0],
+        yaw: None,
+        slot: Some(settings(true, false)),
+        spawns: Spawns::Slots(lists),
+        points: Vec::new(),
+        parameters: Map::new(),
+        dropped: Vec::new(),
+    }
+}
+
+fn time_boss(name: &str, reg: f32, max: f32) -> Spawner {
+    let mut s = spawner(
+        ISLE,
+        SpawnerClass::Boss,
+        name,
+        vec![vec![member(21001, reg, max)]],
+    );
+    s.slot = Some(settings(true, true));
+    s.points = vec![BossPoint {
+        name: "p".to_owned(),
+        position: [0.0, 0.0, 0.0],
+        radius: 0.0,
+    }];
+    s
+}
+
+fn context(npcs: &[i32]) -> Context {
+    Context {
+        zone_levels: BTreeMap::from([
+            (DORION.to_owned(), BTreeSet::from([7000])),
+            (ISLE.to_owned(), BTreeSet::from([6000])),
+        ]),
+        known_npcs: npcs.iter().copied().collect(),
+        ..Context::default()
+    }
+}
+
+fn level(path: &str, spawners: Vec<Spawner>) -> LevelSpawners {
+    LevelSpawners {
+        level_path: path.to_owned(),
+        spawners,
+        unknown_classes: Vec::new(),
+        rooms: Vec::new(),
+    }
+}
+
+#[test]
+fn every_level_gets_one_group_attached_to_its_zones() {
+    let seed = seed(
+        &[level(
+            DORION,
+            vec![spawner(
+                DORION,
+                SpawnerClass::FieldSlot,
+                "Azurak",
+                vec![vec![member(52021, 20.0, 0.0)]],
+            )],
+        )],
+        &context(&[52021]),
+    );
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let codes: Vec<&str> = seed
+        .groups
+        .iter()
+        .map(|g| g.spawn_group_code.as_str())
+        .collect();
+    assert_eq!(codes, ["L_Dorion/level"]);
+    let zone_groups: Vec<(i32, &str)> = seed
+        .zone_groups
+        .iter()
+        .map(|z| (z.zone_id, z.spawn_group_code.as_str()))
+        .collect();
+    assert_eq!(zone_groups, [(7000, "L_Dorion/level")]);
+    let point = &seed.points[0];
+    assert_eq!(
+        (
+            point.spawn_group_code.as_str(),
+            point.source_reference.as_deref()
+        ),
+        ("L_Dorion/level", Some("L_Dorion:PersistentLevel.Azurak"))
+    );
+    let entry = &seed.entries[0];
+    assert_eq!(
+        (
+            entry.npc_id,
+            entry.respawn_time_seconds,
+            entry.maximum_respawn_time_seconds,
+            entry.disappear_time_seconds
+        ),
+        (52021, Some(20.0), Some(0.0), Some(60.0))
+    );
+    // IsLoadDB true: the official server may replace monster, count and times
+    assert_eq!(entry.provenance.status, RowStatus::Guessed);
+    assert!(seed.events.definitions.is_empty());
+}
+
+#[test]
+fn dungeon_slots_take_the_index_and_wave_spawners_the_list_as_difficulty() {
+    let mut dungeon = spawner(
+        DORION,
+        SpawnerClass::Dungeon,
+        "Slot",
+        vec![vec![
+            member(1, 0.0, 0.0),
+            member(2, 0.0, 0.0),
+            member(3, 0.0, 0.0),
+        ]],
+    );
+    dungeon.slot = Some(settings(false, false));
+    let wave = spawner(
+        DORION,
+        SpawnerClass::Wave,
+        "Wave",
+        vec![
+            vec![member(1, 0.0, 0.0)],
+            vec![],
+            vec![member(2, 0.0, 0.0), member(3, 0.0, 0.0)],
+        ],
+    );
+    let seed = seed(&[level(DORION, vec![dungeon, wave])], &context(&[1, 2, 3]));
+    let rows: Vec<(&str, i16, Option<i16>, RowStatus)> = seed
+        .entries
+        .iter()
+        .map(|e| {
+            (
+                e.slot_object_name.as_str(),
+                e.entry_number,
+                e.difficulty,
+                e.provenance.status,
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            ("Slot", 0, Some(0), RowStatus::Verified),
+            ("Slot", 1, Some(1), RowStatus::Verified),
+            ("Slot", 2, Some(2), RowStatus::Verified),
+            ("Wave", 0, Some(0), RowStatus::Guessed),
+            ("Wave", 1, Some(2), RowStatus::Guessed),
+            ("Wave", 2, Some(2), RowStatus::Guessed),
+        ]
+    );
+}
+
+/// (schedule number, start minute, random delay, missed start, grace).
+type ScheduleTimes<'a> = (i16, Option<i16>, Option<i32>, &'a str, Option<i32>);
+
+#[test]
+fn time_bosses_become_a_daily_event_with_one_schedule_per_spawner() {
+    let seed = seed(
+        &[level(
+            ISLE,
+            vec![
+                time_boss("TimeBoss_0", 17.0, 12.0),
+                time_boss("TimeBoss_1", 9.0, 10.0),
+                time_boss("TimeBoss_11", 23.0, 23.0),
+            ],
+        )],
+        &context(&[21001]),
+    );
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let mut codes: Vec<&str> = seed
+        .groups
+        .iter()
+        .map(|g| g.spawn_group_code.as_str())
+        .collect();
+    codes.sort_unstable();
+    assert_eq!(
+        codes,
+        [
+            "L_IsleOfConquest_Revize/time_boss_09",
+            "L_IsleOfConquest_Revize/time_boss_17",
+            "L_IsleOfConquest_Revize/time_boss_23",
+        ]
+    );
+    // time-boss groups are switched on by their event, never by a zone
+    assert!(seed.zone_groups.is_empty());
+    let [event] = seed.events.definitions.as_slice() else {
+        panic!("{:?}", seed.events)
+    };
+    assert_eq!(
+        (
+            event.event_id,
+            event.code.as_str(),
+            event.module.as_str(),
+            event.zone_id
+        ),
+        (-1, "thunderbreath_time_boss_isle", "boss_time", Some(6000))
+    );
+    assert_eq!(event.provenance.status, RowStatus::Guessed);
+    let schedules: Vec<ScheduleTimes<'_>> = seed
+        .events
+        .schedules
+        .iter()
+        .map(|s| {
+            (
+                s.schedule_number,
+                s.start_minute_of_day,
+                s.random_delay_maximum_minutes,
+                s.missed_start.as_str(),
+                s.missed_grace_minutes,
+            )
+        })
+        .collect();
+    // 09:00 delay 10; 17:00 delay 12; 23:00 at once (RegTime = MaxRegTime)
+    assert_eq!(
+        schedules,
+        [
+            (1, Some(540), Some(10), "run_if_within", Some(59)),
+            (2, Some(1020), Some(12), "run_if_within", Some(59)),
+            (3, Some(1380), Some(0), "run_if_within", Some(59)),
+        ]
+    );
+    assert!(
+        seed.events
+            .schedules
+            .iter()
+            .all(|s| s.kind == "daily" && s.channel_scope == "main" && s.is_enabled)
+    );
+    assert_eq!(seed.events.spawns.len(), 3);
+    // the entries keep monster and count, the times moved to the schedule
+    assert!(seed.entries.iter().all(|e| e.respawn_time_seconds.is_none()
+        && e.maximum_respawn_time_seconds.is_none()
+        && e.disappear_time_seconds.is_none()));
+    assert_eq!(seed.locations.len(), 3);
+}
+
+#[test]
+fn hour_window_bosses_share_one_disabled_window_event() {
+    let window = |level_path: &str| {
+        spawner(
+            level_path,
+            SpawnerClass::HourWindowBoss,
+            "Champion",
+            vec![vec![member(20214, 10.0, 20.0)]],
+        )
+    };
+    let seed = seed(
+        &[
+            level(DORION, vec![window(DORION)]),
+            level(ISLE, vec![window(ISLE)]),
+        ],
+        &context(&[20214]),
+    );
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let [event] = seed.events.definitions.as_slice() else {
+        panic!("{:?}", seed.events)
+    };
+    assert_eq!(
+        (event.event_id, event.code.as_str(), event.zone_id),
+        (-4, "boss_hour_window", None)
+    );
+    let [schedule] = seed.events.schedules.as_slice() else {
+        panic!()
+    };
+    assert_eq!(
+        (schedule.kind.as_str(), schedule.is_enabled),
+        ("window", false)
+    );
+    assert_eq!(
+        (
+            schedule.start_minute_of_day,
+            schedule.end_minute_of_day,
+            schedule.interval_minutes
+        ),
+        (None, None, None)
+    );
+    let links: Vec<&str> = seed
+        .events
+        .spawns
+        .iter()
+        .map(|s| s.spawn_group_code.as_str())
+        .collect();
+    assert_eq!(
+        links,
+        [
+            "L_Dorion/hour_window",
+            "L_IsleOfConquest_Revize/hour_window"
+        ]
+    );
+    assert!(seed.zone_groups.is_empty());
+}
+
+#[test]
+fn seed_errors_skip_the_actor_or_level_and_are_listed() {
+    let unknown_npc = spawner(
+        DORION,
+        SpawnerClass::FieldSlot,
+        "Ghost",
+        vec![vec![member(99, 1.0, 1.0)]],
+    );
+    let fine = spawner(
+        DORION,
+        SpawnerClass::FieldSlot,
+        "Azurak",
+        vec![vec![member(52021, 1.0, 1.0)]],
+    );
+    let mut no_zone = level(
+        "/Game/Maps/Nowhere/L_Nowhere",
+        vec![spawner(
+            "/Game/Maps/Nowhere/L_Nowhere",
+            SpawnerClass::FieldSlot,
+            "Lost",
+            vec![vec![member(52021, 1.0, 1.0)]],
+        )],
+    );
+    no_zone
+        .unknown_classes
+        .push(("Odd".to_owned(), "OddSpawner_C".to_owned()));
+    let seed = seed(
+        &[level(DORION, vec![unknown_npc, fine]), no_zone],
+        &context(&[52021]),
+    );
+    let names: Vec<&str> = seed
+        .points
+        .iter()
+        .map(|p| p.slot_object_name.as_str())
+        .collect();
+    assert_eq!(names, ["Azurak"]);
+    assert_eq!(seed.errors.len(), 3, "{:?}", seed.errors);
+    assert!(seed.errors[0].contains("NPC 99 is neither in content.npc_template"));
+    assert!(seed.errors[1].contains("unknown spawner class OddSpawner_C"));
+    assert!(seed.errors[2].contains("no row in content.zone_map"));
+    assert!(
+        seed.skipped
+            .contains(&(DORION.to_owned(), "Ghost".to_owned()))
+    );
+    assert!(
+        seed.skipped
+            .contains(&("/Game/Maps/Nowhere/L_Nowhere".to_owned(), "Lost".to_owned()))
+    );
+}
+
+#[test]
+fn a_time_boss_outside_the_known_levels_or_hours_is_a_seed_error() {
+    let mut elsewhere = time_boss("TimeBoss", 9.0, 9.0);
+    elsewhere.source_reference = "L_Dorion:PersistentLevel.TimeBoss".to_owned();
+    let seed = seed(
+        &[
+            level(DORION, vec![elsewhere]),
+            level(
+                ISLE,
+                vec![
+                    time_boss("TimeBoss_x", 24.0, 24.0),
+                    time_boss("TimeBoss_y", 9.0, 9.5),
+                ],
+            ),
+        ],
+        &context(&[21001]),
+    );
+    assert_eq!(seed.errors.len(), 3, "{:?}", seed.errors);
+    assert!(seed.errors[0].contains("no provisional event number"));
+    assert!(seed.errors[1].contains("RegTime 24 is no hour of the day"));
+    assert!(seed.errors[2].contains("MaxRegTime 9.5 is no whole number"));
+    assert!(seed.points.is_empty() && seed.events.definitions.is_empty());
+}

@@ -1,0 +1,23 @@
+activity,points_min,points_max,note,source
+Player Kill,8,8,Divided by party member count (1 point in a 8-player party).,F31048
+Solo Dungeon Boss,10,20,Point increased based on difficulty.,F31048
+Group Dungeon Boss,80,160,Point increased based on difficulty. Point divided by party member count.,F31048
+Death Valley Boss,80,320,Point varies based on damage dealt and party member count.,F31048
+Crystal Fortress War - Win,50,50,,F31048
+Crystal Fortress War - Loss,15,15,,F31048
+Inferno Temple - Win,70,70,,F31048
+Inferno Temple - Loss,20,20,,F31048
+Blood Valley - Win,100,100,,F31048
+Blood Valley - Loss,25,25,,F31048
+Epic Fail +7 -> +8,5,5,,F31048
+Epic Fail +8 -> +9,15,15,,F31048
+Epic Fail +9 -> +10,100,100,,F31048
+Unique Fail +7 -> +8,8,8,,F31048
+Unique Fail +8 -> +9,30,30,,F31048
+Unique Fail +9 -> +10,150,150,,F31048
+Epic Success +7 -> +8,10,10,,F31048
+Epic Success +8 -> +9,30,30,,F31048
+Epic Success +9 -> +10,200,200,,F31048
+Unique Success +7 -> +8,16,16,,F31048
+Unique Success +8 -> +9,60,60,,F31048
+Unique Success +9 -> +10,300,300,,F31048

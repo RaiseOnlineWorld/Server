@@ -1,0 +1,49 @@
+target = "content.gathering_tool_bonus"
+kind = "schema_only"
+status = "verified"
+basis = "signature_scan/sqlite_master_game_db.sql: GATHERING_TOOLBONUS (structure only; no SDK struct and no loader in the client, K27)"
+origin = "SQLite GATHERING_TOOLBONUS"
+
+[[column]]
+target = "gathering_tool_bonus_id"
+original = "Id"
+ty = "integer"
+
+[[column]]
+target = "item_kind"
+original = "ItemKind"
+ty = "integer"
+enum = "EItemClass"
+status = "guessed"
+basis = "same column name as in GATHERING_TOOLS, where it is proven"
+
+[[column]]
+target = "item_quality"
+original = "ItemQuality"
+ty = "integer"
+enum = "EItemClassQuality"
+status = "guessed"
+basis = "same column name as in GATHERING_TOOLS, where it is proven"
+
+[[column]]
+target = "item_grade"
+original = "ItemGrade"
+ty = "integer"
+status = "guessed"
+basis = "same column name as in GATHERING_TOOLS, where it is proven"
+
+[[column]]
+target = "speed_bonus_percent"
+original = "SpeedBonus"
+ty = "integer"
+unit = "percent_x1"
+status = "guessed"
+basis = "same column name as in GATHERING_TOOLS, where it is proven"
+
+[[column]]
+target = "experience_bonus_percent"
+original = "XPBonus"
+ty = "integer"
+unit = "percent_x1"
+status = "guessed"
+basis = "same column name as in GATHERING_TOOLS, where it is proven"

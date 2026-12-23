@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT gate_name, minimum_level, maximum_level, zone_id, teleport_cost FROM content.teleport_gate ORDER BY gate_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gate_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.teleport_gate",
+            "name": "gate_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.teleport_gate",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.teleport_gate",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.teleport_gate",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "teleport_cost",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.teleport_gate",
+            "name": "teleport_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "40df4ba246634f2fe29f6d658c29c4c5394705a025b9a91eb5f910c214e1e2f3"
+}

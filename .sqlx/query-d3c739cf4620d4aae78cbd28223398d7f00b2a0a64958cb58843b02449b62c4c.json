@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.economy_log\n                       (occurred_at, character_id, kind, reason, gold_delta,\n                        counterpart_kind, counterpart_id)\n                   VALUES (TIMESTAMPTZ 'epoch' + $1::bigint * INTERVAL '1 microsecond',\n                           $2, $3, $4, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int2",
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d3c739cf4620d4aae78cbd28223398d7f00b2a0a64958cb58843b02449b62c4c"
+}

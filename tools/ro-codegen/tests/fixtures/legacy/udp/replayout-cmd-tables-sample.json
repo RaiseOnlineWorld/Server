@@ -1,0 +1,681 @@
+{
+ "_meta": {
+  "generator": "scripts/build_replayout_cmd_tables.py",
+  "handleSpace": "cmd",
+  "tapeGrammar": "bit bDoChecksum(=0) ; ( IntPacked handle ; NetSerializeItem )* ; IntPacked 0",
+  "engine": "UE 5.8.2 RepLayout.cpp InitFromClass/InitFromProperty_r; Class.cpp SetUpRuntimeReplicationData",
+  "inputs": "data/ue5ce-class-dumps/ (UE5CEDumper PID 1304)"
+ },
+ "classes": {
+  "MerchantProxyLite_C": {
+   "parents": [
+    {
+     "repIndex": 0,
+     "name": "bReplicateMovement",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "BoolProperty",
+     "offset": 88,
+     "firstHandle": 1,
+     "lastHandle": 1
+    },
+    {
+     "repIndex": 1,
+     "name": "bHidden",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "BoolProperty",
+     "offset": 88,
+     "firstHandle": 2,
+     "lastHandle": 2
+    },
+    {
+     "repIndex": 2,
+     "name": "bTearOff",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "BoolProperty",
+     "offset": 89,
+     "firstHandle": 3,
+     "lastHandle": 3
+    },
+    {
+     "repIndex": 3,
+     "name": "bCanBeDamaged",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "BoolProperty",
+     "offset": 90,
+     "firstHandle": 4,
+     "lastHandle": 4
+    },
+    {
+     "repIndex": 4,
+     "name": "RemoteRole",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "ByteProperty",
+     "offset": 96,
+     "firstHandle": 5,
+     "lastHandle": 5
+    },
+    {
+     "repIndex": 5,
+     "name": "AttachmentReplication",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "StructProperty<RepAttachment>",
+     "offset": 112,
+     "firstHandle": 6,
+     "lastHandle": 11
+    },
+    {
+     "repIndex": 6,
+     "name": "ReplicatedMovement",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "StructProperty<RepMovement>",
+     "offset": 208,
+     "firstHandle": 12,
+     "lastHandle": 12
+    },
+    {
+     "repIndex": 7,
+     "name": "Owner",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "ObjectProperty<Actor>",
+     "offset": 344,
+     "firstHandle": 13,
+     "lastHandle": 13
+    },
+    {
+     "repIndex": 8,
+     "name": "Role",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "ByteProperty",
+     "offset": 360,
+     "firstHandle": 14,
+     "lastHandle": 14
+    },
+    {
+     "repIndex": 9,
+     "name": "Instigator",
+     "declaringClass": "Actor",
+     "blueprint": false,
+     "type": "ObjectProperty<Pawn>",
+     "offset": 416,
+     "firstHandle": 15,
+     "lastHandle": 15
+    },
+    {
+     "repIndex": 10,
+     "name": "PlayerID",
+     "declaringClass": "MerchantProxyLite_C",
+     "blueprint": true,
+     "type": "IntProperty",
+     "offset": 1560,
+     "firstHandle": 16,
+     "lastHandle": 16
+    },
+    {
+     "repIndex": 11,
+     "name": "PlayerRace",
+     "declaringClass": "MerchantProxyLite_C",
+     "blueprint": true,
+     "type": "EnumProperty",
+     "offset": 1564,
+     "firstHandle": 17,
+     "lastHandle": 17
+    },
+    {
+     "repIndex": 12,
+     "name": "PlayerName",
+     "declaringClass": "MerchantProxyLite_C",
+     "blueprint": true,
+     "type": "StrProperty",
+     "offset": 1568,
+     "firstHandle": 18,
+     "lastHandle": 18
+    },
+    {
+     "repIndex": 13,
+     "name": "PazarPreviewItem",
+     "declaringClass": "MerchantProxyLite_C",
+     "blueprint": true,
+     "type": "ArrayProperty<StructProperty<PazarPreview>>",
+     "offset": 1584,
+     "firstHandle": 19,
+     "lastHandle": 19
+    },
+    {
+     "repIndex": 14,
+     "name": "PazarType",
+     "declaringClass": "MerchantProxyLite_C",
+     "blueprint": true,
+     "type": "EnumProperty",
+     "offset": 1600,
+     "firstHandle": 20,
+     "lastHandle": 20
+    }
+   ],
+   "cmds": [
+    {
+     "handle": 1,
+     "name": "bReplicateMovement",
+     "path": "bReplicateMovement",
+     "parentName": "bReplicateMovement",
+     "type": "BoolProperty",
+     "kind": "bool",
+     "netSerializeBits": 1,
+     "parentRepIndex": 0
+    },
+    {
+     "handle": 2,
+     "name": "bHidden",
+     "path": "bHidden",
+     "parentName": "bHidden",
+     "type": "BoolProperty",
+     "kind": "bool",
+     "netSerializeBits": 1,
+     "parentRepIndex": 1
+    },
+    {
+     "handle": 3,
+     "name": "bTearOff",
+     "path": "bTearOff",
+     "parentName": "bTearOff",
+     "type": "BoolProperty",
+     "kind": "bool",
+     "netSerializeBits": 1,
+     "parentRepIndex": 2
+    },
+    {
+     "handle": 4,
+     "name": "bCanBeDamaged",
+     "path": "bCanBeDamaged",
+     "parentName": "bCanBeDamaged",
+     "type": "BoolProperty",
+     "kind": "bool",
+     "netSerializeBits": 1,
+     "parentRepIndex": 3
+    },
+    {
+     "handle": 5,
+     "name": "RemoteRole",
+     "path": "RemoteRole",
+     "parentName": "RemoteRole",
+     "type": "ByteProperty",
+     "kind": "bits",
+     "netSerializeBits": 3,
+     "enum": "ENetRole",
+     "parentRepIndex": 4
+    },
+    {
+     "handle": 6,
+     "name": "AttachParent",
+     "path": "AttachmentReplication.AttachParent",
+     "parentName": "AttachmentReplication",
+     "type": "ObjectProperty<Actor>",
+     "kind": "netguid",
+     "netSerializeBits": null,
+     "note": "IntPacked64 FNetworkGUID (variable width)",
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 7,
+     "name": "LocationOffset",
+     "path": "AttachmentReplication.LocationOffset",
+     "parentName": "AttachmentReplication",
+     "type": "StructProperty<Vector_NetQuantize100>",
+     "kind": "vector_q100",
+     "structType": "Vector_NetQuantize100",
+     "netSerializeBits": null,
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 8,
+     "name": "RelativeScale3D",
+     "path": "AttachmentReplication.RelativeScale3D",
+     "parentName": "AttachmentReplication",
+     "type": "StructProperty<Vector_NetQuantize100>",
+     "kind": "vector_q100",
+     "structType": "Vector_NetQuantize100",
+     "netSerializeBits": null,
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 9,
+     "name": "RotationOffset",
+     "path": "AttachmentReplication.RotationOffset",
+     "parentName": "AttachmentReplication",
+     "type": "StructProperty<Rotator>",
+     "kind": "rotator",
+     "structType": "Rotator",
+     "netSerializeBits": null,
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 10,
+     "name": "AttachSocket",
+     "path": "AttachmentReplication.AttachSocket",
+     "parentName": "AttachmentReplication",
+     "type": "NameProperty",
+     "kind": "fname",
+     "netSerializeBits": null,
+     "note": "UPackageMap::StaticSerializeName: 1 bit bHardcoded + IntPacked | FString + int32",
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 11,
+     "name": "AttachComponent",
+     "path": "AttachmentReplication.AttachComponent",
+     "parentName": "AttachmentReplication",
+     "type": "ObjectProperty<SceneComponent>",
+     "kind": "netguid",
+     "netSerializeBits": null,
+     "note": "IntPacked64 FNetworkGUID (variable width)",
+     "parentRepIndex": 5
+    },
+    {
+     "handle": 12,
+     "name": "ReplicatedMovement",
+     "path": "ReplicatedMovement",
+     "parentName": "ReplicatedMovement",
+     "type": "StructProperty<RepMovement>",
+     "kind": "rep_movement",
+     "structType": "RepMovement",
+     "netSerializeBits": null,
+     "parentRepIndex": 6
+    },
+    {
+     "handle": 13,
+     "name": "Owner",
+     "path": "Owner",
+     "parentName": "Owner",
+     "type": "ObjectProperty<Actor>",
+     "kind": "netguid",
+     "netSerializeBits": null,
+     "note": "IntPacked64 FNetworkGUID (variable width)",
+     "parentRepIndex": 7
+    },
+    {
+     "handle": 14,
+     "name": "Role",
+     "path": "Role",
+     "parentName": "Role",
+     "type": "ByteProperty",
+     "kind": "bits",
+     "netSerializeBits": 3,
+     "enum": "ENetRole",
+     "parentRepIndex": 8
+    },
+    {
+     "handle": 15,
+     "name": "Instigator",
+     "path": "Instigator",
+     "parentName": "Instigator",
+     "type": "ObjectProperty<Pawn>",
+     "kind": "netguid",
+     "netSerializeBits": null,
+     "note": "IntPacked64 FNetworkGUID (variable width)",
+     "parentRepIndex": 9
+    },
+    {
+     "handle": 16,
+     "name": "PlayerID",
+     "path": "PlayerID",
+     "parentName": "PlayerID",
+     "type": "IntProperty",
+     "kind": "int32",
+     "netSerializeBits": 32,
+     "parentRepIndex": 10
+    },
+    {
+     "handle": 17,
+     "name": "PlayerRace",
+     "path": "PlayerRace",
+     "parentName": "PlayerRace",
+     "type": "EnumProperty",
+     "kind": "bits",
+     "netSerializeBits": 8,
+     "enum": "ClassRace",
+     "parentRepIndex": 11
+    },
+    {
+     "handle": 18,
+     "name": "PlayerName",
+     "path": "PlayerName",
+     "parentName": "PlayerName",
+     "type": "StrProperty",
+     "kind": "fstring",
+     "netSerializeBits": null,
+     "note": "int32 SaveNum + chars",
+     "parentRepIndex": 12
+    },
+    {
+     "handle": 19,
+     "name": "PazarPreviewItem",
+     "path": "PazarPreviewItem",
+     "parentName": "PazarPreviewItem",
+     "type": "ArrayProperty<StructProperty<PazarPreview>>",
+     "kind": "array",
+     "arrayNumBits": 16,
+     "numHandlesPerElement": 31,
+     "inner": [
+      {
+       "handle": 1,
+       "name": "ItemId",
+       "path": "PazarPreviewItem[].ItemId",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 2,
+       "name": "Duration",
+       "path": "PazarPreviewItem[].Duration",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 3,
+       "name": "isSlotEmpty",
+       "path": "PazarPreviewItem[].Ruin.Slot1.isSlotEmpty",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 4,
+       "name": "isSlotOpen",
+       "path": "PazarPreviewItem[].Ruin.Slot1.isSlotOpen",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 5,
+       "name": "SlotType",
+       "path": "PazarPreviewItem[].Ruin.Slot1.SlotType",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 6,
+       "enum": "ERuinType"
+      },
+      {
+       "handle": 6,
+       "name": "SlotValue",
+       "path": "PazarPreviewItem[].Ruin.Slot1.SlotValue",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 7,
+       "name": "LimitedSlot",
+       "path": "PazarPreviewItem[].Ruin.Slot1.LimitedSlot",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 3,
+       "enum": "ERuinLimitedSlotType"
+      },
+      {
+       "handle": 8,
+       "name": "RuinFlag",
+       "path": "PazarPreviewItem[].Ruin.Slot1.RuinFlag",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 2,
+       "enum": "ERuinFlagType"
+      },
+      {
+       "handle": 9,
+       "name": "RuinExpirationTime",
+       "path": "PazarPreviewItem[].Ruin.Slot1.RuinExpirationTime",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 10,
+       "name": "isSlotEmpty",
+       "path": "PazarPreviewItem[].Ruin.Slot2.isSlotEmpty",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 11,
+       "name": "isSlotOpen",
+       "path": "PazarPreviewItem[].Ruin.Slot2.isSlotOpen",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 12,
+       "name": "SlotType",
+       "path": "PazarPreviewItem[].Ruin.Slot2.SlotType",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 6,
+       "enum": "ERuinType"
+      },
+      {
+       "handle": 13,
+       "name": "SlotValue",
+       "path": "PazarPreviewItem[].Ruin.Slot2.SlotValue",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 14,
+       "name": "LimitedSlot",
+       "path": "PazarPreviewItem[].Ruin.Slot2.LimitedSlot",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 3,
+       "enum": "ERuinLimitedSlotType"
+      },
+      {
+       "handle": 15,
+       "name": "RuinFlag",
+       "path": "PazarPreviewItem[].Ruin.Slot2.RuinFlag",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 2,
+       "enum": "ERuinFlagType"
+      },
+      {
+       "handle": 16,
+       "name": "RuinExpirationTime",
+       "path": "PazarPreviewItem[].Ruin.Slot2.RuinExpirationTime",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 17,
+       "name": "isSlotEmpty",
+       "path": "PazarPreviewItem[].Ruin.Slot3.isSlotEmpty",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 18,
+       "name": "isSlotOpen",
+       "path": "PazarPreviewItem[].Ruin.Slot3.isSlotOpen",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 19,
+       "name": "SlotType",
+       "path": "PazarPreviewItem[].Ruin.Slot3.SlotType",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 6,
+       "enum": "ERuinType"
+      },
+      {
+       "handle": 20,
+       "name": "SlotValue",
+       "path": "PazarPreviewItem[].Ruin.Slot3.SlotValue",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 21,
+       "name": "LimitedSlot",
+       "path": "PazarPreviewItem[].Ruin.Slot3.LimitedSlot",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 3,
+       "enum": "ERuinLimitedSlotType"
+      },
+      {
+       "handle": 22,
+       "name": "RuinFlag",
+       "path": "PazarPreviewItem[].Ruin.Slot3.RuinFlag",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 2,
+       "enum": "ERuinFlagType"
+      },
+      {
+       "handle": 23,
+       "name": "RuinExpirationTime",
+       "path": "PazarPreviewItem[].Ruin.Slot3.RuinExpirationTime",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 24,
+       "name": "isSlotEmpty",
+       "path": "PazarPreviewItem[].Ruin.Slot4.isSlotEmpty",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 25,
+       "name": "isSlotOpen",
+       "path": "PazarPreviewItem[].Ruin.Slot4.isSlotOpen",
+       "parentName": "PazarPreviewItem",
+       "type": "BoolProperty",
+       "kind": "bool",
+       "netSerializeBits": 1
+      },
+      {
+       "handle": 26,
+       "name": "SlotType",
+       "path": "PazarPreviewItem[].Ruin.Slot4.SlotType",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 6,
+       "enum": "ERuinType"
+      },
+      {
+       "handle": 27,
+       "name": "SlotValue",
+       "path": "PazarPreviewItem[].Ruin.Slot4.SlotValue",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 28,
+       "name": "LimitedSlot",
+       "path": "PazarPreviewItem[].Ruin.Slot4.LimitedSlot",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 3,
+       "enum": "ERuinLimitedSlotType"
+      },
+      {
+       "handle": 29,
+       "name": "RuinFlag",
+       "path": "PazarPreviewItem[].Ruin.Slot4.RuinFlag",
+       "parentName": "PazarPreviewItem",
+       "type": "EnumProperty",
+       "kind": "bits",
+       "netSerializeBits": 2,
+       "enum": "ERuinFlagType"
+      },
+      {
+       "handle": 30,
+       "name": "RuinExpirationTime",
+       "path": "PazarPreviewItem[].Ruin.Slot4.RuinExpirationTime",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      },
+      {
+       "handle": 31,
+       "name": "Gold",
+       "path": "PazarPreviewItem[].Gold",
+       "parentName": "PazarPreviewItem",
+       "type": "IntProperty",
+       "kind": "int32",
+       "netSerializeBits": 32
+      }
+     ],
+     "parentRepIndex": 13
+    },
+    {
+     "handle": 20,
+     "name": "PazarType",
+     "path": "PazarType",
+     "parentName": "PazarType",
+     "type": "EnumProperty",
+     "kind": "bits",
+     "netSerializeBits": 3,
+     "enum": "EPazarOpType",
+     "parentRepIndex": 14
+    }
+   ],
+   "maxHandle": 20,
+   "superChain": [
+    "Actor",
+    "BaseMerchantProxyLite",
+    "MerchantProxyLite_C"
+   ]
+  }
+ }
+}

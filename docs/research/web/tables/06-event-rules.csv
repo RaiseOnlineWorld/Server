@@ -1,0 +1,46 @@
+event,item,value,unit,certainty,source,note
+Crystal Fortress War,duration,30,minutes,OFFICIAL,EV,
+Crystal Fortress War,target score,100,points,OFFICIAL,EV,events page
+Crystal Fortress War,target score,50,points,OFFICIAL,PN2.0.9,2022
+Crystal Fortress War,reward threshold for draw and loser,25,points,OFFICIAL,PN2.0.9,2022
+Crystal Fortress War,Crystal of Balance,5,points,OFFICIAL,PN2.0.4,2022; only for the team that is level or behind
+Crystal Fortress War,enemy crystal (Order or Chaos),15,points,OFFICIAL,PN2.0.4,2022; the text names the Crystal of Chaos
+Blood Valley,duration,20,minutes,OFFICIAL,PN14.0.0,
+Blood Valley,target score,1500,points,OFFICIAL,PN2.0.9,2022
+Blood Valley,reward threshold for draw and loser,750,points,OFFICIAL,PN2.0.9,
+Blood Valley,minimum level,70,level,OFFICIAL,PN3.1.1,2022
+Blood Valley,minimum battle points,10000,battle_points,OFFICIAL,PN2.0.9,2022
+Blood Valley,minimum share of the party's best battle points,5,percent,OFFICIAL,PN5.0.0,"else no reward; the text says ""in your team"""
+Inferno Temple,duration,40,minutes,OFFICIAL,F18698,
+Inferno Temple,minimum level,84,level,OFFICIAL,PN11.0.3,also F 18698
+Inferno Temple,minimum gear score,3000,gear_score,OFFICIAL,F18698,
+Inferno Temple,target score,50,points,OFFICIAL,F18698,
+Inferno Temple,boss,100,points,OFFICIAL,F18698,last hit wins the event
+Inferno Temple,party,"2 Rogue, 2 Priest, 2 Mage, 2 Warrior",classes,OFFICIAL,F18698,at least 1 Priest and 1 Mage
+Inferno Temple,doors open every,10,minutes,OFFICIAL,F18698,also when no monster was killed
+Inferno Temple,premium,"Farm, Battle, Craft or XP",list,OFFICIAL,F18698,
+Inferno Temple,leave penalty,3,events_barred,OFFICIAL,F18698,after 2 exits
+all events,leave penalty,3,events_barred,OFFICIAL,PN4.2.0,after 2 exits within 1 week
+Deathmatch,players,50,players,OFFICIAL,PN9.3.0,
+Deathmatch,duration,15,minutes,OFFICIAL,PN9.3.0,
+Deathmatch,minimum level,84,level,OFFICIAL,PN9.5.0,70 in PN 9.3.0
+Deathmatch,preparation,1,minutes,OFFICIAL,PN9.3.0,
+Deathmatch,character level inside,85/10,level,OFFICIAL,PN15.0.0,17:00 round: level 65
+Deathmatch,leave penalty,0,events_barred,OFFICIAL,PN9.3.0,PN 10.0.3: who leaves 3 times is removed from the event
+Sevenfold,duration,120,minutes,OFFICIAL,PN11.0.0,
+Sevenfold,first 5 minutes,clan that broke the crystal,entry,OFFICIAL,PN15.0.0,"PN 11.0.1: the last hit counts, no longer the most damage"
+Sevenfold,minutes 5 to 10,nation that broke the crystal,entry,OFFICIAL,PN15.0.0,
+Sevenfold,enemy nation enters after,10,minutes,OFFICIAL,PN15.0.0,"latest text; older: 30 minutes (PN 11.0.0), 25 + 30 (F 21636)"
+Sevenfold,nation with more players may exceed by,20,percent,OFFICIAL,PN12.0.0,
+Castle Defence War,duration,60,minutes,OFFICIAL,F20959,
+Castle Defence War,preparation,10,minutes,OFFICIAL,F20959,
+Castle Defence War,hold time to win,30,minutes,OFFICIAL,PN12.0.1,a capture starts it again
+Castle Defence War,clans,15,clans,OFFICIAL,PN10.0.0,first 15 of the common ranking
+Titan's Arena,clans at the start,5,clans,OFFICIAL,F20957,
+Titan's Arena,clans later,1,clans_per_nation,OFFICIAL,PN12.0.1,
+Titan's Arena,crystal losses until expelled,3,times,OFFICIAL,F20957,barred for 5 hours
+Titan's Arena,time allowed in base,120,seconds,OFFICIAL,F20957,
+Titan's Arena,time allowed dead,2,minutes,OFFICIAL,F20957,
+surrender,works in,"Crystal Fortress War, Inferno Temple",list,OFFICIAL,PN14.0.0,
+surrender,votes needed,more than half of the team,rule,OFFICIAL,PN14.0.0,
+random extra reward,players per room,0-3,players,OFFICIAL,F31139,pools in 06-event-rewards.csv; count from PN 11.0.0

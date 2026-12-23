@@ -1,0 +1,31 @@
+target = "content.npc_swing_skill"
+kind = "server_owned"
+status = "guessed"
+basis = "the skill and the share of the swings of two monsters are read from the official session of 2026-12-12; every other row is a proposal"
+origin = "none (server: new; docs/phase-4/monster-skills.md)"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+
+[[column]]
+target = "chance_percent"
+ty = "smallint"
+unit = "percent_x1"
+note = "percent of the swings, 1 to 100"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+
+[[column]]
+target = "row_status"
+ty = "text"
+
+[[column]]
+target = "row_basis"
+ty = "text"

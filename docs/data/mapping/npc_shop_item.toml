@@ -1,0 +1,34 @@
+target = "content.npc_shop_item"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_SELLINGITEM.jsonl: client RAM rows extracted by tools/ro-ramtables; schema and SDK SELLINGITEM"
+key = ["selling_group_id", "item_id"]
+duplicates = "collapse_identical"
+
+[[source]]
+file = "dump_ram_SELLINGITEM.jsonl"
+table = "SELLINGITEM"
+
+[[column]]
+target = "selling_group_id"
+source = "SellingGroup"
+ty = "integer"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+
+[[column]]
+target = "buy_price"
+source = "BuyPrice"
+ty = "bigint"
+status = "guessed"
+basis = "the client never reads it for NPC lists; the varying values of lists 202 and 253 have no known meaning (open question 3)"
+note = "not the price paid: the client charges ITEMEXT.BuyPrice; group 1000 uses this value as tab number"
+
+[[column]]
+target = "sell_price"
+source = "SellPrice"
+ty = "bigint"
+note = "group 1000 uses this value as piece count; 0 elsewhere"

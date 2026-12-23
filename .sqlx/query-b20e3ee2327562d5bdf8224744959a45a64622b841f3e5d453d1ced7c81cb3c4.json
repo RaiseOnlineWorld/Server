@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_base_id, extension_number FROM content.item_base ORDER BY item_base_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_base_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_base",
+            "name": "item_base_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "extension_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_base",
+            "name": "extension_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b20e3ee2327562d5bdf8224744959a45a64622b841f3e5d453d1ced7c81cb3c4"
+}

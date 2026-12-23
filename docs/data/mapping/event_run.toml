@@ -1,0 +1,190 @@
+target = "game.event_run"
+kind = "dynamic"
+status = "verified"
+basis = "columns mirror the Rise room fields; trigger, requested_by and end_reason are server: new"
+origin = "SDK NativeEVTRoomBase and MMOEventRoom (room state, timestamps, scores, winner)"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "Surrogate key (identity); every run of every event, also each collection race run (14g game.collection_race_run references it, K69)"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "Event (foreign key to content.event_definition)"
+
+[[column]]
+target = "schedule_number"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Schedule that fired it; NULL for admin and script runs"
+
+[[column]]
+target = "planned_start_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Start time the schedule computed; with event and schedule unique, so a restart never starts the same occurrence twice"
+
+[[column]]
+target = "trigger"
+ty = "text"
+status = "guessed"
+basis = "server: new"
+note = "'schedule', 'admin' or 'script'"
+
+[[column]]
+target = "requested_by"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Admin user or script that started it; NULL for schedules"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Zone definition the run happens in; NULL = server-wide (global bonus event)"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Channel; NULL = all channels of the zone"
+
+[[column]]
+target = "room_id"
+ty = "integer"
+original = "RoomID"
+nullable = true
+note = "Room number inside the zone. Basis: MMOEventRoom.RoomID int32"
+
+[[column]]
+target = "room_unique_tag"
+ty = "text"
+original = "EventRoomUniqueTag"
+nullable = true
+note = "Unique room tag (GenerateUniqueRoomEventID(RoomType, RoomID)); also RoomUniqueID. Basis: FString"
+
+[[column]]
+target = "exclusive_group"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Copy of event_definition.exclusive_group, so a partial unique index can forbid two running members"
+
+[[column]]
+target = "state"
+ty = "smallint"
+original = "EventRoomState"
+enum = "EEVTRoomStatement"
+note = "Room state. Basis: NativeEVTRoomBase.EventRoomState (uint8 enum)"
+
+[[column]]
+target = "stage_number"
+ty = "smallint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Current stage (content.event_stage); NULL = no stages"
+
+[[column]]
+target = "registration_opened_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "When registration opened"
+
+[[column]]
+target = "started_at"
+ty = "timestamptz"
+original = "EventStartDT"
+nullable = true
+note = "Start of the event. Basis: DateTime → timestamptz (N-12)"
+
+[[column]]
+target = "prepare_completed_at"
+ty = "timestamptz"
+original = "EventPrepareCompleteDT"
+nullable = true
+note = "End of preparation"
+
+[[column]]
+target = "paused_at"
+ty = "timestamptz"
+original = "EventPauseDT"
+nullable = true
+note = "Start of the current pause"
+
+[[column]]
+target = "pause_until_at"
+ty = "timestamptz"
+original = "EventMaxPauseDT"
+nullable = true
+note = "Latest end of the current pause"
+
+[[column]]
+target = "ends_at"
+ty = "timestamptz"
+original = "EventEndDT"
+nullable = true
+note = "Planned end"
+
+[[column]]
+target = "ended_at"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Actual end; NULL = still active"
+
+[[column]]
+target = "end_reason"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "'completed', 'stopped' (admin), 'cancelled' (too few players), 'server_stop' (shutdown or crash, set at the next boot)"
+
+[[column]]
+target = "winner"
+ty = "smallint"
+nullable = true
+enum = "EEventRoomWinnerType"
+note = "Result. Basis: MMOEventRoom.GetRoomWinner"
+
+[[column]]
+target = "team_a_score"
+ty = "integer"
+original = "TeamAScore"
+nullable = true
+note = "Score of team A"
+
+[[column]]
+target = "team_b_score"
+ty = "integer"
+original = "TeamBScore"
+nullable = true
+note = "Score of team B"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "Last write"

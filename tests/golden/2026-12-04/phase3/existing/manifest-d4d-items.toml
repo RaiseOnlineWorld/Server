@@ -1,0 +1,32 @@
+# Frame manifest of `ro-pcap convert-combat` for the item requests of the official capture D4-D of
+# 2026-12-04 (Dorion 1, port 27000; docs/phase-3/observation-offline.md sections 1 and 7) and
+# their answers (Phase 4 Task 22; G-P3-64): the four unequips (c2s 0x29/0x00, s2c 0x29/0x03) and
+# the two equips (c2s 0x29/0x01, s2c 0x29/0x01). One section per request; frames are Wireshark
+# frame numbers of the capture below; the manifest holds no value of any record.
+build = "2026-12-04"
+capture = "zone-20261204-141121-multi_00001_20261204141122.pcap"
+tag = "d4d-items"
+
+[[item]]
+id = "U1"
+records = ["c2s 5096 0x29/0x00", "s2c 5107 0x29/0x03"]
+
+[[item]]
+id = "U2"
+records = ["c2s 5226 0x29/0x00", "s2c 5240 0x29/0x03"]
+
+[[item]]
+id = "U3"
+records = ["c2s 5387 0x29/0x00", "s2c 5399 0x29/0x03"]
+
+[[item]]
+id = "E1"
+records = ["c2s 5598 0x29/0x01", "s2c 5609 0x29/0x01"]
+
+[[item]]
+id = "U4"
+records = ["c2s 5767 0x29/0x00", "s2c 5776 0x29/0x03"]
+
+[[item]]
+id = "E2"
+records = ["c2s 5899 0x29/0x01", "s2c 5910 0x29/0x01"]

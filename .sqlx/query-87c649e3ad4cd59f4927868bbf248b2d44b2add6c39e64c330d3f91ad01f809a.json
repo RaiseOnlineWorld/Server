@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id, action_id, action_type, lifetime FROM content.magic_type_18 ORDER BY magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_18",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_18",
+            "name": "action_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "action_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_18",
+            "name": "action_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lifetime",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_18",
+            "name": "lifetime"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "87c649e3ad4cd59f4927868bbf248b2d44b2add6c39e64c330d3f91ad01f809a"
+}

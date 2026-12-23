@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.quest_map (quest_id, quest_path, name, quest_hash, quest_nation, first_build, last_seen_build, removed_in_build) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int4",
+        "Int2",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "836ba0aa7ef700bd396a22aeb87c546bbf6647a82712f42c44c2ffcab7b6c3ea"
+}

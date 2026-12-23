@@ -1,0 +1,143 @@
+target = "content.spawn_point"
+kind = "server_owned"
+status = "verified"
+basis = "position, radius, boss points and switches are not changed by the official server (LoadSlotDb replaces only monster, count and times); row status per row"
+origin = "Level actors BP_SpawnerSlot_C, bossSpawner_C, bossTimeSpawner_C, dungeonSpawner_C, PortalTimeSpawner_C, monomentSpawner_C, BP_DeadSpawnerSlot_C, EgyptionEventSpawner_C, EvennRoomActorSpawner_C, AICharacter_ChildKule_C; SDK SpawnMosterSlotInfo"
+
+[[column]]
+target = "level_path"
+ty = "text"
+note = "Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`). Basis: level package of the actor"
+
+[[column]]
+target = "slot_object_name"
+ty = "text"
+original = "SlotObjeName"
+note = "Name of the actor in the level; unique per level (2494 of 2494); equals SlotObjeName in every spawner"
+
+[[column]]
+target = "spawn_group_code"
+ty = "text"
+status = "guessed"
+basis = "server: new"
+note = "Group the point belongs to (foreign key)"
+
+[[column]]
+target = "spawner_class"
+ty = "text"
+note = "Rise blueprint class, verbatim (`BP_SpawnerSlot_C`, `bossSpawner_C`, `bossTimeSpawner_C`, `dungeonSpawner_C`, `PortalTimeSpawner_C`, `monomentSpawner_C`, `BP_DeadSpawnerSlot_C`, `EgyptionEventSpawner_C`, `EvennRoomActorSpawner_C`, `AICharacter_ChildKule_C` for placed towers) or `server` for operator rows; selects the spawn behaviour. Basis: level actor class; list checked by the validation command, no CHECK (a patch may add a class)"
+
+[[column]]
+target = "slot_name"
+ty = "text"
+original = "SlotName"
+nullable = true
+note = "Slot name the official server keys its spawn rows by (with ZoneID); quest kill tasks name it (14d); differs from the actor name in 251 rows; NULL for event-room actors and towers. Basis: FText source string"
+
+[[column]]
+target = "map_label"
+ty = "text"
+original = "MapName"
+nullable = true
+note = "ZoneInfo name of the zone the slot was saved in (the editor writes it from GetInZone): `Cz`, `Dorion`, `MonsterStone3`; label only. Basis: BP GetInZone → MapName"
+
+[[column]]
+target = "slot_zone_id"
+ty = "integer"
+original = "ZoneID"
+nullable = true
+note = "Zone number saved on the slot (ZoneInfo.m_nZoneNumber at authoring) and the first half of the key of the official spawn rows. Not a foreign key: it disagrees with 14f zone numbers in several levels (report section 11). Basis: kept verbatim (K33); mismatches reported by the validation command"
+
+[[column]]
+target = "position_x"
+ty = "real"
+original = "PosX"
+note = "X position, cm (UE units). Basis: SpawnMosterSlotInfo.PosX float; root component location; all f32-exact"
+
+[[column]]
+target = "position_y"
+ty = "real"
+original = "PosY"
+note = "Y position, cm"
+
+[[column]]
+target = "position_z"
+ty = "real"
+original = "PosZ"
+note = "Z position, cm"
+
+[[column]]
+target = "yaw"
+ty = "real"
+nullable = true
+note = "Facing of the actor, degrees; NULL when the level does not rotate it. Basis: root component RelativeRotation.Yaw"
+
+[[column]]
+target = "radius"
+ty = "double precision"
+original = "Radius"
+nullable = true
+note = "Spawn radius around the position, cm; NULL for event-room actors and towers (spawn on the point). Basis: DoubleProperty (14 values are not f32-exact, e.g. 48.127431); absent property = class default 5000"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+original = "EnableSlot"
+note = "false = the spawner never spawns (43 rows: 38 field slots, 5 dungeon slots). Basis: BP: POPIFNOT EnableSlot before every spawn"
+
+[[column]]
+target = "is_map_npc"
+ty = "boolean"
+original = "Map Npc"
+note = "true = a monster of this point respawns after death (BP_NPC_Base: ReSpawn = MapNpc); false = spawned once. Basis: BP_NPC_Base UserConstructionScript"
+
+[[column]]
+target = "hide_on_world_map"
+ty = "boolean"
+original = "BigMapHide"
+note = "true = not drawn on the world map (310 rows; Haddar: 135 slots, 44 hidden, 89 POIs). Basis: level property and POI count"
+
+[[column]]
+target = "is_final_boss"
+ty = "boolean"
+original = "IsFinalBoss"
+note = "true = never spawns by itself (dungeonSpawner BeginPlay requires EnableSlot AND NOT IsFinalBoss); the event room spawns it when its score reaches the sum of the counts (EventRoom_Dungeon ForceSpawn). 9 rows, one per dungeon. Basis: dungeonSpawner and EventRoom_Dungeon bytecode"
+
+[[column]]
+target = "is_dungeon"
+ty = "boolean"
+original = "Is Dungeon"
+note = "true = boss without respawn (boss_NPC_Base_Child skips the respawn path). Basis: boss_NPC_Base_Child bytecode"
+
+[[column]]
+target = "is_swamp_monster"
+ty = "boolean"
+original = "IsSwampMonster"
+note = "true = counted in the separate swamp score of the dungeon room. Basis: EventRoom_Dungeon TotalSwampMonsters"
+
+[[column]]
+target = "parameters"
+ty = "jsonb"
+note = "Class-specific Rise properties, keys in section 2c; `{}` when the class has none; validated per class on load and on write. Basis: level properties renamed to English words; originals in 2c"
+
+[[column]]
+target = "source_reference"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "Level actor the row was seeded from (`L_Dorion:PersistentLevel.Azurak`); NULL for operator rows; used to report changes after a client patch (K36)"
+
+[[column]]
+target = "row_status"
+ty = "text"
+status = "guessed"
+basis = "server: new; same column as in the 14f tables"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10)"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+status = "guessed"
+basis = "server: new"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty"

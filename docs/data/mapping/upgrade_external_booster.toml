@@ -1,0 +1,49 @@
+target = "content.upgrade_external_booster"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable DT_ItemUpgradeExternalBoosterInfoDB, struct ItemUpgradeExternalBooster (SDK)"
+key = ["upgrade_external_booster_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/UpgradeExternalBooster/DT_ItemUpgradeExternalBoosterInfoDB", row_struct = "ItemUpgradeExternalBooster", enum_fields = "BoosterData.ItemGroupType|BoosterData.PriceType", assert_default = "BoosterData.Description", drop = "BoosterData.TypeID=repeats TypeID, but 0 in 2 of the unused RiseCash rows (504, 604)" }
+
+[[column]]
+target = "row_name"
+source = "_row"
+ty = "text"
+
+[[column]]
+target = "upgrade_external_booster_id"
+source = "TypeID"
+ty = "integer"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "item_group_type"
+source = "BoosterData.ItemGroupType"
+ty = "smallint"
+enum = "EItemUpgradeExternalBoosterItemClass"
+
+[[column]]
+target = "price_type"
+source = "BoosterData.PriceType"
+ty = "smallint"
+enum = "SpinBoardPriceType"
+
+[[column]]
+target = "maximum_price"
+source = "BoosterData.MaxValue"
+ty = "integer"
+
+[[column]]
+target = "maximum_bonus"
+source = "BoosterData.MaxPercentage"
+ty = "real"
+note = "percent of the chance, at maximum_price; a float in Rise, so N-22: real and no percent in the name"

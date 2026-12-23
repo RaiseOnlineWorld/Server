@@ -1,0 +1,49 @@
+target = "content.gathering_equipment"
+kind = "imported"
+status = "verified"
+basis = "49 CareerRequiredItemsEquip data assets (/Game/MMO/MMOObje/MineObjects/MineItemsDataAsset) exported read-only from the paks; SDK CareerRequiredItemsEquip; native default ItemLevel 1 (memory dump)"
+key = ["equipment_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "CareerRequiredItemsEquip", fields = "ItemId=0|ItemLevel=1|GainXPBonus=0|DropSpeedBonus=0" }
+
+[[column]]
+target = "equipment_asset"
+source = "_asset"
+ty = "text"
+note = "object path; map_gathering_node_tool references it"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+note = "tool item (+0 grade; FK item and 14e gathering_tool)"
+
+[[column]]
+target = "item_level"
+source = "ItemLevel"
+ty = "smallint"
+note = "Rise ItemLevel; equals 14e gathering_tool.item_level in 19 of 49 (Axe, Makas: 1/10/20/30); the others hold 1..4 (Hammer, Kazma) or 1 (Knife, Kurek, Secateurs) where 14e has 10/20/30: which one the server checks is unresolved"
+
+[[column]]
+target = "gain_experience_bonus"
+source = "GainXPBonus"
+ty = "integer"
+note = "experience bonus (0, 5, 7, 10); equals 14e gathering_tool.experience_bonus_percent in all 49"
+
+[[column]]
+target = "drop_speed_bonus"
+source = "DropSpeedBonus"
+ty = "integer"
+note = "turn speed bonus (0, 5, 7, 10); equals 14e gathering_tool.speed_bonus_percent in all 49"
+
+# import check equipment_bonus_matches_tool (gathering_equipment.md section 3, decision D8-A): the
+# bonuses of a tool asset equal those of its item in 14e gathering_tool; 49 of 49 equal today
+[[reference]]
+from = ["item_id", "gain_experience_bonus", "drop_speed_bonus"]
+to = "content.gathering_tool(item_id, experience_bonus_percent, speed_bonus_percent)"
+kind = "checked"
+expected_violations = 0

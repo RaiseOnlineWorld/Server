@@ -1,0 +1,54 @@
+target = "content.awake_level"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Gameplay/DT_PlayerAwakening (row struct CharacterAwakeLevelDT with struct CharacterAwakeLevel, SDK); the path GamePlay/DT_PlayerAwakening holds identical rows"
+key = ["awake_level"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Gameplay/DT_PlayerAwakening", row_struct = "CharacterAwakeLevelDT", child = "CharacterAwakeData.RequiredItemList|CharacterAwakeData.BonusData|CharacterAwakeData.WarriorBonusData|CharacterAwakeData.RogueBonusData|CharacterAwakeData.MageBonusData|CharacterAwakeData.PriestBonusData" }
+
+[[column]]
+target = "awake_level"
+source = "CharacterAwakeData.AwakeCharacterLevel"
+ty = "integer"
+note = "1..30, unique"
+
+[[column]]
+target = "awake_key"
+source = "_row"
+ty = "text"
+note = "row key Awake_I .. Awake_XXX"
+
+[[column]]
+target = "description"
+source = "DescriptionText"
+ty = "text"
+note = "FString label 'Awake Level n'"
+
+[[column]]
+target = "main_character_level"
+source = "CharacterAwakeData.MainCharacterLevel"
+ty = "integer"
+note = "85 in every row; character level the awake level needs"
+
+[[column]]
+target = "need_maximum_experience"
+source = "CharacterAwakeData.NeedMaxXP"
+ty = "bigint"
+note = "int64 in the SDK; experience to fill this awake level (8,865,804,244 .. 813,141,370,606)"
+
+[[column]]
+target = "is_active"
+source = "CharacterAwakeData.IsActive"
+ty = "boolean"
+note = "true for levels 1..10"
+
+[[column]]
+target = "is_reset_quest"
+source = "CharacterAwakeData.IsResetQuest"
+ty = "boolean"
+status = "guessed"
+basis = "SDK bool; false in all 30 rows; effect not traced"

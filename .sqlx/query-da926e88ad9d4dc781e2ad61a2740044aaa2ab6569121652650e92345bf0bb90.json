@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.game_server_zone_endpoint\n                 (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port,\n                  max_connections, enabled)\n             VALUES ($1, $2, $3::text::inet, $4::text::inet, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "da926e88ad9d4dc781e2ad61a2740044aaa2ab6569121652650e92345bf0bb90"
+}

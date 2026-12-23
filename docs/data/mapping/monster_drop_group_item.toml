@@ -1,0 +1,120 @@
+target = "content.monster_drop_group_item"
+kind = "server_owned"
+status = "guessed"
+basis = "server table (members copied from content.monster_drop_pool_item); item attributes as in the Rise pool tables"
+origin = "none"
+
+[[column]]
+target = "drop_group_id"
+ty = "integer"
+
+[[column]]
+target = "member_number"
+ty = "smallint"
+
+[[column]]
+target = "item_id"
+original = "ItemID"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "amount"
+original = "Amount"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "duration"
+original = "Duration"
+ty = "integer"
+unit = "unresolved"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "expiration_time"
+original = "ExpirationTime"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "weight"
+ty = "integer"
+note = "cells of the group's 10,000-cell lottery (generator 0x1457921B0, fpl 5.3); the values are the operator's"
+
+[[column]]
+target = "zone_id"
+original = "unnamed group member field +0x18"
+ty = "integer"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "nation"
+original = "unnamed group member field +0x1C"
+ty = "integer"
+enum = "Nation"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "level_minimum"
+original = "unnamed group member field +0x1D"
+ty = "smallint"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "level_maximum"
+original = "unnamed group member field +0x1E"
+ty = "smallint"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "minimum_party_size"
+original = "unnamed group member fields +0x1F, +0x20"
+ty = "smallint"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "minimum_gear_score"
+original = "unnamed group member field +0x48"
+ty = "integer"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "minimum_action_points"
+original = "unnamed group member field +0x4C"
+ty = "integer"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "item_flag"
+original = "unnamed group member field +0x34"
+ty = "smallint"
+enum = "ItemFlag"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "rune_type"
+original = "unnamed group member field +0x30"
+ty = "integer"
+note = "rune layout code (rune slots 0x14579D730, fpl 5.4; check, an N-19 exception, K144)"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"
+
+[[column]]
+target = "is_active"
+original = "unnamed group member field +0x44"
+ty = "boolean"
+status = "guessed"
+basis = "generator 0x1457921B0 group_pick (fpl 5.3); no client data holds a value: server default = no condition (K144)"

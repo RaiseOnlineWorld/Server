@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.item_instance (item_serial, item_id, amount, duration, item_flag, expires_at)\n           SELECT s, i, a, d, f, now() + make_interval(hours => NULLIF(h, 0))\n           FROM unnest($1::int8[], $2::int4[], $3::int4[], $4::int4[], $5::int2[], $6::int4[])\n               AS t(s, i, a, d, f, h)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int2Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b8c29722b3a68a424b241f73cf4f273d6e770a7a059816e32ce5ffddf9220cb3"
+}

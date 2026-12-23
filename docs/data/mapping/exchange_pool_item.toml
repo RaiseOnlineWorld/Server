@@ -1,0 +1,45 @@
+target = "content.exchange_pool_item"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_RATE_INFO_EXCHANGE_POOL.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK RATE_INFO_EXCHANGE_POOL"
+key = ["exchange_pool_item_id"]
+
+[[source]]
+file = "dump_ram_RATE_INFO_EXCHANGE_POOL.jsonl"
+table = "RATE_INFO_EXCHANGE_POOL"
+
+[[column]]
+target = "exchange_pool_item_id"
+source = "id"
+ty = "integer"
+
+[[column]]
+target = "exchange_pool_id"
+source = "PoolID"
+ty = "integer"
+
+[[column]]
+target = "item_id"
+source = "ItemID"
+ty = "integer"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "integer"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "expiration_time"
+source = "ExpirationTime"
+ty = "integer"
+
+[[column]]
+target = "server_id"
+source = "ServerID"
+ty = "text"

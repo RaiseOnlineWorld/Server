@@ -1,0 +1,616 @@
+{
+ "_source": "RiseOnline-Win64-Shipping-dump-20261204-193545-Ingame.jsonl",
+ "_doc": "Build the FClassNetCache field-index tables (properties + RPCs) for the\nreplicated classes the emulator talks to.",
+ "classes": {
+  "MerchantProxyLite_C": {
+   "chain": [
+    "Object",
+    "Actor",
+    "BaseMerchantProxyLite",
+    "MerchantProxyLite_C"
+   ],
+   "maxIndex": 16,
+   "fields": [
+    {
+     "index": 0,
+     "class": "Actor",
+     "kind": "property",
+     "name": "bReplicateMovement",
+     "type": "BoolProperty"
+    },
+    {
+     "index": 1,
+     "class": "Actor",
+     "kind": "property",
+     "name": "bHidden",
+     "type": "BoolProperty"
+    },
+    {
+     "index": 2,
+     "class": "Actor",
+     "kind": "property",
+     "name": "bTearOff",
+     "type": "BoolProperty"
+    },
+    {
+     "index": 3,
+     "class": "Actor",
+     "kind": "property",
+     "name": "bCanBeDamaged",
+     "type": "BoolProperty"
+    },
+    {
+     "index": 4,
+     "class": "Actor",
+     "kind": "property",
+     "name": "RemoteRole",
+     "type": "ByteProperty"
+    },
+    {
+     "index": 5,
+     "class": "Actor",
+     "kind": "property",
+     "name": "AttachmentReplication",
+     "type": "StructProperty"
+    },
+    {
+     "index": 6,
+     "class": "Actor",
+     "kind": "property",
+     "name": "ReplicatedMovement",
+     "type": "StructProperty"
+    },
+    {
+     "index": 7,
+     "class": "Actor",
+     "kind": "property",
+     "name": "Owner",
+     "type": "ObjectProperty"
+    },
+    {
+     "index": 8,
+     "class": "Actor",
+     "kind": "property",
+     "name": "Role",
+     "type": "ByteProperty"
+    },
+    {
+     "index": 9,
+     "class": "Actor",
+     "kind": "property",
+     "name": "Instigator",
+     "type": "ObjectProperty"
+    },
+    {
+     "index": 10,
+     "class": "MerchantProxyLite_C",
+     "kind": "property",
+     "name": "PlayerID",
+     "type": "IntProperty"
+    },
+    {
+     "index": 11,
+     "class": "MerchantProxyLite_C",
+     "kind": "property",
+     "name": "PlayerRace",
+     "type": "EnumProperty"
+    },
+    {
+     "index": 12,
+     "class": "MerchantProxyLite_C",
+     "kind": "property",
+     "name": "PlayerName",
+     "type": "StrProperty"
+    },
+    {
+     "index": 13,
+     "class": "MerchantProxyLite_C",
+     "kind": "property",
+     "name": "PazarPreviewItem",
+     "type": "ArrayProperty"
+    },
+    {
+     "index": 14,
+     "class": "MerchantProxyLite_C",
+     "kind": "property",
+     "name": "PazarType",
+     "type": "EnumProperty"
+    },
+    {
+     "index": 15,
+     "class": "MerchantProxyLite_C",
+     "kind": "rpc",
+     "name": "UpdatePazarPreview",
+     "flags": "0xC4040C0",
+     "net": [
+      "NetReliable",
+      "NetMulticast"
+     ],
+     "params": [
+      {
+       "name": "NewPazarPreview",
+       "type": "ArrayProperty",
+       "size": 16
+      }
+     ]
+    }
+   ]
+  },
+  "ModularPlayerCharacter_C": {
+   "chain": [
+    "Object",
+    "Actor",
+    "Pawn",
+    "Character",
+    "MMO_Native_Player",
+    "MyCharacter_C",
+    "MMOCharacter_C",
+    "MMOPlayerCharacter_C",
+    "ModularPlayerCharacter_C"
+   ],
+   "maxIndex": 314,
+   "fields": [
+    {
+     "index": 89,
+     "class": "MMO_Native_Player",
+     "kind": "rpc",
+     "name": "Client_JewelryUpgradeResult",
+     "flags": "0x5020CC0",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "Type",
+       "type": "EnumProperty",
+       "size": 1,
+       "enum": "EUpgradeRequestType",
+       "enumMax": 3
+      },
+      {
+       "name": "MainItemSlot",
+       "type": "ByteProperty",
+       "size": 1
+      },
+      {
+       "name": "ResultCode",
+       "type": "EnumProperty",
+       "size": 1,
+       "enum": "EGameUpgradeErrorCodes",
+       "enumMax": 15
+      },
+      {
+       "name": "resultItemID",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "resultItemDuration",
+       "type": "IntProperty",
+       "size": 4
+      }
+     ]
+    },
+    {
+     "index": 106,
+     "class": "MMO_Native_Player",
+     "kind": "rpc",
+     "name": "ClinetBagProcess",
+     "flags": "0x1020CC0",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "Opr",
+       "type": "EnumProperty",
+       "size": 1,
+       "enum": "MMOBagInvOpr",
+       "enumMax": 6
+      },
+      {
+       "name": "SourceBagTab",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "SourceSlotIndex",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "TargetSlotIndex",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "SourceSlotInfo",
+       "type": "StructProperty",
+       "size": 104,
+       "struct_type": "InventorySlotInfo"
+      },
+      {
+       "name": "TargetSlotInfo",
+       "type": "StructProperty",
+       "size": 104,
+       "struct_type": "InventorySlotInfo"
+      }
+     ]
+    },
+    {
+     "index": 157,
+     "class": "MMO_Native_Player",
+     "kind": "rpc",
+     "name": "ServerTradeGold",
+     "flags": "0x80220C40",
+     "net": [
+      "NetServer",
+      "NetValidate"
+     ],
+     "params": [
+      {
+       "name": "newExchangeGold",
+       "type": "UInt64Property",
+       "size": 8
+      }
+     ]
+    },
+    {
+     "index": 172,
+     "class": "MMOCharacter_C",
+     "kind": "rpc",
+     "name": "ChangeAbilty",
+     "flags": "0xD000040",
+     "net": [
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "hp",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "MaxHp",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "mp",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "MaxMP",
+       "type": "IntProperty",
+       "size": 4
+      }
+     ]
+    },
+    {
+     "index": 200,
+     "class": "MMOPlayerCharacter_C",
+     "kind": "rpc",
+     "name": "ClinetTradeItemlerVerildi",
+     "flags": "0xD4000C0",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "IsBack",
+       "type": "BoolProperty",
+       "size": 1
+      },
+      {
+       "name": "NewInv",
+       "type": "ArrayProperty",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "index": 205,
+     "class": "MMOPlayerCharacter_C",
+     "kind": "rpc",
+     "name": "GetServerQuest",
+     "flags": "0xC2000C0",
+     "net": [
+      "NetReliable",
+      "NetServer"
+     ],
+     "params": []
+    },
+    {
+     "index": 228,
+     "class": "MMOPlayerCharacter_C",
+     "kind": "rpc",
+     "name": "SendServerTradeTarget",
+     "flags": "0xC2000C0",
+     "net": [
+      "NetReliable",
+      "NetServer"
+     ],
+     "params": [
+      {
+       "name": "TradeTargetPlayer",
+       "type": "ObjectProperty",
+       "size": 8,
+       "obj_class": "MMOPlayerCharacter_C"
+      },
+      {
+       "name": "TradeType",
+       "type": "EnumProperty",
+       "size": 1
+      }
+     ]
+    },
+    {
+     "index": 301,
+     "class": "ModularPlayerCharacter_C",
+     "kind": "rpc",
+     "name": "ServerHideHelmet",
+     "flags": "0xC200040",
+     "net": [
+      "NetServer"
+     ],
+     "params": [
+      {
+       "name": "ItemId",
+       "type": "IntProperty",
+       "size": 4
+      },
+      {
+       "name": "SlotItem",
+       "type": "EnumProperty",
+       "size": 1,
+       "enum": "EquipmentType",
+       "enumMax": 256
+      }
+     ]
+    }
+   ]
+  },
+  "MMOPlayerController_C": {
+   "chain": [
+    "Object",
+    "Actor",
+    "Controller",
+    "PlayerController",
+    "PlayerControllerNative",
+    "MMOPlayerController_C"
+   ],
+   "maxIndex": 193,
+   "fields": [
+    {
+     "index": 20,
+     "class": "PlayerController",
+     "kind": "rpc",
+     "name": "ClientCapBandwidth",
+     "flags": "0x1020CC2",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "Cap",
+       "type": "IntProperty",
+       "size": 4
+      }
+     ]
+    },
+    {
+     "index": 41,
+     "class": "PlayerController",
+     "kind": "rpc",
+     "name": "ClientRestart",
+     "flags": "0x1020CC2",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "NewPawn",
+       "type": "ObjectProperty",
+       "size": 8,
+       "obj_class": "Pawn"
+      }
+     ]
+    },
+    {
+     "index": 49,
+     "class": "PlayerController",
+     "kind": "rpc",
+     "name": "ClientSetHUD",
+     "flags": "0x5020CC2",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "NewHUDClass",
+       "type": "ClassProperty",
+       "size": 8,
+       "obj_class": "Class"
+      }
+     ]
+    },
+    {
+     "index": 60,
+     "class": "PlayerController",
+     "kind": "rpc",
+     "name": "ClientTravelInternal",
+     "flags": "0x1820CC2",
+     "net": [
+      "NetReliable",
+      "NetClient"
+     ],
+     "params": [
+      {
+       "name": "URL",
+       "type": "StrProperty",
+       "size": 16
+      },
+      {
+       "name": "TravelType",
+       "type": "ByteProperty",
+       "size": 1
+      },
+      {
+       "name": "bSeamless",
+       "type": "BoolProperty",
+       "size": 1
+      },
+      {
+       "name": "MapPackageGuid",
+       "type": "StructProperty",
+       "size": 16,
+       "struct_type": "Guid"
+      }
+     ]
+    },
+    {
+     "index": 68,
+     "class": "PlayerController",
+     "kind": "rpc",
+     "name": "ServerAcknowledgePossession",
+     "flags": "0x80220CC2",
+     "net": [
+      "NetReliable",
+      "NetServer",
+      "NetValidate"
+     ],
+     "params": [
+      {
+       "name": "P",
+       "type": "ObjectProperty",
+       "size": 8,
+       "obj_class": "Pawn"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "structs": {
+  "InventorySlotInfo": [
+   {
+    "name": "ItemNum",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 0
+   },
+   {
+    "name": "Amount",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 4
+   },
+   {
+    "name": "SlotNumber",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 8
+   },
+   {
+    "name": "Duration",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 12
+   },
+   {
+    "name": "RemainingRentalTime",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 16
+   },
+   {
+    "name": "ExpirationTime",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 20
+   },
+   {
+    "name": "Ruin",
+    "type": "StructProperty",
+    "size": 64,
+    "offset": 24,
+    "struct_type": "ItemRuinSlot"
+   },
+   {
+    "name": "SerialNum",
+    "type": "Int64Property",
+    "size": 8,
+    "offset": 88
+   },
+   {
+    "name": "bFlag",
+    "type": "ByteProperty",
+    "size": 1,
+    "offset": 96
+   }
+  ],
+  "ItemRuinSlot": [
+   {
+    "name": "Slot1",
+    "type": "StructProperty",
+    "size": 16,
+    "offset": 0,
+    "struct_type": "RuinSlotDetails"
+   },
+   {
+    "name": "Slot2",
+    "type": "StructProperty",
+    "size": 16,
+    "offset": 16,
+    "struct_type": "RuinSlotDetails"
+   },
+   {
+    "name": "Slot3",
+    "type": "StructProperty",
+    "size": 16,
+    "offset": 32,
+    "struct_type": "RuinSlotDetails"
+   },
+   {
+    "name": "Slot4",
+    "type": "StructProperty",
+    "size": 16,
+    "offset": 48,
+    "struct_type": "RuinSlotDetails"
+   }
+  ],
+  "Guid": [
+   {
+    "name": "A",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 0
+   },
+   {
+    "name": "B",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 4
+   },
+   {
+    "name": "C",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 8
+   },
+   {
+    "name": "D",
+    "type": "IntProperty",
+    "size": 4,
+    "offset": 12
+   }
+  ]
+ }
+}

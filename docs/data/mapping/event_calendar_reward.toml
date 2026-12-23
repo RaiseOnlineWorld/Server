@@ -1,0 +1,73 @@
+target = "content.event_calendar_reward"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Event/DT_EventCalender, arrays RewardWinner.GiftInfo, RewardLose.GiftInfo, RewardDraw.GiftInfo (struct EventGift, SDK)"
+key = ["event_key", "reward_list", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Event/DT_EventCalender", row_struct = "Event_CalendarDT", array = "RewardWinner.GiftInfo|RewardLose.GiftInfo|RewardDraw.GiftInfo", drop = "EventImage=calendar picture, client UI only;EventName|EventDay|EventHour|EventMinute|NeedLevel|Status|HoursAll|EventDescriptionTR|EventDescriptionEN|RewardWinner.experience|RewardWinner.Gold|RewardWinner.BattlePoint|RewardLose.experience|RewardLose.Gold|RewardLose.BattlePoint|RewardDraw.experience|RewardDraw.Gold|RewardDraw.BattlePoint=columns of the parent table content.event_calendar" }
+
+[[column]]
+target = "event_key"
+source = "_row"
+ty = "text"
+
+[[column]]
+target = "reward_list"
+source = "_array"
+ty = "text"
+note = "RewardWinner.GiftInfo, RewardLose.GiftInfo or RewardDraw.GiftInfo"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+note = "full item number; 8 distinct, all exist in the dump item tables"
+
+[[column]]
+target = "item_name"
+source = "ItemName"
+ty = "text"
+note = "empty in every row"
+
+[[column]]
+target = "item_count"
+source = "Count"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32 Count; 1 everywhere except the Deathmatch winner list, where it runs 1..10 in order: there it looks like the rank, not an amount"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32; 1 in every row; same field as the item Duration of other Rise reward structs"
+
+[[column]]
+target = "expiration_time"
+source = "ExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "0 in every row"
+
+[[column]]
+target = "flag"
+source = "bFlag"
+ty = "smallint"
+status = "guessed"
+basis = "SDK uint8 bFlag; 0 in every row; meaning not traced"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0

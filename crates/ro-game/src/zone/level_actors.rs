@@ -1,0 +1,646 @@
+//! The level's placed replicated actors (Task 35; K35, K106): every `content.map_replicated_actor`
+//! row of the zone's level but its `WorldSettings` (which [`ZoneNet`](super::world_actors::ZoneNet)
+//! opens itself), with the values of their open and the `InitNpcClinet` answer of each NPC.
+//!
+//! **Opens.** A placed actor is stably named: it is exported by its path under the persistent level
+//! (static NetGUID, `bNoLoad`, the class checksum) and opened without spawn information. An actor
+//! of an interest-managed class (`NPC_C`, by its relevancy facts) is opened for a player when it
+//! first enters the player's view; out of view its channel stays open and its updates wait (a
+//! net-startup actor, Phase 2 Task 19 review I-2, observed officially (R-01 #12),
+//! [`remote_actors`](super::remote_actors)); every
+//! other one (the chat areas, opened at the join by
+//! configuration until Task 8a) at the player's join, as in Phase 1 (K91, K106). Without interest
+//! management every placed actor is opened at the join. Its open sends only what differs from the
+//! class defaults:
+//! - a chat area (`ChatAreaMaradon_C`, `ChatArea_Base_C`): the roles;
+//! - an `NPC_C`: the roles, `Owner` and `Controller` (its AI controller), `Instigator` (the NPC
+//!   itself), `bProxyIsCharacterMovementActive` and `ReplicatedMovementMode` (catalog facts
+//!   `udp.npc.*`), `IRep` (its runtime actor id), `hp` and `MaxHp` (the seed's maximum health,
+//!   `content.npc_stat`) and `SpawnSSid` (its NPC id), then the empty content block of its default
+//!   sub-object `BehaviorComponent` (exported with the actor as its outer). The capture
+//!   `zone-20261204-141121-multi` sends exactly these handles on its 7 NPC opens (frames 1693-2113).
+//!
+//! **Spawned NPCs (client build 2026-12-17, K238 (3)).** That client takes a town NPC as a spawned
+//! actor (fact `udp.npc.placed_is_spawned`): a dynamic NetGUID and spawn information with the
+//! archetype `Default__NPC_C`, the level, its place and its facing; its `BehaviorComponent` is a
+//! named sub-object of the dynamic actor; out of view its channel closes with `Relevancy`. Its open
+//! also carries what the level gives this NPC and differs from the class default
+//! (`content.map_npc_presentation`): `NpcWidget`, `NpcNation`, `NpcDescriptionMsg` and
+//! `isTutorialNpc`. All 63 recorded opens have this form (`docs/phase-4/build-17-report.md` section
+//! 4). `GreetingsSound` and `NpcDescriptionEmptyMsg` are never set: no recorded open and no placed
+//! NPC differs from the default. A build without these properties never sends them (`absent` in its
+//! catalog layer).
+//!
+//! **AI controller.** An NPC's `Owner` and `Controller` name its AI controller, a dynamic object the
+//! server never replicates to a client (a controller is only relevant to its owning connection, and
+//! an AI controller has none). The instance assigns it a dynamic NetGUID that is never exported, so
+//! the client keeps the reference unmapped, as with the official server (the captured opens name
+//! NetGUIDs 6 to 30 that no bunch exports).
+//!
+//! **Actor ids.** An NPC's `IRep` is a runtime actor id of the shared actor-id space of players and
+//! NPCs (K94 P5, `docs/phase-1/blockers.md` "K94 P5"): the instance hands out the ids of the
+//! configured NPC range in actor-name order (byte order, as `content.map_replicated_actor` is read).
+//! The official server numbered its Dorion NPCs close to that: 5 of the 7 captured opens carry
+//! `IRep = 257 + position of the actor in the name order`, SylasSupplyMerchant2/3 one less, for a
+//! reason the capture does not show (`docs/phase-1/blockers.md` "K94 P5"); a runtime id needs no
+//! particular value. The range must not overlap the players' range
+//! ([`ZoneSetupError::ActorIdOverlap`]).
+//!
+//! **`ServerGetNpcClinet`.** The client asks for each NPC it has loaded, naming it by NetGUID or by
+//! its path; the request is never trusted: only a reference that resolves to an `NPC_C` of this
+//! level is answered, with `InitNpcClinet` built from the server's own actor and seed (the NPC's
+//! NetGUID, never the client's reference). An NPC without an init seed gets no answer (logged once
+//! per connection); any other reference is a violation. A request repeated within one tick is
+//! answered once; a later repeat is answered again (the client may load the NPC again).
+//!
+//! **TCP spawn entry (Task 38a).** Before the client shows an NPC it asks for its spawn record over
+//! TCP (c2s 0x03/0x05, by actor id); the NPC writes its own entry of s2c 0x03/0x05
+//! ([`LevelActorNet::spawn_list_entry`], R-PROTO-6) in the form of every captured NPC entry (catalog
+//! facts `tcp.actor.npc_*`): selector `tcp.actor.npc_list_selector`, its actor id, `hp`/`MaxHp` of its
+//! state, `mana`/`max_mana` = the seed's maximum MP (0 while not observed, guessed), nation
+//! `tcp.actor.npc_nation` (guessed beyond the captured NPCs), unit type `UnitNPC`, no body, and the
+//! name tail (`tcp.actor.npc_list_tail_kind`) with an empty name. [`LevelActors::npc_entry_by_actor_id`]
+//! finds the NPC of a requested id; an NPC without a seed has no entry, so the client asks again and
+//! again and never shows it (Phase 1 E2E2-1; the Lunaskar merchants of the Phase 4 test run). The
+//! content tests require a seed for every placed NPC of every level.
+
+use super::str_eq;
+use super::world_actors::{ZoneSetupError, archetype, fact_class};
+use crate::instance::{ActorIdAllocator, ActorIdRange};
+use crate::unit::ActorId;
+use glam::Vec3;
+use ro_content::{LevelActor, NpcInitSeed, NpcPresentation};
+use ro_net_ue::netguid::{Load, NetworkChecksum, ObjectPath};
+use ro_net_ue::replication::ChangeVersions;
+use ro_net_ue::{NetGuid, NetGuidCache};
+use ro_protocol::enums::{EMovementMode, ENetRole, Nation, UnitType};
+use ro_protocol::rep::Replicated;
+use ro_protocol::rpcs::mmo_player_controller_c as pc;
+use ro_protocol::tables::ClassInfo;
+use ro_protocol::tcp::{ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter};
+use ro_protocol::udp::{self, ChatAreaBaseCRep, ChatAreaMaradonCRep, NpcCRep};
+use ro_protocol::ue::{ObjectRef, SoftObjectPath, SourceText};
+use ro_protocol::{FString, facts};
+use std::collections::HashMap;
+
+const _: () = assert!(
+    str_eq(facts::UDP_NPC_MOVEMENT_MODE, "MOVE_Walking"),
+    "the NPC's ReplicatedMovementMode below is MOVE_Walking"
+);
+
+/// A non-negative `i64` fact as `u8`; out of range fails the build.
+const fn fact_u8(value: i64) -> u8 {
+    assert!(
+        value >= 0 && value <= u8::MAX as i64,
+        "fact out of u8 range"
+    );
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "range checked by the assert above"
+    )]
+    let v = value as u8;
+    v
+}
+
+/// Entry selector of an NPC in s2c 0x03/0x05 (`tcp.actor.npc_list_selector`).
+const NPC_LIST_SELECTOR: u8 = fact_u8(facts::TCP_ACTOR_NPC_LIST_SELECTOR);
+/// Entry tail kind of an NPC in s2c 0x03/0x05: the name tail (`tcp.actor.npc_list_tail_kind`).
+const NPC_LIST_TAIL_KIND: u8 = fact_u8(facts::TCP_ACTOR_NPC_LIST_TAIL_KIND);
+/// Nation of an NPC entry (`tcp.actor.npc_nation`, guessed beyond the captured NPCs).
+const NPC_NATION: u8 = fact_u8(facts::TCP_ACTOR_NPC_NATION);
+/// `mana`/`max_mana` of an NPC whose maximum MP is not observed (`npc_stat.maximum_mana` NULL):
+/// guessed, `docs/phase-1/guessed-values.md`.
+const MANA_UNOBSERVED: i32 = 0;
+
+/// Why an NPC's s2c 0x03/0x05 entry could not be written: a server-side fault (content or state
+/// that does not fit the wire), logged at `error`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub(crate) enum SpawnEntryError {
+    /// A value does not fit its wire field (a negative HP or MP, the client stores int32).
+    #[error("{0} does not fit the 0x03/0x05 entry")]
+    OutOfRange(&'static str),
+    /// `tcp.actor.npc_nation` is no `Nation` value.
+    #[error("tcp.actor.npc_nation is no Nation value")]
+    Nation,
+}
+
+/// One placed actor of the level and, for an NPC, its `InitNpcClinet` values (`content.npc_stat`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct LevelActorSetup {
+    /// The `content.map_replicated_actor` row.
+    pub actor: LevelActor,
+    /// The init seed of the actor's NPC; `None` for other classes and for an NPC without a seed.
+    pub seed: Option<NpcInitSeed>,
+    /// What the NPC shows beside its state; `None` when everything is the class default.
+    pub presentation: Option<NpcPresentation>,
+}
+
+/// The spawn information of a level NPC the client takes as a spawned actor.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct LevelSpawn {
+    pub(crate) archetype: NetGuid,
+    pub(crate) location: Vec3,
+    pub(crate) yaw_deg: f32,
+}
+
+/// The replicated state of a placed actor, by class.
+#[derive(Debug)]
+pub(crate) enum LevelRep {
+    Npc(Box<NpcCRep>),
+    ChatAreaMaradon(Box<ChatAreaMaradonCRep>),
+    ChatAreaBase(Box<ChatAreaBaseCRep>),
+}
+
+impl LevelRep {
+    pub(crate) fn as_dyn(&self) -> &dyn Replicated {
+        match self {
+            Self::Npc(rep) => rep.as_ref(),
+            Self::ChatAreaMaradon(rep) => rep.as_ref(),
+            Self::ChatAreaBase(rep) => rep.as_ref(),
+        }
+    }
+
+    fn as_dyn_mut(&mut self) -> &mut dyn Replicated {
+        match self {
+            Self::Npc(rep) => rep.as_mut(),
+            Self::ChatAreaMaradon(rep) => rep.as_mut(),
+            Self::ChatAreaBase(rep) => rep.as_mut(),
+        }
+    }
+}
+
+/// What an NPC has beyond its replicated state (its actor id and AI controller are in its state).
+#[derive(Debug)]
+pub(crate) struct LevelNpc {
+    /// Its runtime actor id (`IRep`, the TCP `actor_id`).
+    pub(crate) actor_id: ActorId,
+    /// Its `InitNpcClinet` values, if seeded.
+    pub(crate) seed: Option<NpcInitSeed>,
+}
+
+/// One placed actor of the instance's level.
+#[derive(Debug)]
+pub(crate) struct LevelActorNet {
+    pub(crate) name: String,
+    pub(crate) class: &'static ClassInfo,
+    pub(crate) guid: NetGuid,
+    pub(crate) rep: LevelRep,
+    pub(crate) versions: ChangeVersions,
+    /// Default sub-objects whose empty content blocks the open carries (an NPC's
+    /// `BehaviorComponent`).
+    pub(crate) sub_objects: Vec<NetGuid>,
+    pub(crate) npc: Option<LevelNpc>,
+    /// Its spawn information, if the client takes it as a spawned actor.
+    pub(crate) spawn: Option<LevelSpawn>,
+    /// Where the level places it (`content.map_replicated_actor`; never on the wire): interest
+    /// management measures it from here (Task 14). `None` without a root component.
+    pub(crate) position: Option<Vec3>,
+    /// Whether interest management opens and closes it (its class has a radius and it has a
+    /// position); otherwise the join opens it.
+    pub(crate) interest_managed: bool,
+}
+
+/// The placed actors of the instance's level, in actor-name order.
+#[derive(Debug, Default)]
+pub(crate) struct LevelActors {
+    actors: Vec<LevelActorNet>,
+    by_guid: HashMap<NetGuid, usize>,
+    /// The NPCs by their actor id (TCP 0x03/0x05 requests).
+    by_actor_id: HashMap<u64, usize>,
+}
+
+/// The catalog class of a level actor's `actor_class`; only the classes the server has a model of.
+fn level_class(name: &str) -> Result<&'static ClassInfo, ZoneSetupError> {
+    [
+        &udp::NPC_C,
+        &udp::CHAT_AREA_MARADON_C,
+        &udp::CHAT_AREA_BASE_C,
+    ]
+    .into_iter()
+    .find(|c| c.name == name)
+    .ok_or_else(|| ZoneSetupError::LevelActorClass(name.to_owned()))
+}
+
+/// Checks that `range` holds ids for the level's `count` NPCs and that the ids they take,
+/// `range.first` up, are outside the players' range.
+fn check_npc_ids(
+    count: usize,
+    range: ActorIdRange,
+    players: ActorIdRange,
+) -> Result<(), ZoneSetupError> {
+    let Some(more) = count.checked_sub(1) else {
+        return Ok(());
+    };
+    let last = u64::try_from(more)
+        .ok()
+        .and_then(|more| range.first.checked_add(more))
+        .filter(|last| *last <= range.last && *last <= i64::MAX.unsigned_abs())
+        .ok_or(ZoneSetupError::NpcActorIds { npcs: count })?;
+    let first = range.first;
+    if first <= players.last && players.first <= last {
+        return Err(ZoneSetupError::ActorIdOverlap { first, last });
+    }
+    Ok(())
+}
+
+impl LevelActors {
+    /// The placed actors of `setups` under the persistent level `level`: their NetGUIDs are
+    /// assigned in actor-name order (per actor: the actor, for an NPC then its `BehaviorComponent`
+    /// and its AI controller), the NPCs take their actor ids from `npc_ids`. With `npcs_spawned` the
+    /// NPCs are spawned actors for the client (see the module documentation).
+    ///
+    /// # Errors
+    /// [`ZoneSetupError`] for a class without a model, a name given twice, too few NPC ids, NPC ids
+    /// in the players' range, a spawned NPC without a place, or a NetGUID the cache refuses.
+    pub(crate) fn new(
+        mut setups: Vec<LevelActorSetup>,
+        level: &ObjectPath,
+        cache: &mut NetGuidCache,
+        npc_ids: ActorIdRange,
+        players: ActorIdRange,
+        npcs_spawned: bool,
+    ) -> Result<Self, ZoneSetupError> {
+        setups.sort_by(|a, b| a.actor.actor_name.cmp(&b.actor.actor_name));
+        if let Some(twice) = setups
+            .windows(2)
+            .find(|w| w[0].actor.actor_name == w[1].actor.actor_name)
+        {
+            return Err(ZoneSetupError::DuplicateLevelActor(
+                twice[0].actor.actor_name.clone(),
+            ));
+        }
+        let mut classes = Vec::with_capacity(setups.len());
+        for setup in &setups {
+            classes.push(level_class(&setup.actor.actor_class)?);
+        }
+        let npcs = classes.iter().filter(|c| c.name == udp::NPC_C.name).count();
+        check_npc_ids(npcs, npc_ids, players)?;
+        let mut ids = ActorIdAllocator::new(npc_ids.ids());
+        let behavior_class = fact_class(facts::UDP_NPC_BEHAVIOR_COMPONENT_CLASS)?;
+
+        let mut out = Self::default();
+        for (setup, class) in setups.into_iter().zip(classes) {
+            let LevelActorSetup {
+                actor,
+                seed,
+                presentation,
+            } = setup;
+            let path = level.clone().child(
+                &actor.actor_name,
+                Load::NoLoad,
+                NetworkChecksum::Class(class),
+            );
+            let spawn = if npcs_spawned && class.name == udp::NPC_C.name {
+                let placement = actor
+                    .placement
+                    .as_ref()
+                    .ok_or_else(|| ZoneSetupError::NpcWithoutPlace(actor.actor_name.clone()))?;
+                Some(LevelSpawn {
+                    archetype: cache.assign_static(&archetype(class)?)?,
+                    location: placement.location_cm,
+                    yaw_deg: placement.rotation.yaw_deg,
+                })
+            } else {
+                None
+            };
+            let guid = match spawn {
+                Some(_) => cache.assign_dynamic()?,
+                None => cache.assign_static(&path)?,
+            };
+            let mut sub_objects = Vec::new();
+            let mut npc = None;
+            let mut rep = if class.name == udp::NPC_C.name {
+                let name = facts::UDP_NPC_BEHAVIOR_COMPONENT_NAME;
+                let checksum = NetworkChecksum::Class(behavior_class);
+                let behavior = match spawn {
+                    Some(_) => cache.assign_dynamic_subobject(guid, name, checksum)?,
+                    None => cache.assign_static(&path.child(name, Load::NoLoad, checksum))?,
+                };
+                sub_objects.push(behavior);
+                let controller = cache.assign_dynamic()?;
+                let actor_id = ids
+                    .allocate()
+                    .map_err(|_| ZoneSetupError::NpcActorIds { npcs })?;
+                if seed.is_none() {
+                    tracing::warn!(
+                        actor = %actor.actor_name,
+                        npc_id = actor.npc_id.map(|n| n.0),
+                        "level NPC without an init seed: clients never show it (no 0x03/0x05 entry, no InitNpcClinet)"
+                    );
+                }
+                let mut rep = npc_rep(guid, controller, actor_id, &actor, seed.as_ref());
+                if let Some(values) = &presentation {
+                    present(&mut rep, values);
+                }
+                out.by_actor_id.insert(actor_id.get(), out.actors.len());
+                npc = Some(LevelNpc { actor_id, seed });
+                LevelRep::Npc(Box::new(rep))
+            } else if class.name == udp::CHAT_AREA_MARADON_C.name {
+                let mut rep = ChatAreaMaradonCRep::default();
+                rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+                rep.role.set(ENetRole::RoleAuthority);
+                LevelRep::ChatAreaMaradon(Box::new(rep))
+            } else {
+                let mut rep = ChatAreaBaseCRep::default();
+                rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+                rep.role.set(ENetRole::RoleAuthority);
+                LevelRep::ChatAreaBase(Box::new(rep))
+            };
+            let mut versions = ChangeVersions::new(class);
+            versions.fold(rep.as_dyn_mut());
+            out.by_guid.insert(guid, out.actors.len());
+            let position = actor.placement.as_ref().map(|p| p.location_cm);
+            out.actors.push(LevelActorNet {
+                position,
+                interest_managed: false,
+                name: actor.actor_name,
+                class,
+                guid,
+                rep,
+                versions,
+                sub_objects,
+                npc,
+                spawn,
+            });
+        }
+        Ok(out)
+    }
+
+    /// The actor ids of the placed NPCs, in actor-name order.
+    pub(crate) fn npc_actor_ids(&self) -> impl Iterator<Item = ActorId> + '_ {
+        self.actors
+            .iter()
+            .filter_map(|actor| actor.npc.as_ref().map(|npc| npc.actor_id))
+    }
+
+    /// The actors in actor-name order.
+    pub(crate) fn actors(&self) -> &[LevelActorNet] {
+        &self.actors
+    }
+
+    /// The actor at `index`.
+    pub(crate) fn get(&self, index: usize) -> Option<&LevelActorNet> {
+        self.actors.get(index)
+    }
+
+    /// Sets the replicated health of the NPC `name` (test support, `Instance::set_level_npc_health`).
+    pub(crate) fn set_npc_health(&mut self, name: &str, health: i32) -> bool {
+        match self.actors.iter_mut().find(|a| a.name == name) {
+            Some(LevelActorNet {
+                rep: LevelRep::Npc(rep),
+                ..
+            }) => {
+                rep.hp.set(health);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Marks which actors interest management opens and closes (`managed` of each index), when
+    /// interest management is set up for the zone.
+    pub(crate) fn set_interest_managed(&mut self, managed: impl Fn(usize, &LevelActorNet) -> bool) {
+        for (index, actor) in self.actors.iter_mut().enumerate() {
+            actor.interest_managed = managed(index, actor);
+        }
+    }
+
+    /// The NPC whose runtime actor id is `actor_id` and its position in the level actors (a TCP
+    /// 0x03/0x05 request); `None` for any other id.
+    pub(crate) fn npc_entry_by_actor_id(&self, actor_id: u64) -> Option<(usize, &LevelActorNet)> {
+        let index = *self.by_actor_id.get(&actor_id)?;
+        self.actors.get(index).map(|actor| (index, actor))
+    }
+
+    /// Replicate phase: folds the actors' changes into their versions.
+    pub(crate) fn fold(&mut self) {
+        for actor in &mut self.actors {
+            actor.versions.fold(actor.rep.as_dyn_mut());
+        }
+    }
+
+    /// The NPC a client's `ServerGetNpcClinet` reference names: an `NPC_C` of this level, by its
+    /// NetGUID or by its path (with the class checksum, if the client sent one). `None` for
+    /// anything else.
+    pub(crate) fn npc_of_request(
+        &self,
+        cache: &NetGuidCache,
+        request: &ObjectRef,
+    ) -> Option<usize> {
+        let guid = resolve(cache, request, 0)?;
+        let index = *self.by_guid.get(&guid)?;
+        self.actors
+            .get(index)
+            .filter(|a| a.npc.is_some())
+            .map(|_| index)
+    }
+
+    /// The `InitNpcClinet` of the NPC at `index`, from its seed; `None` without a seed.
+    pub(crate) fn init_npc(&self, index: usize) -> Option<pc::InitNpcClinetParams> {
+        let actor = self.actors.get(index)?;
+        let seed = actor.npc.as_ref()?.seed.as_ref()?;
+        Some(pc::InitNpcClinetParams {
+            npc: Some(ObjectRef::new(actor.guid.0)),
+            npc_name: Some(FString::new(&seed.name)),
+            npc_type: Some(seed.npc_type),
+            selling_grup: Some(seed.selling_group),
+            npc_level: Some(seed.level),
+            npc_title: Some(seed.title),
+            box_drop_type: Some(seed.box_drop_type),
+        })
+    }
+}
+
+impl LevelActorNet {
+    /// The NPC's entry of s2c 0x03/0x05 (see the module documentation), written from its state and
+    /// seed; `Ok(None)` for an actor that is no NPC or an NPC without a seed (it has no HP).
+    ///
+    /// # Errors
+    /// [`SpawnEntryError`] when a value does not fit its wire field.
+    pub(crate) fn spawn_list_entry(
+        &self,
+    ) -> Result<Option<ActorSpawnFullListEntries>, SpawnEntryError> {
+        let (Some(npc), LevelRep::Npc(rep)) = (&self.npc, &self.rep) else {
+            return Ok(None);
+        };
+        let Some(seed) = &npc.seed else {
+            return Ok(None);
+        };
+        let points = |value: Option<&i32>, field: &'static str| {
+            value
+                .and_then(|v| u32::try_from(*v).ok())
+                .ok_or(SpawnEntryError::OutOfRange(field))
+        };
+        let mana = points(
+            Some(&seed.maximum_mana.unwrap_or(MANA_UNOBSERVED)),
+            "maximum_mana",
+        )?;
+        Ok(Some(ActorSpawnFullListEntries {
+            selector: NPC_LIST_SELECTOR,
+            actor_id: npc.actor_id.get(),
+            character: ActorSpawnFullListEntriesCharacter {
+                max_hp: points(rep.max_hp.value(), "MaxHp")?,
+                hp: points(rep.hp.value(), "hp")?,
+                // A placed NPC enters the world with full mana, as with full health.
+                mana,
+                max_mana: mana,
+                nation: Nation::try_from(NPC_NATION).map_err(|_| SpawnEntryError::Nation)?,
+                unit_type: UnitType::UnitNpc,
+                full_body: None,
+                short_body: None,
+            },
+            inner_sub: NPC_LIST_TAIL_KIND,
+            post_state_value: None,
+            post_state_byte: None,
+            actor_name: Some(Vec::new()),
+        }))
+    }
+}
+
+/// The open state of a placed `NPC_C` (see the module documentation).
+fn npc_rep(
+    guid: NetGuid,
+    controller: NetGuid,
+    actor_id: ActorId,
+    actor: &LevelActor,
+    seed: Option<&NpcInitSeed>,
+) -> NpcCRep {
+    let mut rep = NpcCRep::default();
+    rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+    rep.role.set(ENetRole::RoleAuthority);
+    rep.owner.set(ObjectRef::new(controller.0));
+    rep.instigator.set(ObjectRef::new(guid.0));
+    rep.controller.set(ObjectRef::new(controller.0));
+    rep.b_proxy_is_character_movement_active
+        .set(facts::UDP_NPC_CHARACTER_MOVEMENT_ACTIVE);
+    // `PackNetworkMovementMode` of a mode other than MOVE_Custom is the mode itself.
+    rep.replicated_movement_mode
+        .set(u8::from(EMovementMode::MoveWalking));
+    rep.i_rep.set(actor_id.irep());
+    if let Some(seed) = seed {
+        // A placed NPC enters the world at full health.
+        rep.hp.set(seed.maximum_health);
+        rep.max_hp.set(seed.maximum_health);
+    }
+    if let Some(npc) = actor.npc_id {
+        rep.spawn_s_sid.set(npc.0);
+    }
+    rep
+}
+
+/// Sets what the level gives this NPC beside its state. The text goes out with the flags every
+/// recorded one has.
+fn present(rep: &mut NpcCRep, values: &NpcPresentation) {
+    if let Some(path) = &values.window_path {
+        rep.npc_widget.set(SoftObjectPath(FString::new(path)));
+    }
+    if let Some(nation) = values.nation {
+        rep.npc_nation.set(nation);
+    }
+    if let Some(text) = &values.description {
+        rep.npc_description_msg.set(SourceText {
+            flags: 0,
+            // The official server sends the empty namespace as a string of its terminator alone, not
+            // as one of length 0 (all 46 recorded texts).
+            namespace: FString::from_ansi_units(vec![0]),
+            key: FString::new(&text.key),
+            source: FString::new(&text.source),
+        });
+    }
+    if values.is_tutorial {
+        rep.is_tutorial_npc.set(true);
+    }
+}
+
+/// The static NetGUID a client reference names: a NetGUID of the cache, or the default NetGUID with
+/// a path whose outer chain resolves and whose checksum (if sent) is the object's. `None` otherwise.
+pub(super) fn resolve(
+    cache: &NetGuidCache,
+    reference: &ObjectRef,
+    depth: usize,
+) -> Option<NetGuid> {
+    if depth > ObjectRef::MAX_DEPTH {
+        return None;
+    }
+    let guid = NetGuid(reference.net_guid);
+    if !guid.is_default() {
+        return (guid.is_valid() && cache.lookup(guid).is_some()).then_some(guid);
+    }
+    let path = reference.export.as_ref()?.path.as_ref()?;
+    let name = path.name.to_text().ok()?;
+    let mut names = if path.outer.net_guid == NetGuid::NULL.0 {
+        Vec::new()
+    } else {
+        let outer = resolve(cache, &path.outer, depth + 1)?;
+        names_of(cache, outer)?
+    };
+    names.push(name);
+    let mut chain = names.into_iter();
+    let package = chain.next()?;
+    let object = chain.fold(
+        ObjectPath::package(&package, Load::NoLoad),
+        |outer, name| outer.child(&name, Load::NoLoad, NetworkChecksum::NoReplicatedProperties),
+    );
+    let found = cache.find_static(&object)?;
+    let known = cache.lookup(found)?.path.as_ref()?;
+    match path.network_checksum {
+        Some(checksum) if checksum != known.network_checksum => None,
+        _ => Some(found),
+    }
+}
+
+/// The names of a static object and its outers, package first.
+fn names_of(cache: &NetGuidCache, guid: NetGuid) -> Option<Vec<String>> {
+    let mut names = Vec::new();
+    let mut at = guid;
+    while at.is_valid() {
+        if names.len() > ObjectRef::MAX_DEPTH {
+            return None;
+        }
+        let path = cache.lookup(at)?.path.as_ref()?;
+        names.push(path.name.to_text().ok()?);
+        at = path.outer;
+    }
+    names.reverse();
+    Some(names)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ro_content::NpcDescription;
+
+    /// The four values of the level go into the state; an unset one stays unset (R-PROTO-1: nothing
+    /// is made up), and the two the level never sets are never touched.
+    #[test]
+    fn an_npc_shows_what_the_level_gives_it_and_nothing_else() {
+        let mut rep = NpcCRep::default();
+        present(&mut rep, &NpcPresentation::default());
+        assert_eq!(rep, NpcCRep::default());
+
+        let values = NpcPresentation {
+            window_path: Some("/Game/UI/WBP_List.WBP_List_C".to_owned()),
+            nation: Some(Nation::Karus),
+            description: Some(NpcDescription {
+                key: "0123".to_owned(),
+                source: "Welcome".to_owned(),
+            }),
+            is_tutorial: true,
+        };
+        present(&mut rep, &values);
+        let window = SoftObjectPath(FString::new("/Game/UI/WBP_List.WBP_List_C"));
+        assert_eq!(rep.npc_widget.value(), Some(&window));
+        assert_eq!(rep.npc_nation.value(), Some(&Nation::Karus));
+        let text = rep.npc_description_msg.value().unwrap();
+        assert_eq!(text.source, FString::new("Welcome"));
+        assert_eq!(text.key, FString::new("0123"));
+        assert_eq!(
+            (text.flags, &text.namespace),
+            (0, &FString::from_ansi_units(vec![0]))
+        );
+        assert_eq!(rep.is_tutorial_npc.value(), Some(&true));
+        assert_eq!(rep.greetings_sound.value(), None);
+        assert_eq!(rep.npc_description_empty_msg.value(), None);
+    }
+}

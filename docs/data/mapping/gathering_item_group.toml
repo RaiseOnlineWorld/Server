@@ -1,0 +1,82 @@
+target = "content.gathering_item_group"
+kind = "server_owned"
+status = "verified"
+basis = "SDK ServerDataBase.LoadGatheringItemTable / LoadGatheringItemGroupTable / LoadGatheringItemSubGroupTable (server database loaders); runtime structs GATHERING_DROPDATA {GatheringActorItem, DropItems, SubGroupDropItems (map), SecondaryDropItem} and GATHERING_DROPITEMDATA {ItemNum, ItemCount, ..., Droprate}; MMOUtility.DumpQueryGatheringDropData_v2(GatheringObject, iParamMinZone, iParamMaxZone, szZoneName); no rows anywhere in the client; SDK GATHERING_ITEM_GROUP"
+origin = "SDK GATHERING_ITEM_GROUP"
+
+[[column]]
+target = "gathering_item_group_id"
+original = "ID"
+ty = "integer"
+note = "row id"
+
+[[column]]
+target = "group_id"
+original = "GroupID"
+ty = "integer"
+note = "group number"
+
+[[column]]
+target = "crafting_type"
+original = "GatheringType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "gathering profession"
+
+[[column]]
+target = "minimum_zone_id"
+original = "MinZoneID"
+ty = "integer"
+note = "lowest zone the row applies to (node object_drop_zone_id falls in MinZoneID .. MaxZoneID)"
+
+[[column]]
+target = "maximum_zone_id"
+original = "MaxZoneID"
+ty = "integer"
+note = "highest zone the row applies to"
+
+[[column]]
+target = "item_id"
+original = "ItemId"
+ty = "integer"
+note = "item given (FK item)"
+
+[[column]]
+target = "item_duration"
+original = "ItemDuration"
+ty = "integer"
+unit = "unresolved"
+note = "item duration"
+
+[[column]]
+target = "item_count"
+original = "ItemCount"
+ty = "integer"
+note = "number of items given"
+
+[[column]]
+target = "rune_type"
+original = "RuinType"
+ty = "integer"
+note = "rune type of the item (Rise int32, no enum declared)"
+
+[[column]]
+target = "item_flag"
+original = "ItemFlag"
+ty = "smallint"
+enum = "ItemFlag"
+note = "item flag (Rise byte here; GATHERING_DROPITEMDATA declares the enum ItemFlag for the same value)"
+
+[[column]]
+target = "item_expiration_time"
+original = "ItemExpirationTime"
+ty = "integer"
+unit = "unresolved"
+note = "item expiry"
+
+[[column]]
+target = "drop_rate"
+original = "Droprate"
+ty = "integer"
+unit = "unresolved"
+note = "chance; scale not proven (N-15)"

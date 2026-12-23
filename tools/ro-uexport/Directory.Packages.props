@@ -1,0 +1,9 @@
+<Project>
+  <!-- Every package version is pinned here (central package management). CUE4Parse is pinned to the
+       nightly build the prototype tools used; change it only together with a re-run of the self-test. -->
+  <ItemGroup>
+    <PackageVersion Include="CUE4Parse" Version="1.2.2.202612" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "ClassRace"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ClassRace::Human_Warrior_Female", value = 0 },
+    { name = "ClassRace::Human_Warrior_Male", value = 1 },
+    { name = "ClassRace::Human_Warrior_Barbar", value = 10 },
+    { name = "ClassRace::Human_Rogue_Female", value = 2 },
+    { name = "ClassRace::Human_Rogue_Male", value = 3 },
+    { name = "ClassRace::Human_Mage_Female", value = 4 },
+    { name = "ClassRace::Human_Mage_Male", value = 5 },
+    { name = "ClassRace::Human_Priest_Female", value = 6 },
+    { name = "ClassRace::Human_Priest_Male", value = 7 },
+    { name = "ClassRace::Orc_Warrior_Male", value = 8 },
+    { name = "ClassRace::Orc_Rogue_Male", value = 9 },
+    { name = "ClassRace::Orc_Mage_Female", value = 11 },
+    { name = "ClassRace::Orc_Priest_Female", value = 12 },
+    { name = "ClassRace::Orc_Priest_Male", value = 13 },
+    { name = "ClassRace::Orc_Rogue_Female", value = 14 },
+    { name = "ClassRace::Orc_Warrior_Female", value = 15 },
+    { name = "ClassRace::Orc_Mage_Male", value = 16 },
+    { name = "ClassRace::ClassRaceMax", value = 255 },
+    { name = "ClassRace::ClassRace_MAX", value = 256 },
+]

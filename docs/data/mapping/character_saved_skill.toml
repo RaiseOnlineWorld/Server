@@ -1,0 +1,21 @@
+target = "game.character_saved_skill"
+kind = "dynamic"
+status = "verified"
+basis = "SDK PlayerControllerNative.m_savedMagicMapDb: TMap<int32, DateTime> (offset 0x0C80)"
+origin = "SDK m_savedMagicMapDb"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "owner; the map belongs to the character's controller"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "map key (int32): skill number of content.magic"
+
+[[column]]
+target = "expires_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "map value DateTime (100 ns ticks since 0001-01-01); that it is the end of the buff is inferred, not observed"

@@ -1,0 +1,374 @@
+//! The shop's routes: the pages, the design files, and the JSON call of a purchase
+//! (`/ajax/buy`; the cart's and the gift's: [`super::cart_routes`], the orders box's:
+//! [`super::order_routes`]). Every call checks the session again ([`super::ShopGateway::open`]).
+
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+use axum::Json;
+use axum::Router;
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{Path as UrlPath, Query, State};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::response::{Html, IntoResponse, Response};
+use axum::routing::{get, post};
+use ro_content::CashShopProductId;
+use ro_protocol::enums::CashShopCategory;
+use ro_util::credential::SessionKey;
+use serde::Deserialize;
+use serde_json::json;
+
+use super::assets::{AssetKind, CACHE_CONTROL};
+use super::calls::RunningCall;
+use super::page::{FAVOURITES, PageView, listed, page_of, render};
+use super::texts::Lang;
+use super::{ShopFailure, ShopSession, ShopState, refuse};
+
+type Shared = Arc<ShopState>;
+
+/// The longest session key or page token accepted (a session key is 20 hex characters).
+const MAX_KEY_CHARS: usize = 64;
+
+pub(super) fn routes() -> Router<Shared> {
+    Router::new()
+        .route("/", get(home))
+        .route("/assets/{*path}", get(site_file))
+        .route("/imgs/{*path}", get(site_image))
+        .route("/images/{*path}", get(product_image))
+        .route("/ajax/buy", post(buy))
+        .route("/ajax/favourite", post(favourite))
+        .route("/{page}", get(page))
+}
+
+/// The query of a page: the client's first open carries `session_key` and `user_id`, a link of the
+/// page carries `token`.
+#[derive(Debug, Default, Deserialize)]
+pub(super) struct PageQuery {
+    session_key: Option<String>,
+    user_id: Option<String>,
+    token: Option<String>,
+    lang: Option<String>,
+}
+
+fn bounded(text: &str) -> bool {
+    !text.is_empty()
+        && text.len() <= MAX_KEY_CHARS
+        && text.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+/// A call of a live session. It counts against the account's limit ([`super::calls`]) until it is
+/// dropped, so a handler keeps it to its end.
+#[derive(Debug)]
+pub(super) struct ShopCall {
+    session: ShopSession,
+    _running: RunningCall,
+}
+
+impl std::ops::Deref for ShopCall {
+    type Target = ShopSession;
+
+    fn deref(&self) -> &ShopSession {
+        &self.session
+    }
+}
+
+/// The session of a page request, and the page token to write into the page.
+async fn page_session(
+    state: &ShopState,
+    query: &PageQuery,
+) -> Result<(ShopCall, String), ShopFailure> {
+    if let (Some(key), Some(user)) = (&query.session_key, &query.user_id) {
+        let user_id = user
+            .parse::<i64>()
+            .map_err(|_| ShopFailure::SessionRejected)?;
+        if !bounded(key) {
+            return Err(ShopFailure::SessionRejected);
+        }
+        let session = state
+            .gateway
+            .open(&SessionKey::new(key.clone()), user_id)
+            .await?;
+        // Counted once World knows the account: a forged `user_id` must not use up another's calls.
+        let running = state.begin_call(user_id)?;
+        let token = state.issue_page(session.session.clone(), user_id);
+        let call = ShopCall {
+            session,
+            _running: running,
+        };
+        return Ok((call, token));
+    }
+    let token = query
+        .token
+        .as_deref()
+        .filter(|t| bounded(t))
+        .ok_or(ShopFailure::SessionRejected)?;
+    let call = token_call(state, token).await?;
+    Ok((call, token.to_owned()))
+}
+
+/// The call of a page of ours: counted before World is asked. A token whose session is over is
+/// forgotten (area review M-7).
+async fn token_call(state: &ShopState, token: &str) -> Result<ShopCall, ShopFailure> {
+    let known = super::locked(&state.pages).session_of(token);
+    let (key, user_id) = known.ok_or(ShopFailure::SessionRejected)?;
+    let running = state.begin_call(user_id)?;
+    match state.gateway.open(&key, user_id).await {
+        Ok(session) => Ok(ShopCall {
+            session,
+            _running: running,
+        }),
+        Err(failure) => {
+            if failure == ShopFailure::SessionRejected {
+                super::locked(&state.pages).remove(token);
+            }
+            Err(failure)
+        }
+    }
+}
+
+/// The answer of a purchase whose outcome is not known (our own text, `guessed`).
+const OUTCOME_UNKNOWN_TEXT: &str =
+    "Your purchase was not confirmed. Look in your orders box before you buy again.";
+
+/// The answer without a live session (our own text, `guessed`).
+const NO_SESSION_TEXT: &str = "Open the shop from the game while your character is in the game.";
+
+/// The answer while the character of a live session is away, for example between two zones (our own
+/// text, `guessed`); the page stays good.
+const NOT_IN_GAME_TEXT: &str =
+    "Your character is not in the game right now. Try again in a moment.";
+
+/// The answer beyond the call limit (our own text, `guessed`); nothing was asked or paid.
+const TOO_MANY_CALLS_TEXT: &str = "Too many requests at once. Try again in a moment.";
+
+/// The answer while World or the database is unavailable (our own text, `guessed`).
+const UNAVAILABLE_TEXT: &str = "The shop is unavailable. Try again later.";
+
+fn failure_page(lang: Lang, failure: &ShopFailure) -> Response {
+    let status = match failure {
+        ShopFailure::SessionRejected | ShopFailure::NotInGame => StatusCode::FORBIDDEN,
+        ShopFailure::TooManyCalls => StatusCode::TOO_MANY_REQUESTS,
+        ShopFailure::Refused(_) | ShopFailure::RefusedLine { .. } => StatusCode::BAD_REQUEST,
+        ShopFailure::OutcomeUnknown | ShopFailure::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+    };
+    let text = match failure {
+        ShopFailure::SessionRejected => NO_SESSION_TEXT,
+        ShopFailure::NotInGame => NOT_IN_GAME_TEXT,
+        ShopFailure::TooManyCalls => TOO_MANY_CALLS_TEXT,
+        ShopFailure::Refused(text) | ShopFailure::RefusedLine { text, .. } => text,
+        ShopFailure::OutcomeUnknown => OUTCOME_UNKNOWN_TEXT,
+        ShopFailure::Unavailable => UNAVAILABLE_TEXT,
+    };
+    (
+        status,
+        Html(format!(
+            r#"<!DOCTYPE html><html lang="{}"><head><meta charset="utf-8"></head><body><p>{}</p></body></html>"#,
+            lang.code(),
+            lang.say(text)
+        )),
+    )
+        .into_response()
+}
+
+async fn home(State(state): State<Shared>, Query(query): Query<PageQuery>) -> Response {
+    render_page(&state, "", &query).await
+}
+
+async fn page(
+    State(state): State<Shared>,
+    UrlPath(path): UrlPath<String>,
+    Query(query): Query<PageQuery>,
+) -> Response {
+    render_page(&state, &path, &query).await
+}
+
+async fn render_page(state: &ShopState, path: &str, query: &PageQuery) -> Response {
+    let lang = Lang::of(query.lang.as_deref());
+    let Some((_, category)) = page_of(path) else {
+        return refuse(StatusCode::NOT_FOUND, "no such page");
+    };
+    let (session, token) = match page_session(state, query).await {
+        Ok(found) => found,
+        Err(failure) => return failure_page(lang, &failure),
+    };
+    let wallet = match state.gateway.wallet(&session).await {
+        Ok(wallet) => wallet,
+        Err(failure) => return failure_page(lang, &failure),
+    };
+    let favourites: BTreeSet<CashShopProductId> = match state.gateway.favourites(&session).await {
+        Ok(marked) => marked.into_iter().collect(),
+        Err(failure) => return failure_page(lang, &failure),
+    };
+    let content = &state.content;
+    let mut products = listed(&content.cash_shop, category);
+    if path == FAVOURITES {
+        products.retain(|product| favourites.contains(&product.id));
+    }
+    let popular = listed(&content.cash_shop, Some(CashShopCategory::Popular));
+    Html(render(&PageView {
+        lang,
+        styles: state.assets.styles(),
+        path,
+        products: &products,
+        popular: &popular,
+        favourites: &favourites,
+        token: &token,
+        wallet,
+        in_cart: super::cart::pieces(super::locked(&state.carts).lines(session.account)),
+    }))
+    .into_response()
+}
+
+async fn serve_file(state: &ShopState, kind: AssetKind, path: &str) -> Response {
+    let Some(asset) = state.assets.open(kind, path).await else {
+        return refuse(StatusCode::NOT_FOUND, "not found");
+    };
+    (
+        [
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static(asset.content_type),
+            ),
+            (header::CONTENT_LENGTH, HeaderValue::from(asset.length)),
+            (
+                header::CACHE_CONTROL,
+                HeaderValue::from_static(CACHE_CONTROL),
+            ),
+        ],
+        asset.into_body(),
+    )
+        .into_response()
+}
+
+async fn site_file(State(state): State<Shared>, UrlPath(path): UrlPath<String>) -> Response {
+    serve_file(&state, AssetKind::Site, &format!("assets/{path}")).await
+}
+
+async fn site_image(State(state): State<Shared>, UrlPath(path): UrlPath<String>) -> Response {
+    serve_file(&state, AssetKind::Site, &format!("imgs/{path}")).await
+}
+
+async fn product_image(State(state): State<Shared>, UrlPath(path): UrlPath<String>) -> Response {
+    serve_file(&state, AssetKind::ProductImage, &path).await
+}
+
+/// The call of a JSON request: its `token` header.
+pub(super) async fn call_session(
+    state: &ShopState,
+    headers: &HeaderMap,
+) -> Result<ShopCall, ShopFailure> {
+    let token = headers
+        .get("token")
+        .and_then(|v| v.to_str().ok())
+        .filter(|t| bounded(t))
+        .ok_or(ShopFailure::SessionRejected)?;
+    token_call(state, token).await
+}
+
+/// A refusal of a call with its text.
+pub(super) fn refusal_json(lang: Lang, text: &'static str) -> Response {
+    error_json(lang.say(text))
+}
+
+/// A refusal whose text is made up already.
+pub(super) fn error_json(text: &str) -> Response {
+    Json(json!({"type": "error", "message": text})).into_response()
+}
+
+pub(super) fn failure_json(lang: Lang, failure: &ShopFailure) -> Response {
+    let (status, message) = match failure {
+        ShopFailure::SessionRejected => (StatusCode::FORBIDDEN, NO_SESSION_TEXT),
+        ShopFailure::NotInGame => (StatusCode::FORBIDDEN, NOT_IN_GAME_TEXT),
+        ShopFailure::TooManyCalls => (StatusCode::TOO_MANY_REQUESTS, TOO_MANY_CALLS_TEXT),
+        ShopFailure::Refused(text) | ShopFailure::RefusedLine { text, .. } => {
+            return refusal_json(lang, text);
+        }
+        ShopFailure::OutcomeUnknown => (StatusCode::SERVICE_UNAVAILABLE, OUTCOME_UNKNOWN_TEXT),
+        ShopFailure::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, UNAVAILABLE_TEXT),
+    };
+    let mut answer = refusal_json(lang, message);
+    *answer.status_mut() = status;
+    answer
+}
+
+/// The body of `/ajax/buy`.
+#[derive(Debug, Deserialize)]
+pub(super) struct BuyBody {
+    id: i32,
+}
+
+async fn buy(
+    State(state): State<Shared>,
+    headers: HeaderMap,
+    body: Result<Json<BuyBody>, JsonRejection>,
+) -> Response {
+    let lang = Lang::of_call(&headers);
+    let session = match call_session(&state, &headers).await {
+        Ok(session) => session,
+        Err(failure) => return failure_json(lang, &failure),
+    };
+    let Ok(Json(body)) = body else {
+        return failure_json(lang, &ShopFailure::Refused("no such product"));
+    };
+    match state
+        .gateway
+        .buy(&session, CashShopProductId(body.id))
+        .await
+    {
+        Ok(()) => {
+            let balance = state.gateway.balance(&session).await.ok();
+            tracing::info!(
+                account_id = session.account.0,
+                product = body.id,
+                "web shop purchase"
+            );
+            Json(json!({
+                "type": "success",
+                "message": lang.say("Bought. Your order waits in your orders box."),
+                "balance": balance,
+            }))
+            .into_response()
+        }
+        Err(failure) => failure_json(lang, &failure),
+    }
+}
+
+/// The body of `/ajax/favourite`: the state the page wants, so that a double click changes nothing.
+#[derive(Debug, Deserialize)]
+struct FavouriteBody {
+    id: i32,
+    marked: bool,
+}
+
+async fn favourite(
+    State(state): State<Shared>,
+    headers: HeaderMap,
+    body: Result<Json<FavouriteBody>, JsonRejection>,
+) -> Response {
+    let lang = Lang::of_call(&headers);
+    let session = match call_session(&state, &headers).await {
+        Ok(session) => session,
+        Err(failure) => return failure_json(lang, &failure),
+    };
+    let known = body.ok().map(|Json(body)| body);
+    let Some(body) = known.filter(|b| {
+        state
+            .content
+            .cash_shop
+            .get(CashShopProductId(b.id))
+            .is_some()
+    }) else {
+        return refusal_json(lang, "no such product");
+    };
+    let product = CashShopProductId(body.id);
+    match state
+        .gateway
+        .set_favourite(&session, product, body.marked)
+        .await
+    {
+        Ok(()) => {
+            Json(json!({"type": "success", "id": body.id, "marked": body.marked})).into_response()
+        }
+        Err(failure) => failure_json(lang, &failure),
+    }
+}

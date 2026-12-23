@@ -1,0 +1,36 @@
+target = "content.premium_exp"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_PREMIUM_ITEM_EXP.jsonl: client RAM rows extracted by tools/ro-ramtables; identical in both memory dumps"
+key = ["premium_exp_id"]
+
+[[source]]
+file = "dump_ram_PREMIUM_ITEM_EXP.jsonl"
+table = "PREMIUM_ITEM_EXP"
+
+[[column]]
+target = "premium_exp_id"
+source = "nIndex"
+ty = "integer"
+
+[[column]]
+target = "premium_type"
+source = "Type"
+ty = "smallint"
+note = "enum unresolved: see premium_type"
+
+[[column]]
+target = "minimum_level"
+source = "MinLevel"
+ty = "smallint"
+
+[[column]]
+target = "maximum_level"
+source = "MaxLevel"
+ty = "smallint"
+
+[[column]]
+target = "percent"
+source = "sPercent"
+ty = "integer"
+unit = "percent_x1"

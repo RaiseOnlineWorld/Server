@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, rule_list, class_list, magic_id FROM content.map_region_skill_rule ORDER BY level_path, actor_name, rule_list, class_list, list_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_skill_rule",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_skill_rule",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rule_list",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_skill_rule",
+            "name": "rule_list"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "class_list",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_skill_rule",
+            "name": "class_list"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_skill_rule",
+            "name": "magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6cda272033a127d83dcc46bf9c53c5c286ad54154e18ad494461592f0e97f859"
+}

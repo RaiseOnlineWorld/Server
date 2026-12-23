@@ -1,0 +1,457 @@
+//! [`WorldHandle`]: the address of the World task. The login API, the zone endpoints, the
+//! persistence layer and the server wiring talk to World only through it (R-ARCH-3). Every method
+//! awaits World's answer, so it is called outside any instance tick (R-ARCH-1).
+
+use super::channels::{ChannelKey, ChannelOpen};
+use super::overview::{PeerCharacter, SessionCharacter, WorldOverview};
+use super::routing::{EndpointId, Selection};
+use super::session::SessionAccount;
+use super::transfer::TransferRequest;
+use super::{
+    AdmissionId, LeaveReport, PresenceUpdate, SaveCommitted, TcpAdmission, UdpAdmission, WorldError,
+};
+use crate::instance::{InstanceHandle, InstanceId};
+use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
+use ro_util::{AccountId, CharacterId};
+use std::net::IpAddr;
+use tokio::sync::{broadcast, mpsc, oneshot};
+
+type Reply<T> = oneshot::Sender<Result<T, WorldError>>;
+
+/// A request to World. Built only by [`WorldHandle`].
+#[derive(Debug)]
+pub struct WorldRequest(pub(super) Request);
+
+#[derive(Debug)]
+pub(super) enum Request {
+    OpenChannel {
+        open: ChannelOpen,
+        reply: Reply<()>,
+    },
+    CloseChannel {
+        key: ChannelKey,
+        reply: Reply<()>,
+    },
+    OpenSession {
+        account: SessionAccount,
+        reply: Reply<SessionKey>,
+    },
+    Session {
+        key: SessionKey,
+        reply: Reply<SessionAccount>,
+    },
+    Select {
+        account: AccountId,
+        key: SessionKey,
+        character: CharacterId,
+        reply: Reply<Selection>,
+    },
+    ResolveTcp {
+        endpoint: EndpointId,
+        key: SessionKey,
+        character: CharacterId,
+        peer: Option<IpAddr>,
+        reply: Reply<TcpAdmission>,
+    },
+    ResolveUdp {
+        endpoint: EndpointId,
+        guid_hash: GuidHash,
+        reply: Reply<UdpAdmission>,
+    },
+    /// A zone TCP login with `LoginType=2` (Phase 2 Task 27).
+    ResolveTeleport {
+        endpoint: EndpointId,
+        key: SessionKey,
+        hash: TeleportHash,
+        character: CharacterId,
+        peer: Option<IpAddr>,
+        reply: Reply<TcpAdmission>,
+    },
+    /// A zone transfer an instance asks for; World answers the player's instance (Task 27).
+    Transfer {
+        request: TransferRequest,
+    },
+    Logout {
+        key: SessionKey,
+    },
+    SessionCharacter {
+        key: SessionKey,
+        reply: Reply<Option<SessionCharacter>>,
+    },
+    Overview {
+        reply: Reply<WorldOverview>,
+    },
+    InstanceOf {
+        character: CharacterId,
+        reply: Reply<Option<InstanceHandle>>,
+    },
+    PeerCharacters {
+        peer: IpAddr,
+        reply: Reply<Vec<PeerCharacter>>,
+    },
+    PlayingCharacter {
+        character: CharacterId,
+        reply: Reply<Option<PeerCharacter>>,
+    },
+    ChangeIdentity {
+        change: ro_db::IdentityChange,
+        reply: Reply<Result<Vec<ro_db::CharacterIdentity>, ro_db::IdentityError>>,
+    },
+    PlayingByName {
+        name: String,
+        reply: Reply<Option<PeerCharacter>>,
+    },
+    Players {
+        reply: Reply<Vec<PeerCharacter>>,
+    },
+    Instances {
+        reply: Reply<Vec<InstanceHandle>>,
+    },
+    /// A capped drop of an instance (Phase 3 Task 30, R-ARCH-3): no reply; World answers every
+    /// instance with the item's counts.
+    DropLimit {
+        /// The reporting instance.
+        from: InstanceId,
+        /// The capped drop.
+        increment: crate::loot::DropLimitIncrement,
+    },
+    /// A character service changed what World knows of a player in the game (Phase 4 Task 34).
+    PlayerChanged(super::PlayerChanged),
+}
+
+/// The address of the World task.
+#[derive(Debug, Clone)]
+pub struct WorldHandle {
+    tx: mpsc::Sender<WorldRequest>,
+    /// Leave reports: unbounded, so a report is never lost and can be sent without awaiting
+    /// (from a drop guard or a persistence callback). At most one report per admission.
+    leaves: mpsc::UnboundedSender<LeaveReport>,
+    /// World's presence announcements (Task 30); a handle only subscribes.
+    presence: broadcast::Sender<PresenceUpdate>,
+}
+
+impl WorldHandle {
+    pub(super) fn new(
+        tx: mpsc::Sender<WorldRequest>,
+        leaves: mpsc::UnboundedSender<LeaveReport>,
+        presence: broadcast::Sender<PresenceUpdate>,
+    ) -> Self {
+        Self {
+            tx,
+            leaves,
+            presence,
+        }
+    }
+
+    /// A subscription to World's presence updates from now on (Phase 2 Task 30): every admission
+    /// to a channel ([`super::Presence::Online`]) and every leave ([`super::Presence::Offline`]).
+    /// A subscriber that falls more than the World queue capacity behind gets
+    /// `RecvError::Lagged` and must check its state again.
+    pub fn subscribe_presence(&self) -> broadcast::Receiver<PresenceUpdate> {
+        self.presence.subscribe()
+    }
+
+    async fn send(&self, request: Request) -> Result<(), WorldError> {
+        self.tx
+            .send(WorldRequest(request))
+            .await
+            .map_err(|_| WorldError::Closed)
+    }
+
+    async fn ask<T>(&self, request: impl FnOnce(Reply<T>) -> Request) -> Result<T, WorldError> {
+        let (reply, answer) = oneshot::channel();
+        self.send(request(reply)).await?;
+        answer.await.map_err(|_| WorldError::Closed)?
+    }
+
+    /// Opens a channel: registers its running instance with the channel's number, endpoint and
+    /// seats, then sends the zone's channel list to every instance of the zone. Phase 2 opens one
+    /// channel per game-server row at boot (K113 Q3). `ChannelOpen` when the channel or
+    /// `DuplicateInstance` when the instance is already registered.
+    pub async fn open_channel(&self, open: ChannelOpen) -> Result<(), WorldError> {
+        self.ask(|reply| Request::OpenChannel { open, reply }).await
+    }
+
+    /// Closes a channel: it leaves the registry and the zone's other instances get the new channel
+    /// list. Refused with `ChannelBusy` while players are in it or seats are reserved there, with
+    /// `ChannelNotOpen` for a channel that is not open. The instance itself keeps running until
+    /// its owner stops it.
+    pub async fn close_channel(&self, key: ChannelKey) -> Result<(), WorldError> {
+        self.ask(|reply| Request::CloseChannel { key, reply }).await
+    }
+
+    /// Opens the login session of an account (`/login`) and returns its new session key. A session
+    /// the account already has ends: its key and its zone ticket are dead from now on.
+    pub async fn open_session(&self, account: SessionAccount) -> Result<SessionKey, WorldError> {
+        self.ask(|reply| Request::OpenSession { account, reply })
+            .await
+    }
+
+    /// The account of a live login session (the login API's check of the session a request
+    /// carries, `/characters`). `CredentialRejected { kind: SessionKey }` for a key that is unknown,
+    /// ended (logout, a newer login) or expired.
+    pub async fn session_account(
+        &self,
+        session: &SessionKey,
+    ) -> Result<SessionAccount, WorldError> {
+        let key = session.clone();
+        self.ask(|reply| Request::Session { key, reply }).await
+    }
+
+    /// Selects a character for the game (`/select-character`): checks the session and the owner,
+    /// picks the channel, reserves a seat there for the credential lifetime and binds the session
+    /// key to `(account, character, instance)` for one zone TCP login. If the account is in the
+    /// game, its player is told to leave (`LeaveReason::Replaced`).
+    ///
+    /// A session has one ticket: a new selection discards the previous ticket and its seat, also
+    /// when the new selection is refused after the session and the character were checked
+    /// (`ZoneNotServed`, `ChannelsFull`).
+    pub async fn select(
+        &self,
+        account: AccountId,
+        session: &SessionKey,
+        character: CharacterId,
+    ) -> Result<Selection, WorldError> {
+        let key = session.clone();
+        self.ask(|reply| Request::Select {
+            account,
+            key,
+            character,
+            reply,
+        })
+        .await
+    }
+
+    /// Resolves the first zone TCP login (`SessionKey`, `MyCharacterId`) that arrived at
+    /// `endpoint`: uses the ticket up, waits for the final save of the account's previous player
+    /// if there is one (handover barrier), then loads the character and issues the GuidHash for the
+    /// UDP login. A ticket whose instance another endpoint serves is refused and stays usable.
+    pub async fn resolve_tcp_login(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        character: CharacterId,
+    ) -> Result<TcpAdmission, WorldError> {
+        self.resolve_tcp_login_from(endpoint, session_key, character, None)
+            .await
+    }
+
+    /// [`Self::resolve_tcp_login`] of a connection from `peer`: World remembers the peer address of
+    /// the admission for [`Self::peer_characters`] (the chat socket's binding, Phase 2 Task 18).
+    pub async fn resolve_tcp_login_from(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        character: CharacterId,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
+        let key = SessionKey::new(session_key.to_owned());
+        self.ask(|reply| Request::ResolveTcp {
+            endpoint,
+            key,
+            character,
+            peer,
+            reply,
+        })
+        .await
+    }
+
+    /// Resolves a zone TCP login with `LoginType=2` at `endpoint` (Phase 2 Task 27): the
+    /// `TeleportHash` a zone transfer issued for `character`, presented with the account's live
+    /// `SessionKey`. [`WorldError::TeleportWait`] while the old zone still holds the player (the
+    /// hash is not used up); `CredentialRejected` for a hash that is unknown, used up, expired,
+    /// bound to another character or endpoint, or presented with another session's key.
+    pub async fn resolve_teleport_login_from(
+        &self,
+        endpoint: EndpointId,
+        session_key: &str,
+        teleport_hash: &str,
+        character: CharacterId,
+        peer: Option<IpAddr>,
+    ) -> Result<TcpAdmission, WorldError> {
+        let key = SessionKey::new(session_key.to_owned());
+        let hash = TeleportHash::new(teleport_hash.to_owned());
+        self.ask(|reply| Request::ResolveTeleport {
+            endpoint,
+            key,
+            hash,
+            character,
+            peer,
+            reply,
+        })
+        .await
+    }
+
+    /// Sends a zone transfer request to World (Phase 2 Task 27). World answers the player's
+    /// instance with `InstanceInput::Transfer`, not the caller; a request of an admission that has
+    /// ended is dropped. Instances call it through [`super::TransferPort`], never inside a tick.
+    pub async fn request_transfer(&self, request: TransferRequest) -> Result<(), WorldError> {
+        self.send(Request::Transfer { request }).await
+    }
+
+    /// The players in the game whose zone TCP connection was admitted from `peer`, in admission
+    /// order (the chat socket's binding, Phase 2 Task 18; K128: more than one makes it ambiguous).
+    /// Empty when no admission from the address is still in the game.
+    pub async fn peer_characters(&self, peer: IpAddr) -> Result<Vec<PeerCharacter>, WorldError> {
+        self.ask(|reply| Request::PeerCharacters { peer, reply })
+            .await
+    }
+
+    /// The chat view of `character` while it plays (the chat socket's binding by its verified clan
+    /// socket, Phase 2 Task 18). `None` when the character is not in the game.
+    pub async fn playing_character(
+        &self,
+        character: CharacterId,
+    ) -> Result<Option<PeerCharacter>, WorldError> {
+        self.ask(|reply| Request::PlayingCharacter { character, reply })
+            .await
+    }
+
+    /// A GM's change of the identity of characters (Phase 3 Task 32 fix round 1, K163): one
+    /// transaction of the character repository, outside World's loop; once a nation change is
+    /// committed, World's view of the account's nation follows it. The write is ordered with the
+    /// zone admissions' loads of the rows it changes (re-review m-A, `world::identity`). The inner
+    /// result is the repository's.
+    pub async fn change_identity(
+        &self,
+        change: ro_db::IdentityChange,
+    ) -> Result<Result<Vec<ro_db::CharacterIdentity>, ro_db::IdentityError>, WorldError> {
+        self.ask(|reply| Request::ChangeIdentity { change, reply })
+            .await
+    }
+
+    /// The player in the game named `name` (exact match; the GM panel's commands name their target,
+    /// Phase 2 Task 29). `None` when no player of that name plays.
+    pub async fn playing_by_name(&self, name: &str) -> Result<Option<PeerCharacter>, WorldError> {
+        let name = name.to_owned();
+        self.ask(|reply| Request::PlayingByName { name, reply })
+            .await
+    }
+
+    /// Every player in the game, in account order (the GM command `players`, Phase 2 Task 29).
+    pub async fn players(&self) -> Result<Vec<PeerCharacter>, WorldError> {
+        self.ask(|reply| Request::Players { reply }).await
+    }
+
+    /// The handles of every registered instance, in registration order (a global GM notice,
+    /// Phase 2 Task 29).
+    pub async fn instances(&self) -> Result<Vec<InstanceHandle>, WorldError> {
+        self.ask(|reply| Request::Instances { reply }).await
+    }
+
+    /// Reports a capped drop of the instance `from` (Phase 3 Task 30, R-ARCH-3) without waiting:
+    /// World adds it to the server-wide counters within its cap and sends the item's counts to
+    /// every instance (`own` to `from`). Returns `false` when a full or closed queue dropped the
+    /// report: the reporting instance then clears its pending item itself (fix round 1 of the task
+    /// review, I-2).
+    pub fn report_drop_limit(
+        &self,
+        from: InstanceId,
+        increment: crate::loot::DropLimitIncrement,
+    ) -> bool {
+        self.tx
+            .try_send(WorldRequest(Request::DropLimit { from, increment }))
+            .is_ok()
+    }
+
+    /// World's view of a player in the game follows its new name or nation (Phase 4 Task 34).
+    pub async fn player_changed(&self, changed: super::PlayerChanged) {
+        // A closed World (shutdown) keeps no view.
+        let _ = self
+            .tx
+            .send(WorldRequest(Request::PlayerChanged(changed)))
+            .await;
+    }
+
+    /// Resolves the zone UDP login (`GuidHash` of NMT_Login) that arrived at `endpoint`: uses the
+    /// GuidHash up and returns the instance the session's TCP connection was admitted to. A
+    /// GuidHash whose instance another endpoint serves is refused and stays usable.
+    pub async fn resolve_udp_login(
+        &self,
+        endpoint: EndpointId,
+        guid_hash: &str,
+    ) -> Result<UdpAdmission, WorldError> {
+        let guid_hash = GuidHash::new(guid_hash.to_owned());
+        self.ask(|reply| Request::ResolveUdp {
+            endpoint,
+            guid_hash,
+            reply,
+        })
+        .await
+    }
+
+    /// Reports that the player of an admission has left its instance and how its final save ended:
+    /// committed, never needed (never fully loaded, K94 P10) or failed (logged and counted). Opens
+    /// the handover barrier of the account. A report for an older admission of the character than the current one changes
+    /// nothing. Does not wait: callable from a tick or a drop guard.
+    pub fn player_left(
+        &self,
+        character: CharacterId,
+        admission: AdmissionId,
+        final_save: SaveCommitted,
+    ) -> Result<(), WorldError> {
+        self.leaves
+            .send(LeaveReport {
+                character,
+                admission,
+                final_save,
+                premium_switch: None,
+                job_change: None,
+            })
+            .map_err(|_| WorldError::Closed)
+    }
+
+    /// The character of a live login session (the side services' acting character): the one in
+    /// the game, else the one being admitted, else the one the session's zone ticket names. `None`
+    /// for a key that names no live session or a session without a character yet.
+    pub async fn session_character(
+        &self,
+        session: &SessionKey,
+    ) -> Result<Option<SessionCharacter>, WorldError> {
+        let key = session.clone();
+        self.ask(|reply| Request::SessionCharacter { key, reply })
+            .await
+    }
+
+    /// World's sessions, players and instances at this moment (the admin API's views).
+    pub async fn overview(&self) -> Result<WorldOverview, WorldError> {
+        self.ask(|reply| Request::Overview { reply }).await
+    }
+
+    /// The instance a character is in, if it is in the game here and its instance is still
+    /// registered (the development commands reach a player through it, Task 37).
+    pub async fn instance_of(
+        &self,
+        character: CharacterId,
+    ) -> Result<Option<InstanceHandle>, WorldError> {
+        self.ask(|reply| Request::InstanceOf { character, reply })
+            .await
+    }
+
+    /// Ends a login session (`/logout`): its key and its zone ticket are dead from now on.
+    pub async fn logout(&self, session: &SessionKey) -> Result<(), WorldError> {
+        self.send(Request::Logout {
+            key: session.clone(),
+        })
+        .await
+    }
+}
+
+/// The server's [`crate::instance::DropLimitPort`]: World (Phase 3 Task 30).
+#[derive(Debug, Clone)]
+pub struct WorldDropLimits {
+    world: WorldHandle,
+}
+
+impl WorldDropLimits {
+    /// The port to `world`.
+    pub fn new(world: WorldHandle) -> Self {
+        Self { world }
+    }
+}
+
+impl crate::instance::DropLimitPort for WorldDropLimits {
+    fn report(&self, from: InstanceId, increment: crate::loot::DropLimitIncrement) -> bool {
+        self.world.report_drop_limit(from, increment)
+    }
+}

@@ -1,0 +1,7 @@
+topic,item,value,unit,certainty,source,note
+voter,minimum level,80,level,OFFICIAL,PN9.3.1,
+cycle,nomination,24,hours,OFFICIAL,PN7.0.0,"text: ""1 day for candidates"""
+cycle,voting,24,hours,OFFICIAL,PN7.0.0,"text: ""1 day for counting votes"""
+cycle,whole cycle,15,days,OFFICIAL,PN7.0.0,"1 day candidates, 1 day voting, 13 days of reign"
+king,gold from taxes per reign,1000000000,gold_coins,OFFICIAL,PN7.0.0,
+king,Sigils of Monster Summon per cycle,10,pieces,OFFICIAL,PN12.0.0,every 15 days

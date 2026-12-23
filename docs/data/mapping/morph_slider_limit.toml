@@ -1,0 +1,62 @@
+target = "content.morph_slider_limit"
+kind = "imported"
+status = "verified"
+basis = "pak DataTables /Game/MMO/DataTables/Character/DT_MorphSliderGroupDB_00 and _01 (row struct MorpshSliderGroup, SDK); row key = EMorfKey member = byte position in MorfArray (character-creation-rules.json appearance.MorfArray)"
+key = ["morph_table", "morph_key"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Character/DT_MorphSliderGroupDB_00|/Game/MMO/DataTables/Character/DT_MorphSliderGroupDB_01", row_struct = "MorpshSliderGroup", row_enum = "EMorfKey", enum_fields = "MorphSlider", drop = "Groups=EMorphCategory list: the creator tab(s) the slider is shown on, client UI only" }
+
+[[column]]
+target = "morph_table"
+source = "_table"
+ty = "text"
+note = "DT_MorphSliderGroupDB_00 or DT_MorphSliderGroupDB_01; which races use which set is open (table document 5)"
+
+[[column]]
+target = "morph_key"
+source = "_row"
+ty = "text"
+note = "row key, an EMorfKey member name"
+
+[[column]]
+target = "morph_index"
+source = "_row_enum"
+ty = "smallint"
+enum = "EMorfKey"
+note = "integer value of the EMorfKey member = byte position in MorfArray (0..122)"
+
+[[column]]
+target = "morph_slider"
+source = "MorphSlider"
+ty = "smallint"
+enum = "EMorphSlider"
+status = "guessed"
+basis = "EnumProperty (uint8) in the SDK; differs from the row key in 109 of 112 rows of each table (27 rows say Abdomen_Depth), so its use is unknown"
+
+[[column]]
+target = "minimum_value"
+source = "MinValue"
+ty = "real"
+note = "slider minimum (float); MorfArray stores trunc(slider * 10) as int8"
+
+[[column]]
+target = "maximum_value"
+source = "MaxValue"
+ty = "real"
+
+[[column]]
+target = "default_value"
+source = "DefauldValue"
+ty = "real"
+note = "source misspelled (N-23); 0.0 in every row"
+
+[[column]]
+target = "is_active"
+source = "Status"
+ty = "boolean"
+status = "guessed"
+basis = "SDK bool Status; false for 26 (_00) and 27 (_01) rows; meaning (slider shown or bound enforced) not traced in the client"

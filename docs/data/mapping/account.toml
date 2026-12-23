@@ -1,0 +1,93 @@
+target = "game.account"
+kind = "dynamic"
+status = "guessed"
+basis = "Rise has no server-side account struct; minimal table, idea from HDKO:users (K40)"
+origin = "none"
+
+[[column]]
+target = "account_id"
+original = "user_id"
+ty = "bigint"
+status = "verified"
+basis = "SDK PlayerInfoDb.user_id (int32); sent in /login userid, the JWT, TCP 0x01 MyUserId and 0x31"
+note = "identity, 1 .. 2147483647 (int32 on the wire), never reused"
+
+[[column]]
+target = "login_name"
+original = "AccountName"
+ty = "text"
+status = "verified"
+basis = "SDK PlayerInfoDb.AccountName; sent in /login accountName and TCP 0x01 MyAccountName"
+note = "as typed at registration; unique without regard to ASCII case"
+
+[[column]]
+target = "password_hash"
+ty = "text"
+note = "argon2id PHC string of the password value the client sends; HDKO users.strpasswd stores a readable password and is not followed"
+
+[[column]]
+target = "authority"
+original = "Authority"
+ty = "integer"
+enum = "AuthorityTypes"
+status = "verified"
+basis = "SDK PlayerInfoDb.Authority (int32) and AuthorityTypes; keeping it per account and not per character is guessed"
+
+[[column]]
+target = "nation"
+ty = "integer"
+nullable = true
+enum = "Nation"
+status = "observed"
+basis = "field nation of the /login and /characters envelopes; 0 makes the client show the nation selection (LobyPlayerState, UmgSkin2)"
+note = "NULL = not chosen yet, sent as 0"
+
+[[column]]
+target = "status"
+ty = "text"
+note = "active or closed"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+
+[[column]]
+target = "last_login_at"
+ty = "timestamptz"
+nullable = true
+
+[[column]]
+target = "bank_money"
+original = "BankaMoneyDb"
+ty = "bigint"
+status = "observed"
+basis = "PlayerControllerNative.BankaMoneyDb (FString); TCP 0x31 bankMoney, category user (account-wide)"
+note = "FString in Rise; bigint by N-16"
+
+[[column]]
+target = "email"
+original = "email"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "claim email of the official session token (prototype logs/server_fullproxy2.log:147, server_fullproxy3.log:147); the column is decision K123 (the account kept no e-mail before)"
+note = "NULL = none, sent as an empty string; personal data, never logged"
+
+[[column]]
+target = "sub"
+original = "sub"
+ty = "uuid"
+status = "guessed"
+basis = "claim sub of the official session token: a stable per-account identifier in UUID form (prototype logs/server_fullproxy2.log:147, server_fullproxy3.log:147); its derivation is not known, so a random UUID per account (K123)"
+note = "drawn by the column default gen_random_uuid() at account creation; unique"
+
+[[column]]
+target = "seal_password_hash"
+ty = "text"
+nullable = true
+note = "argon2id PHC string of the password that locks and unlocks the account's items (K193 (2), K194); NULL until the first protection"
+
+[[column]]
+target = "cash"
+ty = "bigint"
+note = "the account's Rise Cash, spent in the web shop; never negative, default 0 (K203 (1), K204 (1); game 0051)"

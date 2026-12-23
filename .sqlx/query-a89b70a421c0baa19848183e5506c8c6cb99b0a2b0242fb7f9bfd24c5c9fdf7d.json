@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_cross_exchange_asset, price_type, price FROM content.item_cross_exchange ORDER BY item_cross_exchange_asset",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_cross_exchange_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.item_cross_exchange",
+            "name": "item_cross_exchange_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "price_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.item_cross_exchange",
+            "name": "price_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "price",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_cross_exchange",
+            "name": "price"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a89b70a421c0baa19848183e5506c8c6cb99b0a2b0242fb7f9bfd24c5c9fdf7d"
+}

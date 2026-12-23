@@ -1,0 +1,31 @@
+target = "content.quest_required_zone"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest.NeedZones from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id", "zone_id"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest.NeedZones: data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "required_zone" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "zone_id"
+source = "NeedZones"
+ty = "integer"
+status = "guessed"
+basis = "field and values verified; whether acceptance, counting or both are limited is not shown (server setting quest.CheckQuestNeedZone, default true)"
+
+[[reference]]
+from = "zone_id"
+to = "content.zone_definition(zone_id)"
+kind = "checked"
+expected_violations = 0

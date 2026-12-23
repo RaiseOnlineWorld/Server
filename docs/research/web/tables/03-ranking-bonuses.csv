@@ -1,0 +1,58 @@
+ranking,rank_name,place_from,place_to,bonus,value,unit,source
+player,Legend,1,1,Max HP Bonus,100,points,F31069
+player,Legend,1,1,Max MP Bonus,200,points,F31069
+player,Legend,1,1,Physical Defense Bonus,20,points,F31069
+player,Legend,1,1,Physical Attack Bonus,2,percent,F31069
+player,Legend,1,1,Magic Bonus,7,points,F31069
+player,Legend,1,1,Gold Bonus,20,percent,F31069
+player,Legend,1,1,Fire-Ice-Lightning Damage Bonus,20,points,F31069
+player,Legend,1,1,All Stat Bonus,5,points,F31069
+player,Champion,2,3,Max HP Bonus,75,points,F31069
+player,Champion,2,3,Max MP Bonus,150,points,F31069
+player,Champion,2,3,Physical Defense Bonus,10,points,F31069
+player,Champion,2,3,Physical Attack Bonus,1,percent,F31069
+player,Champion,2,3,Magic Bonus,5,points,F31069
+player,Champion,2,3,Gold Bonus,15,percent,F31069
+player,Champion,2,3,Fire-Ice-Lightning Damage Bonus,15,points,F31069
+player,Champion,2,3,All Stat Bonus,4,points,F31069
+player,Epic,4,10,Max HP Bonus,50,points,F31069
+player,Epic,4,10,Max MP Bonus,100,points,F31069
+player,Epic,4,10,Physical Defense Bonus,5,points,F31069
+player,Epic,4,10,Gold Bonus,10,percent,F31069
+player,Epic,4,10,Fire-Ice-Lightning Damage Bonus,10,points,F31069
+player,Epic,4,10,All Stat Bonus,4,points,F31069
+player,Master,11,20,Gold Bonus,5,percent,F31069
+player,Master,11,20,Fire-Ice-Lightning Damage Bonus,5,points,F31069
+player,Master,11,20,All Stat Bonus,4,points,F31069
+player,Rookie,21,50,All Stat Bonus,3,points,F31069
+clan,First,1,1,Max HP Bonus,200,points,F31069
+clan,First,1,1,Physical Defense Bonus,15,points,F31069
+clan,First,1,1,Physical Attack Bonus,1,percent,F31069
+clan,First,1,1,Magic Bonus,5,points,F31069
+clan,First,1,1,Gold Bonus,20,percent,F31069
+clan,First,1,1,Fire-Ice-Lightning Damage Bonus,15,points,F31069
+clan,First,1,1,BP Bonus,2,points,F31069
+clan,First,1,1,Attack Bonus against all monsters,5,percent,F31069
+clan,First,1,1,Physical Defense Bonus against all monsters,5,percent,F31069
+clan,Second,2,2,Max HP Bonus,100,points,F31069
+clan,Second,2,2,Physical Defense Bonus,5,points,F31069
+clan,Second,2,2,Gold Bonus,20,percent,F31069
+clan,Second,2,2,Fire-Ice-Lightning Damage Bonus,10,points,F31069
+clan,Second,2,2,BP Bonus,2,points,F31069
+clan,Second,2,2,Attack Bonus against all monsters,3,percent,F31069
+clan,Second,2,2,Physical Defense Bonus against all monsters,3,percent,F31069
+clan,Third,3,3,Max HP Bonus,50,points,F31069
+clan,Third,3,3,Gold Bonus,20,percent,F31069
+clan,Third,3,3,Fire-Ice-Lightning Damage Bonus,10,points,F31069
+clan,Third,3,3,BP Bonus,1,points,F31069
+clan,Third,3,3,Attack Bonus against all monsters,2,percent,F31069
+clan,Third,3,3,Physical Defense Bonus against all monsters,2,percent,F31069
+clan,Fourth,4,4,Max HP Bonus,50,points,F31069
+clan,Fourth,4,4,Gold Bonus,15,percent,F31069
+clan,Fourth,4,4,Fire-Ice-Lightning Damage Bonus,10,points,F31069
+clan,Fourth,4,4,BP Bonus,1,points,F31069
+clan,Fourth,4,4,Attack Bonus against all monsters,1,percent,F31069
+clan,Fourth,4,4,Physical Defense Bonus against all monsters,1,percent,F31069
+clan,Fifth,5,5,Max HP Bonus,50,points,F31069
+clan,Fifth,5,5,Gold Bonus,10,percent,F31069
+clan,Fifth,5,5,Fire-Ice-Lightning Damage Bonus,5,points,F31069

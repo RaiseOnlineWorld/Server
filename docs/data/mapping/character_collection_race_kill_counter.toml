@@ -1,0 +1,79 @@
+target = "game.character_collection_race_kill_counter"
+kind = "dynamic"
+status = "verified"
+basis = "SDK CollectionRacePlusKillCounter in CollectionRacePlusCurrentStatus.{Warrior,Rogue,Mage,Priest}KillCounters; targets per party size come from CollectionRacePlusKillTarget"
+origin = "SDK CollectionRacePlusKillCounter"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+
+[[column]]
+target = "character_class"
+ty = "smallint"
+enum = "CharacterClass"
+note = "which of the four class arrays the counter is in (WarriorKillCounters = 0 .. PriestKillCounters = 3)"
+
+[[column]]
+target = "rule_id"
+ty = "integer"
+original = "KillId"
+note = "rule of the scenario (CollectionRacePlusKillRule.KillId)"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+original = "Ssid"
+note = "monster to kill (KillTarget.Ssid); the same Rise SSid that 14h spawn_point_entry maps to npc_id; checked against content.npc_template and content.npc_server_template (14f)"
+
+[[column]]
+target = "solo_count"
+ty = "integer"
+original = "Solo"
+note = "kills made alone"
+
+[[column]]
+target = "party2_count"
+ty = "integer"
+original = "Party2"
+note = "kills made in a party of 2"
+
+[[column]]
+target = "party3_count"
+ty = "integer"
+original = "Party3"
+
+[[column]]
+target = "party4_count"
+ty = "integer"
+original = "Party4"
+
+[[column]]
+target = "party5_count"
+ty = "integer"
+original = "Party5"
+
+[[column]]
+target = "party6_count"
+ty = "integer"
+original = "Party6"
+
+[[column]]
+target = "party7_count"
+ty = "integer"
+original = "Party7"
+
+[[column]]
+target = "party8_count"
+ty = "integer"
+original = "Party8"
+
+[[reference]]
+from = "npc_id"
+to = ["content.npc_template(npc_id)", "content.npc_server_template(npc_id)"]
+kind = "checked"
+expected_violations = 0

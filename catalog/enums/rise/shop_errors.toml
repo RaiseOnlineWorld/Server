@@ -1,0 +1,42 @@
+# The error codes of the client's own NPC shop checks (Phase 3 Task 23). Maintained by hand: the
+# client keeps them as plain `int` values (`ErrorCoce`), no reflected enum names them, so the names
+# are ours and the numbers are the client bodies'. The shop window shows both its own prediction and
+# the server's answer through one display: `BuyingError` and `SellingError` (MMOPlayerCharacter_C)
+# call the interface `NpcSellingUIShopError`, whose implementation in the widget `NpcSellTablo` is
+# the event `ShopError(ErrorCode)` that also receives the codes of `IsBuyingSucces` and
+# `IsSellinSucces` (`CallFunc_IsBuyingSucces_ErrorCoce`, `CallFunc_IsSellinSucces_ErrorCoce`) and
+# logs them through `GameLogsLogShopError` (the names of the POC's Blueprint dumps
+# `MMOPlayerCharacter.json`, `NpcSellTablo.json`). That the official server sends the same numbers is
+# what session B or E2E-A confirms (docs/phase-3/guessed-values.md).
+
+[[enum]]
+name = "BuyingErrorCode"
+source = "the client's purchase check IsBuyingSucces, body 0x145798D70 (its only caller is the exec thunk 0x1455425F0), decompiled in Phase 3 Task 23 (docs/data/economy-client-evidence.md E-5): 112 a busy or dead buyer (merchant state, the byte +0xF41, m_bResHpType 3..=10, an open exchange, dead), 111 the owner controller's flag +0x13B2, 7 fewer free inventory slots than lines or no slot for a line, then per line 1 (no item row, not in the NPC's SELLINGITEM group, a count outside 1..=9999, BuyPrice 0), 3 several pieces of an uncountable item, 4 the weight, 5 the sum of BuyPrice x pieces above 2,100,000,000, 6 not enough gold; 0 is success and is never sent"
+status = "verified"
+underlying = "i32"
+values = [
+    { name = "BuyingErrorCode::ItemNotOffered", value = 1 },
+    { name = "BuyingErrorCode::NotCountable", value = 3 },
+    { name = "BuyingErrorCode::Overweight", value = 4 },
+    { name = "BuyingErrorCode::TotalAboveCap", value = 5 },
+    { name = "BuyingErrorCode::NotEnoughGold", value = 6 },
+    { name = "BuyingErrorCode::NoFreeSlot", value = 7 },
+    { name = "BuyingErrorCode::OwnerControllerBlocked", value = 111 },
+    { name = "BuyingErrorCode::BuyerBusy", value = 112 },
+]
+
+[[enum]]
+name = "SellingErrorCode"
+source = "the client's sale check IsSellinSucces, thunk 0x1455466D0, body 0x14579ADA0 (docs/phase-3/formulas-progression-loot.md section 6.2): 112 a busy or dead seller, 111 the owner controller's flag +0x13B2, then per line 11 the slot holds another item, 5 an item that cannot be sold (empty slot, no row, a flag in 1, 2, 3, 5, 8, 10, 14, 17, 18, 21, 22 or above 99, a rented flag-12 item with time left, an expiration time, BuyPrice 0, kind 255), 1 a count outside 1..=9999, 2 more pieces than the slot holds, 3 several pieces of an uncountable item, 4 the gold after the sale above 2,100,000,000; 0 is success and is never sent"
+status = "verified"
+underlying = "i32"
+values = [
+    { name = "SellingErrorCode::BadCount", value = 1 },
+    { name = "SellingErrorCode::NotEnoughPieces", value = 2 },
+    { name = "SellingErrorCode::NotCountable", value = 3 },
+    { name = "SellingErrorCode::GoldAboveCap", value = 4 },
+    { name = "SellingErrorCode::NotSellable", value = 5 },
+    { name = "SellingErrorCode::SlotHoldsAnotherItem", value = 11 },
+    { name = "SellingErrorCode::OwnerControllerBlocked", value = 111 },
+    { name = "SellingErrorCode::SellerBusy", value = 112 },
+]

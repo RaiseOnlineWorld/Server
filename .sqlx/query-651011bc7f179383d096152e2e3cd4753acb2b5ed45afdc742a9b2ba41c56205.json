@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.spawn_point_location (level_path, slot_object_name, location_number, position_x, position_y, position_z, radius, row_status, row_basis) SELECT * FROM UNNEST($1::text[], $2::text[], $3::smallint[], $4::real[], $5::real[], $6::real[], $7::double precision[], $8::text[], $9::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Float4Array",
+        "Float4Array",
+        "Float4Array",
+        "Float8Array",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "651011bc7f179383d096152e2e3cd4753acb2b5ed45afdc742a9b2ba41c56205"
+}

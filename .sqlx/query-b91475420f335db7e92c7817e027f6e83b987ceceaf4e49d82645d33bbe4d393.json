@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_skillbar (character_id, bar, slot, magic_id)\n           SELECT $1, b, s, m FROM unnest($2::int2[], $3::int2[], $4::int4[]) AS t(b, s, m)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2Array",
+        "Int2Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b91475420f335db7e92c7817e027f6e83b987ceceaf4e49d82645d33bbe4d393"
+}

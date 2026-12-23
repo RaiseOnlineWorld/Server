@@ -1,0 +1,47 @@
+target = "content.zone_map"
+kind = "server_owned"
+status = "verified"
+basis = "34 levels carry a zone number in their ChatArea actor; which of several candidate levels is live is observed only for Dorion (NMT_Welcome /Game/Maps/Dorion/L_Dorion)"
+origin = "level ChatArea actors (Zone Info.m_nZoneNumber per level); NMT_Welcome LevelName in captures"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+
+[[column]]
+target = "level_path"
+ty = "text"
+
+[[column]]
+target = "map_name"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "level_selection"
+ty = "text"
+status = "guessed"
+basis = "only, for 7000 (L_Dorion), is observed; event and rotation follow from levels sharing one zone number; the rest is unresolved"
+
+[[column]]
+target = "is_default"
+ty = "boolean"
+status = "guessed"
+basis = "observed for 7000, 2000 and 6000, verified for 1000 (decision 5); the other zones with several levels have none"
+
+[[column]]
+target = "row_status"
+ty = "text"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+
+# zone_map.md section 3 names a foreign key to content.map; content.map is imported, so the seed rows of
+# the migration could not name a map when it runs (the table is empty then): a checked reference
+# instead (controller ruling P70; 14f implementation report, concern 2)
+[[reference]]
+from = "map_name"
+to = "content.map(map_name)"
+kind = "checked"
+expected_violations = 0

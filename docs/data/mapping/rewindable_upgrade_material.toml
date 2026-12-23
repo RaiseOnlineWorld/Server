@@ -1,0 +1,52 @@
+target = "content.rewindable_upgrade_material"
+kind = "imported"
+status = "verified"
+basis = "array MaterialData (struct RewindableUpgradeMaterialData, SDK) of the recipes of the 2 RewindableItemUpgradeExchangeAsset data assets, read by the client's executor 0x1457BA9D0"
+key = ["rewindable_upgrade_asset", "item_id", "scroll_item_id"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks by ro-uexport, not a client schema table"
+extractor = "pak_data_asset"
+params = { class = "RewindableItemUpgradeExchangeAsset", expect = "IsActive=true|IsAcceptPassCoupon=true", array = "ItemDataArray.MaterialData", parent = "ItemNum", element_fields = "ScrollItemNum=0|SuccessRate=0|BoosterRate=0|TaxPrice=0", drop = "Description=client UI text" }
+
+[[source.ignored]]
+source = "_parent_index"
+reason = "the item number names the recipe"
+
+[[source.ignored]]
+source = "_index"
+reason = "the scroll is the key within a recipe"
+
+[[column]]
+target = "rewindable_upgrade_asset"
+source = "_asset"
+ty = "text"
+
+[[column]]
+target = "item_id"
+source = "^ItemNum"
+ty = "integer"
+
+[[column]]
+target = "scroll_item_id"
+source = "ScrollItemNum"
+ty = "integer"
+
+[[column]]
+target = "success_rate_basis_points"
+source = "SuccessRate"
+ty = "integer"
+unit = "basis_points"
+
+[[column]]
+target = "booster_rate_basis_points"
+source = "BoosterRate"
+ty = "integer"
+unit = "basis_points"
+note = "ADDED to the success rate when the booster item lies in the window"
+
+[[column]]
+target = "gold_cost"
+source = "TaxPrice"
+ty = "integer"

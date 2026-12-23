@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id,\n                  (extract(epoch FROM expires_at) * 1000000)::bigint AS \"expires_us!\"\n           FROM game.character_saved_skill WHERE character_id = $1 ORDER BY magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_saved_skill",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "4fd4093f03980da35f97bec6adaa1abb6bd291a14187379cdff5fd17df6db641"
+}

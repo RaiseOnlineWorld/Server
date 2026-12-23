@@ -1,0 +1,79 @@
+target = "content.map_replicated_actor"
+kind = "imported"
+status = "verified"
+basis = "placed NPC_C, ChatArea*_C (replicating) and WorldSettings actors of every client level, exported read-only from the paks by tools/ro-uexport (level export, K106); which classes are opened at join: the reference capture zone-20261204-141121-multi (docs/data/tables/map_replicated_actor.md). Cross-checks: the capture's InitNpcClinet / SpawnSSid per Dorion actor and the world map POIs (group_14j)"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks)"
+extractor = "level_actor"
+params = { part = "replicated_actor" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "actor_class"
+source = "ActorClass"
+ty = "text"
+note = "class name as the export writes it: NPC_C, ChatArea<Name>_C, WorldSettings, BP_JailEscape_C (from build 2026-12-17 on); selects the catalog class in Task 35"
+
+[[column]]
+target = "npc_id"
+source = "SSid"
+ty = "integer"
+nullable = true
+note = "AICharacter_C.SSid of a placed NPC_C (content.npc_template.npc_id; sent as NPC_C.SpawnSSid); NULL for the other classes. Checked reference, no key"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+nullable = true
+note = "world location of the RootComponent (its relative location composed with its attach parents); NULL only for an actor without a root component (WorldSettings)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "rotation_pitch"
+source = "Rotation.Pitch"
+ty = "double precision"
+nullable = true
+note = "world rotation of the RootComponent (degrees), every axis normalised to (-180, 180] (UE FRotator::NormalizeAxis); an attached root: yaw composed with the parent's; NULL only for WorldSettings"
+
+[[column]]
+target = "rotation_yaw"
+source = "Rotation.Yaw"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "rotation_roll"
+source = "Rotation.Roll"
+ty = "double precision"
+nullable = true
+
+# map_replicated_actor.md section 3: checked reference, no key; NULL for non-NPC actors
+[[reference]]
+from = "npc_id"
+to = "content.npc_template(npc_id)"
+kind = "checked"
+expected_violations = 0

@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id, fire_damage, ice_damage, lightning_damage, poison_damage, health_drain,          mana_damage, mana_drain, mirror_damage FROM content.item ORDER BY item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "fire_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "fire_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ice_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "ice_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lightning_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "lightning_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "poison_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "poison_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "health_drain",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "health_drain"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "mana_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mana_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "mana_drain",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mana_drain"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "mirror_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mirror_damage"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1cbff6359d9dc0f78a8d0e2415617203401eb3aed8aecfe09a9b75e7f7bafda6"
+}

@@ -1,0 +1,422 @@
+//! Item transactions of the in-memory character repository, with the rules of the Postgres one
+//! ([`super::super::item`]): conditional on the expected place and amount, whole or not at all,
+//! the economy log rows written with the change.
+//!
+//! As in Postgres, the "one item per slot" rule is checked once, after every change of the
+//! transaction, so two items can change places. Differences: a transaction of an unknown or
+//! deleted character is a conflict (Postgres reports the foreign key), and item ids are not
+//! checked against the content.
+//!
+//! A queued [`TxnFault`] (test support, Phase 3 Task 33) is taken by the next transaction: a
+//! refusal before the commit, or a commit whose answer is lost.
+
+use std::future::Future;
+
+use ro_util::{AccountId, CharacterId};
+
+pub(super) use super::item_ops::{slots_shared, step, store, stored};
+use super::{MemCharacterRepo, locked};
+use crate::DbError;
+use crate::repo::character::{BANK_CONTAINER, CharacterItem};
+use crate::repo::economy_log::{EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM};
+use crate::repo::item::{
+    AWAKE_REFUSED, BANK_GOLD_REFUSED, GOLD_REFUSED, ItemRepo, ItemRepoError, ItemTxnRecord,
+    NO_CHARACTER, SEAL_PASSWORD_EXISTS,
+};
+use crate::repo::service::{BATTLE_POINTS_HELD, SERVICE_STALE, ServiceChange, StoredIdentity};
+
+/// A fault the in-memory repository injects into one item transaction (test support for the
+/// anti-dupe proof suite, Phase 3 Task 33; spec 11.4, K145). Queued with
+/// [`MemCharacterRepo::inject_txn_fault`]; each item transaction takes the oldest queued fault.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TxnFault {
+    /// The database refuses the transaction before its commit: nothing is written and the answer is
+    /// [`ItemRepoError::Conflict`].
+    Refuse,
+    /// The transaction runs as usual (written whole, or refused by its own checks), then its answer
+    /// is lost as if the connection broke before it arrived: the answer is
+    /// [`ItemRepoError::OutcomeUnknown`] whatever happened (Task 15 review C1).
+    LoseAnswer,
+}
+
+/// The conflict of a second registration of one serial (the key of `game.character_animal`).
+const ANIMAL_REGISTERED: &str = "the mount or pet is registered already";
+/// The conflict of an injected refusal.
+pub(super) const INJECTED_REFUSAL: &str = "injected refusal before the commit";
+/// The connection error of an injected lost answer.
+pub(super) const INJECTED_LOST_ANSWER: &str =
+    "injected: the answer was lost after the commit was sent";
+
+/// The balance `gold` after `change`: a loss never below 0, a gain never above the cap (as in Postgres).
+pub(super) fn gold_after(
+    gold: i64,
+    change: crate::repo::item::GoldChange,
+) -> Result<i64, ItemRepoError> {
+    let delta = change.delta.get();
+    gold.checked_add(delta)
+        .filter(|after| *after >= 0 && (delta < 0 || *after <= change.cap))
+        .ok_or(ItemRepoError::Conflict(GOLD_REFUSED))
+}
+
+/// Appends the economy log rows of `txn` to `log`.
+pub(super) fn write_log(log: &mut Vec<EconomyLogRow>, txn: &ItemTxnRecord) {
+    for entry in &txn.log {
+        let log_id = i64::try_from(log.len())
+            .unwrap_or(i64::MAX)
+            .saturating_add(1);
+        let mut row = EconomyLogRow {
+            log_id,
+            occurred_at: txn.occurred_at,
+            character: txn.character,
+            kind: 0,
+            reason: 0,
+            item_serial: None,
+            item_id: None,
+            amount: None,
+            gold_delta: None,
+            currency_delta: None,
+            counterpart_kind: txn.counterpart.map(|c| i16::from(c.kind)),
+            counterpart_id: txn.counterpart.and_then(|c| c.id),
+        };
+        match *entry {
+            EconomyLogEntry::Item {
+                serial,
+                item_id,
+                amount,
+                reason,
+            } => {
+                row.kind = KIND_ITEM;
+                row.reason = reason.get();
+                row.item_serial = Some(serial);
+                row.item_id = Some(item_id);
+                row.amount = Some(amount.get());
+            }
+            EconomyLogEntry::Gold { delta, reason } => {
+                row.kind = KIND_GOLD;
+                row.reason = reason.get();
+                row.gold_delta = Some(delta.get());
+            }
+            EconomyLogEntry::Currency {
+                currency,
+                delta,
+                reason,
+            } => {
+                row.kind = currency.kind();
+                row.reason = reason.get();
+                row.currency_delta = Some(delta.get());
+            }
+        }
+        log.push(row);
+    }
+}
+
+impl MemCharacterRepo {
+    /// The economy log rows written for a character, oldest first.
+    pub fn economy_log(&self, character: CharacterId) -> Vec<EconomyLogRow> {
+        locked(&self.state)
+            .economy_log
+            .iter()
+            .filter(|row| row.character == character)
+            .cloned()
+            .collect()
+    }
+
+    /// Every economy log row, oldest first.
+    pub fn all_economy_log(&self) -> Vec<EconomyLogRow> {
+        locked(&self.state).economy_log.clone()
+    }
+
+    /// Queues `fault` for the next item transaction that has none (module documentation).
+    pub fn inject_txn_fault(&self, fault: TxnFault) {
+        locked(&self.state).faults.push_back(fault);
+    }
+
+    /// The items a character holds now, in the order they were stored (empty for an unknown id).
+    pub fn held_items(&self, character: CharacterId) -> Vec<CharacterItem> {
+        stored(&locked(&self.state).held, &character)
+    }
+
+    /// The items in the bank of an account, in the order they were stored (empty for an unknown id).
+    pub fn bank_items(&self, account: AccountId) -> Vec<CharacterItem> {
+        stored(&locked(&self.state).banked, &account)
+    }
+
+    /// The gold in the bank of an account; `None` for an unknown one.
+    pub fn bank_gold(&self, account: AccountId) -> Option<i64> {
+        self.accounts.bank_money(account)
+    }
+
+    /// The items of every character, in the order the characters were created.
+    pub fn all_held(&self) -> Vec<(CharacterId, Vec<CharacterItem>)> {
+        locked(&self.state).held.clone()
+    }
+
+    /// The gold a living character carries; `None` for an unknown or deleted one.
+    pub fn gold(&self, character: CharacterId) -> Option<i64> {
+        locked(&self.state)
+            .rows
+            .iter()
+            .find(|(row, deleted)| !*deleted && row.id == character)
+            .map(|(row, _)| row.gold)
+    }
+
+    fn apply_now(&self, txn: &ItemTxnRecord) -> Result<(), ItemRepoError> {
+        let mut state = locked(&self.state);
+        let Some(row_index) = state
+            .rows
+            .iter()
+            .position(|(row, deleted)| !*deleted && row.id == txn.character)
+        else {
+            return Err(ItemRepoError::Conflict(NO_CHARACTER));
+        };
+        let Some(account) = state.rows.get(row_index).map(|(row, _)| row.account) else {
+            return Err(ItemRepoError::Conflict(NO_CHARACTER));
+        };
+        // The character's items and its account's bank: what the transaction may name. The container
+        // of an item says whose it is.
+        let mut items = stored(&state.held, &txn.character);
+        items.extend(stored(&state.banked, &account));
+        {
+            let (held, banked) = (&state.held, &state.banked);
+            let taken = |serial: i64| {
+                let others = held
+                    .iter()
+                    .filter(|(character, _)| *character != txn.character)
+                    .flat_map(|(_, items)| items);
+                let banks = banked
+                    .iter()
+                    .filter(|(owner, _)| *owner != account)
+                    .flat_map(|(_, items)| items);
+                others.chain(banks).any(|item| item.serial == serial)
+            };
+            // The carried uses first, like the Postgres repository (K173 (1)).
+            for carried in &txn.carried {
+                step(&mut items, &carried.op(), &taken)?;
+            }
+            for op in &txn.ops {
+                step(&mut items, op, &taken)?;
+            }
+        }
+        // The slot key, checked once after every change (deferred in Postgres).
+        if slots_shared(&items) {
+            return Err(ItemRepoError::Conflict("the slot holds another item"));
+        }
+        let gold = match (txn.gold, state.rows.get(row_index)) {
+            (Some(change), Some((row, _))) => Some(gold_after(row.gold, change)?),
+            _ => None,
+        };
+        let bank_gold = match txn.bank_gold {
+            Some(change) => {
+                let delta = change.delta.get();
+                Some(
+                    self.accounts
+                        .bank_money_after(account, delta)
+                        .filter(|after| *after >= 0 && (delta < 0 || *after <= change.cap))
+                        .ok_or(ItemRepoError::Conflict(BANK_GOLD_REFUSED))?,
+                )
+            }
+            None => None,
+        };
+        if txn.seal_password.is_some() && self.accounts.seal_password(account).is_some() {
+            return Err(ItemRepoError::Conflict(SEAL_PASSWORD_EXISTS));
+        }
+        let not_waiting = ItemRepoError::Conflict(crate::repo::item::ORDER_NOT_WAITING);
+        let (order, bought) = match txn.shop_order.as_deref() {
+            Some(crate::repo::item::ShopOrderWrite::Deliver(order)) => {
+                if order.account != account.0 {
+                    return Err(not_waiting);
+                }
+                let index = state
+                    .shop_orders
+                    .iter()
+                    .position(|o| {
+                        o.order == order.order
+                            && o.account.0 == order.account
+                            && o.product == order.product
+                            && o.reward == order.reward
+                            && o.delivered_to.is_none()
+                    })
+                    .ok_or(not_waiting)?;
+                (Some((index, order.premiums.clone())), None)
+            }
+            Some(crate::repo::item::ShopOrderWrite::Purchase(order)) => {
+                if order.account != account.0 {
+                    return Err(not_waiting);
+                }
+                let points = match (order.action_points, state.rows.get(row_index)) {
+                    (Some(delta), Some((row, _))) => Some(
+                        i64::from(row.action_points)
+                            .checked_add(delta.get())
+                            .filter(|after| *after >= 0)
+                            .and_then(|after| i32::try_from(after).ok())
+                            .ok_or(ItemRepoError::Conflict(
+                                crate::repo::item::ACTION_POINTS_REFUSED,
+                            ))?,
+                    ),
+                    _ => None,
+                };
+                (None, Some((order, points)))
+            }
+            None => (None, None),
+        };
+        // The awakening, like the Postgres repository (Phase 4 Task 27).
+        let awake = match (txn.awake, state.rows.get(row_index)) {
+            (Some(change), Some((row, _))) => {
+                let points = (change.action_points >= 0)
+                    .then(|| row.action_points.checked_sub(change.action_points))
+                    .flatten()
+                    .filter(|left| *left >= 0);
+                match points {
+                    Some(left) if row.awake_level == change.from => Some((change, left)),
+                    _ => return Err(ItemRepoError::Conflict(AWAKE_REFUSED)),
+                }
+            }
+            _ => None,
+        };
+        // The key of `game.character_animal`: a serial is registered once.
+        if let Some(animal) = &txn.animal
+            && state
+                .animals
+                .iter()
+                .any(|(_, rows)| rows.iter().any(|a| a.serial == animal.serial))
+        {
+            return Err(ItemRepoError::Conflict(ANIMAL_REGISTERED));
+        }
+        // The last check, and at once its change: an identity change checks before it changes.
+        let service = txn.service.as_deref();
+        match service {
+            Some(ServiceChange::Name { from, to }) => {
+                if state.rows.get(row_index).map(|(row, _)| &row.name) != Some(from) {
+                    return Err(ItemRepoError::Conflict(SERVICE_STALE));
+                }
+                if state.rows.iter().any(|(row, deleted)| {
+                    !*deleted && row.id != txn.character && row.name.eq_ignore_ascii_case(to)
+                }) {
+                    return Err(ItemRepoError::NameTaken);
+                }
+            }
+            Some(ServiceChange::Identity { from, change }) => {
+                let stored = state.rows.get(row_index).map(|(row, _)| StoredIdentity {
+                    nation: row.nation,
+                    race: row.race,
+                    class: row.class,
+                });
+                if stored != Some(*from) {
+                    return Err(ItemRepoError::Conflict(SERVICE_STALE));
+                }
+                Self::change_identity_in(&self.accounts, &mut state, change)?;
+            }
+            Some(ServiceChange::BattlePoints(_)) => {
+                if state.rows.get(row_index).map(|(row, _)| row.loyalty) != Some(0) {
+                    return Err(ItemRepoError::Conflict(BATTLE_POINTS_HELD));
+                }
+            }
+            Some(ServiceChange::Premium(_)) | None => {}
+        }
+        // Nothing can fail from here on: the transaction is applied whole.
+        let (banked, held) = items
+            .into_iter()
+            .partition(|item| item.container == BANK_CONTAINER.0);
+        store(&mut state.held, txn.character, held);
+        store(&mut state.banked, account, banked);
+        if let Some(bank_gold) = bank_gold {
+            self.accounts.set_bank_money(account, bank_gold);
+        }
+        if let Some(password) = &txn.seal_password {
+            self.accounts.set_seal_password(account, password.clone());
+        }
+        if let Some(animal) = txn.animal {
+            match state.animals.iter_mut().find(|(c, _)| *c == txn.character) {
+                Some((_, rows)) => rows.push(animal),
+                None => state.animals.push((txn.character, vec![animal])),
+            }
+        }
+        if let Some(charge) = txn.helper {
+            let held = state.helpers.entry(txn.character).or_default();
+            held.magic_puppet_bought_s = held
+                .magic_puppet_bought_s
+                .saturating_add(charge.magic_puppet_s);
+            held.power_up_bought_s = held.power_up_bought_s.saturating_add(charge.power_up_s);
+        }
+        if let (Some(gold), Some((row, _))) = (gold, state.rows.get_mut(row_index)) {
+            row.gold = gold;
+        }
+        if let Some((purchase, points)) = bought {
+            if let (Some(points), Some((row, _))) = (points, state.rows.get_mut(row_index)) {
+                row.action_points = points;
+            }
+            let pieces = purchase.rewards.iter().copied().map(Some);
+            for reward in std::iter::once(None).chain(pieces) {
+                let order = i64::try_from(state.shop_orders.len())
+                    .unwrap_or(i64::MAX)
+                    .saturating_add(1);
+                state.shop_orders.push(super::MemShopOrder {
+                    order,
+                    account,
+                    product: purchase.product,
+                    reward,
+                    delivered_to: None,
+                });
+            }
+        }
+        if let Some((index, premiums)) = order {
+            if let Some(stored) = state.shop_orders.get_mut(index) {
+                stored.delivered_to = Some(txn.character);
+            }
+            if let Some(premiums) = premiums {
+                super::store_premiums(&mut state.premiums, account, &premiums);
+            }
+        }
+        if let (Some((change, left)), Some((row, _))) = (awake, state.rows.get_mut(row_index)) {
+            row.awake_level = change.to;
+            row.experience = change.experience;
+            row.action_points = left;
+        }
+        match service {
+            Some(ServiceChange::Name { to, .. }) => {
+                if let Some((row, _)) = state.rows.get_mut(row_index) {
+                    row.name.clone_from(to);
+                }
+            }
+            Some(ServiceChange::BattlePoints(points)) => {
+                if let Some((row, _)) = state.rows.get_mut(row_index) {
+                    row.loyalty = *points;
+                }
+            }
+            Some(ServiceChange::Premium(save)) => {
+                super::store_premiums(&mut state.premiums, account, save);
+            }
+            Some(ServiceChange::Identity { .. }) | None => {}
+        }
+        write_log(&mut state.economy_log, txn);
+        Ok(())
+    }
+}
+
+impl ItemRepo for MemCharacterRepo {
+    fn apply_txn(
+        &self,
+        txn: &ItemTxnRecord,
+    ) -> impl Future<Output = Result<(), ItemRepoError>> + Send {
+        let fault = locked(&self.state).faults.pop_front();
+        let result = match fault {
+            None => self.apply_now(txn),
+            Some(TxnFault::Refuse) => Err(ItemRepoError::Conflict(INJECTED_REFUSAL)),
+            Some(TxnFault::LoseAnswer) => {
+                // Whatever the transaction did, its answer does not arrive.
+                let _ = self.apply_now(txn);
+                Err(ItemRepoError::OutcomeUnknown(DbError::Connect(
+                    INJECTED_LOST_ANSWER.to_owned(),
+                )))
+            }
+        };
+        async move { result }
+    }
+
+    fn apply_trade(
+        &self,
+        trade: &crate::repo::trade::TradeRecord,
+    ) -> impl Future<Output = Result<(), ItemRepoError>> + Send {
+        self.apply_trade_faulted(trade)
+    }
+}

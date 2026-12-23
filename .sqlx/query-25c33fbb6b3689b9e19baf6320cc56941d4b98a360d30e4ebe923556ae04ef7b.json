@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_saved_skill (character_id, magic_id, expires_at)\n           SELECT $1, m, TIMESTAMPTZ 'epoch' + e * INTERVAL '1 microsecond'\n           FROM unnest($2::int4[], $3::int8[]) AS t(m, e)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4Array",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "25c33fbb6b3689b9e19baf6320cc56941d4b98a360d30e4ebe923556ae04ef7b"
+}

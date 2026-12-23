@@ -1,0 +1,30 @@
+target = "content.zone_requirement"
+kind = "server_owned"
+status = "verified"
+basis = "SDK struct ZoneRequirement; no row data in the client (the map is empty in both memory dumps)"
+origin = "SDK ZoneRequirement (MMOGameState.m_ZoneRequirementInfo: TMap<int32, ZoneRequirement>)"
+
+[[column]]
+target = "zone_id"
+original = "ZoneID"
+ty = "integer"
+
+[[column]]
+target = "minimum_battle_point"
+original = "MinBattlePoint"
+ty = "integer"
+
+[[column]]
+target = "maximum_battle_point"
+original = "MaxBattlePoint"
+ty = "integer"
+
+[[column]]
+target = "minimum_seasonal_battle_point"
+original = "MinSeasonalBattlePoint"
+ty = "integer"
+
+[[column]]
+target = "maximum_seasonal_battle_point"
+original = "MaxSeasonalBattlePoint"
+ty = "integer"

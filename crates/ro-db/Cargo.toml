@@ -1,0 +1,32 @@
+[package]
+name = "ro-db"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+# Per-test database helper (`ro_db::test_support`), for the tests of this and later crates. Off by default.
+test-support = ["dep:dotenvy"]
+
+[dependencies]
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+dotenvy = { workspace = true, optional = true }
+ro-util = { workspace = true }
+argon2 = { workspace = true }
+# Wipes the copy of a password the hashing job works on.
+zeroize = { workspace = true }
+glam = { workspace = true }
+jiff = { workspace = true }
+tokio = { workspace = true }
+# The warn line of a waiting-process item flag cleared at character load (K59).
+tracing = { workspace = true }
+
+[dev-dependencies]
+# Enables the helper for this crate's own tests.
+ro-db = { workspace = true, features = ["test-support"] }
+tokio = { workspace = true }
+
+[lints]
+workspace = true

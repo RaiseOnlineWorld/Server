@@ -1,0 +1,6 @@
+# Test code may use the constructs that production code forbids (R-RUST-1).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET name = $3\n                 WHERE character_id = $1 AND deleted_at IS NULL AND name = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2f61f44f5e45d73859e88b96d4cb5921573eba2e8a4be3104aa85f9267a3eaa"
+}

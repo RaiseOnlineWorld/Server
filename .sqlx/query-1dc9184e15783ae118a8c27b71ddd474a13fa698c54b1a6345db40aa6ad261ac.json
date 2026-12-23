@@ -1,0 +1,458 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT recipe_asset, reward_array, item_id, amount, duration, remaining_rental_time, expiration_time, drop_rate, item_flag, is_rune1_slot_empty, is_rune1_slot_open, rune1_type, rune1_value, rune1_limited_slot, rune1_flag, rune1_expiration_time, is_rune2_slot_empty, is_rune2_slot_open, rune2_type, rune2_value, rune2_limited_slot, rune2_flag, rune2_expiration_time, is_rune3_slot_empty, is_rune3_slot_open, rune3_type, rune3_value, rune3_limited_slot, rune3_flag, rune3_expiration_time, is_rune4_slot_empty, is_rune4_slot_open, rune4_type, rune4_value, rune4_limited_slot, rune4_flag, rune4_expiration_time FROM content.crafting_recipe_reward ORDER BY recipe_asset, reward_array, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "recipe_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "recipe_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reward_array",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "reward_array"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "remaining_rental_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "remaining_rental_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "drop_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_rune1_slot_empty",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune1_slot_empty"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "is_rune1_slot_open",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune1_slot_open"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "rune1_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune1_type"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "rune1_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune1_value"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "rune1_limited_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune1_limited_slot"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "rune1_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune1_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "rune1_expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune1_expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "is_rune2_slot_empty",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune2_slot_empty"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_rune2_slot_open",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune2_slot_open"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "rune2_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune2_type"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "rune2_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune2_value"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "rune2_limited_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune2_limited_slot"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "rune2_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune2_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "rune2_expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune2_expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "is_rune3_slot_empty",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune3_slot_empty"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "is_rune3_slot_open",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune3_slot_open"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "rune3_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune3_type"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "rune3_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune3_value"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "rune3_limited_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune3_limited_slot"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "rune3_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune3_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "rune3_expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune3_expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "is_rune4_slot_empty",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune4_slot_empty"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "is_rune4_slot_open",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "is_rune4_slot_open"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "rune4_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune4_type"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "rune4_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune4_value"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "rune4_limited_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune4_limited_slot"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "rune4_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune4_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "rune4_expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_reward",
+            "name": "rune4_expiration_time"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1dc9184e15783ae118a8c27b71ddd474a13fa698c54b1a6345db40aa6ad261ac"
+}

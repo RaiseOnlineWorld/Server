@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_type, item_class, item_grade, material_item_id, material_count FROM content.upgrade_material ORDER BY item_type, item_class, item_grade",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_material",
+            "name": "item_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_class",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_material",
+            "name": "item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_grade",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_material",
+            "name": "item_grade"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "material_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_material",
+            "name": "material_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "material_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.upgrade_material",
+            "name": "material_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ed1cc62697ba627074190842a82f4f861e058db84f060b1a5dba7d325477821b"
+}

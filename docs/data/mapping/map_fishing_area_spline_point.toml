@@ -1,0 +1,96 @@
+target = "content.map_fishing_area_spline_point"
+kind = "imported"
+status = "verified"
+basis = "spline points of the 148 fishing areas (2 .. 17 per area)"
+key = ["level_path", "actor_name", "point_index"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "fishing_area_spline_point" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "point_index"
+source = "_index"
+ty = "smallint"
+note = "0-based point index"
+
+[[column]]
+target = "input_key"
+source = "InVal"
+ty = "real"
+note = "spline input key"
+
+[[column]]
+target = "position_x"
+source = "OutVal.X"
+ty = "double precision"
+note = "point, local to the area root"
+
+[[column]]
+target = "position_y"
+source = "OutVal.Y"
+ty = "double precision"
+note = "point"
+
+[[column]]
+target = "position_z"
+source = "OutVal.Z"
+ty = "double precision"
+note = "point"
+
+[[column]]
+target = "arrive_tangent_x"
+source = "ArriveTangent.X"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "arrive_tangent_y"
+source = "ArriveTangent.Y"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "arrive_tangent_z"
+source = "ArriveTangent.Z"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "leave_tangent_x"
+source = "LeaveTangent.X"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "leave_tangent_y"
+source = "LeaveTangent.Y"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "leave_tangent_z"
+source = "LeaveTangent.Z"
+ty = "double precision"
+note = "tangent"
+
+[[column]]
+target = "interpolation_mode"
+source = "InterpMode"
+ty = "smallint"
+enum = "EInterpCurveMode"
+note = "1 CurveAuto (440), 3 CurveUser (71)"

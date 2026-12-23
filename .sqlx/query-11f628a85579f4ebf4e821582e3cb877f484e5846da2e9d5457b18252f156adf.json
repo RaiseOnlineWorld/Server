@@ -1,0 +1,249 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_id, reward_number, result, gift_group, difficulty, minimum_gear_score,\n               maximum_gear_score, minimum_rank, maximum_rank, item_id, amount, duration,\n               remaining_rental_time, expiration_time, flag, drop_rate,\n               rune_details::text AS rune_details, is_enabled, row_status, row_basis\n           FROM content.event_completion_reward",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reward_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "reward_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "result"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "gift_group",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "gift_group"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "difficulty",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "difficulty"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "minimum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "maximum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "maximum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "minimum_rank",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "minimum_rank"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "maximum_rank",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "maximum_rank"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "remaining_rental_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "remaining_rental_time"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "flag"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "drop_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "rune_details",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "is_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "row_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "row_status"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "row_basis",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_completion_reward",
+            "name": "row_basis"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "11f628a85579f4ebf4e821582e3cb877f484e5846da2e9d5457b18252f156adf"
+}

@@ -1,0 +1,7 @@
+# Login HTTP API values of client build 2026-12-04 (R-PROTO-11).
+
+[[fact]]
+key = "http.login.last_version"
+value = 6
+source = "`lastVersion` of every official /login response recorded with this build (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147)"
+status = "observed"

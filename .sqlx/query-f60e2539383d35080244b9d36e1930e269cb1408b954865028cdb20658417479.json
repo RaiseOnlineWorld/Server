@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fishing_rod_asset, item_id, item_level, minimum_watch_fish_time, maximum_watch_fish_time, watch_speed_bonus, rate_bonus, experience_bonus FROM content.fishing_rod ORDER BY fishing_rod_asset",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fishing_rod_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "fishing_rod_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "item_level"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "minimum_watch_fish_time",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "minimum_watch_fish_time"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "maximum_watch_fish_time",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "maximum_watch_fish_time"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "watch_speed_bonus",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "watch_speed_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rate_bonus",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "rate_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "experience_bonus",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.fishing_rod",
+            "name": "experience_bonus"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f60e2539383d35080244b9d36e1930e269cb1408b954865028cdb20658417479"
+}

@@ -1,0 +1,80 @@
+target = "content.gathering_tool"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_GATHERING_TOOLS.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK GatheringTools"
+key = ["item_id"]
+
+[[source]]
+file = "dump_ram_GATHERING_TOOLS.jsonl"
+table = "GATHERING_TOOLS"
+
+[[column]]
+target = "item_id"
+source = "Id"
+ty = "integer"
+
+[[column]]
+target = "item_kind"
+source = "ItemKind"
+ty = "integer"
+enum = "EItemClass"
+
+[[column]]
+target = "item_quality"
+source = "ItemQuality"
+ty = "integer"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_grade"
+source = "ItemGrade"
+ty = "integer"
+
+[[column]]
+target = "item_level"
+source = "ItemLevel"
+ty = "integer"
+
+[[column]]
+target = "player_level_minimum"
+source = "PlayerLevelMin"
+ty = "integer"
+
+[[column]]
+target = "player_level_maximum"
+source = "PlayerLevelMax"
+ty = "integer"
+
+[[column]]
+target = "gathering_level_minimum"
+source = "GatheringLevelMin"
+ty = "integer"
+
+[[column]]
+target = "gathering_level_maximum"
+source = "GatheringLevelMax"
+ty = "integer"
+
+[[column]]
+target = "crafting_type"
+source = "CraftingType"
+ty = "integer"
+enum = "CraftSytemType"
+
+[[column]]
+target = "speed_bonus_percent"
+source = "SpeedBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "experience_bonus_percent"
+source = "XPBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "can_upgradeable"
+source = "CanUpgradeable"
+ty = "integer"
+note = "declared INTEGER, so no boolean (N-11)"

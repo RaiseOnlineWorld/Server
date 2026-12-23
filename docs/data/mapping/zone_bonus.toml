@@ -1,0 +1,28 @@
+target = "content.zone_bonus"
+kind = "schema_only"
+status = "verified"
+basis = "signature_scan/sqlite_master_game_db.sql: ZONE_BONUS and SDK ZONE_BONUS_PERCENT (structure only; no loader in the client, K27)"
+origin = "SQLite ZONE_BONUS"
+
+[[column]]
+target = "zone_id"
+original = "nZoneNo"
+ty = "integer"
+
+[[column]]
+target = "experience_percent"
+original = "nExpPercent"
+ty = "smallint"
+unit = "percent_x1"
+
+[[column]]
+target = "noah_percent"
+original = "nNoahPercent"
+ty = "smallint"
+unit = "percent_x1"
+
+[[column]]
+target = "loyalty_percent"
+original = "nLoyaltyPercent"
+ty = "smallint"
+unit = "percent_x1"

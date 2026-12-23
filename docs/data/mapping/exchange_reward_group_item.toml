@@ -1,0 +1,46 @@
+target = "content.exchange_reward_group_item"
+kind = "server_owned"
+status = "guessed"
+basis = "server table (members copied from content.exchange_pool_item); item attributes as in the Rise pool tables"
+origin = "none"
+
+[[column]]
+target = "drop_group_id"
+ty = "integer"
+
+[[column]]
+target = "member_number"
+ty = "smallint"
+
+[[column]]
+target = "item_id"
+original = "ItemID"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "amount"
+original = "Amount"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "duration"
+original = "Duration"
+ty = "integer"
+unit = "unresolved"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "expiration_time"
+original = "ExpirationTime"
+ty = "integer"
+status = "verified"
+basis = "copied from the Rise pool table"
+
+[[column]]
+target = "weight"
+ty = "integer"

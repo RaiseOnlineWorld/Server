@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rewindable_upgrade_asset, item_id, scroll_item_id, success_rate_basis_points, booster_rate_basis_points, gold_cost FROM content.rewindable_upgrade_material ORDER BY rewindable_upgrade_asset, item_id, scroll_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "rewindable_upgrade_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "rewindable_upgrade_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "scroll_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "scroll_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "success_rate_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "success_rate_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "booster_rate_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "booster_rate_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gold_cost",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.rewindable_upgrade_material",
+            "name": "gold_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "09508fa974e232110a77ae292636e477a66f351d38a95e14cafc71e375e234b7"
+}

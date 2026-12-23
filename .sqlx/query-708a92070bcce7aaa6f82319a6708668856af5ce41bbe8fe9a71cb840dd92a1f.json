@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.slot::smallint AS \"slot!\"\n                   FROM generate_series(0, 3) AS s(slot)\n                   WHERE NOT EXISTS (SELECT 1 FROM game.character c\n                       WHERE c.account_id = $1 AND c.deleted_at IS NULL AND c.slot = s.slot)\n                   ORDER BY s.slot LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slot!",
+        "type_info": "Int2",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "708a92070bcce7aaa6f82319a6708668856af5ce41bbe8fe9a71cb840dd92a1f"
+}

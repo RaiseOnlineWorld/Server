@@ -1,0 +1,39 @@
+target = "content.skill_tree_page_skill"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Skill/DT_SkillTreeInfoDB, array SkillId (TArray<int32>, SDK)"
+key = ["skill_page_id", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Skill/DT_SkillTreeInfoDB", row_struct = "SkillTreeInfoDT", array = "SkillId", drop = "PageNo|PageName=columns of the parent table content.skill_tree_page" }
+
+[[source.ignored]]
+source = "_array"
+reason = "always SkillId (one exploded array)"
+
+[[column]]
+target = "skill_page_id"
+source = "_row"
+ty = "integer"
+convert = "str_to_int"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+note = "0-based order on the page"
+
+[[column]]
+target = "magic_id"
+source = "_value"
+ty = "integer"
+note = "obfuscated skill number = content.magic.magic_id (14c, K53); 428 of 1661 distinct values have no MAGIC row"
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 430

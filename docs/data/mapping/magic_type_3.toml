@@ -1,0 +1,73 @@
+# COMMENT ON TABLE content.magic_type_3: Rise: MAGIC_TYPE3; direct and over-time damage, healing, mana change, repair
+target = "content.magic_type_3"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE3.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE3) and SDK struct MAGIC_TYPE3; meanings in docs/data/tables/magic_type_3.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE3.jsonl"
+table = "MAGIC_TYPE3"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "direct_type"
+source = "DirectType"
+ty = "integer"
+note = "enum unresolved"
+
+[[column]]
+target = "angle"
+source = "Angle"
+ty = "integer"
+status = "guessed"
+basis = "no Rise evidence for the meaning"
+
+[[column]]
+target = "first_damage"
+source = "FirstDamage"
+ty = "integer"
+
+[[column]]
+target = "end_damage"
+source = "EndDamage"
+ty = "integer"
+status = "guessed"
+basis = "no common meaning found"
+
+[[column]]
+target = "damage_over_time"
+source = "TimeDamage"
+ty = "integer"
+
+[[column]]
+target = "radius"
+source = "Radius"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "duration_seconds"
+source = "Duration"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "element"
+source = "Attribute"
+ty = "integer"
+status = "guessed"
+basis = "values 0..4 and 6 from the skill names; 5 occurs on 5 rows and is placed by the order as the six resistances of MAGIC_TYPE4; 5 by that order only; enum unresolved"
+note = "enum unresolved"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 4

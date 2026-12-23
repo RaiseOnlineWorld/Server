@@ -1,0 +1,45 @@
+target = "game.character_event_ban"
+kind = "dynamic"
+status = "guessed"
+basis = "fields verified (SDK); time unit and the ban rule not proven"
+origin = "SDK Events_Ban (PlayerControllerNative.Events_BanDb)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "verified"
+basis = "owner of the Events_BanDb array"
+note = "Character (foreign key, 14a)"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+original = "map_port"
+status = "verified"
+basis = "int32"
+note = "Event zone; Rise uses the zone port, which is the zone number (Dorion 7000 = ZonePort 7000)"
+
+[[column]]
+target = "escape_count"
+ty = "integer"
+original = "escape_count"
+note = "Times the character left the event early. Basis: meaning from the name"
+
+[[column]]
+target = "ban_count"
+ty = "integer"
+original = "ban_count"
+note = "Bans received for it. Basis: meaning from the name"
+
+[[column]]
+target = "last_operation_at"
+ty = "timestamptz"
+original = "last_operation_time"
+note = "Last update (Unix seconds in Rise, N-12). Basis: int32; unit assumed"
+
+[[column]]
+target = "last_escape_at"
+ty = "timestamptz"
+original = "last_escape_time"
+nullable = true
+note = "Last early leave. Basis: int32; unit assumed"

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT game_server_id FROM game.game_server_listener WHERE listener_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "game_server_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server_listener",
+            "name": "game_server_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "23a3a2c7bc7dd4cba51f527c14624632bfd9a37a9ac5c54b0674305e911f6f77"
+}

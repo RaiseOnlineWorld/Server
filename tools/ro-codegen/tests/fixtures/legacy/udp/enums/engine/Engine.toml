@@ -1,0 +1,24 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "ENetRole"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ROLE_None", value = 0 },
+    { name = "ROLE_SimulatedProxy", value = 1 },
+    { name = "ROLE_AutonomousProxy", value = 2 },
+    { name = "ROLE_Authority", value = 3 },
+    { name = "ROLE_MAX", value = 4 },
+]
+
+[[enum]]
+name = "ETravelType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "TRAVEL_Absolute", value = 0 },
+    { name = "TRAVEL_Partial", value = 1 },
+    { name = "TRAVEL_Relative", value = 2 },
+    { name = "TRAVEL_MAX", value = 3 },
+]

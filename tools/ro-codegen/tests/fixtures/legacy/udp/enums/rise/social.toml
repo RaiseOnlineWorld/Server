@@ -1,0 +1,20 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "RiseOnline_ESystemMessageType"
+client_name = "ESystemMessageType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ESystemMessageType::Normal", value = 0 },
+    { name = "ESystemMessageType::Alert", value = 1 },
+    { name = "ESystemMessageType::Error", value = 2 },
+    { name = "ESystemMessageType::Party", value = 3 },
+    { name = "ESystemMessageType::Guild", value = 4 },
+    { name = "ESystemMessageType::Friends", value = 5 },
+    { name = "ESystemMessageType::Status", value = 6 },
+    { name = "ESystemMessageType::Loot", value = 7 },
+    { name = "ESystemMessageType::Experience", value = 8 },
+    { name = "ESystemMessageType::NotifierLog", value = 9 },
+    { name = "ESystemMessageType::ESystemMessageType_MAX", value = 10 },
+]

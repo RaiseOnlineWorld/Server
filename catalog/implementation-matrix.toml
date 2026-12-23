@@ -1,0 +1,25 @@
+# Settings of the protocol implementation matrix (user decision K112), read by ro-codegen
+# (`tools/ro-codegen/src/model/matrix.rs`; generated document `docs/protocol/implementation-matrix.md`).
+#
+# `closed_phase`: the last accepted phase. Every message record whose `phase` is at most this value
+# must be `impl = "implemented"` and carry a coverage marker in a registered test binary; the test
+# `ro-codegen::implementation_matrix` `closed_phase_records_are_implemented_and_tested` fails
+# otherwise. Raise it at each phase acceptance (Phase 1: Task 39b; Phase 2: Task 34 of its plan).
+closed_phase = 4
+
+# The client the rows are checked against (K254): the one place a new patch changes. The proofs are in
+# verified-on.toml, written by tools/capture-inventory/mark_verified.py; docs/tools/capture-inventory.md
+# says what to do. Which build the server serves is `client_build` in config/, not this.
+[current]
+version = "17.0.0"
+build = "2026-12-17"
+# The build before: a row verified on it and unchanged since stays verified (K256). `previous_version` joins
+# at the next patch; the builds before 17.0.0 have no marks, there the catalog status counts.
+previous_build = "2026-12-04"
+
+# Messages a recording holds and no source names would stand here as [[unnamed]] entries. They are no
+# catalog records (R-PROTO-1). When the name is found, the entry goes and a record under udp/rpcs (or
+# tcp/opcodes) takes its place. New ones are found with `tools/capture-inventory`
+# (docs/tools/capture-inventory.md). None at present: the two of 17.0.0 (MMOPlayerController_C 111 and 166)
+# are Client_ and Server_StatusChangePlayerEquipmentEnabled, named by the client's object dump at just these
+# indexes.

@@ -1,0 +1,182 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT required_item_id, slot_number, item_id, drop_group_id, item_count, item_duration, item_expiration, item_flag, nation, level_minimum, level_maximum, weight, chance_basis_points, is_active FROM content.exchange_reward ORDER BY required_item_id, slot_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "required_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "required_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "slot_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "drop_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "drop_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "item_duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_duration"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "item_expiration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_expiration"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "level_minimum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "level_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "level_maximum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "level_maximum"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "weight"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "chance_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "chance_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward",
+            "name": "is_active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "f18afeb13b95147b4b9fdaef4a107ec26e879c33f52fea2833398d6e5147bed1"
+}

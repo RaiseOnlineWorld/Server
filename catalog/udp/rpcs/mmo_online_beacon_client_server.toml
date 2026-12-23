@@ -1,0 +1,73 @@
+# RPCs of the portal beacon class MMOOnlineBeaconClientServer (Phase 2 Task 16b). Maintained by hand: the
+# class is not in the client's class net tables, because its beacon connection runs between a zone server
+# and the portal (C-5), never on a game client's connection. The records hold the reply shapes of the GM
+# user-info query for Task 29; no index exists for them (MissingIndex warning), and no game client sends
+# or receives them.
+
+[[rpc]]
+class = "MMOOnlineBeaconClientServer"
+name = "ClientGetUserInfo"
+phase = 8
+impl = "none"
+direction = "s2c"
+kind = "client"
+reliable = true
+source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfo (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, UserInfo StructProperty BeaconRegisterUser); peer UE5CEDumper read of the parameter structs and Ghidra (the reply of Server_GmGetUserInfo through the portal), docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5: a server-to-portal beacon call, not the GM client's reply); Phase 2 Task 16b"
+status = "verified"
+
+[[rpc.params]]
+name = "FindOwnerSesId"
+type = "i32"
+meaning = "the session index of the GM who asked (the reply is routed back to that GM)"
+unit = "index"
+range = "i32"
+status = "guessed"
+note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+
+[[rpc.params]]
+name = "FindOwnerId"
+type = "i32"
+meaning = "the character id of the GM who asked"
+unit = "id"
+range = "i32"
+status = "guessed"
+note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+
+[[rpc.params]]
+name = "UserInfo"
+type = "struct:BeaconRegisterUser"
+meaning = "the record of the user found: zone, character name and id, session index, clan"
+
+[[rpc]]
+class = "MMOOnlineBeaconClientServer"
+name = "ClientGetUserInfoFailed"
+phase = 8
+impl = "none"
+direction = "s2c"
+kind = "client"
+reliable = true
+source = "dump-20261204-193545-Ingame.jsonl: class //Script/RiseOnline/MMOOnlineBeaconClientServer, function ClientGetUserInfoFailed (flags 0x1020CC0: NetReliable|NetClient; parameters FindOwnerSesId IntProperty, FindOwnerId IntProperty, Name StrProperty); docs/phase-2/official-session.md S3.9; docs/phase-2/blockers.md R-14 #5 (C-5); Phase 2 Task 16b"
+status = "verified"
+
+[[rpc.params]]
+name = "FindOwnerSesId"
+type = "i32"
+meaning = "the session index of the GM who asked"
+unit = "index"
+range = "i32"
+status = "guessed"
+note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+
+[[rpc.params]]
+name = "FindOwnerId"
+type = "i32"
+meaning = "the character id of the GM who asked"
+unit = "id"
+range = "i32"
+status = "guessed"
+note = "meaning read from the parameter name only (docs/phase-2/guessed-values.md, Server_Gm* row)"
+
+[[rpc.params]]
+name = "Name"
+type = "fstring"
+meaning = "the character name that was not found"

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, destination_name FROM content.map_gate_destination ORDER BY level_path, actor_name, list_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gate_destination",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gate_destination",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "destination_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gate_destination",
+            "name": "destination_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "83f3e846b2d293aba0d99518b4ef00e1104e84b488ffda5100923ed8e33cf772"
+}

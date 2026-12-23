@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET\n             strength = $2, stamina = $3, dexterity = $4, intelligence = $5,\n             charisma = $6, stat_points = $7, skill_point0 = $8,\n             skill_point1 = 0, skill_point2 = 0, skill_point3 = 0, skill_point4 = 0,\n             skill_point5 = 0, skill_point6 = 0, skill_point7 = 0, skill_point8 = 0,\n             skill_point9 = 0, skill_point10 = 0\n         WHERE character_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bdb301fd2993bb211fe37ff62a2082c078beeb71cba0242e98c7e9aee07c2899"
+}

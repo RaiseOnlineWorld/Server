@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"alive!\"\n                   FROM game.character c JOIN game.account a ON a.account_id = c.account_id\n                   WHERE c.character_id = $1 AND c.account_id = $2 AND c.deleted_at IS NULL\n                     AND a.status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "alive!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "33474039d1a8a86815bf751fd1ddd6c0e2b18d91aed7a1ecfe7345067b8235cb"
+}

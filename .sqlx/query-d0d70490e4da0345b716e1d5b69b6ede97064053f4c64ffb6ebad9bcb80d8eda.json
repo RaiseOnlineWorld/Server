@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id, recover_type, experience_recovery_percent, required_stone_count FROM content.magic_type_5 ORDER BY magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_5",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "recover_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_5",
+            "name": "recover_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "experience_recovery_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_5",
+            "name": "experience_recovery_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "required_stone_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_5",
+            "name": "required_stone_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d0d70490e4da0345b716e1d5b69b6ede97064053f4c64ffb6ebad9bcb80d8eda"
+}

@@ -1,0 +1,374 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.magic_id, t.buff_type, t.radius, t.duration_seconds, t.attack_speed_percent, t.movement_speed_percent, t.defense, t.defense_percent, t.maximum_health, t.maximum_health_percent, t.maximum_mana, t.maximum_mana_percent, t.strength, t.stamina, t.dexterity, t.intelligence, t.charisma, t.fire_resistance, t.cold_resistance, t.lightning_resistance, t.magic_resistance, t.disease_resistance, t.poison_resistance, t.attack, t.magic_attack, t.special_amount, t.hit_rate, t.avoid_rate, t.experience_percent, s.is_passive_ability AS \"is_passive_ability?\" FROM content.magic_type_4 t LEFT JOIN content.magic_type_4_server_setting s USING (magic_id) ORDER BY t.magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "buff_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "buff_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "radius",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "radius"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "duration_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "duration_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "attack_speed_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "attack_speed_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "movement_speed_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "movement_speed_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "defense"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "defense_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "defense_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "maximum_health",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "maximum_health"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "maximum_health_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "maximum_health_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "maximum_mana",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "maximum_mana"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "maximum_mana_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "maximum_mana_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "strength",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "strength"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "stamina",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "dexterity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "intelligence",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "intelligence"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "charisma",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "fire_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "fire_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "cold_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "cold_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "lightning_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "lightning_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "magic_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "magic_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "disease_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "disease_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "poison_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "poison_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "attack",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "attack"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "magic_attack",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "magic_attack"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "special_amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "special_amount"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "hit_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "hit_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "avoid_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "avoid_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "experience_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4",
+            "name": "experience_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "is_passive_ability?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_4_server_setting",
+            "name": "is_passive_ability"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "ad8810783ed4eef86f0413411772f994e689306d799aea9857d1a711cb58ecea"
+}

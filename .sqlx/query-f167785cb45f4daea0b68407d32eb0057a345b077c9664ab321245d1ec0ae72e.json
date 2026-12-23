@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.cash_shop_order\n             (account_id, character_id, cash_shop_product_id, price, currency, ordered_at,\n              recipient_account_id, recipient_character_id, gifted_at, premium_order_id,\n              reward_item_id)\n         SELECT o.account_id, o.character_id, o.cash_shop_product_id, 0, o.currency, o.ordered_at,\n                o.recipient_account_id, o.recipient_character_id, o.gifted_at,\n                o.cash_shop_order_id, piece.item_id\n         FROM game.cash_shop_order o, unnest($2::integer[]) AS piece(item_id)\n         WHERE o.cash_shop_order_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f167785cb45f4daea0b68407d32eb0057a345b077c9664ab321245d1ec0ae72e"
+}

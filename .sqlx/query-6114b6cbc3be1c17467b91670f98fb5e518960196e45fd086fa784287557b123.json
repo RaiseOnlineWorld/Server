@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT class_type, shield_defense_rate_percent FROM content.class_reduce ORDER BY class_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "class_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_reduce",
+            "name": "class_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shield_defense_rate_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_reduce",
+            "name": "shield_defense_rate_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "6114b6cbc3be1c17467b91670f98fb5e518960196e45fd086fa784287557b123"
+}

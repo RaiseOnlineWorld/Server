@@ -1,0 +1,199 @@
+target = "content.premium_type"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_PREMIUM_ITEM.jsonl: client RAM rows extracted by tools/ro-ramtables; meanings from the client tooltip labels (evidence E-7)"
+key = ["premium_type"]
+
+[[source]]
+file = "dump_ram_PREMIUM_ITEM.jsonl"
+table = "PREMIUM_ITEM"
+
+[[column]]
+target = "premium_type"
+source = "Type"
+ty = "smallint"
+note = "enum unresolved: EPremiumType covers 0..6 only, 200 and 201 come from GetPremiumTag"
+
+[[column]]
+target = "experience_restore_percent"
+source = "ExpRestorePercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "noah_percent"
+source = "NoahPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "drop_percent"
+source = "DropPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "bonus_loyalty"
+source = "BonusLoyalty"
+ty = "bigint"
+note = "bigint by N-16 (c)"
+
+[[column]]
+target = "repair_discount_percent"
+source = "RepairDiscountPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "item_sell_percent"
+source = "ItemSellPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "upgrade_cost_discount_percent"
+source = "UpgradeCostDiscountPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "teleport_cost_discount_percent"
+source = "TeleportCostDiscountPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "rune_cost_discount_percent"
+source = "RuneCostDiscountPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "crafting_cost_discount_percent"
+source = "CraftingCostDiscountPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "free_stat_redistribution"
+source = "FreeStatRedistribution"
+ty = "integer"
+
+[[column]]
+target = "free_skill_redistribution"
+source = "FreeSkillRedistribution"
+ty = "integer"
+
+[[column]]
+target = "maximum_weight_bonus_percent"
+source = "MaxWeightBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "auction_house_usage_limit"
+source = "AuctionHouseUsageLimit"
+ty = "integer"
+
+[[column]]
+target = "auction_house_expiration_hours"
+source = "AuctionHouseExpirationHours"
+ty = "integer"
+unit = "hours"
+
+[[column]]
+target = "daily_row_assistant_gift_hours"
+source = "DailyROWAssistGiftHours"
+ty = "integer"
+unit = "hours"
+
+[[column]]
+target = "solace_item_bonus_percent"
+source = "SolaceItemBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "crafting_mix_speed_bonus_percent"
+source = "CraftingMixSpeedBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "crafting_mix_experience_bonus_percent"
+source = "CraftingMixExpBonusPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "gathering_turn_rate_bonus_percent"
+source = "GatheringTurnRateBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "gathering_experience_percent_bonus"
+source = "GatheringXPPercentBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "gathering_different_tick_rate_seconds"
+source = "GatheringDifferentTickRate"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "gathering_teleport_skill_tick_rate_seconds"
+source = "GatheringTeleportSkillTickRate"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "gathering_channel_change_tick_rate_seconds"
+source = "GatheringChannelChangeTickRate"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "crafting_cooldown_reduce_percent"
+source = "CraftingCDReducePercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "fishing_speed_rate_bonus_percent"
+source = "FishingSpeedRateBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "fishing_experience_bonus_percent"
+source = "FishingXPBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "fishing_success_rate_bonus_percent"
+source = "FishingSuccessRateBonus"
+ty = "integer"
+unit = "percent_x1"
+note = "undeclared in the schema; SDK int32"
+
+[[column]]
+target = "gathering_double_drop_rate_bonus_percent"
+source = "GatheringDoubleDropRateBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "gathering_double_experience_rate_bonus_percent"
+source = "GatheringDoubleXPRateBonus"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "crafting_double_experience_rate_bonus_percent"
+source = "CraftingDoubleXPRateBonus"
+ty = "integer"
+unit = "percent_x1"

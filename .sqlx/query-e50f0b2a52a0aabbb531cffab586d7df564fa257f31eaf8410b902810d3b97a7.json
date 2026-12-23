@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT recipe_asset, item_id, amount FROM content.crafting_recipe_input ORDER BY recipe_asset, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "recipe_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_input",
+            "name": "recipe_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_input",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe_input",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e50f0b2a52a0aabbb531cffab586d7df564fa257f31eaf8410b902810d3b97a7"
+}

@@ -1,0 +1,39 @@
+target = "content.event_default_skill"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Event/DT_EventDefaultSkills (row struct Event_SkillBarDT, SDK): the fixed skill bar inside an event zone"
+key = ["level_name", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Event/DT_EventDefaultSkills", row_struct = "Event_SkillBarDT", key_field = "ZoneName", array = "SkillId" }
+
+[[source.ignored]]
+source = "_array"
+reason = "always SkillId"
+
+[[column]]
+target = "level_name"
+source = "_row"
+ty = "text"
+note = "row key = ZoneName (key_field); it is a level name (L_MountRace), not a zone, so level_name (ruling P57 naming)"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+note = "slot on the event skill bar"
+
+[[column]]
+target = "magic_id"
+source = "_value"
+ty = "integer"
+note = "content.magic.magic_id; 9 of 9 exist"
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

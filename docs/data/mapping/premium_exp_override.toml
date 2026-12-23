@@ -1,0 +1,40 @@
+target = "content.premium_exp_override"
+kind = "server_owned"
+status = "verified"
+basis = "no Rise counterpart; changed values of the imported premium_exp, kept apart by K52 (spec 11.1.1); the rows are user decision K189"
+origin = "none"
+
+[[column]]
+target = "premium_exp_id"
+ty = "integer"
+note = "primary key; the premium_exp_id of content.premium_exp this row changes"
+
+[[column]]
+target = "premium_type"
+ty = "smallint"
+nullable = true
+note = "replaces premium_exp.premium_type; NULL = the imported value"
+
+[[column]]
+target = "minimum_level"
+ty = "smallint"
+nullable = true
+note = "replaces premium_exp.minimum_level; NULL = the imported value"
+
+[[column]]
+target = "maximum_level"
+ty = "smallint"
+nullable = true
+note = "replaces premium_exp.maximum_level; NULL = the imported value"
+
+[[column]]
+target = "percent"
+ty = "integer"
+unit = "percent_x1"
+nullable = true
+note = "replaces premium_exp.percent; NULL = the imported value"
+
+[[column]]
+target = "source"
+ty = "text"
+note = "who decided the value and from what"

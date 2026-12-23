@@ -1,0 +1,1354 @@
+# The login HTTP API (login.riseonlineworld.com:443, dev 127.0.0.1:9200): routes and the JSON objects
+# of their bodies. Sources are files of the Node prototype at C:/riseonlinepoc ("prototype"), cited by
+# path and line; its logs hold credentials and are cited by line only, never copied (R-SEC-1).
+#
+# Official bodies: the prototype proxied the client to the official server and logged both sides
+# (logs/server_fullproxy.log, server_fullproxy2.log, server_fullproxy3.log: "REAL status=... body=" and
+# "RAW /<route> RESPONSE" lines), plus one cached /login response (login-cache/*.json). Every request
+# body the client sent to the prototype is in its logs ("[LOGIN-API] ... Body" lines).
+#
+# Conventions: `name` is the Rust name, `wire` the JSON key. An s2c object lists every key of the
+# official body in its order and refuses others; a c2s object ignores keys it does not list (they
+# are not coded, R-PROTO-1) and bounds every string with `max_len` (R-PROTO-7, guessed values, see
+# docs/phase-1/guessed-values.md). The client sends `Authorization: <token of /login>` (raw JWT, no
+# "Bearer ") from /servers on (prototype logs/server_fullproxy2.log:154,167,185 equal the /login
+# token) and `Content-Type: application/json` with every body.
+
+# ---------------------------------------------------------------------------------------------
+# Endpoints, in the order of a cold-start login (prototype docs/pcap-c2s-parser-spec.md D.1).
+
+[[endpoint]]
+name = "check"
+phase = 1
+impl = "implemented"
+method = ["GET"]
+path = "/check"
+response = "CheckResponse"
+source = "prototype logs/server_fullproxy3.log:104 (first request of the client, no body); docs/pcap-c2s-parser-spec.md D.1.6 (the client only checks for HTTP 200)"
+status = "observed"
+note = "The official answer is a Cloudflare page (prototype server/components/login-http-api.js:107-114), never recorded; the body is ours."
+
+[[endpoint]]
+name = "pre_login"
+phase = 1
+impl = "implemented"
+method = ["POST"]
+path = "/pre-login"
+request = "PreLoginRequest"
+response = "PreLoginResponse"
+error = "ErrorEnvelope"
+source = "prototype logs/server_fullproxy2.log:125,128 and server_fullproxy3.log:125,128 (request and official response); 15 logged requests of the same shape"
+status = "observed"
+note = "The secret is not verified in Phase 1 (K91 item 12)."
+
+[[endpoint]]
+name = "login"
+phase = 1
+impl = "implemented"
+method = ["POST"]
+path = "/login"
+request = "LoginRequest"
+response = "LoginResponse"
+error = "ErrorEnvelope"
+source = "prototype logs/server_fullproxy2.log:145,147, server_fullproxy3.log:145,147 (accepted), server_fullproxy.log:144,146 (refused); login-cache/*.json (cached official response)"
+status = "observed"
+
+[[endpoint]]
+name = "servers"
+phase = 1
+impl = "implemented"
+method = ["GET", "POST"]
+path = "/servers"
+request = "ServersRequest"
+response = "ServersResponse"
+error = "ErrorEnvelope"
+source = "prototype logs/server_fullproxy2.log:152,160 and server_fullproxy3.log:152,160 (POST with body {} and the official response); login-http-api.js:397-398,760-761 (GET answered too)"
+status = "observed"
+note = "Official shape {type, results}; the brief's {servers: {results}} wrapping comes from a static reading of MMOInstance that the official response contradicts."
+
+[[endpoint]]
+name = "characters"
+phase = 1
+impl = "implemented"
+method = ["GET", "POST"]
+path = "/characters"
+request = "CharactersRequest"
+response = "CharactersResponse"
+error = "ErrorEnvelope"
+source = "prototype logs/server_fullproxy2.log:173,175 and server_fullproxy3.log:173,175 (request and official response, the log line is cut after 1248 characters); 12 logged requests; login-http-api.js:399-400 (GET answered too)"
+status = "observed"
+note = "One logged request (prototype logs/server_gm.log:26744) carries a second key `selectchacter` whose meaning is open; it is not coded (R-PROTO-2) and is ignored."
+
+[[endpoint]]
+name = "create_character"
+phase = 1
+impl = "implemented"
+method = ["POST"]
+path = "/create-character"
+request = "CreateCharacterRequest"
+response = "CreateCharacterResponse"
+error = "ErrorEnvelope"
+source = "prototype data/character-creation-rules.json createRequest (UmgSkin2 bytecode: POST, JSON, Authorization header, the request keys, the response keys read); no exchange was ever recorded"
+status = "observed"
+
+[[endpoint]]
+name = "select_character"
+phase = 1
+impl = "implemented"
+method = ["POST"]
+path = "/select-character"
+request = "SelectCharacterRequest"
+response = "SelectCharacterResponse"
+error = "ErrorEnvelope"
+source = "prototype logs/server_fullproxy2.log:191,193 and server_fullproxy3.log:191,193 (request and official response); 10 logged requests"
+status = "observed"
+
+[[endpoint]]
+name = "logout"
+phase = 1
+impl = "implemented"
+method = ["POST"]
+path = "/logout"
+request = "LogoutRequest"
+response = "LogoutResponse"
+source = "prototype server/components/login-http-api.js:620-625; docs/pcap-c2s-parser-spec.md D.2 (registered defensively, never called by the client in any logged session)"
+status = "guessed"
+
+# ---------------------------------------------------------------------------------------------
+# Shared refusal
+
+[[http_object]]
+name = "ErrorEnvelope"
+direction = "s2c"
+source = "prototype logs/server_fullproxy.log:146,181 (official refusal of /login); login-http-api.js:117-119,691,868 (the official server refuses /pre-login and unauthenticated requests with the same shape); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy.log:146,181)"
+status = "verified"
+note = "The client formats {\"errorCode\", \"errorMessage\"} itself (prototype docs/client-login-response-shape.md), but no official response carries those keys."
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome of the request; `error` for a refusal"
+range = "error"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "Turkish text the client shows to the player, for example why the login was refused"
+
+# ---------------------------------------------------------------------------------------------
+# GET /check
+
+[[http_object]]
+name = "CheckResponse"
+direction = "s2c"
+source = "prototype docs/pcap-c2s-parser-spec.md D.1.6: the client reads no key of the body, only the HTTP status 200"
+status = "guessed"
+note = "An empty JSON object; the official body (a Cloudflare page) was never recorded."
+
+# ---------------------------------------------------------------------------------------------
+# POST /pre-login
+
+[[http_object]]
+name = "PreLoginRequest"
+direction = "c2s"
+source = "prototype logs/server_fullproxy2.log:125, server_fullproxy3.log:125 and 13 further logged requests: always exactly these two keys; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:125 and server_fullproxy3.log:125 (golden tests/golden/2026-12-04/http.jsonl, /pre-login c2s, 10 requests))"
+status = "verified"
+
+[[http_object.fields]]
+name = "secret"
+wire = "secret"
+type = "string"
+max_len = 64
+meaning = "32 lower-case hexadecimal characters the client computes before the login (VaRest StringToMd5 of a Blueprint-built string, prototype docs/pre-login-secret-algo.md); not verified in Phase 1 (K91 item 12)"
+secret = true
+range = "32 characters in every logged request"
+
+[[http_object.fields]]
+name = "user_name"
+wire = "username"
+type = "string"
+max_len = 64
+meaning = "account name the player typed"
+
+[[http_object]]
+name = "PreLoginResponse"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:128 and server_fullproxy3.log:128 (official responses); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:128 and server_fullproxy3.log:128)"
+status = "verified"
+
+[[http_object.fields]]
+name = "ticket"
+wire = "ticket"
+type = "string"
+meaning = "login ticket; the client sends it back unchanged as `ticket` of POST /login (equal in prototype logs/server_fullproxy2.log:128/145 and server_fullproxy3.log:128/145); a /login with an empty ticket is refused (logs/server_fullproxy.log:144-146)"
+secret = true
+range = "197 characters in both official responses"
+
+[[http_object.fields]]
+name = "api_version"
+wire = "version"
+type = "f64"
+meaning = "version of the login API; the official server answers GET / with the same {\"version\":0.1} (prototype login-http-api.js:100-105). No read of it by the client is known."
+unit = "version number"
+range = "0.1 in both official responses"
+
+# ---------------------------------------------------------------------------------------------
+# POST /login
+
+[[http_object]]
+name = "LoginRequest"
+direction = "c2s"
+source = "prototype logs/server_fullproxy2.log:145 and 14 further logged requests: always exactly these five keys; MMOPlayerState.uexp 0x36E84..0x37001 sets them (docs/mmoinstance-and-playerstate-login-flow.md section 1); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:145 and server_fullproxy3.log:145 (golden /login c2s, 10 requests))"
+status = "verified"
+
+[[http_object.fields]]
+name = "user_name"
+wire = "username"
+type = "string"
+max_len = 64
+meaning = "account name the player typed"
+
+[[http_object.fields]]
+name = "password"
+wire = "password"
+type = "string"
+max_len = 64
+meaning = "password as typed, protected only by TLS (catalog/http/facts.toml http.login.password_form)"
+secret = true
+
+[[http_object.fields]]
+name = "ticket"
+wire = "ticket"
+type = "string"
+max_len = 512
+meaning = "the `ticket` of the PreLoginResponse, sent back unchanged"
+secret = true
+range = "197 characters, or empty when /pre-login gave none"
+
+[[http_object.fields]]
+name = "mac"
+wire = "mac"
+type = "string"
+max_len = 64
+meaning = "MD5 of the client's network adapter address as 32 hexadecimal characters (prototype docs/pcap-c2s-parser-spec.md D.1.2)"
+sensitive = true
+range = "32 characters in every logged request"
+
+[[http_object.fields]]
+name = "motherboard"
+wire = "motherboard"
+type = "string"
+max_len = 64
+meaning = "hardware id of the client machine: the board serial as a UUID (prototype docs/pcap-c2s-parser-spec.md D.1.2)"
+sensitive = true
+range = "36 characters in every logged request"
+
+[[http_object]]
+name = "LoginResponse"
+direction = "s2c"
+source = "prototype login-cache/*.json and logs/server_fullproxy2.log:147, server_fullproxy3.log:147 (official responses, the same 12 keys in this order); docs/pcap-all-ports-inventory.md B.3.2; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:147 and server_fullproxy3.log:147 (golden /login s2c: the same 12 keys))"
+status = "verified"
+note = "A static reading of the parser (docs/mmoinstance-and-playerstate-login-flow.md sections 4 and 7) also names status (\"Logged in!\"), type \"Multi\", security, loginIP, ServerIP, ServerPort, KanalID, ServerID, character_id, user_id and session_key; the official response has none of them and the client accepts it, so they are not coded."
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome of the login; `success`, compared by the client (pcap-all-ports-inventory.md B.3.2)"
+range = "success"
+
+[[http_object.fields]]
+name = "redirect"
+wire = "redirect"
+type = "string"
+meaning = "where the login leads; `authorized` after a successful login. The client reads it without branching on it (docs/mmoinstance-and-playerstate-login-flow.md section 4, 0x2C706)"
+range = "authorized"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "Turkish text for the player"
+range = "Giriş başarılı."
+
+[[http_object.fields]]
+name = "token"
+wire = "token"
+type = "string"
+meaning = "session token: a JWT signed with HS256 (catalog/http/facts.toml http.jwt.*); the client sends it as the Authorization header of every later request"
+secret = true
+range = "559 characters in the official responses"
+
+[[http_object.fields]]
+name = "token2"
+wire = "token2"
+type = "string"
+meaning = "second login token, unused by the client: the /login parser assigns it to MMOPlayerState Token2 without a branch and no reader exists (no native reference, not the EAC token branch, which gates on the anticheat status, not the zone login hashes, which the client computes itself; .superpowers/sdd/phase-1/peer-re-results.md section \"Login API keys\")"
+secret = true
+range = "32 hexadecimal characters"
+value_source = "a random 32-hexadecimal string per session, distinct from token3. Deliberate deviation (R-PROTO-10, guessed-value register): the official value was equal across the two recorded logins of one account and machine (prototype logs/server_fullproxy2.log:147, server_fullproxy3.log:147), i.e. stable per account or hardware; no client reader exists, so a per-session value cannot change client behaviour"
+status = "verified"
+
+[[http_object.fields]]
+name = "token3"
+wire = "token3"
+type = "string"
+meaning = "third login token, unused by the client like token2 (MMOPlayerState Token3, assigned only; .superpowers/sdd/phase-1/peer-re-results.md section \"Login API keys\")"
+secret = true
+range = "32 hexadecimal characters"
+value_source = "a random 32-hexadecimal string per session, distinct from token2. Deliberate deviation (R-PROTO-10), as for token2: the official value was equal across the two recorded logins of one account and machine"
+status = "verified"
+
+[[http_object.fields]]
+name = "session_key"
+wire = "sessionkey"
+type = "string"
+meaning = "session key: 10 random bytes as 20 hexadecimal characters; the client sends it as SessionKey of the zone login URL and as session_key to the social sockets"
+secret = true
+range = "20 characters"
+
+[[http_object.fields]]
+name = "user_id"
+wire = "userid"
+type = "i32"
+meaning = "account id"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.account id"
+
+[[http_object.fields]]
+name = "nation"
+wire = "nation"
+type = "i32"
+meaning = "account-scope nation (Nation enum: 0 ALL, 1 KARUS, 2 ELMORAD, 3 NONE); the /login parser assigns it to MMOPlayerState Nation without a branch, and nothing gates on it: the nation of a character is chosen at creation and sent per character in /characters (.superpowers/sdd/phase-1/peer-re-results.md section \"Login API keys\")"
+unit = "code"
+range = "0..=3 (Nation enum); always 0 from this server"
+value_source = "0 always, as the official server (it sent 0 for an account whose characters are nation 1, prototype logs/server_fullproxy3.log:147 and 175)"
+status = "verified"
+
+[[http_object.fields]]
+name = "account_name"
+wire = "accountName"
+type = "string"
+meaning = "account name as stored"
+
+[[http_object.fields]]
+name = "client_address"
+wire = "ip"
+type = "string"
+meaning = "public IPv4 address and source port of the client as the server saw them, `<ip>:<port>`"
+sensitive = true
+value_source = "peer address and port of the accepted connection (K94)"
+
+[[http_object.fields]]
+name = "last_version"
+wire = "lastVersion"
+type = "i32"
+meaning = "current client version number; the client compares it with its build tag and refuses to continue with \"Your game files version is not correct.\" when they differ (K94; docs/mmoinstance-and-playerstate-login-flow.md section 4, 0x28CE9 and 0x14817)"
+unit = "version number"
+range = "6 in every official response"
+value_source = "fact http.login.last_version of the build layer (catalog/builds/<build>/http/facts.toml)"
+
+# ---------------------------------------------------------------------------------------------
+# GET|POST /servers
+
+[[http_object]]
+name = "ServersRequest"
+direction = "c2s"
+source = "prototype logs/server_fullproxy2.log:152-157 and server_fullproxy3.log:152-157: the body is an empty JSON object; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:157 and server_fullproxy3.log:157 (body of 4 bytes, an empty object; golden /servers c2s, 8 requests))"
+status = "verified"
+
+[[http_object]]
+name = "ServersResponse"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:160 and server_fullproxy3.log:160 (official responses); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:160 and server_fullproxy3.log:160 (type, results))"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome of the request; `success`"
+range = "success"
+
+[[http_object.fields]]
+name = "servers"
+wire = "results"
+type = "list:ServerListEntry"
+meaning = "the game servers the player can choose"
+
+[[http_object]]
+name = "ServerListEntry"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:160 and server_fullproxy3.log:160 (two entries each); MMOInstance.uexp reads ID, Name and High per entry (docs/mmoinstance-and-playerstate-login-flow.md section 3); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:160 and server_fullproxy3.log:160 (ID, High, Name, in this order, two entries))"
+status = "verified"
+
+[[http_object.fields]]
+name = "server_id"
+wire = "ID"
+type = "i32"
+meaning = "server id; the client sends it as serverId of POST /characters"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.game_server.game_server_id of an open row (K116); the development row is 1, K91 item 8 (guessed)"
+
+[[http_object.fields]]
+name = "load_level"
+wire = "High"
+type = "i32"
+meaning = "population (load) level of the server, display only: MMOInstance reads it as a string (GetStringField, .uexp 0x05D94) without a branch and the server-list row shows it next to the online icon (serverList widget); it never gates the login (.superpowers/sdd/phase-1/peer-re-results.md section \"Login API keys\")"
+unit = "level"
+range = "3 for both official servers"
+value_source = "3 for every server, the official value; the mapping of other values to the label and the load bar is not decoded (guessed)"
+
+[[http_object.fields]]
+name = "server_name"
+wire = "Name"
+type = "string"
+meaning = "server name shown in the list"
+value_source = "game.game_server.name of an open row (K116); the development row is \"Rizeonline\", K91 item 8 (guessed)"
+
+# ---------------------------------------------------------------------------------------------
+# GET|POST /characters
+
+[[http_object]]
+name = "CharactersRequest"
+direction = "c2s"
+source = "prototype logs/server_fullproxy2.log:173, server_fullproxy3.log:173 and 10 further logged requests; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:173 and server_fullproxy3.log:173 (serverId as a JSON number; the string form of the type is not seen, field status guessed))"
+status = "verified"
+
+[[http_object.fields]]
+name = "server_id"
+wire = "serverId"
+type = "string_or_number"
+status = "guessed"
+max_len = 32
+meaning = "id of the chosen server (`ID` of the ServerListEntry); a number in every logged request"
+unit = "id"
+range = "1..=2147483647 (an ID of the ServerListEntry list); a number or a decimal string"
+
+[[http_object]]
+name = "CharactersResponse"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:175 and server_fullproxy3.log:175 (official responses, cut after 1248 characters: the keys up to the last entry's token are seen); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:175 (type, nation, results; the log line is cut after 1248 characters, so keys after the first entry are not seen))"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome of the request; `success`"
+range = "success"
+
+[[http_object.fields]]
+name = "nation"
+wire = "nation"
+type = "i32"
+meaning = "nation of the account on the chosen server (Nation enum: 0 ALL, 1 KARUS, 2 ELMORAD, 3 NONE; prototype data/character-creation-rules.json nations); 1 in both official responses for an account with nation-1 characters"
+unit = "code"
+range = "0..=3 (Nation enum)"
+
+[[http_object.fields]]
+name = "characters"
+wire = "results"
+type = "list:CharacterListEntry"
+meaning = "the account's characters on the chosen server"
+
+[[http_object]]
+name = "CharacterListEntry"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:175 and server_fullproxy3.log:175 (official keys in this order); data/character-creation-rules.json createRequest characterListKey (meanings); server/components/character-wire.js:375-390 (the prototype's copy of the shape); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:175: all 28 keys in this order, token last (after items; its value is cut and starts like the ticket of the following /select-character request at line 191))"
+status = "verified"
+
+[[http_object.fields]]
+name = "character_id"
+wire = "id"
+type = "i32"
+meaning = "character id; `character_id` of /select-character and MyCharacterId of the zone login"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.character id"
+
+[[http_object.fields]]
+name = "user_id"
+wire = "user_id"
+type = "i32"
+meaning = "account id of the owner (`userid` of /login)"
+unit = "id"
+range = "1..=2147483647"
+
+[[http_object.fields]]
+name = "name"
+wire = "name"
+type = "string"
+meaning = "character name"
+
+[[http_object.fields]]
+name = "player_class"
+wire = "class"
+type = "i32"
+meaning = "EPlayerClass id of the character (for example 112), equal to the zone PlayerClass (prototype data/character-creation-rules.json classIdMapping)"
+unit = "code"
+range = "EPlayerClass values (prototype data/character-creation-rules.json classIdMapping; 106..=212 observed)"
+
+[[http_object.fields]]
+name = "nation"
+wire = "nation"
+type = "i32"
+meaning = "nation of the character: 1 Karus, 2 Elmorad"
+unit = "code"
+range = "1..=2"
+
+[[http_object.fields]]
+name = "race"
+wire = "Race"
+type = "i32"
+meaning = "race (ClassRace enum value), PlayerSkinSavedStruct.Race"
+unit = "code"
+range = "ClassRace values (prototype data/character-creation-rules.json races)"
+
+[[http_object.fields]]
+name = "level"
+wire = "level"
+type = "i32"
+meaning = "character level"
+unit = "level"
+range = "1 and up (82 observed)"
+
+[[http_object.fields]]
+name = "zone"
+wire = "Zone"
+type = "i32"
+meaning = "number of the zone the character is in (for example 6000)"
+unit = "id"
+range = "zone numbers (2000, 6000, 7000 observed)"
+
+[[http_object.fields]]
+name = "skin_color_index"
+wire = "SkinColorIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.SkinColorIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "eye_index"
+wire = "EyeIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.EyeIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "loyalty"
+wire = "Loyalty"
+type = "i32"
+meaning = "national points of the character"
+unit = "points"
+range = "0..=2147483647"
+note = "A number in the official response; the prototype sends a string (character-wire.js:382)."
+
+[[http_object.fields]]
+name = "hair_index"
+wire = "HairIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.HairIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "hair_rgb"
+wire = "HairRgb"
+type = "i32"
+meaning = "hair colour, PlayerSkinSavedStruct.HairRgb (ColorToInt of an FColor)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "lip_outline_rgb"
+wire = "LipKenar"
+type = "i32"
+meaning = "lip outline colour, PlayerSkinSavedStruct.LipKenar (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "lip_center_rgb"
+wire = "LipOrta"
+type = "i32"
+meaning = "lip centre colour, PlayerSkinSavedStruct.LipOrta (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_shadow_rgb"
+wire = "EyeShadow"
+type = "i32"
+meaning = "eye shadow colour, PlayerSkinSavedStruct.EyeShadow (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_lash_rgb"
+wire = "EyeLashRgb"
+type = "i32"
+meaning = "eyelash colour, PlayerSkinSavedStruct.EyeLash (ColorToInt); `EyeLash` in the create request"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "morph_hex"
+wire = "MorfArray"
+type = "string"
+meaning = "face morph weights, PlayerSkinSavedStruct.MorfArray, as upper-case hexadecimal (TKMathFunctionLibrary::ArrayFromHexBlob)"
+range = "246 hexadecimal characters = 123 bytes in the official responses"
+
+[[http_object.fields]]
+name = "head_tattoo_image_index"
+wire = "TattoImageIdxHead"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.TattoImageIdxHead"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "tattoo_rgb"
+wire = "TattoColor"
+type = "i32"
+meaning = "tattoo colour, PlayerSkinSavedStruct.TattoColor (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_rgb"
+wire = "EyeRgb"
+type = "i32"
+meaning = "iris colour, PlayerSkinSavedStruct.EyeRgb (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "mask_scalar"
+wire = "MaskScalar"
+type = "i32"
+meaning = "eyelash scale times 10, PlayerSkinSavedStruct.MaskScalar"
+unit = "tenths"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "fade_distance"
+wire = "FadeDistance"
+type = "i32"
+meaning = "eyelash distance times 10, PlayerSkinSavedStruct.FadeDistance"
+unit = "tenths"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "clan_id"
+wire = "Clan"
+type = "i32"
+meaning = "clan id of the character, -1 without a clan"
+unit = "id"
+range = "-1 (no clan) or 1..=2147483647"
+
+[[http_object.fields]]
+name = "zone_name"
+wire = "ZoneName"
+type = "string"
+meaning = "display name of the zone the character is in, for example `DeathValley 1`"
+
+[[http_object.fields]]
+name = "equipped_items"
+wire = "items"
+type = "list:EquippedItem"
+meaning = "the equipped items shown on the character in the selection screen"
+
+[[http_object.fields]]
+name = "ticket"
+wire = "token"
+type = "string"
+meaning = "character ticket: a JWT the client sends back as `ticket` of POST /select-character (prototype logs/server_fullproxy2.log:175,191: the request ticket starts with the cut token); claims of /login plus clan_id, character_id, level, zoneId, server_id (login-http-api.js:783-818)"
+secret = true
+
+[[http_object]]
+name = "EquippedItem"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:175 and server_fullproxy3.log:175 (official entries); character-wire.js:378; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:175 (itemNum, slotNumber, in this order, 12 entries))"
+status = "verified"
+
+[[http_object.fields]]
+name = "item_num"
+wire = "itemNum"
+type = "i32"
+meaning = "item number (ITEM table id) of the equipped item"
+unit = "id"
+range = "ITEM table numbers"
+
+[[http_object.fields]]
+name = "slot_number"
+wire = "slotNumber"
+type = "i32"
+meaning = "equipment slot of the item (InventorySlotInfo.SlotNumber, prototype docs/tcp-field-matrix.md)"
+unit = "index"
+range = "equipment slots of InventorySlotInfo"
+
+# ---------------------------------------------------------------------------------------------
+# POST /create-character
+
+[[http_object]]
+name = "CreateCharacterRequest"
+direction = "c2s"
+source = "prototype data/character-creation-rules.json createRequest.fields (UmgSkin2 bytecode SetStringField/SetNumberField/SetIntegerField calls); the request keys were never on the wire: they come from the client Blueprint bytecode as extracted by the prototype, not re-checked here; Task 24 (G-P1-01): the real client request is in prototype logs/server_v251.log:306-327 (the only /create-character body in the logs): all 19 keys, their order and their JSON types match (name, MorfArray and the argb colours as written by the client; serverId, nation, classid as JSON integers; the string form of those three is our decode tolerance, field status guessed)"
+status = "verified"
+note = "Whether the native GatedJsonRequest adds anything to the request is open (data/character-creation-rules.json unresolved); the Blueprint keys are complete."
+
+[[http_object.fields]]
+name = "name"
+wire = "name"
+type = "string"
+max_len = 80
+meaning = "character name typed by the player (the client allows 3 to 20 characters; 80 bytes hold 20 characters of UTF-8)"
+
+[[http_object.fields]]
+name = "server_id"
+wire = "serverId"
+type = "string_or_number"
+status = "guessed"
+max_len = 32
+meaning = "MMOInstance.ServerId of the chosen server (VaRest SetNumberField, a double)"
+unit = "id"
+range = "1..=2147483647; a number or a decimal string"
+
+[[http_object.fields]]
+name = "nation"
+wire = "nation"
+type = "string_or_number"
+status = "guessed"
+max_len = 32
+meaning = "chosen nation, MMOInstance.SelectNation: 1 Karus, 2 Elmorad (VaRest SetNumberField, a double)"
+unit = "code"
+range = "1..=2"
+
+[[http_object.fields]]
+name = "class_choice"
+wire = "classid"
+type = "string_or_number"
+status = "guessed"
+max_len = 32
+meaning = "chosen class, UmgSkin2.SelectClass (CharacterClass: 0 Warrior, 1 Rogue, 2 Mage, 3 Priest), not an EPlayerClass id (VaRest SetNumberField, a double)"
+unit = "code"
+range = "0..=3 (CharacterClass)"
+
+[[http_object.fields]]
+name = "race"
+wire = "Race"
+type = "i32"
+meaning = "chosen race, PlayerSkinSavedStruct.Race (ClassRace enum value)"
+unit = "code"
+range = "races legal for the nation and class (prototype data/character-creation-rules.json legalCombos)"
+
+[[http_object.fields]]
+name = "skin_color_index"
+wire = "SkinColorIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.SkinColorIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "eye_index"
+wire = "EyeIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.EyeIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "hair_index"
+wire = "HairIndex"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.HairIndex"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "hair_rgb"
+wire = "HairRgb"
+type = "i32"
+meaning = "hair colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "lip_outline_rgb"
+wire = "LipKenar"
+type = "i32"
+meaning = "lip outline colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "lip_center_rgb"
+wire = "LipOrta"
+type = "i32"
+meaning = "lip centre colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_shadow_rgb"
+wire = "EyeShadow"
+type = "i32"
+meaning = "eye shadow colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_lash_rgb"
+wire = "EyeLash"
+type = "i32"
+meaning = "eyelash colour (ColorToInt); `EyeLashRgb` in the character list"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "eye_rgb"
+wire = "EyeRgb"
+type = "i32"
+meaning = "iris colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "tattoo_rgb"
+wire = "TattoColor"
+type = "i32"
+meaning = "tattoo colour (ColorToInt)"
+unit = "argb"
+range = "any i32 (ColorToInt bit pattern)"
+
+[[http_object.fields]]
+name = "morph_hex"
+wire = "MorfArray"
+type = "string"
+max_len = 512
+meaning = "face morph weights as hexadecimal (TKMathFunctionLibrary::ArrayFromHexBlob of PlayerSkinSavedStruct.MorfArray)"
+range = "246 hexadecimal characters = 123 bytes in the one recorded request (prototype logs/server_v251.log:322)"
+
+[[http_object.fields]]
+name = "head_tattoo_image_index"
+wire = "TattoImageIdxHead"
+type = "i32"
+meaning = "PlayerSkinSavedStruct.TattoImageIdxHead"
+unit = "index"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "mask_scalar"
+wire = "MaskScalar"
+type = "i32"
+meaning = "eyelash scale times 10"
+unit = "tenths"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object.fields]]
+name = "fade_distance"
+wire = "FadeDistance"
+type = "i32"
+meaning = "eyelash distance times 10"
+unit = "tenths"
+range = "appearance ranges of prototype data/character-creation-rules.json"
+
+[[http_object]]
+name = "CreateCharacterResponse"
+direction = "s2c"
+source = "prototype data/character-creation-rules.json createRequest.response: the client reads only `type` (== success) and `message`, then requests the character list again"
+status = "guessed"
+note = "No official response was recorded; these are the keys the client reads."
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome; `success` (compared case-sensitively by the client)"
+range = "success"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "Turkish text the client shows to the player"
+
+# ---------------------------------------------------------------------------------------------
+# POST /select-character
+
+[[http_object]]
+name = "SelectCharacterRequest"
+direction = "c2s"
+source = "prototype logs/server_fullproxy2.log:191 and 9 further logged requests: always exactly this key; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:191 and server_fullproxy3.log:191 (golden /select-character c2s, 7 requests))"
+status = "verified"
+
+[[http_object.fields]]
+name = "ticket"
+wire = "ticket"
+type = "string"
+max_len = 2048
+meaning = "the `token` of the chosen CharacterListEntry, sent back unchanged"
+secret = true
+range = "about 780 characters in the logged requests"
+
+[[http_object]]
+name = "SelectCharacterResponse"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:193 and server_fullproxy3.log:193 (official responses, the same 8 keys in this order); Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:193 and server_fullproxy3.log:193 (the same 8 keys in this order; golden /select-character s2c))"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome; `success`"
+range = "success"
+
+[[http_object.fields]]
+name = "character_id"
+wire = "character_id"
+type = "i32"
+meaning = "id of the selected character"
+unit = "id"
+range = "1..=2147483647"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "Turkish loading text, `Lütfen bekleyiniz, <zone name> giriş yapılıyor..`"
+
+[[http_object.fields]]
+name = "zone_number"
+wire = "m_nZoneNumber"
+type = "i32"
+meaning = "number of the zone the character enters (for example 6000)"
+unit = "id"
+range = "zone numbers (6000 observed)"
+
+[[http_object.fields]]
+name = "zone_name"
+wire = "ZoneName"
+type = "string"
+meaning = "display name of the zone, for example `DeathValley 1`"
+
+[[http_object.fields]]
+name = "zone_address"
+wire = "ZoneIP"
+type = "string"
+meaning = "IPv4 address of the zone server the client connects to"
+
+[[http_object.fields]]
+name = "zone_port"
+wire = "ZonePort"
+type = "i32"
+meaning = "UDP port of the zone server; the client connects to TCP at this port + 20000 (prototype docs/pcap-all-ports-inventory.md B.3.3)"
+unit = "port"
+range = "1..=45535"
+
+[[http_object.fields]]
+name = "zone_level"
+wire = "ZoneNamePacket"
+type = "string"
+meaning = "name of the level package the client loads, for example `L_IsleOfConquest_Revize`"
+
+# ---------------------------------------------------------------------------------------------
+# POST /logout
+
+[[http_object]]
+name = "LogoutRequest"
+direction = "c2s"
+source = "prototype docs/pcap-c2s-parser-spec.md D.2: never sent by the client in a logged session; login-http-api.js:623 reads no key"
+status = "guessed"
+note = "Keys the client might send are ignored."
+
+[[http_object]]
+name = "LogoutResponse"
+direction = "s2c"
+source = "prototype login-http-api.js:623-625; the keys the client reads in every other response (type, message)"
+status = "guessed"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome; `success`"
+range = "success"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "text for the player"
+
+
+# ---------------------------------------------------------------------------------------------
+# Token claims: the JSON payloads of the three JSON Web Tokens (decision K123). Names, order and
+# JSON types from the official tokens; values are never copied from the logs (R-SEC-1). s2c: the
+# server writes them; reading one back refuses unknown keys, so no kind passes for another.
+
+[[http_object]]
+name = "PreLoginTicketClaims"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:128,141,145 and server_fullproxy3.log:128,141,145 (official pre-login tickets: these 4 claims in this order); Task 42; Task 39 (K123), the Task 24 rule (G-P1-01): every claim name, its position and its JSON type compared with the official tokens of both captures"
+status = "verified"
+note = "The payload of the `ticket` of /pre-login. Signed with HS256 and a key derived from one secret the server draws at start, one key per token kind (K123); the client does not verify the signature (catalog/http/facts.toml http.jwt.byte_exact_required)."
+
+[[http_object.fields]]
+name = "username"
+wire = "username"
+type = "string"
+meaning = "the name /pre-login was called with; /login must name the same account (ASCII case ignored)"
+value_source = "the `username` of the /pre-login request"
+
+[[http_object.fields]]
+name = "ip"
+wire = "ip"
+type = "string"
+meaning = "the client's address and port as the server saw them"
+sensitive = true
+range = "`a.b.c.d:port`"
+value_source = "the /pre-login peer address; a peer inside the LAN is written as game.game_server.lan_public_ip with the peer's port (Task 42, guessed)"
+
+[[http_object.fields]]
+name = "exp"
+wire = "exp"
+type = "i64"
+meaning = "expires at"
+unit = "Unix seconds"
+range = "iat + 50 in every official ticket"
+value_source = "iat + ro-login config::PRE_LOGIN_TICKET_TTL_S"
+
+[[http_object.fields]]
+name = "iat"
+wire = "iat"
+type = "i64"
+meaning = "issued at"
+unit = "Unix seconds"
+value_source = "the server clock"
+
+[[http_object]]
+name = "SessionTokenClaims"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:147,154,167,185 and server_fullproxy3.log:147,154,167,185 (official session tokens: these 13 claims in this order, the same JSON types); docs/PROTOCOL-SPEC.md 2.4; Task 39 (K123), the Task 24 rule (G-P1-01): every claim name, its position and its JSON type compared with the official tokens of both captures"
+status = "verified"
+note = "The payload of the `token` of /login, sent back as the Authorization header. Signed with HS256 and a key derived from one secret the server draws at start, one key per token kind (K123); the client does not verify the signature (catalog/http/facts.toml http.jwt.byte_exact_required). No `kind` claim (K123): the official token has none."
+
+[[http_object.fields]]
+name = "user_id"
+wire = "user_id"
+type = "i32"
+meaning = "the account id (`userid` of /login)"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.account.account_id"
+
+[[http_object.fields]]
+name = "username"
+wire = "username"
+type = "string"
+meaning = "the login name (`accountName` of /login)"
+value_source = "game.account.login_name"
+
+[[http_object.fields]]
+name = "email"
+wire = "email"
+type = "string"
+meaning = "the account's e-mail address"
+sensitive = true
+range = "an e-mail address in both official tokens, not derived from the login name"
+value_source = "game.account.email (K123); an empty string while the column is NULL (guessed)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "ip"
+wire = "ip"
+type = "string"
+meaning = "the client's address and port as the server saw them, `a.b.c.d:port` (the shape of the pre-login ticket's `ip`)"
+sensitive = true
+range = "`a.b.c.d:port`"
+value_source = "the /login peer address; a peer inside the LAN is written as game.game_server.lan_public_ip with the peer's port (Task 42, guessed)"
+
+[[http_object.fields]]
+name = "security"
+wire = "security"
+type = "string"
+meaning = "the account's two-factor login state: the /login `redirect` value \"security\" opens the client's two-factor screen; empty = authorized without one"
+range = "empty in every official token"
+value_source = "catalog/http/facts.toml http.token.security (empty; no two-factor login, K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim; the meaning follows from the /login redirect \"security\" (prototype docs/post-login-flow-live-findings.md:24)."
+
+[[http_object.fields]]
+name = "motherboard"
+wire = "motherboard"
+type = "string"
+meaning = "hardware id of the client machine (`motherboard` of /login)"
+sensitive = true
+range = "36 characters (a UUID) in every official token"
+value_source = "the `motherboard` key of the /login request"
+
+[[http_object.fields]]
+name = "is_login"
+wire = "is_login"
+type = "bool"
+meaning = "the token belongs to a logged-in account"
+range = "true in every official token"
+value_source = "catalog/http/facts.toml http.token.is_login (K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "mobile_login"
+wire = "mobile_login"
+type = "i32"
+meaning = "whether the login came from the mobile application (0 = the game client)"
+unit = "flag"
+range = "0 in every official token"
+value_source = "catalog/http/facts.toml http.token.mobile_login (K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "session_key"
+wire = "session_key"
+type = "string"
+meaning = "the session key World issued (`sessionkey` of /login)"
+secret = true
+range = "20 characters"
+value_source = "World's login session"
+
+[[http_object.fields]]
+name = "sub"
+wire = "sub"
+type = "string"
+meaning = "subject: a stable identifier of the account in UUID form (equal in both official logins of one account and in its character tickets)"
+sensitive = true
+range = "36 characters, UUID form"
+value_source = "game.account.sub, a random UUID drawn when the account is created (K123, guessed)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim; the official value is not an RFC 4122 UUIDv5 of the name or the id."
+
+[[http_object.fields]]
+name = "preferred_username"
+wire = "preferred_username"
+type = "string"
+meaning = "the login name again (equal to `username` in every official token)"
+value_source = "game.account.login_name"
+
+[[http_object.fields]]
+name = "exp"
+wire = "exp"
+type = "i64"
+meaning = "expires at"
+unit = "Unix seconds"
+range = "iat + 7200 in every official token"
+value_source = "iat + login.session_ttl_s"
+
+[[http_object.fields]]
+name = "iat"
+wire = "iat"
+type = "i64"
+meaning = "issued at"
+unit = "Unix seconds"
+value_source = "the server clock"
+
+[[http_object]]
+name = "CharacterTicketClaims"
+direction = "s2c"
+source = "prototype logs/server_fullproxy2.log:189,191 and server_fullproxy3.log:189,191 (official character tickets: the 13 session claims, then these 6, in this order); login-http-api.js:783-818; Task 39 (K123), the Task 24 rule (G-P1-01): every claim name, its position and its JSON type compared with the official tokens of both captures"
+status = "verified"
+note = "The payload of a CharacterListEntry `token`, sent back as `ticket` of /select-character. Signed with HS256 and a key derived from one secret the server draws at start, one key per token kind (K123); the client does not verify the signature (catalog/http/facts.toml http.jwt.byte_exact_required)."
+
+[[http_object.fields]]
+name = "user_id"
+wire = "user_id"
+type = "i32"
+meaning = "the account id (`userid` of /login)"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.account.account_id"
+
+[[http_object.fields]]
+name = "username"
+wire = "username"
+type = "string"
+meaning = "the login name (`accountName` of /login)"
+value_source = "game.account.login_name"
+
+[[http_object.fields]]
+name = "email"
+wire = "email"
+type = "string"
+meaning = "the account's e-mail address"
+sensitive = true
+range = "an e-mail address in both official tokens, not derived from the login name"
+value_source = "game.account.email (K123); an empty string while the column is NULL (guessed)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "ip"
+wire = "ip"
+type = "string"
+meaning = "the client's address and port as the server saw them, `a.b.c.d:port` (the shape of the pre-login ticket's `ip`)"
+sensitive = true
+range = "`a.b.c.d:port`"
+value_source = "the /login peer address; a peer inside the LAN is written as game.game_server.lan_public_ip with the peer's port (Task 42, guessed)"
+
+[[http_object.fields]]
+name = "security"
+wire = "security"
+type = "string"
+meaning = "the account's two-factor login state: the /login `redirect` value \"security\" opens the client's two-factor screen; empty = authorized without one"
+range = "empty in every official token"
+value_source = "catalog/http/facts.toml http.token.security (empty; no two-factor login, K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim; the meaning follows from the /login redirect \"security\" (prototype docs/post-login-flow-live-findings.md:24)."
+
+[[http_object.fields]]
+name = "motherboard"
+wire = "motherboard"
+type = "string"
+meaning = "hardware id of the client machine (`motherboard` of /login)"
+sensitive = true
+range = "36 characters (a UUID) in every official token"
+value_source = "the `motherboard` key of the /login request"
+
+[[http_object.fields]]
+name = "is_login"
+wire = "is_login"
+type = "bool"
+meaning = "the token belongs to a logged-in account"
+range = "true in every official token"
+value_source = "catalog/http/facts.toml http.token.is_login (K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "mobile_login"
+wire = "mobile_login"
+type = "i32"
+meaning = "whether the login came from the mobile application (0 = the game client)"
+unit = "flag"
+range = "0 in every official token"
+value_source = "catalog/http/facts.toml http.token.mobile_login (K123)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "session_key"
+wire = "session_key"
+type = "string"
+meaning = "the session key World issued (`sessionkey` of /login)"
+secret = true
+range = "20 characters"
+value_source = "World's login session"
+
+[[http_object.fields]]
+name = "sub"
+wire = "sub"
+type = "string"
+meaning = "subject: a stable identifier of the account in UUID form (equal in both official logins of one account and in its character tickets)"
+sensitive = true
+range = "36 characters, UUID form"
+value_source = "game.account.sub, a random UUID drawn when the account is created (K123, guessed)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim; the official value is not an RFC 4122 UUIDv5 of the name or the id."
+
+[[http_object.fields]]
+name = "preferred_username"
+wire = "preferred_username"
+type = "string"
+meaning = "the login name again (equal to `username` in every official token)"
+value_source = "game.account.login_name"
+
+[[http_object.fields]]
+name = "exp"
+wire = "exp"
+type = "i64"
+meaning = "expires at"
+unit = "Unix seconds"
+range = "iat + 7200 in every official token"
+value_source = "iat + login.session_ttl_s"
+
+[[http_object.fields]]
+name = "iat"
+wire = "iat"
+type = "i64"
+meaning = "issued at"
+unit = "Unix seconds"
+value_source = "the server clock"
+
+[[http_object.fields]]
+name = "clan_id"
+wire = "clan_id"
+type = "i32"
+meaning = "the character's clan; -1 without a clan"
+unit = "id"
+range = "-1 or a clan id"
+value_source = "catalog/http/facts.toml http.characters.no_clan (Phase 1 has no clans)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "character_id"
+wire = "character_id"
+type = "i32"
+meaning = "the character the ticket selects"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.character.character_id"
+
+[[http_object.fields]]
+name = "level"
+wire = "level"
+type = "i32"
+meaning = "the character's level"
+unit = "level"
+range = "1..=85"
+value_source = "game.character.level"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "zone_id"
+wire = "zoneId"
+type = "i32"
+meaning = "the zone number the character is in"
+unit = "id"
+range = "zone numbers"
+value_source = "game.character.zone_id"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "server_id"
+wire = "server_id"
+type = "i32"
+meaning = "the server the list was asked for (`serverId` of /characters)"
+unit = "id"
+range = "1..=2147483647"
+value_source = "game.game_server.game_server_id of this process (K116)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."
+
+[[http_object.fields]]
+name = "world_route"
+wire = "world_route"
+type = "string"
+meaning = "route of the character into the world instance; the client does not read it (meaning not decoded)"
+sensitive = true
+range = "64 lower-case hexadecimal characters; differs between the two captured tickets (another character and session)"
+value_source = "game.character.world_route: 32 random bytes as lower-case hexadecimal, drawn per character and instance and stored with it; a new one when the character's stored zone at list time differs from the zone it was drawn for (K123, guessed)"
+status = "guessed"
+note = "peer static Blueprint research 2026-12-10: the client reads only the top-level keys of the /login response and re-sends the token verbatim; no Blueprint literal names this claim."

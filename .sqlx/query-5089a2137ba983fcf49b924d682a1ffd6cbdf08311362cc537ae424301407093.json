@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT profession_asset, level, minimum_experience, maximum_experience FROM content.profession_level ORDER BY profession_asset, level",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profession_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.profession_level",
+            "name": "profession_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.profession_level",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "minimum_experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.profession_level",
+            "name": "minimum_experience"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "maximum_experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.profession_level",
+            "name": "maximum_experience"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5089a2137ba983fcf49b924d682a1ffd6cbdf08311362cc537ae424301407093"
+}

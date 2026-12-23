@@ -1,0 +1,111 @@
+# COMMENT ON TABLE content.magic_type_9: Rise: MAGIC_TYPE9; invisibility and detection of invisible players
+target = "content.magic_type_9"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE9.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE9) and SDK struct MAGIC_TYPE9; meanings in docs/data/tables/magic_type_9.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE9.jsonl"
+table = "MAGIC_TYPE9"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "valid_group"
+source = "ValidGroup"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "nation_change"
+source = "NationChange"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "monster_id"
+source = "MonsterNum"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "target_change"
+source = "TargetChange"
+ty = "integer"
+status = "guessed"
+basis = "grouping only"
+
+[[column]]
+target = "state_change"
+source = "StateChange"
+ty = "integer"
+note = "enum unresolved"
+
+[[column]]
+target = "radius"
+source = "Radius"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "the two skills use different units or meanings"
+
+[[column]]
+target = "hit_rate"
+source = "Hitrate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "duration_seconds"
+source = "Duration"
+ty = "integer"
+unit = "sec"
+
+[[column]]
+target = "additional_damage"
+source = "AddDamage"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+[[column]]
+target = "vision"
+source = "Vision"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "value only"
+
+[[column]]
+target = "required_item_id"
+source = "NeedItem"
+ty = "integer"
+status = "guessed"
+basis = "constant"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

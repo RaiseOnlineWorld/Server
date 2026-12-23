@@ -1,0 +1,254 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT race, nation, character_class, class, strength, stamina, dexterity, intelligence, charisma, stat_points, stat_status, maximum_health, maximum_mana, vital_status, zone_id, position_x, position_y, position_z, rotation_yaw, random_radius FROM content.class_start ORDER BY race",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "race",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "character_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "character_class"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "class"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "strength",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "strength"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "stamina",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "dexterity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "intelligence",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "intelligence"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "charisma",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "stat_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "stat_points"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "stat_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "stat_status"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "maximum_health",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "maximum_health"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "maximum_mana",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "maximum_mana"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "vital_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "vital_status"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "position_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "position_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "position_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "rotation_yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "random_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.class_start",
+            "name": "random_radius"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7bb98400b39df7780e1f4a08e52fc98e2102d877e929eb36555447910ebb9e8a"
+}

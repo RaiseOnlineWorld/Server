@@ -1,0 +1,99 @@
+{
+ "generated_by": "scripts/build_c2s_rpc_registry.js",
+ "note": "Every client→server RPC (NetServer) of every replicated class in data/class-net-field-tables.json, with decoded example payloads from pcap and live emulator captures. Consumed by server/components/c2s-rpc-registry.js.",
+ "rpcs": [
+  {
+   "key": "MMOPlayerController_C.ServerAcknowledgePossession",
+   "class": "MMOPlayerController_C",
+   "declaredIn": "PlayerController",
+   "name": "ServerAcknowledgePossession",
+   "fieldIndex": 68,
+   "reliable": true,
+   "flags": "0x80220CC2",
+   "params": [
+    {
+     "name": "P",
+     "type": "ObjectProperty"
+    }
+   ],
+   "semantic": "APlayerController::AcknowledgePossession(P) → ServerAcknowledgePossession(P): client confirms it possessed P; server sets AcknowledgedPawn (PlayerController.cpp L938)",
+   "status": "implemented",
+   "handler": "zone-udp-server: records acknowledgedPawnGuid (stops ClientRetryClientRestart)"
+  },
+  {
+   "key": "ModularPlayerCharacter_C.ServerTradeGold",
+   "class": "ModularPlayerCharacter_C",
+   "declaredIn": "MMO_Native_Player",
+   "name": "ServerTradeGold",
+   "fieldIndex": 157,
+   "reliable": false,
+   "flags": "0x80220C40",
+   "params": [
+    {
+     "name": "newExchangeGold",
+     "type": "UInt64Property"
+    }
+   ],
+   "semantic": null,
+   "status": "implemented",
+   "handler": "rpc-interaction-handlers.js: ServerTradeGold (field-level handler + inline reply)"
+  },
+  {
+   "key": "ModularPlayerCharacter_C.GetServerQuest",
+   "class": "ModularPlayerCharacter_C",
+   "declaredIn": "MMOPlayerCharacter_C",
+   "name": "GetServerQuest",
+   "fieldIndex": 205,
+   "reliable": true,
+   "flags": "0xC2000C0",
+   "params": [],
+   "semantic": "MMOPlayerCharacter_C Blueprint server event: client asks for its quest, animal, craft and skill-quest state",
+   "status": "implemented",
+   "handler": "pc-rpc-plan REPLIES"
+  },
+  {
+   "key": "ModularPlayerCharacter_C.SendServerTradeTarget",
+   "class": "ModularPlayerCharacter_C",
+   "declaredIn": "MMOPlayerCharacter_C",
+   "name": "SendServerTradeTarget",
+   "fieldIndex": 228,
+   "reliable": true,
+   "flags": "0xC2000C0",
+   "params": [
+    {
+     "name": "TradeTargetPlayer",
+     "type": "ObjectProperty"
+    },
+    {
+     "name": "TradeType",
+     "type": "EnumProperty"
+    }
+   ],
+   "semantic": null,
+   "status": "implemented",
+   "handler": "rpc-interaction-handlers.js: SendServerTradeTarget (field-level handler + inline reply)"
+  },
+  {
+   "key": "ModularPlayerCharacter_C.ServerHideHelmet",
+   "class": "ModularPlayerCharacter_C",
+   "declaredIn": "ModularPlayerCharacter_C",
+   "name": "ServerHideHelmet",
+   "fieldIndex": 301,
+   "reliable": false,
+   "flags": "0xC200040",
+   "params": [
+    {
+     "name": "ItemId",
+     "type": "IntProperty"
+    },
+    {
+     "name": "SlotItem",
+     "type": "EnumProperty"
+    }
+   ],
+   "semantic": "ModularPlayerCharacter_C server RPC (SyncHelmetToServer): client reports whether its helmet is shown",
+   "status": "stub",
+   "handler": "stub: c2s-rpc-registry.onInbound logs STUB ModularPlayerCharacter_C.ServerHideHelmet"
+  }
+ ]
+}

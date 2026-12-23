@@ -1,0 +1,12 @@
+[[opcode]]
+id = 0x01
+name = "login"
+group = "login"
+source = "fixture: pcap of build 2026-12-04"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+source = "fixture: pcap of build 2026-12-04"
+status = "verified"
+fields = [{ name = "cipher_trailer", len = { fixed = 8 }, status = "verified" }]

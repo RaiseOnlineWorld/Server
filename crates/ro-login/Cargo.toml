@@ -1,0 +1,56 @@
+[package]
+name = "ro-login"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ro-util = { workspace = true, features = ["stream"] }
+ro-db = { workspace = true }
+ro-protocol = { workspace = true }
+# Zone display names of the character list.
+ro-content = { workspace = true }
+axum = { workspace = true }
+hyper-util = { workspace = true }
+# `fs`: the web shop reads its pictures from disk.
+tokio = { workspace = true, features = ["fs"] }
+# `io`: a file as a stream of chunks.
+tokio-util = { workspace = true, features = ["io"] }
+rustls = { workspace = true }
+tokio-rustls = { workspace = true }
+# HS256 of the login tokens (hand-signed: the expiry is checked with the injected clock, R-ARCH-8).
+hmac = { workspace = true }
+sha2 = { workspace = true }
+# One signing key per token kind, derived from the secret drawn at start (K123).
+hkdf = { workspace = true }
+base64 = { workspace = true }
+# token2/token3 and the pre-login ticket key come from the injected RNG (R-ARCH-8).
+rand = { workspace = true }
+jiff = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# The web shop's host dispatch on the login listener sends a request to the shop's router (Task 28).
+tower = { workspace = true }
+
+[dev-dependencies]
+ro-db = { workspace = true, features = ["test-support"] }
+ro-content = { workspace = true, features = ["test-support"] }
+# A seeded CSPRNG for the tests.
+rand = { workspace = true, features = ["std_rng"] }
+tokio = { workspace = true, features = ["io-util", "test-util"] }
+# Captures the log lines to prove no password, token or session key is logged (R-SEC-1).
+tracing-subscriber = { workspace = true }
+rcgen = { workspace = true }
+reqwest = { workspace = true }
+tempfile = { workspace = true }
+glam = { workspace = true }
+# Reads and changes rows directly in the database test (api_db.rs).
+sqlx = { workspace = true }
+# A request body that never ends (request timeout test).
+futures = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,139 @@
+[[opcode]]
+id = 0x04
+name = "compressed"
+group = "system"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "s2c"
+name = "compressed_message"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "uncompressed_length"
+type = "u16"
+unit = "bytes"
+
+[[opcode.sub_opcodes.fields]]
+name = "compressed_block"
+type = "zlib_message"
+len = "rest"
+inflated_len = "uncompressed_length"
+
+[[opcode]]
+id = 0x03
+name = "actor_spawn"
+group = "actor"
+source = "fixture: field matrix"
+status = "verified"
+
+# A counted array of structs with nested members and a condition on a field of the enclosing list.
+[[opcode.sub_opcodes]]
+sub_id = 0x05
+direction = "s2c"
+name = "actor_list"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "entry_count"
+type = "u16"
+
+[[opcode.sub_opcodes.fields]]
+name = "entries"
+type = "array:ActorFullEntry"
+len = { field = "entry_count" }
+
+[[opcode.sub_opcodes.fields.fields]]
+name = "unit_type"
+type = "u8"
+
+[[opcode.sub_opcodes.fields.fields]]
+name = "actor_id"
+type = "u64"
+
+[[opcode.sub_opcodes.fields.fields]]
+name = "character"
+type = "struct:CharacterFullStruct"
+
+[[opcode.sub_opcodes.fields.fields.fields]]
+name = "selector"
+type = "u8"
+
+[[opcode.sub_opcodes.fields.fields.fields]]
+name = "short_name"
+type = "string"
+encoding = "unresolved"
+len = { prefix = "u16" }
+cond = "selector == 1 && unit_type != 1"
+
+[[opcode.sub_opcodes.fields.fields.fields]]
+name = "position_x"
+type = "f64"
+unit = "uu"
+cond = "selector == 0"
+
+# Two layouts with the same sub-opcode and direction, told apart by the first field.
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+when = "spawn_kind != 1"
+name = "actor_spawn_self_compact"
+source = "fixture: field matrix"
+status = "verified"
+fields = [
+    { name = "spawn_kind", type = "u8" },
+    { name = "clan_rank", type = "u8", enum = "ECLANYETKI" },
+    { name = "display_name", type = "fstring" },
+]
+
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+when = "spawn_kind == 1"
+name = "actor_spawn_self_full"
+source = "fixture: field matrix"
+status = "verified"
+fields = [
+    { name = "spawn_kind", type = "u8", const = { int = 1 } },
+    { name = "clan_rank", type = "i32", enum = "ECLANYETKI" },
+    { name = "is_leader", type = "bool8" },
+    { name = "reserved_7", type = "bytes", len = { fixed = 2 }, const = { hex = "a168" }, const_policy = "preserve" },
+    { name = "clan_id", type = "i32", status = "guessed", note = "only seen as -1" },
+]
+
+# The size of the following struct in bytes is a field of its own.
+[[opcode]]
+id = 0x02
+name = "movement"
+group = "movement"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "movement_sync"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "state_len"
+type = "u8"
+unit = "bytes"
+
+[[opcode.sub_opcodes.fields]]
+name = "state"
+type = "struct:SmoothSyncState"
+len = { field = "state_len" }
+
+[[opcode.sub_opcodes.fields.fields]]
+name = "sync_flags"
+type = "u8"
+
+[[opcode.sub_opcodes.fields.fields]]
+name = "position_x"
+type = "f32"
+unit = "uu"
+cond = "sync_flags & 0x01"

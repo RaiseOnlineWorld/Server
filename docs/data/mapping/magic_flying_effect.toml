@@ -1,0 +1,60 @@
+target = "content.magic_flying_effect"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/VFX/DT_FlyVFXInfoDB (row struct FlyVFXInfoDT, SDK); the SDK server form FlyVFXInfoServerDT has exactly Velocity and Life; row key = MAGIC.FlyingEffect (content.magic.flying_effect, 14c)"
+key = ["flying_effect_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/VFX/DT_FlyVFXInfoDB", row_struct = "FlyVFXInfoDT", drop = "FlyParticle|FlyNiagara|FXLocation|FxRotation|FxScale|FlyParticle1|FxLocation1|FxRotation1|FxScale1|FlyParticle2|FXLocation2|FxRotation2|FxScale2|FlyStaticMesh|StaticMeshLocation|StaticMeshRotation|StaticMeshScale|FlySkeletonMesh|FxFlySlot=particle, mesh, transform and start socket of the projectile, client rendering only" }
+
+[[column]]
+target = "flying_effect_id"
+source = "_row"
+ty = "integer"
+convert = "str_to_int"
+note = "row key; content.magic.flying_effect refers to it (54 of 56 rows used by 191 skills)"
+
+[[column]]
+target = "skill_name"
+source = "SkillName"
+ty = "text"
+note = "FText source string; designer label (FireBall, snowball, ...)"
+
+[[column]]
+target = "velocity_x"
+source = "Velocity.X"
+ty = "double precision"
+unit = "unresolved"
+note = "FVector (double in UE5); 2400..5555; guessed UE units per second along the flight direction"
+
+[[column]]
+target = "velocity_y"
+source = "Velocity.Y"
+ty = "double precision"
+unit = "unresolved"
+note = "0 in every row"
+
+[[column]]
+target = "velocity_z"
+source = "Velocity.Z"
+ty = "double precision"
+unit = "unresolved"
+note = "0 in every row"
+
+[[column]]
+target = "life"
+source = "Life"
+ty = "real"
+unit = "unresolved"
+note = "SDK float; 5, 6 or 20; guessed maximum flight time in seconds"
+
+[[column]]
+target = "fly_sleep"
+source = "FlySleep"
+ty = "real"
+unit = "unresolved"
+status = "guessed"
+basis = "SDK float, not in FlyVFXInfoServerDT; 1.5 in 2 rows, else 0; guessed delay before the projectile starts"

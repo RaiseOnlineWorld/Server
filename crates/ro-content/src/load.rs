@@ -1,0 +1,234 @@
+//! Loading the content from the database: every table in one read-only `REPEATABLE READ` transaction,
+//! so a concurrent import is either seen whole or not at all. Fixed-text SQL through `query!` (K81).
+
+use glam::Vec3;
+use ro_db::PgPool;
+use ro_util::ClientBuild;
+use sqlx::{PgConnection, Postgres, Transaction};
+
+use crate::character::{ClassTable, LinearColor};
+use crate::character_new::check_start_templates;
+use crate::drop::check_references;
+use crate::shop::check_sell_back;
+use crate::zone::ZoneTable;
+use crate::{Content, ContentError, InvalidValue, ValueStatus};
+
+mod ai;
+mod anvil;
+mod awake;
+mod cash_shop;
+mod character;
+mod drops;
+mod fishing;
+mod gear;
+mod item_service;
+mod items;
+mod magic;
+mod magic_correction;
+mod mechanic;
+mod npc;
+mod npc_stat;
+mod premium;
+mod profession;
+mod skill_area;
+mod spawn;
+mod swing_skill;
+mod upgrade;
+mod world;
+
+use character::{read_appearance, read_classes, read_levels, read_start_templates};
+use drops::{read_chests, read_drop_limits, read_drops};
+use items::{read_items, read_mounts, read_pets, read_shops};
+use npc::read_npcs;
+use premium::read_premiums;
+use world::{read_channel_rules, read_gates, read_zones};
+
+/// Loads all content in one `REPEATABLE READ`, read-only transaction. Fails if nothing was imported,
+/// if a value lies outside its enum or status set, if a class start names a zone that
+/// `content.zone_definition` does not hold, or if a start-template row breaks a rule of its table
+/// document (K101).
+pub async fn load_content(pool: &PgPool) -> Result<Content, ContentError> {
+    let mut tx: Transaction<'_, Postgres> = pool.begin().await?;
+    // runtime: transaction control (K81)
+    sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        .execute(&mut *tx)
+        .await?;
+    let content = read_all(&mut tx).await?;
+    tx.commit().await?;
+    Ok(content)
+}
+
+async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
+    let build = read_build(conn).await?;
+    let zones = read_zones(conn).await?;
+    let gates = read_gates(conn, &zones).await?;
+    let premiums = read_premiums(conn).await?;
+    let (magic, magic_triggers, skill_tree) = magic::read_magic(conn).await?;
+    let items = read_items(conn).await?;
+    let upgrades = upgrade::read_upgrades(conn, &items).await?;
+    let content = Content {
+        classes: read_classes(conn).await?,
+        levels: read_levels(conn).await?,
+        awake: awake::read_awake(conn).await?,
+        zones,
+        channel_rules: read_channel_rules(conn).await?,
+        gates,
+        npcs: read_npcs(conn).await?,
+        items,
+        item_services: item_service::read_item_services(conn).await?,
+        professions: profession::read_professions(conn).await?,
+        fishing: fishing::read_fishing(conn).await?,
+        shops: read_shops(conn, premiums.highest_sell_percent()).await?,
+        drops: read_drops(conn).await?,
+        drop_limits: read_drop_limits(conn).await?,
+        chests: read_chests(conn).await?,
+        appearance: read_appearance(conn).await?,
+        start_templates: read_start_templates(conn).await?,
+        mounts: read_mounts(conn).await?,
+        pets: read_pets(conn).await?,
+        premiums,
+        magic,
+        magic_triggers,
+        skill_tree,
+        npc_stats: npc_stat::read_npc_stats(conn).await?,
+        swing_skills: swing_skill::read_swing_skills(conn).await?,
+        spawns: spawn::read_spawns(conn).await?,
+        ai: ai::read_ai_profiles(conn).await?,
+        mechanics: mechanic::read_mechanics(conn).await?,
+        class_reduce: mechanic::read_class_reduce(conn).await?,
+        bonus_limits: mechanic::read_bonus_limits(conn).await?,
+        set_bonuses: gear::read_set_bonuses(conn).await?,
+        rune_scores: gear::read_rune_scores(conn).await?,
+        title_bonuses: gear::read_title_bonuses(conn).await?,
+        upgrades,
+        anvils: anvil::read_anvils(conn).await?,
+        cash_shop: cash_shop::read_cash_shop(conn).await?,
+        skill_areas: skill_area::read_skill_areas(conn).await?,
+        build,
+        // The grids are files, not tables: the server's boot reads them (Phase 4 Task 4b).
+        ground: crate::GroundGrids::new(),
+    };
+    check_start_zones(&content.classes, &content.zones)?;
+    check_start_templates(&content.classes, &content.items, &content.start_templates)?;
+    check_sell_back(&content.shops, &content.items)?;
+    check_references(
+        &content.items,
+        &content.zones,
+        &content.drops,
+        &content.drop_limits,
+        &content.chests,
+    )?;
+    Ok(content)
+}
+
+/// `class_start.zone_id -> zone_definition` is not a foreign key (an imported table must not depend on
+/// a server-owned one); class_start.md section 3 makes the loader check it.
+pub(crate) fn check_start_zones(
+    classes: &ClassTable,
+    zones: &ZoneTable,
+) -> Result<(), ContentError> {
+    for start in classes.starts() {
+        if zones.definition(start.zone_id).is_none() {
+            return Err(ContentError::UnknownStartZone {
+                race: i32::from(u8::from(start.race)),
+                zone_id: start.zone_id.0,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// A stored double coordinate as the server's f32 (spec 6.4: f32 inside the server, ~0.06 uu precision
+/// at 10 km; f64 only at the wire conversion). Rounds to the nearest f32.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "the narrowing to f32 is the intended precision of server coordinates (spec 6.4)"
+)]
+fn coordinate(value: f64) -> f32 {
+    value as f32
+}
+
+fn vector(x: f64, y: f64, z: f64) -> Vec3 {
+    Vec3::new(coordinate(x), coordinate(y), coordinate(z))
+}
+
+/// The four channels of a stored colour: all present (a skin colour) or all null (an asset option).
+fn linear_color(
+    red: Option<f32>,
+    green: Option<f32>,
+    blue: Option<f32>,
+    alpha: Option<f32>,
+) -> Result<Option<LinearColor>, ContentError> {
+    match (red, green, blue, alpha) {
+        (Some(red), Some(green), Some(blue), Some(alpha)) => Ok(Some(LinearColor {
+            red,
+            green,
+            blue,
+            alpha,
+        })),
+        (None, None, None, None) => Ok(None),
+        _ => Err(ContentError::InvalidValue {
+            table: "race_appearance_option",
+            column: "color_red",
+            value: InvalidValue::Text("a colour with some channels null".to_owned()),
+        }),
+    }
+}
+
+/// Converts a stored number to a catalog enum (`#[repr(u8)]`, `TryFrom<u8>`).
+fn enum_value<E: TryFrom<u8>>(
+    table: &'static str,
+    column: &'static str,
+    value: impl Into<i64>,
+) -> Result<E, ContentError> {
+    let value: i64 = value.into();
+    u8::try_from(value)
+        .ok()
+        .and_then(|byte| E::try_from(byte).ok())
+        .ok_or(ContentError::InvalidValue {
+            table,
+            column,
+            value: InvalidValue::Number(value),
+        })
+}
+
+fn status(
+    table: &'static str,
+    column: &'static str,
+    text: &str,
+) -> Result<ValueStatus, ContentError> {
+    ValueStatus::parse(text).ok_or_else(|| invalid_text(table, column, text))
+}
+
+fn invalid_text(table: &'static str, column: &'static str, text: &str) -> ContentError {
+    ContentError::InvalidValue {
+        table,
+        column,
+        value: InvalidValue::Text(text.to_owned()),
+    }
+}
+
+/// A stored count or amount as `u32`; a negative number is refused.
+fn unsigned(
+    table: &'static str,
+    column: &'static str,
+    value: impl Into<i64>,
+) -> Result<u32, ContentError> {
+    let value: i64 = value.into();
+    u32::try_from(value).map_err(|_| ContentError::InvalidValue {
+        table,
+        column,
+        value: InvalidValue::Number(value),
+    })
+}
+
+async fn read_build(conn: &mut PgConnection) -> Result<ClientBuild, ContentError> {
+    let build = sqlx::query_scalar!("SELECT client_build FROM content.build_info WHERE id = 1")
+        .fetch_optional(&mut *conn)
+        .await?
+        .ok_or(ContentError::NotImported)?;
+    Ok(ClientBuild::new(&build)?)
+}
+
+#[cfg(test)]
+mod tests;

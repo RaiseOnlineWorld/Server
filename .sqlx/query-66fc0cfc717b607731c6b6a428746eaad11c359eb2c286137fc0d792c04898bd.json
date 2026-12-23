@@ -1,0 +1,273 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, map_label,\n               slot_zone_id, position_x, position_y, position_z, yaw, radius, is_enabled, is_map_npc,\n               hide_on_world_map, is_final_boss, is_dungeon, is_swamp_monster,\n               parameters::text AS \"parameters!\", source_reference, row_status, row_basis\n           FROM content.spawn_point",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_object_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_object_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "spawn_group_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "spawn_group_code"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "spawner_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "spawner_class"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "slot_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "map_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "map_label"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "slot_zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "slot_zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "position_x",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "position_y",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "position_z",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "radius",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "radius"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "is_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_map_npc",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_map_npc"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "hide_on_world_map",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "hide_on_world_map"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "is_final_boss",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_final_boss"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "is_dungeon",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_dungeon"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_swamp_monster",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "is_swamp_monster"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "parameters!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "source_reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "source_reference"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "row_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "row_status"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "row_basis",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point",
+            "name": "row_basis"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "66fc0cfc717b607731c6b6a428746eaad11c359eb2c286137fc0d792c04898bd"
+}

@@ -1,0 +1,194 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT recipe_asset, is_active, crafting_type, profession_asset, required_weight, minimum_crafting_level, success_time, time_minutes, is_give_all_reward, gain_crafting_experience, lose_crafting_experience, lose_crafting_type, lose_gold, is_give_all_reward_extra, required_level FROM content.crafting_recipe ORDER BY recipe_asset",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "recipe_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "recipe_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "crafting_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "crafting_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "profession_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "profession_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "required_weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "required_weight"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum_crafting_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "minimum_crafting_level"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "success_time",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "success_time"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "time_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "time_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_give_all_reward",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "is_give_all_reward"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "gain_crafting_experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "gain_crafting_experience"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "lose_crafting_experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "lose_crafting_experience"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "lose_crafting_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "lose_crafting_type"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "lose_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "lose_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_give_all_reward_extra",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "is_give_all_reward_extra"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "required_level",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.crafting_recipe",
+            "name": "required_level"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9b10f52f7edeec433b13490cd759c4e5b572464b675d400a651f6a311e80ea79"
+}

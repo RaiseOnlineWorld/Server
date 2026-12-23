@@ -1,0 +1,581 @@
+//! Exposure validation and the per-request guard. Pure logic, no I/O, so the non-loopback cases
+//! are unit-testable without a second machine.
+
+use crate::AdminError;
+use axum::http::{HeaderMap, StatusCode, header};
+use ipnet::{IpNet, Ipv4Net};
+use sha2::{Digest, Sha256};
+use std::fmt;
+use std::net::{IpAddr, SocketAddr};
+use subtle::ConstantTimeEq;
+
+/// Admin API settings.
+#[derive(Clone)]
+pub struct AdminConfig {
+    /// Address to listen on. Port 0 picks a free port (tests).
+    pub bind: SocketAddr,
+    /// Bearer token. `None`, empty and whitespace-only all mean "no token".
+    pub token: Option<String>,
+    /// Source ranges allowed to reach a non-loopback-exposed API.
+    pub allowed_cidrs: Vec<IpNet>,
+}
+
+impl AdminConfig {
+    /// The token, or `None` when it is absent, empty or whitespace-only.
+    fn effective_token(&self) -> Option<&str> {
+        self.token.as_deref().filter(|t| !t.trim().is_empty())
+    }
+}
+
+impl fmt::Debug for AdminConfig {
+    // The token never appears in Debug output (R-SEC-1).
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AdminConfig")
+            .field("bind", &self.bind)
+            .field("token", &self.effective_token().map(|_| "<redacted>"))
+            .field("allowed_cidrs", &self.allowed_cidrs)
+            .finish()
+    }
+}
+
+/// Rewrites an IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) to plain IPv4.
+pub(crate) fn normalize_ip(ip: IpAddr) -> IpAddr {
+    match ip {
+        IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(ip, IpAddr::V4),
+        IpAddr::V4(_) => ip,
+    }
+}
+
+/// Rewrites a CIDR inside `::ffff:0:0/96` to the equivalent IPv4 CIDR.
+fn normalize_cidr(net: IpNet) -> IpNet {
+    if let IpNet::V6(v6) = net
+        && let Some(v4) = v6.network().to_ipv4_mapped()
+        && let Some(prefix) = v6.prefix_len().checked_sub(96)
+        && let Ok(v4net) = Ipv4Net::new(v4, prefix)
+    {
+        return IpNet::V4(v4net);
+    }
+    net
+}
+
+/// True if the list, after IPv4-mapped normalization and aggregation, contains all of IPv4 or all
+/// of IPv6. This also catches lists such as `0.0.0.0/1` + `128.0.0.0/1`.
+fn covers_everything(cidrs: &[IpNet]) -> bool {
+    let normalized: Vec<IpNet> = cidrs.iter().map(|n| normalize_cidr(*n)).collect();
+    IpNet::aggregate(&normalized)
+        .iter()
+        .any(|n| n.prefix_len() == 0)
+}
+
+/// Decides, right after accept and before any HTTP is read, whether a peer may keep its
+/// connection: loopback, or inside an allowed CIDR. The request guard still checks the token.
+pub fn accept_allowed(peer: IpAddr, cfg: &AdminConfig) -> bool {
+    let peer = normalize_ip(peer);
+    peer.is_loopback()
+        || cfg
+            .allowed_cidrs
+            .iter()
+            .any(|n| normalize_cidr(*n).contains(&peer))
+}
+
+/// Refuses unsafe exposure (R-SEC-2): a `/0` CIDR is never accepted, and a bind outside loopback
+/// (127.0.0.0/8, `::1`, and their IPv4-mapped forms) needs a non-blank token and at least one CIDR.
+pub fn validate_exposure(cfg: &AdminConfig) -> Result<(), AdminError> {
+    if covers_everything(&cfg.allowed_cidrs) {
+        return Err(AdminError::UnsafeBind);
+    }
+    if normalize_ip(cfg.bind.ip()).is_loopback() {
+        return Ok(());
+    }
+    if cfg.effective_token().is_none() || cfg.allowed_cidrs.is_empty() {
+        return Err(AdminError::UnsafeBind);
+    }
+    Ok(())
+}
+
+/// Why a request was refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Denial {
+    /// 403: the request carries an `Origin` header, so it comes from a browser page.
+    Forbidden,
+    /// 401: a non-loopback peer that is outside every CIDR, or has a missing or wrong token. One
+    /// status for all of these, so the answer does not say which part failed.
+    Unauthorized,
+}
+
+impl Denial {
+    /// HTTP status of the refusal.
+    pub fn status(self) -> StatusCode {
+        match self {
+            Denial::Forbidden => StatusCode::FORBIDDEN,
+            Denial::Unauthorized => StatusCode::UNAUTHORIZED,
+        }
+    }
+
+    /// Fixed message for the JSON body.
+    pub fn message(self) -> &'static str {
+        match self {
+            Denial::Forbidden => "forbidden",
+            Denial::Unauthorized => "unauthorized",
+        }
+    }
+}
+
+/// Decides whether a request may proceed. `peer` is the socket peer address, never a header value.
+///
+/// 1. Any `Origin` header: [`Denial::Forbidden`] (browser pages must not drive the API, also on
+///    loopback; the check includes the WebSocket handshake).
+/// 2. Loopback peer: allowed without a token, but only if the request names a local host (DNS
+///    rebinding protection): exactly one `Host` header (HTTP/1.1) and/or the URI authority
+///    (HTTP/2), at least one of them present, each an IP literal or `localhost`, any port.
+///    Anything else is [`Denial::Forbidden`].
+/// 3. Otherwise the peer must be inside an allowed CIDR **and** present the bearer token;
+///    anything else is [`Denial::Unauthorized`]. Both checks always run, and the token is
+///    compared in constant time.
+pub fn check_request(
+    peer: IpAddr,
+    headers: &HeaderMap,
+    uri_authority: Option<&str>,
+    cfg: &AdminConfig,
+) -> Result<(), Denial> {
+    if headers.contains_key(header::ORIGIN) {
+        return Err(Denial::Forbidden);
+    }
+    let peer = normalize_ip(peer);
+    if peer.is_loopback() {
+        return if local_host(headers, uri_authority) {
+            Ok(())
+        } else {
+            Err(Denial::Forbidden)
+        };
+    }
+    let in_cidr = cfg
+        .allowed_cidrs
+        .iter()
+        .any(|n| normalize_cidr(*n).contains(&peer));
+    let token_ok = match (cfg.effective_token(), bearer_token(headers)) {
+        (Some(expected), Some(given)) => tokens_equal(expected, given),
+        _ => false,
+    };
+    if in_cidr & token_ok {
+        Ok(())
+    } else {
+        Err(Denial::Unauthorized)
+    }
+}
+
+/// True if the request names a local host. See [`check_request`].
+fn local_host(headers: &HeaderMap, uri_authority: Option<&str>) -> bool {
+    let mut hosts = headers.get_all(header::HOST).iter();
+    let host = match (hosts.next(), hosts.next()) {
+        (None, _) => None,
+        (Some(one), None) => match one.to_str() {
+            Ok(v) => Some(v),
+            Err(_) => return false,
+        },
+        (Some(_), Some(_)) => return false,
+    };
+    if host.is_none() && uri_authority.is_none() {
+        return false;
+    }
+    host.into_iter()
+        .chain(uri_authority)
+        .all(is_local_authority)
+}
+
+/// `host[:port]` where host is `localhost` (any case), an IPv4 literal or a bracketed IPv6 literal.
+fn is_local_authority(authority: &str) -> bool {
+    let (host_ok, port) = if let Some(rest) = authority.strip_prefix('[') {
+        let Some((inside, after)) = rest.split_once(']') else {
+            return false;
+        };
+        let port = match after.strip_prefix(':') {
+            Some(p) => Some(p),
+            None if after.is_empty() => None,
+            None => return false,
+        };
+        (inside.parse::<std::net::Ipv6Addr>().is_ok(), port)
+    } else {
+        let (host, port) = match authority.rsplit_once(':') {
+            Some((h, p)) => (h, Some(p)),
+            None => (authority, None),
+        };
+        let ok =
+            host.eq_ignore_ascii_case("localhost") || host.parse::<std::net::Ipv4Addr>().is_ok();
+        (ok, port)
+    };
+    let port_ok =
+        port.is_none_or(|p| (1..=5).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit()));
+    host_ok && port_ok
+}
+
+fn bearer_token(headers: &HeaderMap) -> Option<&str> {
+    let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
+    let (scheme, token) = value.split_once(' ')?;
+    scheme
+        .eq_ignore_ascii_case("bearer")
+        .then_some(token.trim())
+}
+
+/// Constant-time comparison. Both sides are hashed first so the length is not leaked either.
+fn tokens_equal(expected: &str, given: &str) -> bool {
+    let a = Sha256::digest(expected.as_bytes());
+    let b = Sha256::digest(given.as_bytes());
+    a.ct_eq(&b).into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderValue;
+
+    fn cfg(bind: &str, token: Option<&str>, cidrs: &[&str]) -> AdminConfig {
+        AdminConfig {
+            bind: bind.parse().unwrap(),
+            token: token.map(str::to_owned),
+            allowed_cidrs: cidrs.iter().map(|c| c.parse().unwrap()).collect(),
+        }
+    }
+
+    fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+        let mut h = HeaderMap::new();
+        for (k, v) in pairs {
+            h.insert(*k, HeaderValue::from_str(v).unwrap());
+        }
+        h
+    }
+
+    fn ip(s: &str) -> IpAddr {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn public_bind_without_token_or_cidr_is_refused() {
+        for (token, cidrs) in [
+            (None, vec![]),
+            (Some("t"), vec![]),
+            (None, vec!["10.0.0.0/8"]),
+            (Some(""), vec!["10.0.0.0/8"]),
+            (Some("   "), vec!["10.0.0.0/8"]),
+        ] {
+            let c = cfg("0.0.0.0:9130", token, &cidrs);
+            assert!(
+                matches!(validate_exposure(&c), Err(AdminError::UnsafeBind)),
+                "{c:?}"
+            );
+        }
+        assert!(validate_exposure(&cfg("0.0.0.0:9130", Some("t"), &["10.0.0.0/8"])).is_ok());
+    }
+
+    #[test]
+    fn loopback_binds_need_nothing() {
+        for bind in [
+            "127.0.0.1:1",
+            "127.9.9.9:1",
+            "[::1]:1",
+            "[::ffff:127.0.0.1]:1",
+        ] {
+            assert!(validate_exposure(&cfg(bind, None, &[])).is_ok(), "{bind}");
+        }
+    }
+
+    #[test]
+    fn mapped_non_loopback_bind_counts_as_public() {
+        let c = cfg("[::ffff:10.0.0.5]:1", None, &[]);
+        assert!(matches!(validate_exposure(&c), Err(AdminError::UnsafeBind)));
+        let c = cfg("[::]:1", None, &[]);
+        assert!(matches!(validate_exposure(&c), Err(AdminError::UnsafeBind)));
+    }
+
+    #[test]
+    fn match_all_cidrs_are_unsafe() {
+        for cidr in ["0.0.0.0/0", "::/0", "::ffff:0.0.0.0/96"] {
+            for bind in ["127.0.0.1:1", "0.0.0.0:1"] {
+                let c = cfg(bind, Some("t"), &[cidr]);
+                assert!(
+                    matches!(validate_exposure(&c), Err(AdminError::UnsafeBind)),
+                    "{bind} {cidr}"
+                );
+            }
+        }
+        // A narrow CIDR is fine.
+        assert!(validate_exposure(&cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"])).is_ok());
+    }
+
+    #[test]
+    fn cidr_lists_that_together_cover_everything_are_unsafe() {
+        let lists: [&[&str]; 8] = [
+            &["0.0.0.0/1", "128.0.0.0/1"],
+            &["::/1", "8000::/1"],
+            &["0.0.0.0/2", "64.0.0.0/2", "128.0.0.0/2", "192.0.0.0/2"],
+            &["::/2", "4000::/2", "8000::/2", "c000::/2"],
+            // Via the IPv4-mapped range.
+            &["::ffff:0.0.0.0/97", "::ffff:128.0.0.0/97"],
+            &["0.0.0.0/1", "::ffff:128.0.0.0/97"],
+            // Mixed: IPv4 halves plus unrelated narrow networks.
+            &["10.0.0.0/8", "0.0.0.0/1", "2001:db8::/32", "128.0.0.0/1"],
+            // Overlapping pieces that still add up to everything.
+            &["0.0.0.0/1", "0.0.0.0/3", "128.0.0.0/1"],
+        ];
+        for list in lists {
+            for bind in ["127.0.0.1:1", "0.0.0.0:1"] {
+                let c = cfg(bind, Some("t"), list);
+                assert!(
+                    matches!(validate_exposure(&c), Err(AdminError::UnsafeBind)),
+                    "{bind} {list:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn legitimate_cidr_lists_still_pass() {
+        let lists: [&[&str]; 5] = [
+            &["10.0.0.0/8"],
+            &["10.0.0.0/8", "192.168.0.0/16", "fd00::/8"],
+            &["0.0.0.0/1"],
+            &["0.0.0.0/2", "64.0.0.0/2", "128.0.0.0/2"],
+            &["::/1", "2001:db8::/32"],
+        ];
+        for list in lists {
+            let c = cfg("0.0.0.0:1", Some("t"), list);
+            assert!(validate_exposure(&c).is_ok(), "{list:?}");
+        }
+    }
+
+    #[test]
+    fn accept_filter_decision() {
+        let c = cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"]);
+        for (peer, expected) in [
+            ("127.0.0.1", true),
+            ("::1", true),
+            ("::ffff:127.0.0.1", true),
+            ("10.1.2.3", true),
+            ("::ffff:10.1.2.3", true),
+            ("11.1.2.3", false),
+            ("203.0.113.9", false),
+            ("2001:db8::1", false),
+        ] {
+            assert_eq!(accept_allowed(ip(peer), &c), expected, "{peer}");
+        }
+        let none = cfg("127.0.0.1:1", None, &[]);
+        assert!(!accept_allowed(ip("10.1.2.3"), &none));
+    }
+
+    #[test]
+    fn debug_never_shows_the_token() {
+        let c = cfg("127.0.0.1:1", Some("super-secret-value"), &[]);
+        let text = format!("{c:?}");
+        assert!(!text.contains("super-secret-value"), "{text}");
+        assert!(text.contains("<redacted>"), "{text}");
+    }
+
+    #[test]
+    fn origin_header_is_refused_even_from_loopback() {
+        let c = cfg("127.0.0.1:1", None, &[]);
+        let h = headers(&[("origin", "http://evil.example"), ("host", "127.0.0.1:1")]);
+        assert_eq!(
+            check_request(ip("127.0.0.1"), &h, None, &c),
+            Err(Denial::Forbidden)
+        );
+        assert_eq!(
+            check_request(ip("::1"), &h, None, &c),
+            Err(Denial::Forbidden)
+        );
+        assert_eq!(
+            check_request(
+                ip("127.0.0.1"),
+                &headers(&[("host", "127.0.0.1:1")]),
+                None,
+                &c
+            ),
+            Ok(())
+        );
+    }
+
+    fn loopback_check(host_headers: &[&str], authority: Option<&str>) -> Result<(), Denial> {
+        let c = cfg("127.0.0.1:1", None, &[]);
+        let mut h = HeaderMap::new();
+        for v in host_headers {
+            h.append("host", HeaderValue::from_str(v).unwrap());
+        }
+        check_request(ip("127.0.0.1"), &h, authority, &c)
+    }
+
+    #[test]
+    fn loopback_accepts_only_ip_literal_or_localhost_hosts() {
+        for ok in [
+            "127.0.0.1:9130",
+            "127.0.0.1",
+            "localhost:9130",
+            "LOCALHOST",
+            "[::1]:9130",
+            "[::1]",
+            "10.1.2.3:80",
+        ] {
+            assert_eq!(loopback_check(&[ok], None), Ok(()), "{ok}");
+        }
+        for bad in [
+            "evil.example:9130",
+            "evil.example",
+            "localhost.evil.example",
+            "127.0.0.1.evil.example",
+            "127.0.0.1.evil.example:9130",
+            "",
+            "localhost:",
+            "localhost:abc",
+            "::1",
+            "localhost.",
+            "user@localhost",
+        ] {
+            assert_eq!(
+                loopback_check(&[bad], None),
+                Err(Denial::Forbidden),
+                "{bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn loopback_refuses_missing_or_repeated_host() {
+        assert_eq!(loopback_check(&[], None), Err(Denial::Forbidden));
+        assert_eq!(
+            loopback_check(&["localhost", "localhost"], None),
+            Err(Denial::Forbidden)
+        );
+        assert_eq!(
+            loopback_check(&["localhost", "evil.example"], None),
+            Err(Denial::Forbidden)
+        );
+    }
+
+    #[test]
+    fn http2_authority_is_checked_like_host() {
+        assert_eq!(loopback_check(&[], Some("localhost:9130")), Ok(()));
+        assert_eq!(
+            loopback_check(&[], Some("evil.example")),
+            Err(Denial::Forbidden)
+        );
+        // Both present: both must be acceptable.
+        assert_eq!(
+            loopback_check(&["localhost"], Some("evil.example")),
+            Err(Denial::Forbidden)
+        );
+    }
+
+    #[test]
+    fn websocket_upgrade_needs_a_local_host_too() {
+        let c = cfg("127.0.0.1:1", None, &[]);
+        let ws = |host: &str| {
+            headers(&[
+                ("host", host),
+                ("upgrade", "websocket"),
+                ("connection", "Upgrade"),
+                ("sec-websocket-key", "dGhlIHNhbXBsZSBub25jZQ=="),
+                ("sec-websocket-version", "13"),
+            ])
+        };
+        assert_eq!(
+            check_request(ip("127.0.0.1"), &ws("127.0.0.1:9130"), None, &c),
+            Ok(())
+        );
+        assert_eq!(
+            check_request(ip("127.0.0.1"), &ws("evil.example:9130"), None, &c),
+            Err(Denial::Forbidden)
+        );
+    }
+
+    #[test]
+    fn non_loopback_peers_may_use_a_host_name() {
+        let c = cfg("0.0.0.0:1", Some("tok"), &["10.0.0.0/8"]);
+        let h = headers(&[
+            ("host", "admin.example.org"),
+            ("authorization", "Bearer tok"),
+        ]);
+        assert_eq!(check_request(ip("10.1.2.3"), &h, None, &c), Ok(()));
+    }
+
+    #[test]
+    fn loopback_peers_need_no_token_including_mapped() {
+        let c = cfg("0.0.0.0:1", Some("t"), &["10.0.0.0/8"]);
+        for p in ["127.0.0.1", "127.5.5.5", "::1", "::ffff:127.0.0.1"] {
+            assert_eq!(
+                check_request(ip(p), &headers(&[("host", "localhost")]), None, &c),
+                Ok(()),
+                "{p}"
+            );
+        }
+    }
+
+    #[test]
+    fn non_loopback_needs_cidr_and_token() {
+        let c = cfg("0.0.0.0:1", Some("tok"), &["10.0.0.0/8"]);
+        let good = headers(&[("authorization", "Bearer tok")]);
+        let wrong = headers(&[("authorization", "Bearer nope")]);
+        let basic = headers(&[("authorization", "Basic tok")]);
+        let none = HeaderMap::new();
+
+        assert_eq!(check_request(ip("10.1.2.3"), &good, None, &c), Ok(()));
+        assert_eq!(
+            check_request(
+                ip("10.1.2.3"),
+                &headers(&[("authorization", "bearer tok")]),
+                None,
+                &c
+            ),
+            Ok(())
+        );
+        // Right token, wrong network.
+        assert_eq!(
+            check_request(ip("192.168.1.1"), &good, None, &c),
+            Err(Denial::Unauthorized)
+        );
+        // Right network, wrong, missing or malformed token.
+        for h in [&wrong, &none, &basic] {
+            assert_eq!(
+                check_request(ip("10.1.2.3"), h, None, &c),
+                Err(Denial::Unauthorized)
+            );
+        }
+        // Both wrong gives the same answer as either one wrong.
+        assert_eq!(
+            check_request(ip("192.168.1.1"), &wrong, None, &c),
+            Err(Denial::Unauthorized)
+        );
+    }
+
+    #[test]
+    fn mapped_peer_is_checked_against_ipv4_cidr_and_mapped_cidr() {
+        let good = headers(&[("authorization", "Bearer tok")]);
+        let v4 = cfg("0.0.0.0:1", Some("tok"), &["10.0.0.0/8"]);
+        assert_eq!(
+            check_request(ip("::ffff:10.1.2.3"), &good, None, &v4),
+            Ok(())
+        );
+        assert_eq!(
+            check_request(ip("::ffff:11.1.2.3"), &good, None, &v4),
+            Err(Denial::Unauthorized)
+        );
+        let mapped = cfg("0.0.0.0:1", Some("tok"), &["::ffff:10.0.0.0/104"]);
+        assert_eq!(check_request(ip("10.1.2.3"), &good, None, &mapped), Ok(()));
+        assert_eq!(
+            check_request(ip("11.1.2.3"), &good, None, &mapped),
+            Err(Denial::Unauthorized)
+        );
+    }
+
+    #[test]
+    fn blank_configured_token_never_authenticates() {
+        for t in [None, Some(""), Some("  ")] {
+            let c = cfg("0.0.0.0:1", t, &["10.0.0.0/8"]);
+            for auth in ["Bearer ", "Bearer", "Bearer  "] {
+                let h = headers(&[("authorization", auth)]);
+                assert_eq!(
+                    check_request(ip("10.1.2.3"), &h, None, &c),
+                    Err(Denial::Unauthorized),
+                    "{t:?} {auth:?}"
+                );
+            }
+        }
+    }
+}

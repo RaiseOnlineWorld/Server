@@ -1,0 +1,214 @@
+target = "content.npc_template_variant"
+kind = "imported"
+status = "verified"
+basis = "data/database/monster-info.jsonl: MonsterInfoDb DataTable (row struct MonsterStructe) from the client paks, 1104 rows = 1104 in the live client (authoritative-source-map 9c)"
+key = ["row_name"]
+
+[[source]]
+file = "data/database/monster-info.jsonl"
+no_table_reason = "MonsterInfoDb DataTable (pak), flattened by the Node peer; not a client schema table"
+extractor = "monster_info"
+params = { part = "npc_template_variant" }
+
+[[column]]
+target = "row_name"
+source = "RowName"
+ty = "text"
+
+[[column]]
+target = "npc_id"
+source = "RowNameNumber"
+ty = "integer"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+
+[[column]]
+target = "nation_label"
+source = "Nation"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "values are free text; what the client does with it is not traced"
+
+[[column]]
+target = "ssid"
+source = "SSID"
+ty = "integer"
+status = "guessed"
+basis = "field verified; its use is unknown (the wire and spawners use the row key)"
+
+[[column]]
+target = "actor_class_path"
+source = "Class"
+ty = "text"
+
+[[column]]
+target = "skeletal_mesh_path"
+source = "SkeletonMesh"
+ty = "text"
+
+[[column]]
+target = "mesh_material_path"
+source = "MeshMateryal"
+ty = "text"
+nullable = true
+note = "source spelling MeshMateryal"
+
+[[column]]
+target = "animation_instance_path"
+source = "AnimInstance"
+ty = "text"
+
+[[column]]
+target = "capsule_height"
+source = "CapsuleHeight"
+ty = "real"
+
+[[column]]
+target = "capsule_radius"
+source = "CapsuleRadius"
+ty = "real"
+
+[[column]]
+target = "pawn_capsule_height"
+source = "PawnCapsuleHeight"
+ty = "real"
+
+[[column]]
+target = "pawn_capsule_radius"
+source = "PawnCapsuleRadius"
+ty = "real"
+
+[[column]]
+target = "decal_size_x"
+source = "DecalSize.X"
+ty = "real"
+
+[[column]]
+target = "decal_size_y"
+source = "DecalSize.Y"
+ty = "real"
+
+[[column]]
+target = "decal_size_z"
+source = "DecalSize.Z"
+ty = "real"
+
+[[column]]
+target = "mesh_location_x"
+source = "MeshLocation.X"
+ty = "real"
+
+[[column]]
+target = "mesh_location_y"
+source = "MeshLocation.Y"
+ty = "real"
+
+[[column]]
+target = "mesh_location_z"
+source = "MeshLocation.Z"
+ty = "real"
+
+[[column]]
+target = "mesh_rotation_pitch"
+source = "MeshRotation.Pitch"
+ty = "real"
+
+[[column]]
+target = "mesh_rotation_yaw"
+source = "MeshRotation.Yaw"
+ty = "real"
+
+[[column]]
+target = "mesh_rotation_roll"
+source = "MeshRotation.Roll"
+ty = "real"
+
+[[column]]
+target = "scale_x"
+source = "Scale3D.X"
+ty = "real"
+
+[[column]]
+target = "scale_y"
+source = "Scale3D.Y"
+ty = "real"
+
+[[column]]
+target = "scale_z"
+source = "Scale3D.Z"
+ty = "real"
+
+[[column]]
+target = "sitem"
+source = "SITEM"
+ty = "integer"
+status = "guessed"
+basis = "where non-zero it equals the NpcType the official server sent in InitNpcClinet (8003: 22, 8029: 31, 8047: 31); but merchants with SITEM 0 also get NpcType 22 on the wire"
+
+[[column]]
+target = "box_life"
+source = "BoxLife"
+ty = "real"
+unit = "unresolved"
+status = "guessed"
+basis = "name; AICharacter_C.BoxLifeTime"
+
+[[column]]
+target = "family_type"
+source = "FamilyType"
+ty = "integer"
+note = "enum unresolved: MonstersFamilyGroup covers 1060 of 1104 rows; client code tests family 180 (ZONE_INFO npcFamily180Hostile)"
+
+[[column]]
+target = "npc_rank"
+source = "NpcRank"
+ty = "integer"
+enum = "EMonsterRankTypes"
+status = "guessed"
+basis = "values fit EMonsterRankTypes; the link field -> enum is by name only"
+
+[[column]]
+target = "npc_title"
+source = "NpcTitle"
+ty = "integer"
+
+[[column]]
+target = "is_target_select_disabled"
+source = "IsTargetSlectDisabled"
+ty = "boolean"
+note = "source spelling IsTargetSlectDisabled"
+
+[[column]]
+target = "melee_skill_wait_delay_minimum"
+source = "MeleSkillWaitDelayMin"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "melee_skill_wait_delay_maximum"
+source = "MeleSkillWaitDelayMax"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "range_skill_delay_minimum"
+source = "RangeSkillDelayMin"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "range_skill_delay_maximum"
+source = "RangeSkillDelayMax"
+ty = "real"
+unit = "unresolved"
+
+# npc_template_variant.md section 3: no foreign key on npc_id; 5605 (row 5605_0) has no base row
+[[reference]]
+from = "npc_id"
+to = "content.npc_template(npc_id)"
+kind = "checked"
+expected_violations = 1

@@ -1,0 +1,854 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id, extension_number, name, description, icon_id, kind, slot, race, class, damage, delay, range, weight, duration, buy_price, sell_price, defense, countable, effect1, effect2, required_level, required_maximum_level, required_rank, required_title, required_strength, required_stamina, required_dexterity, required_intelligence, required_charisma, selling_group, item_type, hit_rate, evasion_rate, dagger_defense, sword_defense, mace_defense, axe_defense, spear_defense, bow_defense, jamadar_defense, fire_damage, ice_damage, lightning_damage, poison_damage, health_drain, mana_damage, mana_drain, mirror_damage, drop_rate, strength_bonus, stamina_bonus, dexterity_bonus, intelligence_bonus, charisma_bonus, maximum_health_bonus, maximum_mana_bonus, fire_resistance, cold_resistance, lightning_resistance, magic_resistance, poison_resistance, curse_resistance, item_class, set_number, given_item_flag, gear_score_warrior, gear_score_rogue, gear_score_mage, gear_score_priest, set_extra_number FROM content.item WHERE item_id IN (SELECT item_id FROM content.crafting_recipe_reward WHERE item_id IS NOT NULL) ORDER BY item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "extension_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "extension_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "icon_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "icon_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "kind",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "slot",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "race",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "class"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "damage"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "delay",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "delay"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "range",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "range"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "weight"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "buy_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "buy_price"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "sell_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "sell_price"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "defense"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "countable",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "countable"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "effect1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "effect1"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "effect2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "effect2"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "required_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_level"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "required_maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "required_rank",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_rank"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "required_title",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_title"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "required_strength",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_strength"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "required_stamina",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "required_dexterity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "required_intelligence",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_intelligence"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "required_charisma",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "required_charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "selling_group",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "selling_group"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "item_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_type"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "hit_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "hit_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "evasion_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "evasion_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "dagger_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "dagger_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "sword_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "sword_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "mace_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mace_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "axe_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "axe_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "spear_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "spear_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 38,
+        "name": "bow_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "bow_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 39,
+        "name": "jamadar_defense",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "jamadar_defense"
+          }
+        }
+      },
+      {
+        "ordinal": 40,
+        "name": "fire_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "fire_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 41,
+        "name": "ice_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "ice_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 42,
+        "name": "lightning_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "lightning_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 43,
+        "name": "poison_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "poison_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 44,
+        "name": "health_drain",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "health_drain"
+          }
+        }
+      },
+      {
+        "ordinal": 45,
+        "name": "mana_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mana_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 46,
+        "name": "mana_drain",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mana_drain"
+          }
+        }
+      },
+      {
+        "ordinal": 47,
+        "name": "mirror_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "mirror_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 48,
+        "name": "drop_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "drop_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 49,
+        "name": "strength_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "strength_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 50,
+        "name": "stamina_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "stamina_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 51,
+        "name": "dexterity_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "dexterity_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 52,
+        "name": "intelligence_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "intelligence_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 53,
+        "name": "charisma_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "charisma_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 54,
+        "name": "maximum_health_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "maximum_health_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 55,
+        "name": "maximum_mana_bonus",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "maximum_mana_bonus"
+          }
+        }
+      },
+      {
+        "ordinal": 56,
+        "name": "fire_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "fire_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 57,
+        "name": "cold_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "cold_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 58,
+        "name": "lightning_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "lightning_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 59,
+        "name": "magic_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "magic_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 60,
+        "name": "poison_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "poison_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 61,
+        "name": "curse_resistance",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "curse_resistance"
+          }
+        }
+      },
+      {
+        "ordinal": 62,
+        "name": "item_class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_class"
+          }
+        }
+      },
+      {
+        "ordinal": 63,
+        "name": "set_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "set_number"
+          }
+        }
+      },
+      {
+        "ordinal": 64,
+        "name": "given_item_flag",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "given_item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 65,
+        "name": "gear_score_warrior",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "gear_score_warrior"
+          }
+        }
+      },
+      {
+        "ordinal": 66,
+        "name": "gear_score_rogue",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "gear_score_rogue"
+          }
+        }
+      },
+      {
+        "ordinal": 67,
+        "name": "gear_score_mage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "gear_score_mage"
+          }
+        }
+      },
+      {
+        "ordinal": 68,
+        "name": "gear_score_priest",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "gear_score_priest"
+          }
+        }
+      },
+      {
+        "ordinal": 69,
+        "name": "set_extra_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "set_extra_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "925a568751f5a2daa652e3927c26667b4fd0acc4457798aa35ef571d2ba54edd"
+}

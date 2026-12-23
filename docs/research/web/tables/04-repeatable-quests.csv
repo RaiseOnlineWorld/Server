@@ -1,0 +1,25 @@
+quest,level_min,level_max,target,reward_xp,reward_item,repeat_wait_hours,active_from_gmt3,active_to_gmt3,certainty,source,note
+Kaleb's Trial,80,85,25 enemy players,,Kaleb Dungeon Pass (Group),22,,,OFFICIAL,PN7.0.0,wait after turn-in; target and levels from TM-dv; the pass can be used every 24 h
+"Kill quest, Chest of Glory",84,,not named in the text,,Chest of Glory,24,19:00,02:00,OFFICIAL,PN6.0.0,again 9 h after giving it up
+"Kill quest, Chest of Glory",,,75 enemy players,,Chest of Glory,,19:00,02:00,OFFICIAL,F31140,"Death Valley, 2026"
+"Kill quest, Celestial Chest",,,100 enemy players,,Celestial Chest,,19:00,02:00,OFFICIAL,F31140,"Death Valley, 2026"
+"Kill quest, Golden Jade Chest",,,100 enemy players,,Golden Jade Chest,,02:00,19:00,OFFICIAL,F31140,centre zone (F 20471)
+"Kill quest, Chest of Development",74,76,50 enemy players,,Chest of Development,,19:00,01:00,OFFICIAL,PN9.0.4,2024
+"Kill quest, Chest of Development (Ramadan)",80,85,50 enemy players,,Chest of Development,,01:00,07:59,OFFICIAL,PN10.0.4,centre zone only; F 31140 says 01:00 to 07:00
+Daily 25 kills I,74,80,25 enemy players,200000000,,,19:00,02:00,OFFICIAL,PN9.2.1,
+Daily 25 kills II,81,85,25 enemy players,300000000,Legendary XP Boost (3 days),,19:00,02:00,OFFICIAL,PN9.2.1,
+Polyarmed and Bael,75,85,"75 Polyarmed, 10 Bael",200000000,,20,,,OFFICIAL,PN9.2.1,
+Dorion Sigil weapon quest,84,,count is picture only,,Dorion Sigil,23,,,OFFICIAL,F20469,7 sigils buy the class Holy weapon
+Repeatable Crimson Harpie,60,75,20 Crimson Harpie,1650000,,0,,,OFFICIAL,PN10.0.6,"NPC Baelkar; XP, Battle, Craft or Farm premium"
+Repeatable Gloomgong,60,75,20 Gloomgong,2750000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable Undead King,60,75,20 Undead King,5000000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable Wingred,60,75,20 Wingred,5000000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable ArchDemon,60,75,20 ArchDemon,12000000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable Iron Thorn,60,75,20 Iron Thorn,12000000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable Xayroth,60,75,20 Xayroth,14000000,,0,,,OFFICIAL,PN10.0.6,same
+Repeatable Paralyzed Dragon,60,75,20 Paralyzed Dragon,20000000,,0,,,OFFICIAL,PN10.0.6,same
+Nyra level 40 task: Arcana or Lucky Charm,,,not named,,Arcana or Lucky Charm,720,,,OFFICIAL,PN11.0.0,needs a Nyra of level 40; once every 30 days
+Nyra level 40 task: Rune Chest,,,not named,,Rune Chest,720,,,OFFICIAL,PN11.0.0,same
+Nyra level 40 task: Nyra Boost Chest,,,not named,,Nyra Boost Chest,720,,,OFFICIAL,PN11.0.0,same
+Nyra level 40 task: Dorion Sigils,,,not named,,7 Dorion Sigil,720,,,OFFICIAL,PN11.0.0,same
+Nyra mission in Death Valley,,,not named,,not named,336,,,OFFICIAL,PN12.0.0,"needs 200,000 season points"

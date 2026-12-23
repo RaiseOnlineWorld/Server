@@ -1,0 +1,84 @@
+# Dorion spawn actors whose Z is farther from the grid ground than a cell-centre sample allows
+# (HeightmapFullTests, docs/phase-4/ground-height.md section 6c): "<actor name> <Z minus ground, cm> <layer source>",
+# ordinal order. The ground is picked with the rule of section 7c (highest layer at or below Z + mergeDistance, else
+# the nearest); the tolerance adds the navmesh cell height (manifest navmeshCellHeight) for a navmesh-only layer.
+# Generated from the 200 cm export of build 2026-12-04 (K185); a change of the cell size or of the export changes it.
+# The entries above the ground are expected: the slot Z is only a marker. BP_SpawnerSlot_C finds the spawn point on
+# the surface itself (a navmesh-reachable point plus a line trace), so the official spawn Z is the floored Z
+# (docs/phase-4/re-ground-height.md, Q4-1..3). The entries below the ground and the few-cm ones are the designers'
+# placement on flat terrain (section 6c).
+Ent 1625 landscape
+Glimmerwing11 -7 landscape
+Glimmerwing12 76 landscape
+Glimmerwing3 -26 landscape
+GnollShaman9 226 landscape
+GnollWorker12 -25 landscape
+GnollWorker13 -39 landscape
+GnollWorker9 -23 landscape
+Kabold10 -35 landscape
+Kabold13 232 landscape
+Kabold14 752 landscape
+Kabold15 156 landscape
+Kabold3 2 landscape
+KaboldAlchemist2 -22 landscape
+Lepicorn13 -47 landscape
+Lepicorn14 -115 landscape
+Lepicorn15 109 landscape
+Lepicorn16 -46 landscape
+Lepicorn17 -1 landscape
+Lepicorn18 10 landscape
+Lepicorn4 116 landscape
+Lepicorn7 34 landscape
+Manki113 -48 landscape
+Manki114 -31 landscape
+Manki115 -74 landscape
+Manki16 8 landscape
+Manki17 130 landscape
+Manki18 233 landscape
+Manki19 127 landscape
+Manki20 -69 landscape
+Manki21 235 landscape
+Manki22 193 landscape
+Manki23 120 landscape
+Manki24 154 landscape
+Ogre1 29 landscape
+Ogre13 111 landscape
+Ogre14 111 landscape
+Rabbitus102 13 landscape
+Rabbitus109 28 landscape
+Rabbitus110 7 landscape
+Rabbitus111 16 landscape
+Rabbitus7 -15 landscape
+Rabbitus9 35 landscape
+Ragabound10 175 landscape
+Ragabound109 25 landscape
+Ragabound11 363 landscape
+Ragabound110 14 landscape
+Ragabound12 -26 landscape
+Ragabound9 35 landscape
+Slythertooth10 82 landscape
+Slythertooth105 17 landscape
+Slythertooth11 49 landscape
+Slythertooth12 14 landscape
+Slythertooth13 32 landscape
+Slythertooth14 129 landscape
+Slythertooth9 158 landscape
+Thornspore10 39 landscape
+Thornspore9 50 landscape
+Turtle109 58 landscape
+Turtle111 -135 landscape
+Turtle112 53 landscape
+Warrior7 -40 landscape
+Wraith 1292 navmesh
+bossPoint10_29 423 landscape
+bossPoint11_32 157 landscape
+bossPoint12_35 114 landscape
+bossPoint2_5 182 landscape
+bossPoint3_8 180 landscape
+bossPoint4_11 278 landscape
+bossPoint5_14 190 landscape
+bossPoint6_17 201 landscape
+bossPoint7_20 138 landscape
+bossPoint8_23 104 landscape
+bossPoint9_26 226 landscape
+bossPoint_2 232 landscape

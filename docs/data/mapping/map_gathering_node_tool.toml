@@ -1,0 +1,56 @@
+target = "content.map_gathering_node_tool"
+kind = "imported"
+status = "verified"
+basis = "3,387 placed actors of the 94 NativeObjectBaseActor_C subclasses in 14 client levels, exported read-only from the paks with the pinned provider (profession-sources.md section 2a); value = level instance, else Blueprint class default chain (class > BP_*Base_C > NativeObjectBaseActor_C), else the native NativeObjeActor default read from the memory dump; SDK CareerRequiredItems {EquipItemID, UseItemID, GainXP, DropItem, DropTime double}"
+key = ["level_path", "actor_name", "position"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "gathering_node_tool" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position in PlayerEquipItems"
+
+[[column]]
+target = "equipment_asset"
+source = "EquipItemID"
+ty = "text"
+nullable = true
+note = "tool asset that must be equipped (FK gathering_equipment); NULL in 172 entries (gathering without a tool)"
+
+[[column]]
+target = "use_item_id"
+source = "UseItemID"
+ty = "integer"
+nullable = true
+note = "item needed in the inventory; 0 (none) in all 17,221 entries -> NULL"
+
+[[column]]
+target = "gain_experience"
+source = "GainXP"
+ty = "bigint"
+note = "profession experience per turn (int32 in Rise, bigint by N-16)"
+
+[[column]]
+target = "drop_time"
+source = "DropTime"
+ty = "double precision"
+unit = "unresolved"
+note = "time of one gathering turn with this tool (Rise double: 2 .. 36, shorter for better tools: Kazma3 15, Kazma4 12 on the same node)"

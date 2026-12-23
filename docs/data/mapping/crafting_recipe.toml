@@ -1,0 +1,130 @@
+target = "content.crafting_recipe"
+kind = "imported"
+status = "verified"
+basis = "1,485 CraftingExchangeAsset data assets under /Game/MMO/MMOObje/Exchanging exported read-only from the client paks; SDK CraftingExchangeAsset; every asset is in a recipe list"
+key = ["recipe_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "CraftingExchangeAsset", fields = "AssetHash=0|bIsActive=true|cType=0|CraftLevelInfo=null|NeedWeight=0|MinCraftLevel=1|SuccesTime=1|TimeMinutes=0|bGiveAllReward=false|GainCraftingExp=0|LoseCraftingExp=0|cLoseType=0|LoseGold=0|cNonCareeringType=0|bGiveAllRewardEx=false|NeedReqLevel=0|NeedMainItemNum=0", enum_fields = "cType|cLoseType|cNonCareeringType", zero_is_null = "NeedMainItemNum", drop = "Description|FilterText|CategoryText=client UI texts;Level=meaning unresolved (R-PROTO-1)", child = "NeedItemArray|NeedCraftTypeAndXPInfo|RewardItemArray|RewardItemExArray" }
+
+[[column]]
+target = "recipe_asset"
+source = "_asset"
+ty = "text"
+note = "object path of the recipe; the client sends it in Server_RunCraftingExchange"
+
+[[column]]
+target = "asset_hash"
+source = "AssetHash"
+ty = "bigint"
+note = "Rise asset hash (int64), unique in all 1,485"
+
+[[column]]
+target = "is_active"
+source = "bIsActive"
+ty = "boolean"
+note = "recipe usable; false in 44, absent in 1,441 = native default true (memory dump)"
+
+[[column]]
+target = "crafting_type"
+source = "cType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "career of the recipe; 0 = non-career exchange (896 assets)"
+
+[[column]]
+target = "profession_asset"
+source = "CraftLevelInfo"
+ty = "text"
+nullable = true
+note = "career asset whose level applies (FK profession); NULL for the non-career exchanges"
+
+[[column]]
+target = "required_weight"
+source = "NeedWeight"
+ty = "integer"
+note = "free carrying weight needed (33 assets omit it)"
+
+[[column]]
+target = "minimum_crafting_level"
+source = "MinCraftLevel"
+ty = "integer"
+note = "lowest profession level; absent = native default 1"
+
+[[column]]
+target = "success_time"
+source = "SuccesTime"
+ty = "real"
+unit = "unresolved"
+note = "production time; absent = native default 1.0; riserehberi shows these numbers as seconds (Marble Block 15, Gaia Belt 60)"
+
+[[column]]
+target = "time_minutes"
+source = "TimeMinutes"
+ty = "integer"
+unit = "minutes"
+status = "guessed"
+basis = "unit from the Rise name; cooldown meaning from riserehberi (P55); native default 0 (memory dump)"
+note = "minutes by the Rise name; riserehberi calls it the cooldown (Gaia Belt 20 min)"
+
+[[column]]
+target = "is_give_all_reward"
+source = "bGiveAllReward"
+ty = "boolean"
+note = "give every reward instead of one (never set: false in all)"
+
+[[column]]
+target = "gain_crafting_experience"
+source = "GainCraftingExp"
+ty = "bigint"
+note = "profession experience gained (int32 in Rise, bigint by N-16)"
+
+[[column]]
+target = "lose_crafting_experience"
+source = "LoseCraftingExp"
+ty = "bigint"
+note = "profession experience lost (set in 1 asset)"
+
+[[column]]
+target = "lose_crafting_type"
+source = "cLoseType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "profession that loses experience (never set)"
+
+[[column]]
+target = "lose_gold"
+source = "LoseGold"
+ty = "bigint"
+note = "gold taken; riserehberi shows it as the cost (Marble Block 120)"
+
+[[column]]
+target = "non_career_type"
+source = "cNonCareeringType"
+ty = "smallint"
+enum = "CraftSytemTypeNonCareering"
+note = "non-career menu (2 Other in 903 assets)"
+
+[[column]]
+target = "is_give_all_reward_extra"
+source = "bGiveAllRewardEx"
+ty = "boolean"
+note = "the same for the extra reward list (never set)"
+
+[[column]]
+target = "required_level"
+source = "NeedReqLevel"
+ty = "smallint"
+status = "guessed"
+basis = "strong: stored values are 1 (629 assets) and 60..85, above the profession maximum 50, so it is not a profession level; riserehberi shows the same character level for Marble Block 70, Granite 75, Onyx 80, Gaia Belt 70; never observed on the server; native default 0 (memory dump)"
+note = "character level needed (riserehberi: Marble Block 70, Granite 75, Onyx 80, Gaia Belt 70 match)"
+
+[[column]]
+target = "main_item_id"
+source = "NeedMainItemNum"
+ty = "integer"
+nullable = true
+note = "item shown as the product; equals a reward item in 1,472 of 1,484 assets; NULL in the 1 asset without it"

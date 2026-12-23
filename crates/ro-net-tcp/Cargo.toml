@@ -1,0 +1,29 @@
+[package]
+name = "ro-net-tcp"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ro-protocol = { workspace = true }
+ro-util = { workspace = true }
+ro-zlib = { workspace = true }
+bytes = { workspace = true }
+tokio-util = { workspace = true }
+thiserror = { workspace = true }
+md-5 = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+# split() and the read/write extension traits of the connection.
+tokio = { workspace = true, features = ["io-util"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+ro-pcap = { workspace = true }
+hex = { workspace = true }
+serde_json = { workspace = true }
+proptest = { workspace = true }
+
+[lints]
+workspace = true

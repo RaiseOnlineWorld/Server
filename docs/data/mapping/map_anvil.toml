@@ -1,0 +1,38 @@
+target = "content.map_anvil"
+kind = "imported"
+status = "verified"
+basis = "placed Bp_Anvil_C actors and their Blueprint subclasses (DorionAnvil_C) of every client level, exported read-only from the paks by tools/ro-uexport (level export v6, K197); the name of L_Dorion's anvil is the one ShowAnvilFx names in capture phase3-anvil-20261212-203244 (docs/data/tables/map_anvil.md)"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks)"
+extractor = "level_actor"
+params = { part = "anvil" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level: the AnvilActor of ServerUprageItemBp and the Anvil of ShowAnvilFx name it"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+note = "world location of the RootComponent in cm (its relative location composed with its attach parents, as map_replicated_actor)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"

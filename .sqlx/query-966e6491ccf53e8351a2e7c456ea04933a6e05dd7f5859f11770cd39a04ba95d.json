@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cash_shop_product_id, file_name FROM content.cash_shop_product_image ORDER BY cash_shop_product_id, sort_order",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_product_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_image",
+            "name": "cash_shop_product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "file_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_image",
+            "name": "file_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "966e6491ccf53e8351a2e7c456ea04933a6e05dd7f5859f11770cd39a04ba95d"
+}

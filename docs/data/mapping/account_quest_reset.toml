@@ -1,0 +1,16 @@
+target = "game.account_quest_reset"
+kind = "dynamic"
+status = "verified"
+basis = "RiseOnline-Win64-Shipping_SDK-Ingame.h: none (needed by the reset flags of GameManeger.GetUserQuestDataJson)"
+origin = "none (needed by the reset flags of GameManeger.GetUserQuestDataJson)"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+note = "server: new"
+
+[[column]]
+target = "reset_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new. The loader GetUserQuestDataJson(character_id, QuestList, ResetedQuestInfo, ResetQuestCharacter, ResetQuestAccount) reports whether a character and an account reset happened, so the last reset must be known per character and per account; no Rise column holds it"

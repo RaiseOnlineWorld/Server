@@ -1,0 +1,92 @@
+# One packet-layer record with every field type, so that the generated code of each is compiled.
+
+[[packet]]
+name = "MiniPacket"
+meaning = "fixture record"
+source = "fixture: engine source"
+status = "verified"
+
+[[packet.fields]]
+name = "enabled"
+type = "bool"
+meaning = "a flag"
+
+[[packet.fields]]
+name = "code"
+type = "uint"
+bits = 2
+meaning = "history count code"
+
+[[packet.fields]]
+name = "role"
+type = "u8"
+enum = "ENetRole"
+meaning = "a role"
+
+[[packet.fields]]
+name = "wide"
+type = "u16"
+when = "enabled == 1"
+meaning = "present when enabled"
+
+[[packet.fields]]
+name = "word"
+type = "u32"
+meaning = "a word"
+
+[[packet.fields]]
+name = "time"
+type = "f64"
+meaning = "a time"
+unit = "s"
+
+[[packet.fields]]
+name = "blob"
+type = "bytes"
+len = 4
+when = "role >= 2"
+meaning = "four bytes"
+
+[[packet.fields]]
+name = "index"
+type = "int_packed"
+meaning = "a packed index"
+
+[[packet.fields]]
+name = "small"
+type = "serialize_int"
+max = 15
+when = "enabled == 1 && role == 3"
+meaning = "a bounded value"
+
+[[packet.fields]]
+name = "extra"
+type = "bool"
+when = "enabled == 1"
+meaning = "a conditional flag"
+
+[[packet.fields]]
+name = "server_only"
+type = "u8"
+direction = "s2c"
+meaning = "sent by the server only"
+
+[[packet.fields]]
+name = "label"
+type = "fname"
+when = "extra == 1 || index > 5"
+meaning = "a name"
+
+[[packet.fields]]
+name = "history"
+type = "notify_history"
+count = "code"
+max = 2
+meaning = "history words"
+
+[[packet.fields]]
+name = "padding"
+type = "rest_bytes"
+min = 1
+max = 3
+meaning = "padding"

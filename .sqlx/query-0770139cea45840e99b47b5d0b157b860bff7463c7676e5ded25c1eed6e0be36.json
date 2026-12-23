@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE content.quest_map SET quest_path = $2, name = $3, quest_hash = $4, quest_nation = $5, first_build = $6, last_seen_build = $7, removed_in_build = $8 WHERE quest_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int4",
+        "Int2",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0770139cea45840e99b47b5d0b157b860bff7463c7676e5ded25c1eed6e0be36"
+}

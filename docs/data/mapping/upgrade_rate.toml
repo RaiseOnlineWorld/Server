@@ -1,0 +1,70 @@
+target = "content.upgrade_rate"
+kind = "server_owned"
+status = "verified"
+basis = "signature_scan/sqlite_master_game_db.sql: RATE_INFO_UPGRADE and SDK RATE_INFO_UPGRADE (structure only; the client container is empty in both memory dumps, K27); meanings from the client function getItemUpgradeRate"
+origin = "SQLite RATE_INFO_UPGRADE"
+
+[[reference]]
+from = "required_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "upgrade_rate_id"
+original = "id"
+ty = "integer"
+
+[[column]]
+target = "item_type"
+original = "ItemType"
+ty = "integer"
+note = "no Rise enum; values from GetItemUpgradeItemType"
+
+[[column]]
+target = "item_class"
+original = "ItemClass"
+ty = "integer"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_grade"
+original = "ItemGrade"
+ty = "integer"
+
+[[column]]
+target = "item_sub_grade"
+original = "ItemSubGrade"
+ty = "integer"
+
+[[column]]
+target = "required_item_id"
+original = "ReqItem"
+ty = "integer"
+
+[[column]]
+target = "rate_basis_points"
+original = "Rate"
+ty = "integer"
+unit = "basis_points"
+
+[[column]]
+target = "boosted_rate_basis_points"
+original = "BoostedRate"
+ty = "integer"
+unit = "basis_points"
+
+[[column]]
+target = "server_id"
+original = "ServerID"
+ty = "text"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "guessed in all 888 start rows (K188)"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "source of the value"

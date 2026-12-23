@@ -1,0 +1,327 @@
+//! What a think pass may read of the instance ([`AiView`]) and the scans over it: the activity gate
+//! and the acquire scan (plan Phase 3 Task 21).
+//!
+//! - **The view.** The AI never reads mutable state: it sees units as [`UnitFacts`] (position, life,
+//!   visibility, `can_be_attacked()`, defence). A monster's targets are players in Phase 3 (pets are
+//!   Phase 4); the nearby players come from the interest grid when interest management is on, else
+//!   from the instance's players.
+//! - **Allocation-free.** Every scan iterates the grid's candidates (or the players) without
+//!   collecting them (HDKO `AiTick-threading.md` "Allocation-free neighbor scans", R-RUST-7).
+//! - **Acquire (Rise, study S9; K205).** The radius is the Idle configuration's within-distance
+//!   trigger, its class of target the trigger's `actor_tag` and `scan_type`: a `Player` trigger
+//!   takes by sight, the nearest candidate winning (a tie goes to the lower unit reference); a
+//!   `PawnAtack` trigger never scans, it answers attacks ([`answers_attacks`]). Both take only a
+//!   player the monster is hostile to ([`hostile_to_players`]). Line of sight (true in 13
+//!   triggers) cannot be judged without collision data and counts as satisfied (D-5, registered).
+//!   `npc_stat.search_range` and `act_type` are not read; HDKO's dwell before the pull is not taken.
+//! - **Distances are horizontal**, as HDKO's (`GroundDistSq`) and the interest grid's: without a
+//!   navmesh a monster's height is a blend (M-6), so a 3D distance would judge a guess (registered).
+
+use glam::Vec3;
+use ro_content::{AggroTrigger, EnumScanType, SwingSkill};
+use ro_protocol::facts;
+use ro_util::NpcId;
+
+use super::decide::is_target;
+use crate::combat::DamageLedger;
+use crate::instance::{InstancePlayer, InstanceView};
+use crate::unit::{Life, PlayerId, UnitRef};
+
+/// The `actor_tag` of a trigger that takes players by sight: `Player` (671 aggro triggers).
+pub const PLAYER_TAG: &str = "Player";
+
+/// The `actor_tag` of the 64 aggro triggers whose tag is `PawnAtack` (scan type `Tag`, 10000 cm): a
+/// pawn that attacks the monster or its group (K205), read as a player (pets are not built yet;
+/// registered).
+pub const ATTACKING_PAWN_TAG: &str = "PawnAtack";
+
+/// What the AI knows of a unit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UnitFacts {
+    /// The unit.
+    pub unit: UnitRef,
+    /// Its position.
+    pub position: Vec3,
+    /// Alive.
+    pub alive: bool,
+    /// Invisible (`m_bInvisibilityType` not 0).
+    pub invisible: bool,
+    /// A GM in GM mode ([`crate::player::Player::in_gm_mode`]).
+    pub gm: bool,
+    /// Blinking: its spawn protection (K111).
+    pub blinking: bool,
+    /// `can_be_attacked()`.
+    pub attackable: bool,
+    /// Its defence (keep-or-switch's third arm).
+    pub defence: i32,
+}
+
+/// The facts of a placed player.
+fn player_facts(id: PlayerId, placed: &InstancePlayer) -> UnitFacts {
+    let player = &placed.player;
+    UnitFacts {
+        unit: UnitRef::Player(id),
+        position: player.unit.position,
+        alive: player.unit.life == Life::Alive,
+        // A stealth (Task 31) hides the player from every monster: monsters never detect.
+        invisible: player.invisibility_type() != 0,
+        gm: player.in_gm_mode(),
+        blinking: player.is_blinking(),
+        attackable: player.can_be_attacked(),
+        defence: player.combat.defense,
+    }
+}
+
+/// The horizontal distance between `a` and `b`, cm.
+pub fn horizontal_cm(a: Vec3, b: Vec3) -> f32 {
+    (a - b).truncate().length()
+}
+
+/// A radius in whole centimetres for a grid query: rounded up, 0 for a radius that is not a
+/// positive finite number.
+fn query_radius(radius_cm: f32) -> u32 {
+    if !(radius_cm.is_finite() && radius_cm > 0.0) {
+        return 0;
+    }
+    let rounded = f64::from(radius_cm).ceil().min(f64::from(u32::MAX));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "positive, integral and clamped to the u32 range above"
+    )]
+    let radius = rounded as u32;
+    radius
+}
+
+/// Whether a scan type can find a player: one that takes the tag alone or enemies (`Tag`,
+/// `TagDusman`, `Dusman`). A monster is no friend of a player, so a friend scan (`Dost`, `TagDost`;
+/// in no row) finds none.
+fn finds_players(scan_type: EnumScanType) -> bool {
+    matches!(
+        scan_type,
+        EnumScanType::Tag | EnumScanType::TagDusman | EnumScanType::Dusman
+    )
+}
+
+/// Whether an aggro trigger takes a player by sight: tag `Player` (Player/Dusman 500 cm in 505
+/// rows and 3000 cm in 146, Player/Tag 200 cm in 13, `re-monster-aggro.md` §3).
+pub fn takes_on_sight(aggro: &AggroTrigger) -> bool {
+    aggro.actor_tag == PLAYER_TAG && finds_players(aggro.scan_type)
+}
+
+/// Whether an aggro trigger answers attacks (K205): tag `PawnAtack`. It takes only a player who
+/// attacks the monster or a member of its group from inside its distance, never by sight
+/// ([`super::strike_reaction`], `group.rs`).
+pub fn answers_attacks(aggro: &AggroTrigger) -> bool {
+    aggro.actor_tag == ATTACKING_PAWN_TAG && finds_players(aggro.scan_type)
+}
+
+/// The NPC family whose hostility to players is the zone's flag (`isHostileTo` step 5, `+0xf14 ==
+/// 0xB4`): Nation Crystal 65002 is the one template of it.
+pub const ZONE_GATED_FAMILY: i32 = 180;
+
+/// Whether a monster of NPC family `family` is hostile to players (`isHostileTo`,
+/// `docs/phase-4/re-monster-aggro.md` §9, as far as the data sets its inputs): family 180 only under
+/// the zone's `npc_family180_hostile`, which the server sends as
+/// [`facts::TCP_ZONE_INFO_NPC_FAMILY180_HOSTILE`] in every zone; any other monster falls through to
+/// step 8, hostile to every player. The nation step (+0x1297) has no monster value in the data and
+/// is not applied (registered).
+pub fn hostile_to_players(family: Option<i32>) -> bool {
+    family != Some(ZONE_GATED_FAMILY) || facts::TCP_ZONE_INFO_NPC_FAMILY180_HOSTILE
+}
+
+/// The combat values of a monster the AI reads.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct NpcCombat<'a> {
+    /// The attack interval: `npc_stat.attack_delay` read as milliseconds (unit open, registered);
+    /// `None` without a usable value (the body then never swings).
+    pub attack_interval_ms: Option<u32>,
+    /// The skills that land instead of a swing's hit (`content.npc_swing_skill`).
+    pub skills: &'a [SwingSkill],
+}
+
+/// A read-only view of the instance for the AI (see the module documentation).
+#[derive(Debug, Clone, Copy)]
+pub struct AiView<'a> {
+    view: InstanceView<'a>,
+}
+
+impl<'a> AiView<'a> {
+    /// The AI's view of `view`.
+    pub fn new(view: InstanceView<'a>) -> Self {
+        Self { view }
+    }
+
+    /// The instance view behind it.
+    pub fn instance(&self) -> InstanceView<'a> {
+        self.view
+    }
+
+    /// The facts of `unit`, if it is a player that still exists.
+    pub fn unit(&self, unit: UnitRef) -> Option<UnitFacts> {
+        match unit {
+            UnitRef::Player(id) => self.view.player(id).map(|p| player_facts(id, p)),
+            UnitRef::Level(_) | UnitRef::Npc(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+        }
+    }
+
+    /// Calls `visit` with the players within `radius_cm` (horizontal) of `center` until it returns
+    /// `true`; whether it did. No allocation.
+    fn any_player(
+        &self,
+        center: Vec3,
+        radius_cm: f32,
+        mut visit: impl FnMut(UnitFacts) -> bool,
+    ) -> bool {
+        let radius_sq = radius_cm * radius_cm;
+        let mut check = |id: PlayerId, placed: &InstancePlayer| {
+            let facts = player_facts(id, placed);
+            (facts.position - center).truncate().length_squared() <= radius_sq && visit(facts)
+        };
+        match self.view.interest_grid() {
+            Some(grid) => grid
+                .candidates(center, query_radius(radius_cm))
+                .any(|unit| match unit {
+                    UnitRef::Player(id) => self.view.player(id).is_some_and(|p| check(id, p)),
+                    UnitRef::Level(_) | UnitRef::Npc(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => {
+                        false
+                    }
+                }),
+            None => self.view.players().any(|(id, placed)| check(id, placed)),
+        }
+    }
+
+    /// Whether any player stands within `radius_cm` of `center` (the activity gate, D-6), whatever
+    /// its state.
+    pub fn any_player_within(&self, center: Vec3, radius_cm: f32) -> bool {
+        self.any_player(center, radius_cm, |_| true)
+    }
+
+    /// The nearest player within `radius_cm` of `center` that passes [`is_target`] (a tie goes to
+    /// the lower unit reference).
+    pub fn nearest_target(&self, center: Vec3, radius_cm: f32) -> Option<UnitFacts> {
+        let mut best: Option<(f32, UnitFacts)> = None;
+        self.any_player(center, radius_cm, |facts| {
+            if is_target(&facts) {
+                let distance = horizontal_cm(center, facts.position);
+                let better = best
+                    .is_none_or(|(d, b)| distance < d || (distance == d && facts.unit < b.unit));
+                if better {
+                    best = Some((distance, facts));
+                }
+            }
+            false
+        });
+        best.map(|(_, facts)| facts)
+    }
+
+    /// The nearest attacker of `ledger` within `radius_cm` of `center` that passes [`is_target`]:
+    /// a monster that lost its target takes again someone who hurt it and is still in reach (taken
+    /// from HDKO, `Monster.cpp:406-452`).
+    pub fn nearest_attacker(
+        &self,
+        ledger: &DamageLedger,
+        center: Vec3,
+        radius_cm: f32,
+    ) -> Option<UnitFacts> {
+        ledger
+            .attackers()
+            .filter_map(|unit| self.unit(unit))
+            .filter(is_target)
+            .map(|facts| (horizontal_cm(center, facts.position), facts))
+            .filter(|(distance, _)| *distance <= radius_cm)
+            .min_by(|(da, a), (db, b)| da.total_cmp(db).then(a.unit.cmp(&b.unit)))
+            .map(|(_, facts)| facts)
+    }
+
+    /// The NPC family of `template` (`npc_stat.family_type`, else the template's), if known.
+    pub fn family(&self, template: NpcId) -> Option<i32> {
+        let content = self.view.content();
+        content
+            .npc_stats
+            .get(template)
+            .and_then(|stat| stat.family_type)
+            .map(|family| family.value)
+            .or_else(|| content.npcs.template(template).map(|t| t.family_type))
+    }
+
+    /// The combat values of `template`: its stat row's and the skills of its swings.
+    pub fn combat(&self, template: NpcId) -> NpcCombat<'a> {
+        let Some(stat) = self.view.content().npc_stats.get(template) else {
+            return NpcCombat::default();
+        };
+        let attack_interval_ms = stat
+            .attack_delay
+            .map(|delay| f64::from(delay.value.0).round())
+            .filter(|ms| ms.is_finite() && *ms >= 1.0)
+            .map(|ms| {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss,
+                    reason = "integral, at least 1 and clamped to the u32 range"
+                )]
+                let whole = ms.min(f64::from(u32::MAX)) as u32;
+                whole
+            });
+        NpcCombat {
+            attack_interval_ms,
+            skills: self.view.content().swing_skills.of(template),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ro_content::EnumBehaviorType;
+
+    fn trigger(tag: &str, scan_type: EnumScanType) -> AggroTrigger {
+        AggroTrigger {
+            distance_cm: 500.0,
+            actor_tag: tag.to_owned(),
+            scan_type,
+            line_of_sight: false,
+            to: EnumBehaviorType::AttackMelee,
+        }
+    }
+
+    #[test]
+    fn the_tag_decides_sight_or_attackers() {
+        for scan in [
+            EnumScanType::Tag,
+            EnumScanType::TagDusman,
+            EnumScanType::Dusman,
+        ] {
+            assert!(takes_on_sight(&trigger(PLAYER_TAG, scan)), "{scan:?}");
+            assert!(!answers_attacks(&trigger(PLAYER_TAG, scan)), "{scan:?}");
+            assert!(
+                answers_attacks(&trigger(ATTACKING_PAWN_TAG, scan)),
+                "{scan:?}"
+            );
+            assert!(
+                !takes_on_sight(&trigger(ATTACKING_PAWN_TAG, scan)),
+                "{scan:?}"
+            );
+        }
+        for scan in [EnumScanType::Dost, EnumScanType::TagDost] {
+            assert!(!takes_on_sight(&trigger(PLAYER_TAG, scan)), "{scan:?}");
+            assert!(
+                !answers_attacks(&trigger(ATTACKING_PAWN_TAG, scan)),
+                "{scan:?}"
+            );
+        }
+        assert!(!takes_on_sight(&trigger("None", EnumScanType::Dusman)));
+        assert!(!answers_attacks(&trigger("None", EnumScanType::Tag)));
+    }
+
+    #[test]
+    fn only_family_180_waits_for_the_zone_flag() {
+        assert_eq!(
+            hostile_to_players(Some(ZONE_GATED_FAMILY)),
+            facts::TCP_ZONE_INFO_NPC_FAMILY180_HOSTILE
+        );
+        for family in [None, Some(0), Some(23), Some(181), Some(252)] {
+            assert!(hostile_to_players(family), "{family:?}");
+        }
+    }
+}

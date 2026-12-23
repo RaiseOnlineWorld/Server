@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.game_server SET lan_public_ip = $2::text::inet, updated_at = now()\n                 WHERE game_server_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4f03a18bcd20e7f91751454ae93dacd7a698b7fdfd01d3a963eee0115a08a9d9"
+}

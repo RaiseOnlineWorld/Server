@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account_premium SET is_active = false WHERE account_id = $1 AND is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "062f2844ff5f410797f790fe160dcc603261e404411d1bbcfb1f2a5c0b386613"
+}

@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT animal_serial, item_id, item_flag,\n                  (extract(epoch FROM expires_at) * 1000000)::bigint AS \"expires_us?\"\n           FROM game.character_animal WHERE character_id = $1\n           ORDER BY registered_at, animal_serial",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "animal_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.character_animal",
+            "name": "animal_serial"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_animal",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_animal",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expires_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "ca5d516b907e84a7406a07b9fda4c19ed24f495a84c7b9a8d1521cf211c59115"
+}

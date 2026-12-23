@@ -1,0 +1,38 @@
+target = "content.skill_quest_cost_item"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: USkillQuest.RewardItem and SecondaryRewardItem (SkillQuestItemsReward) from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor"
+key = ["magic_id", "item_group", "item_number"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "USkillQuest.RewardItem and SecondaryRewardItem (SkillQuestItemsReward): data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "skill_quest_cost_item" }
+
+[[column]]
+target = "magic_id"
+source = "SkillId"
+ty = "integer"
+
+[[column]]
+target = "item_group"
+source = "item_group"
+ty = "smallint"
+note = "written by the extractor; client code 0x1455CF2F0"
+
+[[column]]
+target = "item_number"
+source = "item_number"
+ty = "smallint"
+note = "server: new; list position written by the extractor, 0-based as in the source array"
+
+[[column]]
+target = "item_id"
+source = "ItemId"
+ty = "integer"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "integer"

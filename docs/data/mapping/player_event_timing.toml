@@ -1,0 +1,53 @@
+target = "game.player_event_timing"
+kind = "dynamic"
+status = "verified"
+basis = "RiseOnline-Win64-Shipping_SDK-Ingame.h: PLAYER_EVENT_TIMING (PlayerControllerNative.EventTimingInfoAllDB)"
+origin = "SDK PLAYER_EVENT_TIMING (PlayerControllerNative.EventTimingInfoAllDB)"
+
+[[column]]
+target = "player_event_timing_id"
+original = "ID"
+ty = "integer"
+note = "int32 in the struct; who assigns it in Rise is not visible"
+
+[[column]]
+target = "data_type"
+original = "data_type"
+ty = "integer"
+status = "guessed"
+basis = "int32 in the struct; values and meaning unknown (no server row seen)"
+note = "enum unresolved"
+
+[[column]]
+target = "character_id"
+original = "character_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "field verified (int32); whether every record has a character, an account or both is not known (data_type may decide)"
+note = "bigint by the shared identifier rule"
+
+[[column]]
+target = "account_id"
+original = "account_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "as character_id"
+note = "bigint by the shared identifier rule"
+
+[[column]]
+target = "dynamic_wheel_time"
+original = "dynamicwheeltime"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "int32 in the struct; meaning inferred from the name; unit unknown"
+
+[[column]]
+target = "random_anti_defence_time"
+original = "randomantideftime"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "int32 in the struct; meaning inferred from the name only"

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.monster_drop_table (npc_id, drop_table_id) SELECT * FROM UNNEST($1::integer[], $2::integer[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a6eb69db516efc689ff542ca71b464d38ee0482d57c80793b2e0452e43c4d963"
+}

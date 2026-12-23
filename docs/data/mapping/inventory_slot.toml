@@ -1,0 +1,38 @@
+target = "game.inventory_slot"
+kind = "dynamic"
+status = "verified"
+basis = "SDK InventorySlotInfo.SlotNumber and the four item arrays of MMO_Native_Player; sizes from the client code that creates them"
+origin = "SDK MMO_Native_Player InventoryArray, EquipmentArray, BagsArray, BankaArray"
+
+[[column]]
+target = "item_serial"
+original = "SerialNum"
+ty = "bigint"
+note = "the item; primary key, so an item is in at most one place"
+
+[[column]]
+target = "container"
+original = "ELogTimingProcessSourceType"
+ty = "smallint"
+enum = "ELogTimingProcessSourceType"
+note = "2 Inventory, 3 Equipment, 4 Bag, 5 Bank; 0 None and 1 Animals are not used here"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+nullable = true
+note = "owner of inventory, equipment and bags; NULL for the bank"
+
+[[column]]
+target = "account_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "user decision K57 (2026-12-07): the bank belongs to the account and is shared by its characters, as in KO/HDKO:warehouses; still to be confirmed by observation on the official server (the captures show one character only)"
+note = "owner of the bank; NULL otherwise"
+
+[[column]]
+target = "slot_number"
+original = "SlotNumber"
+ty = "integer"
+note = "index inside the container, from 0"

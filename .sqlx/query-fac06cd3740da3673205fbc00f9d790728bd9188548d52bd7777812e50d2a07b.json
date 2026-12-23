@@ -1,0 +1,218 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT drop_group_id, member_number, item_id, amount, duration, expiration_time, weight, zone_id, nation, level_minimum, level_maximum, minimum_party_size, minimum_gear_score, minimum_action_points, item_flag, rune_type, is_active FROM content.monster_drop_group_item ORDER BY drop_group_id, member_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drop_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "drop_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "member_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "member_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "expiration_time"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "weight",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "weight"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "level_minimum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "level_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "level_maximum",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "level_maximum"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "minimum_party_size",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "minimum_party_size"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "minimum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "minimum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "minimum_action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "minimum_action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "rune_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "rune_type"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.monster_drop_group_item",
+            "name": "is_active"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fac06cd3740da3673205fbc00f9d790728bd9188548d52bd7777812e50d2a07b"
+}

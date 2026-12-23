@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_animal\n               (animal_serial, character_id, item_id, expires_at, item_flag, registered_at)\n           VALUES ($1, $2, $3,\n                   TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond',\n                   $5,\n                   TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b61518aededc0b69aa22dd12aa29751d5c56036e005d30971d44ab9b6f690228"
+}

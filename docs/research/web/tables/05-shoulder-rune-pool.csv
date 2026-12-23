@@ -1,0 +1,21 @@
+bonus,value_max,unit,source
+Physical Attack Rogue,3,percent,F30935
+Physical Defense,25,points,F30935
+Strength Bonus,10,points,F30935
+Dexterity Bonus,10,points,F30935
+XP Bonus,25,percent_assumed,F30935
+Physical Attack Warrior,3,percent,F30935
+Additional Damage,50,points,F30935
+Ice Resistance,10,points,F30935
+BP Bonus,5,points,F30935
+Poison Damage Resistance,10,points,F30935
+Physical Attack Mage,3,percent,F30935
+Drop Rate Bonus,5,percent_assumed,F30935
+HP Bonus,50,points,F30935
+Gold Bonus,10,percent_assumed,F30935
+Flame Resistance,10,points,F30935
+Physical Attack Priest,3,percent,F30935
+Magic Bonus,10,points,F30935
+MP Bonus,100,points,F30935
+Lightning Resistance,10,points,F30935
+Weight Bonus,100,points,F30935

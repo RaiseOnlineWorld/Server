@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.import_meta (table_name, client_build, row_count, source_sha256, imported_at) VALUES ($1, $2, $3, $4, now()) ON CONFLICT (table_name) DO UPDATE SET client_build = EXCLUDED.client_build, row_count = EXCLUDED.row_count, source_sha256 = EXCLUDED.source_sha256, imported_at = EXCLUDED.imported_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8f934d102774f59296f6cbb0948c9d534cf174e134da5fdf87344efe21f1631f"
+}

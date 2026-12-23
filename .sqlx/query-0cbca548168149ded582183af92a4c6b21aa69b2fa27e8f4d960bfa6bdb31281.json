@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cash_shop_order_id, premium_order_id,\n                      delivered_at IS NULL AND recipient_account_id IS NULL AS \"waits!\"\n               FROM game.cash_shop_order\n               WHERE account_id = $2 AND (cash_shop_order_id = $1 OR premium_order_id = $1)\n               ORDER BY cash_shop_order_id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_order_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "cash_shop_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "premium_order_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "premium_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "waits!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "0cbca548168149ded582183af92a4c6b21aa69b2fa27e8f4d960bfa6bdb31281"
+}

@@ -1,0 +1,278 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.magic_id, t.attack_type, t.hit_rate, t.hit, t.hit_against_warriors, t.hit_against_rogues, t.hit_against_mages, t.hit_against_priests, t.hit_against_kurians, t.hit_against_attacker_priests, t.area_range, t.additional_damage, t.additional_damage_against_warriors, t.additional_damage_against_rogues, t.additional_damage_against_mages, t.additional_damage_against_priests, t.additional_damage_against_kurians, t.additional_damage_against_attacker_priests, t.combo_damage, t.combo_type, s.player_damage_percent AS \"player_damage_percent?\", s.monster_damage_percent AS \"monster_damage_percent?\" FROM content.magic_type_1 t LEFT JOIN content.magic_type_1_server_setting s USING (magic_id) ORDER BY t.magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "attack_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "attack_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "hit_rate",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_rate"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "hit",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "hit_against_warriors",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_warriors"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "hit_against_rogues",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_rogues"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "hit_against_mages",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_mages"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "hit_against_priests",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_priests"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "hit_against_kurians",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_kurians"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "hit_against_attacker_priests",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "hit_against_attacker_priests"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "area_range",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "area_range"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "additional_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "additional_damage_against_warriors",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_warriors"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "additional_damage_against_rogues",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_rogues"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "additional_damage_against_mages",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_mages"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "additional_damage_against_priests",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_priests"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "additional_damage_against_kurians",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_kurians"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "additional_damage_against_attacker_priests",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "additional_damage_against_attacker_priests"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "combo_damage",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "combo_damage"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "combo_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1",
+            "name": "combo_type"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "player_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1_server_setting",
+            "name": "player_damage_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "monster_damage_percent?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_1_server_setting",
+            "name": "monster_damage_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "d7980d7842e2e88d4e0d8289969b48cf68729814a36e4b98a2139ef44d3034f0"
+}

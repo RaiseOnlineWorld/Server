@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_recovery_asset, item_id, item_flag, recovered_item_id, recovered_item_flag, gold_cost FROM content.item_recovery ORDER BY item_recovery_asset, item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_recovery_asset",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "item_recovery_asset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "recovered_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "recovered_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "recovered_item_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "recovered_item_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gold_cost",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item_recovery",
+            "name": "gold_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "caa5704dce8abe9f07c2d701fcb2520037e36ac0ef9dbc35f61b6edbbefe7ddf"
+}

@@ -1,0 +1,43 @@
+target = "content.spawn_group"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart; grouping proposed by this design (Rise attaches spawners to a level, HDKO to a zone and an event stage)"
+origin = "none"
+
+[[column]]
+target = "spawn_group_code"
+ty = "text"
+note = "Key chosen by the operator or the seed tool, e.g. `L_Dorion/level`, `L_Narungard/santa`. Basis: server: new; natural key, no surrogate (naming standard section 3)"
+
+[[column]]
+target = "level_path"
+ty = "text"
+status = "verified"
+basis = "level package of the actor"
+note = "Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`)"
+
+[[column]]
+target = "description"
+ty = "text"
+note = "Free text for the operator; empty string allowed. Basis: server: new"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+nullable = true
+note = "Channel (1-based) on which the group spawns; NULL = every channel. Rise runs channel n of main zone M as zone number M + n − 1 (\"Dorion 7\" = 7006). Basis: server: new; capture shout-iteminfo zone_id 7006, base_zoneid 7000"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+note = "false = the group spawns nowhere, without deleting it. Basis: server: new"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

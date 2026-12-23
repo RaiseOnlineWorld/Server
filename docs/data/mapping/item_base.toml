@@ -1,0 +1,85 @@
+target = "content.item_base"
+kind = "imported"
+status = "verified"
+basis = "client RAM table read from a full memory dump of build 2026-12-04 (ram-table-extraction); identical to live_ram_ITEMBASE.jsonl in all 2825 common rows"
+key = ["item_base_id"]
+
+[[source]]
+file = "dump_ram_ITEMBASE.jsonl"
+table = "ITEMBASE"
+
+[[source.ignored]]
+source = "strNameYeni"
+reason = "not loaded by the client; Turkish text column"
+
+[[source.ignored]]
+source = "strDescYeni"
+reason = "not loaded by the client; Turkish text column"
+
+[[source.ignored]]
+source = "strFilesYeni"
+reason = "not loaded by the client"
+
+[[column]]
+target = "item_base_id"
+source = "Num"
+ty = "integer"
+note = "base item id; bases the client can look up are multiples of 1000"
+
+[[column]]
+target = "extension_number"
+source = "Ext"
+ty = "integer"
+note = "number of the ITEMEXT_n table that holds the concrete items of this base"
+
+[[column]]
+target = "name"
+source = "strName"
+ty = "text"
+note = "base name; never empty"
+
+[[column]]
+target = "description"
+source = "strDesc"
+ty = "text"
+note = "base description; empty in 334 rows"
+
+[[column]]
+target = "icon_id"
+source = "IconID"
+ty = "integer"
+note = "client icon number"
+
+[[column]]
+target = "texture_id"
+source = "TextureID"
+ty = "integer"
+note = "client texture number; equals icon_id in most rows"
+
+[[column]]
+target = "kind"
+source = "Kind"
+ty = "integer"
+note = "item kind (weapon class, armor class, jewelry, potion, scroll); mostly EItemClass values, 13 values are not in that enum, so no enum is bound"
+
+[[column]]
+target = "race"
+source = "Race"
+ty = "integer"
+status = "guessed"
+basis = "base rows use 19 values up to 112, other values than item.race; the concrete row decides"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "slot"
+source = "Slot"
+ty = "integer"
+status = "guessed"
+basis = "which of the two values the client uses where is not proven; the concrete row is used"
+note = "equip position code, see item.slot; the base value differs from the concrete row in 58 % of the items"
+
+[[column]]
+target = "class"
+source = "Class"
+ty = "integer"
+note = "class that may use the item; 0 = any; other values are ClassType (0 is not a ClassType member, so no enum is bound); 2 rows hold 21, which is no class"

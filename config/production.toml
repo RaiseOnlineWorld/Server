@@ -1,0 +1,153 @@
+# Production settings. Secrets are never stored here (R-SEC-1):
+# RO_DB_URL (full database URL with password) and RO_ADMIN_TOKEN come from the environment.
+client_build = "2026-12-04"
+mode = "production"
+# Instance ticks per second: 30 Hz per K91 (2) (guessed).
+tick_hz = 30
+# K116: the game.game_server row this process runs. Its listeners, zone endpoints, advertised
+# addresses and ports are database rows (docs/phase-2/two-pc-setup.md), not config keys.
+server_id = 1
+# The ground heights of the levels (Phase 4 Task 4b, docs/phase-4/ground-height.md): one folder per
+# client build. Relative paths start at the working directory.
+zones_dir = "data/zones"
+# The web shop on the login listener (Phase 4 Task 28, docs/phase-4/web-shop.md): the folder of its
+# design and pictures. Empty: the shop is off, and the boot says so. To open it, name a folder outside
+# the source tree that holds design/ and images/ with reduced pictures (tools/cash-shop/reduce_pictures.py).
+web_shop_dir = ""
+# The host name in the client's hard-coded shop URL; requests for it go to the shop.
+web_shop_host = "shop.riseonlineworld.com"
+# Hours the server's local time is ahead of UTC. The end of items, bindings, mounts, pets and premiums
+# is sent in it, as the official server does (docs/phase-4/wire-times.md); the database keeps UTC.
+server_utc_offset_hours = 3
+
+[db]
+url = "postgres://rizeonline@127.0.0.1:5432/rizeonline"
+
+[admin]
+bind = "127.0.0.1:9130"
+allowed_cidrs = ["127.0.0.0/8", "::1/128"]
+
+[log]
+dir = "/var/log/rizeonline"
+level = "info"
+# Log keys (K95, docs/tools/logging.md); production requires file_format = "json".
+file_format = "json"
+console = true
+ring_lines = 1000
+max_files = 7
+
+# ---------------------------------------------------------------- Phase 1 (plan Task 34)
+# Every value below is ours unless a source is named; the guessed ones are rows of
+# docs/phase-1/guessed-values.md (R-PROTO-10). Ports and addresses are game-server rows (K116,
+# R-ARCH-9 as amended): a moved key left in this file is a boot error naming it.
+
+[login]
+# K91 item 11: the TLS files live in the git-ignored certs/ folder.
+tls = { cert_path = "certs/server-cert.pem", key_path = "certs/server-key.pem", ca_path = "certs/ca-cert.pem" }
+# Must equal world.session_ttl_s (World owns the session; 7200 s, guessed).
+session_ttl_s = 7200
+
+[social]
+# Open connections per listener (guessed).
+max_connections = 1024
+
+[social_tls]
+cert_path = "certs/server-cert.pem"
+key_path = "certs/server-key.pem"
+ca_path = "certs/ca-cert.pem"
+
+[world]
+# K91 (5): zone credentials and reserved seats live 60 s (guessed).
+credential_ttl_ms = 60000
+# Login session lifetime (= login.session_ttl_s; guessed).
+session_ttl_s = 7200
+# Seats of a channel without a [[channel_capacity]] entry; a full channel sends the next player to
+# the next one. K34: about 300-500 players per instance; the upper end (guessed). The channels
+# themselves are game-server rows (K116); single channels may get their own seats, e.g.
+#   [[channel_capacity]]
+#   zone = 7000
+#   channel = 2
+#   capacity = 300
+# (an entry must name an enabled channel row of this server, else the boot stops).
+instance_capacity = 500
+# World's request queue (guessed).
+queue_capacity = 1024
+
+[instance]
+# Inbound queue of an instance, also the most inputs one tick takes (guessed).
+inbound_capacity = 4096
+# Three disjoint actor id ranges of one space, one allocator each (K94 P5, K147, K148; guessed):
+# the level's placed NPCs from 257 (the captured Dorion actor lists carry NPC actor 259), the NPCs
+# the spawners create (monsters and bosses) from 1024 (Lunaskar and Protean hold about 770-780 field
+# bodies), the players from 4096 (officially from 1862; the client keys its actors by kind and id,
+# docs/phase-3/blockers.md "Actor id space (K147/K148)"). The boot refuses overlapping ranges.
+npc_actor_ids = { first = 257, last = 1023 }
+spawned_actor_ids = { first = 1024, last = 4095 }
+player_actor_ids = { first = 4096, last = 2147483647 }
+
+[persistence]
+# spec 11.4, K91 (9), K94 P9/P13; the defaults of ro_game::persist::PersistConfig (guessed).
+queue_capacity = 4096
+retry_initial_ms = 250
+retry_max_ms = 10000
+drain_deadline_s = 30
+max_contended_attempts = 5
+save_interval_s = 60
+
+[net]
+# Limits of every zone TCP connection (ro_net_tcp::TcpLimits defaults, guessed).
+max_payload_len = 4096
+outbound_queue = 1024
+inbound = { packets_per_s = 65, bytes_per_s = 16384, burst = 100, flood_grace_ms = 2000 }
+
+[speed_check]
+# K91 (6): a move may be 25 % faster than the effective speed, measured over at least 1 s; after
+# more than a window without a move the window restarts (K108). Guessed.
+tolerance_pct = 25
+window_ms = 1000
+
+[movement]
+# Phase 2 Task 22 (G-P2-11, K113 Q8), guessed: the speed check also measures a move from each of
+# the last history_len accepted moves (32: over 6 s at the client's 5 Hz), so a window restart
+# gives no second allowance. A refused move is logged ("log") or logged and corrected ("correct":
+# s2c 0x05 to the last accepted position); "kick" is Phase 8 and refused. At most one correction
+# per player per correction_min_interval_ms. A refused move in GM mode (a full GM's in-session
+# GM mode, K121 U-7) is applied and logged, never corrected.
+history_len = 32
+# A state that arrives up to history_slack_ms late (a TCP retransmission) is not taken for a burst.
+history_slack_ms = 300
+correction_min_interval_ms = 1000
+speed_exceeded = "correct"
+invalid_position = "correct"
+
+[interest]
+# Interest management of every instance (spec 9.5, Phase 2 Tasks 14 and 19). The class radii come
+# from the catalog's relevancy facts (pawn and NPC_C 80 m, MerchantProxyLite_C 150 m); every value
+# here is guessed (docs/phase-2/guessed-values.md).
+# How long a subject stays visible beyond its exit radius (Unreal's RelevantTimeout, 5 s).
+relevant_timeout_ms = 5000
+# Replicated level classes without relevancy facts, opened at the join until Phase 2 Task 8a reads
+# their class defaults. Boot refuses any other replicated level class without facts.
+join_classes = ["ChatAreaMaradon_C", "ChatArea_Base_C"]
+# The grid cell (the 80 m enter radius), the exit band (10 %: 88 m), the per-player cap (at least
+# the 33 movers of the crowdiest capture) and the update period (6 ticks: 5 Hz at 30 Hz).
+grid = { cell_size_cm = 8000, hysteresis_pct = 10, max_visible = 128, update_every_ticks = 6 }
+# Appears per connection per tick (120 per second at 30 Hz).
+budget = { per_connection_per_tick = 4 }
+
+[items]
+# Phase 3 Task 22 (K102, D-3): the equip rules always apply in production.
+permissive_equip = false
+# K174: the developer test shop (list 1000, K55) stays open in production while the project is in
+# development (the server setting game.server_settings.test_shop_open still decides); it is closed
+# (false) when development ends, on the user's reminder.
+test_shop_open = true
+# K211 (Phase 4 Task 33): the player helper ("ROW Assistant") runs on every channel this server serves.
+# false: content.zone_channel_rule decides (is_row_enable; the channels observed on the official server).
+helper_every_channel = true
+
+[npc]
+# Phase 3 Task 18 (docs/phase-3/guessed-values.md): the boot warns when an instance's level schedules
+# more spawned NPCs than this (a warning only; guessed). Spawned NPCs take the actor ids of
+# instance.spawned_actor_ids (K148); a body without an id left is not spawned (a warning).
+max_per_instance = 2000

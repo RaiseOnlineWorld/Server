@@ -1,0 +1,95 @@
+target = "content.spawn_point_entry"
+kind = "server_owned"
+status = "guessed"
+basis = "level value; for spawners with IsLoadDB = true the official server replaces monster, count and times from its own rows (LoadSlotDb, key ZoneID + SlotName), so the row is guessed until observed; rows of actors that do not load (246 spawners with IsLoadDB = false: 235 dungeon slots, 10 Clan Dungeon bosses, the Kaleb arena; 30 event-room actors and 237 towers have no such switch) are verified"
+origin = "SDK SlotAIInfo / SpawnMosterSlotInfo (monster, count, times); level SIDSlotAIList"
+
+[[column]]
+target = "level_path"
+ty = "text"
+status = "verified"
+basis = "level package of the actor"
+note = "Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`)"
+
+[[column]]
+target = "slot_object_name"
+ty = "text"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Spawn point (with level_path)"
+
+[[column]]
+target = "entry_number"
+ty = "smallint"
+status = "verified"
+basis = "server: new; list position written by the seed tool"
+note = "Position in the Rise list, 0-based; for EgyptionEventSpawner_C continued across its five lists"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+original = "SSid"
+status = "verified"
+basis = "SlotAIInfo.SSid / SpawnMosterSlotInfo.MonsterId; 3427 of 3461 in MonsterInfoDb, the other 34 are the 10 server-only ids of 14f"
+note = "Monster or NPC to spawn: a row of 14f `content.npc_template` or `content.npc_server_template` (checked by the validation command; a database foreign key cannot point to either of two tables)"
+
+[[column]]
+target = "count"
+ty = "integer"
+original = "Count"
+status = "verified"
+basis = "int32; SpawnMosterSlotTask spawns Count actors"
+note = "How many are alive from this entry at the same time (1..20 in the data)"
+
+[[column]]
+target = "difficulty"
+ty = "smallint"
+nullable = true
+enum = "EDungeonDifficulty"
+status = "verified"
+basis = "derived by the seed tool from the list position; server: new column"
+note = "Dungeon difficulty of this entry; NULL = every difficulty. Set for dungeonSpawner_C (index = difficulty: SpawnMosterSlotTask compares the index with MMOGameState.DungeonDifficulty) and EgyptionEventSpawner_C"
+
+[[column]]
+target = "respawn_time_seconds"
+ty = "real"
+original = "RegTime"
+nullable = true
+unit = "sec"
+note = "Respawn time after death, seconds. Field monsters: fixed RegTime, or random(RegTime, MaxRegTime) when MaxRegTime is larger. Bosses: RespawnTime = that random value, drawn once, then each death waits random(RespawnTime, MaxRegTime) (double random, not uniform). NULL = no respawn timer (time bosses, towers). Basis: unit verified (timer seconds); value: IsLoadDB basis"
+
+[[column]]
+target = "maximum_respawn_time_seconds"
+ty = "real"
+original = "MaxRegTime"
+nullable = true
+unit = "sec"
+note = "Upper bound of the random respawn time, seconds; 0 or not larger than respawn_time_seconds = fixed time. Basis: BP_NPC_Base: random only if MaxRegTime > RegTime"
+
+[[column]]
+target = "disappear_time_seconds"
+ty = "real"
+original = "DisappearTime"
+nullable = true
+unit = "sec"
+note = "Seconds the dead body stays (OnDeathDisappearTime); values 5, 6, 10, 60. Basis: BP_NPC_Base"
+
+[[column]]
+target = "announce_spawn"
+ty = "boolean"
+note = "true = a shout goes out when it spawns (EShoutTargetInfoType SpecisificMonsterRespawn; ClanSend_SendMonsterSpawnShoutMsg). Basis: server: new; which monsters shout is not in the client"
+
+[[column]]
+target = "announce_death"
+ty = "boolean"
+note = "true = a shout goes out when it dies (EShoutTargetInfoType SpecisificMonsterDeath). Basis: server: new"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

@@ -1,0 +1,121 @@
+# The generic Actor RepLayout: the 15 commands of AActor that open every actor class's flattened RepLayout (G-P1-02). Maintained by hand.
+
+[[class]]
+name = "Actor"
+path = "/Script/Engine.Actor"
+phase = 1
+source = "replayout-cmd-tables.json: the first 15 commands of every replicated actor class (handles verified on the capture walks: 203/203 bit-exact open tapes, prototype docs/live-kick-investigation.md); root of the flattened RepLayout because UClass::SetUpRuntimeReplicationData copies the super class's ClassReps first (UE 5.8.2 CoreUObject/Private/UObject/Class.cpp:5619-5623) and FRepLayout::InitFromClass walks ClassReps in order (Engine/Private/RepLayout.cpp:6104); meanings from handle-value-matrix.json; replication conditions (`cond`; absent = COND_None): engine fields from the GetLifetimeReplicatedProps of AActor (UE 5.8.2 Engine/Source/Runtime/Engine/Private/ActorReplication.cpp:555-582), corroborated by the captured open handle sets (prototype data/world-actor-repstate.jsonl); fields declared by the game with no evidence of a condition carry none: the prototype writes them without one in 203/203 bit-exact open tapes and the live client accepted them without a kick (prototype docs/live-kick-investigation.md); G-P1-02 in docs/phase-1/blockers.md"
+status = "verified"
+
+[[class.fields]]
+name = "bReplicateMovement"
+type = "bool"
+meaning = "Actor replicates ReplicatedMovement"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bHidden"
+type = "bool"
+meaning = "Actor hidden in game"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bTearOff"
+type = "bool"
+meaning = "Actor torn off (no further replication)"
+value_source = "cdo"
+
+[[class.fields]]
+name = "bCanBeDamaged"
+type = "bool"
+meaning = "Actor can take damage"
+value_source = "cdo"
+
+[[class.fields]]
+name = "RemoteRole"
+type = "enum:ENetRole"
+bits = 3
+meaning = "ENetRole the receiving client holds after role swap"
+value_source = "role:remote"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachParent"
+type = "object"
+cond = "custom"
+meaning = "Attach parent actor"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.LocationOffset"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach location offset"
+unit = "uu"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RelativeScale3D"
+type = "vector_q100"
+cond = "custom"
+meaning = "Attach relative scale"
+unit = "ratio"
+range = "any finite f64 per component; quantized to 2 decimals (FVector_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro_protocol::ue::quantize NetQuantize::from_vector)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.RotationOffset"
+type = "rotator"
+cond = "custom"
+meaning = "Attach rotation offset"
+unit = "deg"
+range = "0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps)"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachSocket"
+type = "fname"
+cond = "custom"
+meaning = "Attach socket name"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "AttachmentReplication.AttachComponent"
+type = "object"
+cond = "custom"
+meaning = "Attach component"
+value_source = "cdo"
+note = "replication condition COND_Custom: ActorReplication.cpp:577-578; active only while the root component does not replicate itself (Actor.cpp:2052, DOREPLIFETIME_ACTIVE_OVERRIDE_FAST)"
+
+[[class.fields]]
+name = "ReplicatedMovement"
+type = "rep_movement"
+cond = "simulated_or_physics"
+quantization = { location = "round_whole_number", velocity = "round_whole_number", rotation = "byte_components" }
+meaning = "Location/rotation/velocity snapshot (FRepMovement)"
+value_source = "world:ReplicatedMovement"
+note = "replication condition COND_SimulatedOrPhysics: ActorReplication.cpp:580-581; active only while the actor replicates movement (Actor.cpp:2049); no capture sends it for these classes; `quantization`: the FRepMovement defaults (ReplicatedState.cpp:24-37); a class can change them in its defaults"
+
+[[class.fields]]
+name = "Owner"
+type = "object"
+meaning = "Owning actor (PlayerController for pawns/player state)"
+value_source = "ref:Owner"
+
+[[class.fields]]
+name = "Role"
+type = "enum:ENetRole"
+bits = 3
+meaning = "Server-side ENetRole (Authority); client swaps with RemoteRole"
+value_source = "role:authority"
+
+[[class.fields]]
+name = "Instigator"
+type = "object"
+meaning = "Instigating pawn"
+value_source = "ref:Instigator"

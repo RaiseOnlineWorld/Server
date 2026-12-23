@@ -1,0 +1,54 @@
+target = "content.awake_level_required_item"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Gameplay/DT_PlayerAwakening, array CharacterAwakeData.RequiredItemList (struct NeedItemInfo, SDK)"
+key = ["awake_level", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Gameplay/DT_PlayerAwakening", row_struct = "CharacterAwakeLevelDT", array = "CharacterAwakeData.RequiredItemList", parent = "CharacterAwakeData.AwakeCharacterLevel", child = "CharacterAwakeData.BonusData|CharacterAwakeData.WarriorBonusData|CharacterAwakeData.RogueBonusData|CharacterAwakeData.MageBonusData|CharacterAwakeData.PriestBonusData", drop = "DescriptionText|CharacterAwakeData.MainCharacterLevel|CharacterAwakeData.NeedMaxXP|CharacterAwakeData.IsActive|CharacterAwakeData.IsResetQuest=columns of the parent table content.awake_level" }
+
+[[source.ignored]]
+source = "_row"
+reason = "parent row key; the child refers to the parent by awake_level"
+
+[[source.ignored]]
+source = "_array"
+reason = "always CharacterAwakeData.RequiredItemList"
+
+[[column]]
+target = "awake_level"
+source = "^CharacterAwakeData.AwakeCharacterLevel"
+ty = "integer"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+note = "content.item(item_id); 8 distinct, all exist (900000000 Coin, 900001000 EXP, 900002000 Battle Point, 900004000 Action Point, ...)"
+
+[[column]]
+target = "amount"
+source = "Amount"
+ty = "bigint"
+note = "int32 in the SDK; bigint by N-16 because it holds gold (item Coin, up to 300,000,000) and experience"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+status = "guessed"
+basis = "SDK int32; 1 in all 160 rows; same field name as the item Duration of other Rise reward structs"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0

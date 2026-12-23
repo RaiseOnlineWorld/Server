@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cash_shop_product_id, item_id, item_count, use_count, duration_hours, bound_hours, is_tradable, is_sellable, is_bankable FROM content.cash_shop_product_item ORDER BY cash_shop_product_id, item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_product_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "cash_shop_product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "item_count"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "use_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "use_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "duration_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "bound_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "bound_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_tradable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "is_tradable"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_sellable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "is_sellable"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "is_bankable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.cash_shop_product_item",
+            "name": "is_bankable"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c043231a0f8408ec5b551901b2cb5172d786462468c59a0c925e7a7c696459a2"
+}

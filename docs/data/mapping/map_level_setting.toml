@@ -1,0 +1,106 @@
+target = "content.map_level_setting"
+kind = "imported"
+status = "verified"
+basis = "RiseOnline/Config/DefaultGame.ini [/Script/RiseOnline.MMODeveloperSettings] +WorldGlobalSettings (13 rows), equal to the 13 rows in the client memory dump; SDK struct WorldGlobalSettings : TableRowBase"
+key = ["level_name"]
+
+[[source]]
+file = "data/levels/DefaultGame.ini"
+no_table_reason = "client config file in the paks (RiseOnline/Config/DefaultGame.ini); proposed snapshot file, needs user approval (D2)"
+extractor = "ini_struct_list"
+params = { section = "/Script/RiseOnline.MMODeveloperSettings", key = "WorldGlobalSettings" }
+
+[[column]]
+target = "level_name"
+source = "WordName"
+ty = "text"
+
+[[column]]
+target = "is_town_player"
+source = "isTownPlayer"
+ty = "boolean"
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "is_teleport_skill"
+source = "isTeleportSkill"
+ty = "boolean"
+status = "guessed"
+basis = "name"
+
+[[column]]
+target = "is_weather_setting"
+source = "IsWeatherSetting"
+ty = "boolean"
+
+[[column]]
+target = "weather_season"
+source = "WeatherSezon"
+ty = "smallint"
+
+[[column]]
+target = "is_random_weather_season"
+source = "RandomWeatherSezon"
+ty = "boolean"
+
+[[column]]
+target = "is_start_random_weather_a"
+source = "StartRandomWeatherA"
+ty = "boolean"
+status = "guessed"
+basis = "meaning unresolved"
+
+[[column]]
+target = "is_sky_setting"
+source = "IsSkySetting"
+ty = "boolean"
+
+[[column]]
+target = "is_reset_position"
+source = "IsResetPosition"
+ty = "boolean"
+status = "guessed"
+basis = "name; behaviour not observed"
+
+[[column]]
+target = "is_mount_skill"
+source = "IsMountSkill"
+ty = "boolean"
+status = "guessed"
+basis = "name"
+
+[[column]]
+target = "is_castle_defense_war_map"
+source = "IsCDWMap"
+ty = "boolean"
+
+[[column]]
+target = "is_skill_level_check"
+source = "IsSkillLevelCheck"
+ty = "boolean"
+status = "guessed"
+basis = "meaning not traced"
+
+[[column]]
+target = "is_always_spawn_town"
+source = "IsAlwaysSpawnTown"
+ty = "boolean"
+status = "guessed"
+basis = "name"
+
+[[column]]
+target = "is_snow_war_skill"
+source = "IsSnowWarSkill"
+ty = "boolean"
+
+[[column]]
+target = "is_roba_skill"
+source = "IsRobaSkill"
+ty = "boolean"
+
+[[column]]
+target = "level_global_type"
+source = "LevelGlobalType"
+ty = "smallint"
+enum = "ELevelGlobalType"

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_auto_loot\n             (character_id, item_groups, item_classes, takes_countable, minimum_sell_price)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (character_id) DO UPDATE SET\n             item_groups = EXCLUDED.item_groups, item_classes = EXCLUDED.item_classes,\n             takes_countable = EXCLUDED.takes_countable,\n             minimum_sell_price = EXCLUDED.minimum_sell_price",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2Array",
+        "Int2Array",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "455d998597aa732eba79f77bfe5353caaa753775b5d4457c695a043178d352bb"
+}

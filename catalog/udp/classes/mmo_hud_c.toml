@@ -1,0 +1,8 @@
+# Base record of a class the server exports by path in Phase 1 (G-P1-06, docs/phase-1/blockers.md). Maintained by hand.
+
+[[class]]
+name = "MMOHud_C"
+path = "/Game/MMO/Blueprints/MMOHud.MMOHud_C"
+phase = 1
+source = "udp-channel-map.json / rpc-value-matrix.json: the HUD class ClientSetHUD names; only the class object travels (the HUD actor is spawned by the client), so the record has no fields"
+status = "verified"

@@ -1,0 +1,45 @@
+target = "content.zone_perk"
+kind = "schema_only"
+status = "verified"
+basis = "sqlite_master_game_db.sql: ZONE_BONUS (structure only; no row data, K27)"
+origin = "SQLite ZONE_BONUS"
+
+[[column]]
+target = "zone_id"
+original = "nZoneNo"
+ty = "smallint"
+
+[[column]]
+target = "experience_percent"
+original = "nExpPercent"
+ty = "smallint"
+unit = "percent_x1"
+
+[[column]]
+target = "noah_percent"
+original = "nNoahPercent"
+ty = "smallint"
+unit = "percent_x1"
+
+[[column]]
+target = "loyalty_percent"
+original = "nLoyaltyPercent"
+ty = "smallint"
+unit = "percent_x1"
+
+[[column]]
+target = "military_count"
+original = "m_MilitaryCount"
+ty = "smallint"
+
+[[column]]
+target = "zone_kick_count"
+original = "m_ZoneKickCount"
+ty = "smallint"
+
+[[column]]
+target = "note"
+ty = "text"
+nullable = true
+status = "guessed"
+basis = "no Rise counterpart; free-text column proposed by this design (K40: not from Rise)"

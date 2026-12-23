@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT game_server_id FROM game.game_server WHERE game_server_id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "game_server_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.game_server",
+            "name": "game_server_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c3812627d933b71260ad82090b9958d6d8a9ef919b12a65480db50ca97ee7534"
+}

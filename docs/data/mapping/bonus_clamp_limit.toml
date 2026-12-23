@@ -1,0 +1,42 @@
+target = "content.bonus_clamp_limit"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_BONUS_CLAMPLIMIT.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK BONUS_CLAMPLIMIT"
+key = ["bonus_type"]
+
+[[source]]
+file = "dump_ram_BONUS_CLAMPLIMIT.jsonl"
+table = "BONUS_CLAMPLIMIT"
+
+[[column]]
+target = "bonus_type"
+source = "Id"
+ty = "integer"
+enum = "EExternalBonusTypes"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+
+[[column]]
+target = "minimum_clamp"
+source = "MinClamp"
+ty = "integer"
+
+[[column]]
+target = "maximum_clamp"
+source = "MaxClamp"
+ty = "integer"
+
+[[column]]
+target = "minimum_clamp_percent"
+source = "MinClampPercent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "maximum_clamp_percent"
+source = "MaxClampPercent"
+ty = "integer"
+unit = "percent_x1"

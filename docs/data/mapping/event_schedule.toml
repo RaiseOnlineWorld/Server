@@ -1,0 +1,152 @@
+target = "content.event_schedule"
+kind = "server_owned"
+status = "guessed"
+basis = "structure covers every Rise timing seen; the calendar times come from 14g content.event_calendar (DT_EventCalender, shown as GMT+3); whether the official server follows them is not in the client"
+origin = "DataTable DT_EventCalender (EventDay, EventHour, EventMinute); SDK BeaconEventInfo (RegisterStartTime, RegisterEndTime); bossSpawner TimeBos; MMOServerGlobalSetting.GetBosTime"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+note = "Event (foreign key). Basis: server: new"
+
+[[column]]
+target = "schedule_number"
+ty = "smallint"
+note = "Number of the schedule within the event; several times per day = several rows. Basis: server: new"
+
+[[column]]
+target = "kind"
+ty = "text"
+note = "'weekly' (weekday_mask + start_minute_of_day), 'daily' (start_minute_of_day), 'once' (start_at), 'interval' (every interval_minutes, up to interval_maximum_minutes, anchored at valid_from), 'window' (between start_minute_of_day and end_minute_of_day; each spawner of the linked groups waits its own cooldown interval_minutes..interval_maximum_minutes). Basis: server: new"
+
+[[column]]
+target = "weekday_mask"
+ty = "smallint"
+original = "EventDay"
+nullable = true
+note = "Bit 0 = Monday … bit 6 = Sunday; NULL unless weekly. Rise EventDay 1..7 (one day per calendar row) maps to one bit. Basis: calendar EventDay; numbering 1 = Monday is an assumption from the day list order, not proven"
+
+[[column]]
+target = "start_minute_of_day"
+ty = "smallint"
+original = "EventHour, EventMinute"
+nullable = true
+note = "Start as minutes after local midnight in `event_time_zone` (0..1439). Basis: converted by the seed from the calendar strings EventHour/EventMinute (60 × hour + minute) or from a time-boss hour; derived, so guessed"
+
+[[column]]
+target = "end_minute_of_day"
+ty = "smallint"
+nullable = true
+note = "End of a 'window' (BosHourTimeMax); smaller than start_minute_of_day = the window runs over midnight. Basis: GetBosTime BosHourTimeMaxCur; the value is a server setting not in the client"
+
+[[column]]
+target = "start_at"
+ty = "timestamptz"
+nullable = true
+note = "Start of a 'once' schedule. Basis: server: new"
+
+[[column]]
+target = "interval_minutes"
+ty = "integer"
+nullable = true
+unit = "minutes"
+note = "Gap of 'interval'; lower random bound of the cooldown of 'window' (BosRandomTimeMin). Basis: GetBosTime BosRandomTimeMinCur; value not in the client"
+
+[[column]]
+target = "interval_maximum_minutes"
+ty = "integer"
+nullable = true
+unit = "minutes"
+note = "Upper random bound of the gap (BosRandomTimeMax); NULL = fixed gap. Basis: GetBosTime BosRandomTimeMaxCur; value not in the client"
+
+[[column]]
+target = "random_delay_maximum_minutes"
+ty = "integer"
+nullable = true
+unit = "minutes"
+note = "Start delayed by a random 1 s..N minutes; 0 = at once (time bosses: MaxRegTime; Rise spawns at once when RegTime equals MaxRegTime). Basis: meaning verified (boss_NPC_Base_Child RandomFloatInRange(1, BossMaxRegTime × 60)); seeded values are level values that the official server may replace (bossSpawner IsLoadDB default true), so guessed"
+
+[[column]]
+target = "duration_minutes"
+ty = "integer"
+nullable = true
+unit = "minutes"
+note = "Overrides event_definition.duration_minutes for this schedule (weekend bonus 2880). Basis: server: new"
+
+[[column]]
+target = "valid_from"
+ty = "timestamptz"
+nullable = true
+note = "First instant the schedule may fire; NULL = always. Basis: server: new"
+
+[[column]]
+target = "valid_until"
+ty = "timestamptz"
+nullable = true
+note = "Last instant; NULL = open. Basis: server: new"
+
+[[column]]
+target = "registration_lead_minutes"
+ty = "integer"
+original = "RegisterStartTime"
+nullable = true
+unit = "minutes"
+note = "Registration opens this many minutes before the start; NULL = no registration. Basis: BeaconEventInfo RegisterStartTime/RegisterEndTime; the client counts down EventRegEndSeconds"
+
+[[column]]
+target = "announcement_minutes_before_start"
+ty = "jsonb"
+nullable = true
+note = "Minutes before the start at which a notice goes out, e.g. [30, 10, 5]; NULL = none. Basis: server: new; Rise sends clinetPortalEventNotification(EventId, FinisMinutes, …), its timing is not in the client"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+nullable = true
+note = "Overrides the host zone (same event in several zones). Basis: server: new"
+
+[[column]]
+target = "channel_scope"
+ty = "text"
+note = "'all' = every channel (attach) or World picks (instance); 'main' = Rise's main-zone rule: channel 1 (zone number % 100 = 0) or a zone marked IsGolbalMainZone (time and hour-window bosses); 'one' = channel_number. Basis: server: new; main rule from boss_NPC_Base_Child and bossTimeSpawner bytecode"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+nullable = true
+note = "Channel for scope 'one'; NULL otherwise. Basis: server: new"
+
+[[column]]
+target = "missed_start"
+ty = "text"
+note = "After downtime or a late boot: 'skip', 'run_late' (start at boot with the remaining duration; skipped if nothing remains) or 'run_if_within' (start if boot is not later than start + missed_grace_minutes; time bosses use 59, as Rise spawns at any minute of hour H). Basis: server: new; time-boss grace from the 10 s hour check in boss_NPC_Base_Child"
+
+[[column]]
+target = "missed_grace_minutes"
+ty = "integer"
+nullable = true
+unit = "minutes"
+note = "Grace for 'run_if_within'. Basis: server: new"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+note = "false = never fires; the row stays for history. Basis: server: new"
+
+[[column]]
+target = "calendar_event_key"
+ty = "text"
+nullable = true
+status = "verified"
+basis = "DT_EventCalender row key"
+note = "Row of 14g `content.event_calendar` the times were seeded from (`BloodValley_0`); checked reference to `event_calendar(event_key)` by the validation command (no foreign key, so a client patch that removes a calendar row does not block the import)"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

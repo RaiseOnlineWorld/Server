@@ -1,0 +1,81 @@
+# COMMENT ON TABLE content.magic_trigger: Rise: MAGIC_TRIGGER; charge counters that fire an extra effect
+target = "content.magic_trigger"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TRIGGER.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TRIGGER) and SDK struct MAGIC_TRIGGER; meanings in docs/data/tables/magic_trigger.md"
+key = ["base_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TRIGGER.jsonl"
+table = "MAGIC_TRIGGER"
+
+[[column]]
+target = "base_id"
+source = "BaseNum"
+ty = "integer"
+
+[[column]]
+target = "base_type"
+source = "BaseType"
+ty = "integer"
+enum = "EMagicTriggerBaseType"
+
+[[column]]
+target = "required_charge_count"
+source = "NeedChargeCount"
+ty = "integer"
+
+[[column]]
+target = "charge_cooldown_seconds"
+source = "ChargeCooldown"
+ty = "real"
+unit = "sec"
+
+[[column]]
+target = "reset_charge_after_death"
+source = "ResetChargeAfterDead"
+ty = "integer"
+
+[[column]]
+target = "charge_type"
+source = "ChargeType"
+ty = "integer"
+enum = "EMagicTriggerChargeType"
+
+[[column]]
+target = "trigger_success_rate"
+source = "TriggerSuccessRate"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "execution_type"
+source = "ExecuteType"
+ty = "integer"
+enum = "EMagicTriggerExecutionTypes"
+
+[[column]]
+target = "executed_magic_id"
+source = "ExecuteMagicNum"
+ty = "integer"
+
+[[column]]
+target = "charge_lifetime_seconds"
+source = "ChargeLifeTime"
+ty = "real"
+unit = "sec"
+
+# Checked references (_format.md section 5a); counts from magic_trigger.md section 3.
+
+[[reference]]
+from = "base_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0
+
+[[reference]]
+from = "executed_magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

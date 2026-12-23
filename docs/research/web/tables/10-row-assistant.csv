@@ -1,0 +1,13 @@
+topic,item,value,unit,certainty,source,note
+time,"Magic Puppet, daily limit",18,hours,OFFICIAL,F14051,
+time,"Power Up, daily limit",6,hours,OFFICIAL,F14051,
+time,total daily limit,24,hours,OFFICIAL,F14051,
+time,reset,22:00,time_gmt3,OFFICIAL,PN9.2.0,
+drop,hours a day with gold and drops,10,hours,OFFICIAL,F14051,"if the top damager of a party is over it, the party gets nothing"
+price,Magic Puppet,175,rise_cash,OFFICIAL,Shop,"2,450 action points"
+price,Power Up,58,rise_cash,OFFICIAL,Shop,812 action points
+access,premium,any but Elite,rule,OFFICIAL,F14051,
+access,closed channel,1,channel,OFFICIAL,F14051,
+access,Death Valley centre,closed,state,OFFICIAL,PN9.5.0,
+safety,stops in PvP maps below,50,percent_hp,OFFICIAL,PN11.0.0,
+range,attack range,45,metres,OFFICIAL,PN4.3.0,2023

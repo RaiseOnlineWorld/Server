@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT bar, slot, magic_id FROM game.character_skillbar                  WHERE character_id = $1 ORDER BY bar, slot",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bar",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_skillbar",
+            "name": "bar"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_skillbar",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_skillbar",
+            "name": "magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a99a70236f6da33715c75a757aafb2372e9aaaaf68daedc4220eecf012e76529"
+}

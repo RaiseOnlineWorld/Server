@@ -1,0 +1,45 @@
+target = "content.trigger_skill_pool_skill"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Skill/DT_TriggerSkillPoolWithItem, array TriggerPool.TriggerSkillData (struct TriggerSkillPool, SDK)"
+key = ["trigger_pool_id", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Skill/DT_TriggerSkillPoolWithItem", row_struct = "TriggerSkillWithItem", key_field = "TriggerPool.TriggerID", array = "TriggerPool.TriggerSkillData", drop = "Description=column of the parent table content.trigger_skill_pool" }
+
+[[source.ignored]]
+source = "_array"
+reason = "always TriggerPool.TriggerSkillData"
+
+[[column]]
+target = "trigger_pool_id"
+source = "_row"
+ty = "integer"
+convert = "str_to_int"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+
+[[column]]
+target = "magic_id"
+source = "iSkillNum"
+ty = "integer"
+note = "obfuscated skill number = content.magic.magic_id (14c, K53); 27 of 27 exist"
+
+[[column]]
+target = "trigger_rate"
+source = "TriggerRate"
+ty = "integer"
+unit = "unresolved"
+note = "SDK int32; 3333/3333/3334 or 5000/5000: every pool sums to 10000 (guess: share out of 10000)"
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

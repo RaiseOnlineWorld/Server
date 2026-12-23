@@ -1,0 +1,61 @@
+target = "content.map_gathering_point"
+kind = "imported"
+status = "verified"
+basis = "4,593 ObjetRandomPoint_C actors in 13 levels; Blueprint properties ObjeType, MaxObjeSpawn, ObjeList, ObjeSpawnType (defined in the Blueprint, so they decode)"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks); snapshot file of docs/data/level-export.md (14f), extended by 14i"
+extractor = "level_actor"
+params = { part = "gathering_point" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+note = "level package, e.g. /Game/Maps/Dorion/L_Dorion (as 14f zone_map.level_path)"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+note = "actor name in the level"
+
+[[column]]
+target = "location_x"
+source = "Location.X"
+ty = "double precision"
+note = "world position (UE units)"
+
+[[column]]
+target = "location_y"
+source = "Location.Y"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "location_z"
+source = "Location.Z"
+ty = "double precision"
+note = "world position"
+
+[[column]]
+target = "object_type"
+source = "ObjeType"
+ty = "smallint"
+enum = "MMOObjeType"
+note = "Mine, Tree, Farm, Archaeology; absent = 0 Mine (Blueprint default; the 1,314 absent rows are exactly the Mining and Quarrying points)"
+
+[[column]]
+target = "spawn_type"
+source = "ObjeSpawnType"
+ty = "smallint"
+enum = "MMOObjeSpawnType"
+note = "spawn group, e.g. Herbalism10; absent = 0 Woodcutting (the 793 absent rows are exactly the Tree points)"
+
+[[column]]
+target = "maximum_object_spawn"
+source = "MaxObjeSpawn"
+ty = "integer"
+note = "objects at the point at most (1..20)"

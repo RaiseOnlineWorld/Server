@@ -1,0 +1,36 @@
+target = "content.dungeon_quest"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB, array DungeonQuest (TArray<Quest*>, SDK)"
+key = ["zone_id", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Dungeon/DT_DungeonInfoDB", row_struct = "DungeonsInfoDT", array = "DungeonQuest", parent = "ZoneMainPort", child = "DungeonDropItems_Grade1|DungeonDropItems_Grade2|DungeonDropItems_Grade3|DungeonDropItems_Grade4|DungeonDropItems_Grade5|DungeonDropItems_Grade6|EasyDungeonFeatures|HardDungeonFeatures|HellDungeonFeatures|DeathDungeonFeatures|LevelDungeon", assert_default = "DungeonInfoText", drop = "DungeonImage|DungeonImage_Hovered|DungeonImage_Selected|DungeonImage_Info|MaterialColor1|MaterialColor2|BottomEffect=images, colours and the bottom effect of the dungeon window, client UI only;DungeonMapEditorName|DungeonTitle|DungeonSoloMaxPlayers|DungeonGroupMaxPlayers|DungeonClanMaxPlayers|DungeonRaidMaxPlayers=columns of the parent table content.dungeon" }
+
+[[source.ignored]]
+source = "_row"
+reason = "parent row key; the child refers to the parent by zone_id"
+
+[[source.ignored]]
+source = "_array"
+reason = "always DungeonQuest"
+
+[[column]]
+target = "zone_id"
+source = "^ZoneMainPort"
+ty = "integer"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+
+[[column]]
+target = "quest_id"
+source = "_value"
+ty = "integer"
+id_map = "content.quest_map"
+note = "asset path resolved through content.quest_map (K50, the id_map key proposed by 14d for Task 13c); the two paths (EarthWorm, BigTail) exist among the pak quests"

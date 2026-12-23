@@ -1,0 +1,205 @@
+# Relevancy values of the replicated classes of client build 2026-12-17 (R-PROTO-11, spec 18.4): a copied value counts as guessed until it is seen or read in this build.
+
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_cull_distance_sq"
+value = 64000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.only_relevant_to_owner"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_update_frequency"
+value = 5.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.modular_player_character_c.net_priority"
+value = 3.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_cull_distance_sq"
+value = 64000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.only_relevant_to_owner"
+value = true
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_update_frequency"
+value = 2.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.mmo_player_state_c.net_priority"
+value = 3.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.npc_c.net_cull_distance_sq"
+value = 64000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.npc_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.npc_c.only_relevant_to_owner"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.npc_c.net_update_frequency"
+value = 5.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.npc_c.net_priority"
+value = 3.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_cull_distance_sq"
+value = 64000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_update_frequency"
+value = 5.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.min_net_update_frequency"
+value = 2.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_priority"
+value = 3.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.net_load_on_client"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.bp_npc_base_c.only_relevant_to_owner"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_cull_distance_sq"
+value = 225000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.drop_box_c.net_update_frequency"
+value = 100.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.drop_box_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.drop_box_c.only_relevant_to_owner"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_cull_distance_sq"
+value = 225000000
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.always_relevant"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.only_relevant_to_owner"
+value = false
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_update_frequency"
+value = 100.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.merchant_proxy_lite_c.net_priority"
+value = 1.0
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.social_game_state_c.always_relevant"
+value = true
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.relevancy.world_settings.always_relevant"
+value = true
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[fact]]
+key = "udp.npc.placed_is_spawned"
+value = true
+source = "official recording of 2026-12-22: all 63 opens of NPC_C carry spawn information with the archetype Default__NPC_C, none is opened by a path (docs/phase-4/build-17-report.md section 4)"
+status = "observed"

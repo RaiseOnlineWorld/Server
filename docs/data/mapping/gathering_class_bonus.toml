@@ -1,0 +1,49 @@
+target = "content.gathering_class_bonus"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_GATHERING_BONUS.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK GATHERING_BONUS"
+key = ["gathering_type"]
+
+[[source]]
+file = "dump_ram_GATHERING_BONUS.jsonl"
+table = "GATHERING_BONUS"
+
+[[column]]
+target = "gathering_class_bonus_id"
+source = "Id"
+ty = "integer"
+
+[[column]]
+target = "description"
+source = "description"
+ty = "text"
+
+[[column]]
+target = "gathering_type"
+source = "gathering_type"
+ty = "integer"
+enum = "CraftSytemType"
+
+[[column]]
+target = "warrior_turn_speed_percent"
+source = "warrior_turn_speed_percent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "rogue_turn_speed_percent"
+source = "rogue_turn_speed_percent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "mage_turn_speed_percent"
+source = "mage_turn_speed_percent"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "priest_turn_speed_percent"
+source = "priest_turn_speed_percent"
+ty = "integer"
+unit = "percent_x1"

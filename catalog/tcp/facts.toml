@@ -1,0 +1,1190 @@
+# Facts about the zone TCP connection: framing, cipher, compression, teleport token.
+#
+# Conventions for all facts.toml files:
+# - Values are scalars (integer, boolean, string). A string comes from the list in the comment above
+#   its record, or is a name that appears on the wire or in the client. The lists are enforced by
+#   tools/ro-codegen/tests/facts.rs.
+# - Numbers carry their unit in the key (_ms, _hz, _bits, _len in bytes) or are plain counts or ids.
+# - Addresses are virtual addresses in RiseOnline-Win64-Shipping-140000000.exe (image base
+#   0x140000000). Paths are relative to C:\riseonlinepoc.
+# - "9 sessions" are the nine zone TCP connections that were captured from their first frame:
+#   pcap/zone-20261204-141121 (1), logs/pcap/zone-full-20261204-194822 (1),
+#   captures/full-proxy-20261206-190608 (2), captures/proxy-20261206-195717 (5). All of their frames
+#   parse without a gap, 1210 from the client and 18490 from the server.
+
+# --- Connection and framing ---------------------------------------------------------------------
+
+# TCP port = ZonePort + offset. ZonePort is the UDP port of the zone.
+[[fact]]
+key = "tcp.port_offset"
+value = 20000
+source = "client adds 0x4e20 to the port before connecting (0x1456FFB70, 0x1456C0816); port pairs 2000/22000, 6000/26000, 7000/27000 in all captures"
+status = "verified"
+
+# Frame: stx, len, payload (opcode + body), type (u8), etx.
+# The markers are byte sequences. Read in marker_byte_order they give 74 19 and 19 74. Read as
+# little endian the same bytes are 0x1974 and 0x7419; that is how zone-tcp-server.js names them.
+[[fact]]
+key = "tcp.frame.stx"
+value = 0x7419
+source = "client sends the bytes 74 19 stored at 0x149F1B070 (0x1456CA593); start of every frame in 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.frame.etx"
+value = 0x1974
+source = "client sends the bytes 19 74 stored at 0x149F1B074 (0x1456CA604); end of every frame in 9 sessions"
+status = "verified"
+
+# "be": write the marker with to_be_bytes. "le": with to_le_bytes.
+[[fact]]
+key = "tcp.frame.marker_byte_order"
+value = "be"
+source = "bytes at 0x149F1B070 and 0x149F1B074 compared with the two values above"
+status = "verified"
+
+# "u16le": unsigned 16 bit, little endian.
+[[fact]]
+key = "tcp.frame.len"
+value = "u16le"
+source = "client writes 2 bytes of a native u16 (0x1456CA5A9); all frames in 9 sessions"
+status = "verified"
+
+# What len counts. "payload": opcode and body, without the markers, len itself and the type byte.
+[[fact]]
+key = "tcp.frame.len_scope"
+value = "payload"
+source = "client sends len, then len bytes, then the type byte, then etx (0x1456CA5A9 to 0x1456CA60E); all frames in 9 sessions"
+status = "verified"
+
+# Type byte of a frame whose payload goes through the cipher once the cipher has started.
+[[fact]]
+key = "tcp.frame.type_cipher"
+value = 0
+source = "client applies the cipher only for type 0, sending (0x1456CA54B) and receiving (0x1456C6920); 9 sessions"
+status = "verified"
+
+# Type byte of a frame whose payload never goes through the cipher: compressed frames and the
+# broadcasts of the server (for example position updates).
+[[fact]]
+key = "tcp.frame.type_plain"
+value = 1
+source = "client forces type 1 for compressed frames (0x1456CA530) and skips the cipher for it (0x1456C6920); 9 sessions"
+status = "verified"
+
+# --- Compression --------------------------------------------------------------------------------
+# Payload of a compressed frame: opcode (u8), uncompressed length (u16le), zlib stream (RFC 1950).
+# The parameters are the same in both directions, but the evidence differs. Server to client: 282
+# captured frames, all reproduced byte for byte by zlib 1.3.1 (280 of the 9 sessions and 2 of a
+# connection captured from its middle, logs/pcap/zone-full-20261204-194822, server port 27000).
+# Client to server: the code of the client, because no capture contains a compressed frame from the
+# client.
+
+[[fact]]
+key = "tcp.zlib.opcode"
+value = 0x04
+source = "s2c: handler 0x1456C6500, 282 frames; c2s: client writes 4 as first byte (0x1456CA4A0)"
+status = "verified"
+
+# "compress2-oneshot": every message is a complete zlib stream made by one compress2 call.
+[[fact]]
+key = "tcp.zlib.mode"
+value = "compress2-oneshot"
+source = "s2c: 282 of 282 frames equal compress2 output of zlib 1.3.1; c2s: 0x1456CA3A0 -> 0x141428FA0 -> compress2 0x147CC82D0"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.level"
+value = 6
+source = "s2c: 282 of 282 frames byte-exact with level 6, none with 1, 5, 7, 9; c2s: level -1 (0x141428FA0), which deflateInit2_ maps to 6 (0x147CC51E0)"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.deflate_window_bits"
+value = 15
+source = "s2c: 282 of 282 frames byte-exact with 15, none with 14; c2s: deflateInit_ passes 15 (0x147CC5479)"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.inflate_window_bits"
+value = 15
+source = "client: 0x1456C6500 passes 0, FCompression::UncompressMemory 0x141445C30 replaces it by 15 for inflateInit2_"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.mem_level"
+value = 8
+source = "s2c: 282 of 282 frames byte-exact with 8, only 208 with 7 or 9; c2s: deflateInit_ passes 8 (0x147CC548C)"
+status = "verified"
+
+# "default", "filtered", "huffman-only", "rle", "fixed": the Z_* strategies of zlib.
+[[fact]]
+key = "tcp.zlib.strategy"
+value = "default"
+source = "s2c: 282 of 282 frames byte-exact with the default strategy, none with another; c2s: deflateInit_ passes 0 (0x147CC5484)"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.preset_dictionary"
+value = false
+source = "s2c: all 282 streams start with 78 9c (FDICT not set); c2s: compress2 0x147CC82D0 sets no dictionary"
+status = "verified"
+
+# Whether the zlib state lives on between the frames of a connection.
+[[fact]]
+key = "tcp.zlib.persistent_stream"
+value = false
+source = "s2c: each of the 282 frames is complete on its own (header, final block, checksum), client runs inflateInit2_ and inflateEnd per frame (0x141445C30); c2s: deflateInit_ and deflateEnd per call (0x147CC82D0)"
+status = "verified"
+
+# Whether the client only accepts the bytes that zlib 1.3.1 would produce. false: any valid stream
+# of the right length is accepted, so the choice of the deflate implementation is free.
+[[fact]]
+key = "tcp.zlib.byte_exact_required"
+value = false
+source = "client checks only Z_STREAM_END and the inflated length (0x141445C30), then dispatches the result (0x1456C6640)"
+status = "verified"
+
+# A compressed frame holds exactly one message, without frame markers.
+[[fact]]
+key = "tcp.zlib.messages_per_frame"
+value = 1
+source = "client dispatches the inflated bytes once (0x1456C6640), dispatcher 0x14563E780 has no loop; each of the 282 inflated payloads is one message without remaining bytes"
+status = "verified"
+
+# Limit of the u16 length field. The largest one seen is 43856.
+[[fact]]
+key = "tcp.zlib.max_uncompressed_len"
+value = 0xffff
+source = "client reads the length as u16 (0x1456C654A) and writes it as u16 (0x1456CA4AB)"
+status = "verified"
+
+# Smallest payload (opcode + body) that the client compresses, if the message allows compression.
+[[fact]]
+key = "tcp.zlib.client_send_min_body"
+value = 101
+source = "client skips compression if the length is <= 0x64 (0x1456CA452) or the message flag +0x39 is not set (0x1456CA448)"
+status = "verified"
+
+# Whether the client really sends compressed frames. The server must accept them in any case.
+[[fact]]
+key = "tcp.zlib.client_compresses"
+value = false
+source = "none of 1210 client frames in 9 sessions is compressed, although payloads of up to 1260 (0x01) and 166 bytes (0x03) occur; whether any message sets the flag +0x39 was not checked in the binary"
+status = "observed"
+
+# Smallest payload that the server compresses. The captures only prove a limit from 91 to 121; 101
+# is the limit of the client for the same frame format.
+[[fact]]
+key = "tcp.zlib.server_send_min_body"
+value = 101
+source = "9 sessions: largest uncompressed 0x03 payload 90 bytes, smallest compressed one 121 bytes; exact value taken over from tcp.zlib.client_send_min_body"
+status = "observed"
+
+# Compression is a property of the message, not only of its size: the server compresses these two
+# opcodes and sends others uncompressed even when they are longer (0x13 with 180 bytes, 0x35 with
+# 208, 0x29 with 211).
+[[fact]]
+key = "tcp.zlib.server_compressed_opcode_actor_spawn"
+value = 0x03
+source = "9 sessions: every 0x03 payload of 121 bytes or more is compressed, 272 frames"
+status = "observed"
+
+[[fact]]
+key = "tcp.zlib.server_compressed_opcode_inventory_sync"
+value = 0x31
+source = "9 sessions: every 0x31 payload is compressed, 8 frames from 5662 to 12639 bytes"
+status = "observed"
+
+# No message of the zone protocol uses LZ4, so no LZ4 dependency is needed.
+# "none", or where it is used: "tcp-s2c", "tcp-c2s", "tcp-both", "udp".
+[[fact]]
+key = "lz4.usage"
+value = "none"
+source = "0x04 uses EName 0x101 = Zlib in both directions (0x1456C657E, 0x1456CA45B; LZ4 would be 0x103, UnrealNames.inl:210-212); 282 of 282 frames are zlib; 8 captured zone UDP sessions decode without decompression; lz4js is a dependency of the prototype that no component loads"
+status = "verified"
+
+# --- Cipher -------------------------------------------------------------------------------------
+# plain[i] = wire[i] ^ table[i % table_len] ^ (seed_i >> 8 & 0xff) ^ (len * length_multiplier & 0xff)
+# with table[i] = key[i % key_len] ^ nonce[i % nonce_len], seed_0 = mixer_seed and
+# seed_(i+1) = seed_i * mixer_multiplier (wrapping u32). Encryption and decryption are the same
+# operation. Which bytes go through the function, and so what len is, differs between the normal
+# frames (tcp.cipher.mixer_len) and the body of the nonce frame (tcp.cipher.nonce_frame_mixer_len).
+# The nonce frame uses the same function with a fixed key and nonce (tcp.cipher.nonce_frame_*).
+
+# The key is made from the MD5 of this ASCII string.
+[[fact]]
+key = "tcp.cipher.key_md5_input"
+value = "Getlasterror() = 1042019"
+source = "string 0x149F3C5C0, used by 0x145735C40; the key decrypts all type 0 frames in 9 sessions to known opcodes"
+status = "verified"
+
+# "md5-lowercase-hex-ascii": the 32 ASCII characters of the lower-case hex digest, not its 16 bytes.
+[[fact]]
+key = "tcp.cipher.key_form"
+value = "md5-lowercase-hex-ascii"
+source = "0x145735C40 and 0x1456F3190; the key decrypts all type 0 frames in 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.key_len"
+value = 32
+source = "0x145735C40 cuts the key to 0x20 characters, 0x1456F3190 indexes it with i & 0x1f"
+status = "verified"
+
+# Bytes that go through the mixer in a normal frame, and its len. "payload": opcode and body.
+# "payload-without-opcode": the body only, the opcode stays plain.
+[[fact]]
+key = "tcp.cipher.mixer_len"
+value = "payload"
+source = "sending passes the whole payload and its length (0x1456CA555), receiving the frame length (0x1456C6920); 9 sessions decrypt so, the opcode included"
+status = "verified"
+
+# The server sends the nonce of the connection in the body of this opcode.
+[[fact]]
+key = "tcp.cipher.nonce_opcode"
+value = 0x78
+source = "handler 0x1456C6680 decrypts the body and dispatches the inner 0x79 to 0x14563BAA0, which sets the nonce; first server frame in 9 of 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.nonce_len"
+value = 8
+source = "0x1456F3190 reads 8 bytes and indexes them with i & 7; length field of the inner message is 8 in 9 of 9 sessions"
+status = "verified"
+
+# --- Nonce frame ---
+# Frame: opcode 0x78, then the encrypted body, type tcp.frame.type_cipher. Body after decryption:
+# inner opcode (u8), reserved byte (u8), nonce length (u16le), nonce. The client dispatches the
+# inner message to the 0x79 handler, which reads the nonce and then starts the cipher. The server
+# sends the frame before the cipher starts, so the main cipher is not applied to it.
+
+# Key of the nonce frame. ASCII, compiled into every client.
+[[fact]]
+key = "tcp.cipher.nonce_frame_key"
+value = "ED987A79DBDF035B4B242336D58F9794"
+source = "bytes at 0x149F1B078, built on the stack by 0x1456C6680 and passed to 0x1456F3190 (0x1456C679F); decrypts the first s2c frame in 9 of 9 sessions"
+status = "verified"
+
+# Nonce of the nonce frame: the first 8 characters of its key.
+[[fact]]
+key = "tcp.cipher.nonce_frame_nonce"
+value = "ED987A79"
+source = "0x1456C6680 builds an 8 byte string with these characters as nonce; decrypts the first s2c frame in 9 of 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.nonce_frame_mixer_len"
+value = "payload-without-opcode"
+source = "0x1456C6680 calls the mixer (thunk 0x1457029A0 -> 0x1456EAAA0) on buffer + 1 with length - 1 (0x1456C67B1 to 0x1456C67C2); 9 of 9 sessions decrypt so"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.nonce_frame_inner_opcode"
+value = 0x79
+source = "0x1456C6680 dispatches the decrypted body to the dispatcher, case 0x78 = 0x14563BAA0; inner opcode 0x79 in 9 of 9 sessions"
+status = "verified"
+
+# Byte after the inner opcode. The client skips it without reading it (R-PROTO-3: reserved_1); the
+# official server always sends 2.
+[[fact]]
+key = "tcp.cipher.nonce_frame_reserved_1"
+value = 2
+source = "0x14563BAA0 advances the cursor by 1 before MMOArchive_ReadShortString; value 2 in 9 of 9 sessions"
+status = "verified"
+
+# Order of the body after decryption. "opcode-reserved-u16le-len-nonce": u8 inner opcode, u8
+# reserved, u16le nonce length, nonce bytes. The length prefix is u16 for socket archives.
+[[fact]]
+key = "tcp.cipher.nonce_frame_layout"
+value = "opcode-reserved-u16le-len-nonce"
+source = "0x14563BAA0 and MMOArchive_ReadShortString 0x14562D820; body of 12 bytes with length 8 in 9 of 9 sessions"
+status = "verified"
+
+# Whether the frame is sent before the cipher starts (and so is not encrypted with the main cipher).
+[[fact]]
+key = "tcp.cipher.nonce_frame_before_start"
+value = true
+source = "the client starts the cipher only inside the 0x79 handler reached from this frame (0x14563BBF0 -> 0x1456C6B00); first s2c frame, type 0, decrypts with the fixed key alone in 9 of 9 sessions"
+status = "verified"
+
+# Characters the official server uses. "upper-alphanumeric": A-Z and 0-9. The client does not check.
+[[fact]]
+key = "tcp.cipher.nonce_charset"
+value = "upper-alphanumeric"
+source = "9 nonces (72 characters) in 9 sessions"
+status = "observed"
+
+[[fact]]
+key = "tcp.cipher.table_len"
+value = 256
+source = "0x1456F3190 fills 0x100 entries, 0x1456EAAA0 indexes them with i & 0xff; 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.mixer_seed"
+value = 0x1d9f
+source = "0x1456EAAA0; 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.mixer_multiplier"
+value = 0x11a9
+source = "0x1456EAAA0; 9 sessions"
+status = "verified"
+
+[[fact]]
+key = "tcp.cipher.length_multiplier"
+value = 0x7d
+source = "0x1456EAAA0; 9 sessions"
+status = "verified"
+
+# "after-nonce-frame": in both directions every type 0 frame after the nonce frame is encrypted.
+# Before it there are only c2s 0x79 and the nonce frame. The first encrypted frames are c2s 0x01 and
+# the s2c 0x01 that answers it.
+[[fact]]
+key = "tcp.cipher.start"
+value = "after-nonce-frame"
+source = "client sets the cipher flag while it handles the nonce (0x1456C6B00, called at 0x14563BBF0) and then sends 0x01; frame order in 9 of 9 sessions"
+status = "verified"
+
+# How far the running state reaches. "frame": seed and index start again for every frame, so frames
+# can be processed in any order. "connection": the state would continue across frames.
+[[fact]]
+key = "tcp.cipher.state_scope"
+value = "frame"
+source = "seed and index are locals of 0x1456EAAA0; 9 sessions"
+status = "verified"
+
+# Whether both directions use the same key, nonce and table.
+[[fact]]
+key = "tcp.cipher.shared_by_directions"
+value = true
+source = "sending (0x1456CA557) and receiving (0x1456C6920) use the same context +0x270; 9 sessions decrypt with one nonce each"
+status = "verified"
+
+# --- Zone login (c2s and s2c 0x01) --------------------------------------------------------------
+# The client logs in with one of three credentials:
+# - LoginType=1, after character selection: no token. The values that come from the login API are
+#   SessionKey and the character (MyCharacterId).
+# - LoginType=2, after a change of the zone server: TeleportHash (and SessionKey), see below.
+# - UDP NMT_Login: GuidHash, issued in s2c 0x01; see udp.token.* in catalog/udp/facts.toml.
+# The client also has a format string for LoginType=3 (0x149F1B0E0, without a token); it is in no
+# capture.
+
+[[fact]]
+key = "tcp.login.first_login_type"
+value = 1
+source = "format string 0x149F1B1B0; 4 of 4 c2s 0x01 after character selection"
+status = "verified"
+
+# Option that carries the credential issued by the login API (POST /login "sessionkey").
+[[fact]]
+key = "tcp.login.first_login_credential_option"
+value = "SessionKey"
+source = "format string 0x149F1B1B0 has no token option; SessionKey and MyCharacterId are the only values from the login API; how the official server checks them cannot be observed"
+status = "observed"
+
+[[fact]]
+key = "tcp.login.first_login_character_option"
+value = "MyCharacterId"
+source = "format string 0x149F1B1B0; 4 of 4 c2s 0x01 with LoginType=1"
+status = "verified"
+
+# The length of the login tail of c2s 0x01 when it is there (catalog/tcp/opcodes/login.toml
+# `login_tail`, client build 2026-12-17 and later); a tail of any other length is refused.
+[[fact]]
+key = "tcp.login.tail_len"
+value = 4
+source = "the 8 logins of client 17.0.0 in the official recordings of 2026-12-22: absent in 3, 4 bytes in 5 (docs/phase-4/re-c3-recordings.md section 3)"
+status = "observed"
+
+# Option that names the login type (tcp.login.first_login_type, tcp.teleport_token.login_type).
+[[fact]]
+key = "tcp.login.login_type_option"
+value = "LoginType"
+source = "format strings 0x149F1B1B0, 0x149F1B2A0 and 0x149F1B0E0 all start with it; 9 of 9 c2s 0x01 (prototype docs/client-login-response-shape.md lines 10-12)"
+status = "verified"
+
+# Options of the account the login API handed to the client (/login userid and username). The zone
+# compares them with the account the SessionKey was issued to (decision K94 P6).
+[[fact]]
+key = "tcp.login.user_id_option"
+value = "MyUserId"
+source = "format strings 0x149F1B1B0, 0x149F1B2A0 and 0x149F1B0E0; 9 of 9 c2s 0x01 (prototype docs/client-login-response-shape.md lines 10-12)"
+status = "verified"
+
+[[fact]]
+key = "tcp.login.account_name_option"
+value = "MyAccountName"
+source = "format string 0x149F1B1B0 (LoginType=1); 4 of 4 c2s 0x01 with LoginType=1 (prototype docs/client-login-response-shape.md line 10)"
+status = "verified"
+
+# First byte after the opcode of s2c 0x01. Accepted: followed by udp.token (string).
+[[fact]]
+key = "tcp.login.result_accepted"
+value = 1
+source = "8 of 8 accepted logins in 9 sessions; the client handler 0x14563D400 was not decompiled"
+status = "observed"
+
+# Refused: followed by a "?name=value" string with the reason.
+[[fact]]
+key = "tcp.login.result_refused"
+value = 0
+source = "1 refused login (captures/proxy-20261206-195717, TCP client port 58002); the client handler 0x14563D400 was not decompiled"
+status = "observed"
+
+# Reason string of the refusal while the old zone still holds the player during a change of the zone
+# server. The client connected again 10.1 s later with the same token and was accepted.
+[[fact]]
+key = "tcp.login.refusal_teleport_wait"
+value = "?ErrorMessage=Teleport Wait?ReLogin=1"
+source = "s2c 0x01 with result 0 on TCP client port 58002 of captures/proxy-20261206-195717; seen once"
+status = "observed"
+
+# Reason string of the refusal of a credential that is unknown, used up, expired, bound to another
+# character or endpoint, or whose account does not match MyUserId / MyAccountName. Only the form
+# "?ErrorMessage=<text>" is observed (tcp.login.refusal_teleport_wait); the text is ours, and without
+# ReLogin=1 the client does not retry the same credential.
+[[fact]]
+key = "tcp.login.refusal_rejected"
+value = "?ErrorMessage=Login Refused"
+source = "form of tcp.login.refusal_teleport_wait; the official refusal of a bad credential is not captured and the Node peer closes the socket without an answer (prototype server/components/zone-tcp-server.js:2128-2132); our choice (Phase 1 Task 31)"
+status = "guessed"
+
+# --- Teleport token -----------------------------------------------------------------------------
+# Change of the zone server, seen 4 times: the old zone issues a token over UDP, the client connects
+# to the new zone and sends it in the URL of c2s 0x01. The answer, s2c 0x01, carries another token
+# for the UDP login: see udp.token.* in catalog/udp/facts.toml.
+# When a token expires and whether it can be used a second time is not known; the Node peer does
+# not know it either. Phase 1 has to choose it; it is a design decision, not an observation.
+
+# Where the token is. "login-url-option": option of the "?name=value" string of c2s 0x01.
+[[fact]]
+key = "tcp.teleport_token.wire"
+value = "login-url-option"
+source = "format string 0x149F1B2A0; 5 of 5 c2s 0x01 with LoginType=2"
+status = "verified"
+
+[[fact]]
+key = "tcp.teleport_token.login_option"
+value = "TeleportHash"
+source = "format string 0x149F1B2A0; 5 of 5 c2s 0x01 with LoginType=2"
+status = "verified"
+
+# Value of the option LoginType that comes with the token. 1 is the login after character selection.
+[[fact]]
+key = "tcp.teleport_token.login_type"
+value = 2
+source = "format strings 0x149F1B2A0 (2, with TeleportHash) and 0x149F1B1B0 (1, without); 5 of 5 and 4 of 4 c2s 0x01"
+status = "verified"
+
+# Class and name of the RPC (server to client) that issues the token, in TeleportInfo.TeleportGuid.
+[[fact]]
+key = "tcp.teleport_token.issued_by_rpc"
+value = "MMOPlayerState_C.TeleportUserSucces"
+source = "the token of c2s 0x01 occurs before in UDP of the old zone in 4 of 4 changes; RPC decoded in 3 of them (UDP client ports 49423, 64959, 65127), the fourth capture starts in mid-session"
+status = "verified"
+
+# "fguid-unique-object-guid": an FGuid written as FGuid::ToString(EGuidFormats::UniqueObjectGuid),
+# that is "%08X-%08X-%08X-%08X" (Guid.cpp:164-165), 35 characters. The client does not check it.
+[[fact]]
+key = "tcp.teleport_token.format"
+value = "fguid-unique-object-guid"
+source = "4 different tokens in the captures match the format; the server keeps it as FString TeleportGuid (BeaconTeleportUser, TCPServerLoginSession in docs/RiseOnline-Win64-Shipping_SDK-Ingame.h:87153,91296)"
+status = "observed"
+
+# Whether the same token is accepted after the new zone has refused a login with it.
+[[fact]]
+key = "tcp.teleport_token.survives_refused_login"
+value = true
+source = "captures/proxy-20261206-195717: refused on TCP client port 58002 with tcp.login.refusal_teleport_wait (the old zone still held the player), accepted 10.1 s later on port 58011; seen once"
+status = "observed"
+
+# Age of the oldest token that was accepted: a lower bound of the lifetime, not the lifetime. It is
+# open when a token expires and whether it can be used again after it was accepted.
+[[fact]]
+key = "tcp.teleport_token.seen_valid_after_ms"
+value = 11888
+source = "captures/proxy-20261206-195717: issued on UDP client port 64959, accepted on TCP client port 58011; the other 3 changes took 1.7 to 3.7 s"
+status = "observed"
+
+# What the string in c2s 0x05/0x03 (teleport request) is. "static-gate-guid": the id of a gate that
+# is stored in the level. "teleport-token": the token described above; the prototype treats it so.
+[[fact]]
+key = "tcp.teleport_request.string_kind"
+value = "static-gate-guid"
+source = "same string in 3 sessions with 2 characters; each of the strings sent exists exactly once as ASCII text in a level file (pakunpack/Maps/LunaskarKingdom/L_LunaskarKingdom.umap at 0x12dd848, pakunpack/Maps/DeathValley/L_IsleOfConquest_Revize.umap at 0x1a53fcf); never equal to the TeleportHash that follows"
+status = "verified"
+
+# --- The player's own state on the wire (Phase 1 Task 23) --------------------------------------
+# Values the official server puts into the login messages 0x35/0x01, 0x03/0x01 and 0x31/0x01 for a
+# player who is in no clan, party or event room while no server event runs. The fixture
+# tests/golden/2026-12-04/tcp-frames.jsonl holds this one login three times (the views
+# zone-20261204-141121-multi frames 1448/1520/1522/1552, zone-only-27000 and zone-subnet-all);
+# every value below is equal in all three.
+
+# 0x03/0x01 op_kind of the full self state (CharacterFullStruct). The catalog layout selects it with
+# `when op_kind == 1`; the client reads any other value as the compact self record.
+[[fact]]
+key = "tcp.actor.self_spawn_kind_full"
+value = 1
+source = "client MMOClient_Read0x03ActorSpawn 0x1456410F0 (op_kind 1 -> MMOClient_Read0x03FullCharStruct 0x1457ACC00); captured reply to c2s 0x03/0x01, frame 1522"
+status = "verified"
+
+# 0x03/0x01 op_kind of the compact self record (reply to c2s 0x03/0x03).
+[[fact]]
+key = "tcp.actor.self_spawn_kind_compact"
+value = 2
+source = "captured reply to c2s 0x03/0x03, frame 1520; the client takes every value other than 1 as compact (0x1456410F0 -> 0x1457AD8C0)"
+status = "observed"
+
+# The entry of a level NPC in s2c 0x03/0x05 (actor_spawn_full_list, the answer to c2s 0x03/0x05;
+# Task 38a). The capture's lists hold 10 NPC entries of 7 NPC actors (actors 259, 263, 264, 274,
+# 275, 296, 297 of the NPC ids 7111, 7112, 7114, 8029; frames 2211, 2219 and 2243 of
+# zone-20261204-141121-multi), all of one form:
+# selector 1, the character record's six common fields with unit_type UnitNPC (so the client reads no
+# body: neither the selector-0 full body nor the `selector == 1 && unit_type != 1` short body,
+# MMOClient_Read0x03FullCharStruct 0x1457ACC00), then the name tail (inner_sub 3) with an empty name.
+
+# Entry selector of an NPC: the short form, without a body for an NPC.
+[[fact]]
+key = "tcp.actor.npc_list_selector"
+value = 1
+source = "0x03/0x05 frames 2211, 2219 and 2243: selector 1 in 10 of 10 NPC entries (7 NPC actors) (the player entries of the same lists carry 0); catalog cond of full_body (selector == 0) and short_body (selector == 1 && unit_type != 1)"
+status = "observed"
+
+# Entry tail kind of an NPC: the name tail (catalog inner_sub 3); the name run is empty in every
+# captured NPC entry (actor_name_len 0), so the server writes an empty name.
+[[fact]]
+key = "tcp.actor.npc_list_tail_kind"
+value = 3
+source = "0x03/0x05 frames 2211, 2219 and 2243: inner_sub 3 with actor_name_len 0 in 10 of 10 NPC entries (7 NPC actors)"
+status = "observed"
+
+# The entry of a spawned monster in s2c 0x03/0x05 (Phase 3 Task 20; docs/phase-3/blockers.md R3-05,
+# observation-offline.md §3): the 734 monster entries of four official captures (S2-L
+# session2-game, S3-L proxy-20261210-220526, D6B proxy-20261206-195717 and the six zone streams of
+# phase3-official-20261212-173003; ro-pcap walk-tcp, 21 monster kinds from Chicken L4 to Tyrant L72)
+# are all of one form: selector 1 (the client's actor kind of NPCs and monsters,
+# MMOClient_ResolveActorByRegistry 0x14565FE00, blockers.md "Actor id space (K147/K148)"), the
+# character record's six common fields with unit_type UnitMonster and mana equal to max_mana, the
+# short body (name, level, box_drop_type 0, ai_hp_turn 0, the maximum HP and the HP restated equal
+# to the record's, clan_id 0xFFFFFFFF), then the name tail (inner_sub 3) with an empty name. Every
+# 0x03/0x05 list answers a c2s 0x03/0x05 (879 requests, 879 lists, none unrequested).
+
+# Entry selector of a monster: the actor kind of NPCs and monsters.
+[[fact]]
+key = "tcp.actor.monster_list_selector"
+value = 1
+source = "selector 1 in 734 of 734 monster entries (unit_type UnitMonster) of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20); the client registers the entry in its kind-1 actor map (MMOClient_ResolveActorByRegistry 0x14565FE00, docs/phase-3/blockers.md \"Actor id space (K147/K148)\")"
+status = "observed"
+
+# Entry tail kind of a monster: the name tail (catalog inner_sub 3) with an empty name.
+[[fact]]
+key = "tcp.actor.monster_list_tail_kind"
+value = 3
+source = "inner_sub 3 with actor_name_len 0 in 734 of 734 monster entries of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20)"
+status = "observed"
+
+# Nation of a monster entry (enum Nation: 3 = Nation::NONE). Seen on 21 field monster kinds; a
+# nation's structure (the Tower of Death Valley, nation 1, observation-offline.md §3) is no
+# Phase 3 monster, so the server sends 3 for every monster it spawns (the guess beyond the 21 kinds).
+[[fact]]
+key = "tcp.actor.monster_nation"
+value = 3
+source = "nation 3 (NONE) in 734 of 734 monster entries of 21 monster kinds (Chicken, Manki, Monkster, Mountain Harpie, Cunning Harpie, Bandit Mage, Stalker, Treant and 13 more) of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20); the Tower of D6A-V (nation 1) is a nation's structure; no content column holds a monster nation (npc_template.nation_label is free text)"
+status = "guessed"
+
+# The entry of a summoned pet in s2c 0x03/0x05 (Phase 4 Task 13): the monster entry (selector, box drop
+# type, AI HP turn, clan id and name tail as the facts tcp.actor.monster_*) with unit_type UnitPet, the
+# name "<" + the owner's character name + ">" and these values.
+# Nation of a pet entry (enum Nation: 0 = Nation::All).
+[[fact]]
+key = "tcp.actor.pet_nation"
+value = 0
+source = "nation 0 (All) in all 40 UnitPet entries of the official captures S2, S3-D, D6A-L, D6B-L2, phase3-official-20261212-173003 and phase3-anvil-20261212-203244 (ro-pcap walk-tcp, docs/phase-4/re-mount-pet.md section 24), of two pet kinds (NPC ids 100211 and 100031)"
+status = "observed"
+
+# Level of a pet entry.
+[[fact]]
+key = "tcp.actor.pet_level"
+value = 50
+source = "level 50 in all 40 UnitPet entries of the official captures S2, S3-D, D6A-L, D6B-L2, phase3-official-20261212-173003 and phase3-anvil-20261212-203244 (ro-pcap walk-tcp, docs/phase-4/re-mount-pet.md section 24), of two pet kinds (NPC ids 100211 and 100031)"
+status = "observed"
+
+# Maximum HP of a pet, and its HP: also the replicated MaxHp and hp of its actor.
+[[fact]]
+key = "tcp.actor.pet_max_hp"
+value = 6
+source = "max_hp 6 and hp 6 in all 40 UnitPet entries of the official captures S2, S3-D, D6A-L, D6B-L2, phase3-official-20261212-173003 and phase3-anvil-20261212-203244 (ro-pcap walk-tcp, docs/phase-4/re-mount-pet.md section 24), of two pet kinds (NPC ids 100211 and 100031)"
+status = "observed"
+
+# Maximum mana of a pet, and its mana.
+[[fact]]
+key = "tcp.actor.pet_max_mana"
+value = 2000
+source = "max_mana 2000 and mana 2000 in all 40 UnitPet entries of the official captures S2, S3-D, D6A-L, D6B-L2, phase3-official-20261212-173003 and phase3-anvil-20261212-203244 (ro-pcap walk-tcp, docs/phase-4/re-mount-pet.md section 24), of two pet kinds (NPC ids 100211 and 100031)"
+status = "observed"
+
+# Clan id of a monster entry: no clan (u32 0xFFFFFFFF, -1 as i32; catalog meaning of the
+# player clan ids, tcp.player.id_none).
+[[fact]]
+key = "tcp.actor.monster_clan_id"
+value = -1
+source = "clan_id 0xFFFFFFFF in 734 of 734 monster entries of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20)"
+status = "observed"
+
+# AI HP turn of a monster entry: 0, no scripted turn (npc_agree_mode) has run; the turns are Phase 7
+# (K140 U-1), so every Phase 3 monster sends 0.
+[[fact]]
+key = "tcp.actor.monster_ai_hp_turn"
+value = 0
+source = "ai_hp_turn 0 in 734 of 734 monster entries of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20); the scripted boss turns that would change it are Phase 7 (K140 U-1, docs/phase-3/row-triage.md)"
+status = "observed"
+
+# Box drop type of a monster entry whose stat row has none (npc_stat.box_drop_type NULL): 0. The
+# client derives the value from the title at spawn only while a runtime switch is on
+# (docs/phase-3/formulas-progression-loot.md §5.2); every captured monster entry carries 0.
+[[fact]]
+key = "tcp.actor.monster_box_drop_type_unset"
+value = 0
+source = "box_drop_type 0 in 734 of 734 monster entries of 21 monster kinds of the official captures S2-L, S3-L, D6B and phase3-official-20261212-173003 (ro-pcap walk-tcp, Phase 3 Task 20); fpl §5.2 (0x145798030): m_BoxDropType starts at 0 and is set from the title only while the runtime flag 0x14C48DF4C is on"
+status = "guessed"
+
+# The player entries of the answers to c2s 0x03/0x05 (Phase 2 Task 20): the reference session's 0x03/0x05
+# lists hold 72 player entries (frames 2180, 2190, 2199, 2205, 2211, 2219, 2230, 2243, 3409, 3898 and
+# 6756 of zone-20261204-141121-multi), each followed by a 0x03/0x06 list with the same players in the
+# same order (72 entries, frames 2187, 2197, 2205, 2211, 2217, 2226, 2234, 2248, 3419, 3910, 6765).
+
+# The s2c 0x05 selector of a town return (Phase 2 Task 25): the official server's answer to c2s 0x05/0x01.
+[[fact]]
+key = "tcp.teleport.town_selector"
+value = 3
+source = "official session 2 (docs/phase-2/official-session.md S2.2; decoded frames mapped to the pcap captures/session2-game.pcapng by stream offset): Lunaskar 22000 c2s 0x05/0x01 at 256.44 s (frame 18151) and 315.06 s (frame 23373), each answered 67 ms and 25 ms later by s2c 0x05 selector 3 (frames 18163, 23375) placing the player within the RandomRadius of the Karus town point LunaskarTown (934 cm and 1502 cm from its centre, radius 1502.6); 2026-12-04 Dorion (zone-20261204-141121-multi) c2s 0x05/0x01 frame 3817 answered 28 ms later by s2c 0x05 selector 3 (frame 3822) within the RandomRadius of LunaskarCastleTown1_0. No c2s UDP datagram other than the 21-byte acknowledgements was sent at the two session-2 requests, so the UDP RPC CharacterHelperComponent_C.TownForce is not the town button's path. Gate requests (c2s 0x05/0x03) are answered with selector 1 and followed by no 0x05/0x01 (Task 25, controller ruling 2026-12-11). 3 of 3 town returns carry selector 3 (the client plays OnTpPlayerFx); in official session 2 Dorion channel 1 the observer got the same selector-3 transform for two other players arriving at the Dorion town points"
+status = "observed"
+
+# The town return's re-use window (Phase 2, controller 2026-12-11, after the session-3 evidence check): a
+# c2s 0x05/0x01 within this long of the player's last town return is refused with s2c 0x38 reason 2
+# and the seconds left of the window as its value.
+[[fact]]
+key = "tcp.teleport.town_return_window_ms"
+value = 3000
+source = "session-3 proxy capture 2026-12-10 22:05 (captures/proxy-20261210-220526_00001_20261210220537.pcapng), Lunaskar zone TCP decoded locally (K125): c2s 0x05/0x01 at 280.575 s (frame 192776) answered 35 ms later by s2c 0x05 selector 3 (frame 192780); the next c2s 0x05/0x01, 0.229 s later (frame 193097), was answered 65 ms later by s2c 0x38 sub 1, reason 2, value 2.77 (frame 193109, an encrypted frame), i.e. 3.0 s minus the 0.229 s since the accepted return. 3.0 s is also the client's threshold of reasons 2 and 3 (0x14BEEB554, 0x14BEEB558; catalog 0x38 reject_reason). One sample"
+status = "observed"
+
+# The text of the official answer to a gate request whose destination is outside the player's level
+# range (s2c 0x27/0x15 write_log_from_server; Phase 2 gate level text, controller 2026-12-11): the
+# server renders it and the client only shows it (the literal is not in the client). Each %d is a
+# decimal integer: the destination's MinLevel, then its MaxLevel.
+[[fact]]
+key = "tcp.write_log.gate_level_text"
+value = "You are not allowed to enter this gate at your current level Min=%d / Max=%d"
+source = "official session 2 (captures/session2-game.pcapng), Lunaskar zone TCP decrypted locally (K125): c2s 0x05/0x03 frame 20901 (destination index 3 of the gate, Haddar, MinLevel 59, MaxLevel 85) answered 17 ms later by s2c 0x27/0x15 frame 20903 with log_text \"You are not allowed to enter this gate at your current level Min=59 / Max=85\" (76 bytes; golden tests/golden/2026-12-04/tcp-gate-text.jsonl). One render: the template's numbers are the destination's level range by their values"
+status = "observed"
+
+# The status line of a cast whose buff kind already runs on the target (s2c 0x27/0x15, before the failed
+# s2c 0x20); the client only shows it.
+[[fact]]
+key = "tcp.write_log.buff_active_text"
+value = "The skill is already in the active."
+source = "official recording of 2026-12-22 (zone TCP decrypted locally, K125): 11 casts of the running speed scroll (magic 30028284) and 55 of a class skill, each answered by this line (message_type 16 ErrorMsg, system_message_type 2 Error, reset_pvp false, log_window_type_group 1 Status), then s2c 0x20 with is_success 0 and failed_type 0; the same pair 199 times in the official session of 2026-12-12 (class skills)"
+status = "observed"
+
+# The s2c 0x05 selector of a gate whose destination lies in the same zone (Phase 2 Task 25; used by Task 27).
+[[fact]]
+key = "tcp.teleport.gate_selector"
+value = 1
+source = "official session 2 (docs/phase-2/official-session.md S2.2; decoded frames mapped to captures/session2-game.pcapng by stream offset): Lunaskar 22000 c2s 0x05/0x03 at 269.06 s and 275.59 s (frames 19497, 20224) answered 92 ms and 18 ms later by s2c 0x05 selector 1 (frames 19509, 20226) placing the player elsewhere in the same level, the connection kept; in Dorion channel 1 the observer got a selector-1 transform for another player. 2 of 2 own in-zone gate teleports"
+status = "observed"
+
+# The s2c 0x05 selector of a GM move inside the zone (Phase 2 Task 29): the GM panel's teleport, summon
+# and position update, and the admin API's teleport and summon (`ro_game::teleport::TeleportKind::Gm`).
+[[fact]]
+key = "tcp.teleport.gm_selector"
+value = 1
+source = "no GM move of the official server was captured (docs/phase-2/blockers.md R-14 #5: no dedicated ack is known, the effect is the placement path). 1 is the plain transform without the teleport FX (the client plays OnTpPlayerFx for 2 and 3), the selector of a same-zone gate (tcp.teleport.gate_selector) and of the position correction (Task 22). Guessed (docs/phase-2/guessed-values.md): a GM teleport on the official server, watched with an observer, decides"
+status = "guessed"
+
+# The s2c 0x05 selector of a live actor the server moves at once: a pet that follows its owner's
+# teleport, a monster that was stuck (Phase 4 Task 13).
+[[fact]]
+key = "tcp.teleport.server_actor_selector"
+value = 100
+source = "capture 2026-12-22, build 2026-12-17: after 5 of 6 teleports of the owner an s2c 0x05 with actor_kind 100, the pet's actor id and the owner's target, 0 to 0.4 s after the owner's; 7 frames of the captures of build 2026-12-04, 6 monsters and a pet (docs/phase-4/re-ground-height.md)"
+status = "observed"
+
+# Entry selector of a player, in s2c 0x03/0x05 (the full character body) and in s2c 0x03/0x06.
+[[fact]]
+key = "tcp.actor.player_list_selector"
+value = 0
+source = "zone-20261204-141121-multi: selector 0 in 72 of 72 player entries of the 0x03/0x05 answers (the NPC entries of the same lists carry 1) and in 72 of 72 entries of the 0x03/0x06 answers; zone-full-20261204-194822: 2 of 2 player entries; catalog cond of full_body (selector == 0). Phase 2 Task 20"
+status = "observed"
+
+# Entry tail kind of a player that does not blink: the name tail (catalog inner_sub 3) with an empty
+# name, as the NPC entries.
+[[fact]]
+key = "tcp.actor.player_list_tail_kind"
+value = 3
+source = "zone-20261204-141121-multi: inner_sub 3 with actor_name_len 0 in 71 of 71 0x03/0x05 entries of players with is_blinking 1 (tcp.actor_state.abnormal_type_normal); zone-full-20261204-194822: 1 of 1. Phase 2 Task 20"
+status = "observed"
+
+# Entry tail kind of a player that blinks (spawn protection): no tail (any inner_sub but 1 and 3).
+[[fact]]
+key = "tcp.actor.player_list_tail_kind_blinking"
+value = 0
+source = "zone-20261204-141121-multi frame 6756: inner_sub 0, no tail, in the entry of an arriving player with is_blinking 4 (tcp.actor_state.abnormal_type_blinking); zone-full-20261204-194822: 1 of 1 blinking player entry. Both samples are arrivals requested a few frames after their blink set, so 'blinking' and 'just arrived' cannot be told apart; the rule applies the value to every blinking player (guessed, docs/phase-2/guessed-values.md). Why the official server leaves the tail out is not known. Phase 2 Task 20, review M-1"
+status = "guessed"
+
+# Nation of an NPC entry (enum Nation: 0 = Nation::ALL). Seen on the 7 captured NPC actors (4 NPC
+# ids); the server sends it for every NPC, also for those whose entry was not captured (the Karus
+# 72xx NPCs among them), which is the guess: docs/phase-1/guessed-values.md.
+[[fact]]
+key = "tcp.actor.npc_nation"
+value = 0
+source = "0x03/0x05 frames 2211, 2219 and 2243: nation 0 in 10 of 10 NPC entries of 7 NPC actors (NPC ids 7111, 7112, 7114, 8029); no content column holds an NPC nation (npc_template.nation_label is free text, npc_stat.npc_group unresolved)"
+status = "guessed"
+
+# An id that names nothing: the clan, party and alliance ids of 0x03/0x01 compact (u32 0xFFFFFFFF)
+# and clan_id, room_id and event_id of 0x31/0x01 (i32). The catalog meanings say "-1 = none".
+[[fact]]
+key = "tcp.player.id_none"
+value = -1
+source = "catalog meanings of 0x03/0x01 player_clan_id, player_party_id, clan_alliance_id and 0x31/0x01 clan_id, room_id, event_id; frames 1520 and 1552 of a clanless player outside any party and event room carry -1 in all six"
+status = "verified"
+
+# Number of EquipmentArray records in the full self state; an empty slot is a record with
+# ItemNum 0 and SlotNumber tcp.player.empty_equipment_slot_number.
+[[fact]]
+key = "tcp.player.equipment_record_count"
+value = 40
+source = "frame 1522: equip_slot_count 40; prototype data/tcp-self-character-state.json (40 InventorySlotInfo of 0x68 bytes, MMOClient_Read0x03FullCharStruct 0x1457ACC00 fills MMO_Native_Player.EquipmentArray)"
+status = "observed"
+
+[[fact]]
+key = "tcp.player.empty_equipment_slot_number"
+value = -1
+source = "frame 1522: every record with ItemNum 0 has SlotNumber -1 (prototype data/tcp-self-character-state.json, server/components/character-wire.js emptySlot)"
+status = "observed"
+
+# An inventory slot that holds nothing travels as a record with ItemNum 0, Amount 0, SerialNum 0
+# and this SlotNumber (Phase 3 Task 19: the old slot of a move answer, s2c 0x30/0x01).
+[[fact]]
+key = "tcp.inventory.empty_slot_number"
+value = -1
+source = "official session 2026-12-12 (docs/phase-3/official-session-mining.md section 11, walked again by Task 19 with ro-pcap walk-tcp): the old slot of all five s2c 0x30/0x01 inventory_move_stack_result answers to a move into an empty slot (frames 206494, 206587, 206697, 206863, 207059) has ItemNum 0, Amount 0, SerialNum 0 and SlotNumber -1, like the empty equipment records (tcp.player.empty_equipment_slot_number)"
+status = "observed"
+
+# --- Abnormal type and the spawn protection (Phase 1 Task 38b) -----------------------------------
+# m_isBlinking (MMO_Native_Player+0xED6) holds the pawn's abnormal type (the client names the state
+# PlayerAbnormalType::PLAYER_ABNORMAL_BLINKING). s2c 0x03 carries it as is_blinking, s2c 0x09
+# actor_state_delta changes it with state_tag tcp.actor_state.tag_abnormal_type. Every value seen
+# in capture zone-20261204-141121-multi: 4 (blinking: the own self state of frame 1522, the 0x09 sets
+# of spawning actors, the 0x03/0x05 entries of spawning players) or 1 (normal: the 0x09 clear of the
+# own player, frame 3144, and the 0x03/0x05 entries of players already in the zone); 0 is never
+# sent. HDKO (inspiration only, K9) has the same values: ABNORMAL_NORMAL = 1, ABNORMAL_BLINKING = 4,
+# StateChange type 3 = abnormal type (game/common/constants/Magic.h:1066-1073, MagicUnit.h:91).
+
+# 0x09 state_tag that changes the abnormal type (m_isBlinking).
+[[fact]]
+key = "tcp.actor_state.tag_abnormal_type"
+value = 3
+source = "all 10 captured s2c 0x09 (zone-20261204-141121-multi, three views) carry state_tag 3 with value 4 for a spawning actor and 1 for the own player 15.05 s after its self spawn (frames 1520 -> 3144); the client posts the tag to a Blueprint event (MMOClient_Handle_0x09_ActorStateDelta 0x145646700 -> 0x145634060), so the tag-to-field mapping is empirical (peer RE .superpowers/sdd/phase-1/peer-re-blink.md)"
+status = "observed"
+
+# 0x09 state_tag that changes the stealth (m_bInvisibilityType, +0xEDC) (Phase 4 Task 23).
+[[fact]]
+key = "tcp.actor_state.tag_invisibility"
+value = 7
+source = "capture full-proxy-20261206-190608: six s2c 0x09 with state_tag 7 about other players, three with value 2 (frames 18295, 18793, 20484) and three with 0 (15893, 19877, 22078), each beside the same player's UDP update of m_bInvisibilityType with the same value (frames 18293, 18812, 20481, 15888, 19889, 22076); the two players that got 2 had cast Camouflage 30161082 (MAGIC_TYPE9 StateChange 2) before it, and a mana potion ended one (frame 19877). Client: 0x145646700 -> 0x14562F810 -> MMO_Native_Player vtable +0x1020 (0x1457C2740), whose type 7 stores +0xEDC and calls OnStateChange(7), which runs SteahChange (docs/phase-4/re-combat.md, RE-22 addendum)"
+status = "observed"
+
+# 0x09 table_selector of an actor of the zone table.
+[[fact]]
+key = "tcp.actor_state.table_selector_zone"
+value = 0
+source = "all 10 captured s2c 0x09 carry table_selector 0; catalog 0x09 table_selector meaning '0 = zone table' (registry lookup arg2 in 0x145646700)"
+status = "observed"
+
+# Abnormal type "normal": a pawn that does not blink.
+[[fact]]
+key = "tcp.actor_state.abnormal_type_normal"
+value = 1
+source = "s2c 0x09 frame 3144 (own player, state_tag 3, value 1, 15.05 s after its self spawn, which carried 4); is_blinking 1 in every captured 0x03/0x05 entry of a player already in the zone (28 entries)"
+status = "observed"
+
+# Abnormal type "blinking": the spawn protection after entering a zone with ZF_BlinkEnabled.
+[[fact]]
+key = "tcp.actor_state.abnormal_type_blinking"
+value = 4
+source = "frame 1522 (the own full self state after entering Dorion, ZF_BlinkEnabled); the 0x09 sets of spawning actors (frames 1045, 6627, 6739) and their 0x03/0x05 entries (frames 1063, 6756); prototype server/components/character-creation.js POLICY.isBlinkingAtLogin; live read of the client: +0xED6 stays 4 and the blink effect runs until the server changes it (peer RE)"
+status = "observed"
+
+# How long the spawn protection lasts, from the player's self spawn (the server's answer to the
+# client's self request, 0x03/0x01 compact) to the 0x09 that sets the abnormal type back to normal.
+# One sample: the delta includes the official server's tick and send latency.
+[[fact]]
+key = "tcp.player.spawn_protection_ms"
+value = 15050
+source = "capture zone-20261204-141121-multi segment 00001: self spawn frame 1520 at t 17.445 s, own 0x09 clear frame 3144 at t 32.496 s (one sample); the client has no blink timer and ZoneInfo no duration (live read, peer RE)"
+status = "observed"
+
+# PlayerInfoDb.gender of 0x31/0x01: the sex is part of the race; the field carries 0.
+[[fact]]
+key = "tcp.player.inventory_sync_gender"
+value = 0
+source = "docs/data/tables/character.md 1c: 0 in all three captured 0x31 frames, for a female (race 12) and a male (race 13) character"
+status = "observed"
+
+# 0x35/0x01 values of the server tuning and the event configuration while no event runs.
+[[fact]]
+key = "tcp.zone_info.anim_break_min_montage_percent"
+value = 30
+source = "0x35 frame 1448: f32 30.0 (catalog value source 'server tuning constant (30.0)'); reader 0x145798C20"
+status = "observed"
+
+[[fact]]
+key = "tcp.zone_info.death_match_preset_event_id"
+value = 1
+source = "0x35 frame 1448 while no deathmatch runs; read only while deathmatch or snow war is active (0x145764170)"
+status = "observed"
+
+[[fact]]
+key = "tcp.zone_info.death_match_class_restriction"
+value = 0
+source = "0x35 frame 1448 while no deathmatch runs; 0 is not 1..=4, so every class is allowed (0x1457B1BB0)"
+status = "observed"
+
+[[fact]]
+key = "tcp.zone_info.castle_war_owner_alliance_only"
+value = true
+source = "0x35 frame 1448 while no castle war runs; evaluated only while castle war is active (0x1457A8F40, 0x1457CB8E0)"
+status = "observed"
+
+[[fact]]
+key = "tcp.zone_info.npc_family180_hostile"
+value = false
+source = "0x35 frame 1448; sole reader 0x1457A2228 (NPCs with m_byFamilyType 180)"
+status = "observed"
+
+# The "none" values of the player's own messages whose catalog range names 0 as none (fix round of
+# Task 23, R-PROTO-5): a clanless player's clan grade and cape, a player without premium, a player
+# outside any event team and on foot.
+[[fact]]
+key = "tcp.player.clan_grade_none"
+value = 0
+source = "catalog range of 0x03/0x01 player_clan_grade (0 = clanless or ungraded); frame 1520 of a clanless player"
+status = "verified"
+
+[[fact]]
+key = "tcp.player.cape_skin_none"
+value = 0
+source = "catalog range of 0x03/0x01 player_cape_skin_id (0 = none); frame 1520 of a clanless player"
+status = "verified"
+
+[[fact]]
+key = "tcp.player.premium_type_none"
+value = 0
+source = "catalog range of 0x31/0x01 premium_type (0 = no premium); frame 1552 of a player without premium"
+status = "verified"
+
+[[fact]]
+key = "tcp.player.premium_time_none"
+value = 0
+source = "catalog range of 0x31/0x01 premium_time (0 = no premium, captured); frame 1552"
+status = "observed"
+
+[[fact]]
+key = "tcp.player.team_none"
+value = 0
+source = "catalog meaning of 0x03/0x01 team_id (event team, 0 outside team events); frame 1522"
+status = "verified"
+
+[[fact]]
+key = "tcp.player.mount_none"
+value = 0
+source = "catalog meaning of 0x03/0x01 mount_item_num (0 = not mounted); frame 1522"
+status = "verified"
+
+# --- Account authority (Phase 2 Task 15, G-P2-25) ----------------------------------------------
+# The authority byte of an account, as the zone messages carry it (s2c 0x03/0x01 m_bAuthority and
+# 0x31 PlayerInfoDb.Authority). Its values are the client's AuthorityTypes enum (catalog enum
+# AuthorityTypes: 0 game master, 1 player, 11 muted, 12 attack disabled, 250 limited game master,
+# 255 banned).
+
+# The value the client's GM check accepts as a full game master: isGMBp (0x145585880) compares
+# m_bAuthority with it; only then the GameRAP panel opens (Alt+J). The s2c chatMessage isGM is 1 for
+# it (Phase 2 Task 18).
+[[fact]]
+key = "tcp.authority.client_gm_value"
+value = 0
+source = "peer RE R-14 (GM part, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md Task 8): isGMBp @0x145585880 checks m_bAuthority == 0; AuthorityTypes::AUTHORITY_GAME_MASTER = 0 (dump-20261204-193545-Ingame.jsonl); G-P2-25 (docs/phase-1/gap-list.md)"
+status = "verified"
+
+# Whether the two carriers of the authority must agree: the client's anti-cheat ends the game when
+# the 0x03/0x01 m_bAuthority and the 0x31 Authority of the same character differ (GM mode).
+[[fact]]
+key = "tcp.authority.carriers_must_agree"
+value = true
+source = "peer RE R-14 (GM part, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md Task 8): the server must send authority 0 on both TCP 0x03/01/01 m_bAuthority and 0x31 PlayerInfoDb.Authority or the anti-cheat quits (gm-authority); G-P2-25"
+status = "verified"
+
+# --- Movement broadcast (Phase 2 Task 21) ----------------------------------------------------------
+# The SmoothSync codec of c2s 0x02 and s2c 0x02/0x02: the sync flags of the parts that follow and the
+# velocity quantization. The server writes the broadcast from the accepted state with these values.
+
+# The actor kind of a player in s2c 0x02/0x02 (the client's actor table selector: 0 = player).
+[[fact]]
+key = "tcp.position_broadcast.actor_kind_player"
+value = 0
+source = "R-03 #2 (docs/phase-2/blockers.md): actor_kind 0 in every captured broadcast of a player (94 frames of zone-20261204-141121-multi, all of 26000); catalog meaning of actor_kind. Phase 2 Task 21"
+status = "verified"
+
+# The actor kind of a spawned monster in s2c 0x02/0x02 (the client's kind-1 actor map, which also
+# holds NPCs; MMOClient_ResolveActorByRegistry 0x14565FE00, docs/phase-3/blockers.md R3-05 and
+# "Actor id space (K147/K148)"). Phase 3 Task 20.
+[[fact]]
+key = "tcp.position_broadcast.actor_kind_monster"
+value = 1
+source = "actor_kind 1 in 54,120 of 54,120 broadcasts of the actors the streams' 0x03/0x05 entries list as monsters (unit_type UnitMonster) in the official captures S2-L (5039), S3-L (5243), D6B (795) and phase3-official-20261212-173003 (43,043); none with another kind (ro-pcap walk-tcp, Phase 3 Task 20). Pets move with kind 1 too; blockers.md R3-05: 0 = player, 1 = non-player"
+status = "observed"
+
+# SmoothSync sync flag: the position follows.
+[[fact]]
+key = "tcp.smoothsync.flag_position"
+value = 1
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync sync flag: the yaw byte follows.
+[[fact]]
+key = "tcp.smoothsync.flag_rotation"
+value = 2
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync sync flag: the three velocity bytes follow.
+[[fact]]
+key = "tcp.smoothsync.flag_velocity"
+value = 8
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync sync flag: the movement mode byte follows.
+[[fact]]
+key = "tcp.smoothsync.flag_movement_mode"
+value = 32
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync sync flag: the actor is at positional rest (no bytes).
+[[fact]]
+key = "tcp.smoothsync.flag_at_position_rest"
+value = 64
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync sync flag: the actor is at rotational rest (no bytes).
+[[fact]]
+key = "tcp.smoothsync.flag_at_rotation_rest"
+value = 128
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync velocity byte of zero velocity: v = (byte - 128) * velocity_step_cm_s.
+[[fact]]
+key = "tcp.smoothsync.velocity_byte_zero"
+value = 128
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# SmoothSync velocity step per byte value, in cm/s (2500 / 127).
+[[fact]]
+key = "tcp.smoothsync.velocity_step_cm_s"
+value = 19.68504
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# The largest velocity a SmoothSync velocity byte carries, in cm/s: the sender clamps to it (bytes 1..=255).
+[[fact]]
+key = "tcp.smoothsync.velocity_max_cm_s"
+value = 2500
+source = "catalog meaning of the SmoothSync blob of c2s 0x02 and s2c 0x02/0x02 (sender FUN_145755660, receiver FUN_145753CB0); every captured s2c 0x02/0x02 of zone-20261204-141121-multi and zone-full-20261204-194822 decodes with it (Phase 2 Task 21)"
+status = "verified"
+
+# --- Inventory ----------------------------------------------------------------------------------
+
+# The most pieces one inventory slot holds: a client constant, the same for every item. A merge clamps to
+# Min(old + new, 9999) and is gated by ITEMTABLE.Countable; the item table has no per-item maximum.
+[[fact]]
+key = "inventory.stack_maximum"
+value = 9999
+source = "client bytecode of MMOPlayerCharacter_C.MoveInventoryStackFunc: EX_Let StackMaximum = EX_IntConst 0x270F, read live with UE5CEDumper 2026-12-11 (docs/phase-3/blockers.md R3-01; peer R3-01)"
+status = "verified"
+
+# --- Combat records (Phase 3 Task 24) ----------------------------------------------------------------
+# s2c 0x15/0x02 name_message_hp_2: [0x15][type][flag = scope][i32 signed HP delta][shortstr name]
+# [u8 floating-text type][u8 registry][u64 actor id][i32 HP after]. The handler MMOClient_Handle0x15_NameMessage
+# (0x14563C040) applies the value to the local player when the flag is 0 and to the actor
+# (resolver kind = registry == 0 ? 1 : 0) when it is not (docs/phase-3/blockers.md R3-06 "0x15/0x02
+# actor_registry byte is inverted", G-P3-46). s2c 0x06 player_attack_event: attack_kind 1 = the melee
+# event (handler 0x14563FBB0, catalog combat.toml).
+
+# 0x15 scope of a record about the receiver's own character (the handler resolves its own pawn).
+[[fact]]
+key = "tcp.name_message.scope_self"
+value = 0
+source = "MMOClient_Handle0x15_NameMessage 0x14563C040: flag 0 resolves the local player and ignores registry and actor id; 963 of 1206 s2c 0x15/0x02 of phase3-official-20261212-173003 (the hits and heals the Priest took) carry it (docs/phase-3/blockers.md R3-06, G-P3-46)"
+status = "verified"
+
+# 0x15 scope of a record about another actor (resolved by registry and actor id).
+[[fact]]
+key = "tcp.name_message.scope_actor"
+value = 1
+source = "MMOClient_Handle0x15_NameMessage 0x14563C040: a non-zero flag resolves the actor by registry and id; 243 of 1206 s2c 0x15/0x02 of phase3-official-20261212-173003 and 12 of 12 kills of the earlier captures (the Priest's hits on monsters) carry 1 (docs/phase-3/blockers.md R3-06, G-P3-46; observation-offline.md 1.3)"
+status = "verified"
+
+# 0x15 registry byte of a monster or NPC: the handler inverts it (0 -> the resolver's kind 1).
+[[fact]]
+key = "tcp.name_message.registry_monster"
+value = 0
+source = "MMOClient_Handle0x15_NameMessage 0x14563C040 passes kind = (registry == 0) ? 1 : 0 to MMOClient_ResolveActorByRegistry 0x14565FE00; registry 0 in 243 of 243 flag-1 records of phase3-official-20261212-173003, every one about a monster (docs/phase-3/blockers.md R3-06, G-P3-46)"
+status = "verified"
+
+# 0x15 registry byte of a player (the inverted kind 0).
+[[fact]]
+key = "tcp.name_message.registry_player"
+value = 1
+source = "MMOClient_Handle0x15_NameMessage 0x14563C040: registry 1 resolves the client's kind-0 (player) actor map (docs/phase-3/blockers.md R3-06, G-P3-46); the byte is 1 in the self records of the captures, where the handler does not read it"
+status = "verified"
+
+# 0x15 floating combat-text type of a plain hit, heal or tick (the byte after the name).
+[[fact]]
+key = "tcp.name_message.float_text_normal"
+value = 0
+source = "the byte the handler copies into the posted BP struct at +0x5 (MMOClient_PostActorBPEvent); 0 in 1206 of 1206 s2c 0x15/0x02 of phase3-official-20261212-173003, hits, heals and ticks alike (docs/phase-3/blockers.md R3-06 field semantics); the other values (crit, miss styles) were never seen"
+status = "observed"
+
+# s2c 0x06 attack_kind of a melee attack event (OnSocketReceivePlayerAttackClient).
+[[fact]]
+key = "tcp.attack_event.kind_melee"
+value = 1
+source = "MMOClient_Handle_0x06_TargetLinkPair 0x14563FBB0 / game-thread body 0x14562F0F0: 1 = melee attack event, 2 = bow; 11 of 11 captured kills and 30 of 30 basic hits of phase3-official-20261212-173003 carry 1 (catalog combat.toml)"
+status = "verified"
+
+# s2c 0x06 is_unlock_value of a basic hit.
+[[fact]]
+key = "tcp.attack_event.unlock_value"
+value = 1
+source = "1 in every captured basic-attack hit (11 kills, observation-offline.md 1.3; 30 hits of the official session 2026-12-12); the IsUnlockValue parameter's meaning is open (G-P3-09, K69; register line in docs/phase-3/guessed-values.md)"
+status = "guessed"
+
+# c2s 0x06 request_flag of every captured basic-attack request (the byte keeps its raw position, K69;
+# a handler never branches on it, another value is only logged: Task 16 review M-10).
+[[fact]]
+key = "tcp.basic_attack.request_flag_captured"
+value = 1
+source = "1 in 42 of 42 captured c2s 0x06 (12 of the earlier official streams, Task 15a walker; 30 of phase3-official-20261212-173003, official-session-mining.md 2); register line in docs/phase-3/guessed-values.md (c2s 0x06 request_flag)"
+status = "observed"
+
+# s2c 0x19 skill_cast_phase_broadcast: the secondary-target byte (Phase 3 Task 25). The handler
+# (0x1456408BC) reads the target block only when the byte is 1; the official session 2026-12-12 shows 1
+# for a targeted skill and 2 for a self skill (docs/phase-3/official-session-mining.md section 3).
+[[fact]]
+key = "tcp.skill_cast_phase.secondary_target_present"
+value = 1
+source = "MMOClient_Handle0x19_SkillDamageHit 0x145640700: the byte is compared with 1 (cmp bpl,1) before the u8 registry and the u64 actor are read; 1 in every targeted cast of phase3-official-20261212-173003 (official-session-mining.md section 3)"
+status = "verified"
+
+[[fact]]
+key = "tcp.skill_cast_phase.secondary_target_self"
+value = 2
+source = "the byte of a self cast in phase3-official-20261212-173003 (official-session-mining.md section 3) and in the 13 frames of the Phase 1 capture (catalog combat.toml); the handler reads no target for it"
+status = "observed"
+
+# s2c 0x11 bp_u8_u32_u8_update as the buff end (Phase 3 Task 28): slot_flag 4 with the skill in
+# item_instance_id and its BuffType in kind, in every captured frame (observation-offline.md section 5:
+# 14 own Sprint ends; official-session-mining.md section 5: 85 Sprint, 10 Undying and 1 Aarvad's Myth
+# natural ends, 4 cancels, 5 ends in the death frame).
+[[fact]]
+key = "tcp.bp_update.slot_flag_buff_end"
+value = 4
+source = "slot_flag of every captured s2c 0x11 buff end (observation-offline.md section 5; official-session-mining.md section 5; reference capture zone-20261204-141121-multi frame 5371)"
+status = "observed"
+
+# s2c 0x11 bp_u8_u32_u8_update as the end of a damage over time (Phase 4 Task 38c): slot_flag 3 with the
+# skill in item_instance_id and kind 0, in the frame that also carries s2c 0x08/0x03 with UserStatusCure. The first step after the last monster whose curse ran on the player had died.
+[[fact]]
+key = "tcp.bp_update.slot_flag_over_time_end"
+value = 3
+source = "7 of 7 s2c 0x11 with a type-3 skill (Curse I, Curse II) of phase3-official-20261212-173003, each 0.1 to 1.9 s after the death of the cursing monster; the same for the two skills of the Snowman in the official recording of 2026-12-22 (docs/phase-4/monster-skills.md section 2)"
+status = "observed"
+
+# s2c 0x23 magic_type4_damage: the byte the catalog names `stun` (Phase 3 Task 28). It is 1 in every
+# captured frame (320 of 320, 48 skills, none of them a stun); its meaning is open (R3-07), so the
+# server sends the captured value; register line in docs/phase-3/guessed-values.md (s2c 0x23 byte stun).
+[[fact]]
+key = "tcp.magic_type4.stun_captured"
+value = 1
+source = "1 in 320 of 320 captured s2c 0x23 frames (observation-offline.md section 5 and its appendix); register line in docs/phase-3/guessed-values.md"
+status = "observed"
+
+# --- The montage of a monster's swing (s2c 0x26, G-P3-70) ------------------------------------------
+# One 16-byte s2c 0x26 per monster basic swing, to the monster's observers, before the hit's records
+# (docs/phase-3/task-g-p3-70-montage.md: 352 frames of phase3-official-20261212-173003).
+
+# s2c 0x26 actor_realm of a monster: the registry kind the handler resolves the actor in.
+[[fact]]
+key = "tcp.ai_play_montage.actor_realm_monster"
+value = 1
+source = "actor_realm 1 in 352 of 352 s2c 0x26 of phase3-official-20261212-173003, every one about a monster (docs/phase-3/task-g-p3-70-montage.md); the handler 0x14563B7B0 passes the byte to the actor registry lookup, whose kind-1 map holds monsters and NPCs (docs/phase-3/blockers.md R3-05; the fact tcp.position_broadcast.actor_kind_monster)"
+status = "observed"
+
+# s2c 0x26 montage_type of a basic attack swing.
+[[fact]]
+key = "tcp.ai_play_montage.type_basic_attack"
+value = 5
+source = "montage_type 5 in 352 of 352 s2c 0x26 of phase3-official-20261212-173003, every one at a monster's basic swing on the player (the session markers: the beast hits about 70 times without the player attacking; docs/phase-3/task-g-p3-70-montage.md); the client's FUN_1457AFD70 plays montage list component+0x378 for Type 5 without a skill (catalog field meaning)"
+status = "observed"
+
+# The montage_index of a basic attack swing is no fact: it is drawn below the monster type's melee
+# montage count, content data (npc_ai_behavior.animation_count of the AttackMelee config, from
+# MonsterInfoDb; docs/phase-3/npc-attack-montage-count.md). The fact
+# tcp.ai_play_montage.basic_attack_variants (3, the capture's 0 .. 2) was removed with it.
+
+# s2c 0x27/0x29 chat_item_link: an item shown in the chat (Phase 4 Task 35).
+[[fact]]
+key = "tcp.chat_item_link.item_type"
+value = 17
+source = "cooked ChatInput (ubergraph 0xEE3): the iType of Server_UserItemShowWithRegion is the constant 17; the record's iType parameter has the same name (guessed: that the server sends it back unchanged)"
+status = "guessed"
+
+[[fact]]
+key = "tcp.chat_item_link.channel_say"
+value = 16
+source = "cooked ChatInput (ubergraph 0xDB3): the iChatType of EChatChannel::Say"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.channel_yell"
+value = 17
+source = "cooked ChatInput (ubergraph 0xDC7): the iChatType of EChatChannel::Yell"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.longest_text"
+value = 100
+source = "Server_UserItemShowWithRegion_Implementation 0x1456D6580: a Message of more than 100 characters returns at once"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.interval_s"
+value = 20
+source = "0x1456D6580: the world time since the player's last shown item (+0xA90) must reach the float 20.0 at 0x14BEEB574"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.text.too_soon"
+value = "You tried to item share system within 20 sec. Wait for {0} sec."
+source = "0x1456D6580: the text Server_UserItemShowWithRegion_Log01, sent as an error line"
+status = "verified"

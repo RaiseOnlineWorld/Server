@@ -1,0 +1,165 @@
+target = "content.event_definition"
+kind = "server_owned"
+status = "guessed"
+basis = "fields from Rise structs; values (event ids, most durations) are not in the client and stay guessed until observed"
+origin = "SDK NativeEVTRoomBase, MMOEventRoom, BeaconEventInfo, ServerEventStatus; EventRoom_* blueprints"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+original = "EventId"
+status = "verified"
+basis = "BeaconEventInfo.EventId int32; numbers of the official events unknown"
+note = "Event number. A Rise number where known; otherwise a negative provisional number (-1, -2 …) that can never collide with a Rise number, replaced once observed (decision 7). It also keys the rewards (14e event_gift.event_id = Rise EVENTGIFT_MANAGER.EventID = EventRoom EventGiftManagerID) and is sent to the client (clinetPortalEventNotification, ClientEventsStatus)"
+
+[[column]]
+target = "code"
+ty = "text"
+note = "Unique short name for the operator and the admin API (`blood_valley`). Basis: server: new"
+
+[[column]]
+target = "name"
+ty = "text"
+original = "EventName"
+status = "verified"
+basis = "BeaconEventInfo / ServerEventStatus.EventName"
+note = "Name sent to the client"
+
+[[column]]
+target = "module"
+ty = "text"
+note = "Behaviour implementation (Rust module or Luau script) that owns the state machine; must exist in the server registry (validation command). Basis: server: new"
+
+[[column]]
+target = "room_type"
+ty = "smallint"
+original = "EventRoomType"
+nullable = true
+enum = "EEVTRoomType"
+status = "verified"
+basis = "NativeEVTRoomBase.EventRoomType (uint8 enum)"
+note = "Event room type; NULL for events without a room (bonus, collection race, lucky draw)"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+original = "MainZoneId"
+nullable = true
+status = "verified"
+basis = "BeaconEventInfo.MainZoneId int32"
+note = "Host zone definition (14f; may be a negative provisional zone id); NULL = not bound to a zone (server-wide bonus); a schedule may override it"
+
+[[column]]
+target = "run_mode"
+ty = "text"
+note = "'attach' = runs inside the live instances of the zone (bonus, collection race, seasonal boss); 'instance' = World creates instances of the zone for the run and teleports participants (K12). Basis: server: new"
+
+[[column]]
+target = "minimum_level"
+ty = "integer"
+original = "RegisterMinLevel"
+nullable = true
+status = "verified"
+basis = "int32; calendar NeedLevel \"70-85\""
+note = "Lowest level allowed to register"
+
+[[column]]
+target = "maximum_level"
+ty = "integer"
+original = "RegisterMaxLevel"
+nullable = true
+status = "verified"
+basis = "int32"
+note = "Highest level allowed"
+
+[[column]]
+target = "minimum_battle_point"
+ty = "integer"
+original = "MinBattlePoint"
+nullable = true
+status = "verified"
+basis = "CollectionRaceAsset.MinBattlePoint and ZoneRequirement.MinBattlePoint (int32); Blood Valley calendar text: 10,000"
+note = "Battle points needed to register; NULL = none"
+
+[[column]]
+target = "duration_minutes"
+ty = "integer"
+original = "EventDurationMinute"
+nullable = true
+unit = "minutes"
+status = "verified"
+basis = "int32; EventRoom EventEndTime defaults 10..60"
+note = "Running time, minutes (unit minutes, K60)"
+
+[[column]]
+target = "preparation_minutes"
+ty = "integer"
+original = "EventPrepareMinute"
+nullable = true
+unit = "minutes"
+status = "verified"
+basis = "int32"
+note = "Preparation time between start and running, minutes"
+
+[[column]]
+target = "pause_minutes"
+ty = "integer"
+original = "EventPauseMinute"
+nullable = true
+unit = "minutes"
+status = "verified"
+basis = "int32"
+note = "Longest allowed pause, minutes (EventMaxPauseDT)"
+
+[[column]]
+target = "winning_score"
+ty = "integer"
+original = "WinningScore"
+nullable = true
+status = "verified"
+basis = "EventRoom BP: BloodValley 750, CrystalFortress 50, Inferno 50, DeathMatch 1000"
+note = "Score that ends the event with a winner"
+
+[[column]]
+target = "priority"
+ty = "smallint"
+note = "Order in which rule overrides of events attached to the same instance apply; higher wins, ties by event_id. Basis: server: new (spec §8: the priority is specified in the event definition)"
+
+[[column]]
+target = "exclusive_group"
+ty = "text"
+nullable = true
+note = "Events with the same group never run at the same time (partial unique index on game.event_run). Basis: server: new"
+
+[[column]]
+target = "rule_override"
+ty = "jsonb"
+note = "Zone rules this event replaces while it runs; keys are rule column names of `content.zone_definition` (14f), e.g. {\"is_pk_zone\": true}. Basis: server: new; validated against the zone_definition columns"
+
+[[column]]
+target = "configuration"
+ty = "jsonb"
+note = "Module-specific settings (bonus type and rate, gift bracket meaning, completion_reward_count, the DUNGEON_INFO daily limit and reset day, team size …); values another group imports are referenced by key, never copied: collection race (`collection_race_key`, `scenario_id` → 14g), dungeon player counts (14g content.dungeon by zone), event skill bar (14g content.event_default_skill by level); validated against the module schema on load and on every admin write. Basis: server: new"
+
+[[column]]
+target = "configuration_version"
+ty = "smallint"
+note = "Version of the module schema the configuration was written for. Basis: server: new"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+original = "IsDisabled"
+status = "verified"
+basis = "BeaconEventInfo.IsDisabled, inverted; SetEventStartTime(EventId, StartTime, IsDisabled)"
+note = "false = never scheduled or started; schedules and history stay"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

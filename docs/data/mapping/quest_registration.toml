@@ -1,0 +1,66 @@
+target = "content.quest_registration"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_QUEST_MANAGER.jsonl: client RAM rows extracted by tools/ro-ramtables, and the client schema; meaning from the client code that reads them"
+key = ["quest_registration_id"]
+
+[[source]]
+file = "dump_ram_QUEST_MANAGER.jsonl"
+table = "QUEST_MANAGER"
+
+[[column]]
+target = "quest_registration_id"
+source = "ID"
+ty = "integer"
+note = "schema INTEGER PRIMARY KEY"
+
+[[column]]
+target = "server_id"
+source = "ServerID"
+ty = "text"
+note = "client code 0x14573CB00 splits at the comma, so text and not a number"
+
+[[column]]
+target = "zone_base_id"
+source = "ZoneBaseNum"
+ty = "integer"
+note = "client code 0x14573CB00; not a zone_id"
+
+[[column]]
+target = "npc_id"
+source = "NpcID"
+ty = "integer"
+note = "client code 0x14573CB00"
+
+[[column]]
+target = "nation"
+source = "Nation"
+ty = "integer"
+enum = "Nation"
+note = "schema INTEGER; riseonlinepoc docs/sqlite-ram-extraction.md"
+
+[[column]]
+target = "quest_type"
+source = "Type"
+ty = "integer"
+note = "enum unresolved: no SDK enum; values from client code 0x14573CB00"
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "status"
+source = "Status"
+ty = "integer"
+note = "schema INTEGER DEFAULT 0, not declared as a flag (N-11)"
+
+[[reference]]
+from = "npc_id"
+to = "content.npc_template(npc_id)"
+kind = "checked"
+none_value = 0
+expected_violations = 0

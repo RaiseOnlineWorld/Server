@@ -1,0 +1,27 @@
+target = "content.item_cross_exchange_item"
+kind = "imported"
+status = "verified"
+basis = "array ExchangeableItemArray of the 13 ItemChangerModule data assets"
+key = ["item_cross_exchange_asset", "position"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks by ro-uexport, not a client schema table"
+extractor = "pak_data_asset"
+params = { class = "ItemChangerModule", fields = "GroupName=|MainItemSlot=0|ExchangePriceType=0|ExchangePrice=0", array = "ExchangeableItemArray", element_fields = "_value=0" }
+
+[[column]]
+target = "item_cross_exchange_asset"
+source = "_asset"
+ty = "text"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "part of the key: WingExchangeNews lists item 810640040 twice"
+
+[[column]]
+target = "item_id"
+source = "_value"
+ty = "integer"

@@ -1,0 +1,53 @@
+target = "content.jewelry_upgrade"
+kind = "server_owned"
+status = "verified"
+basis = "client functions 0x14574E420 and 0x14574E700, executed in an emulator"
+origin = "client code getJewelryUpgradeCost"
+
+[[reference]]
+from = "scroll_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[reference]]
+from = "material_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "item_class"
+original = "ItemClass"
+ty = "smallint"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_grade"
+original = "getItemNameToGrade result"
+ty = "smallint"
+
+[[column]]
+target = "is_degrade"
+original = "getJewelryUpgradeCost parameter 3"
+ty = "boolean"
+
+[[column]]
+target = "scroll_item_id"
+original = "getJewelryUpgradeMaterialCount scroll"
+ty = "integer"
+
+[[column]]
+target = "gold_cost"
+original = "getJewelryUpgradeCost cost"
+ty = "integer"
+
+[[column]]
+target = "material_item_id"
+original = "getJewelryUpgradeMaterialCount shard"
+ty = "integer"
+
+[[column]]
+target = "material_count"
+original = "getJewelryUpgradeMaterialCount shard count"
+ty = "smallint"

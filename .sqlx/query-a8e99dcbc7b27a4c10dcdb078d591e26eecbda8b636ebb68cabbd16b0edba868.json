@@ -1,0 +1,290 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT row_name, turn_index, mode_index, trigger_info, mode, magic_id, maximum_trigger_count, is_debuff_agree_mode, health_threshold, minimum_health_threshold, health_trigger_minimum_wait_seconds, health_trigger_maximum_wait_seconds, trigger_wait_seconds, random_minimum_wait_seconds, random_maximum_wait_seconds, range_agree_distance, range_agree_minimum_wait_seconds, range_agree_maximum_wait_seconds, region_skill_count, trigger_radius, trigger_animation_path, trigger_effect_path, trigger_niagara_path FROM content.npc_agree_mode ORDER BY row_name, turn_index, mode_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "row_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "turn_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "turn_index"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mode_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "mode_index"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trigger_info",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_info"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "mode",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "mode"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "maximum_trigger_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "maximum_trigger_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_debuff_agree_mode",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "is_debuff_agree_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "health_threshold",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "health_threshold"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_health_threshold",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "minimum_health_threshold"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "health_trigger_minimum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "health_trigger_minimum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "health_trigger_maximum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "health_trigger_maximum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "trigger_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "random_minimum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "random_minimum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "random_maximum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "random_maximum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "range_agree_distance",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "range_agree_distance"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "range_agree_minimum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "range_agree_minimum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "range_agree_maximum_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "range_agree_maximum_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "region_skill_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "region_skill_count"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "trigger_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_radius"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "trigger_animation_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_animation_path"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "trigger_effect_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_effect_path"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "trigger_niagara_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_niagara_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a8e99dcbc7b27a4c10dcdb078d591e26eecbda8b636ebb68cabbd16b0edba868"
+}

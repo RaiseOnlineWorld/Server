@@ -1,0 +1,46 @@
+target = "content.quest_bring_task"
+kind = "imported"
+status = "verified"
+basis = "pak_quest_assets.jsonl: UQuest.BringTasks (QuestTaskBring) from the client paks, one record per pak path (uexport origin, P66; a repeated path is an error); missing properties = class default of the client constructor; 90 quests loaded in the live client are equal"
+key = ["quest_id", "task_number"]
+
+[[source]]
+file = "data/quests/pak_quest_assets.jsonl"
+no_table_reason = "UQuest.BringTasks (QuestTaskBring): data asset in the paks, not a client schema table"
+extractor = "quest_asset"
+params = { part = "bring_task" }
+
+[[column]]
+target = "quest_id"
+source = "AssetPath"
+ty = "integer"
+id_map = "content.quest_map"
+note = "resolved from the asset path through content.quest_map (id_map)"
+
+[[column]]
+target = "task_number"
+source = "task_number"
+ty = "smallint"
+note = "server: new; list position written by the extractor, 0-based as in the source array"
+
+[[column]]
+target = "item_id"
+source = "ItemToBringItemID"
+ty = "integer"
+
+[[column]]
+target = "amount_to_bring"
+source = "AmountToBring"
+ty = "integer"
+note = "client code 0x1455E79F0, 0x1455CDA00"
+
+[[column]]
+target = "npc_name"
+source = "NpcName"
+ty = "text"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 1

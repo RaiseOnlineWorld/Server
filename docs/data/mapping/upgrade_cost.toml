@@ -1,0 +1,40 @@
+target = "content.upgrade_cost"
+kind = "server_owned"
+status = "verified"
+basis = "client function getItemUpgradeCostPrice (body 0x14574CCB0), executed in an emulator"
+origin = "client code getItemUpgradeCostPrice"
+
+[[reference]]
+from = "scroll_item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "scroll_item_id"
+original = "getItemUpgradeCostPrice parameter 4"
+ty = "integer"
+
+[[column]]
+target = "item_class"
+original = "getItemUpgradeCostPrice parameter 3"
+ty = "smallint"
+enum = "EItemClassQuality"
+
+[[column]]
+target = "item_grade"
+original = "getItemUpgradeCostPrice parameter 1"
+ty = "smallint"
+
+[[column]]
+target = "required_item_sub_grade"
+original = "getItemUpgradeCostPrice parameter 2"
+ty = "smallint"
+note = "NULL = any sub grade; 1 in the 16 Restoration Scroll rows"
+nullable = true
+
+[[column]]
+target = "gold_cost"
+original = "getItemUpgradeCostPrice result"
+ty = "integer"
+note = "before the premium and clan discount"

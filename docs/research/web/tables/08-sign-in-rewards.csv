@@ -1,0 +1,29 @@
+day,reward,quantity_pieces,duration_hours,note,source
+1,Experience Increase Scroll,2,,,F17260
+2,Mega HP Potion,500,,,F17260
+3,Mega MP Potion,500,,,F17260
+4,Movement Speed Increase Scroll,5,,,F17260
+5,250 DEF Scroll,5,,,F17260
+6,1500 HP Scroll,5,,,F17260
+7,Magic Puppet,1,7,adds assistant hours,F17260
+8,Dance,1,720,time limited use,F17260
+9,Pet,1,72,time limited use,F17260
+10,Mount,1,72,time limited use,F17260
+11,Matta,1,72,time limited use,F17260
+12,Mega HP Potion,500,,,F17260
+13,Mega MP Potion,500,,,F17260
+14,Magic Puppet,1,7,adds assistant hours,F17260
+15,Repair Hammer,10,,,F17260
+16,Movement Speed Increase Scroll,5,,,F17260
+17,Cape,1,72,time limited use,F17260
+18,Wings,1,24,time limited use,F17260
+19,Pet,1,72,time limited use,F17260
+20,Mount,1,72,time limited use,F17260
+21,Regalia,1,72,time limited use,F17260
+22,Reset Scroll,1,,,F17260
+23,Mega HP Potion,1000,,,F17260
+24,Mega MP Potion,1000,,,F17260
+25,Attack Scroll,5,,,F17260
+26,300 DEF Scroll,5,,,F17260
+27,2500 HP Scroll,5,,,F17260
+28,Heroism Scroll,5,,,F17260

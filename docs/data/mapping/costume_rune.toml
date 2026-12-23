@@ -1,0 +1,72 @@
+target = "content.costume_rune"
+kind = "imported"
+status = "verified"
+basis = "the pak DataTable DT_SpesificItemBonusDB of row struct SpesificRuneBonus (SDK); every row has one bonus"
+key = ["coupon_item_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/RuneSystem/Spesific/DT_SpesificItemBonusDB", row_struct = "SpesificRuneBonus", array = "RuneBonusInfo", parent = "BonusProcessTag|CouponItemNum|SlotType|UseableItemKind|CostPrice", enum_fields = "SlotType|[].RuneType|[].RuinFlag|[].RuinLimitedSlot", assert_default = "UseableItemList|[].MaxValue|[].RuinExpirationTime", drop = "[].Droprate=10000 in every row: the only bonus of its coupon" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key: a name of the bonus; the coupon is the key"
+
+[[source.ignored]]
+source = "_array"
+reason = "the only array of bonuses of the row struct"
+
+[[source.ignored]]
+source = "_index"
+reason = "0 in every row: a coupon has one bonus, which the key checks"
+
+[[column]]
+target = "coupon_item_id"
+source = "^CouponItemNum"
+ty = "integer"
+
+[[column]]
+target = "bonus_name"
+source = "^BonusProcessTag"
+ty = "text"
+
+[[column]]
+target = "bonus_place"
+source = "^SlotType"
+ty = "smallint"
+enum = "ESpesificRuneBonusType"
+
+[[column]]
+target = "useable_item_kind"
+source = "^UseableItemKind"
+ty = "integer"
+
+[[column]]
+target = "cost_price"
+source = "^CostPrice"
+ty = "integer"
+
+[[column]]
+target = "rune_type"
+source = "RuneType"
+ty = "smallint"
+enum = "ERuinType"
+
+[[column]]
+target = "rune_value"
+source = "MinValue"
+ty = "integer"
+
+[[column]]
+target = "rune_flag"
+source = "RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+
+[[column]]
+target = "limited_slot"
+source = "RuinLimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"

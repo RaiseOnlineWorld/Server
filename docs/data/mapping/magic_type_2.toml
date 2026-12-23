@@ -1,0 +1,86 @@
+# COMMENT ON TABLE content.magic_type_2: Rise: MAGIC_TYPE2; arrow and thrown weapon skills
+target = "content.magic_type_2"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE2.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE2) and SDK struct MAGIC_TYPE2; meanings in docs/data/tables/magic_type_2.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE2.jsonl"
+table = "MAGIC_TYPE2"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "hit_type"
+source = "HitType"
+ty = "integer"
+note = "1 and 2 roll a fixed chance, 0 and 4 the relative one; read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "hit_rate"
+source = "HitRate"
+ty = "integer"
+unit = "unresolved"
+note = "the hit chance factor; read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage"
+source = "AddDamage"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "\"deal 125%\" = 125, but only 4 of 50 descriptions name the number; formula unknown"
+
+[[column]]
+target = "additional_range"
+source = "AddRange"
+ty = "integer"
+unit = "unresolved"
+note = "added in metres by isInAttackRange (formulas-skill-damage.md 9.2)"
+
+[[column]]
+target = "required_arrow_count"
+source = "NeedArrow"
+ty = "integer"
+
+[[column]]
+target = "additional_damage_against_warriors"
+source = "sAddDamageWarriors"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage_against_rogues"
+source = "sAddDamageRogues"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage_against_mages"
+source = "sAddDamageMages"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage_against_priests"
+source = "sAddDamagePriests"
+ty = "integer"
+note = "read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0)"
+
+[[column]]
+target = "additional_damage_against_kurians"
+source = "sAddDamageKurians"
+ty = "integer"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+note = "read by the client's damage core (formulas-skill-damage.md 6.3, 0x1457a79e0); also for every non-player target"
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

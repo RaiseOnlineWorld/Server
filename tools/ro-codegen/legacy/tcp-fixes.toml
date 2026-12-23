@@ -1,0 +1,1957 @@
+# Decisions the TCP converter (`ro-codegen import-legacy tcp`) applies to `tcp-field-matrix.json`.
+#
+# Every matrix layout needs a `[[layout]]` row (key: opcode/sub/direction/matrix name), so that a new
+# layout of a later client build is classified by hand instead of being imported silently. The other
+# tables correct or complete single fields; their `path` is the dotted matrix path of the field.
+# Sources of the decisions: the client image of build 2026-12-04 (handler addresses), the captures
+# (counts only), the Node peer's answers and the user decisions D1 (never captured layouts are
+# `guessed`), D2 (s2c 0x05 is one message with a selector field) and D4 (evidence texts are imported
+# with the captured values removed). Details are in the Task 8 report. No captured value is written
+# here (R-SEC-1).
+
+[phase1]
+capture = "zone-20261204-141121-multi"
+# The own actor id is the one the client sends in this message; the set ends with, and includes, the
+# first `boundary` message that carries it.
+own_actor = { opcode = 0x03, message = "actor_self_full_request", field = "actor_id" }
+boundary = { opcode = 0x05, message = "actor_init_transform", field = "actor_id" }
+# What must be in the set; otherwise the rule or the boundary is wrong and the import fails.
+required = [
+    { opcode = 0x01 },
+    { opcode = 0x35 },
+    { opcode = 0x08 },
+    { opcode = 0x12 },
+    { opcode = 0x13 },
+    { opcode = 0x03 },
+    { opcode = 0x02 },
+    { opcode = 0x04 },
+    { opcode = 0x31 },
+    { opcode = 0x05, message = "actor_init_transform" },
+]
+
+[[opcode]]
+id = 0x01
+name = "login"
+group = "login"
+
+[[opcode]]
+id = 0x02
+name = "position_sync"
+group = "movement"
+
+[[opcode]]
+id = 0x03
+name = "actor_spawn"
+group = "actor"
+
+[[opcode]]
+id = 0x04
+name = "zlib_envelope"
+group = "system"
+
+[[opcode]]
+id = 0x05
+name = "actor_transform"
+group = "movement"
+
+[[opcode]]
+id = 0x06
+name = "player_attack_event"
+group = "combat"
+
+[[opcode]]
+id = 0x07
+name = "hp_mp_set"
+group = "character"
+
+[[opcode]]
+id = 0x08
+name = "party_member_update"
+group = "other"
+
+[[opcode]]
+id = 0x09
+name = "actor_state_delta"
+group = "actor"
+
+[[opcode]]
+id = 0x10
+name = "player_controller_update"
+group = "other"
+
+[[opcode]]
+id = 0x11
+name = "slot_item_update"
+group = "other"
+
+[[opcode]]
+id = 0x12
+name = "item_weight"
+group = "inventory"
+
+[[opcode]]
+id = 0x13
+name = "character_state"
+group = "character"
+
+[[opcode]]
+id = 0x14
+name = "actor_skill_effect"
+group = "combat"
+
+[[opcode]]
+id = 0x15
+name = "name_message"
+group = "character"
+
+[[opcode]]
+id = 0x16
+name = "skill_lock_and_actor_state"
+group = "other"
+
+[[opcode]]
+id = 0x17
+name = "client_mode_flag"
+group = "system"
+
+[[opcode]]
+id = 0x18
+name = "skill_use"
+group = "combat"
+
+[[opcode]]
+id = 0x19
+name = "skill_cast"
+group = "combat"
+
+[[opcode]]
+id = 0x20
+name = "magic_attack_result"
+group = "combat"
+
+[[opcode]]
+id = 0x21
+name = "magic_attack_arrow"
+group = "combat"
+
+[[opcode]]
+id = 0x23
+name = "magic_type4_damage"
+group = "combat"
+
+[[opcode]]
+id = 0x24
+name = "actor_max_walk_speed"
+group = "movement"
+
+[[opcode]]
+id = 0x25
+name = "magic_type3"
+group = "combat"
+
+[[opcode]]
+id = 0x26
+name = "ai_play_montage"
+group = "actor"
+
+[[opcode]]
+id = 0x27
+name = "party_chat_clan"
+group = "other"
+
+[[opcode]]
+id = 0x29
+name = "equip_item"
+group = "inventory"
+
+[[opcode]]
+id = 0x30
+name = "inventory_move"
+group = "inventory"
+
+[[opcode]]
+id = 0x31
+name = "inventory_full_sync"
+group = "inventory"
+
+[[opcode]]
+id = 0x33
+name = "player_change_mount"
+group = "character"
+
+[[opcode]]
+id = 0x34
+name = "item_durability"
+group = "inventory"
+
+[[opcode]]
+id = 0x35
+name = "zone_info"
+group = "login"
+
+[[opcode]]
+id = 0x36
+name = "game_loading_screen"
+group = "system"
+
+[[opcode]]
+id = 0x37
+name = "event"
+group = "other"
+
+[[opcode]]
+id = 0x38
+name = "town_teleport_reject"
+group = "movement"
+
+[[opcode]]
+id = 0x40
+name = "rune_socket"
+group = "inventory"
+
+[[opcode]]
+id = 0x41
+name = "squad_game"
+group = "other"
+
+[[opcode]]
+id = 0x78
+name = "login_sub_tunnel"
+group = "login"
+
+[[opcode]]
+id = 0x79
+name = "login_push"
+group = "login"
+
+[[opcode]]
+id = 0x80
+name = "ping"
+group = "system"
+
+[[opcode]]
+id = 0x81
+name = "magic_trigger"
+group = "combat"
+
+[[opcode]]
+id = 0x82
+name = "client_clean_status_report"
+group = "system"
+
+[[opcode]]
+id = 0x83
+name = "player_helper"
+group = "character"
+
+[[opcode]]
+id = 0x84
+name = "actor_value_update"
+group = "actor"
+
+[[layout]]
+key = "0x01/-/c2s/LOGIN_REQUEST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x01/-/s2c/LOGIN_RESULT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x02/-/c2s/POSITION_SMOOTHSYNC_STATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 33, proxy-22000 126, proxy-26000 154)"
+wrap = { after = "smoothSyncBlobLen", name = "smooth_sync_state", struct_name = "SmoothSyncState", meaning = "SmoothSync state blob of the actor; its byte length is smooth_sync_blob_len" }
+
+[[layout]]
+key = "0x02/0x01/s2c/POSITION_SET_FACING_YAW"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x02/0x02/s2c/POSITION_SMOOTHSYNC_BROADCAST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 94, proxy-22000 2363, proxy-26000 2739)"
+wrap = { after = "smoothSyncBlobLen", name = "smooth_sync_state", struct_name = "SmoothSyncState", meaning = "SmoothSync state blob of the actor; its byte length is smooth_sync_blob_len" }
+
+[[layout]]
+key = "0x03/0x01/c2s/ACTOR_EVENT_PING"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+name = "actor_self_full_request"
+
+[[layout]]
+key = "0x03/0x03/c2s/ACTOR_EVENT_PING"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+name = "actor_self_compact_request"
+
+[[layout]]
+key = "0x03/0x05/c2s/ACTOR_LIST_REQUEST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 11, proxy-22000 12, proxy-26000 39)"
+
+[[layout]]
+key = "0x03/0x0a/c2s/ACTOR_EVENT_PING"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+name = "actor_self_setup_complete"
+note = "Name from the call site: the last step of the local pawn setup 0x1457C5E40 (after the player controller exists) sends it with the own actor id. What the client announces and what the server must answer is open (gap list)."
+
+[[layout]]
+key = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_COMPACT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+when = "op_kind != 1"
+
+[[layout]]
+key = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_FULL"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+when = "op_kind == 1"
+
+[[layout]]
+key = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 11, proxy-22000 7, proxy-26000 39)"
+
+[[layout]]
+key = "0x03/0x06/s2c/ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 11, proxy-22000 12, proxy-26000 39)"
+
+[[layout]]
+key = "0x04/-/c2s/PAYLOAD_REFRAME_ZLIB"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "zlib_envelope_c2s"
+
+[[layout]]
+key = "0x04/-/s2c/PAYLOAD_REFRAME_ZLIB"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 21, proxy-22000 10, proxy-26000 55)"
+name = "zlib_envelope_s2c"
+
+[[layout]]
+key = "0x05/0x01/c2s/ACTOR_INIT_ACK"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1)"
+
+[[layout]]
+key = "0x05/0x02/s2c/ACTOR_INIT_TRANSFORM_PENDING"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone"
+drop = "not a server layout: the 34-byte read is the client path for an actor id it does not know (handler 0x145646CC0 reads only three doubles there); the server sends the 90-byte 0x05 message for every selector value (D2)"
+
+[[layout]]
+key = "0x05/0x03/s2c/ACTOR_INIT_TRANSFORM"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 2, proxy-26000 25)"
+note = "D2: one message without sub-opcode; the byte after the opcode is a selector, not a sub-opcode (handler 0x145646CC0 compares it only with 0x64 and, for an unknown actor, accepts 2 and 3)."
+sub_as_field = { name = "actor_kind", meaning = "selector byte: 0x64 resolves the actor in actor registry 1, any other value in registry 0; for an actor the client does not know, only 2 and 3 place the local player; passed unchanged to the transform event (teleport FX type). The official server sends 1 or 3; when it uses which is open" }
+
+[[layout]]
+key = "0x06/-/s2c/TARGET_LINK_PAIR"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 7/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "player_attack_event"
+
+[[layout]]
+key = "0x07/0x00/s2c/HP_SET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x07/0x01/s2c/MP_SET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x08/0x00/s2c/PARTY_MEMBER_HP_UPDATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-22000 3, proxy-26000 1)"
+
+[[layout]]
+key = "0x08/0x01/s2c/PARTY_MEMBER_MP_UPDATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 12, proxy-22000 26, proxy-26000 18)"
+
+[[layout]]
+key = "0x08/0x03/s2c/PARTY_MEMBER_STATUS_UPDATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 2)"
+
+[[layout]]
+key = "0x08/0x04/s2c/PARTY_MEMBER_REMOVE_SKILL"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 1)"
+
+[[layout]]
+key = "0x08/0x05/s2c/PARTY_MEMBER_EQUIP_DURATION"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x08/0x06/s2c/PARTY_MEMBER_WEAPON_DURATIONS"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x08/0x07/s2c/CHARACTER_HELPER_SET_TARGET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x09/-/s2c/ACTOR_STATE_DELTA"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-22000 1, proxy-26000 6)"
+
+[[layout]]
+key = "0x10/-/s2c/BP_U8_U32_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x11/-/c2s/ACTOR_FLAG_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 1/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x11/-/s2c/BP_U8_U32_U8_UPDATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x12/-/c2s/STAT_PAIR_WEIGHT_REPORT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 1/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x12/-/s2c/ITEM_WEIGHT_UPDATE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 17, proxy-22000 18, proxy-26000 19)"
+
+[[layout]]
+key = "0x13/0x01/s2c/CHAR_STATE_FULL_INIT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 55/55 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x13/0x02/s2c/CHAR_STATE_ATTR_DELTA"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 14, proxy-22000 9, proxy-26000 9)"
+
+[[layout]]
+key = "0x14/-/s2c/ACTOR_SKILL_EFFECT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-26000 82)"
+
+[[layout]]
+key = "0x15/0x01/s2c/NAME_MESSAGE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 8/9 fields cite client code in their evidence; no layout rests on Node code alone"
+[[layout.replace]]
+sub_id = 1
+name = "name_message_hp_1"
+status = "guessed"
+basis = "never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString"
+[[layout.replace.fields]]
+name = "scope"
+type = "u8"
+meaning = "0: apply to the local player; else resolve the actor by actor_id"
+[[layout.replace.fields]]
+name = "attached_value"
+type = "u32"
+meaning = "passed to the game-thread event only; meaning open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "name"
+type = "string"
+len = { prefix = "u16" }
+encoding = "ansi"
+meaning = "display name carried to the event (caster or source name); open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "event_flag"
+type = "u8"
+meaning = "first post-name byte, passed to the event only; open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "actor_registry"
+type = "u8"
+meaning = "registry selector: 0 -> selector 1 of 0x14565FE00, else 0"
+[[layout.replace.fields]]
+name = "actor_id"
+type = "u64"
+meaning = "actor whose value is set"
+[[layout.replace.fields]]
+name = "hp"
+type = "u32"
+meaning = "new current HP (written only if the current HP is > 0)"
+value_source = "MMO_Native_Player.hp (+0x1054)"
+[[layout.replace]]
+sub_id = 2
+name = "name_message_hp_2"
+status = "verified"
+basis = "one real 35-byte frame (Lunaskar proxy capture) consumed exactly; layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString"
+[[layout.replace.fields]]
+name = "scope"
+type = "u8"
+meaning = "0: apply to the local player; else resolve the actor by actor_id"
+[[layout.replace.fields]]
+name = "attached_value"
+type = "u32"
+meaning = "passed to the game-thread event only; meaning open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "name"
+type = "string"
+len = { prefix = "u16" }
+encoding = "ansi"
+meaning = "display name carried to the event (caster or source name); open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "event_flag"
+type = "u8"
+meaning = "first post-name byte, passed to the event only; open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "actor_registry"
+type = "u8"
+meaning = "registry selector: 0 -> selector 1 of 0x14565FE00, else 0"
+[[layout.replace.fields]]
+name = "actor_id"
+type = "u64"
+meaning = "actor whose value is set"
+[[layout.replace.fields]]
+name = "hp"
+type = "u32"
+meaning = "new current HP (written only if the current HP is > 0)"
+value_source = "MMO_Native_Player.hp (+0x1054)"
+[[layout.replace]]
+sub_id = 3
+name = "name_message_mp"
+status = "guessed"
+basis = "never captured (D1); layout read from handler 0x14563BE00: sub, scope u8, u32, u16-prefixed string (ANSI widening 0x141418080), then for sub 1/2 u8, u8, u64, u32 (written to MMO_Native_Player.hp +0x1054 when hp > 0) and for sub 3 u8, u64, u32 (written to MMO_Native_Player.mana +0x1060); the matrix had one layout with an FString"
+[[layout.replace.fields]]
+name = "scope"
+type = "u8"
+meaning = "0: apply to the local player; else resolve the actor by actor_id"
+[[layout.replace.fields]]
+name = "attached_value"
+type = "u32"
+meaning = "passed to the game-thread event only; meaning open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "name"
+type = "string"
+len = { prefix = "u16" }
+encoding = "ansi"
+meaning = "display name carried to the event (caster or source name); open"
+status = "guessed"
+note = "meaning open: which game event sends 0x15 and what this value carries (gap list)"
+[[layout.replace.fields]]
+name = "actor_registry"
+type = "u8"
+meaning = "as in sub 1/2"
+[[layout.replace.fields]]
+name = "actor_id"
+type = "u64"
+meaning = "actor whose value is set"
+[[layout.replace.fields]]
+name = "mp"
+type = "u32"
+meaning = "new current MP"
+value_source = "MMO_Native_Player.mana (+0x1060)"
+
+[[layout]]
+key = "0x16/-/c2s/SEND_REMOVE_SKILL_LOCK"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x16/-/s2c/ACTOR_U8_U32"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 10)"
+
+[[layout]]
+key = "0x17/-/s2c/CLIENT_MODE_FLAG_TOGGLE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x18/0x01/c2s/SKILL_USE_ACK"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-22000 2, proxy-26000 6)"
+
+[[layout]]
+key = "0x18/-/s2c/SKILL_USE_ACTOR_FLAG"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 7, proxy-22000 2, proxy-26000 140)"
+
+[[layout]]
+key = "0x19/-/c2s/SKILL_CAST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 7, proxy-22000 3, proxy-26000 2)"
+
+[[layout]]
+key = "0x19/-/s2c/SKILL_DAMAGE_HIT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 4, proxy-22000 2, proxy-26000 66)"
+[[layout.append]]
+name = "secondary_target_registry"
+type = "u8"
+cond = "has_secondary_target == 1"
+meaning = "actor-registry selector of the secondary target"
+note = "Not in the matrix fields; read by handler 0x1456408BC when has_secondary_target == 1 (cmp bpl,1 then two reads). One real 49-byte frame (DeathValley proxy capture) is consumed exactly only with this extension."
+[[layout.append]]
+name = "secondary_target_actor_id"
+type = "u64"
+cond = "has_secondary_target == 1"
+meaning = "secondary target actor, resolved with secondary_target_registry"
+note = "Not in the matrix fields; read by handler 0x1456408BC when has_secondary_target == 1 (cmp bpl,1 then two reads). One real 49-byte frame (DeathValley proxy capture) is consumed exactly only with this extension."
+
+[[layout]]
+key = "0x20/-/s2c/MAGIC_ATTACK_RESULT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 6, proxy-22000 2, proxy-26000 2)"
+
+[[layout]]
+key = "0x21/0x01/c2s/SERVER_PLAYER_MAGIC_ATTACK_ARROW_TARGETED"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x21/0x02/c2s/SERVER_PLAYER_MAGIC_ATTACK_ARROW_NO_TARGET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x21/-/s2c/MAGIC_ATTACK_ARROW_APPLY"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 6/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x23/-/s2c/MAGIC_TYPE4_DAMAGE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 2, proxy-26000 91)"
+
+[[layout]]
+key = "0x24/-/s2c/ACTOR_MAX_WALK_SPEED_SET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x25/0x01/s2c/MAGIC_TYPE3_TIME_DAMAGE_SELF"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x25/0x02/s2c/MAGIC_TYPE3_STUN_ACTOR"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x25/0x03/s2c/MAGIC_TYPE3_STUN_TIME_DAMAGE_ACTOR"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x26/-/s2c/AI_PLAY_MONTAGE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 7/10 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x01/c2s/PARTY_LEAVE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x03/c2s/PARTY_INVITE"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 1)"
+
+[[layout]]
+key = "0x27/0x04/c2s/PARTY_INVITE_ACCEPT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x05/c2s/PARTY_INVITE_DECLINE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x07/c2s/PARTY_DISBAND"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x08/c2s/PARTY_KICK_MEMBER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x09/c2s/PARTY_CHANGE_LEADER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x10/c2s/CHAT_SAY"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_say_send"
+
+[[layout]]
+key = "0x27/0x11/c2s/CHAT_YELL"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_yell_send"
+
+[[layout]]
+key = "0x27/0x12/c2s/CHAT_GENERAL"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_general_send"
+
+[[layout]]
+key = "0x27/0x13/c2s/CHAT_CLAN"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_clan_send"
+
+[[layout]]
+key = "0x27/0x14/c2s/CHAT_PRIVATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_private_send"
+
+[[layout]]
+key = "0x27/0x16/c2s/CLAN_CREATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x18/c2s/CLAN_DISBAND"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x19/c2s/CLAN_LEAVE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x20/c2s/CLAN_CHANGE_LEADER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x21/c2s/CLAN_INVITE_ACCEPT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x22/c2s/CLAN_INVITE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x23/c2s/CLAN_INVITE_DECLINE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x24/c2s/CLAN_KICK_MEMBER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x25/c2s/CLAN_SET_ASSISTANT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x26/c2s/CLAN_DONATE_NP"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x28/c2s/CHAT_GM_NOTICE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x31/c2s/PARTY_SET_TARGET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x02/s2c/CHAT_PARTY_MESSAGE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x06/s2c/PARTY_MEMBERSHIP_SET"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 5)"
+
+[[layout]]
+key = "0x27/0x10/s2c/CHAT_SAY"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_say_receive"
+
+[[layout]]
+key = "0x27/0x11/s2c/CHAT_YELL"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_yell_receive"
+
+[[layout]]
+key = "0x27/0x12/s2c/CHAT_GENERAL"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_general_receive"
+
+[[layout]]
+key = "0x27/0x13/s2c/CHAT_CLAN"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_clan_receive"
+
+[[layout]]
+key = "0x27/0x14/s2c/CHAT_PRIVATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone"
+name = "chat_private_receive"
+
+[[layout]]
+key = "0x27/0x15/s2c/WRITE_LOG_FROM_SERVER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x17/s2c/CLAN_MEMBERSHIP_SET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/12 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x27/s2c/CHAT_GM_MESSAGE_27"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x28/s2c/CHAT_GM_MESSAGE_28"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/7 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x29/s2c/CHAT_ITEM_LINK"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 8/48 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x27/0x30/s2c/PARTY_SEEKING_SET"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 3)"
+
+[[layout]]
+key = "0x27/0x31/s2c/PARTY_TARGET_SET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x29/0x00/c2s/SEND_UNEQUIP_ITEM"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 4)"
+
+[[layout]]
+key = "0x29/0x01/c2s/SEND_EQUIP_ITEM"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 2)"
+
+[[layout]]
+key = "0x29/0x01/s2c/EQUIP_ITEM_RESULT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 2)"
+
+[[layout]]
+key = "0x29/0x02/s2c/EQUIP_ITEM_VISUAL_MULTICAST"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 14, proxy-22000 4, proxy-26000 14)"
+
+[[layout]]
+key = "0x29/0x03/s2c/UNEQUIP_ITEM_RESULT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 4)"
+
+[[layout]]
+key = "0x30/-/c2s/SERVER_MOVE_INVENTORY_STACK"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x30/0x00/s2c/INVENTORY_REFRESH"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 1/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x30/0x01/s2c/INVENTORY_MOVE_STACK_RESULT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 73/76 fields cite client code in their evidence; no layout rests on Node code alone"
+note = "The client takes this layout for every non-zero sub-opcode (sub 0 is INVENTORY_REFRESH); the server sends 1."
+
+[[layout]]
+key = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x33/-/c2s/PLAYER_CHANGE_MOUNT_REQUEST"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x33/-/s2c/PLAYER_CHANGE_MOUNT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x34/0x00/s2c/ITEM_DURABILITY_UPDATE_SELF"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x34/0x01/s2c/ITEM_DURABILITY_UPDATE_ACTOR"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x35/0x01/s2c/ZONE_INFO"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x36/-/s2c/GAME_LOADING_SCREEN"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x37/0x02/c2s/EVENT_REGISTER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x37/0x03/c2s/EVENT_UNREGISTER"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x37/0x01/s2c/EVENT_NOTIFY"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x37/0x02/s2c/EVENT_SCORE_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x38/0x01/s2c/TOWN_TELEPORT_REJECT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x40/0x01/c2s/RUNE_SOCKET_REQUEST"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x40/0x00/s2c/RUNE_SOCKET_RESULT_FAILURE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x40/0x01/s2c/RUNE_SOCKET_RESULT_SUCCESS"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 13/13 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x41/0x01/c2s/SQUAD_GAME_CANCEL_FIND_MATCH"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+when = "squad_action == 2"
+
+[[layout]]
+key = "0x41/0x01/c2s/SQUAD_GAME_FIND_MATCH"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 8/8 fields cite client code in their evidence; no layout rests on Node code alone"
+when = "squad_action == 1"
+
+[[layout]]
+key = "0x41/-/s2c/SQUAD_GAME_SIGNAL"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 1/1 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x78/-/s2c/LOGIN_SUB_TUNNEL"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x79/-/c2s/LOGIN_PUSH"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1)"
+
+[[layout]]
+key = "0x79/-/s2c/LOGIN_PUSH_TUNNEL_RESUME"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x80/0x01/c2s/PING_WIDGET"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x80/0x02/c2s/PING_KEEPALIVE_10S"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 5, proxy-22000 13, proxy-26000 7)"
+name = "ping_keepalive"
+
+[[layout]]
+key = "0x80/0x03/c2s/PING_SESSION_INIT_SKILL_TOKEN_SEED"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 1, proxy-26000 1)"
+
+[[layout]]
+key = "0x80/0x04/c2s/PING_FOREGROUND_PROCESS_WATCHDOG"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x80/-/s2c/PONG"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 6, proxy-22000 14, proxy-26000 8)"
+
+[[layout]]
+key = "0x81/0x01/s2c/MAGIC_TRIGGER_UPDATE_BASE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x81/0x02/s2c/MAGIC_TRIGGER_CLEAR"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x81/0x03/s2c/MAGIC_TRIGGER_UPDATE_CHARGE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/4 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x81/0x04/s2c/MAGIC_TRIGGER_EXECUTE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+status = "verified"
+basis = "decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 1, proxy-22000 3, proxy-26000 2)"
+
+[[layout]]
+key = "0x83/-/s2c/PLAYER_HELPER_START_RESULT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 8/17 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x00/s2c/ACTOR_HP_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 6/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x01/s2c/ACTOR_HP_UPDATE_ALT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x02/s2c/ACTOR_RES_HP_TYPE_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x03/s2c/ACTOR_MP_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x04/s2c/ACTOR_MP_UPDATE_ALT"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 2/6 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x05/s2c/ACTOR_INVISIBILITY_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x06/s2c/ACTOR_MERCHANT_STATE_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x07/s2c/ACTOR_PLAYER_HELPER_FLAG_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x08/s2c/ACTOR_TEAM_ID_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[layout]]
+key = "0x84/0x09/s2c/ACTOR_AI_HP_TURN_UPDATE"
+status = "guessed"
+basis = "never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone"
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "flagA"
+name = "attack_kind"
+meaning = "1 = melee attack event (OnSocketReceivePlayerAttackClient), 2 = bow attack event (OnSocketReceiveBowPlayerAttack); other values: no event"
+range = "1..=2"
+note = "game-thread body 0x14562F0F0 (stub 0x145633F70) tests this byte; the client ignores other values"
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "actorAId"
+name = "attacker_actor_id"
+meaning = "actor on which the attack event is invoked (the attacker); resolved with actor registry 0"
+note = "0x14562F0F0 calls the UFunction on the actor resolved from this id (0x145502010 / 0x145501FD0: FindFunction + ProcessEvent on the first argument). The Task 8 preparation had the two roles the other way round."
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "selectorB"
+name = "target_registry"
+meaning = "actor-registry selector used to resolve the target (2nd argument of 0x14565FE00)"
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "actorBId"
+name = "target_actor_id"
+meaning = "actor passed as TargetPawn to the attack event"
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "pairBool"
+name = "is_random"
+meaning = "isRandom parameter of OnSocketReceivePlayerAttackClient (the client passes value != 0); unused for attack kind 2"
+
+[[field]]
+layout = "0x06/-/s2c/TARGET_LINK_PAIR"
+path = "extraByte"
+name = "is_unlock_value"
+meaning = "IsUnlockValue parameter of OnSocketReceivePlayerAttackClient (int32 in the UFunction, one byte on the wire); unused for attack kind 2"
+status = "guessed"
+note = "what the value means is open (gap list)"
+
+[[field]]
+layout = "0x03/0x05/c2s/ACTOR_LIST_REQUEST"
+path = "entries"
+meaning = "actors whose spawn records the client requests: one entry per actor (client cache pointer + actor id); the server answers with 0x03/0x05 and 0x03/0x06 lists"
+
+[[field]]
+layout = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_FULL"
+path = "character"
+meaning = "full record of the own character (HP/MP, nation, class, level, race, GM authority, appearance, equipment, visibility flags); read by MMOClient_Read0x03FullCharStruct 0x1457ACC00"
+
+[[field]]
+layout = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_FULL"
+path = "character.equipSlots"
+meaning = "equipped items of the character, one InventorySlotInfo per slot; target MMO_Native_Player.EquipmentArray (SDK)"
+
+[[field]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries"
+meaning = "one record per spawned actor: registry selector, actor id, full character record, post-spawn state and display name"
+
+[[field]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.character"
+meaning = "full record of that actor, same reader as the own record (0x1457ACC00)"
+
+[[field]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.character.fullBody.equipSlots"
+meaning = "visible equipment of that actor, one InventorySlotInfo per slot (MMO_Native_Player.EquipmentArray)"
+
+[[field]]
+layout = "0x03/0x06/s2c/ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+path = "entries"
+meaning = "player-state record of each listed remote player (clan, party, ranks, session slot, character id); written to its NativePlayerState"
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList.bFlag"
+name = "item_flag"
+meaning = "InventorySlotInfo.bFlag: item state flag of the slot (SDK member bFlag)"
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "inventoryList.bFlag"
+name = "item_flag"
+meaning = "InventorySlotInfo.bFlag: item state flag of the slot (SDK member bFlag)"
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankInventoryList.bFlag"
+name = "item_flag"
+meaning = "InventorySlotInfo.bFlag: item state flag of the slot (SDK member bFlag)"
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList"
+status = "guessed"
+note = "never on the wire in the three captured sessions (the list was always empty): the layout of its elements is not proven by a frame"
+recursive = true
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "premiumInfos"
+status = "guessed"
+note = "never on the wire in the three captured sessions (the list was always empty): the layout of its elements is not proven by a frame"
+recursive = true
+
+[[field]]
+layout = "0x02/-/c2s/POSITION_SMOOTHSYNC_STATE"
+path = "angularVelocityX"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x02/-/c2s/POSITION_SMOOTHSYNC_STATE"
+path = "angularVelocityY"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x02/-/c2s/POSITION_SMOOTHSYNC_STATE"
+path = "angularVelocityZ"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x02/0x02/s2c/POSITION_SMOOTHSYNC_BROADCAST"
+path = "angularVelocityX"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x02/0x02/s2c/POSITION_SMOOTHSYNC_BROADCAST"
+path = "angularVelocityY"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x02/0x02/s2c/POSITION_SMOOTHSYNC_BROADCAST"
+path = "angularVelocityZ"
+status = "guessed"
+note = "never on the wire in the three captured sessions (sync flag 0x10 never set)"
+
+[[field]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.postStateValue"
+status = "guessed"
+note = "never on the wire in the three captured sessions (inner_sub never 1)"
+
+[[field]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.postStateByte"
+status = "guessed"
+note = "never on the wire in the three captured sessions (inner_sub never 1)"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "protectedWrapperValue"
+status = "guessed"
+note = "unresolved: filled inside the Themida-protected send wrapper 0x14567F4D0, never by the builder 0x1456944F0; one value in all captured frames. Whether the official server checks it is not known (Node peer: not known). Gap list."
+
+[[field]]
+layout = "0x33/-/c2s/PLAYER_CHANGE_MOUNT_REQUEST"
+path = "mountChangeType"
+status = "guessed"
+note = "unresolved: the Type argument of SendPlayerChangeMount is passed through from Blueprint unchanged; its values are not established. Gap list."
+
+[[encoding]]
+layout = "0x01/-/s2c/LOGIN_RESULT"
+path = "sessionGuid"
+encoding = "ansi"
+evidence = "handler 0x14563D400: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_COMPACT"
+path = "name"
+encoding = "ansi"
+evidence = "handler 0x1457ACC00 / 0x1457AD8C0 (FullChar / Compact readers): reader 0x14562D820, then inline ANSICHAR->TCHAR widening: strlen 0x14870E522 then 0x141320400 (sign extension), then FString(TCHAR*) 0x1412DAA00"
+
+[[encoding]]
+layout = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_COMPACT"
+path = "clanName"
+encoding = "ansi"
+evidence = "handler 0x1457ACC00 / 0x1457AD8C0 (FullChar / Compact readers): reader 0x14562D820, then inline ANSICHAR->TCHAR widening: strlen 0x14870E522 then 0x141320400 (sign extension), then FString(TCHAR*) 0x1412DAA00"
+
+[[encoding]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.character.shortBody.playerName"
+encoding = "ansi"
+evidence = "handler 0x1457ACC00 / 0x1457AD8C0 (FullChar / Compact readers): reader 0x14562D820, then inline ANSICHAR->TCHAR widening: strlen 0x14870E522 then 0x141320400 (sign extension), then FString(TCHAR*) 0x1412DAA00"
+
+[[encoding]]
+layout = "0x03/0x06/s2c/ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+path = "entries.name"
+encoding = "ansi"
+evidence = "handler 0x1457ACC00 / 0x1457AD8C0 (FullChar / Compact readers): reader 0x14562D820, then inline ANSICHAR->TCHAR widening: strlen 0x14870E522 then 0x141320400 (sign extension), then FString(TCHAR*) 0x1412DAA00"
+
+[[encoding]]
+layout = "0x03/0x06/s2c/ACTOR_SPAWN_COMPACT_REMOTE_LIST"
+path = "entries.clanName"
+encoding = "ansi"
+evidence = "handler 0x1457ACC00 / 0x1457AD8C0 (FullChar / Compact readers): reader 0x14562D820, then inline ANSICHAR->TCHAR widening: strlen 0x14870E522 then 0x141320400 (sign extension), then FString(TCHAR*) 0x1412DAA00"
+
+[[encoding]]
+layout = "0x27/0x10/c2s/CHAT_SAY"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x1456645A0: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x11/c2s/CHAT_YELL"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x1456645A0: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x12/c2s/CHAT_GENERAL"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x1456642F0: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x13/c2s/CHAT_CLAN"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x145664040: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x14/c2s/CHAT_PRIVATE"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x145665070: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x16/c2s/CLAN_CREATE"
+path = "newClanName"
+encoding = "utf8"
+evidence = "sender 0x145663840: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x16/c2s/CLAN_CREATE"
+path = "motd"
+encoding = "utf8"
+evidence = "sender 0x145663840: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x24/c2s/CLAN_KICK_MEMBER"
+path = "targetPlayerName"
+encoding = "utf8"
+evidence = "sender 0x145663D60: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x25/c2s/CLAN_SET_ASSISTANT"
+path = "targetPlayerName"
+encoding = "utf8"
+evidence = "sender 0x145663550: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x28/c2s/CHAT_GM_NOTICE"
+path = "message"
+encoding = "utf8"
+evidence = "sender 0x1456645A0: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x27/0x02/s2c/CHAT_PARTY_MESSAGE"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x02/s2c/CHAT_PARTY_MESSAGE"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x10/s2c/CHAT_SAY"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x10/s2c/CHAT_SAY"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x11/s2c/CHAT_YELL"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x11/s2c/CHAT_YELL"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x12/s2c/CHAT_GENERAL"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x12/s2c/CHAT_GENERAL"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x13/s2c/CHAT_CLAN"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x13/s2c/CHAT_CLAN"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x14/s2c/CHAT_PRIVATE"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x14/s2c/CHAT_PRIVATE"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x15/s2c/WRITE_LOG_FROM_SERVER"
+path = "logText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x17/s2c/CLAN_MEMBERSHIP_SET"
+path = "clanName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x27/s2c/CHAT_GM_MESSAGE_27"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x27/s2c/CHAT_GM_MESSAGE_27"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x28/s2c/CHAT_GM_MESSAGE_28"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x28/s2c/CHAT_GM_MESSAGE_28"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x29/s2c/CHAT_ITEM_LINK"
+path = "senderName"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x27/0x29/s2c/CHAT_ITEM_LINK"
+path = "messageText"
+encoding = "utf8"
+evidence = "handler 0x1456432C0 (18 reads, 18 FUTF8ToTCHAR): reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "sessionKey"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "playerName"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "experience"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "loyalty"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "gold"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankMoney"
+encoding = "ansi"
+evidence = "handler 0x14563AAD0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "zoneName"
+encoding = "ansi"
+evidence = "handler 0x1456422A0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "socialSocketUrl"
+encoding = "ansi"
+evidence = "handler 0x1456422A0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "auctionSocketUrl"
+encoding = "ansi"
+evidence = "handler 0x1456422A0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "clansSocialUrl"
+encoding = "ansi"
+evidence = "handler 0x1456422A0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x36/-/s2c/GAME_LOADING_SCREEN"
+path = "loadingMapName"
+encoding = "ansi"
+evidence = "handler 0x145642D40: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x37/0x02/c2s/EVENT_REGISTER"
+path = "eventName"
+encoding = "utf8"
+evidence = "sender 0x145665680: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x37/0x01/s2c/EVENT_NOTIFY"
+path = "eventName"
+encoding = "utf8"
+evidence = "handler 0x14563CEB0: reader 0x14562D820, then FUTF8ToTCHAR: 0x141761B80 -> UTF-8 length 0x14131B710 (0x80/0x10FFFF checks) -> decoder 0x1413141B0"
+
+[[encoding]]
+layout = "0x41/0x01/c2s/SQUAD_GAME_FIND_MATCH"
+path = "players.playerName"
+encoding = "utf8"
+evidence = "sender 0x145668E10: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x79/-/s2c/LOGIN_PUSH_TUNNEL_RESUME"
+path = "mainCipherNonce"
+encoding = "bytes"
+evidence = "0x14563BAA0 reads it with 0x14562D820 and copies the raw bytes to socket+0x348 (memcpy 0x14870E42C) as cipher nonce; no text conversion"
+
+[[encoding]]
+layout = "0x81/0x02/s2c/MAGIC_TRIGGER_CLEAR"
+path = "whoIsCalled"
+encoding = "ansi"
+evidence = "handler 0x145647460: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x81/0x04/s2c/MAGIC_TRIGGER_EXECUTE"
+path = "targetName"
+encoding = "ansi"
+evidence = "handler 0x145647460: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "secondaryText"
+encoding = "utf8"
+evidence = "sender 0x14565FF80: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "cleanStatusText"
+encoding = "utf8"
+evidence = "sender 0x14565FF80: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "tertiaryText"
+encoding = "utf8"
+evidence = "sender 0x14565FF80: FTCHARToUTF8: wcslen, UTF-16->UTF-8 length 0x14131B820 (surrogates, 0x80/0x800/0x10000), encoder 0x141314210, then strlen and u16 length + bytes"
+
+[[encoding]]
+layout = "0x83/-/s2c/PLAYER_HELPER_START_RESULT"
+path = "errorMessage"
+encoding = "ansi"
+evidence = "handler 0x145645E50: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x83/-/s2c/PLAYER_HELPER_START_RESULT"
+path = "freeBegin"
+encoding = "ansi"
+evidence = "handler 0x145645E50: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[encoding]]
+layout = "0x83/-/s2c/PLAYER_HELPER_START_RESULT"
+path = "premiumBegin"
+encoding = "ansi"
+evidence = "handler 0x145645E50: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "sessionKey"
+key = "valueSource"
+text = "session key issued at login"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "playerName"
+key = "valueSource"
+text = "character row name"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "characterId"
+key = "valueSource"
+text = "character row id (the MyCharacterId of the login request)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "userId"
+key = "valueSource"
+text = "account id (the MyUserId of the login request)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList.serialNum"
+key = "valueSource"
+text = "inventory row serial: 0 for stackables, a unique 64-bit value on gear"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "inventoryList.serialNum"
+key = "valueSource"
+text = "inventory row serial: 0 for stackables, a unique 64-bit value on gear"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankInventoryList.serialNum"
+key = "valueSource"
+text = "inventory row serial: 0 for stackables, a unique 64-bit value on gear"
+
+[[rewrite]]
+layout = "0x08/0x00/s2c/PARTY_MEMBER_HP_UPDATE"
+path = "characterId"
+key = "semantic"
+text = "UpdatePartyHP.PlayerID — character id of the party member"
+
+[[rewrite]]
+layout = "0x08/0x01/s2c/PARTY_MEMBER_MP_UPDATE"
+path = "characterId"
+key = "semantic"
+text = "UpdatePartyMP.PlayerID — character id of the party member"
+
+[[rewrite]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "socialSocketUrl"
+key = "valueSource"
+text = "server config: chat socket URL"
+
+[[rewrite]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "auctionSocketUrl"
+key = "valueSource"
+text = "server config: auction socket URL"
+
+[[rewrite]]
+layout = "0x35/0x01/s2c/ZONE_INFO"
+path = "clansSocialUrl"
+key = "valueSource"
+text = "server config: clan socket URL"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "gold"
+key = "valueSource"
+text = "character row gold"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "experience"
+key = "valueSource"
+text = "character row exp"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "loyalty"
+key = "valueSource"
+text = "character row loyalty"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankMoney"
+key = "valueSource"
+text = "account bank coins"
+
+[[rewrite]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "cleanStatusText"
+key = "semantic"
+text = "Anti-cheat verdict text of APlayerControllerNative's client integrity check: the clean-verdict literal at 0x149F152B8 when nothing was detected, otherwise a detection tag from the same client string pool. The builder initialises it to the clean literal and then copies the verdict captured by the lambda over it."
+
+# Names that cannot become identifiers as they are.
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "premiumInfos.type"
+name = "premium_type"
+
+# 0x82: the builder constants are not constant in every frame (the Lunaskar and DeathValley proxy
+# captures show other values in two of them), so the server must accept any value: preserve.
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstOneA"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstZeroA"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstOneB"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstZeroB"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderZeroByte41"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderZeroByte42"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderZeroByte43"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderZeroByte44"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstWord4C"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstWord50"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderZeroByte40"
+const_policy = "preserve"
+status = "guessed"
+note = "not constant: the builder writes the constant, but frames of the proxy captures carry other values, so the field is written after the builder (inside the protected send wrapper) or is not what the matrix says. Meaning open (gap list)."
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "builderConstWord48"
+const_policy = "preserve"
+status = "guessed"
+note = "not constant: the builder writes the constant, but frames of the proxy captures carry other values, so the field is written after the builder (inside the protected send wrapper) or is not what the matrix says. Meaning open (gap list)."
+
+# Semantics that name an enum for context only: the field is a duration, not a slot.
+[[field]]
+layout = "0x08/0x06/s2c/PARTY_MEMBER_WEAPON_DURATIONS"
+path = "weaponRightDuration"
+no_enum = true
+
+[[field]]
+layout = "0x08/0x06/s2c/PARTY_MEMBER_WEAPON_DURATIONS"
+path = "weaponLeftDuration"
+no_enum = true
+
+# 0x82: the always-empty texts are not proven constant either (the builder constants next to them
+# vary in the proxy captures), so the server keeps whatever the client sends.
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "secondaryText"
+const_policy = "preserve"
+
+[[field]]
+layout = "0x82/-/c2s/CLIENT_CLEAN_STATUS_REPORT"
+path = "tertiaryText"
+const_policy = "preserve"
+
+# Fields that carry a credential (G-Q-30, R-SEC-1): the catalog marks them `secret`, so that the
+# generated `Debug` prints them redacted and they are never logged.
+[[field]]
+layout = "0x01/-/c2s/LOGIN_REQUEST"
+path = "loginRequestKv"
+secret = true
+
+[[field]]
+layout = "0x01/-/s2c/LOGIN_RESULT"
+path = "sessionGuid"
+secret = true
+
+[[field]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "sessionKey"
+secret = true
+
+[[field]]
+layout = "0x78/-/s2c/LOGIN_SUB_TUNNEL"
+path = "mainCipherNonce"
+secret = true
+
+[[field]]
+layout = "0x79/-/s2c/LOGIN_PUSH_TUNNEL_RESUME"
+path = "mainCipherNonce"
+secret = true
+
+# Names in every layout. `clanYetki` is Turkish ("yetki" = authority); the enum keeps its client name
+# ECLANYETKI. `builderConstWord4C` is the word at offset 0x4C, not "word4" plus "c".
+[[rename]]
+matrix = "clanYetki"
+name = "clan_authority"
+
+[[rename]]
+matrix = "builderConstWord4C"
+name = "builder_const_word4c"
+
+# Value sources with example values of the captured character (item ids, counts, durabilities,
+# skill ids) are written by hand; the mount value source is kept because 800450000 is the ITEMBASE
+# MountBase constant, not an observed value.
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList.itemNum"
+key = "valueSource"
+text = "inventory row item id (ITEMBASE Num)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList.amount"
+key = "valueSource"
+text = "inventory row count (1 for gear)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bagsList.duration"
+key = "valueSource"
+text = "inventory row durability (0 on stackables)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "inventoryList.itemNum"
+key = "valueSource"
+text = "inventory row item id (ITEMBASE Num)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "inventoryList.amount"
+key = "valueSource"
+text = "inventory row count (1 for gear)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "inventoryList.duration"
+key = "valueSource"
+text = "inventory row durability (0 on stackables)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankInventoryList.itemNum"
+key = "valueSource"
+text = "inventory row item id (ITEMBASE Num)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankInventoryList.amount"
+key = "valueSource"
+text = "inventory row count (1 for gear)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "bankInventoryList.duration"
+key = "valueSource"
+text = "inventory row durability (0 on stackables)"
+
+[[rewrite]]
+layout = "0x31/0x01/s2c/INVENTORY_FULL_SYNC"
+path = "skillShortcuts.skillNo"
+key = "valueSource"
+text = "character shortcut row skill id"
+
+[[rewrite]]
+layout = "0x03/0x01/s2c/ACTOR_SPAWN_SELF_FULL"
+path = "character.mountItemNum"
+key = "valueSource"
+text = "0 when on foot; the mount item Num (ITEMBASE MountBase 800450000 + mount ext index) while riding"
+
+[[rewrite]]
+layout = "0x03/0x05/s2c/ACTOR_SPAWN_FULL_LIST"
+path = "entries.character.fullBody.mountItemNum"
+key = "valueSource"
+text = "0 when on foot; the mount item Num (ITEMBASE MountBase 800450000 + mount ext index) while riding"

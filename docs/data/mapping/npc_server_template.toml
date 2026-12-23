@@ -1,0 +1,28 @@
+target = "content.npc_server_template"
+kind = "server_owned"
+status = "verified"
+basis = "14h: 10 ids (4311-4313, 4321-4323, 100010, 100011, 100110, 100111) with classes Buyuk_Kristal_C, ATeam/BTeam_Kristal_C, AIA/BteamEventKule_C, PvPActor_C"
+origin = "server-only event actors referenced by level event spawners (EvennRoomActorSpawner_C.SpawnSId) but absent in MonsterInfoDb (14h report)"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+
+[[column]]
+target = "actor_class_path"
+ty = "text"
+status = "guessed"
+basis = "the spawner's EventObjeType display name matched to the classes the spawner Blueprint imports; the spawn graph is not decoded (npc_server_template.md 2a)"
+
+[[column]]
+target = "name"
+ty = "text"
+nullable = true
+
+[[column]]
+target = "row_status"
+ty = "text"
+
+[[column]]
+target = "row_basis"
+ty = "text"

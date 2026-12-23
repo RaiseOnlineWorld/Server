@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.quest_path, q.is_account_quest FROM content.quest q JOIN content.quest_map m ON m.quest_id = q.quest_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.quest_map",
+            "name": "quest_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_account_quest",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_account_quest"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "06b1e3aa395a2e2c54c8b7957ba063a1595c99b65565febdf9bc95e44e85dd98"
+}

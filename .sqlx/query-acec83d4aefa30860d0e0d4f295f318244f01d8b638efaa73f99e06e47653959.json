@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET gold = gold + $2\n         WHERE character_id = $1 AND deleted_at IS NULL\n           AND gold + $2 >= 0 AND ($2 < 0 OR gold + $2 <= $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "acec83d4aefa30860d0e0d4f295f318244f01d8b638efaa73f99e06e47653959"
+}

@@ -1,0 +1,164 @@
+target = "content.event_completion_reward"
+kind = "server_owned"
+status = "guessed"
+basis = "items and counts as placed in the event rooms (three dungeon rooms inherit class-default runes); drop_rate unit, draw rule, tie rule and team ranking are not in the client"
+origin = "Rise EVENTGIFT_MANAGER (server reward table, folded in here by K69) and the EventRoom_* blueprints: WinGift/LostGift/BeraberGift (also per group), GiftsData (by difficulty and gear score), MatchCompleteGiftsArray + MatchCompleteGiftRewardCount; SDK ExchangeRewardItemInfo, EventGift, EVENTGIFTS_STATUS"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+original = "EventID"
+status = "verified"
+basis = "int32"
+note = "Event (EVENTGIFT_MANAGER.EventID = EventRoom EventGiftManagerID)"
+
+[[column]]
+target = "reward_number"
+ty = "smallint"
+original = "ID"
+status = "verified"
+basis = "list position (EVENTGIFT_MANAGER numbers its rows by ID)"
+note = "Position of the row within the event (result rows, then placement rows, then pool rows; Rise array order kept)"
+
+[[column]]
+target = "result"
+ty = "text"
+original = "GiftType"
+status = "verified"
+basis = "GiftType split into result and group; together they give back the EGiftGroupTypes value"
+note = "'win', 'lose', 'draw' (EGiftGroupTypes WinRewards 1-6, LoseRewards 101-106, DrawRewards 201-206) or 'any' (placement and pool rows, which Rise does not key by result)"
+
+[[column]]
+target = "gift_group"
+ty = "smallint"
+original = "GiftType"
+nullable = true
+status = "verified"
+basis = "EGiftGroupTypes; which bracket a group means is set per event (difficulty for Inferno, guessed for Crystal Fortress)"
+note = "Group of a result gift: 1..5 = EGiftGroupTypes WinRewardsG1 … (Rise rooms use Group1..3); NULL = the base value (WinRewards, LoseRewards, DrawRewards)"
+
+[[column]]
+target = "difficulty"
+ty = "smallint"
+original = "Level"
+nullable = true
+enum = "EDungeonDifficulty"
+status = "verified"
+basis = "EDungeonDifficulty"
+note = "Dungeon difficulty the row applies to (GiftsData.LevelBasedGift.Level); NULL = all"
+
+[[column]]
+target = "minimum_gear_score"
+ty = "integer"
+original = "GearScore.LowerBound"
+nullable = true
+status = "verified"
+basis = "Int32Range, inclusive"
+note = "Lowest gear score the row applies to (GiftsData.GearScoreBasedGift); NULL = no lower bound"
+
+[[column]]
+target = "maximum_gear_score"
+ty = "integer"
+original = "GearScore.UpperBound"
+nullable = true
+status = "verified"
+basis = "Int32Range, inclusive"
+note = "Highest gear score; NULL = open (the third Inferno bracket 7001+ has an open upper bound, value 0)"
+
+[[column]]
+target = "minimum_rank"
+ty = "smallint"
+nullable = true
+note = "Best placement (1 = first) that receives this row; NULL = not a placement row. Basis: server: new (user request K64); Rise places by array position: WinGift[i] is place i + 1 (Mount Race GiftIndex)"
+
+[[column]]
+target = "maximum_rank"
+ty = "smallint"
+nullable = true
+note = "Worst placement that receives this row (equal to minimum_rank for a single place); NULL together with minimum_rank. Basis: server: new (K64)"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+original = "ItemNum"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Full item number (foreign key, 14b content.item)"
+
+[[column]]
+target = "amount"
+ty = "integer"
+original = "Count"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Pieces (EventGift.Count, ExchangeRewardItemInfo.Amount)"
+
+[[column]]
+target = "duration"
+ty = "integer"
+original = "Duration"
+unit = "unresolved"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Written to the created item (durability or charges, as 14e had found for EVENTGIFT_MANAGER)"
+
+[[column]]
+target = "remaining_rental_time"
+ty = "integer"
+original = "RemainingRentalTime"
+unit = "unresolved"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Rental time of the created item; 0 in all pool rows; 0 for rows from EventGift (no such field)"
+
+[[column]]
+target = "expiration_time"
+ty = "integer"
+original = "ExpirationTime"
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "0 = never; below 10,000,000 = minutes after receipt; from 10,000,000 on = Unix seconds (client tooltip, found by 14e)"
+
+[[column]]
+target = "flag"
+ty = "smallint"
+original = "Flag"
+enum = "ItemFlag"
+note = "Trade restriction of the created item (bFlag; 10 on the two 800051000 rows of Crystal Fortress). Basis: ItemFlag by analogy with other item structs"
+
+[[column]]
+target = "drop_rate"
+ty = "integer"
+original = "Droprate"
+nullable = true
+unit = "unresolved"
+status = "verified"
+basis = "unit not proven"
+note = "Weight or chance of the item in the random pool; NULL = given without a draw (result and placement rows); 2000 in all pool rows"
+
+[[column]]
+target = "rune_details"
+ty = "jsonb"
+original = "RuneDetails"
+nullable = true
+status = "verified"
+basis = "kept verbatim (K33); 14b owns the rune slot meaning"
+note = "ItemRuinSlot struct of the created item, verbatim; NULL = none"
+
+[[column]]
+target = "is_enabled"
+ty = "boolean"
+original = "Status"
+status = "verified"
+basis = "int32 1/0 in Rise"
+note = "false = not granted (EVENTGIFT_MANAGER loads only Status = 1)"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

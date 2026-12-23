@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_groups, item_classes, takes_countable, minimum_sell_price\n         FROM game.character_auto_loot WHERE character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_groups",
+        "type_info": "Int2Array",
+        "origin": {
+          "Table": {
+            "table": "game.character_auto_loot",
+            "name": "item_groups"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_classes",
+        "type_info": "Int2Array",
+        "origin": {
+          "Table": {
+            "table": "game.character_auto_loot",
+            "name": "item_classes"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "takes_countable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "game.character_auto_loot",
+            "name": "takes_countable"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "minimum_sell_price",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.character_auto_loot",
+            "name": "minimum_sell_price"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "989ce32bdcfdeda1812453fe595963de387d92764f9c80ca327703f1545f777a"
+}

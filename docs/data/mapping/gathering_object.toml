@@ -1,0 +1,42 @@
+target = "content.gathering_object"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable DT_GatheringObjectInfo, row struct MMOCraftObjectInfo; 101 rows"
+key = ["gathering_object_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "pak DataTable (14g pak_datatable extractor), not a client SQLite table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Gathering/DT_GatheringObjectInfo", row_struct = "MMOCraftObjectInfo", enum_fields = "CraftingType" }
+
+[[column]]
+target = "gathering_object_id"
+source = "ID"
+ty = "integer"
+note = "object id (1000 woodcutting, 2000 archaeology, 3000 harvesting, 4000 skinning, 5000 herbalism, 6000 mining, 7000 quarrying, 8000 pearls)"
+
+[[column]]
+target = "row_name"
+source = "_row"
+ty = "text"
+note = "row key, e.g. Dill(Lv2); unique; the client indexes by it"
+
+[[column]]
+target = "name"
+source = "Name"
+ty = "text"
+note = "display name"
+
+[[column]]
+target = "crafting_type"
+source = "CraftingType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "gathering profession"
+
+[[column]]
+target = "object_level"
+source = "ObjectLevel"
+ty = "integer"
+note = "object level 1..5"

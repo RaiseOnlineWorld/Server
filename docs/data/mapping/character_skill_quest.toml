@@ -1,0 +1,16 @@
+target = "game.character_skill_quest"
+kind = "dynamic"
+status = "verified"
+basis = "RiseOnline-Win64-Shipping_SDK-Ingame.h: MMO_Native_Player.SkillQuest, PlayerControllerNative.SkillQuestDb (TArray<int32>)"
+origin = "SDK MMO_Native_Player.SkillQuest, PlayerControllerNative.SkillQuestDb (TArray<int32>)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "server: new"
+
+[[column]]
+target = "magic_id"
+original = "SkillQuest"
+ty = "integer"
+note = "OpenClinetPlayerSkillQuest(SkillId); client code 0x1455E17E0 (SkillQuest.IsOpenSkill) looks up SkillId"

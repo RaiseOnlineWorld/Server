@@ -1,0 +1,256 @@
+target = "game.item_instance"
+kind = "dynamic"
+status = "verified"
+basis = "SDK InventorySlotInfo, ItemRuinSlot and RuinSlotDetails; TCP 0x31, 0x03, 0x29, 0x30 carry exactly these members"
+origin = "SDK InventorySlotInfo"
+
+[[column]]
+target = "item_serial"
+original = "SerialNum"
+ty = "bigint"
+note = "identity of the item: a random number 1 .. 2^63 - 1 drawn by the server from a CSPRNG (K58), never 0. Sent as SerialNum, except that plain stacks are sent as 0 (section 4)"
+
+[[column]]
+target = "item_id"
+original = "ItemNum"
+ty = "integer"
+note = "concrete item, content.item"
+
+[[column]]
+target = "amount"
+original = "Amount"
+ty = "integer"
+note = "stack count, 1 for single items"
+
+[[column]]
+target = "duration"
+original = "Duration"
+ty = "integer"
+unit = "unresolved"
+note = "what is left of item.duration: durability, uses or hours, depending on the item; 0 on stacks except 2 observed records"
+
+[[column]]
+target = "remaining_rental_time"
+original = "RemainingRentalTime"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "0 in 375 of 380 observed records; the 5 others are consecutive integers on different items (1960290418, 419, 420 on two potion packs and an experience boost; 2102221188, 189 on an earring and a pendant) with flags 5 BOUND and 12 SOULBOUND, never 1 RENTED; neither a duration nor a plausible time"
+note = "rental time as sent; meaning and unit unresolved (open question 3); 0 on all ordinary items"
+
+[[column]]
+target = "expires_at"
+original = "ExpirationTime"
+ty = "timestamptz"
+nullable = true
+status = "observed"
+basis = "67 observed values are unix seconds shortly after the capture; the client computes now + duration x 3600 for bags (function 0x1457B5600)"
+note = "time the item disappears; NULL = never, sent as 0, otherwise as unix seconds"
+
+[[column]]
+target = "item_flag"
+original = "bFlag"
+ty = "smallint"
+enum = "ItemFlag"
+status = "observed"
+basis = "12 distinct values in 380 observed records, all members of ItemFlag; the SDK member is a plain byte"
+note = "binding, trade, seal and rental state in one value; 100 and above = the same state, sealed; values 2, 18 and 19 have persistence rules (section 4)"
+
+[[column]]
+target = "is_test_shop_item"
+ty = "boolean"
+status = "guessed"
+basis = "server rule of group 14e (K59; npc_shop_item.md 2d.5 on branch phase-0/task-14e); no Rise counterpart"
+note = "true when the open test shop (selling list 1000) gave the item; NPC selling, trade, player market, mail and auction are refused for it and each attempt is recorded (R-SEC-3); default false; COMMENT server: new"
+
+[[column]]
+target = "is_rune1_slot_empty"
+original = "Ruin.Slot1.isSlotEmpty"
+ty = "boolean"
+note = "socket 1: flag as sent; true in every observed open socket, with or without a rune (open question)"
+
+[[column]]
+target = "is_rune1_slot_open"
+original = "Ruin.Slot1.isSlotOpen"
+ty = "boolean"
+note = "socket 1 is open"
+
+[[column]]
+target = "rune1_type"
+original = "Ruin.Slot1.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "0 = locked, 1 = open without rune, 2 and above = bonus type"
+
+[[column]]
+target = "rune1_value"
+original = "Ruin.Slot1.SlotValue"
+ty = "integer"
+note = "bonus amount; 0x30 sends only the low byte"
+
+[[column]]
+target = "rune1_limited_slot"
+original = "Ruin.Slot1.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "equipment position the rune is limited to; 0 = none"
+
+[[column]]
+target = "rune1_flag"
+original = "Ruin.Slot1.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "0 none, 1 with end time, 2 reforgable"
+
+[[column]]
+target = "rune1_expires_at"
+original = "Ruin.Slot1.RuinExpirationTime"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "no value other than 0 observed; unix seconds assumed as for ExpirationTime"
+note = "end of the rune bonus; NULL = never, sent as 0"
+
+[[column]]
+target = "is_rune2_slot_empty"
+original = "Ruin.Slot2.isSlotEmpty"
+ty = "boolean"
+note = "socket 2: flag as sent; true in every observed open socket, with or without a rune (open question)"
+
+[[column]]
+target = "is_rune2_slot_open"
+original = "Ruin.Slot2.isSlotOpen"
+ty = "boolean"
+note = "socket 2 is open"
+
+[[column]]
+target = "rune2_type"
+original = "Ruin.Slot2.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "0 = locked, 1 = open without rune, 2 and above = bonus type"
+
+[[column]]
+target = "rune2_value"
+original = "Ruin.Slot2.SlotValue"
+ty = "integer"
+note = "bonus amount; 0x30 sends only the low byte"
+
+[[column]]
+target = "rune2_limited_slot"
+original = "Ruin.Slot2.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "equipment position the rune is limited to; 0 = none"
+
+[[column]]
+target = "rune2_flag"
+original = "Ruin.Slot2.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "0 none, 1 with end time, 2 reforgable"
+
+[[column]]
+target = "rune2_expires_at"
+original = "Ruin.Slot2.RuinExpirationTime"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "no value other than 0 observed; unix seconds assumed as for ExpirationTime"
+note = "end of the rune bonus; NULL = never, sent as 0"
+
+[[column]]
+target = "is_rune3_slot_empty"
+original = "Ruin.Slot3.isSlotEmpty"
+ty = "boolean"
+note = "socket 3: flag as sent; true in every observed open socket, with or without a rune (open question)"
+
+[[column]]
+target = "is_rune3_slot_open"
+original = "Ruin.Slot3.isSlotOpen"
+ty = "boolean"
+note = "socket 3 is open"
+
+[[column]]
+target = "rune3_type"
+original = "Ruin.Slot3.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "0 = locked, 1 = open without rune, 2 and above = bonus type"
+
+[[column]]
+target = "rune3_value"
+original = "Ruin.Slot3.SlotValue"
+ty = "integer"
+note = "bonus amount; 0x30 sends only the low byte"
+
+[[column]]
+target = "rune3_limited_slot"
+original = "Ruin.Slot3.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "equipment position the rune is limited to; 0 = none"
+
+[[column]]
+target = "rune3_flag"
+original = "Ruin.Slot3.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "0 none, 1 with end time, 2 reforgable"
+
+[[column]]
+target = "rune3_expires_at"
+original = "Ruin.Slot3.RuinExpirationTime"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "no value other than 0 observed; unix seconds assumed as for ExpirationTime"
+note = "end of the rune bonus; NULL = never, sent as 0"
+
+[[column]]
+target = "is_rune4_slot_empty"
+original = "Ruin.Slot4.isSlotEmpty"
+ty = "boolean"
+note = "socket 4: flag as sent; true in every observed open socket, with or without a rune (open question)"
+
+[[column]]
+target = "is_rune4_slot_open"
+original = "Ruin.Slot4.isSlotOpen"
+ty = "boolean"
+note = "socket 4 is open"
+
+[[column]]
+target = "rune4_type"
+original = "Ruin.Slot4.SlotType"
+ty = "smallint"
+enum = "ERuinType"
+note = "0 = locked, 1 = open without rune, 2 and above = bonus type"
+
+[[column]]
+target = "rune4_value"
+original = "Ruin.Slot4.SlotValue"
+ty = "integer"
+note = "bonus amount; 0x30 sends only the low byte"
+
+[[column]]
+target = "rune4_limited_slot"
+original = "Ruin.Slot4.LimitedSlot"
+ty = "smallint"
+enum = "ERuinLimitedSlotType"
+note = "equipment position the rune is limited to; 0 = none"
+
+[[column]]
+target = "rune4_flag"
+original = "Ruin.Slot4.RuinFlag"
+ty = "smallint"
+enum = "ERuinFlagType"
+note = "0 none, 1 with end time, 2 reforgable"
+
+[[column]]
+target = "rune4_expires_at"
+original = "Ruin.Slot4.RuinExpirationTime"
+ty = "timestamptz"
+nullable = true
+status = "guessed"
+basis = "no value other than 0 observed; unix seconds assumed as for ExpirationTime"
+note = "end of the rune bonus; NULL = never, sent as 0"

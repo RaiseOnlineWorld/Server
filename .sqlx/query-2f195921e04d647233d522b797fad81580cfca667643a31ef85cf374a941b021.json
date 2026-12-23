@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT awake_level, bonus_list, bonus_type, bonus_value FROM content.awake_level_bonus ORDER BY awake_level, bonus_list, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_bonus",
+            "name": "awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "bonus_list",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_bonus",
+            "name": "bonus_list"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "bonus_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_bonus",
+            "name": "bonus_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "bonus_value",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_bonus",
+            "name": "bonus_value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2f195921e04d647233d522b797fad81580cfca667643a31ef85cf374a941b021"
+}

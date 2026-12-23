@@ -1,0 +1,320 @@
+target = "content.item_change"
+kind = "imported"
+status = "verified"
+basis = "client RAM table read from a full memory dump of build 2026-12-04 (ram-table-extraction); container named by the client loader, members by SDK ChangeItemData; all item ids resolve"
+key = ["item_change_id"]
+
+[[source]]
+file = "dump_ram_CHANGE_ITEM.jsonl"
+table = "CHANGE_ITEM"
+
+[[column]]
+target = "item_change_id"
+source = "ID"
+ty = "integer"
+note = "recipe id, 1..2681 without gaps"
+
+[[column]]
+target = "description"
+source = "Description"
+ty = "text"
+note = "name of the item; not a key"
+
+[[column]]
+target = "required_item_id1"
+source = "RequiredID1"
+ty = "integer"
+note = "item_id of input 1; 0 = none"
+
+[[column]]
+target = "required_item_id2"
+source = "RequiredID2"
+ty = "integer"
+note = "item_id of input 2; 0 = none"
+
+[[column]]
+target = "required_item_id3"
+source = "RequiredID3"
+ty = "integer"
+note = "item_id of input 3; 0 = none"
+
+[[column]]
+target = "required_item_id4"
+source = "RequiredID4"
+ty = "integer"
+note = "item_id of input 4; 0 = none"
+
+[[column]]
+target = "required_item_id5"
+source = "RequiredID5"
+ty = "integer"
+note = "item_id of input 5; 0 = none"
+
+[[column]]
+target = "required_item_id6"
+source = "RequiredID6"
+ty = "integer"
+note = "item_id of input 6; 0 = none (all rows)"
+
+[[column]]
+target = "required_item_id7"
+source = "RequiredID7"
+ty = "integer"
+note = "item_id of input 7; 0 = none (all rows)"
+
+[[column]]
+target = "required_item_id8"
+source = "RequiredID8"
+ty = "integer"
+note = "item_id of input 8; 0 = none (all rows)"
+
+[[column]]
+target = "required_item_id9"
+source = "RequiredID9"
+ty = "integer"
+note = "item_id of input 9; 0 = none (all rows)"
+
+[[column]]
+target = "required_item_id10"
+source = "RequiredID10"
+ty = "integer"
+note = "item_id of input 10; 0 = none (all rows)"
+
+[[column]]
+target = "required_item_count1"
+source = "RequiredCount1"
+ty = "integer"
+note = "count of input 1"
+
+[[column]]
+target = "required_item_count2"
+source = "RequiredCount2"
+ty = "integer"
+note = "count of input 2"
+
+[[column]]
+target = "required_item_count3"
+source = "RequiredCount3"
+ty = "integer"
+note = "count of input 3"
+
+[[column]]
+target = "required_item_count4"
+source = "RequiredCount4"
+ty = "integer"
+note = "count of input 4"
+
+[[column]]
+target = "required_item_count5"
+source = "RequiredCount5"
+ty = "integer"
+note = "count of input 5"
+
+[[column]]
+target = "required_item_count6"
+source = "RequiredCount6"
+ty = "integer"
+note = "count of input 6"
+
+[[column]]
+target = "required_item_count7"
+source = "RequiredCount7"
+ty = "integer"
+note = "count of input 7"
+
+[[column]]
+target = "required_item_count8"
+source = "RequiredCount8"
+ty = "integer"
+note = "count of input 8"
+
+[[column]]
+target = "required_item_count9"
+source = "RequiredCount9"
+ty = "integer"
+note = "count of input 9"
+
+[[column]]
+target = "required_item_count10"
+source = "RequiredCount10"
+ty = "integer"
+note = "count of input 10"
+
+[[column]]
+target = "zone_id"
+source = "ZoneID"
+ty = "integer"
+note = "zone restriction; 0 = none (all rows)"
+
+[[column]]
+target = "nation"
+source = "Nation"
+ty = "integer"
+enum = "Nation"
+note = "nation restriction; 0 = all (all rows)"
+
+[[column]]
+target = "minimum_level"
+source = "LevelMin"
+ty = "integer"
+note = "minimum level; 0 = none (all rows)"
+
+[[column]]
+target = "maximum_level"
+source = "LevelMax"
+ty = "integer"
+note = "maximum level; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id1"
+source = "GiveItem1"
+ty = "integer"
+note = "item_id of output 1; 0 = none"
+
+[[column]]
+target = "given_item_id2"
+source = "GiveItem2"
+ty = "integer"
+note = "item_id of output 2; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id3"
+source = "GiveItem3"
+ty = "integer"
+note = "item_id of output 3; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id4"
+source = "GiveItem4"
+ty = "integer"
+note = "item_id of output 4; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id5"
+source = "GiveItem5"
+ty = "integer"
+note = "item_id of output 5; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id6"
+source = "GiveItem6"
+ty = "integer"
+note = "item_id of output 6; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id7"
+source = "GiveItem7"
+ty = "integer"
+note = "item_id of output 7; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id8"
+source = "GiveItem8"
+ty = "integer"
+note = "item_id of output 8; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id9"
+source = "GiveItem9"
+ty = "integer"
+note = "item_id of output 9; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_id10"
+source = "GiveItem10"
+ty = "integer"
+note = "item_id of output 10; 0 = none (all rows)"
+
+[[column]]
+target = "given_item_count1"
+source = "GiveItemCount1"
+ty = "integer"
+note = "count of output 1"
+
+[[column]]
+target = "given_item_count2"
+source = "GiveItemCount2"
+ty = "integer"
+note = "count of output 2"
+
+[[column]]
+target = "given_item_count3"
+source = "GiveItemCount3"
+ty = "integer"
+note = "count of output 3"
+
+[[column]]
+target = "given_item_count4"
+source = "GiveItemCount4"
+ty = "integer"
+note = "count of output 4"
+
+[[column]]
+target = "given_item_count5"
+source = "GiveItemCount5"
+ty = "integer"
+note = "count of output 5"
+
+[[column]]
+target = "given_item_count6"
+source = "GiveItemCount6"
+ty = "integer"
+note = "count of output 6"
+
+[[column]]
+target = "given_item_count7"
+source = "GiveItemCount7"
+ty = "integer"
+note = "count of output 7"
+
+[[column]]
+target = "given_item_count8"
+source = "GiveItemCount8"
+ty = "integer"
+note = "count of output 8"
+
+[[column]]
+target = "given_item_count9"
+source = "GiveItemCount9"
+ty = "integer"
+note = "count of output 9"
+
+[[column]]
+target = "given_item_count10"
+source = "GiveItemCount10"
+ty = "integer"
+note = "count of output 10"
+
+[[column]]
+target = "rate"
+source = "Rate"
+ty = "integer"
+unit = "unresolved"
+note = "success chance; 10000 (2500 rows), 2500 (144), 1500 (37)"
+
+[[column]]
+target = "bonus_rate"
+source = "BonusRate"
+ty = "integer"
+unit = "unresolved"
+note = "added to rate by a bonus; 0 in all rows"
+
+[[column]]
+target = "status"
+source = "Status"
+ty = "integer"
+status = "guessed"
+basis = "status 2 is exactly the 144 rows with required_item_id2 = 379265000 and a recover item; that 0 would mean switched off is not shown"
+note = "1 = normal recipe, 2 = recipe with Scroll of Supremacy"
+
+[[column]]
+target = "recover_item_id"
+source = "RecoverItemNum"
+ty = "integer"
+note = "item given back when the change fails; 0 = none. In all 144 rows it is required_item_id1"
+
+[[column]]
+target = "recover_item_count"
+source = "RecoverItemCount"
+ty = "integer"
+note = "count of recover_item_id"

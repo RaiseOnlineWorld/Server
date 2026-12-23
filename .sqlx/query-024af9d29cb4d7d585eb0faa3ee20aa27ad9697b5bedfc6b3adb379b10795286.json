@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_key, event_name, event_day, event_hour, event_minute, need_level FROM content.event_calendar ORDER BY event_key",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "event_key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "event_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "event_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "event_day",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "event_day"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "event_hour",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "event_hour"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "event_minute",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "event_minute"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "need_level",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_calendar",
+            "name": "need_level"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "024af9d29cb4d7d585eb0faa3ee20aa27ad9697b5bedfc6b3adb379b10795286"
+}

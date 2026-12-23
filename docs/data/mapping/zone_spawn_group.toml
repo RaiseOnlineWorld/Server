@@ -1,0 +1,38 @@
+target = "content.zone_spawn_group"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart; Rise has one level per zone server and spawns everything placed in it"
+origin = "none"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+note = "Zone definition (with level_path: foreign key to 14f zone_map). Basis: server: new"
+
+[[column]]
+target = "spawn_group_code"
+ty = "text"
+note = "Group (foreign key). Basis: server: new"
+
+[[column]]
+target = "level_path"
+ty = "text"
+status = "verified"
+basis = "level package of the actor"
+note = "Level package the point stands in, as 14f `content.zone_map.level_path` (`/Game/Maps/Dorion/L_Dorion`)"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+nullable = true
+note = "Restrict this default to one channel; NULL = as the group says. Basis: server: new"
+
+[[column]]
+target = "row_status"
+ty = "text"
+note = "Provenance status of this row's values: verified, observed or guessed (R-PROTO-10). Basis: server: new; same column as in the 14f tables"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "Evidence for the row status (source file and actor, or the reason of the guess); never empty. Basis: server: new"

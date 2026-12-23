@@ -1,0 +1,17 @@
+[[constant]]
+name = "largest_u64"
+value = { hex = "0xffffffffffffffff" }
+source = "fixture"
+status = "verified"
+
+[[constant]]
+name = "smallest_i64"
+value = { int = -9223372036854775808 }
+source = "fixture"
+status = "verified"
+
+[[constant]]
+name = "platform_name"
+value = { str = "EOS" }
+source = "fixture"
+status = "observed"

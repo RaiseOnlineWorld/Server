@@ -1,0 +1,482 @@
+//! The approved `npc_stat` rows of the Phase 3 monsters (Task 35, K161 and K162; content migrations
+//! 0035 and 0036): one combat-ready row per monster of the served kingdoms and the two parity
+//! monsters, every value with its status, Mountain Harpie's fitted values observed, the attack delay
+//! of every monster; and Death Valley's monsters stored with their level group disabled (K161, K162;
+//! content migration 0037; gap G-P3-140). The approval table: `.superpowers/sdd/2026-12-11-phase-3-combat/task-35-approval-table.md`;
+//! the fill rule: `docs/data/tables/npc_stat.md` §7.
+
+use super::*;
+
+/// The 102 monsters of K161: Dorion 28, Lunaskar and Protean 72, Mountain Harpie 70002 and Cunning
+/// Harpie 70003.
+pub const PHASE3_MONSTERS: [i32; 102] = [
+    20002, 20114, 20115, 20116, 20117, 40001, 40002, 40003, 40004, 40005, 40006, 40007, 40008,
+    40009, 40010, 40011, 40012, 40013, 40014, 40015, 40016, 40017, 40018, 40019, 40020, 40021,
+    40022, 40023, 40024, 40025, 40026, 40027, 40028, 40029, 40030, 40031, 40032, 40033, 40034,
+    40035, 40036, 40037, 40038, 40039, 40040, 40041, 40042, 40043, 40044, 40045, 40046, 40047,
+    40048, 40049, 40050, 40051, 40052, 40053, 40054, 40055, 40056, 40057, 40058, 40059, 40060,
+    40061, 40064, 52001, 52002, 52003, 52004, 52005, 52006, 52007, 52008, 52009, 52010, 52011,
+    52012, 52013, 52014, 52015, 52016, 52017, 52018, 52019, 52020, 52021, 52022, 52023, 55001,
+    55002, 55005, 55006, 55007, 55008, 55009, 70002, 70003, 505050, 505051, 505052,
+];
+
+/// The 38 Death Valley monsters of the approval table: never observed, stored with all values
+/// guessed while their level group `L_IsleOfConquest_Revize/level` is disabled (K161 "added
+/// disabled"; content 0037; G-P3-140).
+pub const DEATH_VALLEY_MONSTERS: [i32; 38] = [
+    20007, 20008, 20101, 20102, 20103, 20104, 20105, 20106, 20109, 20208, 20209, 60004, 60005,
+    60006, 60007, 60008, 60009, 60010, 60011, 60012, 60013, 60014, 60015, 60016, 60017, 60018,
+    60020, 60023, 60025, 61001, 62001, 62007, 62010, 62011, 62012, 62013, 62015, 70033,
+];
+
+/// The training dummies (K161: level 1, 40 HP, no experience, gold or drops).
+const TRAINING_DUMMIES: [i32; 3] = [505050, 505051, 505052];
+/// Bandit Mage, Poisonous Rock and Flame Rock: one kill each at level 82 gave nothing (content 0161).
+const OWN_LIMIT: [i32; 3] = [40039, 40054, 40057];
+/// The two Haddar parity monsters (no drop-level limit).
+const HADDAR: [i32; 2] = [70002, 70003];
+/// The values K161 and K162 write per monster: level, maximum HP and MP, damage, defense, the two
+/// rates, the six resistances, the seven weapon-kind ones and the mage magic resistance,
+/// experience, money, box mode, title, family type, rank, the two drop levels, the box drop type
+/// (K161, 30) and the attack delay (K162).
+const VALUES_PER_ROW: usize = 31;
+/// Observed values: K161's 74 (level, maximum HP and MP and box drop type of 17 monsters; Mountain
+/// Harpie's defense, poison resistance and money and Cunning Harpie's money; both experiences) and
+/// K162's three attack delays, less the two experiences content 0161 calculated anew (K242 (5)).
+const OBSERVED: usize = 74 + 3 - 2;
+/// K162: the attack delays observed in the session of 2026-12-12 (ms): Mountain Harpie, Stalker,
+/// Bandit Mage; every other Phase 3 monster [`GUESSED_ATTACK_DELAY_MS`], guessed.
+const OBSERVED_ATTACK_DELAYS_MS: [(i32, f32); 3] =
+    [(70002, 1240.0), (40038, 1170.0), (40039, 1520.0)];
+/// K162: the attack delay of every other Phase 3 monster (ms), guessed.
+const GUESSED_ATTACK_DELAY_MS: f32 = 1240.0;
+
+/// A value the generated migrations (content 9001 on, K238) put over a hand-written one.
+struct Official {
+    npc_id: i32,
+    column: String,
+    observed: bool,
+    /// The hand-written value it replaced was `observed` too (a decided value, K268: M1's fit of K267),
+    /// so it does not add an observed value.
+    over_observed: bool,
+}
+
+/// The values of `data/official-values/monster-values.csv` that were written. The rows of content
+/// 0035 to 0037 hold these instead of the fill rule's; `official_values.rs` compares them one by one.
+fn official() -> Vec<Official> {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/official-values/monster-values.csv"
+    );
+    let text = std::fs::read_to_string(file).unwrap();
+    let written: Vec<Official> = text
+        .lines()
+        .skip(1)
+        .filter_map(|line| {
+            let mut cells = line.splitn(5, ',');
+            let (npc, column, _, status) =
+                (cells.next()?, cells.next()?, cells.next()?, cells.next()?);
+            // The last cell, hand_written_status; the basis before it may hold commas.
+            let hand_written = line.rsplit(',').next()?;
+            ["observed", "guessed"].contains(&status).then(|| Official {
+                npc_id: npc.parse().unwrap(),
+                column: column.to_owned(),
+                observed: status == "observed",
+                over_observed: hand_written == "observed",
+            })
+        })
+        .collect();
+    // vacuum guard
+    assert!(written.len() > 40, "{}", written.len());
+    written
+}
+
+/// The statuses of a row's values, in the order of [`VALUES_PER_ROW`]; `None` for a NULL value.
+fn statuses(s: &NpcStat) -> Vec<Option<ValueStatus>> {
+    let r = &s.resistances;
+    let w = &s.weapon_resistances;
+    vec![
+        s.level.map(|v| v.status),
+        s.maximum_health.map(|v| v.status),
+        s.maximum_mana.map(|v| v.status),
+        s.damage.map(|v| v.status),
+        s.defense.map(|v| v.status),
+        s.hit_rate.map(|v| v.status),
+        s.evade_rate.map(|v| v.status),
+        r.fire.map(|v| v.status),
+        r.cold.map(|v| v.status),
+        r.lightning.map(|v| v.status),
+        r.magic.map(|v| v.status),
+        r.disease.map(|v| v.status),
+        r.poison.map(|v| v.status),
+        w.dagger.map(|v| v.status),
+        w.sword.map(|v| v.status),
+        w.axe.map(|v| v.status),
+        w.mace.map(|v| v.status),
+        w.spear.map(|v| v.status),
+        w.bow.map(|v| v.status),
+        w.jamadar.map(|v| v.status),
+        w.mage_magic.map(|v| v.status),
+        s.experience.map(|v| v.status),
+        s.money.map(|v| v.status),
+        s.box_mode.map(|v| v.status),
+        s.title.map(|v| v.status),
+        s.family_type.map(|v| v.status),
+        s.rank.map(|v| v.status),
+        s.maximum_gold_drop_level.map(|v| v.status),
+        s.maximum_experience_drop_level.map(|v| v.status),
+        s.box_drop_type.map(|v| v.status),
+        s.attack_delay.map(|v| v.status),
+    ]
+}
+
+/// The migrated database (build row and every content migration, 0035 included).
+async fn migrated() -> TestDb {
+    let db = TestDb::pooled().await;
+    exec(
+        db.pool(),
+        &format!(
+            "INSERT INTO content.build_info VALUES (1, '{BUILD}'); {}",
+            ro_content::test_support::NO_PREMIUM_OVERRIDES
+        ),
+    )
+    .await;
+    db
+}
+
+#[tokio::test]
+async fn phase_three_monsters_are_combat_ready() {
+    let db = migrated().await;
+    let c = load_content(db.pool()).await.unwrap();
+    let official = official();
+    let mut observed = 0;
+    let mut values = 0;
+    for id in PHASE3_MONSTERS {
+        let s = c
+            .npc_stats
+            .get(NpcId(id))
+            .unwrap_or_else(|| panic!("{id} has no npc_stat row"));
+        assert!(s.is_combat_ready(), "{id}");
+        let row = statuses(s);
+        assert_eq!(row.len(), VALUES_PER_ROW);
+        for (i, status) in row.iter().enumerate() {
+            let status = status.unwrap_or_else(|| panic!("{id}: value {i} is NULL"));
+            values += 1;
+            observed += usize::from(status == ValueStatus::Observed);
+            assert_ne!(status, ValueStatus::Verified, "{id}: value {i}");
+        }
+        // Not filled by K161: no unapproved value slipped in.
+        assert_eq!(s.attack, None, "{id}");
+        assert_eq!(s.loyalty, None, "{id}");
+        assert_eq!(s.action_point, None, "{id}");
+        assert_eq!(s.magic, [None; 3], "{id}");
+        // K242 (5), content 0161: the general rules by level difference are in code; three monsters keep
+        // a limit of their own. A gold limit a recording measured is compared in official_values.rs.
+        let gold = s.maximum_gold_drop_level.unwrap().value;
+        let exp = s.maximum_experience_drop_level.unwrap().value;
+        let limit = if OWN_LIMIT.contains(&id) {
+            DropLevelLimit::UpTo(81)
+        } else {
+            DropLevelLimit::Unlimited
+        };
+        assert_eq!(exp, limit, "{id}");
+        if !official
+            .iter()
+            .any(|o| o.npc_id == id && o.column == "maximum_gold_drop_level")
+        {
+            assert_eq!(gold, limit, "{id}");
+        }
+    }
+    // Vacuum guard and the approval's counts (K161: 74 observed values), and the official values that
+    // replaced guessed ones since.
+    assert_eq!(values, PHASE3_MONSTERS.len() * VALUES_PER_ROW);
+    let measured = official
+        .iter()
+        .filter(|o| o.observed && !o.over_observed)
+        .count();
+    assert_eq!(observed, OBSERVED + measured);
+    // The 31 Dorion NPC seeds of content 0014, the 72 town NPC seeds of 0039, the 102 monsters and
+    // the 38 of Death Valley.
+    assert_eq!(
+        c.counts().npc_stats,
+        31 + 72 + PHASE3_MONSTERS.len() + DEATH_VALLEY_MONSTERS.len()
+    );
+    // Every status row belongs to a written value (no orphan, no duplicate).
+    let status_rows: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM content.npc_stat_value_status WHERE npc_id = ANY($1)",
+    )
+    .bind(PHASE3_MONSTERS.to_vec())
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        usize::try_from(status_rows).unwrap(),
+        PHASE3_MONSTERS.len() * VALUES_PER_ROW
+    );
+
+    // Observed rows: the Chicken of every capture, L4 20 / 120 HP / MP.
+    let chicken = c.npc_stats.get(NpcId(55006)).unwrap();
+    assert_eq!(
+        (
+            chicken.level.unwrap().value,
+            chicken.maximum_health.unwrap().value,
+            chicken.maximum_mana.unwrap().value,
+            chicken.box_drop_type.unwrap().value
+        ),
+        (4, 20, 120, 0)
+    );
+    assert_eq!(chicken.level.unwrap().status, ValueStatus::Observed);
+    // The zero rewards of the recordings hold: a level-82 priest got neither experience nor gold
+    // from Bandit Mage, Poisonous Rock and Flame Rock; both Haddar monsters gave the level-82 priest
+    // both. Stalker, Treant, Manki and the Chicken gave nothing by the general rule (more than 30
+    // levels above), which is in code.
+    for id in OWN_LIMIT {
+        let s = c.npc_stats.get(NpcId(id)).unwrap();
+        assert!(
+            !s.maximum_experience_drop_level.unwrap().value.allows(82),
+            "{id}"
+        );
+    }
+    for id in OWN_LIMIT {
+        let s = c.npc_stats.get(NpcId(id)).unwrap();
+        assert!(!s.maximum_gold_drop_level.unwrap().value.allows(82), "{id}");
+    }
+    for id in HADDAR {
+        let s = c.npc_stats.get(NpcId(id)).unwrap();
+        assert!(s.maximum_experience_drop_level.unwrap().value.allows(82));
+        assert!(s.maximum_gold_drop_level.unwrap().value.allows(82));
+    }
+    // Cunning Harpie: its base experience, calculated from the 11956 a level 82 got (K242 (5)).
+    let harpie = c.npc_stats.get(NpcId(70003)).unwrap();
+    assert_eq!(harpie.experience.unwrap().value, 11_956.0);
+    assert_eq!(harpie.experience.unwrap().status, ValueStatus::Guessed);
+    // The training dummies: level 1, 40 HP, no experience, gold or drops (K161).
+    for id in TRAINING_DUMMIES {
+        let s = c.npc_stats.get(NpcId(id)).unwrap();
+        assert_eq!(s.level.unwrap().value, 1, "{id}");
+        assert_eq!(s.maximum_health.unwrap().value, 40, "{id}");
+        assert_eq!(s.experience.unwrap().value, 0.0, "{id}");
+        assert_eq!(s.money_amount(), Some(0), "{id}");
+        assert_eq!(s.box_mode.unwrap().value, BoxMode::NoDrops, "{id}");
+        assert_eq!(s.level.unwrap().status, ValueStatus::Guessed, "{id}");
+    }
+    // A rule row: monster 52005, never seen, level 7 + 4 from its kill quests (r1), HP and MP of the level
+    // fits (r2, r3), attack and defence of the rule of K244 (3) in place of r4 and r5, resistances
+    // 233 × L / 60 (r6), money 27.55 × L (r10), experience 0.349 × HP (r9).
+    let ruled = c.npc_stats.get(NpcId(52005)).unwrap();
+    assert_eq!(
+        (
+            ruled.level.unwrap().value,
+            ruled.maximum_health.unwrap().value,
+            ruled.maximum_mana.unwrap().value,
+            ruled.damage.unwrap().value,
+            ruled.defense.unwrap().value,
+            ruled.resistances.poison.unwrap().value,
+            ruled.money_amount(),
+            ruled.experience.unwrap().value
+        ),
+        (11, 105, 586, 34, 83, 42, Some(303), 36.0)
+    );
+    assert_eq!(ruled.box_mode.unwrap().value, BoxMode::Shared);
+    assert_eq!(ruled.level.unwrap().status, ValueStatus::Guessed);
+}
+
+#[tokio::test]
+async fn m1_defence_is_the_middle_of_theta() {
+    // K267 (after K161 and K224): Θ of Mountain Harpie under the ported GetDamage and the flat part of
+    // Superior Impact, over its six recorded hit groups, holds the defences 375 … 379, the middle is
+    // 377, and the poison resistances that fit at 377 are 143 … 152, middle 147 (the lower one of an
+    // even count); the generated migration content 9002 writes them from decided-values.csv (K268), and
+    // `ro-game::npc_spawn_real` recomputes Θ with the port from this row. Its experience is the base calculated from kill 1 (P-EXP, 4692; K242 (5)), its money
+    // the middle of 1564 … 1662 (P-GOLD), its attack term the middle of the P-HIT fit (guessed:
+    // the monster-hit form is HDKO's F7).
+    let db = migrated().await;
+    let c = load_content(db.pool()).await.unwrap();
+    let m1 = c.npc_stats.get(NpcId(70002)).unwrap();
+    let observed = |v: Option<ro_content::Stat<i32>>| {
+        let v = v.unwrap();
+        assert_eq!(v.status, ValueStatus::Observed);
+        v.value
+    };
+    assert_eq!(observed(m1.defense), 377);
+    assert_eq!(observed(m1.resistances.poison), 147);
+    assert_eq!(observed(m1.level), 60);
+    assert_eq!(observed(m1.maximum_health), 16_480);
+    assert_eq!(observed(m1.maximum_mana), 5492);
+    assert_eq!(m1.experience.unwrap().value, 9384.0);
+    assert_eq!(m1.experience.unwrap().status, ValueStatus::Guessed);
+    assert_eq!(m1.money.unwrap().value, 1613.0);
+    assert_eq!(m1.money.unwrap().status, ValueStatus::Observed);
+    // inside the P-HIT fit 1798 … 1814 (K161: its middle 1806; K238: the later fit 1812)
+    assert_eq!(m1.damage.unwrap().value, 1812);
+    assert_eq!(m1.damage.unwrap().status, ValueStatus::Guessed);
+    // The other five resistances follow the rule (r6: 233 × 60 / 60), guessed.
+    assert_eq!(m1.resistances.fire.unwrap().value, 233);
+    assert_eq!(m1.resistances.fire.unwrap().status, ValueStatus::Guessed);
+    // The basis names the fitted range (R-PROTO-10).
+    let basis: String = sqlx::query_scalar(
+        "SELECT value_basis FROM content.npc_stat_value_status \
+         WHERE npc_id = 70002 AND column_name = 'defense'",
+    )
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert!(basis.starts_with("decided: K267"), "{basis}");
+}
+
+#[tokio::test]
+async fn every_phase_three_monster_has_its_attack_delay() {
+    // K162 (content 0036): a monster swings only with an attack delay (read as milliseconds by the
+    // AI); the three intervals of the official session are exact and observed, every other monster
+    // has 1240 ms, guessed, or the interval a later recording gave it (K238).
+    let db = migrated().await;
+    let c = load_content(db.pool()).await.unwrap();
+    let mut guessed = 0;
+    // measured since: compared in official_values.rs
+    let official: Vec<i32> = official()
+        .iter()
+        .filter(|o| o.column == "attack_delay")
+        .map(|o| o.npc_id)
+        .collect();
+    for id in PHASE3_MONSTERS {
+        if official.contains(&id) {
+            continue;
+        }
+        let delay = c
+            .npc_stats
+            .get(NpcId(id))
+            .and_then(|s| s.attack_delay)
+            .unwrap_or_else(|| panic!("{id} has no attack_delay"));
+        match OBSERVED_ATTACK_DELAYS_MS.iter().find(|(n, _)| *n == id) {
+            Some((_, ms)) => {
+                assert_eq!(delay.value.0, *ms, "{id}");
+                assert_eq!(delay.status, ValueStatus::Observed, "{id}");
+            }
+            None => {
+                assert_eq!(delay.value.0, GUESSED_ATTACK_DELAY_MS, "{id}");
+                assert_eq!(delay.status, ValueStatus::Guessed, "{id}");
+                guessed += 1;
+            }
+        }
+    }
+    // Vacuum guard: every monster but the three observed ones.
+    assert_eq!(
+        guessed,
+        PHASE3_MONSTERS.len() - OBSERVED_ATTACK_DELAYS_MS.len() - official.len()
+    );
+}
+
+#[tokio::test]
+async fn death_valley_monsters_are_stored_disabled() {
+    // K161: Death Valley's monsters are added disabled; the switch is their level group's
+    // `is_enabled` (content 0037, with its zone 6000 link, so the spawn seed finds both "same" and
+    // fills the group's points without switching it on). Every value is guessed: nothing of Death
+    // Valley was observed; the attack delay is K162's 1240 ms.
+    let db = migrated().await;
+    let group: (String, bool, String) = sqlx::query_as(
+        "SELECT level_path, is_enabled, row_status FROM content.spawn_group          WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'",
+    )
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        group,
+        (
+            "/Game/Maps/DeathValley/L_IsleOfConquest_Revize".to_owned(),
+            false,
+            "guessed".to_owned()
+        )
+    );
+    let zones: Vec<i32> = sqlx::query_scalar(
+        "SELECT zone_id FROM content.zone_spawn_group          WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'",
+    )
+    .fetch_all(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(zones, [6000]);
+    let c = load_content(db.pool()).await.unwrap();
+    for id in DEATH_VALLEY_MONSTERS {
+        let s = c
+            .npc_stats
+            .get(NpcId(id))
+            .unwrap_or_else(|| panic!("{id} has no npc_stat row"));
+        assert!(s.is_combat_ready(), "{id}");
+        let row = statuses(s);
+        assert_eq!(row.len(), VALUES_PER_ROW);
+        for (i, status) in row.iter().enumerate() {
+            assert_eq!(*status, Some(ValueStatus::Guessed), "{id}: value {i}");
+        }
+        assert_eq!(
+            s.attack_delay.unwrap().value.0,
+            GUESSED_ATTACK_DELAY_MS,
+            "{id}"
+        );
+    }
+    let status_rows: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM content.npc_stat_value_status WHERE npc_id = ANY($1)",
+    )
+    .bind(DEATH_VALLEY_MONSTERS.to_vec())
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        usize::try_from(status_rows).unwrap(),
+        DEATH_VALLEY_MONSTERS.len() * VALUES_PER_ROW
+    );
+    // The approval table's rows (§6): Treant 60004 by the rule (level 60 + 4), Wyvern 20007 a boss
+    // without a quest (88 + 5), Santa Claus 62001 seasonal (no experience, no gold).
+    let row = |id: i32| {
+        let s = c.npc_stats.get(NpcId(id)).unwrap();
+        (
+            s.level.unwrap().value,
+            s.maximum_health.unwrap().value,
+            s.damage.unwrap().value,
+            s.defense.unwrap().value,
+            s.experience.unwrap().value,
+            s.money_amount(),
+        )
+    };
+    assert_eq!(row(60004), (64, 16_786, 1409, 470, 5858.0, Some(1763)));
+    assert_eq!(row(20007), (93, 269_149, 3089, 678, 93_933.0, Some(2562)));
+    assert_eq!(row(62001), (64, 16_786, 1409, 470, 0.0, Some(0)));
+}
+
+/// Content 0131 (Phase 4 Task 38c): the two harpies and the Lizardman (K241) of the official session land their
+/// skill at 20 percent of their swings; every other row is a proposal that is off and not loaded.
+#[tokio::test]
+async fn only_the_observed_swing_skills_are_on() {
+    let db = migrated().await;
+    let c = load_content(db.pool()).await.unwrap();
+    let on: Vec<(i32, i32, u32)> = c
+        .swing_skills
+        .iter()
+        .flat_map(|(npc, skills)| {
+            skills
+                .iter()
+                .map(move |s| (npc.0, s.magic.0, s.chance_percent))
+        })
+        .collect();
+    assert_eq!(
+        on,
+        [
+            (70_002, 29_979_225, 20),
+            (70_003, 29_979_224, 20),
+            (70_020, 29_951_106, 20),
+        ]
+    );
+    let off: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM content.npc_swing_skill WHERE NOT is_enabled")
+            .fetch_one(db.pool())
+            .await
+            .unwrap();
+    assert_eq!(off, 43);
+    // Skills that are more likely together than every swing stop the boot.
+    sqlx::query(
+        "INSERT INTO content.npc_swing_skill VALUES (70002, 1, 81, true, 'guessed', 'a test')",
+    )
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let error = load_content(db.pool()).await.unwrap_err();
+    assert!(error.to_string().contains("70002"), "{error}");
+}

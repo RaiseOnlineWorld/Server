@@ -1,0 +1,40 @@
+[package]
+name = "ro-social"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "ro_social"
+path = "src/lib.rs"
+
+[dependencies]
+ro-protocol = { workspace = true }
+axum = { workspace = true }
+futures = { workspace = true }
+metrics = { workspace = true }
+hyper-util = { workspace = true }
+rustls = { workspace = true }
+rustls-webpki = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+socketioxide = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-rustls = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+# Test certificates generated at run time: no key material in the repository (R-SEC-1).
+rcgen = { workspace = true }
+tempfile = { workspace = true }
+# The Engine.IO v4 test client speaks WebSocket over its own TLS stream.
+tokio-tungstenite = { workspace = true }
+# Paused clocks for the chat asks' timeouts.
+tokio = { workspace = true, features = ["test-util"] }
+# Captures the log lines to prove that no session key is logged (R-SEC-1).
+tracing-subscriber = { workspace = true }
+
+[lints]
+workspace = true

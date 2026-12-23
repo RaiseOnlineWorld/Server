@@ -1,0 +1,20 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "MMO_ESystemMessageType"
+client_name = "ESystemMessageType"
+source = "dump-20261204-193545-Ingame.jsonl; value names are the display names of the enum asset (zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, zendecoded/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, pakunpack/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset)"
+status = "verified"
+values = [
+    { name = "ESystemMessageType::Normal", client_name = "ESystemMessageType::NewEnumerator7", value = 0 },
+    { name = "ESystemMessageType::Alert", client_name = "ESystemMessageType::NewEnumerator0", value = 1 },
+    { name = "ESystemMessageType::Error", client_name = "ESystemMessageType::NewEnumerator11", value = 2 },
+    { name = "ESystemMessageType::Party", client_name = "ESystemMessageType::NewEnumerator1", value = 3 },
+    { name = "ESystemMessageType::Guild", client_name = "ESystemMessageType::NewEnumerator8", value = 4 },
+    { name = "ESystemMessageType::Friends", client_name = "ESystemMessageType::NewEnumerator2", value = 5 },
+    { name = "ESystemMessageType::Status", client_name = "ESystemMessageType::NewEnumerator3", value = 6 },
+    { name = "ESystemMessageType::Loot", client_name = "ESystemMessageType::NewEnumerator5", value = 7 },
+    { name = "ESystemMessageType::Experience", client_name = "ESystemMessageType::NewEnumerator6", value = 8 },
+    { name = "ESystemMessageType::NotifierLog", client_name = "ESystemMessageType::NewEnumerator12", value = 9 },
+    { name = "ESystemMessageType::ESystemMessageType_MAX", value = 10 },
+]

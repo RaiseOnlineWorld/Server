@@ -1,0 +1,194 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, location_x, location_y, location_z, rotation_pitch, rotation_yaw, rotation_roll, town_nation, random_radius, nation, minimum_level, maximum_level, level_number, gate_name FROM content.map_start_point ORDER BY level_path, actor_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rotation_pitch",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "rotation_pitch"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rotation_yaw",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "rotation_roll",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "rotation_roll"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "town_nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "town_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "random_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "random_radius"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "level_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "level_number"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "gate_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_start_point",
+            "name": "gate_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6d1e37ffc11ec6d4a8adf2f22701ed6300a92c39e26cf95b52b24228915e962f"
+}

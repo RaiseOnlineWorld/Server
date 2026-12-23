@@ -1,0 +1,93 @@
+target = "content.map"
+kind = "imported"
+status = "verified"
+basis = "data/worldmap/worldmap-maps.json: WorldMapDefinition DataAssets of the WorldMapSystem plugin, exported from the client paks and live-verified (49/49 maps, authoritative-source-map 9a)"
+key = ["map_name"]
+
+[[source]]
+file = "data/worldmap/worldmap-maps.json"
+no_table_reason = "WorldMapDefinition data assets (WorldMapSystem plugin), one JSON document keyed by MapId; not a client schema table"
+extractor = "worldmap_maps"
+
+[[column]]
+target = "map_name"
+source = "MapId"
+ty = "text"
+
+[[column]]
+target = "asset_path"
+source = "asset"
+ty = "text"
+
+[[column]]
+target = "display_name"
+source = "displayName"
+ty = "text"
+
+[[column]]
+target = "map_package"
+source = "mapPackage"
+ty = "text"
+
+[[column]]
+target = "north_rotation"
+source = "northRotation"
+ty = "integer"
+unit = "unresolved"
+note = "degrees by name, not proven"
+
+[[column]]
+target = "tile_pixel_size"
+source = "tilePixelSize"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "tile_world_size"
+source = "tileWorldSize"
+ty = "double precision"
+nullable = true
+
+[[column]]
+target = "tiles_x"
+source = "tilesX"
+ty = "integer"
+status = "guessed"
+basis = "Levels is an array of WorldMapTileLevel; the export flattens it to one pair and does not say which level"
+
+[[column]]
+target = "tiles_y"
+source = "tilesY"
+ty = "integer"
+status = "guessed"
+basis = "as tiles_x"
+
+[[column]]
+target = "world_bounds_minimum_x"
+source = "worldBoundsMin.X"
+ty = "double precision"
+
+[[column]]
+target = "world_bounds_minimum_y"
+source = "worldBoundsMin.Y"
+ty = "double precision"
+
+[[column]]
+target = "world_bounds_minimum_z"
+source = "worldBoundsMin.Z"
+ty = "double precision"
+
+[[column]]
+target = "world_bounds_maximum_x"
+source = "worldBoundsMax.X"
+ty = "double precision"
+
+[[column]]
+target = "world_bounds_maximum_y"
+source = "worldBoundsMax.Y"
+ty = "double precision"
+
+[[column]]
+target = "world_bounds_maximum_z"
+source = "worldBoundsMax.Z"
+ty = "double precision"

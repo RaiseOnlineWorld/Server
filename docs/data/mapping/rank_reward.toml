@@ -1,0 +1,95 @@
+target = "content.rank_reward"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_RANK_REWARDS.jsonl: rows of the client container read from two full-memory dumps of the same build, identical in both; schema and SDK PlayerRankingRewardInfo"
+key = ["rank_reward_id"]
+
+[[source]]
+file = "dump_ram_RANK_REWARDS.jsonl"
+table = "RANK_REWARDS"
+
+[[source.ignored]]
+source = "GroupDescription"
+reason = "schema column; not kept by the client"
+
+[[source.ignored]]
+source = "Status"
+reason = "schema column; not kept by the client and not used as a filter when it loads the table"
+
+[[column]]
+target = "rank_reward_id"
+source = "Id"
+ty = "integer"
+
+[[column]]
+target = "reward_group_id"
+source = "GroupID"
+ty = "integer"
+status = "guessed"
+basis = "only value 0 exists; the enum link is inferred from the name"
+note = "enum unresolved"
+
+[[column]]
+target = "ranking_index"
+source = "RankingIndex"
+ty = "integer"
+
+[[column]]
+target = "zone_id"
+source = "ZoneID"
+ty = "integer"
+
+[[column]]
+target = "nation"
+source = "Nation"
+ty = "integer"
+enum = "Nation"
+
+[[column]]
+target = "player_job"
+source = "PlayerJob"
+ty = "integer"
+note = "enum unresolved: CharacterClass uses 0 for warrior, so it does not fit"
+
+[[column]]
+target = "item_id"
+source = "ItemID"
+ty = "integer"
+
+[[column]]
+target = "item_duration"
+source = "ItemDuration"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "item_count"
+source = "ItemCount"
+ty = "integer"
+
+[[column]]
+target = "rune_type"
+source = "RuinType"
+ty = "integer"
+status = "guessed"
+basis = "only value 0 exists; Rise uses \"Ruin\" for \"Rune\" (RuinStoneRuneTypes.RuneType is an ERuinType)"
+note = "enum unresolved"
+
+[[column]]
+target = "item_flag"
+source = "ItemFlag"
+ty = "integer"
+enum = "ItemFlag"
+
+[[column]]
+target = "item_expiration_time"
+source = "ItemExpirationTime"
+ty = "integer"
+
+[[column]]
+target = "drop_rate"
+source = "DropRate"
+ty = "integer"
+unit = "unresolved"
+status = "guessed"
+basis = "scale inferred from one value"

@@ -1,0 +1,17 @@
+[[fact]]
+key = "tcp.zlib.level"
+value = 6
+source = "fixture: node server"
+status = "verified"
+
+[[fact]]
+key = "tcp.frame.stx"
+value = 0x7419
+source = "fixture: node server"
+status = "verified"
+
+[[fact]]
+key = "tcp.zlib.mode"
+value = "compress2-oneshot"
+source = "fixture: node server"
+status = "verified"

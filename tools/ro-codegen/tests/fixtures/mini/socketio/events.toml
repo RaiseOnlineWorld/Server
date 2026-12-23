@@ -1,0 +1,135 @@
+[[socketio_service]]
+name = "chat_auction"
+meaning = "fixture service"
+source = "fixture"
+status = "verified"
+client_events = ["Hello", "Ping", "Raw", "Join"]
+server_events = ["Welcome", "RawReply"]
+
+[[socketio_service.handshake_query]]
+name = "Who"
+meaning = "fixture key"
+
+[[socketio_service.handshake_query]]
+name = "Skipped"
+optional = true
+ignored = true
+ignored_reason = "fixture: never read"
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "hello"
+event = "Hello"
+meaning = "fixture hello"
+source = "fixture"
+status = "verified"
+binds_session = "key"
+
+[[socketio_event.params]]
+name = "key"
+json_name = "sessionKey"
+type = "string"
+secret = true
+meaning = "fixture session key"
+
+[[socketio_event.params]]
+name = "ids"
+json_name = "IDS"
+type = "string_list"
+optional = true
+meaning = "fixture ids"
+
+[[socketio_event.params]]
+name = "club"
+json_name = "clubID"
+type = "string_or_number"
+meaning = "fixture id"
+
+[[socketio_event.params]]
+name = "mode"
+json_name = "Mode"
+type = "i32"
+optional = true
+meaning = "fixture mode"
+
+[[socketio_event.params.values]]
+name = "off"
+value = 0
+meaning = "fixture off"
+
+[[socketio_event.params.values]]
+name = "on"
+value = 1
+meaning = "fixture on"
+
+[[socketio_event.params]]
+name = "blob"
+json_name = "blob"
+type = "json"
+ignored = true
+ignored_reason = "fixture: never read"
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "ping"
+event = "Ping"
+meaning = "fixture empty payload"
+source = "fixture"
+status = "verified"
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "raw"
+event = "Raw"
+meaning = "fixture raw object"
+source = "fixture"
+status = "verified"
+raw_object = true
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "s2c"
+name = "welcome"
+event = "Welcome"
+meaning = "fixture reply with fixed and nullable keys"
+source = "fixture"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "ok"
+meaning = "fixture marker"
+
+[[socketio_event.params]]
+name = "items"
+json_name = "items"
+type = "json_list"
+meaning = "fixture items"
+
+[[socketio_event.params]]
+name = "extra"
+json_name = "extra"
+type = "json"
+nullable = true
+meaning = "fixture nullable"
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "s2c"
+name = "raw_reply"
+event = "RawReply"
+meaning = "fixture reply that echoes the raw request"
+source = "fixture"
+status = "guessed"
+echoes_request_of = "raw"
+
+[[socketio_event.params]]
+name = "success"
+json_name = "success"
+type = "bool"
+meaning = "fixture flag"

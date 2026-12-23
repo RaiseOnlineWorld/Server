@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET cash = cash + $2\n             WHERE account_id = $1 AND cash + $2 >= 0 RETURNING cash",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "cash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "448d9776d71ec04b12c101f8d9847da5c492f8464338634bdab2380328f5a5df"
+}

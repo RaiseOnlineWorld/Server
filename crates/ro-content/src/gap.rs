@@ -1,0 +1,69 @@
+//! Single rows that load but cannot do their work (Phase 4 Task 20): a product that gives nothing, a
+//! recipe without a scroll. One such row is no reason to stop the server, so the boot logs them; a
+//! table that lost all its child rows stops it ([`crate::ContentError::NoChildRows`]).
+
+use ro_util::ItemId;
+
+use crate::Content;
+
+/// The useless rows of one table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContentGap {
+    /// The table in the `content` schema.
+    pub table: &'static str,
+    /// What is wrong with the rows.
+    pub problem: &'static str,
+    /// The rows' keys, in order.
+    pub rows: Vec<String>,
+}
+
+impl Content {
+    /// The rows that load but cannot do their work, by table; empty for complete content.
+    pub fn gaps(&self) -> Vec<ContentGap> {
+        let products = self.cash_shop.in_list_order().into_iter().filter(|p| {
+            let gives_known = p.items.iter().all(|i| self.items.get(i.item).is_some())
+                && p.premiums
+                    .iter()
+                    .all(|given| self.premiums.row(given.kind).is_some());
+            let gives_nothing = p.items.is_empty() && p.premiums.is_empty();
+            p.is_on_sale && (gives_nothing || !gives_known)
+        });
+        let mut products: Vec<i32> = products.map(|p| p.id.0).collect();
+        products.sort_unstable();
+        let groups = self.item_services.cross_exchanges().iter();
+        [
+            ContentGap {
+                table: "cash_shop_product",
+                problem: "on sale, but it gives nothing, or an item or a premium the content does not have",
+                rows: products.iter().map(i32::to_string).collect(),
+            },
+            ContentGap {
+                table: "rewindable_upgrade",
+                problem: "no scroll works on it",
+                rows: numbers(self.upgrades.recipes_without_a_scroll()),
+            },
+            ContentGap {
+                table: "item_cross_exchange",
+                problem: "it holds no item",
+                rows: groups
+                    .filter(|group| group.items.is_empty())
+                    .map(|group| group.asset.clone())
+                    .collect(),
+            },
+            ContentGap {
+                table: "upgrade_enchant_scroll",
+                problem: "the scroll is no item",
+                rows: numbers(self.upgrades.unknown_enchant_scrolls().iter().copied()),
+            },
+        ]
+        .into_iter()
+        .filter(|gap| !gap.rows.is_empty())
+        .collect()
+    }
+}
+
+/// Item numbers as keys, in order, each once.
+fn numbers(items: impl IntoIterator<Item = ItemId>) -> Vec<String> {
+    let items: std::collections::BTreeSet<i32> = items.into_iter().map(|item| item.0).collect();
+    items.iter().map(i32::to_string).collect()
+}

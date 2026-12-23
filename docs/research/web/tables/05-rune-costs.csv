@@ -1,0 +1,5 @@
+rune_quality,slot_open_cost_coins,apply_cost_coins,remove_cost_coins,success_rate_percent,source
+Common,10000000,2000000,2000000,60,F31118
+Rare,25000000,2000000,2000000,70,F31118
+Epic,50000000,5000000,5000000,80,F31118
+Unique,85000000,7000000,7000000,90,F31118

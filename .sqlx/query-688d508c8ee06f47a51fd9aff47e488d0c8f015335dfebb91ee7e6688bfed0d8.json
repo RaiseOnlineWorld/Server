@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.exchange_reward_group (drop_group_id, description) SELECT * FROM UNNEST($1::integer[], $2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "688d508c8ee06f47a51fd9aff47e488d0c8f015335dfebb91ee7e6688bfed0d8"
+}

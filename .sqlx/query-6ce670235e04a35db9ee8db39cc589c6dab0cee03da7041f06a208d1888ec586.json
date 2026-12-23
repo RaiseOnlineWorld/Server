@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.game_server_listener\n                 (game_server_id, service, listen_ip, port, advertised_host, tls, enabled,\n                  sort_order)\n             VALUES ($1, $2, $3::text::inet, $4, $5, $6, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Bool",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6ce670235e04a35db9ee8db39cc589c6dab0cee03da7041f06a208d1888ec586"
+}

@@ -1,0 +1,28 @@
+target = "game.character_skillbar"
+kind = "dynamic"
+status = "verified"
+basis = "SDK struct SKILLSHOTCUT (PlayerControllerNative.SkillShortCutDb) and TCP 0x31 skillShortcuts in three captures"
+origin = "SDK SKILLSHOTCUT"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "owner; the struct is an element of the character's list"
+
+[[column]]
+target = "bar"
+original = "Colum"
+ty = "smallint"
+note = "0..7; COLUMN is a reserved word"
+
+[[column]]
+target = "slot"
+original = "slot"
+ty = "smallint"
+note = "0..9"
+
+[[column]]
+target = "magic_id"
+original = "SkillNo"
+ty = "integer"
+note = "an empty slot (SkillNo 0) has no row"

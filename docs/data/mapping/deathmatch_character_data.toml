@@ -1,0 +1,158 @@
+target = "content.deathmatch_character_data"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_DMCharacterData.jsonl: client RAM rows extracted by tools/ro-ramtables (48) and SDK struct DeathMatchCharacterData; the client keeps rows whose EventId equals the ZONE_INFO field deathMatchPresetEventId"
+key = ["deathmatch_preset_id", "job_id", "level"]
+
+[[source]]
+file = "dump_ram_DMCharacterData.jsonl"
+table = "DMCharacterData"
+
+[[column]]
+target = "deathmatch_preset_id"
+source = "EventID"
+ty = "integer"
+
+[[column]]
+target = "job_id"
+source = "JobID"
+ty = "integer"
+
+[[column]]
+target = "preset_name"
+source = "Type"
+ty = "text"
+note = "schema VARCHAR; renamed because \"type\" says nothing"
+
+[[column]]
+target = "level"
+source = "Level"
+ty = "integer"
+
+[[column]]
+target = "awake_level"
+source = "AwakeLevel"
+ty = "integer"
+
+[[column]]
+target = "skill_point_10"
+source = "Skill_Point10"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_9"
+source = "Skill_Point9"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_8"
+source = "Skill_Point8"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_7"
+source = "Skill_Point7"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_6"
+source = "Skill_Point6"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_5"
+source = "Skill_Point5"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_4"
+source = "Skill_Point4"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_3"
+source = "Skill_Point3"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_2"
+source = "Skill_Point2"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_1"
+source = "Skill_Point1"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "skill_point_0"
+source = "Skill_Point0"
+ty = "integer"
+status = "guessed"
+basis = "page meaning of the index inferred from the name; only 5..8 are non-zero"
+
+[[column]]
+target = "charisma"
+source = "Cha"
+ty = "integer"
+
+[[column]]
+target = "intelligence"
+source = "Intel"
+ty = "integer"
+
+[[column]]
+target = "dexterity"
+source = "Dex"
+ty = "integer"
+note = "JSONL key Dex, SDK dex"
+
+[[column]]
+target = "stamina"
+source = "Sta"
+ty = "integer"
+
+[[column]]
+target = "strength"
+source = "Strong"
+ty = "integer"
+
+[[column]]
+target = "skill_bar_data"
+source = "SkillBarData"
+ty = "text"
+
+[[column]]
+target = "inventory_slots"
+source = "InventorySlots"
+ty = "text"
+
+[[column]]
+target = "equipment_slots"
+source = "EquipSlot"
+ty = "text"
+
+[[column]]
+target = "bag_slots"
+source = "BagSlot"
+ty = "text"

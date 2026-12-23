@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT bonus_type, minimum_clamp, maximum_clamp, minimum_clamp_percent, maximum_clamp_percent FROM content.bonus_clamp_limit ORDER BY bonus_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bonus_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_clamp_limit",
+            "name": "bonus_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "minimum_clamp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_clamp_limit",
+            "name": "minimum_clamp"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "maximum_clamp",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_clamp_limit",
+            "name": "maximum_clamp"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "minimum_clamp_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_clamp_limit",
+            "name": "minimum_clamp_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "maximum_clamp_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.bonus_clamp_limit",
+            "name": "maximum_clamp_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3b33c1c5b8e4f4e1041e31143ad68add31977d2900195619dc8d91973dc9d7e8"
+}

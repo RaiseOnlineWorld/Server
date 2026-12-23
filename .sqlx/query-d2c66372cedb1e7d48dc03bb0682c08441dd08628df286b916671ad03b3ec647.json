@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT awake_level, item_id, amount FROM content.awake_level_required_item ORDER BY awake_level, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_required_item",
+            "name": "awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_required_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.awake_level_required_item",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d2c66372cedb1e7d48dc03bb0682c08441dd08628df286b916671ad03b3ec647"
+}

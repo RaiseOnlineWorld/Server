@@ -1,0 +1,52 @@
+target = "game.collection_race_run"
+kind = "dynamic"
+status = "verified"
+basis = "SDK CollectionRacePlusEventState (PortalEventDetailsInfo.CollectionRacePlusState) and the CollectionRace fields of MMOGameState; K69: every run is a game.event_run (14h), which holds zone, start, end and state (MainZoneNumber, EventStart/ExpireUnixTimeUTC, bCollectionRaceActive); this table keeps only the race-specific state"
+origin = "SDK CollectionRacePlusEventState"
+
+[[column]]
+target = "event_serial"
+ty = "integer"
+original = "EventSerial"
+note = "key of one run (int32 in Rise; CollectionRacePlusEventSerial in MMOGameState)"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+note = "the generic run (foreign key to game.event_run, 14h, K69); unique: one race per run"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "ScenarioId"
+note = "foreign key to content.collection_race_scenario"
+
+[[column]]
+target = "title"
+ty = "text"
+original = "Title"
+note = "copy of the scenario title at the start (the client shows it)"
+
+[[column]]
+target = "completed_total"
+ty = "integer"
+original = "CompletedTotal"
+note = "completions of all characters so far; checked against maximum_completions"
+
+[[column]]
+target = "maximum_completions"
+ty = "integer"
+original = "MaxCompletions"
+note = "copy from the scenario at the start"
+
+[[column]]
+target = "per_user_limit"
+ty = "integer"
+original = "PerUserLimit"
+note = "copy from the scenario at the start"
+
+[[column]]
+target = "count_per_completion"
+ty = "integer"
+original = "CountPerCompletion"
+note = "copy from the scenario at the start"

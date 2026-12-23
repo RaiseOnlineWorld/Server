@@ -1,0 +1,52 @@
+# The build layer restates every value of the opcode, so its status applies. It changes one field of
+# the request, which stays `guessed` apart from that field.
+[[opcode]]
+id = 0x01
+name = "login"
+group = "login"
+source = "fixture: field matrix"
+status = "guessed"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "login_request"
+phase = 1
+source = "fixture: field matrix"
+status = "guessed"
+
+# Bytes whose length is an earlier field.
+[[opcode.sub_opcodes.fields]]
+name = "login_kv_len"
+type = "u16"
+meaning = "length of login_request_kv"
+unit = "bytes"
+
+[[opcode.sub_opcodes.fields]]
+name = "login_request_kv"
+type = "bytes"
+len = { field = "login_kv_len" }
+meaning = "URL-style key-value list with the session identity"
+value_source = "client session"
+
+[[opcode.sub_opcodes.fields]]
+name = "cipher_trailer"
+type = "bytes"
+len = { fixed = 4 }
+meaning = "cipher trailer"
+
+[[opcode.sub_opcodes]]
+direction = "s2c"
+name = "login_result"
+source = "fixture: field matrix"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "result_code"
+type = "u8"
+range = "0..=1"
+
+[[opcode.sub_opcodes.fields]]
+name = "session_guid"
+type = "string"
+encoding = "utf8"
+len = { prefix = "u16" }

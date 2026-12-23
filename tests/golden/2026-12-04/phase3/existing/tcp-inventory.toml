@@ -1,0 +1,430 @@
+# The zone TCP inventory of the official captures: what `ro-pcap walk-tcp` counts in the 14
+# streams of docs/phase-3/observation-offline.md (section 2). Read by the tests of
+# tools/ro-pcap/tests/tcp_inventory.rs: `the_committed_inventory_is_whole`, and the `full` test
+# `tcp_walk_counts_match_the_offline_inventory`, which walks the captures again and compares
+# every number and the text of this file from the first stream on.
+#
+# That test is also the generator (Phase 3 Task 15a): with RO_PCAP_WRITE_INVENTORY=<path> it
+# writes the file as its walk renders it. A change of a number here needs the walk that shows
+# it. Every value is `[count, first frame, last frame]`; a record's frame is the capture frame
+# that completes it.
+build = "2026-12-04"
+description = "Per zone TCP stream: its port, the first and last frame of its records, the number of its records and of its client records; `counts`: every count line of the walker for a record family of `families` (direction, opcode and, where the catalog has sub-opcodes, sub-opcode); `flags`: the s2c 0x18 records by their state_flag field; `entries`: the entries of the s2c 0x03/0x05 spawn lists by unit type."
+sanitization = "Counts and capture frame numbers only. No record bytes, no name, no actor, character or session id, no address. Streams are named by tag, capture file and zone port."
+# The record families of the inventory, by direction and opcode. The walker reports no count line
+# of one of them that is not listed under a stream.
+families = [
+    "c2s 0x06",
+    "c2s 0x16",
+    "c2s 0x18",
+    "c2s 0x19",
+    "c2s 0x29",
+    "s2c 0x06",
+    "s2c 0x08",
+    "s2c 0x09",
+    "s2c 0x11",
+    "s2c 0x12",
+    "s2c 0x13",
+    "s2c 0x14",
+    "s2c 0x15",
+    "s2c 0x16",
+    "s2c 0x18",
+    "s2c 0x19",
+    "s2c 0x20",
+    "s2c 0x23",
+    "s2c 0x29",
+    "s2c 0x31",
+    "s2c 0x34",
+    "s2c 0x38",
+]
+
+[[stream]]
+tag = "D4-D"
+capture = "pcap/zone-20261204-141121-multi_00001_20261204141122.pcap"
+port = 27000
+frames = [1074, 7268]
+records = 294
+client_records = 73
+flags = { "1" = [7, 3264, 7155] }
+entries = { UnitNpc = [10, 2214, 2244], UnitPlayer = [72, 2182, 6756] }
+
+[stream.counts]
+"c2s 0x18/0x01" = [3, 3261, 6092]
+"c2s 0x19" = [7, 4077, 4631]
+"c2s 0x29/0x00" = [4, 5096, 5767]
+"c2s 0x29/0x01" = [2, 5598, 5899]
+"s2c 0x08/0x00" = [3, 1490, 5609]
+"s2c 0x08/0x01" = [12, 1483, 7037]
+"s2c 0x08/0x03" = [1, 5371, 5371]
+"s2c 0x09" = [3, 3144, 6739]
+"s2c 0x11" = [1, 5371, 5371]
+"s2c 0x12" = [17, 1490, 5910]
+"s2c 0x13/0x02" = [14, 1490, 5910]
+"s2c 0x14" = [3, 3766, 4411]
+"s2c 0x18" = [7, 3264, 7155]
+"s2c 0x19" = [4, 3533, 4401]
+"s2c 0x20" = [6, 4090, 4633]
+"s2c 0x23" = [1, 4090, 4090]
+"s2c 0x29/0x01" = [2, 5609, 5910]
+"s2c 0x29/0x02" = [14, 2217, 7214]
+"s2c 0x29/0x03" = [4, 5107, 5776]
+"s2c 0x31/0x01" = [1, 1552, 1552]
+
+[[stream]]
+tag = "D4-L"
+capture = "logs/pcap/zone-full-20261204-194822-ALLIFACES_00001_20261204194824.pcap"
+port = 22000
+frames = [1639, 12221]
+records = 3442
+client_records = 7
+flags = { "1" = [50, 5277, 8286] }
+entries = {}
+
+[stream.counts]
+"s2c 0x08/0x00" = [1, 1793, 1793]
+"s2c 0x08/0x01" = [9, 1789, 4378]
+"s2c 0x09" = [7, 2768, 6404]
+"s2c 0x12" = [8, 1793, 1793]
+"s2c 0x13/0x02" = [1, 1793, 1793]
+"s2c 0x18" = [50, 5277, 8286]
+"s2c 0x19" = [2, 7937, 8232]
+"s2c 0x23" = [7, 4922, 8232]
+"s2c 0x29/0x02" = [12, 5039, 5795]
+"s2c 0x31/0x01" = [1, 1822, 1822]
+
+[[stream]]
+tag = "D6A-V"
+capture = "captures/full-proxy-20261206-190608_00001_20261206190615.pcapng"
+port = 26000
+frames = [14547, 24286]
+records = 3529
+client_records = 219
+flags = { "0" = [1, 20618, 20618], "1" = [124, 15137, 24224], "2" = [5, 16852, 23387], "3" = [10, 17585, 23119] }
+entries = { UnitMonster = [39, 15546, 16899], UnitNpc = [6, 15546, 15743], UnitPlayer = [143, 15416, 23853] }
+
+[stream.counts]
+"c2s 0x18/0x01" = [6, 20519, 22427]
+"c2s 0x18/0x02" = [1, 23368, 23368]
+"c2s 0x19" = [2, 19332, 23142]
+"s2c 0x08/0x00" = [1, 14874, 14874]
+"s2c 0x08/0x01" = [18, 14860, 24224]
+"s2c 0x08/0x03" = [2, 20653, 22787]
+"s2c 0x08/0x04" = [1, 22787, 22787]
+"s2c 0x09" = [6, 15893, 22078]
+"s2c 0x11" = [1, 20653, 20653]
+"s2c 0x12" = [19, 14874, 24247]
+"s2c 0x13/0x02" = [9, 14874, 23171]
+"s2c 0x14" = [82, 15577, 24214]
+"s2c 0x16" = [10, 20860, 24214]
+"s2c 0x18" = [140, 15137, 24224]
+"s2c 0x19" = [67, 15137, 24188]
+"s2c 0x20" = [2, 19345, 23171]
+"s2c 0x23" = [91, 15137, 24156]
+"s2c 0x29/0x02" = [14, 15330, 20632]
+"s2c 0x31/0x01" = [1, 15063, 15063]
+
+[[stream]]
+tag = "D6A-L"
+capture = "captures/full-proxy-20261206-190608_00001_20261206190615.pcapng"
+port = 22000
+frames = [24394, 41641]
+records = 2612
+client_records = 164
+flags = { "1" = [2, 29389, 29886] }
+entries = { UnitMonster = [20, 24961, 39677], UnitNpc = [9, 24961, 34142], UnitPet = [2, 24975, 24993], UnitPlayer = [15, 24961, 32587] }
+
+[stream.counts]
+"c2s 0x18/0x01" = [2, 29373, 29872]
+"c2s 0x19" = [3, 31571, 31946]
+"s2c 0x08/0x00" = [3, 24677, 31960]
+"s2c 0x08/0x01" = [26, 24672, 41319]
+"s2c 0x08/0x03" = [1, 33151, 33151]
+"s2c 0x09" = [1, 26516, 26516]
+"s2c 0x11" = [1, 33151, 33151]
+"s2c 0x12" = [18, 24677, 24677]
+"s2c 0x13/0x02" = [9, 24677, 33151]
+"s2c 0x15/0x02" = [1, 31960, 31960]
+"s2c 0x18" = [2, 29389, 29886]
+"s2c 0x19" = [2, 31581, 31722]
+"s2c 0x20" = [2, 31608, 31960]
+"s2c 0x23" = [2, 31608, 31960]
+"s2c 0x29/0x02" = [4, 25042, 25207]
+"s2c 0x31/0x01" = [1, 24721, 24721]
+
+[[stream]]
+tag = "D6B-L1"
+capture = "captures/proxy-20261206-195717_00001_20261206195720.pcapng"
+port = 22000
+frames = [5054, 10383]
+records = 775
+client_records = 132
+flags = { "0" = [2, 6275, 9314], "1" = [6, 6271, 9648] }
+entries = { UnitMonster = [10, 5586, 9444], UnitNpc = [4, 5586, 6585], UnitPlayer = [2, 5586, 5610] }
+
+[stream.counts]
+"c2s 0x06" = [2, 8772, 9628]
+"c2s 0x18/0x00" = [2, 6272, 9313]
+"c2s 0x18/0x01" = [6, 6269, 9633]
+"s2c 0x06" = [2, 8779, 9641]
+"s2c 0x08/0x00" = [1, 5282, 5282]
+"s2c 0x08/0x01" = [7, 5275, 10315]
+"s2c 0x09" = [2, 7932, 7934]
+"s2c 0x12" = [9, 5282, 10180]
+"s2c 0x13/0x02" = [6, 5282, 5867]
+"s2c 0x15/0x02" = [2, 8779, 9641]
+"s2c 0x18" = [8, 6271, 9648]
+"s2c 0x29/0x02" = [4, 5648, 5867]
+"s2c 0x31/0x01" = [1, 5331, 5331]
+"s2c 0x34/0x00" = [2, 8774, 9641]
+
+[[stream]]
+tag = "D6B-D1"
+capture = "captures/proxy-20261206-195717_00001_20261206195720.pcapng"
+port = 27000
+frames = [10723, 15660]
+records = 548
+client_records = 34
+flags = { "1" = [5, 12423, 15587], "2" = [1, 12977, 12977] }
+entries = { UnitNpc = [6, 11861, 12306], UnitPlayer = [99, 11655, 15595] }
+
+[stream.counts]
+"s2c 0x08/0x00" = [1, 11421, 11421]
+"s2c 0x08/0x01" = [5, 11414, 15153]
+"s2c 0x09" = [2, 13322, 14141]
+"s2c 0x12" = [8, 11421, 11421]
+"s2c 0x13/0x02" = [6, 11421, 11982]
+"s2c 0x18" = [6, 12423, 15587]
+"s2c 0x19" = [1, 12625, 12625]
+"s2c 0x23" = [4, 12625, 14321]
+"s2c 0x29/0x02" = [8, 11829, 14926]
+"s2c 0x31/0x01" = [1, 11479, 11479]
+
+[[stream]]
+tag = "D6B-L2"
+capture = "captures/proxy-20261206-195717_00001_20261206195720.pcapng"
+port = 22000
+frames = [32233, 37238]
+records = 698
+client_records = 74
+flags = { "0" = [1, 36060, 36060], "1" = [4, 36054, 36355] }
+entries = { UnitMonster = [20, 32775, 35927], UnitNpc = [9, 32775, 35927], UnitPet = [2, 35905, 36196], UnitPlayer = [6, 35905, 36145] }
+
+[stream.counts]
+"c2s 0x06" = [1, 36244, 36244]
+"c2s 0x18/0x00" = [1, 36052, 36052]
+"c2s 0x18/0x01" = [2, 36050, 36252]
+"s2c 0x06" = [1, 36257, 36257]
+"s2c 0x08/0x00" = [1, 32484, 32484]
+"s2c 0x08/0x01" = [7, 32475, 37238]
+"s2c 0x09" = [1, 34720, 34720]
+"s2c 0x12" = [19, 32484, 37206]
+"s2c 0x13/0x02" = [6, 32484, 33045]
+"s2c 0x15/0x02" = [1, 36257, 36257]
+"s2c 0x18" = [5, 36054, 36355]
+"s2c 0x29/0x02" = [4, 32842, 33045]
+"s2c 0x31/0x01" = [1, 32540, 32540]
+"s2c 0x34/0x00" = [1, 36249, 36249]
+
+[[stream]]
+tag = "D6B-D2"
+capture = "captures/proxy-20261206-195717_00001_20261206195720.pcapng"
+port = 27000
+frames = [37309, 66346]
+records = 7789
+client_records = 504
+flags = { "1" = [121, 38212, 66207], "2" = [3, 39199, 59777], "3" = [2, 59397, 59882] }
+entries = { UnitNpc = [9, 38643, 55684], UnitPlayer = [238, 38427, 66241] }
+
+[stream.counts]
+"c2s 0x16" = [1, 49411, 49411]
+"c2s 0x18/0x01" = [1, 43586, 43586]
+"c2s 0x19" = [9, 47975, 55195]
+"s2c 0x08/0x00" = [3, 38122, 49423]
+"s2c 0x08/0x01" = [53, 38068, 65447]
+"s2c 0x08/0x03" = [4, 49984, 56241]
+"s2c 0x09" = [68, 39938, 66321]
+"s2c 0x11" = [4, 49984, 56241]
+"s2c 0x12" = [19, 38122, 64559]
+"s2c 0x13/0x02" = [15, 38122, 56241]
+"s2c 0x14" = [3, 49148, 65252]
+"s2c 0x15/0x02" = [1, 49423, 49423]
+"s2c 0x16" = [1, 49413, 49413]
+"s2c 0x18" = [126, 38212, 66207]
+"s2c 0x19" = [70, 38495, 66330]
+"s2c 0x20" = [7, 47983, 55200]
+"s2c 0x23" = [113, 38495, 66330]
+"s2c 0x29/0x02" = [172, 38386, 66040]
+"s2c 0x31/0x01" = [1, 38172, 38172]
+
+[[stream]]
+tag = "S1-D"
+capture = "captures/session1-game.pcapng"
+port = 27000
+frames = [4, 3512]
+records = 1302
+client_records = 193
+flags = { "1" = [37, 258, 3411], "2" = [1, 2139, 2139] }
+entries = { UnitNpc = [7, 901, 1693], UnitPlayer = [105, 879, 3352] }
+
+[stream.counts]
+"c2s 0x19" = [17, 1324, 2950]
+"s2c 0x08/0x00" = [1, 140, 140]
+"s2c 0x08/0x01" = [12, 136, 3103]
+"s2c 0x08/0x03" = [2, 2017, 2913]
+"s2c 0x09" = [3, 974, 3462]
+"s2c 0x11" = [2, 2017, 2913]
+"s2c 0x12" = [9, 140, 3396]
+"s2c 0x13/0x02" = [11, 140, 2955]
+"s2c 0x18" = [38, 258, 3411]
+"s2c 0x19" = [14, 772, 3043]
+"s2c 0x20" = [17, 1328, 2955]
+"s2c 0x23" = [11, 775, 3043]
+"s2c 0x29/0x02" = [9, 921, 3500]
+"s2c 0x31/0x01" = [1, 178, 178]
+
+[[stream]]
+tag = "S2-D1"
+capture = "captures/session2-game.pcapng"
+port = 27000
+frames = [4, 5431]
+records = 1585
+client_records = 187
+flags = { "1" = [23, 549, 4556], "2" = [3, 3317, 5040], "3" = [23, 2085, 3630] }
+entries = { UnitNpc = [7, 584, 861], UnitPet = [3, 584, 4614], UnitPlayer = [107, 384, 5121] }
+
+[stream.counts]
+"c2s 0x18/0x01" = [4, 3654, 4475]
+"c2s 0x19" = [1, 3386, 3386]
+"s2c 0x08/0x00" = [1, 162, 162]
+"s2c 0x08/0x01" = [11, 157, 3697]
+"s2c 0x08/0x03" = [1, 4135, 4135]
+"s2c 0x09" = [10, 401, 5106]
+"s2c 0x11" = [1, 4135, 4135]
+"s2c 0x12" = [9, 162, 5308]
+"s2c 0x13/0x02" = [8, 162, 4135]
+"s2c 0x18" = [49, 549, 5040]
+"s2c 0x19" = [19, 235, 4872]
+"s2c 0x20" = [1, 3392, 3392]
+"s2c 0x23" = [31, 235, 5210]
+"s2c 0x29/0x02" = [29, 453, 5373]
+"s2c 0x31/0x01" = [1, 200, 200]
+
+[[stream]]
+tag = "S2-D2"
+capture = "captures/session2-game.pcapng"
+port = 27001
+frames = [5459, 8006]
+records = 205
+client_records = 32
+flags = { "1" = [1, 7495, 7495] }
+entries = { UnitNpc = [9, 5950, 5960], UnitPlayer = [11, 5950, 6915] }
+
+[stream.counts]
+"s2c 0x08/0x00" = [1, 5687, 5687]
+"s2c 0x08/0x01" = [5, 5683, 7830]
+"s2c 0x09" = [2, 6639, 6740]
+"s2c 0x12" = [9, 5687, 7981]
+"s2c 0x13/0x02" = [6, 5687, 6121]
+"s2c 0x18" = [1, 7495, 7495]
+"s2c 0x19" = [1, 7817, 7817]
+"s2c 0x23" = [1, 7817, 7817]
+"s2c 0x29/0x02" = [4, 5987, 6121]
+"s2c 0x31/0x01" = [1, 5735, 5735]
+
+[[stream]]
+tag = "S2-L"
+capture = "captures/session2-game.pcapng"
+port = 22000
+frames = [8040, 38480]
+records = 6392
+client_records = 700
+flags = { "0" = [2, 15587, 15688], "1" = [18, 15582, 34631] }
+entries = { UnitMonster = [47, 8288, 34844], UnitNpc = [14, 8288, 20248], UnitPet = [1, 19519, 19519], UnitPlayer = [21, 8288, 25722] }
+
+[stream.counts]
+"c2s 0x06" = [1, 15776, 15776]
+"c2s 0x18/0x00" = [2, 15581, 15677]
+"c2s 0x18/0x01" = [15, 15575, 34629]
+"c2s 0x19" = [6, 16005, 30799]
+"c2s 0x29/0x00" = [2, 34751, 35010]
+"c2s 0x29/0x01" = [4, 34883, 35299]
+"s2c 0x08/0x00" = [3, 8111, 34892]
+"s2c 0x08/0x01" = [27, 8107, 36815]
+"s2c 0x08/0x03" = [6, 17240, 32036]
+"s2c 0x09" = [5, 9644, 26373]
+"s2c 0x11" = [6, 17240, 32036]
+"s2c 0x12" = [18, 8111, 35309]
+"s2c 0x13/0x02" = [24, 8111, 35309]
+"s2c 0x18" = [20, 15582, 34631]
+"s2c 0x19" = [6, 16011, 30813]
+"s2c 0x20" = [6, 16011, 30813]
+"s2c 0x23" = [16, 16011, 30813]
+"s2c 0x29/0x01" = [4, 34892, 35309]
+"s2c 0x29/0x02" = [22, 8349, 35309]
+"s2c 0x29/0x03" = [2, 34757, 35022]
+"s2c 0x31/0x01" = [1, 8135, 8135]
+
+[[stream]]
+tag = "S3-L"
+capture = "captures/proxy-20261210-220526_00001_20261210220537.pcapng"
+port = 22000
+frames = [1533, 234734]
+records = 4964
+client_records = 647
+flags = { "0" = [10, 11707, 86560], "1" = [30, 4176, 215504] }
+entries = { UnitMonster = [52, 2226, 233986], UnitNpc = [16, 2226, 72275], UnitPlayer = [8, 2226, 209801] }
+
+[stream.counts]
+"c2s 0x06" = [8, 11883, 84617]
+"c2s 0x18/0x00" = [10, 11698, 86549]
+"c2s 0x18/0x01" = [29, 4167, 91186]
+"c2s 0x19" = [16, 2773, 101037]
+"s2c 0x06" = [8, 11891, 84628]
+"s2c 0x08/0x00" = [1, 1997, 1997]
+"s2c 0x08/0x01" = [22, 1990, 101070]
+"s2c 0x08/0x03" = [7, 7107, 121505]
+"s2c 0x09" = [3, 3848, 20645]
+"s2c 0x11" = [7, 7107, 121505]
+"s2c 0x12" = [10, 1997, 1997]
+"s2c 0x13/0x02" = [20, 1997, 121353]
+"s2c 0x15/0x02" = [8, 11891, 84628]
+"s2c 0x18" = [40, 4176, 215504]
+"s2c 0x19" = [8, 5719, 101041]
+"s2c 0x20" = [16, 2788, 101045]
+"s2c 0x23" = [8, 5729, 101045]
+"s2c 0x29/0x02" = [8, 2272, 12627]
+"s2c 0x31/0x01" = [1, 2037, 2037]
+"s2c 0x34/0x00" = [8, 11891, 84628]
+"s2c 0x38/0x01" = [1, 193109, 193109]
+
+[[stream]]
+tag = "S3-D"
+capture = "captures/proxy-20261210-220526_00001_20261210220537.pcapng"
+port = 27000
+frames = [243418, 412627]
+records = 6977
+client_records = 746
+flags = { "0" = [1, 400597, 400597], "1" = [109, 258479, 410970], "3" = [4, 336393, 400603] }
+entries = { UnitMonster = [20, 359137, 410720], UnitNpc = [8, 268190, 358526], UnitPet = [6, 268190, 359754], UnitPlayer = [165, 259370, 410419] }
+
+[stream.counts]
+"c2s 0x18/0x00" = [1, 400589, 400589]
+"c2s 0x18/0x01" = [16, 264782, 410969]
+"c2s 0x18/0x03" = [1, 400596, 400596]
+"c2s 0x19" = [16, 302594, 409800]
+"s2c 0x08/0x00" = [1, 255375, 255375]
+"s2c 0x08/0x01" = [36, 255369, 411178]
+"s2c 0x08/0x03" = [8, 304825, 410685]
+"s2c 0x09" = [14, 267548, 341021]
+"s2c 0x11" = [8, 304825, 410685]
+"s2c 0x12" = [19, 255375, 384692]
+"s2c 0x13/0x02" = [26, 255375, 410685]
+"s2c 0x14" = [2, 264038, 401199]
+"s2c 0x15/0x02" = [1, 401199, 401199]
+"s2c 0x18" = [114, 258479, 410970]
+"s2c 0x19" = [32, 264038, 409801]
+"s2c 0x20" = [16, 302604, 409806]
+"s2c 0x23" = [35, 266423, 409806]
+"s2c 0x29/0x02" = [51, 258611, 384955]
+"s2c 0x31/0x01" = [1, 258395, 258395]
+"s2c 0x34/0x00" = [2, 384692, 401199]

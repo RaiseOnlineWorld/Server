@@ -1,0 +1,61 @@
+# COMMENT ON TABLE content.character_new_value: server: new; start values of a new character per nation and class (K98 O-2, K101), never written by the import
+target = "content.character_new_value"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart: the client never sees how the server initialises a character; start template of K98 (O-2), table design approved by K101; idea from HDKO:create_new_char_value (inspiration only, K40)"
+origin = "none"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+note = "part of the primary key; nation of the new character"
+
+[[column]]
+target = "character_class"
+ty = "integer"
+enum = "CharacterClass"
+note = "part of the primary key; class as the client sends it in create-character (0-3)"
+
+[[column]]
+target = "gold"
+ty = "bigint"
+note = "written on every new character (game.character.gold); N-16"
+
+[[column]]
+target = "bank_money"
+ty = "bigint"
+note = "added to game.account.bank_money only when the account creates its first character ever, deleted characters count (K101); N-16"
+
+[[column]]
+target = "loyalty"
+ty = "bigint"
+note = "written on every new character (game.character.loyalty); N-16"
+
+[[column]]
+target = "loyalty_monthly"
+ty = "bigint"
+note = "written on every new character (game.character.loyalty_monthly); N-16"
+
+[[column]]
+target = "action_points"
+ty = "integer"
+note = "written on every new character (game.character.action_points)"
+
+[[column]]
+target = "premium_type"
+ty = "smallint"
+enum = "EPremiumType"
+note = "premium granted to the account on its first character ever (K101); 0 = none. Refused at boot when non-zero until account premium exists (K101)"
+
+[[column]]
+target = "premium_hours"
+ty = "integer"
+unit = "hours"
+note = "lifetime of the granted premium from the creation; 0 exactly when premium_type is 0"
+
+[[column]]
+target = "clan_id"
+ty = "integer"
+nullable = true
+note = "clan the new character joins; NULL = none. Refused at boot when set until clans exist (Phase 6, K101)"

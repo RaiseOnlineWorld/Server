@@ -1,0 +1,457 @@
+target = "content.item"
+kind = "imported"
+status = "verified"
+basis = "client RAM table read from a full memory dump of build 2026-12-04 (ram-table-extraction); identical to the 19 live_ram_ITEMEXT_n files in all 12327 common rows and to the 24 pcache rows of ITEMEXT_31"
+key = ["item_id"]
+
+[[source]]
+file = "dump_ram_ITEMEXT_*.jsonl"
+table = "ITEMEXT_0"
+
+[[column]]
+target = "item_id"
+source = "Num"
+ty = "integer"
+note = "concrete item id: the id in inventories, shops, drops, quests and on the wire"
+
+[[column]]
+target = "extension_number"
+source = "Ext"
+ty = "integer"
+note = "number of the ITEMEXT_n table the row came from; equals item_base.extension_number of the base"
+
+[[column]]
+target = "name"
+source = "strName"
+ty = "text"
+note = "item name with the upgrade level, e.g. \"Basic Knife (+1)\""
+
+[[column]]
+target = "description"
+source = "strDesc"
+ty = "text"
+note = "item description"
+
+[[column]]
+target = "icon_id"
+source = "IconID"
+ty = "integer"
+note = "client icon number"
+
+[[column]]
+target = "kind"
+source = "Kind"
+ty = "integer"
+note = "item kind; EItemClass where the value exists there (11 dagger, 21 sword, 91 earring, 97 potion, 98 scroll, 210/220/230/240 armor per class); 20 values are not in that enum, so no enum is bound"
+
+[[column]]
+target = "slot"
+source = "Slot"
+ty = "integer"
+status = "observed"
+basis = "334 worn items of other players (TCP 0x03) give the equipment slot for 34 of the 39 codes"
+note = "equip position code; NOT EquipmentType. Observed mapping to equipment slots in section 4 of this document"
+
+[[column]]
+target = "race"
+source = "Race"
+ty = "integer"
+status = "observed"
+basis = "17 values 10..26 against the 17 ClassRace members 0..16; the (Female)/(Male) names of the costume rows agree"
+note = "0 = any; 10..26 = ClassRace value + 10 (12 = Human_Rogue_Female, 13 = Human_Rogue_Male)"
+
+[[column]]
+target = "class"
+source = "Class"
+ty = "integer"
+note = "class that may use the item; 0 = any; other values are ClassType (0 is not a ClassType member, so no enum is bound)"
+
+[[column]]
+target = "damage"
+source = "Damage"
+ty = "integer"
+note = "attack power"
+
+[[column]]
+target = "delay"
+source = "Delay"
+ty = "integer"
+unit = "unresolved"
+note = "attack delay; one value per weapon kind (dagger 109, sword 114, staff 200) except kinds 22, 31, 42 and one test row of kind 11"
+
+[[column]]
+target = "range"
+source = "Range"
+ty = "integer"
+note = "attack range; mostly one value per weapon kind (dagger 10, spear 25), several for kinds 32, 42 and bows (320 to 420); length unit not proven"
+
+[[column]]
+target = "weight"
+source = "Weight"
+ty = "integer"
+note = "carried weight, same scale as the 0x12 weight packet (scale not proven)"
+
+[[column]]
+target = "duration"
+source = "Duration"
+ty = "integer"
+unit = "unresolved"
+note = "maximum of game.item_instance.duration: durability of gear, number of uses of scrolls and potion packs, hours of time-limited bags and costumes"
+
+[[column]]
+target = "buy_price"
+source = "BuyPrice"
+ty = "bigint"
+note = "price in coins when bought from an NPC"
+
+[[column]]
+target = "sell_price"
+source = "SellPrice"
+ty = "bigint"
+status = "guessed"
+basis = "values are 0, 1 or 2 only; a flag or an unused column"
+note = "0 in 27663 rows; the real sell price is not this column"
+
+[[column]]
+target = "defense"
+source = "Ac"
+ty = "integer"
+note = "physical defense"
+
+[[column]]
+target = "countable"
+source = "Countable"
+ty = "integer"
+note = "0 = single item, 1 = stackable, 2 = currency or point pseudo item (Coin, EXP, Battle Point; 12 rows)"
+
+[[column]]
+target = "effect1"
+source = "Effect1"
+ty = "integer"
+status = "guessed"
+basis = "1401 further values resolve to neither; which rule selects the meaning is not proven"
+note = "magic_id (content.magic) for usable items (469 rows), otherwise mostly an item id (11235 rows, e.g. the original of a regenerated item)"
+
+[[column]]
+target = "effect2"
+source = "Effect2"
+ty = "integer"
+status = "guessed"
+basis = "-355..40000 as small numbers on gear, item ids in 128 costume rows"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "required_level"
+source = "ReqLevel"
+ty = "integer"
+note = "minimum character level"
+
+[[column]]
+target = "required_maximum_level"
+source = "ReqLevelMax"
+ty = "integer"
+note = "maximum character level"
+
+[[column]]
+target = "required_rank"
+source = "ReqRank"
+ty = "integer"
+note = "required rank; not used (1 row)"
+
+[[column]]
+target = "required_title"
+source = "ReqTitle"
+ty = "integer"
+note = "required title; not used (1 row)"
+
+[[column]]
+target = "required_strength"
+source = "ReqStr"
+ty = "integer"
+note = "required strength"
+
+[[column]]
+target = "required_stamina"
+source = "ReqSta"
+ty = "integer"
+note = "required stamina"
+
+[[column]]
+target = "required_dexterity"
+source = "ReqDex"
+ty = "integer"
+note = "required dexterity"
+
+[[column]]
+target = "required_intelligence"
+source = "ReqIntel"
+ty = "integer"
+note = "required intelligence"
+
+[[column]]
+target = "required_charisma"
+source = "ReqCha"
+ty = "integer"
+note = "required charisma"
+
+[[column]]
+target = "selling_group"
+source = "SellingGroup"
+ty = "integer"
+status = "guessed"
+basis = "values 0, 4, 203, 253, 254, 255; only 253..255 also occur as SELLINGITEM.SellingGroup"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "item_type"
+source = "ItemType"
+ty = "integer"
+status = "guessed"
+basis = "0 common or usable, 1 and 4 unique and jewelry, 5 upgradeable gear, 8, 20 gathering tools; no client enum fits"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "hit_rate"
+source = "Hitrate"
+ty = "integer"
+unit = "unresolved"
+note = "hit rate"
+
+[[column]]
+target = "evasion_rate"
+source = "Evasionrate"
+ty = "integer"
+unit = "unresolved"
+note = "evasion rate; not used (1 row)"
+
+[[column]]
+target = "dagger_defense"
+source = "DaggerAc"
+ty = "integer"
+note = "defense against daggers"
+
+[[column]]
+target = "sword_defense"
+source = "SwordAc"
+ty = "integer"
+note = "defense against swords"
+
+[[column]]
+target = "mace_defense"
+source = "MaceAc"
+ty = "integer"
+note = "defense against maces"
+
+[[column]]
+target = "axe_defense"
+source = "AxeAc"
+ty = "integer"
+note = "defense against axes"
+
+[[column]]
+target = "spear_defense"
+source = "SpearAc"
+ty = "integer"
+note = "defense against spears"
+
+[[column]]
+target = "bow_defense"
+source = "BowAc"
+ty = "integer"
+note = "defense against bows"
+
+[[column]]
+target = "jamadar_defense"
+source = "JamadarAC"
+ty = "integer"
+note = "defense against jamadars; not used (1 row)"
+
+[[column]]
+target = "fire_damage"
+source = "FireDamage"
+ty = "integer"
+note = "added fire damage"
+
+[[column]]
+target = "ice_damage"
+source = "IceDamage"
+ty = "integer"
+note = "added ice damage"
+
+[[column]]
+target = "lightning_damage"
+source = "LightningDamage"
+ty = "integer"
+note = "added lightning damage"
+
+[[column]]
+target = "poison_damage"
+source = "PoisonDamage"
+ty = "integer"
+note = "added poison damage"
+
+[[column]]
+target = "health_drain"
+source = "HPDrain"
+ty = "integer"
+unit = "unresolved"
+note = "HP drained from the target on a hit"
+
+[[column]]
+target = "mana_damage"
+source = "MPDamage"
+ty = "integer"
+unit = "unresolved"
+note = "MP burned on the target on a hit"
+
+[[column]]
+target = "mana_drain"
+source = "MPDrain"
+ty = "integer"
+unit = "unresolved"
+note = "MP drained from the target on a hit"
+
+[[column]]
+target = "mirror_damage"
+source = "MirrorDamage"
+ty = "integer"
+unit = "unresolved"
+note = "damage reflected to the attacker"
+
+[[column]]
+target = "drop_rate"
+source = "Droprate"
+ty = "integer"
+status = "guessed"
+basis = "0 or 1 only, so not a rate"
+note = "meaning not shown by the sources; values are the source values (open question)"
+
+[[column]]
+target = "strength_bonus"
+source = "StrB"
+ty = "integer"
+note = "strength bonus"
+
+[[column]]
+target = "stamina_bonus"
+source = "StaB"
+ty = "integer"
+note = "stamina bonus"
+
+[[column]]
+target = "dexterity_bonus"
+source = "DexB"
+ty = "integer"
+note = "dexterity bonus"
+
+[[column]]
+target = "intelligence_bonus"
+source = "IntelB"
+ty = "integer"
+note = "intelligence bonus"
+
+[[column]]
+target = "charisma_bonus"
+source = "ChaB"
+ty = "integer"
+note = "charisma bonus"
+
+[[column]]
+target = "maximum_health_bonus"
+source = "MaxHpB"
+ty = "integer"
+note = "maximum HP bonus"
+
+[[column]]
+target = "maximum_mana_bonus"
+source = "MaxMpB"
+ty = "integer"
+note = "maximum MP bonus"
+
+[[column]]
+target = "fire_resistance"
+source = "FireR"
+ty = "integer"
+note = "fire resistance"
+
+[[column]]
+target = "cold_resistance"
+source = "ColdR"
+ty = "integer"
+note = "ice resistance"
+
+[[column]]
+target = "lightning_resistance"
+source = "LightningR"
+ty = "integer"
+note = "lightning resistance"
+
+[[column]]
+target = "magic_resistance"
+source = "MagicR"
+ty = "integer"
+note = "magic resistance"
+
+[[column]]
+target = "poison_resistance"
+source = "PoisonR"
+ty = "integer"
+note = "poison resistance"
+
+[[column]]
+target = "curse_resistance"
+source = "CurseR"
+ty = "integer"
+note = "curse resistance"
+
+[[column]]
+target = "item_class"
+source = "ItemClass"
+ty = "integer"
+enum = "EItemClassQuality"
+note = "quality class (common, rare, epic, unique, legendary, mythic, ancient)"
+
+[[column]]
+target = "set_number"
+source = "ItemSetID"
+ty = "integer"
+note = "set number used to build content.item_set.item_set_id; 0 = no set; not a foreign key"
+
+[[column]]
+target = "given_item_flag"
+source = "GiveItem"
+ty = "integer"
+enum = "ItemFlag"
+status = "observed"
+basis = "all 9 values are ItemFlag members; 18 of 23 observed items with a value carry that flag (or its sealed form +100), 3 of the others are stacks"
+note = "item flag a new item receives; 0 = none"
+
+[[column]]
+target = "gear_score_warrior"
+source = "GearScoreWarrior"
+ty = "integer"
+note = "gear score for a warrior"
+
+[[column]]
+target = "gear_score_rogue"
+source = "GearScoreRogue"
+ty = "integer"
+note = "gear score for a rogue"
+
+[[column]]
+target = "gear_score_mage"
+source = "GearScoreMage"
+ty = "integer"
+note = "gear score for a mage"
+
+[[column]]
+target = "gear_score_priest"
+source = "GearScorePriest"
+ty = "integer"
+note = "gear score for a priest"
+
+[[column]]
+target = "set_extra_number"
+source = "ItemSetExtraID"
+ty = "integer"
+note = "set number used to build content.item_set_extra.item_set_extra_id; 0 = none; not a foreign key"

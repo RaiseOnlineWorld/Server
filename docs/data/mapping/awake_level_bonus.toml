@@ -1,0 +1,44 @@
+target = "content.awake_level_bonus"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/Gameplay/DT_PlayerAwakening, arrays BonusData and the four class arrays (struct BonusKeyValue, SDK)"
+key = ["awake_level", "bonus_list", "position"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/Gameplay/DT_PlayerAwakening", row_struct = "CharacterAwakeLevelDT", array = "CharacterAwakeData.BonusData|CharacterAwakeData.WarriorBonusData|CharacterAwakeData.RogueBonusData|CharacterAwakeData.MageBonusData|CharacterAwakeData.PriestBonusData", parent = "CharacterAwakeData.AwakeCharacterLevel", enum_fields = "[].BonusType", child = "CharacterAwakeData.RequiredItemList", drop = "DescriptionText|CharacterAwakeData.MainCharacterLevel|CharacterAwakeData.NeedMaxXP|CharacterAwakeData.IsActive|CharacterAwakeData.IsResetQuest=columns of the parent table content.awake_level" }
+
+[[source.ignored]]
+source = "_row"
+reason = "parent row key; the child refers to the parent by awake_level"
+
+[[column]]
+target = "awake_level"
+source = "^CharacterAwakeData.AwakeCharacterLevel"
+ty = "integer"
+
+[[column]]
+target = "bonus_list"
+source = "_array"
+ty = "text"
+note = "struct member path: CharacterAwakeData.BonusData (all classes) or CharacterAwakeData.WarriorBonusData / RogueBonusData / MageBonusData / PriestBonusData"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "integer"
+
+[[column]]
+target = "bonus_type"
+source = "BonusType"
+ty = "smallint"
+enum = "ERuinType"
+note = "EnumProperty (uint8)"
+
+[[column]]
+target = "bonus_value"
+source = "BonusValue"
+ty = "integer"
+note = "1..50; unit depends on bonus_type (resistance, stat points, ...)"

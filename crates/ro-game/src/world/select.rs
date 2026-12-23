@@ -1,0 +1,249 @@
+//! Login sessions and character selection: drawing credentials, opening sessions, the selection
+//! and its character load, and dropping an account's old player (single active session).
+
+use super::channels::ChannelNo;
+use super::credential::CredentialKind;
+use super::credential::{Ticket, new_session_key};
+use super::routing::Selection;
+use super::session::SessionAccount;
+use super::{DRAW_ATTEMPTS, Loaded, World, WorldError};
+use crate::instance::{InstanceId, InstanceInput, LeaveReason};
+use rand::CryptoRng;
+use ro_db::{CharacterRepo, CharacterRow, DbError};
+use ro_util::credential::SessionKey;
+use ro_util::{AccountId, CharacterId, ZoneId};
+use std::sync::Arc;
+use std::time::Instant;
+use tokio::sync::oneshot;
+
+impl<C: CharacterRepo + 'static> World<C> {
+    /// Draws a credential value that `taken` does not know.
+    pub(super) fn draw<T>(
+        &mut self,
+        kind: CredentialKind,
+        draw: impl Fn(&mut dyn CryptoRng) -> T,
+        taken: impl Fn(&Self, &T) -> bool,
+    ) -> Result<T, WorldError> {
+        for _ in 0..DRAW_ATTEMPTS {
+            let value = draw(self.rng.as_mut());
+            if !taken(self, &value) {
+                return Ok(value);
+            }
+        }
+        tracing::error!(
+            kind = kind.as_str(),
+            "the RNG repeated live credential values"
+        );
+        Err(WorldError::CredentialCollision { kind })
+    }
+
+    pub(super) fn open_session(
+        &mut self,
+        account: SessionAccount,
+        now: Instant,
+    ) -> Result<SessionKey, WorldError> {
+        let key = self.draw(CredentialKind::SessionKey, new_session_key, |w, k| {
+            w.sessions.contains(k) || w.tickets.contains(k, now)
+        })?;
+        let account_id = account.id;
+        if let Some(old) = self.sessions.open(account, key.clone(), now) {
+            self.tickets.remove(&old);
+            // The old session's zone transfer cannot be completed with the new key (review M-3).
+            self.teleport_hashes.remove_account(account_id);
+            tracing::info!(account_id = account_id.0, old = %old, "session replaced by a new login");
+        }
+        tracing::info!(account_id = account_id.0, session = %key, "session opened");
+        Ok(key)
+    }
+
+    /// Checks the session, then loads the character outside World's loop.
+    pub(super) fn select(
+        &mut self,
+        account: AccountId,
+        key: SessionKey,
+        character: CharacterId,
+        reply: oneshot::Sender<Result<Selection, WorldError>>,
+        now: Instant,
+    ) {
+        if !self.session_of(&key, account, now) {
+            tracing::info!(account_id = account.0, session = %key, "select refused: not a live session of the account");
+            let _ = reply.send(Err(WorldError::CredentialRejected {
+                kind: CredentialKind::SessionKey,
+            }));
+            return;
+        }
+        let repo = Arc::clone(&self.characters);
+        let loads = self.loads_tx.clone();
+        tokio::spawn(async move {
+            let row = repo.load(character).await;
+            let loaded = Loaded::Select {
+                account,
+                key,
+                character,
+                row: Box::new(row),
+                reply,
+            };
+            // World is gone only at shutdown; the reply is dropped with the message.
+            let _ = loads.send(loaded).await;
+        });
+    }
+
+    pub(super) fn session_of(&self, key: &SessionKey, account: AccountId, now: Instant) -> bool {
+        self.sessions
+            .account(key, now)
+            .is_some_and(|a| a.id == account)
+    }
+
+    /// Seats taken in an instance for a selection of `account`: reserved by live tickets, held by
+    /// admissions in progress and by admitted players. The account's own admission and player do
+    /// not count: the selection replaces them, so a replaced player (for example one whose client
+    /// crashed) never locks its own account out of a full channel.
+    pub(super) fn taken_for(&self, account: AccountId, instance: InstanceId, now: Instant) -> u32 {
+        let reserved = self
+            .tickets
+            .count_for(instance, now)
+            .saturating_add(self.teleport_hashes.count_for(instance, now));
+        let joining = self
+            .joining
+            .iter()
+            .filter(|(a, j)| **a != account && j.ticket.instance == instance)
+            .count();
+        let playing = self
+            .in_game
+            .iter()
+            .filter(|(a, p)| **a != account && p.instance == instance)
+            .count();
+        let total = reserved.saturating_add(joining).saturating_add(playing);
+        u32::try_from(total).unwrap_or(u32::MAX)
+    }
+
+    pub(super) fn on_loaded(&mut self, loaded: Loaded) {
+        let now = self.maintain();
+        match loaded {
+            Loaded::Select {
+                account,
+                key,
+                character,
+                row,
+                reply,
+            } => {
+                let result = self.finish_select(account, &key, character, *row, now);
+                let _ = reply.send(result);
+            }
+            Loaded::Join {
+                account,
+                admission,
+                entry,
+            } => {
+                if self.identities.take_stale(account, admission) {
+                    // An identity write overlapped the load: the row is read again (review m-A).
+                    self.reload_join(account, admission);
+                } else {
+                    self.finish_join(account, admission, *entry, now);
+                }
+            }
+            Loaded::Identity {
+                change,
+                result,
+                reply,
+            } => self.finish_identity(&change, result, reply),
+        }
+    }
+
+    fn finish_select(
+        &mut self,
+        account: AccountId,
+        key: &SessionKey,
+        character: CharacterId,
+        row: Result<Option<CharacterRow>, DbError>,
+        now: Instant,
+    ) -> Result<Selection, WorldError> {
+        // The session may have ended while the row was loading.
+        let session = self
+            .sessions
+            .account(key, now)
+            .filter(|a| a.id == account)
+            .cloned()
+            .ok_or(WorldError::CredentialRejected {
+                kind: CredentialKind::SessionKey,
+            })?;
+        let row = row?
+            .filter(|r| r.account == account)
+            .ok_or(WorldError::CharacterNotOwned(character))?;
+        // From here on this selection replaces the session's previous ticket and its seat, also
+        // when it is refused below; a zone transfer's unused TeleportHash goes with it.
+        self.tickets.remove(key);
+        self.teleport_hashes.remove_account(account);
+        let zone = ZoneId(row.zone_id);
+        if !self.registry.hosts(zone) {
+            return Err(WorldError::ZoneNotServed { zone });
+        }
+        // K127 (K121 U-4): the channel the character was last on, if it is open and has a seat
+        let stored = row.channel.and_then(ChannelNo::new);
+        let (instance, zone_endpoint, channel) = self
+            .registry
+            .pick(zone, stored, |id| self.taken_for(account, id, now))
+            .map(|r| (r.handle.id, r.endpoint, r.key().channel))
+            .ok_or(WorldError::ChannelsFull { zone })?;
+        self.drop_old_player(account);
+        self.tickets.insert(
+            key.clone(),
+            Ticket {
+                account: session,
+                character,
+                instance,
+                admission: None,
+            },
+            now,
+        );
+        tracing::info!(
+            account_id = account.0,
+            character_id = character.0,
+            instance_id = instance.0,
+            "character selected; seat reserved"
+        );
+        Ok(Selection {
+            instance,
+            zone_endpoint,
+            zone,
+            channel,
+        })
+    }
+
+    /// If the account has a player in a running instance, tells the instance to drop it. Sent on
+    /// every replacing attempt (the instance ignores a leave for a player it no longer has); a
+    /// player of an instance that has ended is left to that instance's shutdown, which reports its
+    /// final save.
+    pub(super) fn drop_old_player(&self, account: AccountId) {
+        let Some(player) = self.in_game.get(&account) else {
+            return;
+        };
+        let Some(registered) = self.registry.get(player.instance) else {
+            tracing::info!(
+                account_id = account.0,
+                instance_id = player.instance.0,
+                "previous player's instance has ended; waiting for its final save"
+            );
+            return;
+        };
+        let tx = registered.handle.tx.clone();
+        let character = player.character;
+        tracing::info!(
+            account_id = account.0,
+            character_id = character.0,
+            instance_id = player.instance.0,
+            admission = player.admission.get(),
+            "single active session: dropping the previous player"
+        );
+        let admission = player.admission;
+        tokio::spawn(async move {
+            let leave = InstanceInput::PlayerLeave {
+                character,
+                admission,
+                reason: LeaveReason::Replaced,
+            };
+            // A closed queue means the instance has ended; its closure report decides the rest.
+            let _ = tx.send(leave).await;
+        });
+    }
+}

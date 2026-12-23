@@ -1,0 +1,10 @@
+# The actor of a summoned pet (Phase 4 Task 13, G-P4-83). It owns no replicated property: its class net
+# cache and its RepLayout are those of BP_NPC_Base_C (classes/bp_npc_base_c.toml), whose rep struct
+# writes its state; the record here names the archetype. Maintained by hand.
+
+[[class]]
+name = "Pet_C"
+path = "/Game/MMO/AI/Pet/Pet.Pet_C"
+phase = 4
+source = "prototype data/replication-inventory-summary.jsonl: Pet_C, super BP_NPC_Base_C, 46 replicated properties, the last ones SpawnSSid and IsNpcSleep of BP_NPC_Base_C, none of its own; 40 dynamic opens and 40 list entries of other players' pets in the official captures S2, S3-D, D6A-L, D6B-L2, phase3-official-20261212-173003 and phase3-anvil-20261212-203244 (docs/phase-4/re-mount-pet.md section 24): every archetype export Default__Pet_C carries the checksum of BP_NPC_Base_C and every tape reads to its end with that class's handles"
+status = "verified"

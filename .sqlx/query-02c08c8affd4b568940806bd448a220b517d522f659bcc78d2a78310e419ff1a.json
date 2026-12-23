@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id, effect_type, copied_from_magic_id FROM content.magic_effect_row_copy ORDER BY magic_id, effect_type",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_effect_row_copy",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "effect_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.magic_effect_row_copy",
+            "name": "effect_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "copied_from_magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_effect_row_copy",
+            "name": "copied_from_magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "02c08c8affd4b568940806bd448a220b517d522f659bcc78d2a78310e419ff1a"
+}

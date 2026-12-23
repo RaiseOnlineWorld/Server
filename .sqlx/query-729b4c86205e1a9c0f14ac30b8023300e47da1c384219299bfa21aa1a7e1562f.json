@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET cash = cash - $2 WHERE account_id = $1 AND cash >= $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "729b4c86205e1a9c0f14ac30b8023300e47da1c384219299bfa21aa1a7e1562f"
+}

@@ -1,0 +1,62 @@
+target = "content.dismantle_rule"
+kind = "imported"
+status = "verified"
+basis = "9 DismantleExchangeAsset data assets (/Game/MMO/Dismantle/SingleDismantle/*) exported read-only from the paks, all listed active in DT_DismantleGroups; SDK DismantleExchangeAsset"
+key = ["dismantle_asset"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "DismantleExchangeAsset", fields = "bIsActive=true|GiveAllReward=false|EquipType=0|NeedWeight=0|SuccesTime=1|OwnerItemClass=0|LoseGold=0", enum_fields = "EquipType", drop = "Description=client UI text", child = "RewardItemArray" }
+
+[[column]]
+target = "dismantle_asset"
+source = "_asset"
+ty = "text"
+note = "object path; the client sends it in Server_RunDismantle"
+
+[[column]]
+target = "is_active"
+source = "bIsActive"
+ty = "boolean"
+note = "rule usable; absent in all 9 = native default true (memory dump)"
+
+[[column]]
+target = "is_give_all_reward"
+source = "GiveAllReward"
+ty = "boolean"
+note = "give every reward instead of one (absent in all 9)"
+
+[[column]]
+target = "equip_type"
+source = "EquipType"
+ty = "smallint"
+enum = "EDismantleEquipType"
+note = "Weapon, Armor or Accessory (3 each)"
+
+[[column]]
+target = "required_weight"
+source = "NeedWeight"
+ty = "integer"
+note = "free carrying weight needed (3..5)"
+
+[[column]]
+target = "success_time"
+source = "SuccesTime"
+ty = "real"
+unit = "unresolved"
+note = "dismantling time; absent in all 9 = native default 1.0 (memory dump)"
+
+[[column]]
+target = "owner_item_class"
+source = "OwnerItemClass"
+ty = "smallint"
+enum = "EItemClassQuality"
+note = "quality of the dismantled item: 2 Rare, 3 Epic, 33 Unique armor/weapon, 34 Unique jewellery; matches the asset names in all 9"
+
+[[column]]
+target = "lose_gold"
+source = "LoseGold"
+ty = "bigint"
+note = "gold taken (1,200 .. 180,000)"

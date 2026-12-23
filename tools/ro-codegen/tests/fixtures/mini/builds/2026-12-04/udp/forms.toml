@@ -1,0 +1,25 @@
+[[class]]
+name = "FormsActor_C"
+checksum = 0x01020304
+net_field_count = 8
+source = "fixture: wire forms"
+status = "verified"
+fields = [
+    { name = "Level", handle = 1 },
+    { name = "ReplicatedMovement", handle = 2 },
+    { name = "RootMotion", handle = 3 },
+]
+
+[[rpc]]
+class = "FormsActor_C"
+name = "ClientAllForms"
+index = 4
+source = "fixture: wire forms"
+status = "verified"
+
+[[rpc]]
+class = "FormsActor_C"
+name = "ClientMove"
+index = 5
+source = "fixture: wire forms"
+status = "verified"

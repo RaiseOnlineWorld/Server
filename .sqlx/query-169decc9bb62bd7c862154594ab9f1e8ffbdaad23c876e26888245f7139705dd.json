@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, slot_object_name, position_x, position_y, position_z, radius FROM content.spawn_point_location ORDER BY level_path, slot_object_name, location_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "slot_object_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "slot_object_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "position_x",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "position_y",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position_z",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "radius",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_location",
+            "name": "radius"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "169decc9bb62bd7c862154594ab9f1e8ffbdaad23c876e26888245f7139705dd"
+}

@@ -1,0 +1,71 @@
+target = "content.npc_agree_spawn"
+kind = "imported"
+status = "verified"
+basis = "data/database/monster-info.jsonl: MonsterInfoDb DataTable (row struct MonsterStructe) from the client paks, 1104 rows = 1104 in the live client (authoritative-source-map 9c)"
+key = ["row_name", "turn_index", "mode_index", "spawn_index"]
+
+[[source]]
+file = "data/database/monster-info.jsonl"
+no_table_reason = "MonsterInfoDb DataTable (pak), flattened by the Node peer; not a client schema table"
+extractor = "monster_info"
+params = { part = "npc_agree_spawn" }
+
+[[column]]
+target = "row_name"
+source = "RowName"
+ty = "text"
+
+[[column]]
+target = "npc_id"
+source = "NpcId"
+ty = "integer"
+
+[[column]]
+target = "turn_index"
+source = "TurnIndex"
+ty = "smallint"
+
+[[column]]
+target = "mode_index"
+source = "ModeIndex"
+ty = "smallint"
+
+[[column]]
+target = "spawn_index"
+source = "SpawnIndex"
+ty = "smallint"
+
+[[column]]
+target = "lifetime"
+source = "Lifetime"
+ty = "real"
+unit = "unresolved"
+
+[[column]]
+target = "random_rate"
+source = "RandomPercent"
+ty = "real"
+unit = "unresolved"
+status = "guessed"
+basis = "scale unresolved (1000 = 100 %?)"
+
+[[column]]
+target = "spawn_monster_count"
+source = "SpawnMonsterCount"
+ty = "integer"
+
+[[column]]
+target = "spawn_npc_id"
+source = "SpawnMonsterID"
+ty = "integer"
+
+[[column]]
+target = "spawn_radius"
+source = "SpawnRadius"
+ty = "integer"
+
+[[column]]
+target = "wait_time"
+source = "WaitTime"
+ty = "real"
+unit = "unresolved"

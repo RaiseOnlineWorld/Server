@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.cash_shop_order\n             (account_id, character_id, cash_shop_product_id, price, currency, ordered_at,\n              recipient_account_id, recipient_character_id, gift_message, gifted_at)\n         VALUES ($1, $2, $3, $4, $5, TIMESTAMPTZ 'epoch' + $6::bigint * INTERVAL '1 microsecond',\n                 $7, $8, $9,\n                 CASE WHEN $7::bigint IS NOT NULL\n                      THEN TIMESTAMPTZ 'epoch' + $6::bigint * INTERVAL '1 microsecond' END)\n         RETURNING cash_shop_order_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cash_shop_order_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.cash_shop_order",
+            "name": "cash_shop_order_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8584ae23f9ec31054c88c1ef334a3bf55ed181192b576e9d19489bd5221c9d4a"
+}

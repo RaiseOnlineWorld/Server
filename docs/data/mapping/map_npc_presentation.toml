@@ -1,0 +1,56 @@
+target = "content.map_npc_presentation"
+kind = "imported"
+status = "verified"
+basis = "the instance values of the placed NPC_C actors in the client levels (level export); the opens of the recording of 2026-12-22 carry the same windows, texts and tutorial flags for the same NPC ids (docs/phase-4/build-17-report.md section 4)"
+key = ["level_path", "actor_name"]
+
+[[source]]
+file = "data/levels/level-actors.jsonl"
+no_table_reason = "actors placed in the client levels (.umap in the paks)"
+extractor = "level_actor"
+params = { part = "npc_presentation" }
+
+[[column]]
+target = "level_path"
+source = "LevelPath"
+ty = "text"
+
+[[column]]
+target = "actor_name"
+source = "ActorName"
+ty = "text"
+
+[[column]]
+target = "window_path"
+source = "NpcWidget"
+ty = "text"
+nullable = true
+note = "asset path of the window class the NPC opens (soft class); NULL = none"
+
+[[column]]
+target = "nation"
+source = "NpcNation"
+ty = "smallint"
+nullable = true
+enum = "Nation"
+note = "NULL = Nation::ALL, the class default"
+
+[[column]]
+target = "description_key"
+source = "NpcDescriptionMsg.Key"
+ty = "text"
+nullable = true
+note = "localization key of the description, new with every build that saves the level again; NULL = no description"
+
+[[column]]
+target = "description"
+source = "NpcDescriptionMsg.SourceString"
+ty = "text"
+nullable = true
+note = "source text of the description; OYUNCUADI in it is replaced by the client"
+
+[[column]]
+target = "is_tutorial"
+source = "isTutorialNpc"
+ty = "boolean"
+note = "class default false"

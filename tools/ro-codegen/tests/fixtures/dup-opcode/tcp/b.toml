@@ -1,0 +1,6 @@
+[[opcode]]
+id = 0x12
+name = "from_b"
+group = "system"
+source = "fixture"
+status = "verified"

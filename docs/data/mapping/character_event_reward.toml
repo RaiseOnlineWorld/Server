@@ -1,0 +1,39 @@
+target = "game.character_event_reward"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new. Rise gives event rewards at the end of a run (EVENTGIFTS_STATUS Win/Lose/DrawRewards and _Group1..5, Event_Calendar_RewardInfo, LevelBasedGift, GearScoreBasedGift); none of the 359 client-to-server RPCs claims an event reward, so there is no claim state in Rise. The server needs a grant record so a reward is given exactly once (crash, restart, reconnect)"
+origin = "none (no Rise struct; exactly-once grant record)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "Character (foreign key to game.character, 14a): event participation and rewards are per character (game.character_event_room, 14h)"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+note = "Run that ended (foreign key to game.event_run, 14h); the run carries the event, its calendar time and the winner"
+
+[[column]]
+target = "team_number"
+ty = "smallint"
+nullable = true
+original = "TeamNumber"
+note = "team of the character in the run (copy of game.character_event_room.team_number at the end); NULL for events without teams"
+
+[[column]]
+target = "placement"
+ty = "integer"
+nullable = true
+note = "achieved place (1 = first) that selected the rank-range rewards (content.event_completion_reward and content.event_calendar_reward_server_setting minimum_rank / maximum_rank); NULL when the event has no ranking"
+
+[[column]]
+target = "reward_group"
+ty = "smallint"
+nullable = true
+note = "level or gear score group the reward was taken from (Rise: WinRewards_Group1..5, LevelBasedGift, GearScoreBasedGift); NULL = no grouping"
+
+[[column]]
+target = "granted_at"
+ty = "timestamptz"
+note = "when the items were put into the inventory or mail; written in the same transaction as the items (spec 11.4 lock-then-commit)"

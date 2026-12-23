@@ -1,0 +1,8 @@
+# Base record of a class the server names by path: the anvil of ShowAnvilFx (Phase 4 Task 11b). Maintained by hand.
+
+[[class]]
+name = "Bp_Anvil_C"
+path = "/Game/MMO/Blueprints/AnvilActor/Bp_Anvil.Bp_Anvil_C"
+phase = 4
+source = "cooked Blueprint /Game/MMO/Blueprints/AnvilActor/Bp_Anvil (super Actor; docs/phase-4/RE.md P4-RE-11): a placed level actor the server never opens; ShowAnvilFx names it by its path under the persistent level. DorionAnvil_C is a subclass with cosmetic parts only. It adds no replicated property: its checksum is that of every class with the properties of AActor alone (MMOGame_C, MMOHud_C)"
+status = "verified"

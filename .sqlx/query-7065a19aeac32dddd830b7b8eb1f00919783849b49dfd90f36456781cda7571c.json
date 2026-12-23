@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type, verified_on) SELECT k.drop_table_id, k.slot_number, k.item_id, k.drop_group_id, k.drop_rate, k.rune_type, k.verified_on::date FROM UNNEST($1::integer[], $2::smallint[], $3::integer[], $4::integer[], $5::integer[], $6::integer[], $7::text[]) AS k(drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type, verified_on)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int2Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "Int4Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7065a19aeac32dddd830b7b8eb1f00919783849b49dfd90f36456781cda7571c"
+}

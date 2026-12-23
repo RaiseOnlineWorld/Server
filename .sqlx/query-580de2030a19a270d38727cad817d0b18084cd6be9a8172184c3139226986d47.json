@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.attname::text AS \"name!\" FROM pg_constraint c\n         CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k (attnum, position)\n         JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum\n         WHERE c.conrelid = to_regclass($1) AND c.contype = 'p' ORDER BY k.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "580de2030a19a270d38727cad817d0b18084cd6be9a8172184c3139226986d47"
+}

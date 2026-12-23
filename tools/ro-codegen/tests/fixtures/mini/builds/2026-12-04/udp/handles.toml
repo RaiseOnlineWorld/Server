@@ -1,0 +1,35 @@
+[[class]]
+name = "MerchantProxyLite_C"
+checksum = 0x3d06ca97
+net_field_count = 16
+source = "fixture: RepLayout dump of build 2026-12-04"
+status = "verified"
+fields = [
+    { name = "bReplicateMovement", handle = 1 },
+    { name = "RemoteRole", handle = 5 },
+    { name = "AttachmentReplication.AttachParent", handle = 6 },
+    { name = "AttachmentReplication.LocationOffset", handle = 7 },
+    { name = "Gold", handle = 19 },
+    { name = "PazarPreviewItem", handle = 20 },
+]
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ServerAcknowledgePossession"
+index = 60
+source = "fixture: class net cache of build 2026-12-04"
+status = "verified"
+
+[[rpc]]
+class = "MMOPlayerController_C"
+name = "ClientSetRotation"
+index = 13
+source = "fixture: class net cache of build 2026-12-04"
+status = "verified"
+
+[[rpc]]
+class = "ModularPlayerCharacter_C"
+name = "ClientShowItems"
+index = 13
+source = "fixture: class net cache of build 2026-12-04"
+status = "observed"

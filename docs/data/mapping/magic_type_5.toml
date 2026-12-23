@@ -1,0 +1,42 @@
+# COMMENT ON TABLE content.magic_type_5: Rise: MAGIC_TYPE5; removing bad states and resurrection
+target = "content.magic_type_5"
+kind = "imported"
+status = "verified"
+basis = "dump_ram_MAGIC_TYPE5.jsonl: client RAM rows extracted by tools/ro-ramtables (Task 13b); types from sqlite_master_game_db.sql (MAGIC_TYPE5) and SDK struct MAGIC_TYPE5; meanings in docs/data/tables/magic_type_5.md"
+key = ["magic_id"]
+
+[[source]]
+file = "dump_ram_MAGIC_TYPE5.jsonl"
+table = "MAGIC_TYPE5"
+
+[[column]]
+target = "magic_id"
+source = "iNum"
+ty = "integer"
+
+[[column]]
+target = "recover_type"
+source = "Type"
+ty = "integer"
+note = "enum unresolved"
+
+[[column]]
+target = "experience_recovery_percent"
+source = "ExpRecover"
+ty = "integer"
+unit = "percent_x1"
+
+[[column]]
+target = "required_stone_count"
+source = "NeedStone"
+ty = "integer"
+status = "guessed"
+basis = "column name; 4 or 30 on the 8 resurrection skills, 1 on the row without a skill"
+
+# Checked reference (_format.md section 5a); count from magic.md section 4.3.
+
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 1

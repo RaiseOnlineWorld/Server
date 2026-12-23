@@ -1,0 +1,91 @@
+target = "content.rewindable_upgrade"
+kind = "imported"
+status = "verified"
+basis = "the 2 RewindableItemUpgradeExchangeAsset data assets named by DT_RewindableUpgradeTypes (/Game/MMO/RewindableConversion/*), struct RewindableUpgradeData (SDK), read by the client's executor 0x1457BA9D0"
+key = ["rewindable_upgrade_asset", "item_id"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks by ro-uexport, not a client schema table"
+extractor = "pak_data_asset"
+params = { class = "RewindableItemUpgradeExchangeAsset", expect = "IsActive=true|IsAcceptPassCoupon=true", array = "ItemDataArray", element_fields = "IsActive=false|ItemNum=0|nGrade=0|nNextGrade=0|BoosterItemNum=0|SuccessItemInfo.ItemNum=0|SuccessItemInfo.Amount=0|SuccessItemInfo.Duration=0|SuccessItemInfo.Droprate=0|FailItemInfo.ItemNum=0|FailItemInfo.Amount=0|FailItemInfo.Duration=0|FailItemInfo.Droprate=0", enum_fields = "[].SuccessItemInfo.Ruin.Slot*.SlotType|[].SuccessItemInfo.Ruin.Slot*.LimitedSlot|[].SuccessItemInfo.Ruin.Slot*.RuinFlag|[].FailItemInfo.Ruin.Slot*.SlotType|[].FailItemInfo.Ruin.Slot*.LimitedSlot|[].FailItemInfo.Ruin.Slot*.RuinFlag", assert_default = "[].SuccessItemInfo.Ruin|[].FailItemInfo.Ruin|[].SuccessItemInfo.RemainingRentalTime|[].SuccessItemInfo.ExpirationTime|[].SuccessItemInfo.bFlag|[].FailItemInfo.RemainingRentalTime|[].FailItemInfo.ExpirationTime|[].FailItemInfo.bFlag|[].UseSuccessRewardRandomPool|[].SuccessItemInfoPool|[].UseFailRewardRandomPool|[].FailItemInfoPool", child = "[].MaterialData", drop = "Description|[].SubDescription=client UI text" }
+
+[[source.ignored]]
+source = "_index"
+reason = "the item number is the key; the executor takes the first element of the item"
+
+[[column]]
+target = "rewindable_upgrade_asset"
+source = "_asset"
+ty = "text"
+note = "object path; the client names it in Server_RewindableUpgradeRequest"
+
+[[column]]
+target = "item_id"
+source = "ItemNum"
+ty = "integer"
+
+[[column]]
+target = "is_active"
+source = "IsActive"
+ty = "boolean"
+note = "flag of the recipe row; false in all 24 Relic rows. The executor tests only the flag of the asset"
+
+[[column]]
+target = "grade"
+source = "nGrade"
+ty = "smallint"
+
+[[column]]
+target = "next_grade"
+source = "nNextGrade"
+ty = "smallint"
+
+[[column]]
+target = "booster_item_id"
+source = "BoosterItemNum"
+ty = "integer"
+
+[[column]]
+target = "success_item_id"
+source = "SuccessItemInfo.ItemNum"
+ty = "integer"
+
+[[column]]
+target = "success_item_amount"
+source = "SuccessItemInfo.Amount"
+ty = "integer"
+
+[[column]]
+target = "success_item_duration"
+source = "SuccessItemInfo.Duration"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "success_item_drop_rate"
+source = "SuccessItemInfo.Droprate"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "fail_item_id"
+source = "FailItemInfo.ItemNum"
+ty = "integer"
+
+[[column]]
+target = "fail_item_amount"
+source = "FailItemInfo.Amount"
+ty = "integer"
+
+[[column]]
+target = "fail_item_duration"
+source = "FailItemInfo.Duration"
+ty = "integer"
+unit = "unresolved"
+
+[[column]]
+target = "fail_item_drop_rate"
+source = "FailItemInfo.Droprate"
+ty = "integer"
+unit = "unresolved"

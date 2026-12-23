@@ -1,0 +1,205 @@
+# Every TCP wire form of the model, for the generated-code tests. Not real protocol records.
+[[opcode]]
+id = 0x20
+name = "wire_forms"
+group = "test"
+source = "fixture: wire forms"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "s2c"
+name = "scalars"
+source = "fixture: wire forms"
+status = "verified"
+fields = [
+    { name = "a_u8", type = "u8", meaning = "u8" },
+    { name = "a_i8", type = "i8", meaning = "i8" },
+    { name = "a_u16", type = "u16", meaning = "u16" },
+    { name = "a_i16", type = "i16", meaning = "i16" },
+    { name = "a_u32", type = "u32", meaning = "u32" },
+    { name = "a_i32", type = "i32", meaning = "i32" },
+    { name = "a_u64", type = "u64", meaning = "u64" },
+    { name = "a_i64", type = "i64", meaning = "i64" },
+    { name = "is_on", type = "bool8", meaning = "a bool" },
+    { name = "ratio", type = "f32", meaning = "f32", unit = "percent" },
+    { name = "precise", type = "f64", meaning = "f64", range = "0..=1" },
+    { name = "label", type = "fstring", meaning = "an fstring | with a pipe", value_source = "char_name" },
+]
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "texts"
+source = "fixture: wire forms"
+status = "observed"
+fields = [
+    { name = "name_len", type = "u16" },
+    { name = "name", type = "string", encoding = "utf8", len = { field = "name_len" } },
+    { name = "code", type = "string", encoding = "ansi", len = { fixed = 4 } },
+    { name = "note", type = "string", encoding = "unresolved", len = { prefix = "u8" } },
+    { name = "blob_len", type = "u8" },
+    { name = "blob", type = "bytes", len = { field = "blob_len" } },
+    { name = "tag", type = "bytes", len = { prefix = "u16" } },
+    { name = "tail", type = "bytes", len = "rest" },
+]
+
+[[opcode]]
+id = 0x21
+name = "containers"
+group = "test"
+source = "fixture: wire forms"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+sub_id = 0x01
+direction = "s2c"
+name = "counted"
+source = "fixture: wire forms"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "count"
+type = "u8"
+
+[[opcode.sub_opcodes.fields]]
+name = "items"
+type = "array:Item"
+len = { field = "count" }
+fields = [
+    { name = "id", type = "u32" },
+    { name = "role", type = "u8", enum = "ENetRole" },
+]
+
+[[opcode.sub_opcodes.fields]]
+name = "pair"
+type = "array:Pair"
+len = { fixed = 2 }
+fields = [{ name = "x", type = "i16" }]
+
+[[opcode.sub_opcodes.fields]]
+name = "tagged"
+type = "array:Tag"
+len = { prefix = "u16" }
+fields = [{ name = "t", type = "u8" }]
+
+[[opcode.sub_opcodes.fields]]
+name = "boxed"
+type = "struct:Box"
+len = { prefix = "u8" }
+fields = [{ name = "w", type = "u16" }, { name = "h", type = "u16", cond = "w > 0" }]
+
+[[opcode.sub_opcodes.fields]]
+name = "rest"
+type = "array:Rest"
+len = "rest"
+fields = [{ name = "r", type = "u8" }]
+
+[[opcode.sub_opcodes]]
+sub_id = 0x02
+direction = "s2c"
+name = "conditional"
+source = "fixture: wire forms"
+status = "verified"
+
+[[opcode.sub_opcodes.fields]]
+name = "mode"
+type = "u8"
+
+[[opcode.sub_opcodes.fields]]
+name = "is_on"
+type = "bool8"
+
+[[opcode.sub_opcodes.fields]]
+name = "extra"
+type = "u32"
+cond = "mode & 0x01"
+
+[[opcode.sub_opcodes.fields]]
+name = "detail_len"
+type = "u8"
+cond = "mode & 0x02"
+
+[[opcode.sub_opcodes.fields]]
+name = "detail"
+type = "bytes"
+len = { field = "detail_len" }
+cond = "mode & 0x02"
+
+[[opcode.sub_opcodes.fields]]
+name = "bonus"
+type = "u8"
+cond = "is_on == 1 || mode >= 8 && mode <= 9"
+
+[[opcode.sub_opcodes.fields]]
+name = "deep"
+type = "struct:Deep"
+cond = "mode > 3"
+fields = [
+    { name = "has", type = "u8" },
+    { name = "value", type = "u16", cond = "has == 1 && mode != 5" },
+]
+
+[[opcode.sub_opcodes.fields]]
+name = "count_len"
+type = "u16"
+cond = "detail_len > 0 && mode & 0x02"
+
+[[opcode.sub_opcodes.fields]]
+name = "after"
+type = "u8"
+cond = "count_len < 2 && detail_len > 0 && mode & 0x02"
+
+[[opcode.sub_opcodes.fields]]
+name = "counts"
+type = "array:Count"
+len = { field = "count_len" }
+cond = "detail_len > 0 && mode & 0x02"
+fields = [{ name = "c", type = "u8" }]
+
+[[opcode.sub_opcodes]]
+sub_id = 0x02
+direction = "c2s"
+name = "constants"
+source = "fixture: wire forms"
+status = "verified"
+fields = [
+    { name = "magic", type = "u16", const = { int = 0xbeef } },
+    { name = "pad", type = "bytes", len = { fixed = 3 }, const = { hex = "000102" }, const_policy = "preserve" },
+    { name = "version", type = "u8", const = { int = 7 }, const_policy = "preserve" },
+    { name = "marker", type = "bytes", len = { prefix = "u8" }, const = { hex = "abcd" } },
+    { name = "role", type = "i32", enum = "ENetRole" },
+    { name = "sign", type = "i8", enum = "ESigned" },
+    { name = "result", type = "u16", enum = "EResult" },
+]
+
+# A message whose layout has a type nobody knows yet: it gets no codec.
+[[opcode]]
+id = 0x22
+name = "pending"
+group = "test"
+source = "fixture: wire forms"
+status = "guessed"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "pending_request"
+source = "fixture: wire forms"
+status = "guessed"
+fields = [{ name = "payload", type = "unresolved:blob" }]
+
+# A string that is always empty (0x82 has two): the decoder compares it with an empty constant.
+[[opcode]]
+id = 0x2e
+name = "empty_constant"
+group = "test"
+source = "fixture: wire forms"
+status = "verified"
+
+[[opcode.sub_opcodes]]
+direction = "c2s"
+name = "empty_text"
+source = "fixture: wire forms"
+status = "verified"
+fields = [
+    { name = "always_empty", type = "string", encoding = "utf8", len = { prefix = "u16" }, const = { hex = "" } },
+    { name = "after", type = "u8" },
+]

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM content._sqlx_migrations WHERE version = $1 AND checksum = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b29b899d0e6041898f0523da52433642e4fff2119ccbaeaaa38709241366e6d2"
+}

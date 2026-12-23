@@ -1,0 +1,126 @@
+target = "content.exchange_reward"
+kind = "server_owned"
+status = "verified"
+basis = "SDK EXCHANGE_ITEM_GROUP (structure only; no row data in the client, K27)"
+origin = "SDK EXCHANGE_ITEM_GROUP"
+
+[[column]]
+target = "exchange_reward_id"
+original = "ID"
+ty = "integer"
+
+[[column]]
+target = "required_item_id"
+original = "RequiredID"
+ty = "integer"
+status = "guessed"
+basis = "RATE_INFO_EXCHANGE.ExchangeID is an item number; that RequiredID is the same is inferred from the name"
+
+[[column]]
+target = "slot_number"
+ty = "smallint"
+
+[[column]]
+target = "group_description"
+original = "GroupDescription"
+ty = "text"
+
+[[column]]
+target = "zone_id"
+original = "ZoneID"
+ty = "integer"
+status = "guessed"
+basis = "member name; 0 = every zone is the rule of RANK_REWARDS"
+
+[[column]]
+target = "nation"
+original = "Nation"
+ty = "integer"
+enum = "Nation"
+
+[[column]]
+target = "level_minimum"
+original = "LevelMin"
+ty = "smallint"
+
+[[column]]
+target = "level_maximum"
+original = "LevelMax"
+ty = "smallint"
+
+[[column]]
+target = "item_id"
+original = "ItemId"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "drop_group_id"
+original = "ItemId"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "the pool rule is proven for RATE_INFO_EXCHANGE; that ItemId follows it is inferred"
+
+[[column]]
+target = "item_duration"
+original = "ItemDuration"
+ty = "integer"
+nullable = true
+unit = "unresolved"
+
+[[column]]
+target = "item_count"
+original = "ItemCount"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "rune_type"
+original = "RuinType"
+ty = "integer"
+status = "guessed"
+basis = "member name only"
+note = "enum unresolved"
+
+[[column]]
+target = "item_flag"
+original = "ItemFlag"
+ty = "smallint"
+enum = "ItemFlag"
+
+[[column]]
+target = "item_expiration"
+original = "ItemExpiration"
+ty = "integer"
+nullable = true
+
+[[column]]
+target = "weight"
+original = "Droprate"
+ty = "integer"
+nullable = true
+unit = "unresolved"
+status = "guessed"
+basis = "one result per opening is proven (E-4); that Droprate acts as a weight and its scale are inferred"
+
+[[column]]
+target = "chance_basis_points"
+ty = "integer"
+nullable = true
+unit = "basis_points"
+status = "guessed"
+basis = "server column (K55); HDKO:item_box_drops uses per-10000 rates; how it combines with weights is our design"
+
+[[column]]
+target = "is_active"
+original = "Status"
+ty = "boolean"
+status = "guessed"
+basis = "SDK bool; meaning from the filter Status = 1 of EVENTGIFT_MANAGER"
+
+[[column]]
+target = "verified_on"
+ty = "date"
+nullable = true
+note = "the day of the recording the chance was measured in; NULL = not measured by a recording (K239)"

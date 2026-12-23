@@ -1,0 +1,13 @@
+topic,item,value,unit,certainty,source,note
+discount,Battle premium on rune costs,15,percent,OFFICIAL,F31118,
+discount,Craft premium on rune costs,10,percent,OFFICIAL,Shop,
+limit,runes per character,7,runes,OFFICIAL,F18117,"1 per armour piece, 1 per one-handed weapon or shield, 2 on a two-handed weapon; before the shoulder existed"
+item,Tome of Genesis,opens a slot,use,OFFICIAL,F31118,"Scroll Merchant Shael, Dorion"
+item,Tome of Destruction price,138,rise_cash,OFFICIAL,F31118,removes a rune
+item,Tome of Destruction price,1932,action_points,OFFICIAL,Shop,
+removed bonus,Max Weight,removed,state,OFFICIAL,PN10.0.4,
+removed bonus,Int Bonus,removed,state,OFFICIAL,PN10.0.4,
+removed bonus,Curse Resistance,removed,state,OFFICIAL,PN10.0.4,
+removed bonus,MP Bonus,removed,state,OFFICIAL,PN10.0.4,the shoulder pool of F 30935 (Aug 2026) lists MP and Weight again
+shoulder,locked slots,4,slots,OFFICIAL,PN15.0.0,"one unlock scroll per slot, one imbuement scroll per bonus"
+shoulder,renewal scroll,replaces all bonuses at once,rule,OFFICIAL,PN15.0.0,random from the pool

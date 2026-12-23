@@ -1,0 +1,107 @@
+target = "content.collection_race_scenario"
+kind = "server_owned"
+status = "verified"
+basis = "SDK struct CollectionRacePlusScenario (MMOGameState.ActiveCollectionRace); CreatedBy, CreatedAt and UpdatedAt show that an operator creates scenarios on the server; no scenario rows exist in the client"
+origin = "SDK CollectionRacePlusScenario"
+
+[[column]]
+target = "scenario_id"
+ty = "integer"
+original = "ID"
+note = "key; sent to the client as ScenarioId"
+
+[[column]]
+target = "title"
+ty = "text"
+original = "Title"
+
+[[column]]
+target = "duration_seconds"
+ty = "integer"
+original = "DurationSec"
+unit = "sec"
+
+[[column]]
+target = "maximum_completions"
+ty = "integer"
+original = "MaxCompletions"
+note = "completions allowed for the whole server during one run"
+
+[[column]]
+target = "per_user_limit"
+ty = "integer"
+original = "PerUserLimit"
+note = "completions allowed per character during one run"
+
+[[column]]
+target = "is_completion_notice"
+ty = "boolean"
+original = "CompletionNotice"
+note = "announce a completion"
+
+[[column]]
+target = "count_per_completion"
+ty = "integer"
+original = "CountPerCompletion"
+
+[[column]]
+target = "minimum_level"
+ty = "integer"
+original = "MinLevel"
+
+[[column]]
+target = "maximum_level"
+ty = "integer"
+original = "MaxLevel"
+
+[[column]]
+target = "minimum_awake_level"
+ty = "integer"
+original = "MinAwakeLevel"
+
+[[column]]
+target = "maximum_awake_level"
+ty = "integer"
+original = "MaxAwakeLevel"
+
+[[column]]
+target = "minimum_game_master_level"
+ty = "integer"
+original = "MinGMLevel"
+status = "guessed"
+basis = "SDK int32 MinGMLevel; probably the authority range allowed to take part; not traced"
+
+[[column]]
+target = "maximum_game_master_level"
+ty = "integer"
+original = "MaxGMLevel"
+status = "guessed"
+basis = "as minimum_game_master_level"
+
+[[column]]
+target = "minimum_gear_score"
+ty = "integer"
+original = "MinGearScore"
+
+[[column]]
+target = "maximum_gear_score"
+ty = "integer"
+original = "MaxGearScore"
+
+[[column]]
+target = "created_by"
+ty = "integer"
+original = "CreatedBy"
+status = "guessed"
+basis = "SDK int32; guessed operator or account id of the author"
+
+[[column]]
+target = "created_at"
+ty = "timestamptz"
+original = "CreatedAt"
+note = "DateTime in Rise (N-12)"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+original = "UpdatedAt"

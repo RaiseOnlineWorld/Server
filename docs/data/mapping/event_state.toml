@@ -1,0 +1,93 @@
+target = "game.event_state"
+kind = "dynamic"
+status = "guessed"
+basis = "typed columns from CDWOptions and SevenFoldOptions (verified); the data keys are this design (guessed)"
+origin = "SDK CDWOptions, SevenFoldOptions (PortalEventDetailsInfo); Client_CastleDefenseWarStatusUpdate, Client_SevenFoldStatusUpdate"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+note = "Event. Basis: server: new"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+note = "Zone the state belongs to. Basis: server: new"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+note = "Channel; 0 = the whole zone (Server_RegisterCDWTaxPrice takes a ChannelId). Basis: server: new"
+
+[[column]]
+target = "state"
+ty = "smallint"
+original = "EventState"
+status = "verified"
+basis = "SevenFoldOptions.EventState; CDW status update"
+note = "Module state (ECastleDefenseWarStatement or ESevenFoldState); the enum is chosen by the event module; enum unresolved: ECastleDefenseWarStatement or ESevenFoldState, chosen by the module"
+
+[[column]]
+target = "next_state_change_at"
+ty = "timestamptz"
+original = "dtNextStateChange"
+nullable = true
+status = "verified"
+basis = "DateTime"
+note = "When the state changes next (also CDW NextDate)"
+
+[[column]]
+target = "cancel_at"
+ty = "timestamptz"
+original = "dtCancel"
+nullable = true
+status = "verified"
+basis = "Rise source named in section 1a of the table document"
+note = "Cancellation time"
+
+[[column]]
+target = "owner_clan_id"
+ty = "integer"
+original = "OwnerClanId"
+nullable = true
+status = "verified"
+basis = "int32"
+note = "Owning clan (clan table: Phase 6)"
+
+[[column]]
+target = "owner_alliance_id"
+ty = "integer"
+original = "OwnerClanAllianceID"
+nullable = true
+status = "verified"
+basis = "int32"
+note = "Owning alliance"
+
+[[column]]
+target = "owner_nation"
+ty = "smallint"
+original = "OwnerNation"
+nullable = true
+enum = "Nation"
+status = "verified"
+basis = "uint8 enum"
+note = "Owning nation"
+
+[[column]]
+target = "gold_balance"
+ty = "bigint"
+original = "TaxGoldBalance"
+nullable = true
+status = "verified"
+basis = "int64"
+note = "Collected tax gold of the owner (money: bigint, checked arithmetic)"
+
+[[column]]
+target = "data"
+ty = "jsonb"
+note = "Remaining module fields, e.g. Castle Defense War {minimum_tax_percent, maximum_tax_percent, maximum_tax_gold_balance, lunaskar_tax_percent, protean_tax_percent}; validated by the module schema on load and write. Basis: keys from CDWOptions; names and grouping are this design"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+note = "Last write. Basis: server: new"

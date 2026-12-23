@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM content.monster_drop_slot t USING UNNEST($1::integer[], $2::smallint[]) AS k(drop_table_id, slot_number) WHERE t.drop_table_id = k.drop_table_id AND t.slot_number = k.slot_number",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int2Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5cba40ed3b8a4813bc1e9b4bb0d4726071aede24773a94c636bf8e7e1821cda4"
+}

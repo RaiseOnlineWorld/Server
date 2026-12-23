@@ -1,0 +1,36 @@
+target = "content.crafting_recipe_profession"
+kind = "imported"
+status = "verified"
+basis = "NeedCraftTypeAndXPInfo of the exported recipe assets; SDK PlayerCraftInfo"
+key = ["recipe_asset", "position"]
+
+[[source]]
+file = "data/assets/pak_data_assets.jsonl"
+no_table_reason = "data assets exported from the client paks with the read-only CUE4Parse exporter (proposed snapshot file; task-14i-approval.md)"
+extractor = "pak_data_asset"
+params = { class = "CraftingExchangeAsset", fields = "AssetHash=0|bIsActive=true|cType=0|CraftLevelInfo=null|NeedWeight=0|MinCraftLevel=1|SuccesTime=1|TimeMinutes=0|bGiveAllReward=false|GainCraftingExp=0|LoseCraftingExp=0|cLoseType=0|LoseGold=0|cNonCareeringType=0|bGiveAllRewardEx=false|NeedReqLevel=0|NeedMainItemNum=0", array = "NeedCraftTypeAndXPInfo", element_fields = "cType=0|cXP=0", enum_fields = "[].cType", drop = "Description|FilterText|CategoryText=client UI texts;Level=meaning unresolved (R-PROTO-1);[].TimeDuration=meaning unresolved (R-PROTO-1)", child = "NeedItemArray|RewardItemArray|RewardItemExArray" }
+
+[[column]]
+target = "recipe_asset"
+source = "_asset"
+ty = "text"
+note = "recipe (FK crafting_recipe)"
+
+[[column]]
+target = "position"
+source = "_index"
+ty = "smallint"
+note = "0-based position"
+
+[[column]]
+target = "crafting_type"
+source = "cType"
+ty = "smallint"
+enum = "CraftSytemType"
+note = "profession whose experience is checked"
+
+[[column]]
+target = "required_experience"
+source = "cXP"
+ty = "bigint"
+note = "experience needed; values are level thresholds (1,407,001 = MinXp of level 20 on the 101,451,000 curve; riserehberi Marble Block: Quarrying level 20)"

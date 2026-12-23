@@ -1,0 +1,852 @@
+# Socket.IO side services: services, handshake query keys, event vocabulary and the JSON payload of every
+# modeled event (Phase 1 Task 15). Facts about ports, hosts and TLS stay in catalog/socketio/facts.toml.
+#
+# Sources: the Socket.IO spike (docs/phase-0/socketio-spike.md, a real client run against socketioxide:
+# event names and payload shapes without values), the prototype C:/riseonlinepoc docs/auxiliary-sockets.md
+# section 6 (captured 2026-12-06) and its Node components (read-only reference), the peer research
+# (docs/phase-1/side-services.md). The subevent payloads were never captured (K93): every one is guessed and
+# has a row in docs/phase-1/guessed-values.md.
+#
+# Open gaps: G-P2-09 (chat payload semantics: IRP, hash, pmBlock, broadcast replies) and G-P6-01 (clan
+# and auction events not exercised by the spike), docs/phase-0/gap-list.md.
+#
+# Task 27 notes: `session_key` params are `secret` (their generated Debug is redacted; never log them).
+# `pazar_items.binds_session` is our choice: Node binds the auction socket by character_id, the session key
+# is only declared as the binding key here. In the lucky draw replies the echoed request keys are applied
+# last and can therefore override `success` and `sessionId` (as Node's `...data` does).
+#
+# Conventions: `name` is the payload type (snake_case), `event` the Socket.IO event name on the wire,
+# `json_name` the key in the JSON object. The vocabulary of a service lists the event names that the record of
+# an event may use; a name of the vocabulary without a record is not modeled yet. The keys EIO, transport, t
+# and sid of the Engine.IO handshake are not listed.
+
+# ------------------------------------------------------------------------------------------------
+# Services
+# ------------------------------------------------------------------------------------------------
+
+[[socketio_service]]
+name = "clan"
+meaning = "The clan socket (clan.riseonlineworld.com, port announced in TCP 0x35): clan data and the lucky draw list."
+source = "docs/phase-0/socketio-spike.md (handshake query keys and the get-server event of a real client run); prototype docs/auxiliary-sockets.md 6.2 (captured protocol); Node server/components/clan-social-server.js"
+status = "observed"
+client_events = ["get-server", "get-members", "buffs", "teleport-event", "lucky", "message"]
+server_events = ["message", "lucky-message", "shout-iteminfo", "notice-message"]
+
+[[socketio_service.handshake_query]]
+name = "character_id"
+meaning = "Id of the character that opened the connection: one of the clan socket's authenticating keys (with session_key and zone_number); the server sends handshake_login only when the session of session_key selected this character."
+status = "verified"
+note = "Peer live read of the upgrade request (docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)): the clan query is deterministic (character_id, isGlobal, lang, session_key, zone_number) and authenticates the socket; the upgrade carries no auth header."
+
+[[socketio_service.handshake_query]]
+name = "session_key"
+meaning = "Session key of the login session of the connecting client (the /login sessionkey, 20 hex digits): the clan socket's authenticating key; the server finds the session with it."
+secret = true
+status = "verified"
+note = "Peer live read of the upgrade request (docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11))."
+
+[[socketio_service.handshake_query]]
+name = "isGlobal"
+ignored = true
+ignored_reason = "the stub serves one shard and never reads it; no source says what it means"
+
+[[socketio_service.handshake_query]]
+name = "lang"
+ignored = true
+ignored_reason = "the stub sends no localized text and never reads it; no source says which values occur"
+
+[[socketio_service.handshake_query]]
+name = "zone_number"
+ignored = true
+ignored_reason = "the wire zone number of the client's current zone, one of the clan socket's authenticating keys on the official server (peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)); this server binds the clan socket by session_key and character_id and does not read it"
+
+[[socketio_service]]
+name = "chat_auction"
+meaning = "Chat and auction (pazar) share one listener, the Host header tells them apart (chat. and auction.riseonlineworld.com)."
+source = "docs/phase-0/socketio-spike.md (query keys and event shapes of a real client run on both hosts); prototype docs/auxiliary-sockets.md 6.1 and 6.3 (captured protocol)"
+status = "observed"
+client_events = ["ClientRegistration", "chatMessage", "pmBlock", "pazarItems", "pazarMessage"]
+server_events = ["chatMessage", "pazarMessage"]
+
+[[socketio_service.handshake_query]]
+name = "GUID"
+ignored = true
+ignored_reason = "a per-connect client nonce (GenerateHash of the time and a random, 32 hex digits; peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)), not a credential that can be verified; the chat socket is bound by ClientRegistration and the clan socket or zone admission of its address (Phase 2 Task 18)"
+secret = true
+
+[[socketio_service.handshake_query]]
+name = "RND"
+ignored = true
+ignored_reason = "a per-connect client random (ProtectionHashRand, a plain integer; peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)), not verified"
+
+[[socketio_service.handshake_query]]
+name = "TKN"
+ignored = true
+ignored_reason = "a per-connect client nonce (GenerateHash of the time and a random, 32 hex digits; peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)), not verified; generateToken is not in the socket handshake"
+secret = true
+
+[[socketio_service]]
+name = "subevent"
+meaning = "The sub event / lucky draw socket (subevent.riseonlineworld.com:8435, Socket.IO v4 over WSS)."
+source = "client binary strings @ 0x149eefc70+ (peer research Item 5A, docs/phase-1/side-services.md); Ghidra UE_WebSocket_BuildSocketIOUrl @ 0x1453a7e40"
+status = "verified"
+client_events = ["Server_SubEventAuth", "Server_LuckyDrawOpen", "Server_LuckyDrawClose", "Server_LuckyDrawSession", "Server_LuckyDrawCleanSession"]
+server_events = ["Client_SubEventAuthResult", "Client_SubEventList", "Client_LuckyDrawInterplayResult", "Client_LuckyDrawResult", "Client_LuckyDrawRollingResult"]
+
+[[socketio_service]]
+name = "game_events"
+meaning = "The game events socket (game-events.riseonlineworld.com:3492, plaintext); no event is known."
+source = "docs/phase-1/side-services.md (no capture, event set undocumented); catalog/socketio/facts.toml socketio.game_events.events"
+status = "guessed"
+
+# ------------------------------------------------------------------------------------------------
+# Clan events
+# ------------------------------------------------------------------------------------------------
+
+# s2c on connect: the handshake. Sent only when the acting character is known (Node clan-social-server.js:90-93).
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "handshake_login"
+phase = 6
+impl = "stub"
+event = "message"
+meaning = "Pushed once after the connection: the acting character and its clan."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured 2026-12-06); Node social-model.js:269-279; the spike saw the client accept it without a disconnect"
+status = "observed"
+note = "The inner objects have 12 (character) and 43 (clan) captured keys; ro-social builds them, they are passed on as JSON."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "character"
+meaning = "Which part of the clan state the message is about."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "sub_type"
+type = "string"
+fixed = "handshake_login"
+meaning = "The kind of message within the event."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+fixed = ""
+meaning = "Text of the message; always empty in the capture."
+
+[[socketio_event.params]]
+name = "character"
+json_name = "character"
+type = "json"
+meaning = "The acting character: id, user_id, name, level, loyalty, loyaltymonthly, nclan_id, nation, class, race, awakelevel, seek_open."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+nullable = true
+meaning = "The clan of the character; null when the character has none."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_server"
+phase = 6
+impl = "stub"
+event = "get-server"
+meaning = "The client asks for the name of the shard; the payload is an empty object."
+source = "docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2"
+status = "observed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "server_info"
+phase = 6
+impl = "stub"
+event = "message"
+meaning = "Reply to get-server: the name of the shard."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it"
+status = "observed"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "server"
+meaning = "Which part of the clan state the message is about."
+
+[[socketio_event.params]]
+name = "server"
+json_name = "server"
+type = "string"
+meaning = "Name of the shard. The value is ours (K22), see docs/phase-1/guessed-values.md."
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "notice_message"
+phase = 2
+impl = "implemented"
+event = "notice-message"
+meaning = "A server notice the client shows as a banner: a GM notice (Server_GmNotice to the clan sockets of the players of the GM's instance, Server_GmNoticeGlobal and the admin API's notice to every verified clan socket)."
+source = "official session 3 S3.2 (docs/phase-2/official-session.md): s2c clan-socket notice-message {type, message, event, position}, the top-of-screen notice the user saw; peer read of the official captures (2026-12-11): broadcast to every connected clan socket, no relevancy and no per-connection rule; keys in the order type, message, event, position; type and event the string notice, position an integer (1 the top banner; 0 seen once for another placement)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "notice"
+meaning = "The kind of the message."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The notice text."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "notice"
+meaning = "Which part of the clan socket's events the message is about."
+
+[[socketio_event.params]]
+name = "position"
+json_name = "position"
+type = "i32"
+meaning = "Where the client shows it: 1 the top banner (observed); 0 another placement (seen once), sent for a GM notice without ShowTopNotice (guessed, docs/phase-2/guessed-values.md)."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_members"
+phase = 6
+impl = "stub"
+event = "get-members"
+meaning = "The client asks for the members of its clan; the payload is an empty object."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured)"
+status = "observed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "members_reply"
+phase = 6
+impl = "stub"
+event = "message"
+meaning = "Reply to get-members. The stub has no clans, so members is empty."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:313-316"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "members"
+json_name = "members"
+type = "json_list"
+meaning = "One row per clan member."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-members"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "request_params"
+json_name = "params"
+type = "string"
+fixed = "{}"
+meaning = "The parameters of the request as text; the request had none."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+fixed = ""
+meaning = "Echo of the self key of the request; the request had none, so it is empty."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "buffs"
+phase = 6
+impl = "stub"
+event = "buffs"
+meaning = "The client asks for the buffs of its clan; the payload is null."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured)"
+status = "observed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "buffs_reply"
+phase = 6
+impl = "stub"
+event = "message"
+meaning = "Reply to buffs. The stub has no clans, so every list in results is empty."
+source = "prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:318-329"
+status = "observed"
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json"
+meaning = "Object with the lists buffs, passives and active_buffs."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "buffs"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "request_params"
+json_name = "params"
+type = "json"
+nullable = true
+meaning = "The parameters of the request; null, as the request payload was."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+fixed = ""
+meaning = "Echo of the self key of the request; the request had none, so it is empty."
+
+# ------------------------------------------------------------------------------------------------
+# Chat and auction events
+# ------------------------------------------------------------------------------------------------
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "client_registration"
+phase = 2
+impl = "implemented"
+event = "ClientRegistration"
+meaning = "The client announces the clan and the zone it is in. The server sends no reply."
+source = "docs/phase-0/socketio-spike.md (shape {clanID: string, zoneID: string} from a real client run); prototype docs/auxiliary-sockets.md 6.1; Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (2 of 2 with string clanID and zoneID); our development wire log logs/wire.log.2026-12-10 (len 31)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "clan_id"
+json_name = "clanID"
+type = "string_or_number"
+meaning = "Id of the clan of the sending character; the server joins the clan channel with it."
+
+[[socketio_event.params]]
+name = "zone_id"
+json_name = "zoneID"
+type = "string_or_number"
+meaning = "Id of the zone the sending character is in."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "chat_message"
+phase = 2
+impl = "implemented"
+event = "chatMessage"
+meaning = "A chat line of the client. The sender is the character the socket is bound to; the server routes it by MessageType and answers with the s2c chatMessage (chat_message_out)."
+source = "Phase 2 Task 15: our development wire log logs/wire.log.2026-12-10 lines 149-160 (Phase 2 Task 36 live probe; the user labelled each message with its channel); peer live net-cache and Blueprint read (Phase 2 RE Task 8 \"CORRECTED\", .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md); official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md); docs/phase-0/socketio-spike.md; prototype docs/auxiliary-sockets.md 6.1"
+status = "verified"
+note = "G-P2-13 root cause: the client writes MessageType as a JSON float (1.0); the strict i32 of Phase 1 refused every line (logs/ro-server.log.2026-12-09 'payload rejected class=Data'). The values are the client's EMessageType enum (catalog enum EMessageType); the prototype's earlier 1 whisper / 2 general / 5 clan / 8 party was a guess and is replaced. K126: Phase 2 delivers Say (1, to the players in range), Yell (2, to the same zone instance), Global (8, to the whole server) and Whisper (6, to the target); Party (4), Guild (5) and Alliance (12) are decoded and logged and wait for Phase 6."
+
+[[socketio_event.params]]
+name = "irp"
+json_name = "IRP"
+type = "string_list"
+optional = true
+meaning = "Recipient character ids, as decimal strings, of Say (1) and Yell (2): the players in the client's view the line goes to, the sender included (official session 3: length 1-2). Absent for Whisper (6, which gives its target's player id in RMP) and for the membership-routed types (Party, Guild, Global, Alliance)."
+
+[[socketio_event.params]]
+name = "rmp"
+json_name = "RMP"
+type = "string"
+optional = true
+meaning = "The recipient player id of a Whisper (6): the PlayerId of the recipient's chat lines (this server's PlayerId is the character id), as decimal digits. Absent for every other type."
+note = "peer verdict 2026-12-11 after the E2E-A run (correction of official session 3, docs/phase-2/official-session.md S3.1): RMP is the recipient's numeric player id (6 digits on the official server), which the client takes from the clicked player's chat line; it is not a name; session 3's reading as a name was wrong. The s2c answer to a whisper was not captured."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "Message"
+type = "string"
+meaning = "The text of the chat line."
+
+[[socketio_event.params]]
+name = "message_type"
+json_name = "MessageType"
+type = "integral_number"
+enum = "EMessageType"
+meaning = "The chat type: a value of the client's EMessageType enum (catalog enum EMessageType), written as a JSON float (1.0)."
+
+[[socketio_event.params.values]]
+name = "say"
+value = 1
+meaning = "Say: the local chat of the players around (UI 'all'); IRP lists them, the sender included. Live-verified."
+
+[[socketio_event.params.values]]
+name = "yell"
+value = 2
+meaning = "Yell: the zone chat (UI 'zone'), delivered to the same zone instance (K126); IRP lists the recipients, the sender included. Live-verified."
+
+[[socketio_event.params.values]]
+name = "emote"
+value = 3
+meaning = "Emote (EMessageType::Emote). Not seen on the wire: decoded and logged, not delivered."
+
+[[socketio_event.params.values]]
+name = "party"
+value = 4
+meaning = "Party chat to the sender's party; no IRP. Live-verified. Delivered from Phase 6 (K126)."
+
+[[socketio_event.params.values]]
+name = "guild"
+value = 5
+meaning = "Guild (UI 'clan') chat to the sender's clan; no IRP. Live-verified. Delivered from Phase 6 (K126)."
+
+[[socketio_event.params.values]]
+name = "whisper"
+value = 6
+meaning = "Whisper (EMessageType::Whisper) to the player whose player id RMP gives (official session 3 shape {Message, MessageType, RMP}; RMP is a player id, peer verdict 2026-12-11). The s2c delivery of a whisper is not captured (guessed: the target and the sender get the line)."
+
+[[socketio_event.params.values]]
+name = "reply"
+value = 7
+meaning = "Reply (EMessageType::Reply). Not seen on the wire: decoded and logged, not delivered."
+
+[[socketio_event.params.values]]
+name = "global"
+value = 8
+meaning = "Global chat to every connected client; no IRP. Live-verified."
+
+[[socketio_event.params.values]]
+name = "alliance"
+value = 12
+meaning = "Alliance chat to the sender's alliance; no IRP. Live-verified. Delivered from Phase 6 (K126)."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "pm_block"
+phase = 2
+impl = "implemented"
+event = "pmBlock"
+meaning = "The client sets whether whispers to its character are blocked. The server sends no reply."
+source = "Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (2 of {action: unblock} and 2 of {} at login); our development wire log logs/wire.log.2026-12-10 (len 2: {}); R-08"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "What the client asks for: `unblock` lifts the whisper block (captured at login); `{}` is sent right after it at login. The whisper block list is the client's own (peer static RE, official session S3.8): the event only notifies, the server keeps the last one of the character as sent and enforces nothing."
+note = "The server keeps it in memory per character, across reconnects and later logins while the server runs; nothing reads it back (no s2c exists). Keeping it across a server restart is not evidenced as needed: the client keeps its own list."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "s2c"
+name = "chat_message_out"
+phase = 2
+impl = "implemented"
+event = "chatMessage"
+meaning = "A chat line delivered to a client (the sender's echo or a recipient's copy). The server fills the sender's identity from World and the account, never from the client (R-08)."
+source = "Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (354 records: PlayerId and channelId strings, PlayerNation and isGM integers, MessageType a number, address a string; key order as listed); R-08 value sources; peer live net-cache and Blueprint read (Phase 2 RE Task 8 \"CORRECTED\", .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md)"
+status = "verified"
+note = "The keys are written in the official order (capture). K121 U-3: `address` is always 127.0.0.1, a registered deviation: the official server sends the sender's ip:port to every recipient (R-08 security finding)."
+
+[[socketio_event.params]]
+name = "player_id"
+json_name = "PlayerId"
+type = "string"
+meaning = "The sender's character id as a decimal string."
+
+[[socketio_event.params]]
+name = "player_name"
+json_name = "PlayerName"
+type = "string"
+meaning = "The sender character's name."
+
+[[socketio_event.params]]
+name = "player_nation"
+json_name = "PlayerNation"
+type = "i32"
+enum = "Nation"
+meaning = "The sender character's nation: a value of the client's Nation enum (catalog enum Nation, 1 Karus, 2 Elmorad). The client's social message struct SMessage, whose members are the keys of this event (MessageType, ChannelID, FromSocialID, PlayerName, Message, Nation), types it enum:Nation (Phase 2 Task 41, K124)."
+
+[[socketio_event.params]]
+name = "channel_id"
+json_name = "channelId"
+type = "string"
+meaning = "The sender's clan id as a decimal string for Guild chat (5), else \"0\"."
+
+[[socketio_event.params]]
+name = "is_gm"
+json_name = "isGM"
+type = "i32"
+meaning = "Whether the sender is a game master: 1 when the sender's account authority is the full GM value (fact tcp.authority.client_gm_value), else 0."
+status = "observed"
+note = "Only 0 was captured; 1 for a GM follows the prototype's value source (guessed, docs/phase-2/guessed-values.md)."
+
+[[socketio_event.params.values]]
+name = "player"
+value = 0
+meaning = "Not a game master (captured)."
+
+[[socketio_event.params.values]]
+name = "game_master"
+value = 1
+meaning = "A full game master (guessed)."
+
+[[socketio_event.params]]
+name = "message_type"
+json_name = "MessageType"
+type = "i32"
+enum = "EMessageType"
+meaning = "The chat type of the line, the EMessageType value of the c2s chatMessage it relays."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "Message"
+type = "string"
+meaning = "The text of the chat line, as the sender wrote it."
+
+[[socketio_event.params]]
+name = "address"
+json_name = "address"
+type = "string"
+fixed = "127.0.0.1"
+meaning = "The sender's network address in the official server; this server always writes 127.0.0.1 (K121 U-3, privacy)."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "pazar_items"
+phase = 6
+impl = "stub"
+event = "pazarItems"
+meaning = "The client authenticates its pazar (auction) socket. The server sends no reply."
+source = "docs/phase-0/socketio-spike.md (shape {character_id, session_key, hash}, all strings); prototype docs/auxiliary-sockets.md 6.3"
+status = "observed"
+binds_session = "session_key"
+
+[[socketio_event.params]]
+name = "character_id"
+json_name = "character_id"
+type = "string_or_number"
+meaning = "Id of the character that owns the socket."
+
+[[socketio_event.params]]
+name = "session_key"
+json_name = "session_key"
+type = "string"
+secret = true
+meaning = "Session key of the login session of the client."
+status = "guessed"
+note = "The key is observed; its meaning follows from its name and Node's use of session keys, the prototype binds by character_id only."
+
+[[socketio_event.params]]
+name = "hash"
+json_name = "hash"
+type = "json"
+ignored = true
+ignored_reason = "a 32 character value whose meaning no source gives; the stub does not check it (the prototype ignores it too)"
+secret = true
+
+# One wire event with three shapes: {MessageType}, {MessageType, PazarType, ZoneId} and
+# {MessageType, PazarType, RightClickedPlayerId, ZoneId}.
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "pazar_message"
+phase = 6
+impl = "stub"
+event = "pazarMessage"
+meaning = "The client opens or closes a pazar list. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId."
+source = "docs/phase-0/socketio-spike.md (three shapes, all numbers); prototype docs/auxiliary-sockets.md 6.3"
+status = "observed"
+
+[[socketio_event.params]]
+name = "message_type"
+json_name = "MessageType"
+type = "i32"
+meaning = "What the client wants to do with the pazar list."
+
+[[socketio_event.params.values]]
+name = "close"
+value = 0
+meaning = "Close the pazar view; the server sends no reply."
+
+[[socketio_event.params.values]]
+name = "open"
+value = 1
+meaning = "Open a pazar list; the server replies with a pazarMessage."
+
+[[socketio_event.params]]
+name = "pazar_type"
+json_name = "PazarType"
+type = "i32"
+optional = true
+meaning = "Which stall list is wanted."
+
+[[socketio_event.params.values]]
+name = "own_stall"
+value = 1
+meaning = "The stall of the sending character."
+
+[[socketio_event.params.values]]
+name = "player_stall"
+value = 2
+meaning = "The stall of the character in RightClickedPlayerId."
+
+[[socketio_event.params]]
+name = "right_clicked_player_id"
+json_name = "RightClickedPlayerId"
+type = "string_or_number"
+optional = true
+meaning = "Id of the character whose stall was clicked, for the player stall type."
+
+[[socketio_event.params]]
+name = "zone_id"
+json_name = "ZoneId"
+type = "string_or_number"
+optional = true
+meaning = "Id of the zone the sending character is in."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "s2c"
+name = "pazar_message_reply"
+phase = 6
+impl = "stub"
+event = "pazarMessage"
+meaning = "Reply to pazarMessage with MessageType 1: the stalls of the list. The stub has no stalls, so data is empty."
+source = "prototype docs/auxiliary-sockets.md 6.3 (captured shape; the empty PazarType 1 reply matches); Node social-model.js:444-450"
+status = "observed"
+
+[[socketio_event.params]]
+name = "stalls"
+json_name = "data"
+type = "json_list"
+meaning = "One entry per stall."
+
+[[socketio_event.params]]
+name = "op_type"
+json_name = "opType"
+type = "string"
+fixed = "GetAllItems"
+meaning = "The operation the list answers."
+
+[[socketio_event.params]]
+name = "pazar_type"
+json_name = "PazarType"
+type = "i32"
+meaning = "The PazarType of the request, repeated."
+
+# ------------------------------------------------------------------------------------------------
+# Subevent (lucky draw) events. Names verified from the client binary, payloads guessed (K93).
+# ------------------------------------------------------------------------------------------------
+
+[[socketio_event]]
+service = "subevent"
+direction = "c2s"
+name = "sub_event_auth"
+phase = 7
+impl = "stub"
+event = "Server_SubEventAuth"
+meaning = "The client authenticates the subevent socket with its session key; the server binds the socket to that session."
+source = "client binary string (event name); Node luckydraw-socket-server.js:86-93 (payload and binding)"
+status = "guessed"
+binds_session = "session_key"
+
+[[socketio_event.params]]
+name = "session_key"
+json_name = "sessionKey"
+type = "string"
+secret = true
+meaning = "Session key of the login session of the client."
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "sub_event_auth_result"
+phase = 7
+impl = "stub"
+event = "Client_SubEventAuthResult"
+meaning = "Sent on connect and as the answer to the auth event: whether the client is accepted."
+source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload)"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "success"
+json_name = "success"
+type = "bool"
+meaning = "Whether the authentication succeeded."
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "sub_event_list"
+phase = 7
+impl = "stub"
+event = "Client_SubEventList"
+meaning = "Sent on connect and as the answer to the auth event: the running sub events. The stub has none."
+source = "client binary string (event name); Node luckydraw-socket-server.js:58-59,86-93 (payload)"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "events"
+json_name = "events"
+type = "json_list"
+meaning = "One entry per running sub event."
+
+[[socketio_event]]
+service = "subevent"
+direction = "c2s"
+name = "lucky_draw_open"
+phase = 7
+impl = "stub"
+event = "Server_LuckyDrawOpen"
+meaning = "The client opens a lucky draw. The content is kept because the reply copies it."
+source = "client binary string (event name); Node luckydraw-socket-server.js:94-98"
+status = "guessed"
+raw_object = true
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "lucky_draw_open_reply"
+phase = 7
+impl = "stub"
+event = "Client_LuckyDrawInterplayResult"
+meaning = "Reply to the open event: success and a session id, then every key of the request, which wins over them."
+source = "client binary string (event name); Node luckydraw-socket-server.js:94-98 (the request is spread last)"
+status = "guessed"
+echoes_request_of = "lucky_draw_open"
+
+[[socketio_event.params]]
+name = "success"
+json_name = "success"
+type = "bool"
+meaning = "Whether the draw was opened."
+
+[[socketio_event.params]]
+name = "session_id"
+json_name = "sessionId"
+type = "string"
+meaning = "Id of the draw session the server created."
+
+[[socketio_event]]
+service = "subevent"
+direction = "c2s"
+name = "lucky_draw_close"
+phase = 7
+impl = "stub"
+event = "Server_LuckyDrawClose"
+meaning = "The client closes the lucky draw; the payload is not read."
+source = "client binary string (event name); Node luckydraw-socket-server.js:99-102"
+status = "guessed"
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "lucky_draw_close_reply"
+phase = 7
+impl = "stub"
+event = "Client_LuckyDrawRollingResult"
+meaning = "Reply to the close event: the session ended."
+source = "client binary string (event name); Node luckydraw-socket-server.js:99-102"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "ended"
+json_name = "ended"
+type = "bool"
+meaning = "Whether the draw session ended."
+
+[[socketio_event]]
+service = "subevent"
+direction = "c2s"
+name = "lucky_draw_session"
+phase = 7
+impl = "stub"
+event = "Server_LuckyDrawSession"
+meaning = "The client asks for the result of its lucky draw session. The content is kept because the reply copies it."
+source = "client binary string (event name); Node luckydraw-socket-server.js:103-105"
+status = "guessed"
+raw_object = true
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "lucky_draw_session_reply"
+phase = 7
+impl = "stub"
+event = "Client_LuckyDrawResult"
+meaning = "Reply to the session event: success and the rewards (none in the stub), then every key of the request, which wins over them."
+source = "client binary string (event name); Node luckydraw-socket-server.js:103-105 (the request is spread last)"
+status = "guessed"
+echoes_request_of = "lucky_draw_session"
+
+[[socketio_event.params]]
+name = "success"
+json_name = "success"
+type = "bool"
+meaning = "Whether the session result is valid."
+
+[[socketio_event.params]]
+name = "rewards"
+json_name = "rewards"
+type = "json_list"
+meaning = "The rewards of the draw."
+
+[[socketio_event]]
+service = "subevent"
+direction = "c2s"
+name = "lucky_draw_clean_session"
+phase = 7
+impl = "stub"
+event = "Server_LuckyDrawCleanSession"
+meaning = "The client discards its lucky draw session; the payload is not read."
+source = "client binary string (event name); Node luckydraw-socket-server.js:106-108"
+status = "guessed"
+
+[[socketio_event]]
+service = "subevent"
+direction = "s2c"
+name = "lucky_draw_clean_reply"
+phase = 7
+impl = "stub"
+event = "Client_LuckyDrawResult"
+meaning = "Reply to the clean event: the session was removed."
+source = "client binary string (event name); Node luckydraw-socket-server.js:106-108"
+status = "guessed"
+
+[[socketio_event.params]]
+name = "cleaned"
+json_name = "cleaned"
+type = "bool"
+meaning = "Whether the session was removed."

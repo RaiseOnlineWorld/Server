@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT row_name, behavior_configuration, movement_speed, animation_count FROM content.npc_ai_behavior ORDER BY row_name, behavior_configuration",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_behavior",
+            "name": "row_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "behavior_configuration",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_behavior",
+            "name": "behavior_configuration"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "movement_speed",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_behavior",
+            "name": "movement_speed"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "animation_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_ai_behavior",
+            "name": "animation_count"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7509d261ff1d75538908c331650ca62edabf05a19a9a8e651bc86d03ee89269f"
+}

@@ -1,0 +1,41 @@
+# COMMENT ON TABLE content.character_new_skillbar: server: new; start skill bar of a new character per nation and class (K98 O-2, K101), never written by the import
+target = "content.character_new_skillbar"
+kind = "server_owned"
+status = "guessed"
+basis = "no Rise counterpart: no level-1 skill bar was captured; start template of K98 (O-2), table design approved by K101"
+origin = "none"
+
+[[column]]
+target = "nation"
+ty = "integer"
+enum = "Nation"
+note = "part of the primary key; nation of the new character"
+
+[[column]]
+target = "character_class"
+ty = "integer"
+enum = "CharacterClass"
+note = "part of the primary key; class as the client sends it in create-character (0-3)"
+
+[[column]]
+target = "bar"
+ty = "smallint"
+note = "part of the primary key; bar 0-7, as game.character_skillbar"
+
+[[column]]
+target = "slot"
+ty = "smallint"
+note = "part of the primary key; position in the bar 0-9, as game.character_skillbar"
+
+[[column]]
+target = "magic_id"
+ty = "integer"
+note = "skill or usable item on the shortcut, content.magic.magic_id; checked by the content loader"
+
+# character_new_skillbar.md section 3: no foreign key (K52, K69); the content loader refuses to start on an
+# unknown magic
+[[reference]]
+from = "magic_id"
+to = "content.magic(magic_id)"
+kind = "checked"
+expected_violations = 0

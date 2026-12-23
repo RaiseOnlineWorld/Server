@@ -1,0 +1,186 @@
+# Records of catalog/enums used by the UDP samples, unchanged.
+
+[[enum]]
+name = "EGameUpgradeErrorCodes"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "EGameUpgradeErrorCodes::UpgradeFailed", value = 0 },
+    { name = "EGameUpgradeErrorCodes::UpgradeSucceeded", value = 1 },
+    { name = "EGameUpgradeErrorCodes::UpgradeTrading", value = 2 },
+    { name = "EGameUpgradeErrorCodes::UpgradeNeedCoins", value = 3 },
+    { name = "EGameUpgradeErrorCodes::UpgradeNoMatch", value = 4 },
+    { name = "EGameUpgradeErrorCodes::UpgradeRental", value = 5 },
+    { name = "EGameUpgradeErrorCodes::UpgradeScrollFailed", value = 6 },
+    { name = "EGameUpgradeErrorCodes::UpgradeSteady", value = 7 },
+    { name = "EGameUpgradeErrorCodes::UpgradeBoosterNotUseable", value = 8 },
+    { name = "EGameUpgradeErrorCodes::UpgradeWrongMaterial", value = 9 },
+    { name = "EGameUpgradeErrorCodes::UpgradeCoolDown", value = 10 },
+    { name = "EGameUpgradeErrorCodes::UpgradeMacro", value = 11 },
+    { name = "EGameUpgradeErrorCodes::UpgradeWeightProblem", value = 12 },
+    { name = "EGameUpgradeErrorCodes::UpgradeEmptySlotNeeded", value = 13 },
+    { name = "EGameUpgradeErrorCodes::UpgradeBanned", value = 14 },
+    { name = "EGameUpgradeErrorCodes::UpgradeNotEnoughMaterialEx", value = 14 },
+    { name = "EGameUpgradeErrorCodes::EGameUpgradeErrorCodes_MAX", value = 15 },
+]
+
+[[enum]]
+name = "ERuinFlagType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ERuinFlagType::None", value = 0 },
+    { name = "ERuinFlagType::Expirated", value = 1 },
+    { name = "ERuinFlagType::Reforgable", value = 2 },
+    { name = "ERuinFlagType::ERuinFlagType_MAX", value = 3 },
+]
+
+[[enum]]
+name = "ERuinLimitedSlotType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ERuinLimitedSlotType::None", value = 0 },
+    { name = "ERuinLimitedSlotType::LeftEarring", value = 1 },
+    { name = "ERuinLimitedSlotType::RightEarring", value = 2 },
+    { name = "ERuinLimitedSlotType::LeftHand", value = 3 },
+    { name = "ERuinLimitedSlotType::RightHand", value = 4 },
+    { name = "ERuinLimitedSlotType::LeftRing", value = 5 },
+    { name = "ERuinLimitedSlotType::RightRing", value = 6 },
+    { name = "ERuinLimitedSlotType::ERuinLimitedSlotType_MAX", value = 7 },
+]
+
+[[enum]]
+name = "ERuinType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "ERuinType::LOCK", value = 0 },
+    { name = "ERuinType::UNLOCK", value = 1 },
+    { name = "ERuinType::ACBONUS", value = 2 },
+    { name = "ERuinType::HPBONUS", value = 3 },
+    { name = "ERuinType::MPBONUS", value = 4 },
+    { name = "ERuinType::STRSTAT", value = 5 },
+    { name = "ERuinType::HEALTHSTAT", value = 6 },
+    { name = "ERuinType::DEXSTAT", value = 7 },
+    { name = "ERuinType::INTSTAT", value = 8 },
+    { name = "ERuinType::MPSTAT", value = 9 },
+    { name = "ERuinType::FLAMERESISTANCE", value = 10 },
+    { name = "ERuinType::GLACIERRESISTANCE", value = 11 },
+    { name = "ERuinType::LIGHTNINGRESISTANCE", value = 12 },
+    { name = "ERuinType::POISONRESISTANCE", value = 13 },
+    { name = "ERuinType::MAGICRESISTANCE", value = 14 },
+    { name = "ERuinType::CURSERESISTANCE", value = 15 },
+    { name = "ERuinType::ATTACKBONUS", value = 16 },
+    { name = "ERuinType::EXPBONUS", value = 17 },
+    { name = "ERuinType::COINBONUS", value = 18 },
+    { name = "ERuinType::ATTACKBONUSBYWARRIOR", value = 19 },
+    { name = "ERuinType::ATTACKBONUSBYROGUE", value = 20 },
+    { name = "ERuinType::ATTACKBONUSBYMAGE", value = 21 },
+    { name = "ERuinType::ATTACKBONUSBYPRIEST", value = 22 },
+    { name = "ERuinType::ACBONUSBYWARRIOR", value = 23 },
+    { name = "ERuinType::ACBONUSBYROGUE", value = 24 },
+    { name = "ERuinType::ACBONUSBYMAGE", value = 25 },
+    { name = "ERuinType::ACBONUSBYPRIEST", value = 26 },
+    { name = "ERuinType::MAXWEIGHTBONUS", value = 27 },
+    { name = "ERuinType::BATTLEPOINTBONUS", value = 28 },
+    { name = "ERuinType::DAGGERAC", value = 29 },
+    { name = "ERuinType::SWORDAC", value = 30 },
+    { name = "ERuinType::AXEAC", value = 31 },
+    { name = "ERuinType::MACEAC", value = 32 },
+    { name = "ERuinType::SPEARAC", value = 33 },
+    { name = "ERuinType::BOWAC", value = 34 },
+    { name = "ERuinType::GATHERINGXP", value = 35 },
+    { name = "ERuinType::GATHERINGSPEED", value = 36 },
+    { name = "ERuinType::CRAFTINGXP", value = 37 },
+    { name = "ERuinType::CRAFTINGSPEED", value = 38 },
+    { name = "ERuinType::BOOSTCRITICALDAMAGE", value = 39 },
+    { name = "ERuinType::BOOSTTRUEDAMAGE", value = 40 },
+    { name = "ERuinType::BOOSTDROPRATE", value = 41 },
+    { name = "ERuinType::BOOSTEVERYDAMAGE", value = 42 },
+    { name = "ERuinType::RUINTYPEMAX", value = 43 },
+    { name = "ERuinType::ERuinType_MAX", value = 44 },
+]
+
+[[enum]]
+name = "EUpgradeRequestType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "EUpgradeRequestType::None", value = 0 },
+    { name = "EUpgradeRequestType::PreviewNextItem", value = 1 },
+    { name = "EUpgradeRequestType::UpgradeItem", value = 2 },
+    { name = "EUpgradeRequestType::EUpgradeRequestType_MAX", value = 3 },
+]
+
+[[enum]]
+name = "EquipmentType"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "EquipmentType::Rightear", value = 0 },
+    { name = "EquipmentType::Head", value = 1 },
+    { name = "EquipmentType::Leftear", value = 2 },
+    { name = "EquipmentType::Neck", value = 3 },
+    { name = "EquipmentType::Torso", value = 4 },
+    { name = "EquipmentType::Shoulder", value = 5 },
+    { name = "EquipmentType::WeaponRight", value = 6 },
+    { name = "EquipmentType::Waist", value = 7 },
+    { name = "EquipmentType::WeaponLeft", value = 8 },
+    { name = "EquipmentType::Rightring", value = 9 },
+    { name = "EquipmentType::Legs", value = 10 },
+    { name = "EquipmentType::Leftring", value = 11 },
+    { name = "EquipmentType::Hands", value = 12 },
+    { name = "EquipmentType::Feet", value = 13 },
+    { name = "EquipmentType::COSP_WINGS", value = 14 },
+    { name = "EquipmentType::COSP_HELMET", value = 15 },
+    { name = "EquipmentType::COSP_GLOVE", value = 16 },
+    { name = "EquipmentType::COSP_GLOVE2", value = 17 },
+    { name = "EquipmentType::COSP_BREAST", value = 18 },
+    { name = "EquipmentType::COSP_BAG1", value = 19 },
+    { name = "EquipmentType::COSP_BAG2", value = 20 },
+    { name = "EquipmentType::COSP_FAIRY", value = 21 },
+    { name = "EquipmentType::COSP_TATTOO", value = 22 },
+    { name = "EquipmentType::COSP_BAG3", value = 23 },
+    { name = "EquipmentType::CRAFTITEM_TYPE1", value = 24 },
+    { name = "EquipmentType::CRAFTITEM_TYPE2", value = 25 },
+    { name = "EquipmentType::CRAFTITEM_TYPE3", value = 26 },
+    { name = "EquipmentType::CRAFTITEM_TYPE4", value = 27 },
+    { name = "EquipmentType::CRAFTITEM_TYPE5", value = 28 },
+    { name = "EquipmentType::CRAFTITEM_MINING", value = 29 },
+    { name = "EquipmentType::CRAFTITEM_WOOD", value = 30 },
+    { name = "EquipmentType::COSPITEM_TATTO1", value = 31 },
+    { name = "EquipmentType::COSPITEM_BADGE1", value = 32 },
+    { name = "EquipmentType::COSPITEM_BADGE2", value = 33 },
+    { name = "EquipmentType::FOOT_BANGLE", value = 34 },
+    { name = "EquipmentType::HAND_BANGLE", value = 35 },
+    { name = "EquipmentType::COSP_BAG4", value = 36 },
+    { name = "EquipmentType::GORGET", value = 37 },
+    { name = "EquipmentType::MEDAL", value = 38 },
+    { name = "EquipmentType::PIERCING", value = 39 },
+    { name = "EquipmentType::Weapon", value = 100 },
+    { name = "EquipmentType::WeaponSecondary", value = 101 },
+    { name = "EquipmentType::WeaponLeftTwo", value = 102 },
+    { name = "EquipmentType::WeaponRightTwo", value = 103 },
+    { name = "EquipmentType::Face", value = 104 },
+    { name = "EquipmentType::None", value = 105 },
+    { name = "EquipmentType::SlotRing", value = 106 },
+    { name = "EquipmentType::SlotEarring", value = 107 },
+    { name = "EquipmentType::ArrowSlot", value = 108 },
+    { name = "EquipmentType::EquipmentMax", value = 255 },
+    { name = "EquipmentType::EquipmentType_MAX", value = 256 },
+]
+
+[[enum]]
+name = "MMOBagInvOpr"
+source = "dump-20261204-193545-Ingame.jsonl"
+status = "verified"
+values = [
+    { name = "MMOBagInvOpr::BagToBag", value = 0 },
+    { name = "MMOBagInvOpr::BagtoToInv", value = 1 },
+    { name = "MMOBagInvOpr::InvToBag", value = 2 },
+    { name = "MMOBagInvOpr::BagItemInit", value = 3 },
+    { name = "MMOBagInvOpr::BagItemRemove", value = 4 },
+    { name = "MMOBagInvOpr::None", value = 5 },
+    { name = "MMOBagInvOpr::MMOBagInvOpr_MAX", value = 6 },
+]

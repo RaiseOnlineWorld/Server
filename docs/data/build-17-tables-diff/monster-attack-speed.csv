@@ -1,0 +1,110 @@
+npc_id,name,melee_attack_speed
+40006,Pit Scorpion,0.8
+40007,Zombie Axeman,0.8
+40009,Bloody Zombie,0.8
+40010,Red Scorpion,0.8
+40011,Ghoul,0.8
+40014,Enraged Beast,0.8
+40015,Goblin,0.8
+40016,Furious Goblin,0.8
+40017,Goblin Warrior,0.8
+40018,Awful Beast,0.8
+40019,Giant Hornet,0.8
+40021,Beast,0.8
+40022,Angry Crab,0.8
+40023,Stenchbeast,0.8
+40025,Beholder,0.8
+40026,Mattas Ice Guard,0.8
+40027,Elemental Caster,0.8
+40028,Mattas Fire Guard,0.8
+40029,Barbarian,0.8
+40030,Barbarian Orc,0.8
+40031,Frost Soldier,0.8
+40032,Poisonous Skeleton,0.8
+40033,Frost Warrior,0.8
+40034,Frost Knight,0.8
+40035,Frost Guard,0.8
+40036,Treant,0.8
+40037,Fiery Skeleton,0.8
+40038,Stalker,0.8
+40039,Bandit Mage,0.8
+40040,Orlaith,0.8
+40041,Beastman Mage,0.8
+40042,Axe Brute,0.8
+40043,Burning Treant,0.8
+40044,Giant Troll,0.8
+40045,Gorgon,0.8
+40046,Saboteur,0.8
+40048,Cyclops,0.8
+40049,Dread Cyclops,0.8
+40050,Snake Queen,0.8
+40051,Dire Troll,0.8
+40052,Manticore,0.8
+40053,Fat Ogre,0.8
+40054,Poisonous Rock,0.8
+40056,Harpy,0.8
+40058,Scavenging Harpy,0.8
+40060,Ravenous Harpy,0.8
+52001,Turtle,0.8
+52002,Ragabound,0.8
+52003,Rabbitus,0.8
+52004,Slythertooth,0.8
+52005,Shroom,0.8
+52006,Lepicorn,0.8
+52007,Thornspore,0.8
+52008,Glimmerwing,0.8
+52009,Manki,0.8
+52010,Monkster,0.8
+52011,Gnoll Worker,0.8
+52013,Gnoll Warrior,0.8
+52015,Kobold,0.8
+52016,Kobold Alchemist,0.8
+52017,Kobold Champion,0.8
+52018,Ogre,0.8
+52019,Two-headed Ogre,0.8
+52020,Ogre Warrior,0.8
+52021,Azurak,0.8
+52022,Dire Boar,0.8
+52023,Ravenous Boar,0.8
+60004,Treant,0.8
+60005,Burning Treant,0.8
+60006,Cyclops,0.8
+60007,Dread Cyclops,0.8
+60008,Poisonous Rock,0.8
+60009,Black Mummy,0.8
+60010,Diviner,0.8
+60011,Flame Rock,0.8
+60012,Scavenging Harpy,0.8
+60013,Ravenous Harpy,0.8
+60014,Necromancer,0.8
+60015,Polyarmed,0.8
+60016,Undead King,0.8
+60017,Deathlord,0.8
+60018,Archdemon,0.8
+70001,Tyrant,0.8
+70002,Mountain Harpie,0.8
+70003,Cunning Harpie,0.8
+70004,Crimson Harpie,0.8
+70005,Wingrend,0.8
+70006,Black Mummy,0.8
+70007,Overseer,0.8
+70008,Archdemon,0.8
+70009,Gloomgong,0.8
+70010,Undead King,0.8
+70011,Venom Golem,0.8
+70012,Gaze branch,0.8
+70013,Iron Thorn,0.8
+70014,Vampiric Bat,0.8
+70015,Stinger,0.8
+70017,Graveguard,0.8
+70018,Dread Servant,0.8
+70019,Runic Golem,0.8
+70020,Lizardman,0.8
+70021,Ogre,0.8
+70022,Ogre Beast,0.8
+70026,Bone Dragon,0.8
+70027,Orc Commander,0.8
+70029,Xayroth,0.8
+70031,Earth Golem,0.8
+70033,Bael,0.8
+70034,Soul,0.8

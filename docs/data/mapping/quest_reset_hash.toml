@@ -1,0 +1,10 @@
+target = "content.quest_reset_hash"
+kind = "schema_only"
+status = "verified"
+basis = "strings and commands of the client; structure only (K27)"
+origin = "client console commands quest.addresetquesthash, quest.clearresetquesthash, quest.dumpresetquesthash (no rows in the client)"
+
+[[column]]
+target = "quest_hash"
+original = "QuestHash"
+ty = "integer"
