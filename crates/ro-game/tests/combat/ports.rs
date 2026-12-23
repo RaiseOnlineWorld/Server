@@ -5,7 +5,7 @@ use std::time::Instant;
 use ro_game::combat::damage::{Terms, get_damage, hit_b, leech, terms};
 use ro_game::combat::elemental::{Drains, chance_roll, get_magic_damage};
 use ro_game::combat::hit_roll::{HitBand, band_of, get_hit_rate};
-use ro_game::combat::mitigation::get_ac_damage;
+use ro_game::combat::mitigation::{get_ac_damage, staff_defence_damage};
 use ro_game::combat::stats::{CombatFields, WeaponColumn};
 use ro_game::random_stream::{FRandomStream, UnitStreams, fraction_of};
 use ro_protocol::enums::UnitType;
@@ -455,6 +455,41 @@ fn weapon_kind_mitigation_matches_the_examples() {
     let mut m = monster(0);
     m.weapon_defence.rows[1][WeaponColumn::Mace.index()] = 15;
     assert_eq!(get_ac_damage(&with(42), 300, &m, &settings).unwrap(), 300);
+}
+
+/// The staff defence scrolls (`BuffType` 233, 234; guessed): against a player's worn staff the sword column's
+/// form, `dmg + 2 × trunc(s × dmg ÷ (−200))`; nothing against another weapon, a monster's hit or a monster.
+#[test]
+fn the_staff_defence_lowers_the_hit_of_a_staff_alone() {
+    let with = |kind: u8| {
+        let mut a = player(57, 511, 136);
+        a.equipment.right = worn(1, kind, 149, 0, [0; 9]);
+        a
+    };
+    let mut t = player(57, 511, 136);
+    t.staff_defence = 5;
+    assert_eq!(staff_defence_damage(&with(110), 300, &t).unwrap(), 286);
+    t.staff_defence = 30;
+    assert_eq!(staff_defence_damage(&with(110), 300, &t).unwrap(), 210);
+    assert_eq!(
+        staff_defence_damage(&with(21), 300, &t).unwrap(),
+        300,
+        "a sword"
+    );
+    let mut m = monster(0);
+    m.staff_defence = 30;
+    assert_eq!(
+        staff_defence_damage(&with(110), 300, &m).unwrap(),
+        300,
+        "on a monster"
+    );
+    let mut bare = player(57, 511, 136);
+    bare.staff_defence = 0;
+    assert_eq!(
+        staff_defence_damage(&with(110), 300, &bare).unwrap(),
+        300,
+        "vacuum guard: 0 is neutral"
+    );
 }
 
 #[test]

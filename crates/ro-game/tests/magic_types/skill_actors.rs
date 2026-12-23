@@ -1,0 +1,582 @@
+//! Placed skill actors (type 18 action 1, SK-1; `docs/phase-4/re-sk1-skill-actors.md`): one test per
+//! actor kind, each with a unit inside and one outside the radius and the end of the lifetime. A field
+//! lands its effect skill's rows on the units that step into it (a trap, a trail, a friendly aura, an area
+//! dispel); a gate moves its owner from the entrance to the exit; a placed skill whose numbers no row holds
+//! (a shield, the whirlwind's spin, `Healing Circle`) is refused before any charge.
+//!
+//! The skills carry the columns of build 2026-12-04 (`dump_ram_MAGIC*.jsonl`, the same in 2026-12-17);
+//! the pages of the refused ones are the caster's free page, so that only gate 0 can refuse them.
+
+use std::time::Duration;
+
+use glam::Vec3;
+use ro_content::{
+    MagicBase, MagicEffect, MagicId, MagicType3, MagicType4, MagicType5, MagicType18, Nation,
+    RawActorLifetime, RawActorRadius, SkillActorDef,
+};
+use ro_game::buff::{AppliedAmounts, Buff, BuffType};
+use ro_game::effect::Effect;
+use ro_game::magic::type18::{
+    ActorKind, Placement, PlannedActor, SKILL_ACTOR_RADIUS_UNIT_CM, placement,
+};
+use ro_game::unit::{Faction, PlayerId, UnitRef};
+use ro_protocol::enums::SkillMoral;
+
+use crate::harness::{CASTING, Types, at_point, capture_logs, on_self, result_of};
+use crate::rows::{self, Skill};
+
+/// `Poisonous Mushroom` of page 1085 (plain 108572): placed at a point, 30 s.
+const MUSHROOM: i32 = 30_326_371;
+/// `Poisonous Mushroom` 300505: its effect skill (no named row; a poison of direct type 26, which is
+/// not built, and a slow of 50 % for 5 s).
+const MUSHROOM_EFFECT: i32 = 29_951_238;
+/// `Freezing Aura` of page 1106 (plain 110678): around the caster, 5 s.
+const FREEZING_AURA: i32 = 30_154_889;
+/// `Freezing Aura` 210679: its effect skill (a slow of 50 % for 4 s).
+const FREEZING_EFFECT: i32 = 30_320_168;
+/// `Vital Touch` of page 1126 (plain 112675): a circle at a point, 10 s.
+const VITAL_TOUCH: i32 = 30_157_052;
+/// `Vital Touch` 300508: its effect skill (`BuffType` 1, maximum HP +750 for 10 s).
+const VITAL_EFFECT: i32 = 29_951_235;
+/// `Dispelling Aura` of page 1125 (plain 112573): at the caster, 10 s.
+const DISPELLING_AURA: i32 = 30_156_642;
+/// `Dispelling Aura` 300512: its effect skill (type 5 kind 7, a cure).
+const DISPEL_EFFECT: i32 = 29_951_295;
+/// `Teleporting Portal` of page 1107 (plain 110773): a gate, 6 s.
+const PORTAL: i32 = 30_154_858;
+/// `Shield` (plain 300501): no row holds its numbers.
+const SHIELD: i32 = 29_951_242;
+/// `Whirlwind` of page 1065 (plain 106573): a spin, `ActorType` 1, no damage row.
+const WHIRLWIND: i32 = 30_158_994;
+/// `Healing Circle` of page 1125 (plain 112572): no row holds its heal.
+const HEALING_CIRCLE: i32 = 30_156_643;
+
+/// The radius of the rows' `radius` 1.0.
+const RADIUS_CM: f32 = SKILL_ACTOR_RADIUS_UNIT_CM;
+
+fn named(mut base: MagicBase, name: &str) -> MagicBase {
+    name.clone_into(&mut base.english_name);
+    base
+}
+
+/// A placed skill: its type-18 row of action 1.
+#[allow(clippy::too_many_arguments)]
+fn placed(
+    id: i32,
+    name: &str,
+    page: i32,
+    cast_time: f32,
+    range: f32,
+    moral: SkillMoral,
+    action_id: i32,
+    lifetime: f32,
+) -> Skill {
+    let base = rows::base(
+        id,
+        page,
+        0,
+        300,
+        0,
+        cast_time,
+        60.0,
+        range,
+        moral,
+        (18, 0),
+        100,
+    );
+    let row = MagicType18 {
+        magic_id: MagicId(id),
+        action_id,
+        action_type: MagicType18::ACTION_PLACED_ACTOR,
+        lifetime: RawActorLifetime(lifetime),
+        radius: RawActorRadius(1.0),
+    };
+    (named(base, name), vec![MagicEffect::Actor(row)])
+}
+
+/// An effect skill of page 0 with `types` and `rows`.
+fn effect_skill(
+    id: i32,
+    name: &str,
+    moral: SkillMoral,
+    types: (u8, u8),
+    effects: Vec<MagicEffect>,
+) -> Skill {
+    let base = rows::base(id, 0, 0, 0, 0, 15.0, 15.0, 30.0, moral, types, 100);
+    (named(base, name), effects)
+}
+
+/// A type-4 row of `kind` with `speed` percent and the maximum HP `max_health` for `seconds`.
+fn buff_row(id: i32, kind: i32, speed: i32, max_health: i32, seconds: u32) -> MagicType4 {
+    let MagicEffect::Buff(mut row) = crate::cure::type4(id, kind, speed) else {
+        unreachable!("a type-4 row")
+    };
+    row.duration_seconds = seconds;
+    row.maximum_health = max_health;
+    row
+}
+
+fn mushroom() -> Vec<Skill> {
+    let poison = MagicType3 {
+        magic_id: MagicId(MUSHROOM_EFFECT),
+        direct_type: 26,
+        first_damage: 0,
+        damage_over_time: -500,
+        radius_cm: 0,
+        duration_seconds: 20,
+        element: 4,
+        end_damage: 0,
+        setting: ro_content::DamagePercentSetting::default(),
+    };
+    vec![
+        placed(
+            MUSHROOM,
+            "Poisonous Mushroom",
+            1085,
+            13.0,
+            20.0,
+            SkillMoral::MoralAreaEnemy,
+            108_572,
+            30.0,
+        ),
+        effect_skill(
+            MUSHROOM_EFFECT,
+            "Poisonous Mushroom",
+            SkillMoral::MoralAreaEnemy,
+            (0, 0),
+            vec![
+                MagicEffect::Vital(poison),
+                MagicEffect::Buff(buff_row(MUSHROOM_EFFECT, 40, 50, 0, 5)),
+            ],
+        ),
+    ]
+}
+
+/// The world of `skills` with the `content.skill_actor` rows `actors` (`action_id`, `actor_type`).
+fn world(skills: Vec<Skill>, actors: &[(i32, i32)]) -> Types {
+    let actors: Vec<SkillActorDef> = actors
+        .iter()
+        .map(|&(action_id, actor_type)| SkillActorDef {
+            action_id,
+            actor_type,
+        })
+        .collect();
+    Types::with_content(skills, None, move |mut builder| {
+        for actor in actors {
+            builder = builder.skill_actor(actor);
+        }
+        builder
+    })
+}
+
+/// What the placed skill `skill` places, read from the content (the vacuum guard of each test).
+fn placement_of(t: &Types, skill: i32) -> Result<Placement, ro_game::magic::unbuilt::Unbuilt> {
+    let content = t.w.instance.view().content();
+    let def = content.magic.get(MagicId(skill)).expect("the placed skill");
+    let Some(MagicEffect::Actor(row)) = &def.first else {
+        panic!("a type-18 skill");
+    };
+    placement(def, row, &content.magic)
+}
+
+/// Places the actor of `skill` of the caster at `position` as `kind` for `lifetime`.
+fn place(t: &mut Types, skill: i32, position: Vec3, kind: ActorKind, lifetime: Duration) {
+    let me = UnitRef::Player(t.p);
+    let actor = PlannedActor {
+        magic: MagicId(skill),
+        action_id: 0,
+        position,
+        despawn_at: t.now() + lifetime,
+        faction: Faction(Nation::Karus),
+        kind,
+        radius_cm: RADIUS_CM,
+    };
+    t.w.apply(vec![Effect::PlaceSkillActor { owner: me, actor }]);
+    assert_eq!(t.w.instance.view().skill_actors().live_of(me), 1, "placed");
+}
+
+fn live(t: &Types) -> usize {
+    t.w.instance.view().skill_actors().iter().count()
+}
+
+fn slowed(t: &Types, id: PlayerId) -> bool {
+    t.player(id).unit.buffs.get(BuffType::SLOW).is_some()
+}
+
+fn move_to(t: &mut Types, id: PlayerId, at: Vec3) {
+    t.player_mut(id).unit.position = at;
+}
+
+/// A defence debuff of the monster on `id` (negative by its caster: a cure removes it).
+fn debuff(t: &mut Types, id: PlayerId) {
+    let buff = Buff {
+        magic: MagicId(1),
+        kind: BuffType::DEFENCE,
+        ends_at: t.now() + Duration::from_secs(60),
+        caster: t.monster(),
+        applied: AppliedAmounts::default(),
+        debuff: true,
+        speed_percent: 100,
+    };
+    t.w.apply(vec![Effect::ApplyBuff {
+        to: UnitRef::Player(id),
+        buff,
+    }]);
+    assert!(
+        t.player(id).unit.buffs.get(BuffType::DEFENCE).is_some(),
+        "set-up"
+    );
+}
+
+#[test]
+fn a_trap_slows_the_enemy_that_steps_in_until_its_lifetime_ends() {
+    let mut t = world(mushroom(), &[(108_572, 0)]);
+    assert_eq!(
+        placement_of(&t, MUSHROOM),
+        Ok(Placement::Field {
+            effect: MagicId(MUSHROOM_EFFECT)
+        }),
+        "the mushroom casts its effect skill"
+    );
+    let center = t.w.monster().unit.position + Vec3::X * 1_000.0;
+    let inside = t.enemy(9, 1_000.0);
+    let outside = t.enemy(10, 1_000.0 + RADIUS_CM + 100.0);
+    let kind = ActorKind::Field {
+        effect: MagicId(MUSHROOM_EFFECT),
+        trail: false,
+    };
+    place(&mut t, MUSHROOM, center, kind, Duration::from_secs(30));
+    t.w.step();
+    assert!(slowed(&t, inside), "the enemy on the mushroom is slowed");
+    assert!(!slowed(&t, outside), "the enemy beside it is not");
+    t.w.run(Duration::from_secs(30));
+    assert_eq!(live(&t), 0, "the mushroom is gone at its lifetime's end");
+    move_to(&mut t, outside, center);
+    t.w.step();
+    assert!(!slowed(&t, outside), "nothing stands there any more");
+}
+
+#[test]
+fn a_freezing_aura_trails_its_caster_and_slows_the_enemies_in_it() {
+    let freezing = vec![
+        placed(
+            FREEZING_AURA,
+            "Freezing Aura",
+            1106,
+            15.0,
+            0.0,
+            SkillMoral::MoralFriendWithme,
+            110_678,
+            5.0,
+        ),
+        effect_skill(
+            FREEZING_EFFECT,
+            "Freezing Aura",
+            SkillMoral::MoralAreaEnemy,
+            (0, 0),
+            vec![MagicEffect::Buff(buff_row(FREEZING_EFFECT, 40, 50, 0, 4))],
+        ),
+    ];
+    let mut t = world(freezing, &[(110_678, 0)]);
+    assert_eq!(
+        placement_of(&t, FREEZING_AURA),
+        Ok(Placement::Field {
+            effect: MagicId(FREEZING_EFFECT)
+        })
+    );
+    let p = t.p;
+    let home = t.w.monster().unit.position;
+    let near = t.enemy(9, 500.0);
+    let far = t.enemy(10, 900.0);
+    let late = t.enemy(11, 3_000.0);
+    let kind = ActorKind::Field {
+        effect: MagicId(FREEZING_EFFECT),
+        trail: true,
+    };
+    let at = t.me().position;
+    place(&mut t, FREEZING_AURA, at, kind, Duration::from_secs(5));
+    t.w.step();
+    assert!(slowed(&t, near), "200 cm from the caster: inside");
+    assert!(!slowed(&t, far), "600 cm from the caster: outside");
+    // The caster walks on: the aura follows it along its path.
+    move_to(&mut t, p, home + Vec3::X * 800.0);
+    t.w.step();
+    assert!(slowed(&t, far), "the trail reached the enemy");
+    t.w.run(Duration::from_secs(5));
+    assert_eq!(live(&t), 0, "the aura is gone after 5 s");
+    move_to(&mut t, late, home + Vec3::X * 500.0);
+    t.w.step();
+    assert!(!slowed(&t, late), "the old trail does nothing");
+}
+
+#[test]
+fn a_friendly_aura_raises_its_owners_maximum_hp_when_it_steps_in() {
+    let vital = vec![
+        placed(
+            VITAL_TOUCH,
+            "Vital Touch",
+            1126,
+            15.0,
+            10.0,
+            SkillMoral::MoralPartyAll,
+            112_675,
+            10.0,
+        ),
+        effect_skill(
+            VITAL_EFFECT,
+            "Vital Touch",
+            SkillMoral::MoralSelf,
+            (4, 0),
+            vec![MagicEffect::Buff(buff_row(VITAL_EFFECT, 1, 100, 750, 10))],
+        ),
+    ];
+    let mut t = world(vital, &[(112_675, 0)]);
+    assert_eq!(
+        placement_of(&t, VITAL_TOUCH),
+        Ok(Placement::Field {
+            effect: MagicId(VITAL_EFFECT)
+        })
+    );
+    let p = t.p;
+    let raised = |t: &Types, id: PlayerId| t.player(id).unit.buffs.get(BuffType(1)).is_some();
+    let circle = t.me().position + Vec3::Y * 1_000.0;
+    let friend = t.friend(8, 300.0);
+    move_to(&mut t, friend, circle);
+    let kind = ActorKind::Field {
+        effect: MagicId(VITAL_EFFECT),
+        trail: false,
+    };
+    place(&mut t, VITAL_TOUCH, circle, kind, Duration::from_secs(10));
+    t.w.step();
+    assert!(!raised(&t, p), "the owner stands outside the circle");
+    assert!(
+        !raised(&t, friend),
+        "a friend in it is no party member (Phase 6 Task 7b)"
+    );
+    let outside = t.me().position;
+    move_to(&mut t, p, circle);
+    t.w.step();
+    assert!(raised(&t, p), "the owner stepped in");
+    t.w.run(Duration::from_secs(11));
+    assert_eq!(live(&t), 0, "the circle is gone after 10 s");
+    assert!(!raised(&t, p), "its buff ran out (10 s)");
+    move_to(&mut t, p, outside);
+    t.w.step();
+    move_to(&mut t, p, circle);
+    t.w.step();
+    assert!(!raised(&t, p), "the circle is gone");
+}
+
+#[test]
+fn a_dispelling_aura_cast_cures_its_owner_whenever_it_steps_in() {
+    let dispel = vec![
+        placed(
+            DISPELLING_AURA,
+            "Dispelling Aura",
+            1125,
+            10.0,
+            15.0,
+            SkillMoral::MoralSelf,
+            112_573,
+            10.0,
+        ),
+        effect_skill(
+            DISPEL_EFFECT,
+            "Dispelling Aura",
+            SkillMoral::MoralFriendWithme,
+            (0, 0),
+            vec![MagicEffect::Cure(MagicType5 {
+                magic_id: MagicId(DISPEL_EFFECT),
+                recover_type: 7,
+                experience_recovery_percent: 0,
+                required_stone_count: 0,
+            })],
+        ),
+    ];
+    let mut t = world(dispel, &[(112_573, 0)]);
+    assert_eq!(
+        placement_of(&t, DISPELLING_AURA),
+        Ok(Placement::Field {
+            effect: MagicId(DISPEL_EFFECT)
+        })
+    );
+    let p = t.p;
+    let enemy = t.enemy(9, 400.0);
+    debuff(&mut t, p);
+    debuff(&mut t, enemy);
+    let cured = |t: &Types, id: PlayerId| t.player(id).unit.buffs.get(BuffType::DEFENCE).is_none();
+    // Through the cast: the landing places the aura at the caster.
+    let mana = t.me().mana;
+    t.cast_bar(
+        on_self(CASTING, DISPELLING_AURA),
+        Duration::from_millis(1500),
+    );
+    t.w.step();
+    assert_eq!(live(&t), 1, "the aura stands");
+    assert!(t.me().mana < mana, "its MP is charged");
+    let aura =
+        t.w.instance
+            .view()
+            .skill_actors()
+            .iter()
+            .next()
+            .unwrap()
+            .clone();
+    assert_eq!(
+        aura.actor.kind,
+        ActorKind::Field {
+            effect: MagicId(DISPEL_EFFECT),
+            trail: false
+        },
+        "`Range` 15: it stays where it was cast"
+    );
+    assert!(cured(&t, p), "the owner in the aura is cured");
+    assert!(!cured(&t, enemy), "an enemy in it is not");
+    // Out of the aura a new debuff stays; back in, it is cured again.
+    let center = aura.actor.position;
+    move_to(&mut t, p, center + Vec3::Y * (RADIUS_CM + 200.0));
+    t.w.step();
+    debuff(&mut t, p);
+    t.w.step();
+    assert!(!cured(&t, p), "outside the aura");
+    move_to(&mut t, p, center);
+    t.w.step();
+    assert!(cured(&t, p), "stepped back in");
+    t.w.run(Duration::from_secs(10));
+    assert_eq!(live(&t), 0, "the aura is gone after 10 s");
+    move_to(&mut t, p, center + Vec3::Y * (RADIUS_CM + 200.0));
+    t.w.step();
+    debuff(&mut t, p);
+    move_to(&mut t, p, center);
+    t.w.step();
+    assert!(!cured(&t, p), "the aura is gone");
+}
+
+#[test]
+fn a_portal_moves_its_owner_from_the_entrance_to_the_exit() {
+    let portal = vec![placed(
+        PORTAL,
+        "Teleporting Portal",
+        1107,
+        15.0,
+        30.0,
+        SkillMoral::MoralAreaEnemy,
+        110_773,
+        6.0,
+    )];
+    let mut t = world(portal, &[(110_773, SkillActorDef::ACTOR_TYPE_GATE)]);
+    assert_eq!(placement_of(&t, PORTAL), Ok(Placement::Gate));
+    let p = t.p;
+    let entrance = t.me().position;
+    let exit = entrance + Vec3::Y * 2_000.0;
+    let friend = t.friend(8, 350.0);
+    let friend_at = t.player(friend).unit.position;
+    place(
+        &mut t,
+        PORTAL,
+        exit,
+        ActorKind::Gate { entrance },
+        Duration::from_secs(6),
+    );
+    t.w.step();
+    assert_eq!(t.me().position, entrance, "the caster stands on it already");
+    let away = entrance + Vec3::X * 700.0;
+    move_to(&mut t, p, away);
+    t.w.step();
+    assert_eq!(t.me().position, away, "outside the entrance nothing moves");
+    move_to(&mut t, p, entrance);
+    t.w.step();
+    assert!(
+        (t.me().position - exit).length() < 1e-2,
+        "stepped onto the entrance: at the exit, {:?}",
+        t.me().position
+    );
+    assert_eq!(
+        t.player(friend).unit.position,
+        friend_at,
+        "a friend on the entrance is no party member (Phase 6 Task 7b)"
+    );
+    t.w.run(Duration::from_secs(6));
+    assert_eq!(live(&t), 0, "the portal is gone after 6 s");
+    move_to(&mut t, p, entrance);
+    t.w.step();
+    assert_eq!(t.me().position, entrance, "the portal is gone");
+}
+
+#[test]
+fn placed_skills_without_their_numbers_are_refused_before_any_charge() {
+    // A shield, the whirlwind's spin (`ActorType` 1 without a point) and the healing circle: no row
+    // holds what their actor does (G-P3-135).
+    let skills = vec![
+        placed(
+            SHIELD,
+            "Shield",
+            rows::PALADIN_PAGE,
+            15.0,
+            30.0,
+            SkillMoral::MoralAreaEnemy,
+            300_501,
+            10.0,
+        ),
+        placed(
+            WHIRLWIND,
+            "Whirlwind",
+            rows::PALADIN_PAGE,
+            15.0,
+            0.0,
+            SkillMoral::MoralSelf,
+            106_573,
+            2.0,
+        ),
+        placed(
+            HEALING_CIRCLE,
+            "Healing Circle",
+            rows::PALADIN_PAGE,
+            10.0,
+            15.0,
+            SkillMoral::MoralAreaEnemy,
+            112_572,
+            10.0,
+        ),
+    ];
+    let mut t = world(
+        skills,
+        &[
+            (300_501, 0),
+            (106_573, SkillActorDef::ACTOR_TYPE_GATE),
+            (112_572, 0),
+        ],
+    );
+    let point = t.w.monster().unit.position + Vec3::Y * 200.0;
+    let casts = [
+        at_point(CASTING, SHIELD, point),
+        on_self(CASTING, WHIRLWIND),
+        at_point(CASTING, HEALING_CIRCLE, point),
+    ];
+    for skill in [SHIELD, WHIRLWIND, HEALING_CIRCLE] {
+        assert!(placement_of(&t, skill).is_err(), "{skill}: no numbers");
+    }
+    for cast in &casts {
+        assert!(
+            matches!(result_of(&t.judge(cast)), Some(Some(_))),
+            "{} refused",
+            cast.skill_id
+        );
+    }
+    let mana = t.me().mana;
+    let (logs, guard) = capture_logs();
+    for cast in casts {
+        t.cast_bar(cast, Duration::from_millis(1500));
+    }
+    drop(guard);
+    assert!(
+        logs.text()
+            .matches("placed_actor_without_its_numbers")
+            .count()
+            >= 3,
+        "each refused by gate 0"
+    );
+    assert_eq!(t.me().mana, mana, "no MP");
+    assert!(t.me().combat.cooldowns.is_empty(), "no cooldown");
+    assert_eq!(live(&t), 0, "nothing placed");
+}

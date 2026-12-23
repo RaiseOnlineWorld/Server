@@ -58,6 +58,7 @@ impl Instance {
             ServiceRpc::Recover(params) => self.on_recover(id, &params),
             ServiceRpc::AwakeWindow => self.on_awake_window(id),
             ServiceRpc::AwakeUpgrade => self.on_awake_upgrade(id),
+            ServiceRpc::OpenSkill(params) => self.on_open_skill(id, &params),
             ServiceRpc::Character(request) => self.on_character_request(id, request),
             ServiceRpc::CraftingStart => self.on_crafting(id, true),
             ServiceRpc::CraftingCancel => self.on_crafting(id, false),

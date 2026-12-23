@@ -28,10 +28,11 @@
 //!   concrete slot ([`SlotKind`]); codes 113..=119 (0x71..=0x77) give the right hand (weapons, not
 //!   tools: the tools that carry these codes took the craft path above). The costume codes go
 //!   through a separate client mapper that was not read; the codes observed one to one in other
-//!   players' worn items (`docs/data/tables/item.md` §4) are mapped ([`costume_kind`]). Every other
-//!   code is refused with a violation (D-3, R-PROTO-1): 17 (the bags share it with consumables),
-//!   121..=125 (badges, bangles and the gorget, observed as a group only) and the codes never seen
-//!   worn.
+//!   players' worn items (`docs/data/tables/item.md` §4) are mapped ([`costume_kind`]). The codes of
+//!   items that are not worn ([`NOT_WORN_SLOT_CODES`]: 15, 16, and 17, which the bags share with the
+//!   consumables) are the right-click of a use (K287 (1)): never worn, never a violation. Every other
+//!   code is refused with a violation (D-3, R-PROTO-1): 121..=125 (badges, bangles and the gorget,
+//!   observed as a group only) and the codes never seen worn.
 //!
 //! `items.permissive_equip` (K102, a development fallback, off in both committed configurations
 //! since the E2E-A fix round) accepts any item into any requested slot of the equipment,
@@ -252,6 +253,12 @@ pub fn kind_of(def: &ItemDef) -> Result<SlotKind, EquipRefusal> {
         .or_else(|| costume_kind(code))
         .ok_or(EquipRefusal::UnmappedSlotCode(code))
 }
+
+/// The slot codes of items that are not worn through c2s 0x29 (`docs/data/tables/item.md` §4): 15 and
+/// 16 are never worn, 17 is shared by the consumables and the bags, which go into their slots through
+/// `ServerBagProcess` (`docs/phase-4/evidence-official-item-use.md` §3). The 17.0.0 client sends the
+/// right-click of such an item as an equip (K287 (1)): it is a use, never a violation.
+pub const NOT_WORN_SLOT_CODES: [i32; 3] = [15, 16, 17];
 
 /// Why an equip request is refused. The client is answered with nothing (module documentation);
 /// [`EquipRefusal::UnmappedSlotCode`] and [`EquipRefusal::NotAnEquipmentSlot`] are also recorded as

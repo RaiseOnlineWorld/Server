@@ -226,6 +226,12 @@ impl Unit {
             .iter()
             .any(|b| b.kind.is_lock() && b.ends_at > now)
     }
+
+    /// Whether a blind (`BuffType` 20) holds the unit at `now`: until the blind ends it casts no skill (K281) and
+    /// makes no basic attack (K282), a player and a monster alike; a player may still use an item (K282).
+    pub fn is_blinded(&self, now: Instant) -> bool {
+        self.holds_buff(crate::buff::BuffType::BLIND, now)
+    }
 }
 
 /// Access to the [`Unit`] core of an entity (spec 9.1), so systems written against units work for

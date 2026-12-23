@@ -258,6 +258,101 @@ fn stun_row_is_found_by_magic_id_and_stops_casts_for_its_duration() {
     assert_eq!(result_of(&effects), Some(None), "the stun ended");
 }
 
+/// A type-3 skill `id` of 10 damage at an enemy whose type-4 row `hidden` (`BuffType` `kind`, `edit`) no effect
+/// type names, cast once at the monster.
+fn cast_with_hidden(
+    id: i32,
+    kind: i32,
+    seconds: u32,
+    edit: fn(&mut ro_content::MagicType4),
+) -> Cast {
+    let base = rows::base(
+        id,
+        rows::PALADIN_PAGE,
+        0,
+        0,
+        0,
+        0.0,
+        0.0,
+        25.0,
+        SkillMoral::MoralEnemy,
+        (3, 0),
+        100,
+        9,
+    );
+    let ro_content::MagicEffect::Buff(mut hidden) = rows::buff(id, kind, 100, seconds) else {
+        unreachable!()
+    };
+    edit(&mut hidden);
+    let mut c = Cast::new(
+        vec![(
+            base,
+            vec![
+                rows::vital(id, 1, -10, 0, 0, 0, 3),
+                ro_content::MagicEffect::Buff(hidden),
+            ],
+        )],
+        100_000,
+    );
+    let monster = c.w.monster_actor();
+    c.player_mut()
+        .skill_bar
+        .push(ro_game::player::SkillShortcut {
+            column: 0,
+            slot: 9,
+            fill: [0, 0],
+            skill: id,
+        });
+    c.send(targeted(CASTING, id, monster));
+    assert!(c.monster_hp() < 100_000, "vacuum guard: the skill hit");
+    c
+}
+
+/// RE B5/SK-5 (verified: `BuffType` 7 is a stat buff): the hidden row of `Marauder` and `Ripper` (`MaxHPPct`
+/// 105 for 300 s, no stat) lands on its caster once the skill hit, +5 % of its maximum HP (guessed: "Gains
+/// HP"); the monster gets nothing.
+#[test]
+fn the_hidden_stat_row_of_marauder_and_ripper_lands_on_the_caster() {
+    use ro_game::buff::BuffType;
+    let id = 30_900_004;
+    let mut c = Cast::new(Vec::new(), 100_000);
+    let before = c.player_mut().unit.max_health;
+    assert!(before >= 1000, "vacuum guard: {before}");
+    let c = cast_with_hidden(id, 7, 300, |r| r.maximum_health_percent = 105);
+    let buff = c
+        .unit()
+        .buffs
+        .get(BuffType::STATS)
+        .copied()
+        .expect("on the caster");
+    assert_eq!(buff.ends_at - c.w.clock_now(), Duration::from_secs(300));
+    assert!(!buff.debuff);
+    assert_eq!(buff.applied.max_health, before * 5 / 100);
+    assert!(c.w.monster().unit.buffs.get(BuffType::STATS).is_none());
+}
+
+/// RE B5/SK-5 (verified: `BuffType` 2 is a defence row): the hidden row of `ClanBoss` 29951059 (`ACPct` 90 for 90
+/// s) lowers the defence of each victim (guessed from its sign); the shield passives' hidden rows above
+/// neutral (`ACPct` 110, `Guard`) land nothing.
+#[test]
+fn a_hidden_defence_down_row_lands_on_the_victim_and_a_passive_one_nowhere() {
+    use ro_game::buff::BuffType;
+    let c = cast_with_hidden(30_900_005, 2, 90, |r| r.defense_percent = 90);
+    let buff =
+        c.w.monster()
+            .unit
+            .buffs
+            .get(BuffType::DEFENCE)
+            .copied()
+            .expect("on the victim");
+    assert!(buff.debuff);
+    assert_eq!(buff.applied.defence_percent, -10);
+    assert!(c.unit().buffs.get(BuffType::DEFENCE).is_none());
+    let c = cast_with_hidden(30_900_006, 2, 20, |r| r.defense_percent = 110);
+    assert!(c.w.monster().unit.buffs.get(BuffType::DEFENCE).is_none());
+    assert!(c.unit().buffs.get(BuffType::DEFENCE).is_none());
+}
+
 /// An area skill hits every valid target in its radius once: the monster, not the caster's friend.
 #[test]
 fn area_skill_hits_every_valid_target_once() {

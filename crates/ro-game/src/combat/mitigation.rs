@@ -88,3 +88,37 @@ pub fn get_ac_damage(
     }
     Ok(dmg)
 }
+
+/// `Kind / 10` of a staff (`fad` §3: [`WeaponColumn::of_kind_group`] gives it no column).
+const STAFF_GROUP: u8 = 11;
+
+/// The staff defence of a player `t` against the worn staff of a player `a` (`BuffType` 233 and 234, "Increases
+/// staff defense by 5"). The client's weapon-kind block has no staff column and `GetACDamage` gives a staff
+/// none, so this server step follows [`get_ac_damage`] and is `guessed`: the form of the sword column against
+/// a player (`dmg + 2 × (s × dmg ÷ (−200))`), the first worn staff only, and nothing against a monster or by
+/// one. A defence of 0 changes nothing.
+///
+/// # Errors
+/// [`CombatError`] on an overflow.
+pub fn staff_defence_damage(
+    a: &CombatFields,
+    dmg: i32,
+    t: &CombatFields,
+) -> Result<i32, CombatError> {
+    let s = t.staff_defence;
+    if s == 0 || t.is_dead() || !t.is_player() || !a.is_player() || a.weapons_disabled {
+        return Ok(dmg);
+    }
+    let staff = [&a.equipment.right, &a.equipment.left]
+        .into_iter()
+        .any(|slot| {
+            slot.item_num != 0
+                && slot.duration != 0
+                && slot.row.num != 0
+                && slot.row.kind_group() == STAFF_GROUP
+        });
+    if !staff {
+        return Ok(dmg);
+    }
+    add(dmg, mul(TWICE, mul_div(s, dmg, MINUS_TWO_HUNDRED)?)?)
+}

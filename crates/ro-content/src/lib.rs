@@ -45,6 +45,7 @@ pub mod profession;
 mod rune_score;
 mod set_bonus;
 mod shop;
+mod skill_actor;
 mod skill_area;
 mod snapshot;
 mod spawn;
@@ -112,7 +113,8 @@ pub use magic::{
 pub use magic_effect::{
     BuffResistances, DamagePercentSetting, MagicEffect, MagicType1, MagicType2, MagicType3,
     MagicType4, MagicType5, MagicType6, MagicType7, MagicType8, MagicType9, MagicType18, PerClass,
-    RawActorLifetime, RawAreaRange, RawDetectionRadius, RawWarpDistance,
+    RawActorLifetime, RawActorRadius, RawAreaRange, RawDetectionRadius, RawWarpDistance,
+    SkillActorDef,
 };
 pub use magic_trigger::{MagicTrigger, MagicTriggerId, MagicTriggerTable, SkillTreeTable};
 pub use mechanic::{

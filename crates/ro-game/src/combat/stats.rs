@@ -151,6 +151,10 @@ pub struct CombatFields {
     pub clan_monster_ap_percent: i32,
     /// The 3 × 7 weapon-kind block.
     pub weapon_defence: WeaponDefence,
+    /// The defence against a staff: no client field (the block has no staff column), written by the staff
+    /// defence scrolls (`BuffType` 233 and 234) and read by
+    /// [`super::mitigation::staff_defence_damage`] (`guessed`).
+    pub staff_defence: i32,
     /// `m_byDaggerRAmount` (percent, neutral 100).
     pub dagger_r_amount: i32,
     /// `m_byBowRAmount` (percent, neutral 100).
@@ -249,6 +253,7 @@ impl Default for CombatFields {
             clan_monster_ap_value: 0,
             clan_monster_ap_percent: 0,
             weapon_defence: WeaponDefence::default(),
+            staff_defence: 0,
             dagger_r_amount: NEUTRAL_PERCENT,
             bow_r_amount: NEUTRAL_PERCENT,
             resistances: [0; 6],

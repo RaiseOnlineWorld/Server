@@ -11,11 +11,12 @@
 //! - **Stealth and detection** ([`Effect::Stealth`], [`Effect::EndStealth`], [`Effect::Detect`],
 //!   [`Effect::EndDetection`]) are `instance/stealth.rs`.
 //! - **Sleep** ends with a hit ([`Instance::sleep_on_hit`], [`BuffEnd::Woken`]).
-//! - **Placed actors** ([`Effect::PlaceSkillActor`], [`Effect::RemoveSkillActor`]): the live cap is
-//!   judged again, the actor is keyed internally (no wire id while no record carries it: the spawned
-//!   NPCs' allocator never reuses an id, fix round 1 I-1), the deadline removes it.
-//! - **Compute** ([`Instance::compute_magic_types`]): the stealths and detections that end and the
-//!   placed actors whose deadline passed.
+//! - **Placed actors** ([`Effect::PlaceSkillActor`], [`Effect::SkillActorPulse`],
+//!   [`Effect::RemoveSkillActor`]): the live cap is judged again, the actor is keyed internally (no
+//!   wire id while no record carries it: the spawned NPCs' allocator never reuses an id, fix round 1
+//!   I-1), each pulse keeps its inside set and its trail, the deadline removes it.
+//! - **Compute** ([`Instance::compute_magic_types`]): the stealths and detections that end, the
+//!   placed actors whose deadline passed and the pulse of the others ([`crate::magic::skill_actor`]).
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -35,8 +36,8 @@ use crate::npc::NpcKey;
 use crate::unit::{PlayerId, UnitRef};
 
 impl Instance {
-    /// Compute phase: the stealths and detections that end at `now` and the placed actors whose
-    /// deadline passed.
+    /// Compute phase: the stealths and detections that end at `now`, the placed actors whose
+    /// deadline passed and the pulse of the others.
     pub(super) fn compute_magic_types(&self, now: Instant, out: &mut Vec<Effect>) {
         let units = self
             .players
@@ -58,8 +59,13 @@ impl Instance {
                 out.push(Effect::EndDetection { unit });
             }
         }
-        for actor in self.skill_actors.due(now) {
-            out.push(Effect::RemoveSkillActor { id: actor.id });
+        let view = self.view();
+        for actor in self.skill_actors.iter() {
+            if actor.actor.despawn_at <= now {
+                out.push(Effect::RemoveSkillActor { id: actor.id });
+            } else {
+                out.extend(crate::magic::skill_actor::pulse(&view, actor, now));
+            }
         }
     }
 
@@ -88,6 +94,9 @@ impl Instance {
             Effect::PlaceNpc { npc, feet } => self.place_npc(npc, feet),
             Effect::PlacePlayer { player, at } => self.place_player(player, at),
             Effect::PlaceSkillActor { owner, actor } => self.place_skill_actor(owner, actor),
+            Effect::SkillActorPulse { id, point, inside } => {
+                self.skill_actors.pulse(id, point, inside);
+            }
             Effect::RemoveSkillActor { id } => self.remove_skill_actor(id),
             other => return Some(other),
         }
@@ -221,7 +230,7 @@ impl Instance {
             skill_actor = id.get(),
             magic_id = actor.magic.0,
             action_id = actor.action_id,
-            "skill actor placed (no record: R-PROTO-1, G-P3-135)"
+            "skill actor placed (no record of its own: R-PROTO-1, G-P3-135)"
         );
     }
 
@@ -232,7 +241,7 @@ impl Instance {
                 owner = ?actor.owner,
                 skill_actor = id.get(),
                 magic_id = actor.actor.magic.0,
-                "skill actor removed at its deadline"
+                "skill actor removed"
             );
         }
     }

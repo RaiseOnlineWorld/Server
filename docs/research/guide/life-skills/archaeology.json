@@ -1,0 +1,1747 @@
+{
+  "skill": {
+    "slug": "archaeology",
+    "name": "Archaeology",
+    "category": "gathering",
+    "materialKey": "archaeology",
+    "toolSubCategory": "shovel",
+    "accent": "#d97706",
+    "iconKey": "shovel",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Kazı alanlarından antik kalıntılar, nadir taşlar ve değerli üretim parçaları çıkaran arkeoloji mesleği.",
+      "en": "Excavate dig sites for ancient relics, rare stones, and specialized crafting pieces."
+    },
+    "relatedSlugs": [
+      "jewel-crafting",
+      "weapon-crafting"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqp800p7etawr7bqfr7p",
+        "itemId": "crude-amber",
+        "nameTr": "Crude Amber",
+        "nameEn": "Crude Amber",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-amber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800p9etawymi8shay",
+        "itemId": "crude-amethyst",
+        "nameTr": "Crude Amethyst",
+        "nameEn": "Crude Amethyst",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pbetaw3pnhmuli",
+        "itemId": "crude-emerald",
+        "nameTr": "Crude Emerald",
+        "nameEn": "Crude Emerald",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-emerald.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800phetawpwjzaq9e",
+        "itemId": "crude-ruby",
+        "nameTr": "Crude Ruby",
+        "nameEn": "Crude Ruby",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-ruby.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pjetaw17oyjufa",
+        "itemId": "crude-sapphire",
+        "nameTr": "Crude Sapphire",
+        "nameEn": "Crude Sapphire",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pletaw8kw01c75",
+        "itemId": "crude-topaz",
+        "nameTr": "Crude Topaz",
+        "nameEn": "Crude Topaz",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-topaz.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3teyj0008aet94nstw2yxd",
+        "itemId": "fossil",
+        "nameTr": "Fossil",
+        "nameEn": "Fossil",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/fossil.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Bilinmeyen bir yaratığın fosili. Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "Fossil of an unknown creature. There is no usage of it.",
+        "stats": {
+          "lifeSkills": [
+            "archaeology"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3tiasw008bet94at8cyblr",
+        "itemId": "nails",
+        "nameTr": "Nails",
+        "nameEn": "Nails",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/nails.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Birkaç paslı çivi. Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "A few rusted nails. There is no usage of it.",
+        "stats": {
+          "lifeSkills": [
+            "archaeology"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3tm4do008cet94bgiz25a3",
+        "itemId": "rare-key",
+        "nameTr": "Rare Key",
+        "nameEn": "Rare Key",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-key.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "There is no usage of it.",
+        "stats": {
+          "lifeSkills": [
+            "archaeology"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3ts1w9008det948d91xm3c",
+        "itemId": "royal-key",
+        "nameTr": "Royal Key",
+        "nameEn": "Royal Key",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/royal-key.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "There is no usage of it.",
+        "stats": {
+          "lifeSkills": [
+            "archaeology"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqu800wmetaw25pga30t",
+        "itemId": "skull",
+        "nameTr": "Skull",
+        "nameEn": "Skull",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/skull.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600v8etaweh9pl991",
+        "itemId": "common-shovel",
+        "nameTr": "Common Shovel",
+        "nameEn": "Common Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-shovel.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Shovel",
+        "descriptionEn": "Common Shovel",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 3,
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h9etawxdupngzy",
+        "itemId": "enhanced-rare-shovel",
+        "nameTr": "Enhanced Rare Shovel",
+        "nameEn": "Enhanced Rare Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-shovel.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12117,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 5,
+              "bonusArchaeologyGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8014,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 6,
+              "bonusArchaeologyGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 6,
+              "bonusArchaeologyGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8844,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 7,
+              "bonusArchaeologyGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 7,
+              "bonusArchaeologyGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 8,
+              "bonusArchaeologyGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 9,
+              "bonusArchaeologyGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 10,
+              "bonusArchaeologyGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10916,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 12,
+              "bonusArchaeologyGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 4,
+              "requiredArchaeologyLevel": 10,
+              "bonusArchaeologyGatheringEXP": 15,
+              "bonusArchaeologyGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9qfdi0007et44q3l71lc5",
+        "itemId": "rare-shovel",
+        "nameTr": "Rare Shovel",
+        "nameEn": "Rare Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-shovel.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Shovel",
+        "descriptionEn": "Rare Shovel",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 4,
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hdetaw0furuok0",
+        "itemId": "enhanced-epic-shovel",
+        "nameTr": "Enhanced Epic Shovel",
+        "nameEn": "Enhanced Epic Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-shovel.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 7,
+              "bonusArchaeologyGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 7,
+              "bonusArchaeologyGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9317,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 8,
+              "bonusArchaeologyGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9774,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 8,
+              "bonusArchaeologyGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10233,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 9,
+              "bonusArchaeologyGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 9,
+              "bonusArchaeologyGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 10,
+              "bonusArchaeologyGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11607,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 12,
+              "bonusArchaeologyGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12066,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 15,
+              "bonusArchaeologyGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12523,
+              "attackPower": 5,
+              "requiredArchaeologyLevel": 20,
+              "bonusArchaeologyGatheringEXP": 20,
+              "bonusArchaeologyGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 20
+        }
+      },
+      {
+        "id": "cmxc9zfp3000eet44cn33cbdf",
+        "itemId": "epic-shovel",
+        "nameTr": "Epic Shovel",
+        "nameEn": "Epic Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-shovel.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Shovel",
+        "descriptionEn": "Epic Shovel",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 5,
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hletawlbpqb90w",
+        "itemId": "enhanced-unique-shovel",
+        "nameTr": "Enhanced Unique Shovel",
+        "nameEn": "Enhanced Unique Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-shovel.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13723,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 10,
+              "bonusArchaeologyGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10124,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 10,
+              "bonusArchaeologyGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10647,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 11,
+              "bonusArchaeologyGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 12,
+              "bonusArchaeologyGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11695,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 13,
+              "bonusArchaeologyGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 14,
+              "bonusArchaeologyGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 16,
+              "bonusArchaeologyGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13265,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 19,
+              "bonusArchaeologyGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 24,
+              "bonusArchaeologyGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14313,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 30,
+              "bonusArchaeologyGatheringEXP": 30,
+              "bonusArchaeologyGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00htetaw4b2hy4pd",
+        "itemId": "legendary-shovel",
+        "nameTr": "Legendary Shovel",
+        "nameEn": "Legendary Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-shovel.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Archaeology için gerekli araç.",
+        "descriptionEn": "Required tool for Archaeology.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13127,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 10,
+              "bonusArchaeologyGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9702,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 11,
+              "bonusArchaeologyGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10203,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 12,
+              "bonusArchaeologyGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10706,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 13,
+              "bonusArchaeologyGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 14,
+              "bonusArchaeologyGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 16,
+              "bonusArchaeologyGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 20,
+              "bonusArchaeologyGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 25,
+              "bonusArchaeologyGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13214,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 32,
+              "bonusArchaeologyGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13717,
+              "attackPower": 6,
+              "requiredArchaeologyLevel": 40,
+              "bonusArchaeologyGatheringEXP": 40,
+              "bonusArchaeologyGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 40
+        }
+      },
+      {
+        "id": "cmxca5v9b000met44x93qc2sv",
+        "itemId": "unique-shovel",
+        "nameTr": "Unique Shovel",
+        "nameEn": "Unique Shovel",
+        "category": "gathering_tool",
+        "subCategory": "shovel",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-shovel.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Shovel",
+        "descriptionEn": "Unique Shovel",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 6,
+          "baseStatWeight": 50,
+          "requiredArchaeologyLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5rguk004oet4k5zzetr15",
+        "recipeId": "rare-amber",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Amber",
+        "nameTr": "Rare Amber",
+        "itemId": "rare-amber",
+        "iconUrl": "/assets/icons/items/rare-amber.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Amber",
+            "itemId": "crude-amber",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-amber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rguz004pet4k6bhvbrcg",
+        "recipeId": "rare-amethyst",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Amethyst",
+        "nameTr": "Rare Amethyst",
+        "itemId": "rare-amethyst",
+        "iconUrl": "/assets/icons/items/rare-amethyst.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Amethyst",
+            "itemId": "crude-amethyst",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgve004qet4k3y6twedb",
+        "recipeId": "rare-emerald",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Emerald",
+        "nameTr": "Rare Emerald",
+        "itemId": "rare-emerald",
+        "iconUrl": "/assets/icons/items/rare-emerald.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Emerald",
+            "itemId": "crude-emerald",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-emerald.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgwa004set4kwy4s7wwu",
+        "recipeId": "rare-ruby",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Ruby",
+        "nameTr": "Rare Ruby",
+        "itemId": "rare-ruby",
+        "iconUrl": "/assets/icons/items/rare-ruby.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Ruby",
+            "itemId": "crude-ruby",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-ruby.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgwp004tet4krtw1kuv2",
+        "recipeId": "rare-sapphire",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Sapphire",
+        "nameTr": "Rare Sapphire",
+        "itemId": "rare-sapphire",
+        "iconUrl": "/assets/icons/items/rare-sapphire.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Sapphire",
+            "itemId": "crude-sapphire",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgx4004uet4ke5t71llh",
+        "recipeId": "rare-topaz",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Topaz",
+        "nameTr": "Rare Topaz",
+        "itemId": "rare-topaz",
+        "iconUrl": "/assets/icons/items/rare-topaz.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Topaz",
+            "itemId": "crude-topaz",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-topaz.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rk1x00bhet4kmn7eqsrd",
+        "recipeId": "skull-cane",
+        "lifeSkill": "weap",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "carpentry"
+          },
+          {
+            "level": 24,
+            "skill": "blacksmithing"
+          }
+        ],
+        "nameEn": "Skull Cane",
+        "nameTr": "Skull Cane",
+        "itemId": "skull-cane",
+        "iconUrl": "/assets/icons/items/skull-cane.webp",
+        "quality": "RARE",
+        "craftingExp": 8000,
+        "craftingTime": 24,
+        "craftingCost": 6000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Pine Plank",
+            "itemId": "pine-plank",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/pine-plank.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Titanium Stick",
+            "itemId": "titanium-stick",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/titanium-stick.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Weapon Shard",
+            "itemId": "rare-weapon-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-weapon-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Skull",
+            "itemId": "skull",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/skull.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fire Resistance Potion",
+            "itemId": "fire-resistance-potion",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/fire-resistance-potion.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": true
+          },
+          {
+            "name": "Ice Resistance Potion",
+            "itemId": "ice-resistance-potion",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/ice-resistance-potion.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": true
+          },
+          {
+            "name": "Lightning Resistance Potion",
+            "itemId": "lightning-resistance-potion",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/lightning-resistance-potion.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": true
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rk7v00buet4khlhqf7uc",
+        "recipeId": "bone-crusher",
+        "lifeSkill": "weap",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "carpentry"
+          },
+          {
+            "level": 30,
+            "skill": "blacksmithing"
+          }
+        ],
+        "nameEn": "Bone Crusher",
+        "nameTr": "Bone Crusher",
+        "itemId": "bone-crusher",
+        "iconUrl": "/assets/icons/items/bone-crusher.webp",
+        "quality": "RARE",
+        "craftingExp": 12800,
+        "craftingTime": 30,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Skull",
+            "itemId": "skull",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/skull.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Birch Plank",
+            "itemId": "birch-plank",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/birch-plank.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Titanium Plate",
+            "itemId": "titanium-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/titanium-plate.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Titanium Stick",
+            "itemId": "titanium-stick",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/titanium-stick.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Weapon Shard",
+            "itemId": "rare-weapon-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-weapon-shard.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rk9700bxet4kzweofbls",
+        "recipeId": "skullhorn",
+        "lifeSkill": "weap",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "carpentry"
+          },
+          {
+            "level": 30,
+            "skill": "blacksmithing"
+          }
+        ],
+        "nameEn": "Skullhorn",
+        "nameTr": "Skullhorn",
+        "itemId": "skullhorn",
+        "iconUrl": "/assets/icons/items/skullhorn.webp",
+        "quality": "RARE",
+        "craftingExp": 12800,
+        "craftingTime": 30,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aspen Plank",
+            "itemId": "aspen-plank",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/aspen-plank.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Birch Plank",
+            "itemId": "birch-plank",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/birch-plank.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Skull",
+            "itemId": "skull",
+            "source": "Other",
+            "iconUrl": "/assets/icons/items/skull.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Weapon Shard",
+            "itemId": "rare-weapon-shard",
+            "source": "Other",
+            "iconUrl": "/assets/icons/items/rare-weapon-shard.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww99igj0000et5sepdojxox",
+        "slug": "excavation-site-lv1",
+        "lifeSkill": "archaeology",
+        "nameEn": "Excavation Site Lv.1",
+        "nameTr": "Excavation Site Lv.1",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "worm",
+                    "nameEn": "Worm",
+                    "nameTr": "Worm",
+                    "iconUrl": "/assets/icons/items/worm.webp",
+                    "quality": null,
+                    "quantity": 10
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1800,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 9,
+              "rare": 10,
+              "common": 12,
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/excavation-site-lv1.webp",
+        "mapIconUrl": "/assets/icons/map-pins/excavation-site.png",
+        "renderImageUrl": "/assets/gathering/excavation-site-lv1.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:22.868Z",
+        "updatedAt": "2026-12-02T01:25:25.367Z"
+      },
+      {
+        "id": "cmww99ihh0001et5slwoqtj5w",
+        "slug": "excavation-site-lv10",
+        "lifeSkill": "archaeology",
+        "nameEn": "Excavation Site Lv.10",
+        "nameTr": "Excavation Site Lv.10",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "worm",
+                    "nameEn": "Worm",
+                    "nameTr": "Worm",
+                    "iconUrl": "/assets/icons/items/worm.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "fossil",
+                    "nameEn": "Fossil",
+                    "nameTr": "Fossil",
+                    "iconUrl": "/assets/icons/items/fossil.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "nails",
+                    "nameEn": "Nails",
+                    "nameTr": "Nails",
+                    "iconUrl": "/assets/icons/items/nails.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "Possible Drops",
+                "groupNameTr": "Olası Çıktılar"
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 10,
+              "rare": 12,
+              "unique": 9,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/excavation-site-lv10.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/excavation-site-lv10.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:22.902Z",
+        "updatedAt": "2026-11-30T22:06:50.978Z"
+      },
+      {
+        "id": "cmww99ihz0002et5sqfk8dr0e",
+        "slug": "excavation-site-lv20",
+        "lifeSkill": "archaeology",
+        "nameEn": "Excavation Site Lv.20",
+        "nameTr": "Excavation Site Lv.20",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "crude-amber",
+                    "nameEn": "Crude Amber",
+                    "nameTr": "Crude Amber",
+                    "iconUrl": "/assets/icons/items/crude-amber.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-amethyst",
+                    "nameEn": "Crude Amethyst",
+                    "nameTr": "Crude Amethyst",
+                    "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-emerald",
+                    "nameEn": "Crude Emerald",
+                    "nameTr": "Crude Emerald",
+                    "iconUrl": "/assets/icons/items/crude-emerald.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-ruby",
+                    "nameEn": "Crude Ruby",
+                    "nameTr": "Crude Ruby",
+                    "iconUrl": "/assets/icons/items/crude-ruby.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-sapphire",
+                    "nameEn": "Crude Sapphire",
+                    "nameTr": "Crude Sapphire",
+                    "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-topaz",
+                    "nameEn": "Crude Topaz",
+                    "nameTr": "Crude Topaz",
+                    "iconUrl": "/assets/icons/items/crude-topaz.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 9,
+                "quantity": 1,
+                "groupNameEn": "Crude Gems",
+                "groupNameTr": "Crude Taşlar"
+              },
+              {
+                "items": [
+                  {
+                    "itemId": "worm",
+                    "nameEn": "Worm",
+                    "nameTr": "Worm",
+                    "iconUrl": "/assets/icons/items/worm.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "fossil",
+                    "nameEn": "Fossil",
+                    "nameTr": "Fossil",
+                    "iconUrl": "/assets/icons/items/fossil.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "skull",
+                    "nameEn": "Skull",
+                    "nameTr": "Skull",
+                    "iconUrl": "/assets/icons/items/skull.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "nails",
+                    "nameEn": "Nails",
+                    "nameTr": "Nails",
+                    "iconUrl": "/assets/icons/items/nails.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "rare-key",
+                    "nameEn": "Rare Key",
+                    "nameTr": "Rare Key",
+                    "iconUrl": "/assets/icons/items/rare-key.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 91,
+                "quantity": 1,
+                "groupNameEn": "Common Materials",
+                "groupNameTr": "Yaygın Materyaller"
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 12,
+              "unique": 10,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/excavation-site-lv20.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/excavation-site-lv20.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:22.920Z",
+        "updatedAt": "2026-11-30T22:10:36.271Z"
+      },
+      {
+        "id": "cmww7gv4o0001et742v5mossj",
+        "slug": "ancient-excavation-site",
+        "lifeSkill": "archaeology",
+        "nameEn": "Ancient Excavation Site",
+        "nameTr": "Ancient Excavation Site",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 15,
+                    "itemId": "rare-amber",
+                    "nameEn": "Rare Amber",
+                    "nameTr": "Rare Amber",
+                    "iconUrl": "/assets/icons/items/rare-amber.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rare-emerald",
+                    "nameEn": "Rare Emerald",
+                    "nameTr": "Rare Emerald",
+                    "iconUrl": "/assets/icons/items/rare-emerald.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rare-ruby",
+                    "nameEn": "Rare Ruby",
+                    "nameTr": "Rare Ruby",
+                    "iconUrl": "/assets/icons/items/rare-ruby.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rare-amethyst",
+                    "nameEn": "Rare Amethyst",
+                    "nameTr": "Rare Amethyst",
+                    "iconUrl": "/assets/icons/items/rare-amethyst.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rare-sapphire",
+                    "nameEn": "Rare Sapphire",
+                    "nameTr": "Rare Sapphire",
+                    "iconUrl": "/assets/icons/items/rare-sapphire.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rare-topaz",
+                    "nameEn": "Rare Topaz",
+                    "nameTr": "Rare Topaz",
+                    "iconUrl": "/assets/icons/items/rare-topaz.webp",
+                    "quality": null,
+                    "quantity": 1
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "rare-obsidian",
+                    "nameEn": "Rare Obsidian",
+                    "nameTr": "Rare Obsidian",
+                    "iconUrl": "/assets/icons/items/rare-obsidian.webp",
+                    "quality": null,
+                    "quantity": 1
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "Crude Gems",
+                "groupNameTr": "Crude Taşlar"
+              }
+            ],
+            "respawnTime": 6000,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/rare-amber.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.648Z",
+        "updatedAt": "2026-12-17T00:03:17.623Z"
+      },
+      {
+        "id": "cmww99iij0003et5s9au2ws1w",
+        "slug": "excavation-site-lv30",
+        "lifeSkill": "archaeology",
+        "nameEn": "Excavation Site Lv.30",
+        "nameTr": "Excavation Site Lv.30",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "crude-amber",
+                    "nameEn": "Crude Amber",
+                    "nameTr": "Crude Amber",
+                    "iconUrl": "/assets/icons/items/crude-amber.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-amethyst",
+                    "nameEn": "Crude Amethyst",
+                    "nameTr": "Crude Amethyst",
+                    "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-emerald",
+                    "nameEn": "Crude Emerald",
+                    "nameTr": "Crude Emerald",
+                    "iconUrl": "/assets/icons/items/crude-emerald.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-ruby",
+                    "nameEn": "Crude Ruby",
+                    "nameTr": "Crude Ruby",
+                    "iconUrl": "/assets/icons/items/crude-ruby.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-sapphire",
+                    "nameEn": "Crude Sapphire",
+                    "nameTr": "Crude Sapphire",
+                    "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "itemId": "crude-topaz",
+                    "nameEn": "Crude Topaz",
+                    "nameTr": "Crude Topaz",
+                    "iconUrl": "/assets/icons/items/crude-topaz.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 25,
+                "quantity": 1,
+                "groupNameEn": "Crude Gems",
+                "groupNameTr": "Crude Taşlar"
+              },
+              {
+                "items": [
+                  {
+                    "itemId": "worm",
+                    "nameEn": "Worm",
+                    "nameTr": "Worm",
+                    "iconUrl": "/assets/icons/items/worm.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "fossil",
+                    "nameEn": "Fossil",
+                    "nameTr": "Fossil",
+                    "iconUrl": "/assets/icons/items/fossil.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "skull",
+                    "nameEn": "Skull",
+                    "nameTr": "Skull",
+                    "iconUrl": "/assets/icons/items/skull.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "nails",
+                    "nameEn": "Nails",
+                    "nameTr": "Nails",
+                    "iconUrl": "/assets/icons/items/nails.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "rare-key",
+                    "nameEn": "Rare Key",
+                    "nameTr": "Rare Key",
+                    "iconUrl": "/assets/icons/items/rare-key.webp",
+                    "quality": null
+                  },
+                  {
+                    "itemId": "royal-key",
+                    "nameEn": "Royal Key",
+                    "nameTr": "Royal Key",
+                    "iconUrl": "/assets/icons/items/royal-key.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 75,
+                "quantity": 1,
+                "groupNameEn": "Common Materials",
+                "groupNameTr": "Yaygın Materyaller"
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/excavation-site-lv30.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/excavation-site-lv30.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:22.939Z",
+        "updatedAt": "2026-11-30T22:22:40.830Z"
+      },
+      {
+        "id": "cmww99j6r001fet5sqgrbwxib",
+        "slug": "excavation-site-lv40",
+        "lifeSkill": "archaeology",
+        "nameEn": "Excavation Site Lv.40",
+        "nameTr": "Excavation Site Lv.40",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [],
+            "respawnTime": 600,
+            "gatheringExp": 999,
+            "gatheringTime": {
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/excavation-site-lv40.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/excavation-site-lv40.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.812Z",
+        "updatedAt": "2026-11-30T21:12:17.563Z"
+      }
+    ]
+  }
+}

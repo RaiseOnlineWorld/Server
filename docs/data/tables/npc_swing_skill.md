@@ -7,9 +7,9 @@ Mapping: [`../mapping/npc_swing_skill.toml`](../mapping/npc_swing_skill.toml). E
 | Kind | server_owned |
 | Task group | Phase 4, Task 38c |
 | Table status | guessed |
-| Approval | approved 2026-12-22 (K243 (1), `_approvals.md`); migration content 0131 |
+| Approval | approved 2026-12-22 (K243 (1), `_approvals.md`); migration content 0131; the proposals switched on by K280, content 0178 |
 | Extractor | none |
-| Rows | 46: 3 on, 43 off |
+| Rows | 46, all on (3 since 0131, 43 since 0178, K280) |
 
 ## 1. Sources
 
@@ -28,7 +28,7 @@ HDKO (K40): its monsters roll 20 for a skill; the same number fits the session.
 | `npc_id` | — | integer | the monster (`content.npc_template.npc_id`) | — | — | no | guessed |
 | `magic_id` | — | integer | the skill (`content.magic.magic_id`) | — | — | no | guessed |
 | `chance_percent` | — | smallint | how many of 100 swings land the skill instead of a hit; the skills of one monster share the swings (at most 100 together, else the boot stops) | percent | — | no | guessed |
-| `is_enabled` | — | boolean | false: a proposal, not loaded | — | — | no | guessed |
+| `is_enabled` | — | boolean | false: a proposal, not loaded (none since K280) | — | — | no | guessed |
 | `row_status` | — | text | verified, observed or guessed | — | — | no | guessed |
 | `row_basis` | — | text | the evidence | — | — | no | guessed |
 
@@ -51,7 +51,7 @@ On, 20 percent each (Haddar, Hagard):
 - Cunning Harpie 70003 `Curse II` 29979224: the skill is observed, the chance is guessed from 4 of 25 swings.
 - Lizardman 70020 `Seer` 29951106 (level 61): 240 at once, 9 % of the HP. Two swings at another player ended in it; the chance is guessed. Switched on by the user (K241 (3)).
 
-Off, proposals, 20 percent each. The effect is against every resistance 80; a harpy's or an undead's curse ends when the monster dies:
+On since K280 (content 0178, the user, 2026-12-23), each `guessed` and unmeasured; their `row_basis` starts with "switched on by the user unmeasured (K280)". The former proposals, 20 percent each. The effect is against every resistance 80; a harpy's or an undead's curse ends when the monster dies:
 
 | Monster | Zone | Level | Skill | Effect on a player of the level | Why |
 |---|---|---|---|---|---|
@@ -105,5 +105,5 @@ Not proposed: Curse VII (959 at once and 479 every 2 s for 10 s kills a player o
 
 | # | Question | Who |
 |---|---|---|
-| 1 | Which proposals are switched on: none until there is evidence (K243 (1)) | an official session |
+| 1 | Whether each of the 43 rows switched on by K280 is the monster's real skill and share | an official session (Phase 9 P9-249) |
 | 2 | Which skill the other monsters have | an official session with 50 swings of each |

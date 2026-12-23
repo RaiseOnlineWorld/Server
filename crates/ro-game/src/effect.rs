@@ -870,6 +870,16 @@ pub enum Effect {
         /// The RPC.
         call: ItemCall,
     },
+    /// A right-click on an item that is not worn, which the 17.0.0 client sends as an equip (c2s 0x29,
+    /// K287 (1)): apply routes it by the item to its use ([`crate::instance`] `bag_use`).
+    BagUse {
+        /// The player.
+        player: PlayerId,
+        /// The inventory slot the request names.
+        at: crate::item::SlotRef,
+        /// The item it holds.
+        item: ro_util::ItemId,
+    },
     /// A used item casts its magic (Phase 3 Task 19, [`crate::item::consume::use_item`]): apply
     /// queues the cast for the next tick's compute (Task 25), whose landing judges and consumes one
     /// piece of the stack `at` with the effect (review I-5: nothing is paid before the judge).
@@ -1309,7 +1319,17 @@ pub enum Effect {
         /// The actor.
         actor: crate::magic::type18::PlannedActor,
     },
-    /// A placed actor's deadline passed (Task 31): it goes.
+    /// A placed actor's pulse ([`crate::magic::skill_actor`]): a new point of its trail and the units
+    /// inside it now.
+    SkillActorPulse {
+        /// Its key.
+        id: crate::magic::type18::SkillActorKey,
+        /// A new point of its trail.
+        point: Option<Vec3>,
+        /// The units inside it now.
+        inside: Vec<UnitRef>,
+    },
+    /// A placed actor's deadline passed, or its owner is gone or dead (Task 31, SK-1): it goes.
     RemoveSkillActor {
         /// Its key.
         id: crate::magic::type18::SkillActorKey,

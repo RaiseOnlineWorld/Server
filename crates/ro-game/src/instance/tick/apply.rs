@@ -16,10 +16,14 @@ impl Instance {
         self.spawns.begin_apply();
         // The answers of the password desk first (Phase 4 Task 11c): they belong to earlier ticks.
         self.settle_seal_checks();
-        self.fishing_pass();
         for effect in effects.drain(..) {
             self.apply_effect(effect);
         }
+        // The anglers' clocks after the tick's effects: the answers and requests the input phase took
+        // (a commit, a leave, a stand-up, a move) are applied before a bite or a pull, as the compute
+        // phase judged them. Before them, a pull could start an Exchange beside a leave that was asked
+        // with nothing pending.
+        self.fishing_pass();
         self.tell_sits();
         self.dispatch_visibility();
     }
@@ -347,6 +351,7 @@ impl Instance {
             }
             Effect::SendItemRpc { player, call } => self.queue_item_call(player, call),
             Effect::CastItemMagic { caster, magic, at } => self.queue_item_cast(caster, magic, at),
+            Effect::BagUse { player, at, item } => self.bag_use(player, at, item),
             Effect::ItemTxnDone {
                 character,
                 txn,
@@ -523,6 +528,7 @@ impl Instance {
             | Effect::PlaceNpc { .. }
             | Effect::PlacePlayer { .. }
             | Effect::PlaceSkillActor { .. }
+            | Effect::SkillActorPulse { .. }
             | Effect::RemoveSkillActor { .. }) => {
                 if let Some(other) = self.apply_magic_types(types) {
                     tracing::error!(effect = ?other, "Task 31 effect without an apply arm");

@@ -183,7 +183,7 @@ pub fn execute(view: &InstanceView<'_>, execution: &Execution, now: Instant) -> 
             }
         }
     }
-    riders::hidden_stun(&inputs, def, plan.target, &mut streams, &mut effects);
+    riders::hidden_rows(&inputs, def, plan.target, &mut streams, &mut effects);
     effects.push(Effect::ReplayStreams {
         unit: who,
         before,

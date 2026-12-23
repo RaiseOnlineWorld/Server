@@ -162,6 +162,12 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a `content.skill_actor` row (the actor of a placed skill).
+    pub fn skill_actor(mut self, actor: crate::SkillActorDef) -> Self {
+        self.magic_effects.skill_actor.push(actor);
+        self
+    }
+
     /// Adds a `content.magic_trigger` row.
     pub fn magic_trigger(mut self, trigger: MagicTrigger) -> Self {
         self.magic_triggers.push(trigger);

@@ -309,7 +309,7 @@ pub fn volley(view: &InstanceView<'_>, volley: &Volley, now: Instant) -> Vec<Eff
             {
                 arrow.extend(rows);
             }
-            riders::hidden_stun(&inputs, def, plan.target, &mut streams, &mut arrow);
+            riders::hidden_rows(&inputs, def, plan.target, &mut streams, &mut arrow);
         }
         effects.extend(arrow);
     }

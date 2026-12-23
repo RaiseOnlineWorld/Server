@@ -3,13 +3,14 @@
 
 use std::time::Duration;
 
+use glam::Vec3;
 use ro_content::{
     CastRange, MagicBase, MagicEffect, PlayerClass, RawItemGroup, SkillPointCategory,
 };
 use ro_game::buff::BuffType;
 use ro_game::effect::Effect;
 use ro_game::unit::UnitRef;
-use ro_protocol::enums::SkillFailedType;
+use ro_protocol::enums::{ReplicationType, SkillFailedType};
 
 use crate::arrows::{CAST_TIME, open_and_release};
 use crate::harness::{CASTING, Cast, EFFECTING, at_point, flatten, result_of, targeted};
@@ -128,20 +129,7 @@ fn a_thunderbolt_stuns_for_the_two_seconds_of_its_text() {
 /// stuns only those within 5 m.
 #[test]
 fn a_stunning_bolt_falls_at_its_point_and_stuns_within_its_own_radius() {
-    let (mut base, _) = rows::arrow_shower();
-    base.magic_id = ro_content::MagicId(STUNNING_BOLT);
-    base.skill_page_id = 1125;
-    base.class = Some(PlayerClass::Paladin);
-    base.category = Some(SkillPointCategory::SkillPointCat1);
-    base.item_group = RawItemGroup(9);
-    base.success_rate.0 = 100;
-    let mut stun = rows::buff(STUNNING_BOLT, BuffType::STUN.0, 100, 3);
-    if let MagicEffect::Buff(row) = &mut stun {
-        row.radius_cm = 500;
-    }
-    let shower = rows::arrow(STUNNING_BOLT, 2, 1, rows::all(288));
-    let area = rows::vital(STUNNING_BOLT, 26, 0, 0, 750, 0, 1);
-    let mut c = archer((base, vec![area, shower, stun]));
+    let mut c = archer(stunning_bolt());
     let edge = enemy(&mut c, 8, -600.0);
     let near = enemy(&mut c, 9, -300.0);
     // Of level 82 with HP to spare: a dead player would not be stunned either.
@@ -179,4 +167,103 @@ fn a_stunning_bolt_falls_at_its_point_and_stuns_within_its_own_radius() {
         !c.w.unit(UnitRef::Player(edge)).is_frozen(now),
         "6 m: beyond the stun's 5 m"
     );
+}
+
+/// `Stunning Bolt` on the Paladin's page without its bow requirement (as the ground gate's test): the
+/// `Arrow Shower` base, the type-3 area of 7.5 m, the type-2 arrow and the hidden stun row of 5 m.
+fn stunning_bolt() -> (MagicBase, Vec<MagicEffect>) {
+    let (mut base, _) = rows::arrow_shower();
+    base.magic_id = ro_content::MagicId(STUNNING_BOLT);
+    base.skill_page_id = 1125;
+    base.class = Some(PlayerClass::Paladin);
+    base.category = Some(SkillPointCategory::SkillPointCat1);
+    base.item_group = RawItemGroup(9);
+    base.success_rate.0 = 100;
+    let mut stun = rows::buff(STUNNING_BOLT, BuffType::STUN.0, 100, 3);
+    if let MagicEffect::Buff(row) = &mut stun {
+        row.radius_cm = 500;
+    }
+    let shower = rows::arrow(STUNNING_BOLT, 2, 1, rows::all(288));
+    let area = rows::vital(STUNNING_BOLT, 26, 0, 0, 750, 0, 1);
+    (base, vec![area, shower, stun])
+}
+
+/// c2s 0x19 of `skill` in mode 1 naming the actor `named` (registry `registry`) with the Location
+/// vector `at`: the form of a place-chosen area skill (E2E-A m-2).
+fn aimed(
+    phase: ro_protocol::enums::MagicOpcodeBluePrint,
+    skill: i32,
+    named: u64,
+    registry: ReplicationType,
+    at: Vec3,
+) -> ro_protocol::tcp::SkillCast {
+    let mut cast = targeted(phase, skill, named);
+    cast.target_registry = Some(registry);
+    cast.target_location_x = Some(f64::from(at.x));
+    cast.target_location_y = Some(f64::from(at.y));
+    cast.target_location_z = Some(f64::from(at.z));
+    cast
+}
+
+/// Play test 2026-12-23: a place-chosen area skill sent in mode 1 (the target block, then the Location
+/// vector the player aimed at) fell on the caster. It falls at its Location, with no target selected
+/// (actor 0) and with the caster's own actor named; a Location beyond `Range` + `CastGroundSlackCm`
+/// (30 m + 24 m) is refused with `RangeFailed`, as a mode 2 point is.
+#[test]
+fn a_place_chosen_area_skill_sent_with_a_target_block_falls_at_its_location() {
+    for named_self in [false, true] {
+        let mut c = archer(stunning_bolt());
+        let point = c.w.monster().unit.position;
+        // The caster 20 m from the point: an area at the caster (7.5 m) would miss the monster.
+        c.player_mut().unit.position = point + Vec3::X * 2000.0;
+        assert!(
+            c.unit().position.distance(point) > 1500.0,
+            "vacuum guard: the caster stands outside the area"
+        );
+        let (named, registry) = if named_self {
+            let own = c.w.instance.player(c.p).unwrap().player.actor_id.get();
+            (own, ReplicationType::PlayerRep)
+        } else {
+            (0, ReplicationType::AiRep)
+        };
+        c.send(aimed(CASTING, STUNNING_BOLT, named, registry, point));
+        assert!(c.unit().combat.open_cast.is_some(), "the cast opened");
+        c.wait(Duration::from_millis(1300));
+        let land = aimed(EFFECTING, STUNNING_BOLT, named, registry, point);
+        let announced: Vec<_> = flatten(&c.judge(&land))
+            .into_iter()
+            .filter_map(|e| match e {
+                Effect::AnnounceCast {
+                    phase, location, ..
+                } => Some((phase, location)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(announced, [(EFFECTING, point)], "named self: {named_self}");
+        c.send(land);
+        assert!(
+            c.monster_hp() < 1_000_000,
+            "named self: {named_self}: the monster at the point is hit"
+        );
+        assert!(
+            c.w.monster().unit.is_frozen(c.w.clock_now()),
+            "named self: {named_self}: and stunned"
+        );
+    }
+    // Beyond the bound: refused, nothing opened.
+    let c = archer(stunning_bolt());
+    let caster = c.unit().position;
+    let far = aimed(
+        CASTING,
+        STUNNING_BOLT,
+        0,
+        ReplicationType::AiRep,
+        caster + Vec3::X * 5401.0,
+    );
+    let effects = c.judge(&far);
+    assert_eq!(
+        result_of(&effects),
+        Some(Some(SkillFailedType::RangeFailed))
+    );
+    assert!(!effects.iter().any(|e| matches!(e, Effect::OpenCast { .. })));
 }

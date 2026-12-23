@@ -94,6 +94,9 @@ pub(super) fn decode_item_rpc(which: ItemRpcName, payload: &Bits) -> Result<Item
             params::<pc::ServerUpgradeAwakeLevelParams>(payload)?;
             ItemRpc::Service(ServiceRpc::AwakeUpgrade)
         }
+        ItemRpcName::OpenSkill => ItemRpc::Service(ServiceRpc::OpenSkill(params::<
+            pc::NativeServerPlayerSkillQuestParams,
+        >(payload)?)),
         ItemRpcName::NameChange => {
             let p = params::<social::ServerCharacterNameChangeRequestParams>(payload)?;
             service(CharacterRequest::Name(

@@ -17,9 +17,9 @@
 //! **Decoding (G-P3-32, R-PROTO-7):** a phase other than 1 and 3, the cast modes 3 (`BosYolla`) and 4
 //! (`PartyId`, never captured), and a location that is not finite (mode 2's point, or mode 1's
 //! Location vector, E2E-A m-2) are malformed: a violation, no reply. **Targets** (pre-flight M2):
-//! mode 1 names an actor (the caster's own id means self; its Location vector is not read); mode 2
-//! a point (the zero point of every decoded self cast means self; an area skill always becomes a
-//! ground cast). Every refused request is answered with s2c 0x20 (`magst` H-8: a guess); a request
+//! mode 1 names an actor (the caster's own id means self); its Location vector, when not the zero
+//! point, is where a place-chosen area skill falls ([`aimed_ground`]); mode 2 a point (the zero
+//! point of every decoded self cast means self; an area skill always becomes a ground cast). Every refused request is answered with s2c 0x20 (`magst` H-8: a guess); a request
 //! the client never sends (an unknown skill, a skill that is not active or no player's
 //! ([`super::active`], K221), a landing without an open cast) is also a typed violation (R-SEC-3).
 
@@ -28,7 +28,7 @@ use std::time::Instant;
 use glam::Vec3;
 use ro_content::{MagicDef, MagicId};
 use ro_protocol::TcpMessage;
-use ro_protocol::enums::{MagicOpcodeBluePrint, MagicSendType, ReplicationType};
+use ro_protocol::enums::{MagicOpcodeBluePrint, MagicSendType, ReplicationType, SkillMoral};
 use ro_protocol::tcp::{SendRemoveSkillLock, SkillCast};
 
 use super::active::castable;
@@ -147,6 +147,7 @@ pub fn on_cast(
         });
         return out;
     };
+    let target = aimed_ground(target, cast, def.base.target);
     // The skill bar plays no part (K221): what counts is whether the skill is the player's to cast.
     if let Err(refusal) = castable(player, content, def, view.unix_s()) {
         tracing::debug!(
@@ -352,8 +353,9 @@ fn target_of(view: &InstanceView<'_>, who: UnitRef, cast: &SkillCast) -> Option<
         MagicSendType::Target => {
             // The Location vector after the target (E2E-A m-2): the aimed point of a skill the
             // client sends with a location, the zero vector of one it sends empty. Which skill
-            // sends which is not imported (G-P3-146), so any finite vector is taken; nothing in
-            // Phase 3 reads it (the target actor decides the cast, the arrow release is c2s 0x21).
+            // sends which is not imported (G-P3-146), so any finite vector is taken; the target
+            // actor decides the cast, but a place-chosen area skill falls at the vector
+            // ([`aimed_ground`]; the arrow release is c2s 0x21).
             let (x, y, z) = (
                 cast.target_location_x?,
                 cast.target_location_y?,
@@ -389,6 +391,51 @@ fn target_of(view: &InstanceView<'_>, who: UnitRef, cast: &SkillCast) -> Option<
             Some(CastTarget::Ground(point))
         }
         MagicSendType::BosYolla | MagicSendType::PartyId => None,
+    }
+}
+
+/// Whether an area skill of `moral` falls where the player aims: every area moral but the ones
+/// centred on the caster (`MORAL_SELF_AREA`) or on the target unit (the two `…TargetBased`).
+fn is_place_chosen(moral: SkillMoral) -> bool {
+    is_area(moral)
+        && !matches!(
+            moral,
+            SkillMoral::MoralSelfArea
+                | SkillMoral::MoralAreaFriendTargetBased
+                | SkillMoral::MoralAreaEnemyTargetBased
+        )
+}
+
+/// The ground cast of a place-chosen area skill (`moral`) that the client sends in mode 1: the
+/// target block (the selected actor, 0 when none is selected, or the caster's own) and then the
+/// Location vector, the point the player aimed at (E2E-A m-2). That vector centres the area; the
+/// target block is not where it falls (play test 2026-12-23: `Stunning Bolt` fell on the caster).
+/// The zero vector (a skill the client sends empty) and every other skill keep `target`. The point
+/// is not trusted: the ground gate bounds it by `Range` as a mode 2 point
+/// ([`super::cast::validate`] step 14).
+fn aimed_ground(target: CastTarget, cast: &SkillCast, moral: SkillMoral) -> CastTarget {
+    if cast.cast_mode != MagicSendType::Target || !is_place_chosen(moral) {
+        return target;
+    }
+    let (Some(x), Some(y), Some(z)) = (
+        cast.target_location_x,
+        cast.target_location_y,
+        cast.target_location_z,
+    ) else {
+        return target;
+    };
+    if x == 0.0 && y == 0.0 && z == 0.0 {
+        return target;
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a world position in uu, f32 inside the server (spec 6.4)"
+    )]
+    let point = Vec3::new(x as f32, y as f32, z as f32);
+    if point.is_finite() {
+        CastTarget::Ground(point)
+    } else {
+        target
     }
 }
 

@@ -1158,7 +1158,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.NativeServerPlayerSkillQuest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 5,
         redacted: false,
         unvetted: false,

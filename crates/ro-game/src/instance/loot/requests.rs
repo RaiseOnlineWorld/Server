@@ -280,7 +280,13 @@ impl Instance {
     /// rewards; its answer is not sent (`Client_ExchangeItemRunResult`'s codes are open). The roll's
     /// seed is drawn from the instance's RNG only once the room of the largest reward set is there
     /// ([`chest::open`]), so a refused opening draws nothing.
-    fn open_chest(&mut self, id: PlayerId, npc: &ObjectRef, item: i32, slot: u8) {
+    pub(in crate::instance) fn open_chest(
+        &mut self,
+        id: PlayerId,
+        npc: &ObjectRef,
+        item: i32,
+        slot: u8,
+    ) {
         let Some(at) = SlotRef::new(crate::item::Container::Inventory, u16::from(slot)) else {
             self.record_slot_outside(id, "chest request names a slot outside the inventory");
             return;

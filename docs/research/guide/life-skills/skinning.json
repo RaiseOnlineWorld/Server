@@ -1,0 +1,2252 @@
+{
+  "skill": {
+    "slug": "skinning",
+    "name": "Skinning",
+    "category": "gathering",
+    "materialKey": "skinning",
+    "toolSubCategory": "skinning-knife",
+    "accent": "#ea580c",
+    "iconKey": "knife",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Avlanan yaratıklardan post, deri ve et elde ederek dericilik ile aşçılığı destekleyen meslek.",
+      "en": "Skin beasts for hides, leather, and meat used in leatherworking and cooking."
+    },
+    "relatedSlugs": [
+      "leatherworking",
+      "cooking"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqr900s3etawwkfu4skn",
+        "itemId": "bear-hide",
+        "nameTr": "Bear Hide",
+        "nameEn": "Bear Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/bear-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qyetawskemtd7g",
+        "itemId": "boar-hide",
+        "nameTr": "Boar Hide",
+        "nameEn": "Boar Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/boar-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqr900s5etaw515d56dk",
+        "itemId": "elephant-hide",
+        "nameTr": "Elephant Hide",
+        "nameEn": "Elephant Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/elephant-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx8si1sa00r4etno76azry12",
+        "itemId": "ivory",
+        "nameTr": "Ivory",
+        "nameEn": "Ivory",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/ivory.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Şu anlık herhangi bir kullanımı yoktur.",
+        "descriptionEn": "There is no usage of it currently.",
+        "stats": {
+          "lifeSkills": [
+            "skinning"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpb00rpetawr2fajwd0",
+        "itemId": "leopard-hide",
+        "nameTr": "Leopard Hide",
+        "nameEn": "Leopard Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/leopard-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqr900sjetawv0y0i6m0",
+        "itemId": "mammoth-hide",
+        "nameTr": "Mammoth Hide",
+        "nameEn": "Mammoth Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mammoth-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqr900shetawd9l5ylpn",
+        "itemId": "rhino-hide",
+        "nameTr": "Rhino Hide",
+        "nameEn": "Rhino Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rhino-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00quetawqmpj7qzs",
+        "itemId": "stag-hide",
+        "nameTr": "Stag Hide",
+        "nameEn": "Stag Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/stag-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpb00rnetaw3tangn3n",
+        "itemId": "tiger-hide",
+        "nameTr": "Tiger Hide",
+        "nameEn": "Tiger Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tiger-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00r0etaw17xh8ek8",
+        "itemId": "wolf-hide",
+        "nameTr": "Wolf Hide",
+        "nameEn": "Wolf Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/wolf-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qwetaw5av4cfwy",
+        "itemId": "zebra-hide",
+        "nameTr": "Zebra Hide",
+        "nameEn": "Zebra Hide",
+        "category": "material",
+        "subCategory": "skinning",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/zebra-hide.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "skinning",
+            "leatherworking"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600vaetawmpnqg662",
+        "itemId": "common-skinning-knife",
+        "nameTr": "Common Skinning Knife",
+        "nameEn": "Common Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-skinning-knife.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Skinning Knife",
+        "descriptionEn": "Common Skinning Knife",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 6,
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h6etaw9m2nil9d",
+        "itemId": "enhanced-rare-skinning-knife",
+        "nameTr": "Enhanced Rare Skinning Knife",
+        "nameEn": "Enhanced Rare Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-skinning-knife.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12116,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 5,
+              "bonusSkinningGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8015,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 6,
+              "bonusSkinningGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 6,
+              "bonusSkinningGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8844,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 7,
+              "bonusSkinningGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 7,
+              "bonusSkinningGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 8,
+              "bonusSkinningGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 9,
+              "bonusSkinningGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 10,
+              "bonusSkinningGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10916,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 12,
+              "bonusSkinningGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 8,
+              "requiredSkinningLevel": 10,
+              "bonusSkinningGatheringEXP": 15,
+              "bonusSkinningGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9ptjh0006et44blva2b18",
+        "itemId": "rare-skinning-knife",
+        "nameTr": "Rare Skinning Knife",
+        "nameEn": "Rare Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-skinning-knife.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Skinning Knife",
+        "descriptionEn": "Rare Skinning Knife",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 8,
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hfetawrhzct3bl",
+        "itemId": "enhanced-epic-skinning-knife",
+        "nameTr": "Enhanced Epic Skinning Knife",
+        "nameEn": "Enhanced Epic Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-skinning-knife.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 7,
+              "bonusSkinningGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 7,
+              "bonusSkinningGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9316,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 8,
+              "bonusSkinningGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9775,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 8,
+              "bonusSkinningGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10233,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 9,
+              "bonusSkinningGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 9,
+              "bonusSkinningGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 10,
+              "bonusSkinningGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11607,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 12,
+              "bonusSkinningGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12065,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 15,
+              "bonusSkinningGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12524,
+              "attackPower": 10,
+              "requiredSkinningLevel": 20,
+              "bonusSkinningGatheringEXP": 20,
+              "bonusSkinningGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 20
+        }
+      },
+      {
+        "id": "cmxc9yoev000det440s45hbhe",
+        "itemId": "epic-skinning-knife",
+        "nameTr": "Epic Skinning Knife",
+        "nameEn": "Epic Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-skinning-knife.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Skinning Knife",
+        "descriptionEn": "Epic Skinning Knife",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 10,
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hnetaw4l0hv7us",
+        "itemId": "enhanced-unique-skinning-knife",
+        "nameTr": "Enhanced Unique Skinning Knife",
+        "nameEn": "Enhanced Unique Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-skinning-knife.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13724,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 10,
+              "bonusSkinningGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10124,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 10,
+              "bonusSkinningGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10647,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 11,
+              "bonusSkinningGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 12,
+              "bonusSkinningGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11694,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 13,
+              "bonusSkinningGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12219,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 14,
+              "bonusSkinningGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12741,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 16,
+              "bonusSkinningGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13266,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 19,
+              "bonusSkinningGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 24,
+              "bonusSkinningGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14313,
+              "attackPower": 12,
+              "requiredSkinningLevel": 30,
+              "bonusSkinningGatheringEXP": 30,
+              "bonusSkinningGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00hvetawgtl74fqm",
+        "itemId": "legendary-skinning-knife",
+        "nameTr": "Legendary Skinning Knife",
+        "nameEn": "Legendary Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-skinning-knife.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Skinning için gerekli araç.",
+        "descriptionEn": "Required tool for Skinning.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13128,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 10,
+              "bonusSkinningGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9701,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 11,
+              "bonusSkinningGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 12,
+              "bonusSkinningGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10705,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 13,
+              "bonusSkinningGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11208,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 14,
+              "bonusSkinningGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 16,
+              "bonusSkinningGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 20,
+              "bonusSkinningGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12712,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 25,
+              "bonusSkinningGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13215,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 32,
+              "bonusSkinningGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13716,
+              "attackPower": 12,
+              "requiredSkinningLevel": 40,
+              "bonusSkinningGatheringEXP": 40,
+              "bonusSkinningGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 40
+        }
+      },
+      {
+        "id": "cmxca57i4000let44fe8u7gh4",
+        "itemId": "unique-skinning-knife",
+        "nameTr": "Unique Skinning Knife",
+        "nameEn": "Unique Skinning Knife",
+        "category": "gathering_tool",
+        "subCategory": "skinning-knife",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-skinning-knife.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Skinning Knife",
+        "descriptionEn": "Unique Skinning Knife",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 12,
+          "baseStatWeight": 20,
+          "requiredSkinningLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5rhpx006met4kus0425zy",
+        "recipeId": "raw-leather-stag",
+        "lifeSkill": "ltw",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Raw Leather (Stag)",
+        "nameTr": "Raw Leather (Stag)",
+        "itemId": "raw-leather-stag",
+        "iconUrl": "/assets/icons/items/raw-leather-stag.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 8,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Stag Hide",
+            "itemId": "stag-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/stag-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhqs006oet4kguajcdoz",
+        "recipeId": "raw-leather-zebra",
+        "lifeSkill": "ltw",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Raw Leather (Zebra)",
+        "nameTr": "Raw Leather (Zebra)",
+        "itemId": "raw-leather-zebra",
+        "iconUrl": "/assets/icons/items/raw-leather-zebra.webp",
+        "quality": null,
+        "craftingExp": 420,
+        "craftingTime": 8,
+        "craftingCost": 360,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Zebra Hide",
+            "itemId": "zebra-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/zebra-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhrn006qet4ko556j6kg",
+        "recipeId": "raw-leather-boar",
+        "lifeSkill": "ltw",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Boar)",
+        "nameTr": "Raw Leather (Boar)",
+        "itemId": "raw-leather-boar",
+        "iconUrl": "/assets/icons/items/raw-leather-boar.webp",
+        "quality": null,
+        "craftingExp": 180,
+        "craftingTime": 6,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Boar Hide",
+            "itemId": "boar-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/boar-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhsj006set4k1stx7w3i",
+        "recipeId": "raw-leather-wolf",
+        "lifeSkill": "ltw",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Wolf)",
+        "nameTr": "Raw Leather (Wolf)",
+        "itemId": "raw-leather-wolf",
+        "iconUrl": "/assets/icons/items/raw-leather-wolf.webp",
+        "quality": null,
+        "craftingExp": 640,
+        "craftingTime": 10,
+        "craftingCost": 480,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Wolf Hide",
+            "itemId": "wolf-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/wolf-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5ri4b007get4kc21xnvap",
+        "recipeId": "raw-leather-leopard",
+        "lifeSkill": "ltw",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Leopard)",
+        "nameTr": "Raw Leather (Leopard)",
+        "itemId": "raw-leather-leopard",
+        "iconUrl": "/assets/icons/items/raw-leather-leopard.webp",
+        "quality": null,
+        "craftingExp": 1000,
+        "craftingTime": 12,
+        "craftingCost": 720,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Leopard Hide",
+            "itemId": "leopard-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/leopard-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5ri3g007eet4k37rzs2mj",
+        "recipeId": "raw-leather-tiger",
+        "lifeSkill": "ltw",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Tiger)",
+        "nameTr": "Raw Leather (Tiger)",
+        "itemId": "raw-leather-tiger",
+        "iconUrl": "/assets/icons/items/raw-leather-tiger.webp",
+        "quality": null,
+        "craftingExp": 300,
+        "craftingTime": 8,
+        "craftingCost": 72,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tiger Hide",
+            "itemId": "tiger-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/tiger-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5ribm007uet4km5laeowq",
+        "recipeId": "raw-leather-bear",
+        "lifeSkill": "ltw",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Bear)",
+        "nameTr": "Raw Leather (Bear)",
+        "itemId": "raw-leather-bear",
+        "iconUrl": "/assets/icons/items/raw-leather-bear.webp",
+        "quality": null,
+        "craftingExp": 480,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Bear Hide",
+            "itemId": "bear-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/bear-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rici007wet4ksn2i3xv9",
+        "recipeId": "raw-leather-elephant",
+        "lifeSkill": "ltw",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Leather (Elephant)",
+        "nameTr": "Raw Leather (Elephant)",
+        "itemId": "raw-leather-elephant",
+        "iconUrl": "/assets/icons/items/raw-leather-elephant.webp",
+        "quality": null,
+        "craftingExp": 1800,
+        "craftingTime": 20,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Elephant Hide",
+            "itemId": "elephant-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/elephant-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riiz0089et4kksungwgz",
+        "recipeId": "raw-mammoth-leather",
+        "lifeSkill": "ltw",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Mammoth Leather",
+        "nameTr": "Raw Mammoth Leather",
+        "itemId": "raw-mammoth-leather",
+        "iconUrl": "/assets/icons/items/raw-mammoth-leather.webp",
+        "quality": null,
+        "craftingExp": 3000,
+        "craftingTime": 30,
+        "craftingCost": 2000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mammoth Hide",
+            "itemId": "mammoth-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/mammoth-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rii30087et4k8lc05k9x",
+        "recipeId": "raw-rhino-leather",
+        "lifeSkill": "ltw",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Raw Rhino Leather",
+        "nameTr": "Raw Rhino Leather",
+        "itemId": "raw-rhino-leather",
+        "iconUrl": "/assets/icons/items/raw-rhino-leather.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rhino Hide",
+            "itemId": "rhino-hide",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/rhino-hide.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww7gvhg000net74v6gr3imf",
+        "slug": "stag",
+        "lifeSkill": "skinning",
+        "nameEn": "Stag",
+        "nameTr": "Stag",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 66,
+                    "itemId": "stag-hide",
+                    "nameEn": "Stag Hide",
+                    "nameTr": "Stag Hide",
+                    "iconUrl": "/assets/icons/items/stag-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 34,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 9,
+              "rare": 10,
+              "common": 12,
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "stag-hide",
+                    "nameEn": "Stag Hide",
+                    "nameTr": "Stag Hide",
+                    "iconUrl": "/assets/icons/items/stag-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 800,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 9,
+              "rare": 10,
+              "common": 12,
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/stag.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/stag.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.108Z",
+        "updatedAt": "2026-11-26T10:08:33.234Z"
+      },
+      {
+        "id": "cmww7gvhy000oet74hze1b2p7",
+        "slug": "zebra",
+        "lifeSkill": "skinning",
+        "nameEn": "Zebra",
+        "nameTr": "Zebra",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 67,
+                    "itemId": "zebra-hide",
+                    "nameEn": "Zebra Hide",
+                    "nameTr": "Zebra Hide",
+                    "iconUrl": "/assets/icons/items/zebra-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 33,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 2400,
+            "gatheringExp": 150,
+            "gatheringTime": {
+              "epic": 18,
+              "rare": 20,
+              "common": 24,
+              "unique": 16,
+              "legendary": 14
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "zebra-hide",
+                    "nameEn": "Zebra Hide",
+                    "nameTr": "Zebra Hide",
+                    "iconUrl": "/assets/icons/items/zebra-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 2400,
+            "gatheringExp": 180,
+            "gatheringTime": {
+              "epic": 18,
+              "rare": 20,
+              "common": 24,
+              "unique": 16,
+              "legendary": 14
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/zebra.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/zebra.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.127Z",
+        "updatedAt": "2026-11-26T10:04:43.608Z"
+      },
+      {
+        "id": "cmww7gviq000pet74zl9u5pio",
+        "slug": "boar",
+        "lifeSkill": "skinning",
+        "nameEn": "Boar",
+        "nameTr": "Boar",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 66,
+                    "itemId": "boar-hide",
+                    "nameEn": "Boar Hide",
+                    "nameTr": "Boar Hide",
+                    "iconUrl": "/assets/icons/items/boar-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 34,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 10,
+              "rare": 12,
+              "unique": 9,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "boar-hide",
+                    "nameEn": "Boar Hide",
+                    "nameTr": "Boar Hide",
+                    "iconUrl": "/assets/icons/items/boar-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 800,
+            "gatheringExp": 150,
+            "gatheringTime": {
+              "epic": 10,
+              "rare": 12,
+              "unique": 9,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/boar.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/boar.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.155Z",
+        "updatedAt": "2026-11-26T10:12:01.818Z"
+      },
+      {
+        "id": "cmww7gvjg000qet74xpqh3zfq",
+        "slug": "wolf",
+        "lifeSkill": "skinning",
+        "nameEn": "Wolf",
+        "nameTr": "Wolf",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 66,
+                    "itemId": "wolf-hide",
+                    "nameEn": "Wolf Hide",
+                    "nameTr": "Wolf Hide",
+                    "iconUrl": "/assets/icons/items/wolf-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 34,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 300,
+            "gatheringTime": {
+              "epic": 20,
+              "rare": 24,
+              "unique": 18,
+              "legendary": 16
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "wolf-hide",
+                    "nameEn": "Wolf Hide",
+                    "nameTr": "Wolf Hide",
+                    "iconUrl": "/assets/icons/items/wolf-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 800,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "epic": 20,
+              "rare": 24,
+              "unique": 18,
+              "legendary": 16
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/wolf.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/wolf.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.180Z",
+        "updatedAt": "2026-11-26T10:14:15.083Z"
+      },
+      {
+        "id": "cmww7gvkm000set74v5l6qoiy",
+        "slug": "leopard",
+        "lifeSkill": "skinning",
+        "nameEn": "Leopard",
+        "nameTr": "Leopard",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 67,
+                    "itemId": "leopard-hide",
+                    "nameEn": "Leopard Hide",
+                    "nameTr": "Leopard Hide",
+                    "iconUrl": "/assets/icons/items/leopard-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 33,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "epic": 24,
+              "unique": 20,
+              "legendary": 18
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "leopard-hide",
+                    "nameEn": "Leopard Hide",
+                    "nameTr": "Leopard Hide",
+                    "iconUrl": "/assets/icons/items/leopard-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 800,
+            "gatheringExp": 800,
+            "gatheringTime": {
+              "epic": 24,
+              "unique": 20,
+              "legendary": 18
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/leopard.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/leopard.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.222Z",
+        "updatedAt": "2026-11-26T10:49:30.235Z"
+      },
+      {
+        "id": "cmww7gvk0000ret746a779a65",
+        "slug": "tiger",
+        "lifeSkill": "skinning",
+        "nameEn": "Tiger",
+        "nameTr": "Tiger",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 66,
+                    "itemId": "tiger-hide",
+                    "nameEn": "Tiger Hide",
+                    "nameTr": "Tiger Hide",
+                    "iconUrl": "/assets/icons/items/tiger-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 34,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 12,
+              "unique": 10,
+              "legendary": 9
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 83,
+                    "itemId": "tiger-hide",
+                    "nameEn": "Tiger Hide",
+                    "nameTr": "Tiger Hide",
+                    "iconUrl": "/assets/icons/items/tiger-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 17,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "epic": 12,
+              "unique": 10,
+              "legendary": 9
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/tiger.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/tiger.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.200Z",
+        "updatedAt": "2026-11-26T11:26:54.215Z"
+      },
+      {
+        "id": "cmww99jdw001tet5swa4dce47",
+        "slug": "ancient-beast",
+        "lifeSkill": "skinning",
+        "nameEn": "Ancient Beast",
+        "nameTr": "Ancient Beast",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 25,
+                    "itemId": "tiger-hide",
+                    "nameEn": "Tiger Hide",
+                    "nameTr": "Tiger Hide",
+                    "iconUrl": "/assets/icons/items/tiger-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "bear-hide",
+                    "nameEn": "Bear Hide",
+                    "nameTr": "Bear Hide",
+                    "iconUrl": "/assets/icons/items/bear-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "leopard-hide",
+                    "nameEn": "Leopard Hide",
+                    "nameTr": "Leopard Hide",
+                    "iconUrl": "/assets/icons/items/leopard-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "elephant-hide",
+                    "nameEn": "Elephant Hide",
+                    "nameTr": "Elephant Hide",
+                    "iconUrl": "/assets/icons/items/elephant-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "rhino-hide",
+                    "nameEn": "Rhino Hide",
+                    "nameTr": "Rhino Hide",
+                    "iconUrl": "/assets/icons/items/rhino-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "mammoth-hide",
+                    "nameEn": "Mammoth Hide",
+                    "nameTr": "Mammoth Hide",
+                    "iconUrl": "/assets/icons/items/mammoth-hide.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "scrap-fabric",
+                    "nameEn": "Scrap Fabric",
+                    "nameTr": "Scrap Fabric",
+                    "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "scrap-leather",
+                    "nameEn": "Scrap Leather",
+                    "nameTr": "Scrap Leather",
+                    "iconUrl": "/assets/icons/items/scrap-leather.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 4800,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/tiger-hide.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla deri ve et ürünleri elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 skinning materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:24.068Z",
+        "updatedAt": "2026-11-26T11:37:50.144Z"
+      },
+      {
+        "id": "cmww7gvl9000tet743f649iso",
+        "slug": "bear",
+        "lifeSkill": "skinning",
+        "nameEn": "Bear",
+        "nameTr": "Bear",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 60,
+                    "itemId": "bear-hide",
+                    "nameEn": "Bear Hide",
+                    "nameTr": "Bear Hide",
+                    "iconUrl": "/assets/icons/items/bear-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 40,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1800,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "bear-hide",
+                    "nameEn": "Bear Hide",
+                    "nameTr": "Bear Hide",
+                    "iconUrl": "/assets/icons/items/bear-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          }
+        ],
+        "iconUrl": "/assets/gathering/bear.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/bear.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.245Z",
+        "updatedAt": "2026-11-26T11:32:53.447Z"
+      },
+      {
+        "id": "cmww7gvls000uet74d1g1oyaw",
+        "slug": "elephant",
+        "lifeSkill": "skinning",
+        "nameEn": "Elephant",
+        "nameTr": "Elephant",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 50,
+                    "itemId": "elephant-hide",
+                    "nameEn": "Elephant Hide",
+                    "nameTr": "Elephant Hide",
+                    "iconUrl": "/assets/icons/items/elephant-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 50,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1800,
+            "gatheringExp": 1200,
+            "gatheringTime": {
+              "unique": 24,
+              "legendary": 20
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 50,
+                    "itemId": "elephant-hide",
+                    "nameEn": "Elephant Hide",
+                    "nameTr": "Elephant Hide",
+                    "iconUrl": "/assets/icons/items/elephant-hide.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 50,
+                    "itemId": "meat",
+                    "nameEn": "Meat",
+                    "nameTr": "Meat",
+                    "iconUrl": "/assets/icons/items/meat.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 1600,
+            "gatheringTime": {
+              "unique": 24,
+              "legendary": 20
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/elephant.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/elephant.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.264Z",
+        "updatedAt": "2026-11-26T11:39:45.224Z"
+      },
+      {
+        "id": "cmww99jed001uet5srobs64fy",
+        "slug": "mammoth",
+        "lifeSkill": "skinning",
+        "nameEn": "Mammoth",
+        "nameTr": "Mammoth",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "mammoth-hide",
+                    "nameEn": "Mammoth Hide",
+                    "nameTr": "Mammoth Hide",
+                    "iconUrl": "/assets/icons/items/mammoth-hide.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 12
+          }
+        ],
+        "iconUrl": "/assets/gathering/mammoth.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/mammoth.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.085Z",
+        "updatedAt": "2026-11-26T11:40:46.014Z"
+      },
+      {
+        "id": "cmww99jeu001vet5sr7rhx8m6",
+        "slug": "rhino",
+        "lifeSkill": "skinning",
+        "nameEn": "Rhino",
+        "nameTr": "Rhino",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rhino-hide",
+                    "nameEn": "Rhino Hide",
+                    "nameTr": "Rhino Hide",
+                    "iconUrl": "/assets/icons/items/rhino-hide.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/rhino.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/rhino.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.102Z",
+        "updatedAt": "2026-11-26T11:41:06.081Z"
+      }
+    ]
+  }
+}

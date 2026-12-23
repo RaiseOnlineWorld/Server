@@ -44,6 +44,55 @@ fn count_swings(w: &mut World, duration: Duration) -> (usize, usize) {
     (hits, skills)
 }
 
+/// Blinds the monster `npc` for `duration`.
+fn blind(w: &mut World, npc: NpcKey, duration: Duration) {
+    let buff = ro_game::buff::Buff {
+        magic: MagicId(1),
+        kind: ro_game::buff::BuffType::BLIND,
+        ends_at: w.clock.now() + duration,
+        caster: ro_game::unit::UnitRef::Npc(npc),
+        applied: ro_game::buff::AppliedAmounts::default(),
+        debuff: true,
+        speed_percent: 100,
+    };
+    w.instance.apply(&mut vec![Effect::ApplyBuff {
+        to: ro_game::unit::UnitRef::Npc(npc),
+        buff,
+    }]);
+}
+
+/// K281, K282: a blinded monster neither swings nor lands its swing's skill until the blind ends; then both
+/// come back.
+#[test]
+fn a_blinded_monster_swings_without_its_skill() {
+    let (mut w, npc, home) = swinger(&[(CURSE, 100)]);
+    blind(&mut w, npc, secs(6));
+    assert!(
+        w.npc(npc).unit.is_blinded(w.clock.now()),
+        "vacuum guard: blinded"
+    );
+    w.add_player(1, east(home, 300.0));
+    let (hits, skills) = count_swings(&mut w, secs(5));
+    assert_eq!(
+        (hits, skills),
+        (0, 0),
+        "no swing and no skill while blinded"
+    );
+    let (_, skills) = count_swings(&mut w, secs(10));
+    assert!(skills >= 3, "the skill after the blind: {skills}");
+    // Without a skill the swings stop and come back the same way.
+    let (mut w, npc, home) = swinger(&[]);
+    blind(&mut w, npc, secs(6));
+    w.add_player(1, east(home, 300.0));
+    assert_eq!(
+        count_swings(&mut w, secs(5)),
+        (0, 0),
+        "no hit while blinded"
+    );
+    let (hits, _) = count_swings(&mut w, secs(10));
+    assert!(hits >= 3, "the hits after the blind: {hits}");
+}
+
 #[test]
 fn a_skill_takes_the_place_of_a_hit_at_its_chance() {
     let (mut w, _, home) = swinger(&[(CURSE, 100)]);

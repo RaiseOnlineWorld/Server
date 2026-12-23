@@ -2,7 +2,8 @@
 //! areas and their clock. An angler waits for a bite, which uses one bait up, then for the pull, which
 //! catches the fish or loses it. So it goes on until it stands up (its own request, a cast, `HizliKalk`),
 //! strikes, mounts, dies, is moved or walks away, leaves, or lacks bait, room or rod: each of them ends
-//! the stance, and the next [`Instance::fishing_pass`] drops an angler without it.
+//! the stance, and the next [`Instance::fishing_pass`] drops an angler without it. The pass runs after the
+//! effects of its tick, so a request of the tick (a leave among them) is applied before the clock is read.
 //!
 //! The bait is a use kept in memory (K176), the fish an Exchange. While an Exchange of the angler waits for its commit the
 //! next bite waits with it.
@@ -111,7 +112,8 @@ impl Instance {
         Ok(())
     }
 
-    /// Start of the apply phase: every angler's clock. An angler that is no longer in the stance leaves.
+    /// Apply phase, after the tick's effects: every angler's clock. An angler that is no longer in the
+    /// stance leaves.
     pub(super) fn fishing_pass(&mut self) {
         if self.anglers.is_empty() {
             return;
@@ -223,7 +225,7 @@ impl Instance {
                         .ok_or(FishingStop::BaitGone)?;
                     self.finish_noticed_txn(started);
                 }
-                // An Exchange holds the only stack: the bite waits.
+                // An Exchange holds the only stack that could pay: the bite waits.
                 _ if self.holds_locked(id, bait) => return Ok(()),
                 _ => return Err(FishingStop::BaitGone),
             }
@@ -347,13 +349,16 @@ impl Instance {
         }
     }
 
-    /// Whether an Exchange that waits for its commit holds a stack of `item` in the inventory.
+    /// Whether an Exchange that waits for its commit holds a stack of `item` in the inventory whose time
+    /// is not over. A stack that ended pays nothing whatever its Exchange comes to (the expiry sweep's
+    /// removal holds it until its commit), so the bite does not wait for it.
     fn holds_locked(&self, id: PlayerId, item: ItemId) -> bool {
+        let now = Timestamp::from_second(self.unix_s()).unwrap_or(Timestamp::UNIX_EPOCH);
         self.players.get(id).is_some_and(|placed| {
             let inventory = &placed.player.inventory;
-            inventory
-                .iter(Container::Inventory)
-                .any(|(at, held)| held.item == item && inventory.is_locked(at))
+            inventory.iter(Container::Inventory).any(|(at, held)| {
+                held.item == item && !held.has_ended(now) && inventory.is_locked(at)
+            })
         })
     }
 

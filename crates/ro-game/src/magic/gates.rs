@@ -74,6 +74,12 @@ pub(super) fn character_class(class: u8) -> Option<ro_content::CharacterClass> {
     }
 }
 
+/// Whether `magic` is the use of an item (a potion, a scroll, a food): no class and an item used up. A class
+/// skill that uses up arrows has a class.
+pub(crate) fn is_item_use(magic: &MagicDef) -> bool {
+    magic.base.class.is_none() && magic.base.required_item.is_some()
+}
+
 /// Gate 7: a skill of `item_group` 1, 7 or 11 needs a worn weapon of that group (`Kind / 10`) in a
 /// weapon slot; every other value passes (0 and 9 are open, registered).
 pub(super) fn weapon(fields: &CombatFields, item_group: i32) -> Result<(), CastRefusal> {
@@ -95,9 +101,15 @@ pub(super) fn weapon(fields: &CombatFields, item_group: i32) -> Result<(), CastR
 /// mode"); a silenced caster uses no weapon skill (`Kaleb's Silence`:
 /// "not let him to use any melee skill for 5 seconds. Doesn't affect spells"; `Type1` 1, an arrow is no
 /// melee skill, guessed), and one that cannot teleport no warp (`TP Block`: "Blocks players in the selected
-/// area from teleporting"; that this holds for every type-8 skill is guessed).
+/// area from teleporting"; that this holds for every type-8 skill is guessed). A blinded caster uses no skill
+/// until the blind ends (K281), refused as a stunned one (no official reply is known: guessed), and judged
+/// again at the landing's apply like the others; the use of an item (a potion, a scroll) still goes through
+/// (K282).
 pub(crate) fn debuffed(unit: &Unit, magic: &MagicDef, now: Instant) -> Result<(), CastRefusal> {
     if unit.buffs.get(BuffType::MEDITATE).is_some() {
+        return Err(CastRefusal::CannotAct);
+    }
+    if unit.is_blinded(now) && !is_item_use(magic) {
         return Err(CastRefusal::CannotAct);
     }
     if magic.base.first_effect_type == TYPE_MELEE && unit.holds_buff(BuffType::SILENCE, now) {

@@ -1,0 +1,1767 @@
+{
+  "skill": {
+    "slug": "mining",
+    "name": "Mining",
+    "category": "gathering",
+    "materialKey": "mining",
+    "toolSubCategory": "pickaxe",
+    "accent": "#f59e0b",
+    "iconKey": "pickaxe",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Bakır, demir, altın ve nadir maden damarlarını kazarak demircilik ve mücevherciliği besleyen madencilik.",
+      "en": "Mine copper, iron, gold, and rare ore veins supplying blacksmithing and jewel crafting."
+    },
+    "relatedSlugs": [
+      "blacksmithing"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudql600l5etawdlowql6m",
+        "itemId": "copper-ore",
+        "nameTr": "Copper Ore",
+        "nameEn": "Copper Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/copper-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lietawpat3x3lg",
+        "itemId": "gold-dust",
+        "nameTr": "Gold Dust",
+        "nameEn": "Gold Dust",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lfetawoa4qi9xp",
+        "itemId": "gold-ore",
+        "nameTr": "Gold Ore",
+        "nameEn": "Gold Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700l8etaw1ugtucbp",
+        "itemId": "iron-ore",
+        "nameTr": "Iron Ore",
+        "nameEn": "Iron Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "quarrying",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lmetaw7exnk4dj",
+        "itemId": "mythril-dust",
+        "nameTr": "Mythril Dust",
+        "nameEn": "Mythril Dust",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "mining"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700ljetaw5cjsani1",
+        "itemId": "mythril-ore",
+        "nameTr": "Mythril Ore",
+        "nameEn": "Mythril Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700leetawcgraa4w2",
+        "itemId": "silver-dust",
+        "nameTr": "Silver Dust",
+        "nameEn": "Silver Dust",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/silver-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lbetaw34ngfrqc",
+        "itemId": "titanium-ore",
+        "nameTr": "Titanium Ore",
+        "nameEn": "Titanium Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/titanium-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600v6etaw2phu2rkb",
+        "itemId": "common-pickaxe",
+        "nameTr": "Common Pickaxe",
+        "nameEn": "Common Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-pickaxe.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Common Pickaxe",
+        "descriptionEn": "Common Pickaxe",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 6,
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqft00h3etawq5xgq5r3",
+        "itemId": "enhanced-rare-pickaxe",
+        "nameTr": "Enhanced Rare Pickaxe",
+        "nameEn": "Enhanced Rare Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-pickaxe.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12116,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 5,
+              "bonusMiningGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8015,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 6,
+              "bonusMiningGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 6,
+              "bonusMiningGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8843,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 7,
+              "bonusMiningGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9259,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 7,
+              "bonusMiningGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9672,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 8,
+              "bonusMiningGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10088,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 9,
+              "bonusMiningGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10501,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 10,
+              "bonusMiningGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10917,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 12,
+              "bonusMiningGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 8,
+              "requiredMiningLevel": 10,
+              "bonusMiningGatheringEXP": 15,
+              "bonusMiningGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9uplk0008et44mqsixpxj",
+        "itemId": "rare-pickaxe",
+        "nameTr": "Rare Pickaxe",
+        "nameEn": "Rare Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-pickaxe.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Pickaxe",
+        "descriptionEn": "Rare Pickaxe",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 8,
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00haetaw9ve4ji08",
+        "itemId": "enhanced-epic-pickaxe",
+        "nameTr": "Enhanced Epic Pickaxe",
+        "nameEn": "Enhanced Epic Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-pickaxe.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 7,
+              "bonusMiningGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 7,
+              "bonusMiningGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9316,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 8,
+              "bonusMiningGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9775,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 8,
+              "bonusMiningGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10232,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 9,
+              "bonusMiningGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 9,
+              "bonusMiningGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 10,
+              "bonusMiningGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11608,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 12,
+              "bonusMiningGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12065,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 15,
+              "bonusMiningGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12524,
+              "attackPower": 10,
+              "requiredMiningLevel": 20,
+              "bonusMiningGatheringEXP": 20,
+              "bonusMiningGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 20
+        }
+      },
+      {
+        "id": "cmxca0ur2000get44z3he0ag7",
+        "itemId": "epic-pickaxe",
+        "nameTr": "Epic Pickaxe",
+        "nameEn": "Epic Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-pickaxe.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Pickaxe",
+        "descriptionEn": "Epic Pickaxe",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 10,
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfu00hietawb4lteh7p",
+        "itemId": "enhanced-unique-pickaxe",
+        "nameTr": "Enhanced Unique Pickaxe",
+        "nameEn": "Enhanced Unique Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-pickaxe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13724,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 10,
+              "bonusMiningGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10123,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 10,
+              "bonusMiningGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10648,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 11,
+              "bonusMiningGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 12,
+              "bonusMiningGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11694,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 13,
+              "bonusMiningGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 14,
+              "bonusMiningGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 16,
+              "bonusMiningGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13266,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 19,
+              "bonusMiningGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 24,
+              "bonusMiningGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14312,
+              "attackPower": 12,
+              "requiredMiningLevel": 30,
+              "bonusMiningGatheringEXP": 30,
+              "bonusMiningGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00hretaw5k36swou",
+        "itemId": "legendary-pickaxe",
+        "nameTr": "Legendary Pickaxe",
+        "nameEn": "Legendary Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-pickaxe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Mining için gerekli araç.",
+        "descriptionEn": "Required tool for Mining.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13127,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 10,
+              "bonusMiningGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9702,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 11,
+              "bonusMiningGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 12,
+              "bonusMiningGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10705,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 13,
+              "bonusMiningGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 14,
+              "bonusMiningGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11710,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 16,
+              "bonusMiningGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12210,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 20,
+              "bonusMiningGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 25,
+              "bonusMiningGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13215,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 32,
+              "bonusMiningGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13716,
+              "attackPower": 12,
+              "requiredMiningLevel": 40,
+              "bonusMiningGatheringEXP": 40,
+              "bonusMiningGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 40
+        }
+      },
+      {
+        "id": "cmxca7jim000oet4467xexczl",
+        "itemId": "unique-pickaxe",
+        "nameTr": "Unique Pickaxe",
+        "nameEn": "Unique Pickaxe",
+        "category": "gathering_tool",
+        "subCategory": "pickaxe",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-pickaxe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Pickaxe",
+        "descriptionEn": "Unique Pickaxe",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 12,
+          "baseStatWeight": 60,
+          "requiredMiningLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5rg01002ret4kcqnudqd1",
+        "recipeId": "copper-plate",
+        "lifeSkill": "bs",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Copper Plate",
+        "nameTr": "Copper Plate",
+        "itemId": "copper-plate",
+        "iconUrl": "/assets/icons/items/copper-plate.webp",
+        "quality": null,
+        "craftingExp": 16,
+        "craftingTime": 2,
+        "craftingCost": 8,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Copper Ore",
+            "itemId": "copper-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/copper-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg1q002vet4khfke5zm0",
+        "recipeId": "iron-bar",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Bar",
+        "nameTr": "Iron Bar",
+        "itemId": "iron-bar",
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "quality": null,
+        "craftingExp": 80,
+        "craftingTime": 5,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg0w002tet4k3f53k3bz",
+        "recipeId": "iron-plate",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Plate",
+        "nameTr": "Iron Plate",
+        "itemId": "iron-plate",
+        "iconUrl": "/assets/icons/items/iron-plate.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 3,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg31002yet4k1kopbn6i",
+        "recipeId": "silver",
+        "lifeSkill": "bs",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Silver",
+        "nameTr": "Silver",
+        "itemId": "silver",
+        "iconUrl": "/assets/icons/items/silver.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 15,
+        "craftingCost": 960,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Silver Dust",
+            "itemId": "silver-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/silver-dust.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg26002wet4kw9j9mode",
+        "recipeId": "titanium-plate",
+        "lifeSkill": "bs",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Titanium Plate",
+        "nameTr": "Titanium Plate",
+        "itemId": "titanium-plate",
+        "iconUrl": "/assets/icons/items/titanium-plate.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Titanium Ore",
+            "itemId": "titanium-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/titanium-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg4c0031et4kb690m166",
+        "recipeId": "gold",
+        "lifeSkill": "bs",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Gold",
+        "nameTr": "Gold",
+        "itemId": "gold",
+        "iconUrl": "/assets/icons/items/gold.webp",
+        "quality": null,
+        "craftingExp": 6400,
+        "craftingTime": 20,
+        "craftingCost": 1280,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold Dust",
+            "itemId": "gold-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/gold-dust.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg3g002zet4ku6ju3mfh",
+        "recipeId": "gold-plate",
+        "lifeSkill": "bs",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Gold Plate",
+        "nameTr": "Gold Plate",
+        "itemId": "gold-plate",
+        "iconUrl": "/assets/icons/items/gold-plate.webp",
+        "quality": null,
+        "craftingExp": 360,
+        "craftingTime": 5,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold Ore",
+            "itemId": "gold-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/gold-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg5n0034et4kc7kkp3bk",
+        "recipeId": "mythril",
+        "lifeSkill": "bs",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Mythril",
+        "nameTr": "Mythril",
+        "itemId": "mythril",
+        "iconUrl": "/assets/icons/items/mythril.webp",
+        "quality": null,
+        "craftingExp": 7600,
+        "craftingTime": 30,
+        "craftingCost": 1500,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mythril Dust",
+            "itemId": "mythril-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/mythril-dust.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg4r0032et4k0mdiahmc",
+        "recipeId": "mythril-plate",
+        "lifeSkill": "bs",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Mythril Plate",
+        "nameTr": "Mythril Plate",
+        "itemId": "mythril-plate",
+        "iconUrl": "/assets/icons/items/mythril-plate.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 6,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mythril Ore",
+            "itemId": "mythril-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/mythril-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww99j0b0012et5s46vp5z3s",
+        "slug": "copper-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Copper Mine",
+        "nameTr": "Copper Mine",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "copper-ore",
+                    "nameEn": "Copper Ore",
+                    "nameTr": "Copper Ore",
+                    "iconUrl": "/assets/icons/items/copper-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 14,
+              "rare": 16,
+              "common": 18,
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "copper-ore",
+                    "nameEn": "Copper Ore",
+                    "nameTr": "Copper Ore",
+                    "iconUrl": "/assets/icons/items/copper-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 14,
+              "rare": 16,
+              "common": 18,
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/copper-mine.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/copper-mine.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.579Z",
+        "updatedAt": "2026-11-26T11:48:59.268Z"
+      },
+      {
+        "id": "cmww99j0t0013et5slryw2jr4",
+        "slug": "iron-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Iron Mine",
+        "nameTr": "Iron Mine",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "iron-ore",
+                    "nameEn": "Iron Ore",
+                    "nameTr": "Iron Ore",
+                    "iconUrl": "/assets/icons/items/iron-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 16,
+              "rare": 18,
+              "unique": 14,
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "iron-ore",
+                    "nameEn": "Iron Ore",
+                    "nameTr": "Iron Ore",
+                    "iconUrl": "/assets/icons/items/iron-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 16,
+              "rare": 18,
+              "unique": 14,
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/iron-mine.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/iron-mine.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.598Z",
+        "updatedAt": "2026-11-26T11:52:46.380Z"
+      },
+      {
+        "id": "cmww99j1t0015et5sfjk9bgqe",
+        "slug": "silver",
+        "lifeSkill": "mining",
+        "nameEn": "Silver",
+        "nameTr": "Silver",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "silver-dust",
+                    "nameEn": "Silver Dust",
+                    "nameTr": "Silver Dust",
+                    "iconUrl": "/assets/icons/items/silver-dust.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 3600,
+            "gatheringExp": 3600,
+            "gatheringTime": {
+              "epic": 36,
+              "unique": 30,
+              "legendary": 24
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/silver-dust.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.633Z",
+        "updatedAt": "2026-11-26T11:58:01.667Z"
+      },
+      {
+        "id": "cmww99j1b0014et5sa3k3xbln",
+        "slug": "titanium-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Titanium Mine",
+        "nameTr": "Titanium Mine",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "titanium-ore",
+                    "nameEn": "Titanium Ore",
+                    "nameTr": "Titanium Ore",
+                    "iconUrl": "/assets/icons/items/titanium-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 18,
+              "unique": 16,
+              "legendary": 14
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          }
+        ],
+        "iconUrl": "/assets/gathering/titanium-mine.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/titanium-mine.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.616Z",
+        "updatedAt": "2026-11-26T11:58:47.924Z"
+      },
+      {
+        "id": "cmww99jbj001oet5s8howsd24",
+        "slug": "ancient-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Ancient Mine",
+        "nameTr": "Ancient Mine",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 25,
+                    "itemId": "titanium-ore",
+                    "nameEn": "Titanium Ore",
+                    "nameTr": "Titanium Ore",
+                    "iconUrl": "/assets/icons/items/titanium-ore.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "mythril-ore",
+                    "nameEn": "Mythril Ore",
+                    "nameTr": "Mythril Ore",
+                    "iconUrl": "/assets/icons/items/mythril-ore.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 12,
+                    "itemId": "silver-dust",
+                    "nameEn": "Silver Dust",
+                    "nameTr": "Silver Dust",
+                    "iconUrl": "/assets/icons/items/silver-dust.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 8,
+                    "itemId": "gold-dust",
+                    "nameEn": "Gold Dust",
+                    "nameTr": "Gold Dust",
+                    "iconUrl": "/assets/icons/items/gold-dust.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "mythril-dust",
+                    "nameEn": "Mythril Dust",
+                    "nameTr": "Mythril Dust",
+                    "iconUrl": "/assets/icons/items/mythril-dust.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "scrap-metal",
+                    "nameEn": "Scrap Metal",
+                    "nameTr": "Scrap Metal",
+                    "iconUrl": "/assets/icons/items/scrap-metal.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 4200,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 36,
+              "legendary": 32
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/titanium-ore.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla maden ürünleri elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 mining materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:23.983Z",
+        "updatedAt": "2026-11-26T12:16:44.819Z"
+      },
+      {
+        "id": "cmww99j2s0017et5si8ngxwnr",
+        "slug": "gold",
+        "lifeSkill": "mining",
+        "nameEn": "Gold",
+        "nameTr": "Gold",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "gold-dust",
+                    "nameEn": "Gold Dust",
+                    "nameTr": "Gold Dust",
+                    "iconUrl": "/assets/icons/items/gold-dust.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 5400,
+            "gatheringExp": 4800,
+            "gatheringTime": {
+              "unique": 36,
+              "legendary": 30
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/gold-dust.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.669Z",
+        "updatedAt": "2026-11-26T12:17:58.397Z"
+      },
+      {
+        "id": "cmww99j2a0016et5swhy81alw",
+        "slug": "gold-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Gold Mine",
+        "nameTr": "Gold Mine",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "gold-ore",
+                    "nameEn": "Gold Ore",
+                    "nameTr": "Gold Ore",
+                    "iconUrl": "/assets/icons/items/gold-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1350,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 18,
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 4
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "gold-ore",
+                    "nameEn": "Gold Ore",
+                    "nameTr": "Gold Ore",
+                    "iconUrl": "/assets/icons/items/gold-ore.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 450,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 18,
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          }
+        ],
+        "iconUrl": "/assets/gathering/gold-mine.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/gold-mine.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.651Z",
+        "updatedAt": "2026-11-26T12:03:54.127Z"
+      },
+      {
+        "id": "cmww99jch001qet5strp4kq5n",
+        "slug": "mythril",
+        "lifeSkill": "mining",
+        "nameEn": "Mythril",
+        "nameTr": "Mythril",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "mythril-dust",
+                    "nameEn": "Mythril Dust",
+                    "nameTr": "Mythril Dust",
+                    "iconUrl": "/assets/icons/items/mythril-dust.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 7200,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 42
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/mythril-dust.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.017Z",
+        "updatedAt": "2026-11-26T12:27:28.133Z"
+      },
+      {
+        "id": "cmww99jc0001pet5snxzxu050",
+        "slug": "mythril-mine",
+        "lifeSkill": "mining",
+        "nameEn": "Mythril Mine",
+        "nameTr": "Mythril Mine",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "mythril-ore",
+                    "nameEn": "Mythril Ore",
+                    "nameTr": "Mythril Ore",
+                    "iconUrl": "/assets/icons/items/mythril-ore.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 21
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          }
+        ],
+        "iconUrl": "/assets/icons/items/mythril-ore.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.000Z",
+        "updatedAt": "2026-11-26T12:29:24.238Z"
+      }
+    ]
+  }
+}

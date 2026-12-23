@@ -1,6 +1,9 @@
 //! What a landing adds beyond the skill's named rows (plan Phase 3 Task 25): the type-4 stun row
 //! a type-3 skill does not name, found by `magic_id` (`magst` §3.3, H-6; registered guess). Since
-//! Task 28 the stun is a buff entry (`BuffType` 47) that fills the victim's freeze slot.
+//! Task 28 the stun is a buff entry (`BuffType` 47) that fills the victim's freeze slot. Since the RE answer
+//! B5/SK-5 (`docs/phase-4/re-b5-sk-combat-static-data.md`, verified: `BuffType` 7 a stat buff, 2 a
+//! defence/attack row) two more hidden kinds land: the defence-down row of `ClanBoss` 29951059 on its
+//! victims, and the +5 % maximum HP row of `Marauder` and `Ripper` on their caster ([`Rider`]).
 
 use std::time::Duration;
 
@@ -11,8 +14,8 @@ use super::cast::Resolved;
 use super::debuff;
 use super::landing::LandingInputs;
 use super::state::OverTimeKind;
-use crate::buff::BuffType;
 use crate::buff::plan::{self, Source};
+use crate::buff::{BuffType, is_debuff};
 use crate::effect::Effect;
 use crate::random_stream::UnitStreams;
 use crate::unit::UnitRef;
@@ -28,14 +31,36 @@ const TEXT_STUNS: [i32; 6] = [
 /// How long they stun: `Thunderbolt`'s text; `Explosive Bolt` names no time and takes the same (guessed).
 const TEXT_STUN: Duration = Duration::from_secs(2);
 
-/// The type-4 stun row a skill without a type-4 effect does not name (`magst` §3.3; 74 such rows,
+/// Where a hidden type-4 row lands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Rider {
+    /// On each victim, with the skill's chance: a stun, and a defence-down row (`BuffType` 2 below neutral:
+    /// `ClanBoss` 29951059, `ACPct` 90 in 13 m for 90 s; that its victims take it is guessed from its sign).
+    Victims,
+    /// On the caster once the skill hit a victim: the stat row of `Marauder` and `Ripper` (`BuffType` 7,
+    /// `MaxHPPct` 105 for 300 s; "Gains HP" is their text, so the caster is guessed). No chance is rolled.
+    Caster,
+}
+
+/// The rider of a hidden row `row`, if its kind lands one ([`Rider`]); the shield passives' hidden defence
+/// rows (`BuffType` 2 above neutral) run through the recalc by skill points and land none.
+fn rider_of(row: &MagicType4) -> Option<Rider> {
+    match BuffType(row.buff_type) {
+        BuffType::STUN => Some(Rider::Victims),
+        BuffType::DEFENCE if is_debuff(row) => Some(Rider::Victims),
+        BuffType::STATS if !is_debuff(row) => Some(Rider::Caster),
+        _ => None,
+    }
+}
+
+/// The type-4 row a skill without a type-4 effect does not name ([`Rider`]); first the stun (`magst` §3.3; 74 such rows,
 /// on type-3 skills and the arrow-area `Stunning Bolt`): found by `magic_id`, applied to each victim
 /// the landing damages at once or over time (a miss or a zero hit is no victim, review m-3) with the registered chance
 /// (the skill's `SuccessRate` read as a percent, `magst` H-6), as a stun entry of the victim's buff
 /// set for the row's `Duration` (Task 28: it fills the freeze slot, which stops moves, attacks and
 /// casts). An area skill stuns only within the row's own `Radius`, where that is the smaller one (`Stunning
 /// Bolt` 5 m of 7.5 m; Phase 4 Task 38c, guessed). [`TEXT_STUNS`] stun without a row.
-pub(super) fn hidden_stun(
+pub(super) fn hidden_rows(
     inputs: &LandingInputs<'_, '_>,
     def: &MagicDef,
     target: Resolved,
@@ -51,13 +76,13 @@ pub(super) fn hidden_stun(
         .content()
         .magic
         .type4_row_of(base.magic_id)
-        .filter(|row| BuffType(row.buff_type) == BuffType::STUN);
+        .and_then(|row| rider_of(row).map(|rider| (row, rider)));
     let text;
-    let (row, duration) = match named {
-        Some(row) => (row, plan::duration_of(row)),
+    let (row, duration, rider) = match named {
+        Some((row, rider)) => (row, plan::duration_of(row), rider),
         None if TEXT_STUNS.contains(&base.magic_id.0) => {
             text = MagicType4::neutral(base.magic_id, BuffType::STUN.0);
-            (&text, TEXT_STUN)
+            (&text, TEXT_STUN, Rider::Victims)
         }
         None => return,
     };
@@ -88,10 +113,23 @@ pub(super) fn hidden_stun(
     let source = Source {
         caster: inputs.caster.who,
         magic: base.magic_id,
-        offensive: true,
+        offensive: rider == Rider::Victims,
         status_rate: base.setting.ice_lightning_status_rate,
     };
     let chance = base.success_rate.0;
+    if rider == Rider::Caster {
+        if victims.is_empty() {
+            return;
+        }
+        let to = inputs.caster.who;
+        match debuff::land(inputs, &source, row, chance, to, duration, streams) {
+            Ok(landed) => effects.push(landed),
+            Err(refusal) => {
+                tracing::debug!(magic_id = base.magic_id.0, ?refusal, "caster rider skipped");
+            }
+        }
+        return;
+    }
     for to in victims {
         match debuff::land(inputs, &source, row, chance, to, duration, streams) {
             Ok(landed) => effects.push(landed),

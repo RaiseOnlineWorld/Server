@@ -276,6 +276,37 @@ fn a_blind_interrupts_the_cast_and_does_not_come_again_for_15_s() {
     assert!(blind(&mut c), "15.5 s after the first");
 }
 
+/// K281: a blinded player casts nothing until the blind ends, refused as a stunned caster is (no violation,
+/// nothing taken); once it is over the same cast opens. K282: a potion is still drunk while blinded.
+#[test]
+fn a_blinded_player_casts_nothing_until_the_blind_ends() {
+    let mut c = Cast::new(every_skill(), 20_000);
+    c.player_mut().unit.health = 2000;
+    let effect = Effect::ApplyBuff {
+        to: UnitRef::Player(c.p),
+        buff: holding(&c, BLIND, Duration::from_secs(2)),
+    };
+    c.w.apply(vec![effect]);
+    assert!(c.unit().buffs.get(BLIND).is_some(), "vacuum guard: blinded");
+    let open = c.judge(&on_self(CASTING, HEALING_SPRING));
+    assert_eq!(result_of(&open), FAILED);
+    assert!(!has_violation(&open));
+    c.send(on_self(CASTING, HEALING_SPRING));
+    assert!(c.unit().combat.open_cast.is_none(), "not opened");
+    assert_eq!(c.unit().mana, 3336, "nothing taken");
+    c.give(0, rows::HEALTH_POTION_ITEM, 10, 9_000_001);
+    c.send(on_self(CASTING, rows::GREAT_HEALTH_POTION));
+    assert_eq!(c.unit().health, 2800, "the potion works while blinded");
+    assert_eq!(c.count(rows::HEALTH_POTION_ITEM), 9);
+    c.wait(Duration::from_millis(2100));
+    assert!(c.unit().buffs.get(BLIND).is_none(), "vacuum guard: over");
+    c.send(on_self(CASTING, HEALING_SPRING));
+    assert!(
+        c.unit().combat.open_cast.is_some(),
+        "the cast opens after the blind"
+    );
+}
+
 /// The monster's HP lost after each wait of `at` (ms after the hit), for a damage over time.
 fn lost(over_time: i32, seconds: u32, element: i32, at: &[u64]) -> Vec<i32> {
     const HP: i32 = 1_000_000;

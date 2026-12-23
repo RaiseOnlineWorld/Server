@@ -27,7 +27,7 @@ pub use super::chain::{Leech, RuneCritical, leech};
 use super::chain::{chance_bonus, class_terms, rune_critical, target_terms};
 use super::elemental::{Drains, get_magic_damage};
 use super::hit_roll::{HitBand, get_hit_rate};
-use super::mitigation::get_ac_damage;
+use super::mitigation::{get_ac_damage, staff_defence_damage};
 use super::settings::CombatSettings;
 use super::skill_damage::{SkillLeg, SkillRows, skill_leg};
 use super::stats::{ClassCategory, CombatFields, NEUTRAL_PERCENT};
@@ -228,6 +228,7 @@ pub fn get_damage(
         drains = out;
     }
     dmg = get_ac_damage(a, dmg, t, settings)?;
+    dmg = staff_defence_damage(a, dmg, t)?;
     dmg = class_terms(a, t, skill, dmg, settings)?;
     dmg = chance_bonus(a, dmg, count, streams, settings)?;
     let mut side = SideEffects::default();

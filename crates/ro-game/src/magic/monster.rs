@@ -87,7 +87,7 @@ pub fn can_land(def: &MagicDef, table: &MagicTable) -> bool {
         && def.base.first_effect_type != TYPE_ARROW
         && !def.lacks_first_row()
         && !leg_not_built(def, has_type2_row)
-        && unbuilt::first(def).is_none()
+        && unbuilt::first(def, table).is_none()
 }
 
 /// `def` as a monster casts it at `aim`: without a cast time (the AI waited it), without a cooldown unless

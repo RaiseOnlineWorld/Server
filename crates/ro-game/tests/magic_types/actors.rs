@@ -9,7 +9,9 @@ use std::time::Duration;
 use glam::Vec3;
 use ro_content::{MagicId, Nation};
 use ro_game::effect::Effect;
-use ro_game::magic::type18::{PLACED_ACTOR_MAX_LIVE_PER_CASTER, PlannedActor};
+use ro_game::magic::type18::{
+    ActorKind, PLACED_ACTOR_MAX_LIVE_PER_CASTER, PlannedActor, SKILL_ACTOR_RADIUS_UNIT_CM,
+};
 use ro_game::unit::{Faction, UnitRef};
 
 use crate::harness::{CASTING, Types, at_point, capture_logs, lands, on_self, result_of};
@@ -19,9 +21,10 @@ use crate::rows;
 const SPAWNED_ID_COUNT: usize = 3072;
 
 #[test]
-fn placed_actor_skills_are_refused_until_their_record_exists() {
-    // Fix round 2 (review m-3, controller ruling): no record carries a placed actor and its effect
-    // is not built (G-P3-135), so its cast is refused before any charge.
+fn placed_actor_skills_without_their_numbers_are_refused() {
+    // Fix round 2 (review m-3, controller ruling), SK-1: no row holds what `Aura`'s actor does (no
+    // effect skill, no gate; G-P3-135), so its cast is refused before any charge
+    // (`skill_actors.rs` has the built kinds).
     let mut t = Types::new(vec![rows::aura()], None);
     let point = t.w.monster().unit.position + Vec3::Y * 200.0;
     let cast = at_point(CASTING, rows::AURA, point);
@@ -35,7 +38,7 @@ fn placed_actor_skills_are_refused_until_their_record_exists() {
     let (logs, guard) = capture_logs();
     t.cast_bar(cast, Duration::from_millis(1500));
     drop(guard);
-    assert!(logs.text().contains("placed_actor_until_its_record_exists"));
+    assert!(logs.text().contains("placed_actor_without_its_numbers"));
     assert_eq!(t.me().mana, mana, "no MP");
     assert!(t.me().combat.cooldowns.is_empty(), "no cooldown");
     assert_eq!(t.w.instance.view().skill_actors().iter().count(), 0);
@@ -53,12 +56,17 @@ fn placed_actor_despawns_at_its_deadline_and_respects_the_live_cap() {
         position: point,
         despawn_at: t.now() + Duration::from_secs(10),
         faction: Faction(Nation::Karus),
+        kind: ActorKind::Field {
+            effect: MagicId(rows::AURA),
+            trail: false,
+        },
+        radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
     };
     t.w.apply(vec![Effect::PlaceSkillActor {
         owner: me,
         actor: planned,
     }]);
-    let live: Vec<_> = t.w.instance.view().skill_actors().iter().copied().collect();
+    let live: Vec<_> = t.w.instance.view().skill_actors().iter().cloned().collect();
     assert_eq!(live.len(), 1, "the aura stands");
     assert_eq!(live[0].owner, me);
     assert_eq!(live[0].actor, planned);
@@ -102,6 +110,11 @@ fn placed_actors_take_no_id_of_the_spawned_range() {
         position: t.me().position,
         despawn_at: t.now() + Duration::from_secs(60),
         faction: Faction(Nation::Karus),
+        kind: ActorKind::Field {
+            effect: MagicId(rows::AURA),
+            trail: false,
+        },
+        radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
     };
     for _ in 0..=SPAWNED_ID_COUNT {
         t.w.apply(vec![Effect::PlaceSkillActor {

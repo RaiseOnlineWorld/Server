@@ -53,6 +53,7 @@ mod pet;
 mod pickups;
 mod ports;
 mod range;
+mod right_click;
 
 use std::num::{NonZeroU32, NonZeroUsize};
 use std::sync::Arc;

@@ -128,8 +128,10 @@ pub fn on_request(
         who: UnitRef::Player(id),
         unit: &player.unit,
         fields: &attacker_fields,
-        // A stun or a freeze stops the attacks too (Task 28: the freeze slot).
-        can_attack: player.can_attack() && !player.unit.is_frozen(now),
+        // A stun or a freeze stops the attacks too (Task 28: the freeze slot), and so does a blind (K282).
+        can_attack: player.can_attack()
+            && !player.unit.is_frozen(now)
+            && !player.unit.is_blinded(now),
         can_be_attacked: player.can_be_attacked(),
         sitting: player.unit.posture == Posture::Sitting,
     };

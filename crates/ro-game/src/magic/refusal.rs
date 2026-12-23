@@ -36,7 +36,7 @@ pub enum CastRefusal {
     /// Gate 2: the skill's content cast time is beyond what the clock can measure (an open whose
     /// timeout, or a landing whose lenient floor, the clock cannot hold; final review A I-3).
     CastTimeOutOfRange,
-    /// Gate 3: the caster cannot act (stunned).
+    /// Gate 3: the caster cannot act (stunned or frozen; blinded, K281, but for an item's use, K282).
     CannotAct,
     /// Gate 3: a weapon skill of a silenced caster (`BuffType` 32).
     Silenced,

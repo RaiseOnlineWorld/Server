@@ -125,6 +125,8 @@ pub(super) enum Input {
     ResistancePercent(usize),
     /// By weapon, in the order of `WeaponColumn`: dagger, sword, axe, mace, spear, bow, jamadar.
     WeaponDefence(usize),
+    /// The defence against a staff, which the weapon-kind block has no column for (`guessed`).
+    StaffDefence,
     /// Another system reads the entry itself: the movement slot ([`super::speed::fold`]), the freeze slot
     /// ([`super::speed::Frozen`]), [`super::entry`] or the debuff rules. It writes no amount.
     Entry,
@@ -161,6 +163,7 @@ impl Input {
             Self::Resistance(index) => a.resistances.get_mut(index),
             Self::ResistancePercent(index) => a.resistance_percent.get_mut(index),
             Self::WeaponDefence(index) => a.weapon_defence.get_mut(index),
+            Self::StaffDefence => Some(&mut a.staff_defence),
             Self::Entry => None,
         }
     }
@@ -239,7 +242,8 @@ pub(super) static KINDS: &[Kind] = {
             nature: Debuff,
             feeds: &[Feed(C::Speed, Percent, I::Entry)],
         },
-        // Observed for STR.
+        // Observed for STR. The hidden rows of `Marauder` and `Ripper` hold `MaxHPPct` 105 and no stat (every
+        // other row of the kind 100): the percent of the unbuffed maximum HP, as for `BuffType` 1 (guessed).
         Kind {
             kind: BuffType::STATS,
             nature: Sign,
@@ -249,6 +253,7 @@ pub(super) static KINDS: &[Kind] = {
                 Feed(C::Dexterity, Flat, I::Dexterity),
                 Feed(C::Intelligence, Flat, I::Intelligence),
                 Feed(C::Charisma, Flat, I::Charisma),
+                Feed(C::MaxHealthPercent, PercentOfHealth, I::MaxHealth),
             ],
         },
         // `ME:743-751`.
@@ -492,8 +497,10 @@ pub(super) static KINDS: &[Kind] = {
             nature: Buff,
             feeds: &[Feed(C::Special, Flat, I::DefenceAgainstMonsters)],
         },
-        // The weapon defence scrolls. The staff one (233) has no input in the ported bodies and no row here, so
-        // it is not used up; the staff part of 234 (`MagicAttack`) is not read either.
+        // The weapon defence scrolls. The staff one (233) holds its number in `MagicAttack` ("by 5": `MagicAttack`
+        // 5, `SpecialAmount` 0), and 234 holds its staff part there too (`MagicAttack` = `SpecialAmount`, 2 and
+        // 5). The client's weapon-kind block has no staff column, so the staff defence is a server input of its
+        // own ([`crate::combat::mitigation::staff_defence_damage`], guessed).
         Kind {
             kind: BuffType::DAGGER_DEFENCE_SCROLL,
             nature: Buff,
@@ -530,9 +537,15 @@ pub(super) static KINDS: &[Kind] = {
             feeds: &[Feed(C::Special, Flat, I::WeaponDefence(6))],
         },
         Kind {
+            kind: BuffType::STAFF_DEFENCE_SCROLL,
+            nature: Buff,
+            feeds: &[Feed(C::MagicAttack, Flat, I::StaffDefence)],
+        },
+        Kind {
             kind: BuffType::ALL_WEAPON_DEFENCES,
             nature: Buff,
             feeds: &[
+                Feed(C::MagicAttack, Flat, I::StaffDefence),
                 Feed(C::Special, Flat, I::WeaponDefence(0)),
                 Feed(C::Special, Flat, I::WeaponDefence(1)),
                 Feed(C::Special, Flat, I::WeaponDefence(2)),

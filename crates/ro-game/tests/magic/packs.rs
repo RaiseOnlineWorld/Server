@@ -156,9 +156,6 @@ fn left(c: &mut Cast) -> Option<i32> {
     })
 }
 
-/// The staff defence scroll, whose effect has no input (G-P3-112): the cast is refused and takes no use (K222).
-const WITHOUT_AN_EFFECT: i32 = 233;
-
 #[test]
 fn every_pack_of_the_build_pays_one_use_per_cast() {
     let mut items = ROWS.map(|(item, uses, ..)| (item, uses)).to_vec();
@@ -171,8 +168,7 @@ fn every_pack_of_the_build_pays_one_use_per_cast() {
         c.player_mut().unit.health = 1000;
         c.player_mut().unit.mana = 100;
         let effects = c.judge(&on_self(CASTING, magic));
-        let no_effect = matches!(row.6, Buff(WITHOUT_AN_EFFECT, _));
-        if item == REPAIR_HAMMER || no_effect {
+        if item == REPAIR_HAMMER {
             assert!(matches!(result_of(&effects), Some(Some(_))), "refused");
             c.send(on_self(CASTING, magic));
             assert_eq!(left(&mut c), Some(uses), "a refused cast takes no use");
@@ -193,7 +189,8 @@ fn every_pack_of_the_build_pays_one_use_per_cast() {
         }
         paid += 1;
     }
-    assert_eq!((paid, refused), (30, 2), "vacuum guard");
+    // The staff defence scroll (233) is paid since its defence is built.
+    assert_eq!((paid, refused), (31, 1), "vacuum guard");
 }
 
 #[test]

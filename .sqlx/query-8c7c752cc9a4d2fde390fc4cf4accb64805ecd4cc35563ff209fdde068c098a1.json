@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT magic_id, action_id, action_type, lifetime FROM content.magic_type_18 ORDER BY magic_id",
+  "query": "SELECT magic_id, action_id, action_type, lifetime, radius FROM content.magic_type_18 ORDER BY magic_id",
   "describe": {
     "columns": [
       {
@@ -46,6 +46,17 @@
             "name": "lifetime"
           }
         }
+      },
+      {
+        "ordinal": 4,
+        "name": "radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.magic_type_18",
+            "name": "radius"
+          }
+        }
       }
     ],
     "parameters": {
@@ -55,8 +66,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "87c649e3ad4cd59f4927868bbf248b2d44b2add6c39e64c330d3f91ad01f809a"
+  "hash": "8c7c752cc9a4d2fde390fc4cf4accb64805ecd4cc35563ff209fdde068c098a1"
 }

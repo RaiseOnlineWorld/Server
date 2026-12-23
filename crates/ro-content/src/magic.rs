@@ -21,7 +21,9 @@ use ro_protocol::enums::{EMagicEtcTypes, SkillMoral, SkillPointCategory};
 use ro_util::ItemId;
 
 use crate::PlayerClass;
-use crate::magic_effect::{EffectRows, MagicEffect, MagicType2, MagicType4};
+use crate::magic_effect::{
+    EffectRows, MagicEffect, MagicType2, MagicType3, MagicType4, MagicType5, SkillActorDef,
+};
 
 /// A skill number as Rise stores it (`content.magic.magic_id`: the XOR-obfuscated form used on the
 /// wire and in every `MAGIC*` key; `magic.md` 4.1).
@@ -204,10 +206,16 @@ pub struct MissingEffectRow {
 #[derive(Debug, Clone, Default)]
 pub struct MagicTable {
     ids: BTreeSet<i32>,
-    defs: BTreeMap<MagicId, MagicDef>,
+    pub(crate) defs: BTreeMap<MagicId, MagicDef>,
     type2_rows: BTreeMap<MagicId, MagicType2>,
-    type4_rows: BTreeMap<MagicId, MagicType4>,
+    pub(crate) type4_rows: BTreeMap<MagicId, MagicType4>,
+    pub(crate) type3_rows: BTreeMap<MagicId, MagicType3>,
+    pub(crate) type5_rows: BTreeMap<MagicId, MagicType5>,
     speed_effects: BTreeMap<i32, MagicSpeedEffect>,
+    /// `content.skill_actor` by `action_id`.
+    pub(crate) skill_actors: BTreeMap<i32, SkillActorDef>,
+    /// The effect skill of each placed skill (`skill_actor::link`).
+    pub(crate) actor_effects: BTreeMap<MagicId, MagicId>,
 }
 
 impl MagicTable {
@@ -247,6 +255,13 @@ impl MagicTable {
         );
         table.type2_rows = effects.arrow.iter().map(|r| (r.magic_id, *r)).collect();
         table.type4_rows = effects.buff.iter().map(|r| (r.magic_id, *r)).collect();
+        table.type3_rows = effects.vital.iter().map(|r| (r.magic_id, *r)).collect();
+        table.type5_rows = effects.cure.iter().map(|r| (r.magic_id, *r)).collect();
+        table.skill_actors = effects
+            .skill_actor
+            .iter()
+            .map(|r| (r.action_id, *r))
+            .collect();
         for base in bases {
             let first = effects.find(base.first_effect_type, base.magic_id);
             let second = effects.find(base.second_effect_type, base.magic_id);
@@ -259,6 +274,7 @@ impl MagicTable {
                 },
             );
         }
+        table.actor_effects = crate::skill_actor::link(&table.defs);
         table
     }
 
@@ -270,6 +286,14 @@ impl MagicTable {
     /// The skill `magic_id` with its effect rows.
     pub fn get(&self, magic_id: MagicId) -> Option<&MagicDef> {
         self.defs.get(&magic_id)
+    }
+
+    /// Every skill that uses `item` up (`UseItem`), in id order: a scroll's or a potion's own magic, and
+    /// the skills that take it as their ammunition or reagent.
+    pub fn using_item(&self, item: ItemId) -> impl Iterator<Item = &MagicDef> {
+        self.defs
+            .values()
+            .filter(move |def| def.base.required_item == Some(item))
     }
 
     /// The type-2 row of `magic_id`, found by the id alone: the six arrow-area skills whose `Type1`

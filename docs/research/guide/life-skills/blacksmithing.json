@@ -1,0 +1,1126 @@
+{
+  "skill": {
+    "slug": "blacksmithing",
+    "name": "Blacksmithing",
+    "category": "crafting",
+    "crafterKey": "bs",
+    "materialKey": "blacksmithing",
+    "accent": "#f97316",
+    "iconKey": "anvil",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Ham cevherleri eritip külçe, plaka ve üretim bileşenlerine dönüştüren temel demircilik mesleği.",
+      "en": "Smelt raw ores into ingots, plates, and core metalworking components for crafting."
+    },
+    "relatedSlugs": [
+      "mining",
+      "quarrying",
+      "armor-smithing",
+      "carpentry",
+      "jewel-crafting",
+      "leatherworking",
+      "tailoring",
+      "weapon-crafting"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5rg01002ret4kcqnudqd1",
+        "recipeId": "copper-plate",
+        "lifeSkill": "bs",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Copper Plate",
+        "nameTr": "Copper Plate",
+        "itemId": "copper-plate",
+        "iconUrl": "/assets/icons/items/copper-plate.webp",
+        "quality": null,
+        "craftingExp": 16,
+        "craftingTime": 2,
+        "craftingCost": 8,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Copper Ore",
+            "itemId": "copper-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/copper-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg0g002set4kab2srv05",
+        "recipeId": "copper-stick",
+        "lifeSkill": "bs",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Copper Stick",
+        "nameTr": "Copper Stick",
+        "itemId": "copper-stick",
+        "iconUrl": "/assets/icons/items/copper-stick.webp",
+        "quality": null,
+        "craftingExp": 32,
+        "craftingTime": 2,
+        "craftingCost": 16,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg1q002vet4khfke5zm0",
+        "recipeId": "iron-bar",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Bar",
+        "nameTr": "Iron Bar",
+        "itemId": "iron-bar",
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "quality": null,
+        "craftingExp": 80,
+        "craftingTime": 5,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg0w002tet4k3f53k3bz",
+        "recipeId": "iron-plate",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Plate",
+        "nameTr": "Iron Plate",
+        "itemId": "iron-plate",
+        "iconUrl": "/assets/icons/items/iron-plate.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 3,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg1b002uet4k6ebgv8nb",
+        "recipeId": "iron-stick",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Stick",
+        "nameTr": "Iron Stick",
+        "itemId": "iron-stick",
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "quality": null,
+        "craftingExp": 96,
+        "craftingTime": 3,
+        "craftingCost": 48,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg31002yet4k1kopbn6i",
+        "recipeId": "silver",
+        "lifeSkill": "bs",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Silver",
+        "nameTr": "Silver",
+        "itemId": "silver",
+        "iconUrl": "/assets/icons/items/silver.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 15,
+        "craftingCost": 960,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Silver Dust",
+            "itemId": "silver-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/silver-dust.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg26002wet4kw9j9mode",
+        "recipeId": "titanium-plate",
+        "lifeSkill": "bs",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Titanium Plate",
+        "nameTr": "Titanium Plate",
+        "itemId": "titanium-plate",
+        "iconUrl": "/assets/icons/items/titanium-plate.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Titanium Ore",
+            "itemId": "titanium-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/titanium-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg2m002xet4km2cqdd96",
+        "recipeId": "titanium-stick",
+        "lifeSkill": "bs",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Titanium Stick",
+        "nameTr": "Titanium Stick",
+        "itemId": "titanium-stick",
+        "iconUrl": "/assets/icons/items/titanium-stick.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 4,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Titanium Plate",
+            "itemId": "titanium-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/titanium-plate.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg4c0031et4kb690m166",
+        "recipeId": "gold",
+        "lifeSkill": "bs",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Gold",
+        "nameTr": "Gold",
+        "itemId": "gold",
+        "iconUrl": "/assets/icons/items/gold.webp",
+        "quality": null,
+        "craftingExp": 6400,
+        "craftingTime": 20,
+        "craftingCost": 1280,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold Dust",
+            "itemId": "gold-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/gold-dust.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg3g002zet4ku6ju3mfh",
+        "recipeId": "gold-plate",
+        "lifeSkill": "bs",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Gold Plate",
+        "nameTr": "Gold Plate",
+        "itemId": "gold-plate",
+        "iconUrl": "/assets/icons/items/gold-plate.webp",
+        "quality": null,
+        "craftingExp": 360,
+        "craftingTime": 5,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold Ore",
+            "itemId": "gold-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/gold-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg3w0030et4krnasgnh8",
+        "recipeId": "gold-stick",
+        "lifeSkill": "bs",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Gold Stick",
+        "nameTr": "Gold Stick",
+        "itemId": "gold-stick",
+        "iconUrl": "/assets/icons/items/gold-stick.webp",
+        "quality": null,
+        "craftingExp": 720,
+        "craftingTime": 5,
+        "craftingCost": 480,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold Plate",
+            "itemId": "gold-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold-plate.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg5n0034et4kc7kkp3bk",
+        "recipeId": "mythril",
+        "lifeSkill": "bs",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Mythril",
+        "nameTr": "Mythril",
+        "itemId": "mythril",
+        "iconUrl": "/assets/icons/items/mythril.webp",
+        "quality": null,
+        "craftingExp": 7600,
+        "craftingTime": 30,
+        "craftingCost": 1500,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mythril Dust",
+            "itemId": "mythril-dust",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/mythril-dust.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg4r0032et4k0mdiahmc",
+        "recipeId": "mythril-plate",
+        "lifeSkill": "bs",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Mythril Plate",
+        "nameTr": "Mythril Plate",
+        "itemId": "mythril-plate",
+        "iconUrl": "/assets/icons/items/mythril-plate.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 6,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mythril Ore",
+            "itemId": "mythril-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/mythril-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg580033et4k3831muuh",
+        "recipeId": "mythril-stick",
+        "lifeSkill": "bs",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Mythril Stick",
+        "nameTr": "Mythril Stick",
+        "itemId": "mythril-stick",
+        "iconUrl": "/assets/icons/items/mythril-stick.webp",
+        "quality": null,
+        "craftingExp": 1200,
+        "craftingTime": 6,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Mythril Plate",
+            "itemId": "mythril-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/mythril-plate.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudql600l6etaw0mnj2a70",
+        "itemId": "charcoal",
+        "nameTr": "Charcoal",
+        "nameEn": "Charcoal",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600l5etawdlowql6m",
+        "itemId": "copper-ore",
+        "nameTr": "Copper Ore",
+        "nameEn": "Copper Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/copper-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jletawkyt4eiei",
+        "itemId": "copper-plate",
+        "nameTr": "Copper Plate",
+        "nameEn": "Copper Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/copper-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700l7etaw4jxxenxi",
+        "itemId": "copper-stick",
+        "nameTr": "Copper Stick",
+        "nameEn": "Copper Stick",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/copper-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lhetawt0i31zj4",
+        "itemId": "gold",
+        "nameTr": "Gold",
+        "nameEn": "Gold",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lietawpat3x3lg",
+        "itemId": "gold-dust",
+        "nameTr": "Gold Dust",
+        "nameEn": "Gold Dust",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lfetawoa4qi9xp",
+        "itemId": "gold-ore",
+        "nameTr": "Gold Ore",
+        "nameEn": "Gold Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kqetawp12gz6lf",
+        "itemId": "gold-plate",
+        "nameTr": "Gold Plate",
+        "nameEn": "Gold Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "armor_smithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lgetawdog24k7h",
+        "itemId": "gold-stick",
+        "nameTr": "Gold Stick",
+        "nameEn": "Gold Stick",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700laetawd1qjua1q",
+        "itemId": "iron-bar",
+        "nameTr": "Iron Bar",
+        "nameEn": "Iron Bar",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700l8etaw1ugtucbp",
+        "itemId": "iron-ore",
+        "nameTr": "Iron Ore",
+        "nameEn": "Iron Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "quarrying",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jvetawlx90y7uu",
+        "itemId": "iron-plate",
+        "nameTr": "Iron Plate",
+        "nameEn": "Iron Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "armor_smithing",
+            "leatherworking",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700l9etawdqtegxzc",
+        "itemId": "iron-stick",
+        "nameTr": "Iron Stick",
+        "nameEn": "Iron Stick",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lletawuovxxjyf",
+        "itemId": "mythril",
+        "nameTr": "Mythril",
+        "nameEn": "Mythril",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lmetaw7exnk4dj",
+        "itemId": "mythril-dust",
+        "nameTr": "Mythril Dust",
+        "nameEn": "Mythril Dust",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "mining"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700ljetaw5cjsani1",
+        "itemId": "mythril-ore",
+        "nameTr": "Mythril Ore",
+        "nameEn": "Mythril Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600l0etawb6ir8my3",
+        "itemId": "mythril-plate",
+        "nameTr": "Mythril Plate",
+        "nameEn": "Mythril Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "armor_smithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lketaw30cl16nx",
+        "itemId": "mythril-stick",
+        "nameTr": "Mythril Stick",
+        "nameEn": "Mythril Stick",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700ldetawkwy7zev4",
+        "itemId": "silver",
+        "nameTr": "Silver",
+        "nameEn": "Silver",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/silver.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700leetawcgraa4w2",
+        "itemId": "silver-dust",
+        "nameTr": "Silver Dust",
+        "nameEn": "Silver Dust",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/silver-dust.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lbetaw34ngfrqc",
+        "itemId": "titanium-ore",
+        "nameTr": "Titanium Ore",
+        "nameEn": "Titanium Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/titanium-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kgetaw62s1utbq",
+        "itemId": "titanium-plate",
+        "nameTr": "Titanium Plate",
+        "nameEn": "Titanium Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/titanium-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "armor_smithing",
+            "leatherworking",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lcetawr7cfs55a",
+        "itemId": "titanium-stick",
+        "nameTr": "Titanium Stick",
+        "nameEn": "Titanium Stick",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/titanium-stick.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

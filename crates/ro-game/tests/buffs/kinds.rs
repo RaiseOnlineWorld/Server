@@ -32,7 +32,7 @@ type Edit = fn(&mut MagicType4);
 type Want = fn(&mut AppliedAmounts);
 
 /// Skill, kind, its columns, whether it is a debuff, and the amounts.
-const ROWS: [(i32, i32, Edit, bool, Want); 26] = [
+const ROWS: [(i32, i32, Edit, bool, Want); 27] = [
     // Magic Boost, Manaflux, Conjure.
     (
         30_154_765,
@@ -220,12 +220,26 @@ const ROWS: [(i32, i32, Edit, bool, Want); 26] = [
         false,
         |a| a.weapon_defence[6] = 5,
     ),
+    // The staff scroll holds its number in `MagicAttack` ("by 5"), and so does the staff part of 234.
+    (
+        30_028_429,
+        233,
+        |r| r.magic_attack = 5,
+        false,
+        |a| a.staff_defence = 5,
+    ),
     (
         30_028_425,
         234,
-        |r| r.special_amount = 2,
+        |r| {
+            r.magic_attack = 2;
+            r.special_amount = 2;
+        },
         false,
-        |a| a.weapon_defence = [2; 7],
+        |a| {
+            a.weapon_defence = [2; 7];
+            a.staff_defence = 2;
+        },
     ),
     // Guacamole; an accessory's proc.
     (
@@ -276,10 +290,16 @@ fn every_kind_writes_the_numbers_of_its_text() {
     }
 }
 
-/// The staff scroll has no input, so it must not count as working: its item is kept (K222).
+/// The staff scroll works now (its item is used up, K222), and its defence reaches the player's fields.
 #[test]
-fn the_staff_defence_scroll_has_no_effect() {
-    assert!(!has_effect(BuffType(233)));
+fn the_staff_defence_scroll_has_an_effect_and_reaches_the_fields() {
+    assert!(has_effect(BuffType::STAFF_DEFENCE_SCROLL));
+    let scroll = applied(&row(30_028_429, 233, 1200, |r| r.magic_attack = 5));
+    let mut p = player(WARRIOR);
+    write_player_fields(&field_inputs(&scroll), &mut p);
+    assert_eq!(p.staff_defence, 5);
+    // The weapon-kind block, which has no staff column, is untouched.
+    assert_eq!(p.weapon_defence.rows, [[0; 7]; 3]);
 }
 
 fn player(class: u8) -> CombatFields {

@@ -1,0 +1,1965 @@
+{
+  "skill": {
+    "slug": "woodcutting",
+    "name": "Woodcutting",
+    "category": "gathering",
+    "materialKey": "woodcutting",
+    "toolSubCategory": "wood-axe",
+    "accent": "#16a34a",
+    "iconKey": "trees",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Meşe, çam ve nadir ağaçlardan kütük toplayarak marangozluk ve silah üretimini besleyen odunculuk.",
+      "en": "Chop oak, pine, and rare trees for logs powering carpentry and weapon crafting."
+    },
+    "relatedSlugs": [
+      "alchemy",
+      "carpentry",
+      "cooking"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqfv00hzetawtz9id00h",
+        "itemId": "aarvad-leaf",
+        "nameTr": "Aarvad Leaf",
+        "nameEn": "Aarvad Leaf",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lwetawa939yh71",
+        "itemId": "aspen-wood",
+        "nameTr": "Aspen Wood",
+        "nameEn": "Aspen Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/aspen-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700m1etawpyg9riet",
+        "itemId": "birch-wood",
+        "nameTr": "Birch Wood",
+        "nameEn": "Birch Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/birch-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600m9etawbc4su5jt",
+        "itemId": "dreamwood",
+        "nameTr": "Dreamwood",
+        "nameEn": "Dreamwood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/dreamwood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lzetaw9w9pjzo2",
+        "itemId": "firefly-wood",
+        "nameTr": "Firefly Wood",
+        "nameEn": "Firefly Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/firefly-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m6etawoh7icf9j",
+        "itemId": "goldenrain-wood",
+        "nameTr": "GoldenRain Wood",
+        "nameEn": "GoldenRain Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700luetawld1g4xub",
+        "itemId": "holywood",
+        "nameTr": "Holywood",
+        "nameEn": "Holywood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/holywood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700loetawoo9pjkk5",
+        "itemId": "oak-wood",
+        "nameTr": "Oak Wood",
+        "nameEn": "Oak Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/oak-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lretawlzk2djsi",
+        "itemId": "pine-wood",
+        "nameTr": "Pine Wood",
+        "nameEn": "Pine Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pine-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m4etawuprbpytm",
+        "itemId": "soulsage",
+        "nameTr": "Soulsage",
+        "nameEn": "Soulsage",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/soulsage.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu700vcetawxphj6sar",
+        "itemId": "common-wood-axe",
+        "nameTr": "Common Wood Axe",
+        "nameEn": "Common Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-wood-axe.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Wood Axe",
+        "descriptionEn": "Common Wood Axe",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 6,
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h8etawn672x8ik",
+        "itemId": "enhanced-rare-wood-axe",
+        "nameTr": "Enhanced Rare Wood Axe",
+        "nameEn": "Enhanced Rare Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-wood-axe.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12116,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 5,
+              "bonusWoodcuttingGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8015,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 6,
+              "bonusWoodcuttingGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 6,
+              "bonusWoodcuttingGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8843,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 7,
+              "bonusWoodcuttingGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 7,
+              "bonusWoodcuttingGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 8,
+              "bonusWoodcuttingGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 9,
+              "bonusWoodcuttingGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 10,
+              "bonusWoodcuttingGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10917,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 12,
+              "bonusWoodcuttingGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 8,
+              "requiredWoodcuttingLevel": 10,
+              "bonusWoodcuttingGatheringEXP": 15,
+              "bonusWoodcuttingGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9n7ih0004et448rqgjgvo",
+        "itemId": "rare-wood-axe",
+        "nameTr": "Rare Wood Axe",
+        "nameEn": "Rare Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-wood-axe.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Wood Axe",
+        "descriptionEn": "Rare Wood Axe",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 8,
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hhetaw1aqtz5wr",
+        "itemId": "enhanced-epic-wood-axe",
+        "nameTr": "Enhanced Epic Wood Axe",
+        "nameEn": "Enhanced Epic Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-wood-axe.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 7,
+              "bonusWoodcuttingGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 7,
+              "bonusWoodcuttingGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9316,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 8,
+              "bonusWoodcuttingGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9775,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 8,
+              "bonusWoodcuttingGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10232,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 9,
+              "bonusWoodcuttingGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 9,
+              "bonusWoodcuttingGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 10,
+              "bonusWoodcuttingGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11608,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 12,
+              "bonusWoodcuttingGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12065,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 15,
+              "bonusWoodcuttingGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12524,
+              "attackPower": 10,
+              "requiredWoodcuttingLevel": 20,
+              "bonusWoodcuttingGatheringEXP": 20,
+              "bonusWoodcuttingGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 20
+        }
+      },
+      {
+        "id": "cmxc9x7w5000bet445fnb9dmh",
+        "itemId": "epic-wood-axe",
+        "nameTr": "Epic Wood Axe",
+        "nameEn": "Epic Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-wood-axe.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Wood Axe",
+        "descriptionEn": "Epic Wood Axe",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 10,
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hpetawvdp3f7hq",
+        "itemId": "enhanced-unique-wood-axe",
+        "nameTr": "Enhanced Unique Wood Axe",
+        "nameEn": "Enhanced Unique Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-wood-axe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13724,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 10,
+              "bonusWoodcuttingGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10123,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 10,
+              "bonusWoodcuttingGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10648,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 11,
+              "bonusWoodcuttingGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 12,
+              "bonusWoodcuttingGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11694,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 13,
+              "bonusWoodcuttingGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 14,
+              "bonusWoodcuttingGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 16,
+              "bonusWoodcuttingGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13266,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 19,
+              "bonusWoodcuttingGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 24,
+              "bonusWoodcuttingGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14312,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 30,
+              "bonusWoodcuttingGatheringEXP": 30,
+              "bonusWoodcuttingGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00hxetawwsxb1zvl",
+        "itemId": "legendary-wood-axe",
+        "nameTr": "Legendary Wood Axe",
+        "nameEn": "Legendary Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-wood-axe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Woodcutting için gerekli araç.",
+        "descriptionEn": "Required tool for Woodcutting.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13127,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 10,
+              "bonusWoodcuttingGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9702,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 11,
+              "bonusWoodcuttingGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 12,
+              "bonusWoodcuttingGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10705,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 13,
+              "bonusWoodcuttingGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 14,
+              "bonusWoodcuttingGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 16,
+              "bonusWoodcuttingGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 20,
+              "bonusWoodcuttingGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 25,
+              "bonusWoodcuttingGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13215,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 32,
+              "bonusWoodcuttingGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13716,
+              "attackPower": 12,
+              "requiredWoodcuttingLevel": 40,
+              "bonusWoodcuttingGatheringEXP": 40,
+              "bonusWoodcuttingGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 40
+        }
+      },
+      {
+        "id": "cmxca3uz1000jet44s7yaekt8",
+        "itemId": "unique-wood-axe",
+        "nameTr": "Unique Wood Axe",
+        "nameEn": "Unique Wood Axe",
+        "category": "gathering_tool",
+        "subCategory": "wood-axe",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-wood-axe.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Wood Axe",
+        "descriptionEn": "Unique Wood Axe",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 12,
+          "baseStatWeight": 60,
+          "requiredWoodcuttingLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5reju0000et4kkm3photx",
+        "recipeId": "arius-blessing",
+        "lifeSkill": "alch",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Arius Blessing",
+        "nameTr": "Arius Blessing",
+        "itemId": "arius-blessing",
+        "iconUrl": "/assets/icons/items/arius-blessing.webp",
+        "quality": null,
+        "craftingExp": 12,
+        "craftingTime": 2,
+        "craftingCost": 10,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aarvad Leaf",
+            "itemId": "aarvad-leaf",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg630035et4kyuw6pt4w",
+        "recipeId": "oak-timber",
+        "lifeSkill": "carp",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Oak Timber",
+        "nameTr": "Oak Timber",
+        "itemId": "oak-timber",
+        "iconUrl": "/assets/icons/items/oak-timber.webp",
+        "quality": null,
+        "craftingExp": 16,
+        "craftingTime": 2,
+        "craftingCost": 8,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Oak Wood",
+            "itemId": "oak-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/oak-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg89003aet4k5pjc1cqo",
+        "recipeId": "holy-tree-lumber",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Holy Tree Lumber",
+        "nameTr": "Holy Tree Lumber",
+        "itemId": "holy-tree-lumber",
+        "iconUrl": "/assets/icons/items/holy-tree-lumber.webp",
+        "quality": null,
+        "craftingExp": 3600,
+        "craftingTime": 12,
+        "craftingCost": 720,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holywood",
+            "itemId": "holywood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/holywood.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg7d0038et4k4ecxvqey",
+        "recipeId": "pine-timber",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Pine Timber",
+        "nameTr": "Pine Timber",
+        "itemId": "pine-timber",
+        "iconUrl": "/assets/icons/items/pine-timber.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 3,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Pine Wood",
+            "itemId": "pine-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/pine-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg93003cet4k6f66rzse",
+        "recipeId": "aspen-timber",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Aspen Timber",
+        "nameTr": "Aspen Timber",
+        "itemId": "aspen-timber",
+        "iconUrl": "/assets/icons/items/aspen-timber.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aspen Wood",
+            "itemId": "aspen-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aspen-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg9x003eet4k2dou3nyl",
+        "recipeId": "firefly-lumber",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Firefly Lumber",
+        "nameTr": "Firefly Lumber",
+        "itemId": "firefly-lumber",
+        "iconUrl": "/assets/icons/items/firefly-lumber.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 16,
+        "craftingCost": 960,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Firefly Wood",
+            "itemId": "firefly-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/firefly-wood.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgoj004bet4kvzkkrd0n",
+        "recipeId": "lemonade",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Lemonade",
+        "nameTr": "Lemonade",
+        "itemId": "lemonade",
+        "iconUrl": "/assets/icons/items/lemonade.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 14,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Empty Bottle",
+            "itemId": "empty-bottle",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/empty-bottle.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Aarvad Leaf",
+            "itemId": "aarvad-leaf",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Lemonade",
+            "chance": 0.6,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lemonade",
+            "chance": 0.4,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rgat003get4k2aje736g",
+        "recipeId": "birch-timber",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Birch Timber",
+        "nameTr": "Birch Timber",
+        "itemId": "birch-timber",
+        "iconUrl": "/assets/icons/items/birch-timber.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Birch Wood",
+            "itemId": "birch-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/birch-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgbr003iet4k5mhcmbsc",
+        "recipeId": "soulsage-lumber",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Soulsage Lumber",
+        "nameTr": "Soulsage Lumber",
+        "itemId": "soulsage-lumber",
+        "iconUrl": "/assets/icons/items/soulsage-lumber.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 20,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Soulsage",
+            "itemId": "soulsage",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/soulsage.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgdh003met4koz524x4w",
+        "recipeId": "dreamwood-lumber",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Dreamwood Lumber",
+        "nameTr": "Dreamwood Lumber",
+        "itemId": "dreamwood-lumber",
+        "iconUrl": "/assets/icons/items/dreamwood-lumber.webp",
+        "quality": null,
+        "craftingExp": 9600,
+        "craftingTime": 24,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Dreamwood",
+            "itemId": "dreamwood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/dreamwood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgcm003ket4kn7x679gp",
+        "recipeId": "goldenrain-timber",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "GoldenRain Timber",
+        "nameTr": "GoldenRain Timber",
+        "itemId": "goldenrain-timber",
+        "iconUrl": "/assets/icons/items/goldenrain-timber.webp",
+        "quality": null,
+        "craftingExp": 720,
+        "craftingTime": 6,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "GoldenRain Wood",
+            "itemId": "goldenrain-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww7gvs70015et74l28ncdwq",
+        "slug": "oak-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Oak Tree",
+        "nameTr": "Oak Tree",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "oak-wood",
+                    "nameEn": "Oak Wood",
+                    "nameTr": "Oak Wood",
+                    "iconUrl": "/assets/icons/items/oak-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 9,
+              "rare": 10,
+              "common": 12,
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 9
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 87.5,
+                    "itemId": "oak-wood",
+                    "nameEn": "Oak Wood",
+                    "nameTr": "Oak Wood",
+                    "iconUrl": "/assets/icons/items/oak-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 12.5,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 9,
+              "rare": 10,
+              "common": 12,
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/oak-wood.webp",
+        "mapIconUrl": "/assets/icons/map-pins/oak-tree.png",
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.496Z",
+        "updatedAt": "2026-12-02T13:42:27.245Z"
+      },
+      {
+        "id": "cmww7gvti0017et74w3m6fop5",
+        "slug": "holy-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Holy Tree",
+        "nameTr": "Holy Tree",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 10,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "holywood",
+                    "nameEn": "Holywood",
+                    "nameTr": "Holywood",
+                    "iconUrl": "/assets/icons/items/holywood.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 3600,
+            "gatheringExp": 2400,
+            "gatheringTime": {
+              "epic": 20,
+              "rare": 24,
+              "unique": 16,
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/holywood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.543Z",
+        "updatedAt": "2026-11-26T15:26:18.832Z"
+      },
+      {
+        "id": "cmww7gvst0016et74v8teo8vs",
+        "slug": "pine-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Pine Tree",
+        "nameTr": "Pine Tree",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 75,
+                    "itemId": "pine-wood",
+                    "nameEn": "Pine Wood",
+                    "nameTr": "Pine Wood",
+                    "iconUrl": "/assets/icons/items/pine-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 10,
+              "rare": 12,
+              "unique": 9,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 87.5,
+                    "itemId": "pine-wood",
+                    "nameEn": "Pine Wood",
+                    "nameTr": "Pine Wood",
+                    "iconUrl": "/assets/icons/items/pine-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 12.5,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 10,
+              "rare": 12,
+              "unique": 9,
+              "legendary": 8
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/pine-tree.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/pine-tree.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.518Z",
+        "updatedAt": "2026-11-26T15:26:29.518Z"
+      },
+      {
+        "id": "cmww7gvu00018et7444wp1p1w",
+        "slug": "aspen-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Aspen Tree",
+        "nameTr": "Aspen Tree",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 75,
+                    "itemId": "aspen-wood",
+                    "nameEn": "Aspen Wood",
+                    "nameTr": "Aspen Wood",
+                    "iconUrl": "/assets/icons/items/aspen-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 12,
+              "unique": 10,
+              "legendary": 9
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/aspen-tree.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/aspen-tree.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.561Z",
+        "updatedAt": "2026-11-26T15:28:11.388Z"
+      },
+      {
+        "id": "cmww7gvuh0019et74o6r6xkaf",
+        "slug": "firefly-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Firefly Tree",
+        "nameTr": "Firefly Tree",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "firefly-wood",
+                    "nameEn": "Firefly Wood",
+                    "nameTr": "Firefly Wood",
+                    "iconUrl": "/assets/icons/items/firefly-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 5400,
+            "gatheringExp": 3600,
+            "gatheringTime": {
+              "epic": 24,
+              "unique": 20,
+              "legendary": 16
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/firefly-wood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.578Z",
+        "updatedAt": "2026-11-26T17:14:44.169Z"
+      },
+      {
+        "id": "cmww99jfb001wet5s90gnnems",
+        "slug": "ancient-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Ancient Tree",
+        "nameTr": "Ancient Tree",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 25,
+                    "itemId": "aspen-wood",
+                    "nameEn": "Aspen Wood",
+                    "nameTr": "Aspen Wood",
+                    "iconUrl": "/assets/icons/items/aspen-wood.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "birch-wood",
+                    "nameEn": "Birch Wood",
+                    "nameTr": "Birch Wood",
+                    "iconUrl": "/assets/icons/items/birch-wood.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "goldenrain-wood",
+                    "nameEn": "GoldenRain Wood",
+                    "nameTr": "GoldenRain Wood",
+                    "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 12,
+                    "itemId": "holywood",
+                    "nameEn": "Holywood",
+                    "nameTr": "Holywood",
+                    "iconUrl": "/assets/icons/items/holywood.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 8,
+                    "itemId": "firefly-wood",
+                    "nameEn": "Firefly Wood",
+                    "nameTr": "Firefly Wood",
+                    "iconUrl": "/assets/icons/items/firefly-wood.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 6,
+                    "itemId": "soulsage",
+                    "nameEn": "Soulsage",
+                    "nameTr": "Soulsage",
+                    "iconUrl": "/assets/icons/items/soulsage.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 4,
+                    "itemId": "dreamwood",
+                    "nameEn": "Dreamwood",
+                    "nameTr": "Dreamwood",
+                    "iconUrl": "/assets/icons/items/dreamwood.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 3600,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "unique": 24,
+              "legendary": 20
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/aspen-wood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla odunculuk ürünleri elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 woodcutting materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:24.120Z",
+        "updatedAt": "2026-11-26T17:16:10.780Z"
+      },
+      {
+        "id": "cmww7gvuz001aet74necds16n",
+        "slug": "birch-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Birch Tree",
+        "nameTr": "Birch Tree",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 62.5,
+                    "itemId": "birch-wood",
+                    "nameEn": "Birch Wood",
+                    "nameTr": "Birch Wood",
+                    "iconUrl": "/assets/icons/items/birch-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 37.5,
+                    "itemId": "aarvad-leaf",
+                    "nameEn": "Aarvad Leaf",
+                    "nameTr": "Aarvad Leaf",
+                    "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1350,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "birch-wood",
+                    "nameEn": "Birch Wood",
+                    "nameTr": "Birch Wood",
+                    "iconUrl": "/assets/icons/items/birch-wood.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 450,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/birch-tree.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/birch-tree.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.595Z",
+        "updatedAt": "2026-11-26T17:18:40.878Z"
+      },
+      {
+        "id": "cmww7gvvk001bet74t5nfkoif",
+        "slug": "soulsage",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Soulsage",
+        "nameTr": "Soulsage",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "soulsage",
+                    "nameEn": "Soulsage",
+                    "nameTr": "Soulsage",
+                    "iconUrl": "/assets/icons/items/soulsage.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 7200,
+            "gatheringExp": 4800,
+            "gatheringTime": {
+              "unique": 24,
+              "legendary": 20
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/soulsage.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.616Z",
+        "updatedAt": "2026-11-26T17:19:50.301Z"
+      },
+      {
+        "id": "cmww99jga001yet5sylu5g6nz",
+        "slug": "dream-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Dream Tree",
+        "nameTr": "Dream Tree",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": true,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "dreamwood",
+                    "nameEn": "Dreamwood",
+                    "nameTr": "Dreamwood",
+                    "iconUrl": "/assets/icons/items/dreamwood.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 24
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 3
+          }
+        ],
+        "iconUrl": "/assets/icons/items/dreamwood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.155Z",
+        "updatedAt": "2026-11-26T17:20:36.137Z"
+      },
+      {
+        "id": "cmww99jft001xet5szos9q2x3",
+        "slug": "golden-rain-tree",
+        "lifeSkill": "woodcutting",
+        "nameEn": "Golden Rain Tree",
+        "nameTr": "Golden Rain Tree",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "goldenrain-wood",
+                    "nameEn": "GoldenRain Wood",
+                    "nameTr": "GoldenRain Wood",
+                    "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.137Z",
+        "updatedAt": "2026-11-26T17:21:16.270Z"
+      }
+    ]
+  }
+}

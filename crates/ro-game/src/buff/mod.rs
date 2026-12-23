@@ -154,6 +154,8 @@ impl BuffType {
     pub const BOW_DEFENCE_SCROLL: Self = Self(231);
     /// 232: claw (jamadar) defence scroll.
     pub const CLAW_DEFENCE_SCROLL: Self = Self(232);
+    /// 233: staff defence scroll ("Increases staff defense by 5 for 20 min.").
+    pub const STAFF_DEFENCE_SCROLL: Self = Self(233);
     /// 234: every weapon defence.
     pub const ALL_WEAPON_DEFENCES: Self = Self(234);
     /// 242: maximum HP, an accessory's proc.

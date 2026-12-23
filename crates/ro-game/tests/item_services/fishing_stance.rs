@@ -154,7 +154,8 @@ async fn ended_bait_pays_no_bite() {
             items.push((inv(1), held(3, BAIT, 2)));
         }
         s.set_items(&items);
-        // One tick: the bite is judged before the sweep takes the ended stack away.
+        // One tick: the sweep's removal of the ended stack starts first and holds it until its commit; the
+        // bite does not wait for a stack that ended.
         wait(&mut s, 11);
         let bites = [MmoFishingState::FishWatch];
         assert_eq!(watched(&s, mark), bites[..usize::from(has_fresh)]);

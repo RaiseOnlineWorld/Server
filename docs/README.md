@@ -49,6 +49,7 @@
 | [superpowers/plans/2026-12-22-phase-6-social.md](superpowers/plans/2026-12-22-phase-6-social.md) | Phase 6 (Social) plan |
 | [superpowers/plans/2026-12-22-phase-7-event.md](superpowers/plans/2026-12-22-phase-7-event.md) | Phase 7 (Event) plan |
 | [superpowers/plans/2026-12-22-phase-8-hardening.md](superpowers/plans/2026-12-22-phase-8-hardening.md) | Phase 8 (Hardening) plan |
+| [phase-9/open-list.md](phase-9/open-list.md) | Phase 9 (review) open list: what the other phases could not settle (K277), by kind, with counts |
 | [research/web/2026-12-22-open-rules.md](research/web/2026-12-22-open-rules.md) | Open game rules found on the public web, with source and certainty |
 | [research/web/2026-12-22-monster-skills.md](research/web/2026-12-22-monster-skills.md) | Monsters' skills on the public web and in our own data |
 | [2026-12-17-patch-17.0.0.md](research/web/2026-12-17-patch-17.0.0.md) | Official patch 17.0.0: events, new systems, changed values, effect on our server |

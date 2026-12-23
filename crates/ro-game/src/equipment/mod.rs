@@ -220,7 +220,17 @@ pub fn equip_request(
                     %refusal,
                     "equip refused; no answer (R3-02)"
                 );
-                if matches!(refusal, EquipRefusal::UnmappedSlotCode(_)) {
+                if let EquipRefusal::UnmappedSlotCode(code) = refusal
+                    && rules::NOT_WORN_SLOT_CODES.contains(&code)
+                {
+                    // K287 (1): the right-click of an item that is not worn; apply routes it to the
+                    // item's use, or to nothing.
+                    out.push(Effect::BagUse {
+                        player: id,
+                        at: from,
+                        item: item.item,
+                    });
+                } else if matches!(refusal, EquipRefusal::UnmappedSlotCode(_)) {
                     // D-3: an unmapped slot code is never guessed.
                     out.push(violation(
                         player,

@@ -15,7 +15,8 @@
 //! - [`area`]: the targets of an area cast;
 //! - [`type1`], [`type2`], [`type3`]: the effect types; [`trigger`]: the charges;
 //! - [`type5`] … [`type9`], [`type18`]: the effect types of Task 31 (cure and revive, transform,
-//!   taunt and sleep, warps, stealth, placed actors), [`unbuilt`]: the rows they do not execute;
+//!   taunt and sleep, warps, stealth, placed actors), [`skill_actor`]: the pulse of a placed actor,
+//!   [`unbuilt`]: the rows they do not execute;
 //! - [`rest`]: where the caster of an open cast stands; [`report`]: the log of a refusal;
 //! - [`debuff`]: the chance of a slow, a stun and every other debuff, and whom it cannot touch;
 //! - [`records`]: the zone TCP records; [`state`]: the per-unit state; [`settings`]: the keys;
@@ -42,6 +43,7 @@ pub mod rest;
 pub mod riders;
 pub mod row_effects;
 pub mod settings;
+pub mod skill_actor;
 pub mod state;
 pub mod trigger;
 pub mod type1;

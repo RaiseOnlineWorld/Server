@@ -1,0 +1,341 @@
+{
+  "skill": {
+    "slug": "stonemasonry",
+    "name": "Stonemasonry",
+    "category": "crafting",
+    "crafterKey": "stone",
+    "materialKey": "stonemasonry",
+    "accent": "#94a3b8",
+    "iconKey": "brick",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Taş ocaklarından çıkarılan kaya ve blokları işleyip yapı taşı ve üretim materyalleri oluşturur.",
+      "en": "Cut and refine quarried stone into masonry blocks and structural crafting materials."
+    },
+    "relatedSlugs": [
+      "quarrying",
+      "jewel-crafting",
+      "weapon-crafting"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5rinj008iet4kqhyf7x3c",
+        "recipeId": "stoneblock",
+        "lifeSkill": "stone",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Stoneblock",
+        "nameTr": "Stoneblock",
+        "itemId": "stoneblock",
+        "iconUrl": "/assets/icons/items/stoneblock.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 5,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rough Stone",
+            "itemId": "rough-stone",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/rough-stone.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rio0008jet4k3puoxms7",
+        "recipeId": "marble-block",
+        "lifeSkill": "stone",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Marble Block",
+        "nameTr": "Marble Block",
+        "itemId": "marble-block",
+        "iconUrl": "/assets/icons/items/marble-block.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 15,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Marble",
+            "itemId": "marble",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/marble.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riof008ket4kxgv8y0wz",
+        "recipeId": "granite-block",
+        "lifeSkill": "stone",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Granite Block",
+        "nameTr": "Granite Block",
+        "itemId": "granite-block",
+        "iconUrl": "/assets/icons/items/granite-block.webp",
+        "quality": null,
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Granite",
+            "itemId": "granite",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/granite.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riov008let4kiatni8qv",
+        "recipeId": "onyx-block",
+        "lifeSkill": "stone",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Onyx Block",
+        "nameTr": "Onyx Block",
+        "itemId": "onyx-block",
+        "iconUrl": "/assets/icons/items/onyx-block.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Onyx",
+            "itemId": "onyx",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/onyx.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudqrc00u9etawj67a0ur8",
+        "itemId": "granite",
+        "nameTr": "Granite",
+        "nameEn": "Granite",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/granite.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u8etawutdarpo6",
+        "itemId": "granite-block",
+        "nameTr": "Granite Block",
+        "nameEn": "Granite Block",
+        "category": "material",
+        "subCategory": "stonemasonry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/granite-block.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u7etawmkktq4xe",
+        "itemId": "marble",
+        "nameTr": "Marble",
+        "nameEn": "Marble",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/marble.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u6etawv7ho1dgl",
+        "itemId": "marble-block",
+        "nameTr": "Marble Block",
+        "nameEn": "Marble Block",
+        "category": "material",
+        "subCategory": "stonemasonry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/marble-block.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00ubetawcs57vgax",
+        "itemId": "onyx",
+        "nameTr": "Onyx",
+        "nameEn": "Onyx",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/onyx.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00uaetaw7zv3cvfl",
+        "itemId": "onyx-block",
+        "nameTr": "Onyx Block",
+        "nameEn": "Onyx Block",
+        "category": "material",
+        "subCategory": "stonemasonry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/onyx-block.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u5etawlx1db55u",
+        "itemId": "rough-stone",
+        "nameTr": "Rough Stone",
+        "nameEn": "Rough Stone",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rough-stone.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pdetawhhq1822v",
+        "itemId": "stoneblock",
+        "nameTr": "Stoneblock",
+        "nameEn": "Stoneblock",
+        "category": "material",
+        "subCategory": "stonemasonry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/stoneblock.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

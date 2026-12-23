@@ -83,6 +83,9 @@ pub enum ServiceRpc {
     AwakeWindow,
     /// `Server_UpgradeAwakeLevel()` (Phase 4 Task 27, [`crate::awake`]).
     AwakeUpgrade,
+    /// `NativeServerPlayerSkillQuest(OpenGuest, ItemGroup)`: a skill quest is to be opened with the
+    /// skill book (refused until Phase 5 Task 16).
+    OpenSkill(pc::NativeServerPlayerSkillQuestParams),
     /// A character service (Phase 4 Task 34, [`crate::character_service`]).
     Character(crate::character_service::CharacterRequest),
     /// `Server_CraftingStart()` (Phase 4 Task 32, [`crate::craft`]).

@@ -17,7 +17,8 @@ use crate::magic::{
 use crate::magic_effect::{
     BuffResistances, DamagePercentSetting, EffectRows, MagicType1, MagicType2, MagicType3,
     MagicType4, MagicType5, MagicType6, MagicType7, MagicType8, MagicType9, MagicType18, PerClass,
-    RawActorLifetime, RawAreaRange, RawDetectionRadius, RawWarpDistance,
+    RawActorLifetime, RawActorRadius, RawAreaRange, RawDetectionRadius, RawWarpDistance,
+    SkillActorDef,
 };
 use crate::magic_trigger::{MagicTrigger, MagicTriggerId, MagicTriggerTable, SkillTreeTable};
 
@@ -400,7 +401,7 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
         });
     }
     for r in sqlx::query!(
-        "SELECT magic_id, action_id, action_type, lifetime FROM content.magic_type_18 \
+        "SELECT magic_id, action_id, action_type, lifetime, radius FROM content.magic_type_18 \
          ORDER BY magic_id"
     )
     .fetch_all(&mut *conn)
@@ -411,6 +412,17 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             action_id: r.action_id,
             action_type: r.action_type,
             lifetime: RawActorLifetime(r.lifetime),
+            radius: RawActorRadius(r.radius),
+        });
+    }
+    for r in
+        sqlx::query!("SELECT action_id, actor_type FROM content.skill_actor ORDER BY action_id")
+            .fetch_all(&mut *conn)
+            .await?
+    {
+        e.skill_actor.push(SkillActorDef {
+            action_id: r.action_id,
+            actor_type: r.actor_type,
         });
     }
     Ok(e)

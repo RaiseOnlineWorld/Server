@@ -51,6 +51,7 @@ mod records;
 mod release_guards;
 mod repair;
 mod rest;
+mod right_click;
 mod rows;
 mod stun;
 mod type1_apply;

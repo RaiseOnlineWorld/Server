@@ -1,0 +1,95 @@
+{
+  "id": "cmxewbu1d001aetewahmas8w7",
+  "slug": "orc-commander",
+  "nameTr": "Orc Commander",
+  "nameEn": "Orc Commander",
+  "mobType": "mini_boss",
+  "race": null,
+  "level": 86,
+  "hp": 160000,
+  "exp": null,
+  "coinMin": null,
+  "coinMax": null,
+  "attackType": "melee",
+  "isAggressive": true,
+  "respawnSeconds": null,
+  "imageUrl": null,
+  "iconUrl": null,
+  "descriptionTr": null,
+  "descriptionEn": null,
+  "isActive": true,
+  "dropCount": 1,
+  "spawnCount": 2,
+  "zones": [
+    {
+      "slug": "haddar-lighlands",
+      "nameTr": "Haddar Lighlands",
+      "nameEn": "Haddar Lighlands"
+    },
+    {
+      "slug": "hagard-castle",
+      "nameTr": "Hagard Castle",
+      "nameEn": "Hagard Castle"
+    }
+  ],
+  "weaknesses": [],
+  "resistances": [],
+  "drops": [
+    {
+      "id": "cmxewbu2g001betew3e0u4tqd",
+      "itemId": "orc-commanders-helmet",
+      "itemNameTr": "Orc Commander's Helmet",
+      "itemNameEn": "Orc Commander's Helmet",
+      "itemIconUrl": "/assets/icons/items/orc-commanders-helmet.webp",
+      "itemQuality": null,
+      "minQty": 1,
+      "maxQty": 1,
+      "upgradeLevel": null,
+      "dropRate": 100,
+      "noteTr": null,
+      "noteEn": null
+    }
+  ],
+  "spawns": [
+    {
+      "id": "cmxewdvm4001fetewxoued150",
+      "zoneId": "cmx5comtx0001et5wfh3tcubg",
+      "zoneSlug": "haddar-lighlands",
+      "zoneNameTr": "Haddar Lighlands",
+      "zoneNameEn": "Haddar Lighlands",
+      "zoneImageUrl": "/assets/maps/haddar-lighlands.webp",
+      "zoneImageWidth": 1500,
+      "zoneImageHeight": 1500,
+      "zoneGameMinX": null,
+      "zoneGameMaxX": null,
+      "zoneGameMinY": null,
+      "zoneGameMaxY": null,
+      "shapeType": "point",
+      "x": 37.73,
+      "y": 43.17,
+      "polygonPoints": null,
+      "noteTr": null,
+      "noteEn": null
+    },
+    {
+      "id": "cmxt33ocn00e8wys624rwn8uf",
+      "zoneId": "cmx5comtx0002et5w4kgi9y58",
+      "zoneSlug": "hagard-castle",
+      "zoneNameTr": "Hagard Castle",
+      "zoneNameEn": "Hagard Castle",
+      "zoneImageUrl": "/assets/maps/hagard-castle.webp",
+      "zoneImageWidth": 1500,
+      "zoneImageHeight": 1500,
+      "zoneGameMinX": null,
+      "zoneGameMaxX": null,
+      "zoneGameMinY": null,
+      "zoneGameMaxY": null,
+      "shapeType": "point",
+      "x": 37.7,
+      "y": 42.99,
+      "polygonPoints": null,
+      "noteTr": null,
+      "noteEn": null
+    }
+  ]
+}

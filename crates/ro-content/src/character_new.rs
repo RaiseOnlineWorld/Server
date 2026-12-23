@@ -4,7 +4,7 @@
 //! [`check_start_templates`] makes the checks of the table documents (section 3) at load and the server
 //! does not start on a failure.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use ro_protocol::enums::{ELogTimingProcessSourceType, EPremiumType, ItemFlag};
@@ -322,8 +322,9 @@ fn start_container_size(container: ELogTimingProcessSourceType) -> Option<i32> {
 
 /// The checks of `character_new_value.md` and `character_new_item.md` section 3 (the magic of the skill
 /// bar is checked by the loader's query). Equipment rows are accepted without an equip-rule check until
-/// the equipment rules exist (K101). Rows of pairs that are not creatable are never read; their item
-/// checks still run.
+/// the equipment rules exist (K101). Item rows of pairs that are not creatable are never read and are
+/// not checked: the K284 seed (content 0179) names items of the import, and before the first import no
+/// pair is creatable (`content.class_start` and `content.item` are imported together).
 pub(crate) fn check_start_templates(
     classes: &ClassTable,
     items: &ItemTable,
@@ -354,7 +355,14 @@ pub(crate) fn check_start_templates(
             return Err(fail(StartTemplateProblem::ClanNotAvailable));
         }
     }
-    for row in templates.all_items() {
+    let creatable: BTreeSet<Pair> = classes
+        .starts()
+        .map(|s| pair(s.nation, s.character_class))
+        .collect();
+    for row in templates
+        .all_items()
+        .filter(|row| creatable.contains(&pair(row.nation, row.character_class)))
+    {
         let fail = |p| problem(ITEM, row.nation, row.character_class, p);
         let size = start_container_size(row.container)
             .ok_or_else(|| fail(StartTemplateProblem::ContainerNotForStart(row.container)))?;

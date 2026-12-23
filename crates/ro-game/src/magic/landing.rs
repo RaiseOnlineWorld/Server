@@ -315,7 +315,7 @@ pub fn land(inputs: &LandingInputs<'_, '_>, def: &MagicDef, plan: &CastPlan) -> 
             }
         }
     }
-    riders::hidden_stun(inputs, def, plan.target, &mut streams, &mut effects);
+    riders::hidden_rows(inputs, def, plan.target, &mut streams, &mut effects);
     // The item: judged and consumed at apply with the cooldown and the MP (module documentation).
     let item = match (player, costs.item) {
         (Some(id), Some((item, count))) if !arrow && caster.owner.is_some() => Some(LandingItem {

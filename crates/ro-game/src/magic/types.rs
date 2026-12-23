@@ -28,7 +28,7 @@ pub(super) fn effects(
     let magic = def.base.magic_id;
     // A row gate 0 would refuse as a first effect refuses here too, so that a second effect of it is
     // skipped (review r-3).
-    if let Some(unbuilt) = super::unbuilt::of_row(row, def.base.target) {
+    if let Some(unbuilt) = super::unbuilt::of_row(row, def, &view.content().magic) {
         return Err(EffectRefusal::NotBuilt(unbuilt));
     }
     match row {

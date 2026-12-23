@@ -327,6 +327,11 @@ pub struct RawDetectionRadius(pub i32);
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RawActorLifetime(pub f32);
 
+/// `MAGIC_TYPE18.radius` as stored (`radious`): 0, 1.0 or 2.0, the radius or the scale of a placed
+/// actor; unit open (`magic_type_18.md` §2).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RawActorRadius(pub f32);
+
 /// `MAGIC_TYPE18`: a placed actor, mount, pet, emote, dash or summon.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MagicType18 {
@@ -338,6 +343,29 @@ pub struct MagicType18 {
     pub action_type: i32,
     /// `lifetime` as stored.
     pub lifetime: RawActorLifetime,
+    /// `radius` as stored.
+    pub radius: RawActorRadius,
+}
+
+impl MagicType18 {
+    /// `action_type` 1: a placed actor (`magic_type_18.md` §4.2).
+    pub const ACTION_PLACED_ACTOR: i32 = 1;
+}
+
+/// A `content.skill_actor` row (`DT_SkillActorInfo`): the actor a placed skill spawns, keyed by the
+/// `action_id` of its type-18 row. The blueprint's class path is the client's and is not loaded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SkillActorDef {
+    /// `action_id`: the row key, a `magic_type_18.action_id` of action type 1.
+    pub action_id: i32,
+    /// `actor_type`: 0 for the traps, auras and fields, 1 for the gates and the whirlwinds (the
+    /// blueprint names, `docs/phase-4/re-sk1-skill-actors.md`; status `guessed`, `skill_actor.md`).
+    pub actor_type: i32,
+}
+
+impl SkillActorDef {
+    /// `actor_type` 1: a gate, a teleport or a whirlwind (`re-sk1-skill-actors.md`).
+    pub const ACTOR_TYPE_GATE: i32 = 1;
 }
 
 /// The effect a skill names in `first_effect_type` or `second_effect_type`.
@@ -411,6 +439,9 @@ pub(crate) struct EffectRows {
     pub(crate) warp: Vec<MagicType8>,
     pub(crate) stealth: Vec<MagicType9>,
     pub(crate) actor: Vec<MagicType18>,
+    /// `content.skill_actor`: not an effect table, read with them because only the placed skills
+    /// (type 18 action 1) name its rows.
+    pub(crate) skill_actor: Vec<SkillActorDef>,
 }
 
 impl EffectRows {

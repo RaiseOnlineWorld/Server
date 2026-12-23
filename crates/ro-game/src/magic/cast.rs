@@ -26,7 +26,9 @@
 //!    patch 17.0.0, row 15: "If your character becomes locked during a skill animation, the skill
 //!    will fail."; judged again at apply);
 //! 3. the caster's state: cannot act (its freeze slot holds: a stun or a freeze, Task 28; that a
-//!    stun also blocks casting is official since patch 17.0.0, row 15), dead (a
+//!    stun also blocks casting is official since patch 17.0.0, row 15; a blind, `BuffType` 20, blocks every
+//!    skill but the use of an item until it ends, K281/K282, with the stun's refusal: no official reply is
+//!    known, guessed), dead (a
 //!    self revive of type-5 kind 4 wants its caster dead instead, Task 31), class, level, learned
 //!    points (Rise: class = `skill_page_id / 10`, category =
 //!    `skill_page_id % 10`, `required_skill_points`; silence has no Rise row built);
@@ -258,7 +260,7 @@ pub fn validate(
         return Err(CastRefusal::LegNotBuilt);
     }
     // 0. A row of types 5 to 9 or 18 this server does not execute (Task 31).
-    if let Some(unbuilt) = super::unbuilt::first(magic) {
+    if let Some(unbuilt) = super::unbuilt::first(magic, &content.magic) {
         return Err(CastRefusal::NotBuilt(unbuilt));
     }
     let base = &magic.base;

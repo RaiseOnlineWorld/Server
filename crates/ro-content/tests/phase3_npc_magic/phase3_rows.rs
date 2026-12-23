@@ -441,10 +441,61 @@ async fn death_valley_monsters_are_stored_disabled() {
     assert_eq!(row(62001), (64, 16_786, 1409, 470, 0.0, Some(0)));
 }
 
-/// Content 0131 (Phase 4 Task 38c): the two harpies and the Lizardman (K241) of the official session land their
-/// skill at 20 percent of their swings; every other row is a proposal that is off and not loaded.
+/// The 46 rows of `content.npc_swing_skill`: (monster, skill, percent of the swings).
+const SWING_SKILLS: [(i32, i32, u32); 46] = [
+    (40_004, 29_979_316, 20),
+    (40_005, 29_979_644, 20),
+    (40_006, 29_979_644, 20),
+    (40_010, 29_979_644, 20),
+    (40_017, 29_979_315, 20),
+    (40_019, 29_951_158, 20),
+    (40_030, 29_979_314, 20),
+    (40_032, 29_979_218, 20),
+    (40_041, 29_979_300, 20),
+    (40_042, 29_979_610, 20),
+    (40_044, 29_979_610, 20),
+    (40_047, 29_951_108, 20),
+    (40_048, 29_979_213, 20),
+    (40_049, 29_979_213, 20),
+    (40_050, 29_979_218, 20),
+    (40_053, 29_979_213, 20),
+    (40_056, 29_979_225, 20),
+    (40_058, 29_979_225, 20),
+    (40_059, 29_951_107, 20),
+    (40_060, 29_979_225, 20),
+    (40_061, 29_979_224, 20),
+    (60_006, 29_979_212, 20),
+    (60_007, 29_979_212, 20),
+    (60_009, 29_979_229, 20),
+    (60_010, 29_979_224, 20),
+    (60_012, 29_979_225, 20),
+    (60_013, 29_979_225, 20),
+    (60_016, 29_979_223, 20),
+    (60_017, 29_979_223, 20),
+    (60_019, 29_951_108, 20),
+    (60_020, 29_951_107, 20),
+    (60_025, 29_979_300, 20),
+    (70_002, 29_979_225, 20),
+    (70_003, 29_979_224, 20),
+    (70_004, 29_979_225, 20),
+    (70_005, 29_979_224, 20),
+    (70_006, 29_979_229, 20),
+    (70_007, 29_979_224, 20),
+    (70_010, 29_979_223, 20),
+    (70_011, 29_979_217, 20),
+    (70_015, 29_951_105, 20),
+    (70_019, 29_979_212, 20),
+    (70_020, 29_951_106, 20),
+    (70_021, 29_979_212, 20),
+    (70_025, 29_979_222, 20),
+    (70_034, 29_979_300, 20),
+];
+
+/// Content 0131 (Phase 4 Task 38c) and 0178 (K280): the two harpies and the Lizardman (K241) of the official
+/// session land their skill at 20 percent of their swings, and since K280 so do the 43 proposals (guessed); no
+/// row is off.
 #[tokio::test]
-async fn only_the_observed_swing_skills_are_on() {
+async fn every_swing_skill_is_on() {
     let db = migrated().await;
     let c = load_content(db.pool()).await.unwrap();
     let on: Vec<(i32, i32, u32)> = c
@@ -456,20 +507,22 @@ async fn only_the_observed_swing_skills_are_on() {
                 .map(move |s| (npc.0, s.magic.0, s.chance_percent))
         })
         .collect();
-    assert_eq!(
-        on,
-        [
-            (70_002, 29_979_225, 20),
-            (70_003, 29_979_224, 20),
-            (70_020, 29_951_106, 20),
-        ]
-    );
+    assert_eq!(on, SWING_SKILLS);
     let off: i64 =
         sqlx::query_scalar("SELECT count(*) FROM content.npc_swing_skill WHERE NOT is_enabled")
             .fetch_one(db.pool())
             .await
             .unwrap();
-    assert_eq!(off, 43);
+    assert_eq!(off, 0);
+    // The proposals stay guessed and say who switched them on.
+    let k280: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM content.npc_swing_skill \
+         WHERE row_status = 'guessed' AND row_basis LIKE 'switched on by the user unmeasured (K280); proposal, %'",
+    )
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(k280, 43);
     // Skills that are more likely together than every swing stop the boot.
     sqlx::query(
         "INSERT INTO content.npc_swing_skill VALUES (70002, 1, 81, true, 'guessed', 'a test')",

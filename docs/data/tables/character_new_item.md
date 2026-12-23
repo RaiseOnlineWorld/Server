@@ -9,7 +9,7 @@ One row per item a new character of a nation and class is given, with the contai
 | Table status | guessed (server-owned; every column is `server: new` or HDKO-inspired) |
 | Approval | 2026-12-08, K101 (`docs/data/tables/_approvals.md`) |
 | Extractor | none (not imported) |
-| Rows | 0 by default (K98 O-2: the normal start is empty); written by the operator |
+| Rows | 20, seeded by migration `0179_character_new_gift.sql` (K284, guessed): the class weapons of section 7 for both nations; an operator's own rows stay |
 
 ## 1. Sources
 
@@ -69,7 +69,7 @@ No foreign key to `content.item`: a server-owned table never ties the import (K5
 - `duration`, when set, is at most the item's `content.item.duration`;
 - `item_flag` is a value of `ItemFlag`, and not 2 DUPLICATE, 18 WAITINGPROCESS or 19 NOSAVEITEM (states with persistence rules, `item_instance.md` §4).
 
-Equipment rows (container 3) are **accepted unchecked** (K101): whether an item fits the equipment slot it is put in (kind, class, level) is checked when the equipment rules exist. Those rules (which item fits which slot, class and level) are being reverse engineered from the client Blueprints and inventory code by the peer; HDKO's equip checks are inspiration only. The slot range check above stays. A row of a pair that is not creatable is never read; its item checks still run.
+Equipment rows (container 3) are **accepted unchecked** (K101): whether an item fits the equipment slot it is put in (kind, class, level) is checked when the equipment rules exist. Those rules (which item fits which slot, class and level) are being reverse engineered from the client Blueprints and inventory code by the peer; HDKO's equip checks are inspiration only. The slot range check above stays. A row of a pair that is not creatable is never read and is **not checked** (since K284): the seed names items of the import, and before the first import no pair is creatable (`content.class_start` and `content.item` are imported together), so a migrated database without an import still loads.
 
 ## 4. Decisions
 
@@ -88,7 +88,28 @@ none. Resolved by the approval (K101): equipment rows are accepted unchecked unt
 
 ## 6. Verification
 
-- **Default:** after the migration the table is empty (db test).
+- **Seed:** after the migrations the table holds exactly the 20 rows of section 7 (db test `the_seed_is_the_k284_gift_of_every_nation_and_class`).
+- **K284:** with the real content every creatable race gets exactly its class's items in the inventory, single items with their full durability, no flag, no expiry, a serial each; two loads of the stored character show the same items (db test `every_new_character_gets_the_k284_gift_once_as_valid_items`). A row of a pair that is not creatable is not checked, the same row of a creatable pair is (`an_item_row_of_a_pair_that_cannot_be_created_is_not_checked`).
 - **Loader:** one test per loader check, with a vacuum guard (R-TEST-3).
 - **Creation:** a character created for a pair with rows gets exactly those items in those slots, each with a distinct non-zero serial; a pair without rows gets none (in-memory repository; db test of the K68 transaction).
 - **Constraints:** a positive and a negative test per CHECK.
+
+## 7. K284 rows (the gift of a new character)
+
+K284 (user, 2026-12-23): every new character gets once, at its creation, weapons only (no armour), the lowest of its class. Status **guessed**: the official game gives a gift, but no recording of a new character shows the official set; the rows stay guessed until one does. Migration `migrations/content/0179_character_new_gift.sql`, the same rows for nation 1 (Karus) and 2 (El Morad); container 2 (Inventory: K284 says "given", not "worn"), `amount` 1, `duration` NULL (the item's full durability), `item_flag` 0, `expiration_hours` NULL.
+
+Choice: from the item data of client 17.0.0 (`data/builds/2026-12-17`, `dump_ram_ITEMEXT_*.jsonl`; every row also exists in build 2026-12-04), per weapon kind the "(+1)" row of the common (`ItemClass` 1) family with the lowest stat requirement, leaving out one-off quest, event and test items. Weapons have no level requirement (`ReqLevel` 0 on every candidate): the requirement that orders them is the stat one. The "(+0)" numbers (`…0000`) are only `ITEMBASE` rows, not items. Every chosen row has `Race` 0 and `Class` 0 or the class's `ClassType`.
+
+| Class (request) | Slot | `item_id` | Name | Kind (`EItemClass`) | Class | Req. level | Requirement | Level-1 stat (`class_start.md`) | Reason |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 Warrior | 0 | 120110041 | Training Sword (+1) | 21 sword | 0 | 0 | STR 56 | STR 70 | lowest STR of the swords (Knight Sword 64, Icebrand 72) |
+| 0 Warrior | 1 | 170110501 | Small Shield (+1) | 60 shield | 0 | 0 | STR 56 | STR 70 | lowest STR of the shields (Wooden Shield 58, Training Shield 60) |
+| 1 Rogue | 0 | 160100041 | Training Bow (+1) | 70 bow | 2 | 0 | DEX 56 | DEX 70 | lowest DEX of the bows (Hunter Bow 65, Shortbow 68); crossbows start at 78 |
+| 1 Rogue | 1, 2 | 110010041 | Basic Knife (+1) | 11 dagger | 2 | 0 | DEX 56 | DEX 70 | lowest DEX of the daggers (Sting 64); two of them (K284) |
+| 2 Mage | 0 | 180310041 | Wooden Rod (+1) | 110 staff | 3 | 0 | INT 64, CHA 64 | INT 75, CHA 75 | lightning: `LightningDamage` 5, no fire or ice damage |
+| 2 Mage | 1 | 180310501 | Wooden Rod (+1) | 110 staff | 3 | 0 | INT 64, CHA 64 | INT 75, CHA 75 | fire: `FireDamage` 5 |
+| 2 Mage | 2 | 180310511 | Wooden Rod (+1) | 110 staff | 3 | 0 | INT 64, CHA 64 | INT 75, CHA 75 | ice: `IceDamage` 5 |
+| 3 Priest | 0 | 140450041 | Cyclops Mace (+1) | 181 priest mace (`ITEM_CLASS_MACE2`) | 4 | 0 | INT 60 | INT 75 | the priest-only maces: lowest damage and price (14, 2,520); Frozen Circle asks less (INT 50) but is a stronger ice weapon (30 damage, ice 26, 28,800), not a beginner's one. The class-0 kind-41 maces (Hardwood Hammer STR 54) are warrior clubs |
+| 3 Priest | 1 | 170110501 | Small Shield (+1) | 60 shield | 0 | 0 | STR 56 | STR 50 + 10 free points | the lowest shield; a level-1 priest must put 6 of its 10 free points into STR to wear it (no shield asks less) |
+
+A staff's element is its elemental damage column: each staff family has three "(+1)" rows that differ only in which of `LightningDamage` (suffix 041), `FireDamage` (501) and `IceDamage` (511) is non-zero. Wooden Rod is the staff with the lowest requirement (INT 64 / CHA 64; Branch 68, Scepter 72).

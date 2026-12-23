@@ -1,0 +1,5218 @@
+{
+  "skill": {
+    "slug": "harvesting",
+    "name": "Harvesting",
+    "category": "gathering",
+    "materialKey": "harvesting",
+    "toolSubCategory": "sickle",
+    "accent": "#84cc16",
+    "iconKey": "wheat",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Tahıl, sebze, pamuk ve meyve toplayarak yemek ve terzilik üretimini besleyen hasat mesleği.",
+      "en": "Harvest grains, vegetables, cotton, and fruits used in cooking and tailoring."
+    },
+    "relatedSlugs": [
+      "cooking",
+      "tailoring",
+      "alchemy"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqn700mqetawp3m7a6xm",
+        "itemId": "asparagus",
+        "nameTr": "Asparagus",
+        "nameEn": "Asparagus",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/asparagus.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800o1etawz9e51guo",
+        "itemId": "avocado",
+        "nameTr": "Avocado",
+        "nameEn": "Avocado",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/avocado.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mketawvfj2gkcj",
+        "itemId": "carrot",
+        "nameTr": "Carrot",
+        "nameEn": "Carrot",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/carrot.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600mcetaw7vzk1ira",
+        "itemId": "corn",
+        "nameTr": "Corn",
+        "nameEn": "Corn",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/corn.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00udetawldch1vwg",
+        "itemId": "cotton-fiber",
+        "nameTr": "Cotton Fiber",
+        "nameEn": "Cotton Fiber",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nyetaw5a2hv0ld",
+        "itemId": "eggplant",
+        "nameTr": "Eggplant",
+        "nameEn": "Eggplant",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/eggplant.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n6etawkl44c8iy",
+        "itemId": "garlic",
+        "nameTr": "Garlic",
+        "nameEn": "Garlic",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/garlic.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00iketawbqoftctt",
+        "itemId": "grape",
+        "nameTr": "Grape",
+        "nameEn": "Grape",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/grape.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "alchemy",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700nbetaw72wn05zu",
+        "itemId": "lemon",
+        "nameTr": "Lemon",
+        "nameEn": "Lemon",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lemon.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nwetawydh2vnp2",
+        "itemId": "lettuce",
+        "nameTr": "Lettuce",
+        "nameEn": "Lettuce",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lettuce.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nuetaw9ytx8m7k",
+        "itemId": "lime",
+        "nameTr": "Lime",
+        "nameEn": "Lime",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lime.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mzetaw5wifhiq9",
+        "itemId": "mushroom",
+        "nameTr": "Mushroom",
+        "nameEn": "Mushroom",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mushroom.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mtetawev7txcte",
+        "itemId": "onion",
+        "nameTr": "Onion",
+        "nameEn": "Onion",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/onion.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nietaw4s1m2wri",
+        "itemId": "pepper",
+        "nameTr": "Pepper",
+        "nameEn": "Pepper",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pepper.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mfetawl2og33ty",
+        "itemId": "potato",
+        "nameTr": "Potato",
+        "nameEn": "Potato",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/potato.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700moetawvltcpo2h",
+        "itemId": "tomato",
+        "nameTr": "Tomato",
+        "nameEn": "Tomato",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tomato.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nnetawu73dh3st",
+        "itemId": "zucchini",
+        "nameTr": "Zucchini",
+        "nameEn": "Zucchini",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/zucchini.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600v9etawsyx48tfz",
+        "itemId": "common-sickle",
+        "nameTr": "Common Sickle",
+        "nameEn": "Common Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-sickle.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Sickle",
+        "descriptionEn": "Common Sickle",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 6,
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h5etawt46d4v2u",
+        "itemId": "enhanced-rare-sickle",
+        "nameTr": "Enhanced Rare Sickle",
+        "nameEn": "Enhanced Rare Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-sickle.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12117,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 5,
+              "bonusHarvestingGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8014,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 6,
+              "bonusHarvestingGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 6,
+              "bonusHarvestingGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8844,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 7,
+              "bonusHarvestingGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 7,
+              "bonusHarvestingGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 8,
+              "bonusHarvestingGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 9,
+              "bonusHarvestingGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 10,
+              "bonusHarvestingGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10916,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 12,
+              "bonusHarvestingGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 8,
+              "requiredHarvestingLevel": 10,
+              "bonusHarvestingGatheringEXP": 15,
+              "bonusHarvestingGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9onlq0005et44xk83oykm",
+        "itemId": "rare-sickle",
+        "nameTr": "Rare Sickle",
+        "nameEn": "Rare Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-sickle.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Sickle",
+        "descriptionEn": "Rare Sickle",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 8,
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00heetawgvsb8py2",
+        "itemId": "enhanced-epic-sickle",
+        "nameTr": "Enhanced Epic Sickle",
+        "nameEn": "Enhanced Epic Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-sickle.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 7,
+              "bonusHarvestingGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 7,
+              "bonusHarvestingGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9317,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 8,
+              "bonusHarvestingGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9774,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 8,
+              "bonusHarvestingGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10233,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 9,
+              "bonusHarvestingGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 9,
+              "bonusHarvestingGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 10,
+              "bonusHarvestingGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11607,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 12,
+              "bonusHarvestingGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12066,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 15,
+              "bonusHarvestingGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12523,
+              "attackPower": 10,
+              "requiredHarvestingLevel": 20,
+              "bonusHarvestingGatheringEXP": 20,
+              "bonusHarvestingGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 20
+        }
+      },
+      {
+        "id": "cmxc9xw5i000cet44mf70wmke",
+        "itemId": "epic-sickle",
+        "nameTr": "Epic Sickle",
+        "nameEn": "Epic Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-sickle.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Sickle",
+        "descriptionEn": "Epic Sickle",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 10,
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hmetawchhh3pev",
+        "itemId": "enhanced-unique-sickle",
+        "nameTr": "Enhanced Unique Sickle",
+        "nameEn": "Enhanced Unique Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-sickle.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13723,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 10,
+              "bonusHarvestingGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10124,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 10,
+              "bonusHarvestingGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10647,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 11,
+              "bonusHarvestingGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 12,
+              "bonusHarvestingGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11695,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 13,
+              "bonusHarvestingGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 14,
+              "bonusHarvestingGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 16,
+              "bonusHarvestingGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13265,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 19,
+              "bonusHarvestingGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 24,
+              "bonusHarvestingGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14313,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 30,
+              "bonusHarvestingGatheringEXP": 30,
+              "bonusHarvestingGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00huetawh4orutee",
+        "itemId": "legendary-sickle",
+        "nameTr": "Legendary Sickle",
+        "nameEn": "Legendary Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-sickle.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Harvesting için gerekli araç.",
+        "descriptionEn": "Required tool for Harvesting.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13128,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 10,
+              "bonusHarvestingGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9701,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 11,
+              "bonusHarvestingGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 12,
+              "bonusHarvestingGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10706,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 13,
+              "bonusHarvestingGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 14,
+              "bonusHarvestingGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 16,
+              "bonusHarvestingGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 20,
+              "bonusHarvestingGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 25,
+              "bonusHarvestingGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13214,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 32,
+              "bonusHarvestingGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13717,
+              "attackPower": 12,
+              "requiredHarvestingLevel": 40,
+              "bonusHarvestingGatheringEXP": 40,
+              "bonusHarvestingGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 40
+        }
+      },
+      {
+        "id": "cmxca4ijg000ket44dmwdalpv",
+        "itemId": "unique-sickle",
+        "nameTr": "Unique Sickle",
+        "nameEn": "Unique Sickle",
+        "category": "gathering_tool",
+        "subCategory": "sickle",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-sickle.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Sickle",
+        "descriptionEn": "Unique Sickle",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 12,
+          "baseStatWeight": 60,
+          "requiredHarvestingLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5ripb008met4kj0fjscsl",
+        "recipeId": "cotton",
+        "lifeSkill": "tail",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Cotton",
+        "nameTr": "Cotton",
+        "itemId": "cotton",
+        "iconUrl": "/assets/icons/items/cotton.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 2,
+        "craftingCost": 6,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cotton Fiber",
+            "itemId": "cotton-fiber",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgec003oet4kci331pxf",
+        "recipeId": "roasted-corn",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Roasted Corn",
+        "nameTr": "Roasted Corn",
+        "itemId": "roasted-corn",
+        "iconUrl": "/assets/icons/items/roasted-corn.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 4,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Corn",
+            "itemId": "corn",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/corn.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rges003pet4kd68wthn5",
+        "recipeId": "roasted-potato",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Roasted Potato",
+        "nameTr": "Roasted Potato",
+        "itemId": "roasted-potato",
+        "iconUrl": "/assets/icons/items/roasted-potato.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 4,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgfn003ret4k563iy8a8",
+        "recipeId": "wine",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Wine",
+        "nameTr": "Wine",
+        "itemId": "wine",
+        "iconUrl": "/assets/icons/items/wine.webp",
+        "quality": null,
+        "craftingExp": 12,
+        "craftingTime": 2,
+        "craftingCost": 6,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Empty Bottle",
+            "itemId": "empty-bottle",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/empty-bottle.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgg3003set4ka4mcj6k1",
+        "recipeId": "carrot-soup",
+        "lifeSkill": "cook",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Carrot Soup",
+        "nameTr": "Carrot Soup",
+        "itemId": "carrot-soup",
+        "iconUrl": "/assets/icons/items/carrot-soup.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 6,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rggy003uet4k3lcmkryu",
+        "recipeId": "tomato-soup",
+        "lifeSkill": "cook",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Tomato Soup",
+        "nameTr": "Tomato Soup",
+        "itemId": "tomato-soup",
+        "iconUrl": "/assets/icons/items/tomato-soup.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 6,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rghe003vet4k0osyaxta",
+        "recipeId": "asparagus-with-poached-egg",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Asparagus with Poached Egg",
+        "nameTr": "Asparagus with Poached Egg",
+        "itemId": "asparagus-with-poached-egg",
+        "iconUrl": "/assets/icons/items/asparagus-with-poached-egg.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rght003wet4kos9pum7x",
+        "recipeId": "baked-bonito",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Bonito",
+        "nameTr": "Baked Bonito",
+        "itemId": "baked-bonito",
+        "iconUrl": "/assets/icons/items/baked-bonito.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Bonito",
+            "itemId": "bonito",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/bonito.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgi8003xet4ki2s12d7f",
+        "recipeId": "grilled-perch",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch",
+        "nameTr": "Grilled Perch",
+        "itemId": "grilled-perch",
+        "iconUrl": "/assets/icons/items/grilled-perch.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgio003yet4kazlv4ha4",
+        "recipeId": "salmon-steak",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon Steak",
+        "nameTr": "Salmon Steak",
+        "itemId": "salmon-steak",
+        "iconUrl": "/assets/icons/items/salmon-steak.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgj5003zet4k5lz5h7i2",
+        "recipeId": "cream-of-mushroom-soup",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Cream of Mushroom Soup",
+        "nameTr": "Cream of Mushroom Soup",
+        "itemId": "cream-of-mushroom-soup",
+        "iconUrl": "/assets/icons/items/cream-of-mushroom-soup.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 180,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgjl0040et4ksofud3hf",
+        "recipeId": "roast-chicken",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Roast Chicken",
+        "nameTr": "Roast Chicken",
+        "itemId": "roast-chicken",
+        "iconUrl": "/assets/icons/items/roast-chicken.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Raw Chicken",
+            "itemId": "raw-chicken",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/raw-chicken.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgk10041et4km6gbfw56",
+        "recipeId": "sweet-corn-soup",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Sweet Corn Soup",
+        "nameTr": "Sweet Corn Soup",
+        "itemId": "sweet-corn-soup",
+        "iconUrl": "/assets/icons/items/sweet-corn-soup.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Corn",
+            "itemId": "corn",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/corn.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkh0042et4ksos5nof4",
+        "recipeId": "salmon-in-tomato-sauce",
+        "lifeSkill": "cook",
+        "level": 14,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 14,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon in Tomato Sauce",
+        "nameTr": "Salmon in Tomato Sauce",
+        "itemId": "salmon-in-tomato-sauce",
+        "iconUrl": "/assets/icons/items/salmon-in-tomato-sauce.webp",
+        "quality": null,
+        "craftingExp": 160,
+        "craftingTime": 10,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reu6000fet4k6h02ry08",
+        "recipeId": "sleeping-potion",
+        "lifeSkill": "alch",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Sleeping Potion",
+        "nameTr": "Sleeping Potion",
+        "itemId": "sleeping-potion",
+        "iconUrl": "/assets/icons/items/sleeping-potion.webp",
+        "quality": null,
+        "craftingExp": 1200,
+        "craftingTime": 6,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Sleeping Potion",
+            "chance": 0.5,
+            "itemId": "sleeping-potion",
+            "iconUrl": "/assets/icons/items/sleeping-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Sleeping Potion",
+            "chance": 0.3,
+            "itemId": "sleeping-potion",
+            "iconUrl": "/assets/icons/items/sleeping-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Sleeping Potion",
+            "chance": 0.2,
+            "itemId": "sleeping-potion",
+            "iconUrl": "/assets/icons/items/sleeping-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rglt0045et4kz77ombb6",
+        "recipeId": "bacon-wrapped-asparagus",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Bacon Wrapped Asparagus",
+        "nameTr": "Bacon Wrapped Asparagus",
+        "itemId": "bacon-wrapped-asparagus",
+        "iconUrl": "/assets/icons/items/bacon-wrapped-asparagus.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgm90046et4knxt5hxyp",
+        "recipeId": "cream-of-asparagus-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Cream of Asparagus Soup",
+        "nameTr": "Cream of Asparagus Soup",
+        "itemId": "cream-of-asparagus-soup",
+        "iconUrl": "/assets/icons/items/cream-of-asparagus-soup.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgmp0047et4kwxixr5ws",
+        "recipeId": "filet-mignon",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Filet Mignon",
+        "nameTr": "Filet Mignon",
+        "itemId": "filet-mignon",
+        "iconUrl": "/assets/icons/items/filet-mignon.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkx0043et4knggmlupn",
+        "recipeId": "fish-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Fish Soup",
+        "nameTr": "Fish Soup",
+        "itemId": "fish-soup",
+        "iconUrl": "/assets/icons/items/fish-soup.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Horse Mackerel",
+            "itemId": "horse-mackerel",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgld0044et4k3vu30u8q",
+        "recipeId": "potatoes-with-mushroom",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Potatoes with Mushroom",
+        "nameTr": "Potatoes with Mushroom",
+        "itemId": "potatoes-with-mushroom",
+        "iconUrl": "/assets/icons/items/potatoes-with-mushroom.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgn50048et4kplhok4zv",
+        "recipeId": "asparagus-with-tomatoes",
+        "lifeSkill": "cook",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Asparagus with Tomatoes",
+        "nameTr": "Asparagus with Tomatoes",
+        "itemId": "asparagus-with-tomatoes",
+        "iconUrl": "/assets/icons/items/asparagus-with-tomatoes.webp",
+        "quality": null,
+        "craftingExp": 480,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgnl0049et4kqifz0j1y",
+        "recipeId": "tomato-quiche",
+        "lifeSkill": "cook",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Tomato Quiche",
+        "nameTr": "Tomato Quiche",
+        "itemId": "tomato-quiche",
+        "iconUrl": "/assets/icons/items/tomato-quiche.webp",
+        "quality": null,
+        "craftingExp": 480,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgo2004aet4kltc465h2",
+        "recipeId": "grilled-perch-with-potatoes",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch with Potatoes",
+        "nameTr": "Grilled Perch with Potatoes",
+        "itemId": "grilled-perch-with-potatoes",
+        "iconUrl": "/assets/icons/items/grilled-perch-with-potatoes.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgoj004bet4kvzkkrd0n",
+        "recipeId": "lemonade",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Lemonade",
+        "nameTr": "Lemonade",
+        "itemId": "lemonade",
+        "iconUrl": "/assets/icons/items/lemonade.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 14,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Empty Bottle",
+            "itemId": "empty-bottle",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/empty-bottle.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Aarvad Leaf",
+            "itemId": "aarvad-leaf",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Lemonade",
+            "chance": 0.6,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lemonade",
+            "chance": 0.4,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rey2000net4k61g9sy58",
+        "recipeId": "lullaby-potion",
+        "lifeSkill": "alch",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Lullaby Potion",
+        "nameTr": "Lullaby Potion",
+        "itemId": "lullaby-potion",
+        "iconUrl": "/assets/icons/items/lullaby-potion.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 10,
+        "craftingCost": 250,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Lullaby Potion",
+            "chance": 0.5,
+            "itemId": "lullaby-potion",
+            "iconUrl": "/assets/icons/items/lullaby-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lullaby Potion",
+            "chance": 0.3,
+            "itemId": "lullaby-potion",
+            "iconUrl": "/assets/icons/items/lullaby-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lullaby Potion",
+            "chance": 0.2,
+            "itemId": "lullaby-potion",
+            "iconUrl": "/assets/icons/items/lullaby-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rgoz004cet4kvmj55b6j",
+        "recipeId": "menemen-with-onion",
+        "lifeSkill": "cook",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Menemen with Onion",
+        "nameTr": "Menemen with Onion",
+        "itemId": "menemen-with-onion",
+        "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+        "quality": null,
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Menemen with Onion",
+            "chance": 0.5,
+            "itemId": "menemen-with-onion",
+            "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Menemen with Onion",
+            "chance": 0.5,
+            "itemId": "menemen-with-onion",
+            "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf0h000set4kxtxisovh",
+        "recipeId": "phantom-elixir",
+        "lifeSkill": "alch",
+        "level": 34,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 34,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Phantom Elixir",
+        "nameTr": "Phantom Elixir",
+        "itemId": "phantom-elixir",
+        "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 10,
+        "craftingCost": 500,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Phantom Elixir",
+            "chance": 0.75,
+            "itemId": "phantom-elixir",
+            "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Phantom Elixir",
+            "chance": 0.25,
+            "itemId": "phantom-elixir",
+            "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rgpf004det4k1dmi45ed",
+        "recipeId": "baked-lobster",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Lobster",
+        "nameTr": "Baked Lobster",
+        "itemId": "baked-lobster",
+        "iconUrl": "/assets/icons/items/baked-lobster.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lobster",
+            "itemId": "lobster",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/lobster.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgpv004eet4kc6rhk6nq",
+        "recipeId": "egg-stuffed-peppers",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Egg Stuffed Peppers",
+        "nameTr": "Egg Stuffed Peppers",
+        "itemId": "egg-stuffed-peppers",
+        "iconUrl": "/assets/icons/items/egg-stuffed-peppers.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgqb004fet4kttwnnyd6",
+        "recipeId": "zucchini-with-sauce",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Zucchini with Sauce",
+        "nameTr": "Zucchini with Sauce",
+        "itemId": "zucchini-with-sauce",
+        "iconUrl": "/assets/icons/items/zucchini-with-sauce.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgr9004het4kp49lzpkv",
+        "recipeId": "beef-bourguignon",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Beef Bourguignon",
+        "nameTr": "Beef Bourguignon",
+        "itemId": "beef-bourguignon",
+        "iconUrl": "/assets/icons/items/beef-bourguignon.webp",
+        "quality": null,
+        "craftingExp": 3000,
+        "craftingTime": 24,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wine",
+            "itemId": "wine",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/wine.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgqs004get4k0ojrhc5f",
+        "recipeId": "ratatouille",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Ratatouille",
+        "nameTr": "Ratatouille",
+        "itemId": "ratatouille",
+        "iconUrl": "/assets/icons/items/ratatouille.webp",
+        "quality": null,
+        "craftingExp": 2400,
+        "craftingTime": 20,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Ratatouille",
+            "chance": 0.4,
+            "itemId": "ratatouille",
+            "iconUrl": "/assets/icons/items/ratatouille.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Ratatouille",
+            "chance": 0.6,
+            "itemId": "ratatouille",
+            "iconUrl": "/assets/icons/items/ratatouille.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf36000yet4kg9jc5x3f",
+        "recipeId": "stealth-potion",
+        "lifeSkill": "alch",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Stealth Potion",
+        "nameTr": "Stealth Potion",
+        "itemId": "stealth-potion",
+        "iconUrl": "/assets/icons/items/stealth-potion.webp",
+        "quality": null,
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 500000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgrq004iet4kkxus7305",
+        "recipeId": "sauteed-mussels",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Sauteed Mussels",
+        "nameTr": "Sauteed Mussels",
+        "itemId": "sauteed-mussels",
+        "iconUrl": "/assets/icons/items/sauteed-mussels.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 30,
+        "craftingCost": 2000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mussels",
+            "itemId": "mussels",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/mussels.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgs7004jet4kjd6pvj8w",
+        "recipeId": "scallop-and-fish-sauce",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Scallop and Fish Sauce",
+        "nameTr": "Scallop and Fish Sauce",
+        "itemId": "scallop-and-fish-sauce",
+        "iconUrl": "/assets/icons/items/scallop-and-fish-sauce.webp",
+        "quality": null,
+        "craftingExp": 3400,
+        "craftingTime": 32,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Scallops",
+            "itemId": "scallops",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/scallops.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lime",
+            "itemId": "lime",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lime.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgsn004ket4kvnikvec4",
+        "recipeId": "green-salad",
+        "lifeSkill": "cook",
+        "level": 44,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 44,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Green Salad",
+        "nameTr": "Green Salad",
+        "itemId": "green-salad",
+        "iconUrl": "/assets/icons/items/green-salad.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 36,
+        "craftingCost": 2800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lettuce",
+            "itemId": "lettuce",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lettuce.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgt4004let4kh42b8lyl",
+        "recipeId": "meat-and-vegetable-stir-fry",
+        "lifeSkill": "cook",
+        "level": 46,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 46,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Meat and Vegetable Stir Fry",
+        "nameTr": "Meat and Vegetable Stir Fry",
+        "itemId": "meat-and-vegetable-stir-fry",
+        "iconUrl": "/assets/icons/items/meat-and-vegetable-stir-fry.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 36,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Eggplant",
+            "itemId": "eggplant",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/eggplant.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgtl004met4k4klwj2ob",
+        "recipeId": "stuffed-eggplant",
+        "lifeSkill": "cook",
+        "level": 48,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 48,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Stuffed Eggplant",
+        "nameTr": "Stuffed Eggplant",
+        "itemId": "stuffed-eggplant",
+        "iconUrl": "/assets/icons/items/stuffed-eggplant.webp",
+        "quality": null,
+        "craftingExp": 5400,
+        "craftingTime": 48,
+        "craftingCost": 3200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Eggplant",
+            "itemId": "eggplant",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/eggplant.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgu2004net4kwops6q2k",
+        "recipeId": "guacamole",
+        "lifeSkill": "cook",
+        "level": 50,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 50,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Guacamole",
+        "nameTr": "Guacamole",
+        "itemId": "guacamole",
+        "iconUrl": "/assets/icons/items/guacamole.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 60,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Avocado",
+            "itemId": "avocado",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/avocado.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lime",
+            "itemId": "lime",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lime.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lettuce",
+            "itemId": "lettuce",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lettuce.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww7gv5v0003et74sppziorl",
+        "slug": "carrot",
+        "lifeSkill": "harvesting",
+        "nameEn": "Carrot",
+        "nameTr": "Carrot",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "carrot",
+                    "nameEn": "Carrot",
+                    "nameTr": "Carrot",
+                    "iconUrl": "/assets/icons/items/carrot.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "carrot",
+                    "nameEn": "Carrot",
+                    "nameTr": "Carrot",
+                    "iconUrl": "/assets/icons/items/carrot.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 6,
+              "rare": 7,
+              "common": 8,
+              "unique": 5
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/carrot.webp",
+        "mapIconUrl": "/assets/icons/map-pins/carrot.png",
+        "renderImageUrl": "/assets/gathering/carrot.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.691Z",
+        "updatedAt": "2026-12-02T00:57:30.701Z"
+      },
+      {
+        "id": "cmww7gv570002et74eec2591k",
+        "slug": "corn",
+        "lifeSkill": "harvesting",
+        "nameEn": "Corn",
+        "nameTr": "Corn",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "corn",
+                    "nameEn": "Corn",
+                    "nameTr": "Corn",
+                    "iconUrl": "/assets/icons/items/corn.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "corn",
+                    "nameEn": "Corn",
+                    "nameTr": "Corn",
+                    "iconUrl": "/assets/icons/items/corn.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/corn.webp",
+        "mapIconUrl": "/assets/icons/map-pins/corn.png",
+        "renderImageUrl": "/assets/gathering/corn.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.668Z",
+        "updatedAt": "2026-12-02T00:57:38.259Z"
+      },
+      {
+        "id": "cmww7gv7p0006et74yjsb1n7b",
+        "slug": "cotton",
+        "lifeSkill": "harvesting",
+        "nameEn": "Cotton",
+        "nameTr": "Cotton",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Narungard",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "cotton-fiber",
+                    "nameEn": "Cotton Fiber",
+                    "nameTr": "Cotton Fiber",
+                    "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          },
+          {
+            "zone": "Narungard",
+            "label": "Narungard",
+            "level": 1,
+            "zones": [
+              "Narungard"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "cotton-fiber",
+                    "nameEn": "Cotton Fiber",
+                    "nameTr": "Cotton Fiber",
+                    "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 5
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "cotton-fiber",
+                    "nameEn": "Cotton Fiber",
+                    "nameTr": "Cotton Fiber",
+                    "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/cotton.webp",
+        "mapIconUrl": "/assets/icons/map-pins/cotton.png",
+        "renderImageUrl": "/assets/gathering/cotton.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.757Z",
+        "updatedAt": "2026-12-02T00:58:50.067Z"
+      },
+      {
+        "id": "cmww7gv6m0004et74eyaeqesm",
+        "slug": "potato",
+        "lifeSkill": "harvesting",
+        "nameEn": "Potato",
+        "nameTr": "Potato",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "potato",
+                    "nameEn": "Potato",
+                    "nameTr": "Potato",
+                    "iconUrl": "/assets/icons/items/potato.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "potato",
+                    "nameEn": "Potato",
+                    "nameTr": "Potato",
+                    "iconUrl": "/assets/icons/items/potato.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/potato.webp",
+        "mapIconUrl": "/assets/icons/map-pins/potato.png",
+        "renderImageUrl": "/assets/gathering/potato.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.719Z",
+        "updatedAt": "2026-12-02T00:57:46.640Z"
+      },
+      {
+        "id": "cmww7gv750005et74dt127015",
+        "slug": "tomato",
+        "lifeSkill": "harvesting",
+        "nameEn": "Tomato",
+        "nameTr": "Tomato",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "tomato",
+                    "nameEn": "Tomato",
+                    "nameTr": "Tomato",
+                    "iconUrl": "/assets/icons/items/tomato.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "tomato",
+                    "nameEn": "Tomato",
+                    "nameTr": "Tomato",
+                    "iconUrl": "/assets/icons/items/tomato.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "common": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/tomato.webp",
+        "mapIconUrl": "/assets/icons/map-pins/tomato.png",
+        "renderImageUrl": "/assets/gathering/tomato.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.738Z",
+        "updatedAt": "2026-12-02T00:52:36.200Z"
+      },
+      {
+        "id": "cmww7gv8c0007et74269x04u1",
+        "slug": "asparagus",
+        "lifeSkill": "harvesting",
+        "nameEn": "Asparagus",
+        "nameTr": "Asparagus",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "asparagus",
+                    "nameEn": "Asparagus",
+                    "nameTr": "Asparagus",
+                    "iconUrl": "/assets/icons/items/asparagus.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "asparagus",
+                    "nameEn": "Asparagus",
+                    "nameTr": "Asparagus",
+                    "iconUrl": "/assets/icons/items/asparagus.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/asparagus.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/asparagus.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.780Z",
+        "updatedAt": "2026-11-26T09:44:08.003Z"
+      },
+      {
+        "id": "cmww7gv9v000aet7427r2f5ar",
+        "slug": "grape",
+        "lifeSkill": "harvesting",
+        "nameEn": "Grape",
+        "nameTr": "Grape",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 10,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "grape",
+                    "nameEn": "Grape",
+                    "nameTr": "Grape",
+                    "iconUrl": "/assets/icons/items/grape.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 240,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/grape.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.835Z",
+        "updatedAt": "2026-11-26T09:52:35.773Z"
+      },
+      {
+        "id": "cmww7gv8u0008et74anpy0p9q",
+        "slug": "mushroom",
+        "lifeSkill": "harvesting",
+        "nameEn": "Mushroom",
+        "nameTr": "Mushroom",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "mushroom",
+                    "nameEn": "Mushroom",
+                    "nameTr": "Mushroom",
+                    "iconUrl": "/assets/icons/items/mushroom.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "mushroom",
+                    "nameEn": "Mushroom",
+                    "nameTr": "Mushroom",
+                    "iconUrl": "/assets/icons/items/mushroom.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/mushroom.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/mushroom.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.798Z",
+        "updatedAt": "2026-11-26T09:44:42.372Z"
+      },
+      {
+        "id": "cmww7gv9d0009et749itk913b",
+        "slug": "onion",
+        "lifeSkill": "harvesting",
+        "nameEn": "Onion",
+        "nameTr": "Onion",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "onion",
+                    "nameEn": "Onion",
+                    "nameTr": "Onion",
+                    "iconUrl": "/assets/icons/items/onion.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "onion",
+                    "nameEn": "Onion",
+                    "nameTr": "Onion",
+                    "iconUrl": "/assets/icons/items/onion.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 10,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "onion",
+                    "nameEn": "Onion",
+                    "nameTr": "Onion",
+                    "iconUrl": "/assets/icons/items/onion.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 300,
+            "gatheringExp": 240,
+            "gatheringTime": {
+              "epic": 8,
+              "rare": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/onion.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/onion.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.818Z",
+        "updatedAt": "2026-11-26T09:43:48.807Z"
+      },
+      {
+        "id": "cmww7gvau000cet74i35e6ogp",
+        "slug": "garlic",
+        "lifeSkill": "harvesting",
+        "nameEn": "Garlic",
+        "nameTr": "Garlic",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "garlic",
+                    "nameEn": "Garlic",
+                    "nameTr": "Garlic",
+                    "iconUrl": "/assets/icons/items/garlic.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "garlic",
+                    "nameEn": "Garlic",
+                    "nameTr": "Garlic",
+                    "iconUrl": "/assets/icons/items/garlic.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 40,
+            "gatheringExp": 300,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/garlic.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/garlic.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.871Z",
+        "updatedAt": "2026-11-26T09:45:35.883Z"
+      },
+      {
+        "id": "cmww7gvad000bet74uz4l1a5f",
+        "slug": "lemon",
+        "lifeSkill": "harvesting",
+        "nameEn": "Lemon",
+        "nameTr": "Lemon",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "lemon",
+                    "nameEn": "Lemon",
+                    "nameTr": "Lemon",
+                    "iconUrl": "/assets/icons/items/lemon.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "lime",
+                    "nameEn": "Lime",
+                    "nameTr": "Lime",
+                    "iconUrl": "/assets/icons/items/lime.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 20,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "lemon",
+                    "nameEn": "Lemon",
+                    "nameTr": "Lemon",
+                    "iconUrl": "/assets/icons/items/lemon.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "lime",
+                    "nameEn": "Lime",
+                    "nameTr": "Lime",
+                    "iconUrl": "/assets/icons/items/lime.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 450,
+            "gatheringExp": 300,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7,
+              "legendary": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/lemon.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/lemon.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.853Z",
+        "updatedAt": "2026-11-26T09:46:36.354Z"
+      },
+      {
+        "id": "cmww99j78001get5scs11d1bn",
+        "slug": "ancient-basket",
+        "lifeSkill": "harvesting",
+        "nameEn": "Ancient Basket",
+        "nameTr": "Ancient Basket",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 18,
+                    "itemId": "tomato",
+                    "nameEn": "Tomato",
+                    "nameTr": "Tomato",
+                    "iconUrl": "/assets/icons/items/tomato.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 12,
+                    "itemId": "onion",
+                    "nameEn": "Onion",
+                    "nameTr": "Onion",
+                    "iconUrl": "/assets/icons/items/onion.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 7,
+                    "itemId": "lemon",
+                    "nameEn": "Lemon",
+                    "nameTr": "Lemon",
+                    "iconUrl": "/assets/icons/items/lemon.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 3,
+                    "itemId": "lime",
+                    "nameEn": "Lime",
+                    "nameTr": "Lime",
+                    "iconUrl": "/assets/icons/items/lime.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "garlic",
+                    "nameEn": "Garlic",
+                    "nameTr": "Garlic",
+                    "iconUrl": "/assets/icons/items/garlic.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "pepper",
+                    "nameEn": "Pepper",
+                    "nameTr": "Pepper",
+                    "iconUrl": "/assets/icons/items/pepper.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "avocado",
+                    "nameEn": "Avocado",
+                    "nameTr": "Avocado",
+                    "iconUrl": "/assets/icons/items/avocado.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "lettuce",
+                    "nameEn": "Lettuce",
+                    "nameTr": "Lettuce",
+                    "iconUrl": "/assets/icons/items/lettuce.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "eggplant",
+                    "nameEn": "Eggplant",
+                    "nameTr": "Eggplant",
+                    "iconUrl": "/assets/icons/items/eggplant.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "egg",
+                    "nameEn": "Egg",
+                    "nameTr": "Egg",
+                    "iconUrl": "/assets/icons/items/egg.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/tomato.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla hasat ürünleri elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 harvesting materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:23.829Z",
+        "updatedAt": "2026-11-25T17:12:39.518Z"
+      },
+      {
+        "id": "cmww7gvc0000eet74fofei2gu",
+        "slug": "pepper",
+        "lifeSkill": "harvesting",
+        "nameEn": "Pepper",
+        "nameTr": "Pepper",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "pepper",
+                    "nameEn": "Pepper",
+                    "nameTr": "Pepper",
+                    "iconUrl": "/assets/icons/items/pepper.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 4
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "pepper",
+                    "nameEn": "Pepper",
+                    "nameTr": "Pepper",
+                    "iconUrl": "/assets/icons/items/pepper.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/pepper.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/pepper.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.912Z",
+        "updatedAt": "2026-11-26T09:47:39.956Z"
+      },
+      {
+        "id": "cmww7gvbe000det74i7m6y2f8",
+        "slug": "zucchini",
+        "lifeSkill": "harvesting",
+        "nameEn": "Zucchini",
+        "nameTr": "Zucchini",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "zucchini",
+                    "nameEn": "Zucchini",
+                    "nameTr": "Zucchini",
+                    "iconUrl": "/assets/icons/items/zucchini.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1200,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 4
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "zucchini",
+                    "nameEn": "Zucchini",
+                    "nameTr": "Zucchini",
+                    "iconUrl": "/assets/icons/items/zucchini.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/zucchini.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/zucchini.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.890Z",
+        "updatedAt": "2026-11-26T09:48:02.230Z"
+      },
+      {
+        "id": "cmww99j94001jet5s3ythgcj0",
+        "slug": "avocado",
+        "lifeSkill": "harvesting",
+        "nameEn": "Avocado",
+        "nameTr": "Avocado",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "avocado",
+                    "nameEn": "Avocado",
+                    "nameTr": "Avocado",
+                    "iconUrl": "/assets/icons/items/avocado.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/gathering/avocado.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/avocado.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.896Z",
+        "updatedAt": "2026-11-26T09:48:57.183Z"
+      },
+      {
+        "id": "cmww99j86001het5s07p2tlwt",
+        "slug": "eggplant",
+        "lifeSkill": "harvesting",
+        "nameEn": "Eggplant",
+        "nameTr": "Eggplant",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "eggplant",
+                    "nameEn": "Eggplant",
+                    "nameTr": "Eggplant",
+                    "iconUrl": "/assets/icons/items/eggplant.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/gathering/eggplant.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/eggplant.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.862Z",
+        "updatedAt": "2026-11-26T09:49:08.093Z"
+      },
+      {
+        "id": "cmww99j8m001iet5sjve5o874",
+        "slug": "lettuce",
+        "lifeSkill": "harvesting",
+        "nameEn": "Lettuce",
+        "nameTr": "Lettuce",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "lettuce",
+                    "nameEn": "Lettuce",
+                    "nameTr": "Lettuce",
+                    "iconUrl": "/assets/icons/items/lettuce.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/gathering/lettuce.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/lettuce.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.879Z",
+        "updatedAt": "2026-11-26T09:49:19.068Z"
+      }
+    ]
+  }
+}

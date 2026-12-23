@@ -244,7 +244,7 @@ Client build 2026-12-17, a level 70 Snowman 62002 with 200 HP, 15 fights, 94 cal
 
 ## 4. Skills of field monsters
 
-The rows are in [`npc_swing_skill.md`](../data/tables/npc_swing_skill.md) section 4: on are Mountain Harpie, Cunning Harpie and Lizardman (K241 (3)); 43 proposals are off until the user approves them, each row on its own.
+The rows are in [`npc_swing_skill.md`](../data/tables/npc_swing_skill.md) section 4: on are Mountain Harpie, Cunning Harpie and Lizardman (K241 (3)); the 43 proposals are on too since K280 (content 0178, the user, 2026-12-23), each `guessed` until a recording measures or corrects it.
 
 A name proves nothing: Lizardman lands the skill named `Seer`, though a row named `Lizardman` exists. The strongest proposals are the harpies; the weakest are the fighters, giants and undead, matched by kind and level only. Young Amphibian 50003 has no spawner; Castle Of Defense Door, Hearth of the Castle and Oracle 100000 are objects.
 
@@ -264,7 +264,7 @@ Against a player of the monster's level (at most 85) scaled from the observed pr
 | Death Valley's bosses L88 | **6,160** | 431 to 1,695 | 10 to 39 % | up to 44 % |
 | Santa Claus L64 (Death Valley) | - | area 120, single 240 | 4 %, 8 % | - |
 | Mountain Harpie, Cunning Harpie | 738, 733 | - | - | 11 and 23 every 2 s for each curse, until it dies |
-| The proposals (off) | - | 42 to 719 | 4 to 24 %, highest the giants' `Bash` | curses of 7 to 96 every 2 s |
+| The proposals (on since K280) | - | 42 to 719 | 4 to 24 %, highest the giants' `Bash` | curses of 7 to 96 every 2 s |
 
 **No skill kills in one cast. Two casts kill with Bael's area; the Lizard Dragon's fireball needs two and its burn.** A fireball needs a target within 20 m; Bael's area lands 1 s after it is shown. The bosses of level 88 kill with one plain **hit**: that is the guessed `damage` of their stat rows (content 0037), not a skill.
 

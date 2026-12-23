@@ -1,0 +1,4530 @@
+{
+  "skill": {
+    "slug": "tailoring",
+    "name": "Tailoring",
+    "category": "crafting",
+    "crafterKey": "tail",
+    "materialKey": "tailoring",
+    "accent": "#ec4899",
+    "iconKey": "shirt",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Pamuk, keten ve kumaşlardan büyücü/rahip zırhları ile çantalar diken terzilik mesleği.",
+      "en": "Weave fibers and cloth into mage/priest garments, robes, and utility bags."
+    },
+    "relatedSlugs": [
+      "harvesting",
+      "armor-smithing",
+      "blacksmithing",
+      "leatherworking"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5ripb008met4kj0fjscsl",
+        "recipeId": "cotton",
+        "lifeSkill": "tail",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Cotton",
+        "nameTr": "Cotton",
+        "itemId": "cotton",
+        "iconUrl": "/assets/icons/items/cotton.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 2,
+        "craftingCost": 6,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cotton Fiber",
+            "itemId": "cotton-fiber",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5ripq008net4kwosc28jx",
+        "recipeId": "cotton-yarn",
+        "lifeSkill": "tail",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Cotton Yarn",
+        "nameTr": "Cotton Yarn",
+        "itemId": "cotton-yarn",
+        "iconUrl": "/assets/icons/items/cotton-yarn.webp",
+        "quality": null,
+        "craftingExp": 40,
+        "craftingTime": 3,
+        "craftingCost": 12,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cotton",
+            "itemId": "cotton",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/cotton.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riq6008oet4k7bxxoo1p",
+        "recipeId": "fabric",
+        "lifeSkill": "tail",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Fabric",
+        "nameTr": "Fabric",
+        "itemId": "fabric",
+        "iconUrl": "/assets/icons/items/fabric.webp",
+        "quality": null,
+        "craftingExp": 80,
+        "craftingTime": 4,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cotton Yarn",
+            "itemId": "cotton-yarn",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/cotton-yarn.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riqm008pet4kg8pxxbdy",
+        "recipeId": "enhanced-mage-leather-armbands",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Leather Armbands",
+        "nameTr": "Enhanced Mage Leather Armbands",
+        "itemId": "enhanced-mage-leather-armbands",
+        "iconUrl": "/assets/icons/items/enhanced-mage-leather-armbands.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Leather Armbands (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-mage-leather-armbands",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-armbands.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Leather Armbands (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-mage-leather-armbands",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-armbands.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rir3008qet4kvtnc1iks",
+        "recipeId": "enhanced-mage-leather-sandals",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Leather Sandals",
+        "nameTr": "Enhanced Mage Leather Sandals",
+        "itemId": "enhanced-mage-leather-sandals",
+        "iconUrl": "/assets/icons/items/enhanced-mage-leather-sandals.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Leather Sandals (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-mage-leather-sandals",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-sandals.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Leather Sandals (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-mage-leather-sandals",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-sandals.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5ris1008set4kdl1hkyvk",
+        "recipeId": "enhanced-priest-leather-boots",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Leather Boots",
+        "nameTr": "Enhanced Priest Leather Boots",
+        "itemId": "enhanced-priest-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-priest-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Leather Boots (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-priest-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Leather Boots (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-priest-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rirk008ret4klg0heiig",
+        "recipeId": "enhanced-priest-leather-gloves",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Leather Gloves",
+        "nameTr": "Enhanced Priest Leather Gloves",
+        "itemId": "enhanced-priest-leather-gloves",
+        "iconUrl": "/assets/icons/items/enhanced-priest-leather-gloves.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Leather Gloves (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-priest-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Leather Gloves (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-priest-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5risi008tet4k7qllemjd",
+        "recipeId": "enhanced-rogue-leather-armbands",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Leather Armbands",
+        "nameTr": "Enhanced Rogue Leather Armbands",
+        "itemId": "enhanced-rogue-leather-armbands",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-leather-armbands.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Leather Armbands (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-rogue-leather-armbands",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-armbands.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Leather Armbands (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-rogue-leather-armbands",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-armbands.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5risz008uet4k4sxpad2d",
+        "recipeId": "enhanced-rogue-leather-boots",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Leather Boots",
+        "nameTr": "Enhanced Rogue Leather Boots",
+        "itemId": "enhanced-rogue-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Leather Boots (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-rogue-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Leather Boots (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-rogue-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5ritw008wet4kjhcdwu2g",
+        "recipeId": "enhanced-warrior-leather-boots",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Leather Boots",
+        "nameTr": "Enhanced Warrior Leather Boots",
+        "itemId": "enhanced-warrior-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Leather Boots (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-warrior-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Leather Boots (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-warrior-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5ritf008vet4kn0r8bg8b",
+        "recipeId": "enhanced-warrior-leather-bracers",
+        "lifeSkill": "tail",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Leather Bracers",
+        "nameTr": "Enhanced Warrior Leather Bracers",
+        "itemId": "enhanced-warrior-leather-bracers",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-leather-bracers.webp",
+        "quality": "RARE",
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Leather Bracers (+3)",
+            "chance": 0.7,
+            "itemId": "enhanced-warrior-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Leather Bracers (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-warrior-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riuu008yet4kucufu9nf",
+        "recipeId": "enhanced-mage-heavy-leather-boots",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Heavy Leather Boots",
+        "nameTr": "Enhanced Mage Heavy Leather Boots",
+        "itemId": "enhanced-mage-heavy-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Heavy Leather Boots (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-mage-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Heavy Leather Boots (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-mage-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riuc008xet4kcjcunnus",
+        "recipeId": "enhanced-mage-heavy-leather-gloves",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Heavy Leather Gloves",
+        "nameTr": "Enhanced Mage Heavy Leather Gloves",
+        "itemId": "enhanced-mage-heavy-leather-gloves",
+        "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-gloves.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Heavy Leather Gloves (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-mage-heavy-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Heavy Leather Gloves (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-mage-heavy-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rivt0090et4kj7kv8qib",
+        "recipeId": "enhanced-priest-heavy-leather-boots",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Heavy Leather Boots",
+        "nameTr": "Enhanced Priest Heavy Leather Boots",
+        "itemId": "enhanced-priest-heavy-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Heavy Leather Boots (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-priest-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Heavy Leather Boots (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-priest-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rivb008zet4k7tl6oo22",
+        "recipeId": "enhanced-priest-heavy-leather-gloves",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Heavy Leather Gloves",
+        "nameTr": "Enhanced Priest Heavy Leather Gloves",
+        "itemId": "enhanced-priest-heavy-leather-gloves",
+        "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-gloves.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Heavy Leather Gloves (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-priest-heavy-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Heavy Leather Gloves (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-priest-heavy-leather-gloves",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-gloves.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riws0092et4k5hd0m98o",
+        "recipeId": "enhanced-rogue-heavy-leather-boots",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Heavy Leather Boots",
+        "nameTr": "Enhanced Rogue Heavy Leather Boots",
+        "itemId": "enhanced-rogue-heavy-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Heavy Leather Boots (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-rogue-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Heavy Leather Boots (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-rogue-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riwa0091et4kxhojtlii",
+        "recipeId": "enhanced-rogue-heavy-leather-bracers",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Heavy Leather Bracers",
+        "nameTr": "Enhanced Rogue Heavy Leather Bracers",
+        "itemId": "enhanced-rogue-heavy-leather-bracers",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-bracers.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Heavy Leather Bracers (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-rogue-heavy-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Heavy Leather Bracers (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-rogue-heavy-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rixr0094et4k82dys6rt",
+        "recipeId": "enhanced-warrior-heavy-leather-boots",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Heavy Leather Boots",
+        "nameTr": "Enhanced Warrior Heavy Leather Boots",
+        "itemId": "enhanced-warrior-heavy-leather-boots",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-boots.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Heavy Leather Boots (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-warrior-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Heavy Leather Boots (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-warrior-heavy-leather-boots",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-boots.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rixa0093et4k6hqrexbe",
+        "recipeId": "enhanced-warrior-heavy-leather-bracers",
+        "lifeSkill": "tail",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Heavy Leather Bracers",
+        "nameTr": "Enhanced Warrior Heavy Leather Bracers",
+        "itemId": "enhanced-warrior-heavy-leather-bracers",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-bracers.webp",
+        "quality": "RARE",
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Stag)",
+            "itemId": "tanned-leather-stag",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Heavy Leather Bracers (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-warrior-heavy-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Heavy Leather Bracers (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-warrior-heavy-leather-bracers",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-bracers.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riy80095et4k99szryoq",
+        "recipeId": "enhanced-mage-leather-hat",
+        "lifeSkill": "tail",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Leather Hat",
+        "nameTr": "Enhanced Mage Leather Hat",
+        "itemId": "enhanced-mage-leather-hat",
+        "iconUrl": "/assets/icons/items/enhanced-mage-leather-hat.webp",
+        "quality": "RARE",
+        "craftingExp": 2000,
+        "craftingTime": 18,
+        "craftingCost": 3600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Leather Hat (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-mage-leather-hat",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-hat.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Leather Hat (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-mage-leather-hat",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-hat.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riyp0096et4kqqzgelud",
+        "recipeId": "enhanced-priest-leather-cap",
+        "lifeSkill": "tail",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Leather Cap",
+        "nameTr": "Enhanced Priest Leather Cap",
+        "itemId": "enhanced-priest-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-priest-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2000,
+        "craftingTime": 18,
+        "craftingCost": 3600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-priest-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-priest-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5riz80097et4kzml3hw2x",
+        "recipeId": "enhanced-rogue-leather-cap",
+        "lifeSkill": "tail",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Leather Cap",
+        "nameTr": "Enhanced Rogue Leather Cap",
+        "itemId": "enhanced-rogue-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2000,
+        "craftingTime": 18,
+        "craftingCost": 3600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-rogue-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-rogue-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rizp0098et4klwoasiv4",
+        "recipeId": "enhanced-warrior-leather-cap",
+        "lifeSkill": "tail",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Leather Cap",
+        "nameTr": "Enhanced Warrior Leather Cap",
+        "itemId": "enhanced-warrior-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2000,
+        "craftingTime": 18,
+        "craftingCost": 3600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-warrior-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-warrior-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj070099et4kh6ox6555",
+        "recipeId": "enhanced-mage-heavy-leather-hat",
+        "lifeSkill": "tail",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Heavy Leather Hat",
+        "nameTr": "Enhanced Mage Heavy Leather Hat",
+        "itemId": "enhanced-mage-heavy-leather-hat",
+        "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-hat.webp",
+        "quality": "RARE",
+        "craftingExp": 2400,
+        "craftingTime": 30,
+        "craftingCost": 4800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Heavy Leather Hat (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-mage-heavy-leather-hat",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-hat.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Heavy Leather Hat (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-mage-heavy-leather-hat",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-hat.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj0r009aet4kcs1ly9r4",
+        "recipeId": "enhanced-priest-heavy-leather-cap",
+        "lifeSkill": "tail",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Heavy Leather Cap",
+        "nameTr": "Enhanced Priest Heavy Leather Cap",
+        "itemId": "enhanced-priest-heavy-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2400,
+        "craftingTime": 30,
+        "craftingCost": 4800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Heavy Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-priest-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Heavy Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-priest-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj19009bet4k2jtnius0",
+        "recipeId": "enhanced-rogue-heavy-leather-cap",
+        "lifeSkill": "tail",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Heavy Leather Cap",
+        "nameTr": "Enhanced Rogue Heavy Leather Cap",
+        "itemId": "enhanced-rogue-heavy-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2400,
+        "craftingTime": 30,
+        "craftingCost": 4800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Heavy Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-rogue-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Heavy Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-rogue-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj1r009cet4ke6ufokfa",
+        "recipeId": "enhanced-warrior-heavy-leather-cap",
+        "lifeSkill": "tail",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Heavy Leather Cap",
+        "nameTr": "Enhanced Warrior Heavy Leather Cap",
+        "itemId": "enhanced-warrior-heavy-leather-cap",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-cap.webp",
+        "quality": "RARE",
+        "craftingExp": 2400,
+        "craftingTime": 30,
+        "craftingCost": 4800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Copper Plate",
+            "itemId": "copper-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/copper-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Heavy Leather Cap (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-warrior-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Heavy Leather Cap (+3)",
+            "chance": 0.4,
+            "itemId": "enhanced-warrior-heavy-leather-cap",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-cap.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.1,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj29009det4ktc26au0k",
+        "recipeId": "enhanced-mage-leather-pants",
+        "lifeSkill": "tail",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Leather Pants",
+        "nameTr": "Enhanced Mage Leather Pants",
+        "itemId": "enhanced-mage-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-mage-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 45,
+        "craftingCost": 6400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-mage-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-mage-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj2q009eet4kn2t57a86",
+        "recipeId": "enhanced-priest-leather-pants",
+        "lifeSkill": "tail",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Leather Pants",
+        "nameTr": "Enhanced Priest Leather Pants",
+        "itemId": "enhanced-priest-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-priest-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 45,
+        "craftingCost": 6400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-priest-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-priest-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj37009fet4kpekkgwkn",
+        "recipeId": "enhanced-rogue-leather-pants",
+        "lifeSkill": "tail",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Leather Pants",
+        "nameTr": "Enhanced Rogue Leather Pants",
+        "itemId": "enhanced-rogue-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 45,
+        "craftingCost": 6400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-rogue-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-rogue-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj3o009get4k9g9ogbs0",
+        "recipeId": "enhanced-warrior-leather-pants",
+        "lifeSkill": "tail",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Leather Pants",
+        "nameTr": "Enhanced Warrior Leather Pants",
+        "itemId": "enhanced-warrior-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 45,
+        "craftingCost": 6400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Boar)",
+            "itemId": "tanned-leather-boar",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-warrior-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-warrior-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj45009het4kuei2ieuy",
+        "recipeId": "enhanced-mage-heavy-leather-pants",
+        "lifeSkill": "tail",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Heavy Leather Pants",
+        "nameTr": "Enhanced Mage Heavy Leather Pants",
+        "itemId": "enhanced-mage-heavy-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3600,
+        "craftingTime": 60,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Heavy Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-mage-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Heavy Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-mage-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj4o009iet4kuufr0vl2",
+        "recipeId": "enhanced-priest-heavy-leather-pants",
+        "lifeSkill": "tail",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Heavy Leather Pants",
+        "nameTr": "Enhanced Priest Heavy Leather Pants",
+        "itemId": "enhanced-priest-heavy-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3600,
+        "craftingTime": 60,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Heavy Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-priest-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Heavy Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-priest-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj55009jet4kicomudpx",
+        "recipeId": "enhanced-rogue-heavy-leather-pants",
+        "lifeSkill": "tail",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Heavy Leather Pants",
+        "nameTr": "Enhanced Rogue Heavy Leather Pants",
+        "itemId": "enhanced-rogue-heavy-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3600,
+        "craftingTime": 60,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Heavy Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-rogue-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Heavy Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-rogue-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj5p009ket4k8om1lbsf",
+        "recipeId": "enhanced-warrior-heavy-leather-pants",
+        "lifeSkill": "tail",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Heavy Leather Pants",
+        "nameTr": "Enhanced Warrior Heavy Leather Pants",
+        "itemId": "enhanced-warrior-heavy-leather-pants",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-pants.webp",
+        "quality": "RARE",
+        "craftingExp": 3600,
+        "craftingTime": 60,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Heavy Leather Pants (+3)",
+            "chance": 0.3,
+            "itemId": "enhanced-warrior-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Heavy Leather Pants (+3)",
+            "chance": 0.5,
+            "itemId": "enhanced-warrior-heavy-leather-pants",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-pants.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj67009let4k8lyykqtt",
+        "recipeId": "enhanced-mage-leather-mantle",
+        "lifeSkill": "tail",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Leather Mantle",
+        "nameTr": "Enhanced Mage Leather Mantle",
+        "itemId": "enhanced-mage-leather-mantle",
+        "iconUrl": "/assets/icons/items/enhanced-mage-leather-mantle.webp",
+        "quality": "RARE",
+        "craftingExp": 4500,
+        "craftingTime": 75,
+        "craftingCost": 8000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Leather Mantle (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-mage-leather-mantle",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-mantle.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Leather Mantle (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-mage-leather-mantle",
+            "iconUrl": "/assets/icons/items/enhanced-mage-leather-mantle.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj6p009met4k3ylw1xvl",
+        "recipeId": "enhanced-priest-leather-vest",
+        "lifeSkill": "tail",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Leather Vest",
+        "nameTr": "Enhanced Priest Leather Vest",
+        "itemId": "enhanced-priest-leather-vest",
+        "iconUrl": "/assets/icons/items/enhanced-priest-leather-vest.webp",
+        "quality": "RARE",
+        "craftingExp": 4500,
+        "craftingTime": 75,
+        "craftingCost": 8000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Leather Vest (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-priest-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Leather Vest (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-priest-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-priest-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj78009net4k6db3h19r",
+        "recipeId": "enhanced-rogue-leather-jacket",
+        "lifeSkill": "tail",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Leather Jacket",
+        "nameTr": "Enhanced Rogue Leather Jacket",
+        "itemId": "enhanced-rogue-leather-jacket",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-leather-jacket.webp",
+        "quality": "RARE",
+        "craftingExp": 4500,
+        "craftingTime": 75,
+        "craftingCost": 8000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Leather Jacket (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-rogue-leather-jacket",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-jacket.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Leather Jacket (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-rogue-leather-jacket",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-leather-jacket.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj7q009oet4k2rdmue4i",
+        "recipeId": "enhanced-warrior-leather-vest",
+        "lifeSkill": "tail",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Leather Vest",
+        "nameTr": "Enhanced Warrior Leather Vest",
+        "itemId": "enhanced-warrior-leather-vest",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-leather-vest.webp",
+        "quality": "RARE",
+        "craftingExp": 4500,
+        "craftingTime": 75,
+        "craftingCost": 8000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Leather Vest (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-warrior-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Leather Vest (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-warrior-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj89009pet4kg5nsuint",
+        "recipeId": "enhanced-mage-heavy-leather-mantle",
+        "lifeSkill": "tail",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Mage Heavy Leather Mantle",
+        "nameTr": "Enhanced Mage Heavy Leather Mantle",
+        "itemId": "enhanced-mage-heavy-leather-mantle",
+        "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-mantle.webp",
+        "quality": "RARE",
+        "craftingExp": 6000,
+        "craftingTime": 90,
+        "craftingCost": 9600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Mage Heavy Leather Mantle (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-mage-heavy-leather-mantle",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-mantle.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Mage Heavy Leather Mantle (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-mage-heavy-leather-mantle",
+            "iconUrl": "/assets/icons/items/enhanced-mage-heavy-leather-mantle.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj8r009qet4kl3rkr18y",
+        "recipeId": "enhanced-priest-heavy-leather-vest",
+        "lifeSkill": "tail",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Priest Heavy Leather Vest",
+        "nameTr": "Enhanced Priest Heavy Leather Vest",
+        "itemId": "enhanced-priest-heavy-leather-vest",
+        "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-vest.webp",
+        "quality": "RARE",
+        "craftingExp": 6000,
+        "craftingTime": 90,
+        "craftingCost": 9600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Priest Heavy Leather Vest (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-priest-heavy-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Priest Heavy Leather Vest (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-priest-heavy-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-priest-heavy-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj99009ret4kft32gd7g",
+        "recipeId": "enhanced-rogue-steel-vest",
+        "lifeSkill": "tail",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Rogue Steel Vest",
+        "nameTr": "Enhanced Rogue Steel Vest",
+        "itemId": "enhanced-rogue-steel-vest",
+        "iconUrl": "/assets/icons/items/enhanced-rogue-steel-vest.webp",
+        "quality": "RARE",
+        "craftingExp": 6000,
+        "craftingTime": 90,
+        "craftingCost": 9600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Rogue Steel Vest (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-rogue-steel-vest",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-steel-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Rogue Steel Vest (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-rogue-steel-vest",
+            "iconUrl": "/assets/icons/items/enhanced-rogue-steel-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rj9s009set4ku4yvaf3l",
+        "recipeId": "enhanced-warrior-heavy-leather-vest",
+        "lifeSkill": "tail",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Enhanced Warrior Heavy Leather Vest",
+        "nameTr": "Enhanced Warrior Heavy Leather Vest",
+        "itemId": "enhanced-warrior-heavy-leather-vest",
+        "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-vest.webp",
+        "quality": "RARE",
+        "craftingExp": 6000,
+        "craftingTime": 90,
+        "craftingCost": 9600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 60,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Tiger)",
+            "itemId": "tanned-leather-tiger",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Iron Plate",
+            "itemId": "iron-plate",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/iron-plate.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Enhanced Warrior Heavy Leather Vest (+3)",
+            "chance": 0.2,
+            "itemId": "enhanced-warrior-heavy-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Enhanced Warrior Heavy Leather Vest (+3)",
+            "chance": 0.6,
+            "itemId": "enhanced-warrior-heavy-leather-vest",
+            "iconUrl": "/assets/icons/items/enhanced-warrior-heavy-leather-vest.webp",
+            "quality": "RARE",
+            "quantity": 1,
+            "runeSlotUnlocked": true
+          },
+          {
+            "name": "Scrap Fabric",
+            "chance": 0.2,
+            "itemId": "scrap-fabric",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rjab009tet4kudxtln60",
+        "recipeId": "material-bag",
+        "lifeSkill": "tail",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Material Bag",
+        "nameTr": "Material Bag",
+        "itemId": "material-bag",
+        "iconUrl": "/assets/icons/items/material-bag.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 120,
+        "craftingCost": 10000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 120,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Scrap Fabric",
+            "itemId": "scrap-fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+            "quality": null,
+            "quantity": 30,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rjat009uet4kyoea2t9y",
+        "recipeId": "fisherman-shoulder",
+        "lifeSkill": "tail",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Fisherman Shoulder",
+        "nameTr": "Fisherman Shoulder",
+        "itemId": "fisherman-shoulder-epic",
+        "iconUrl": "/assets/icons/items/fisherman-shoulder-epic.webp",
+        "quality": "EPIC",
+        "craftingExp": 7200,
+        "craftingTime": 180,
+        "craftingCost": 15000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Mammoth Leather",
+            "itemId": "tanned-mammoth-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-mammoth-leather.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Rhino Leather",
+            "itemId": "tanned-rhino-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-rhino-leather.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Craft coin",
+            "chance": 0.6,
+            "itemId": "craft-coin",
+            "iconUrl": "/assets/icons/items/craft-coin.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fisherman Shoulder (Epic)",
+            "chance": 0.23,
+            "itemId": "fisherman-shoulder-epic",
+            "iconUrl": "/assets/icons/items/fisherman-shoulder-epic.webp",
+            "quality": "EPIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fisherman Shoulder (Unique)",
+            "chance": 0.1,
+            "itemId": "fisherman-shoulder-unique",
+            "iconUrl": "/assets/icons/items/fisherman-shoulder-unique.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fisherman Shoulder (Legendary)",
+            "chance": 0.05,
+            "itemId": "fisherman-shoulder-legendary",
+            "iconUrl": "/assets/icons/items/fisherman-shoulder-legendary.webp",
+            "quality": "LEGENDARY",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fisherman Shoulder (Mythic)",
+            "chance": 0.02,
+            "itemId": "fisherman-shoulder-mythic",
+            "iconUrl": "/assets/icons/items/fisherman-shoulder-mythic.webp",
+            "quality": "MYTHIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rjbb009vet4kead2u280",
+        "recipeId": "woodcutter-shoulder",
+        "lifeSkill": "tail",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Woodcutter Shoulder",
+        "nameTr": "Woodcutter Shoulder",
+        "itemId": "woodcutter-shoulder-epic",
+        "iconUrl": "/assets/icons/items/woodcutter-shoulder-epic.webp",
+        "quality": "EPIC",
+        "craftingExp": 8000,
+        "craftingTime": 180,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Mammoth Leather",
+            "itemId": "tanned-mammoth-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-mammoth-leather.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Rhino Leather",
+            "itemId": "tanned-rhino-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-rhino-leather.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Craft coin",
+            "chance": 0.6,
+            "itemId": "craft-coin",
+            "iconUrl": "/assets/icons/items/craft-coin.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Woodcutter Shoulder (Epic)",
+            "chance": 0.23,
+            "itemId": "woodcutter-shoulder-epic",
+            "iconUrl": "/assets/icons/items/woodcutter-shoulder-epic.webp",
+            "quality": "EPIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Woodcutter Shoulder (Unique)",
+            "chance": 0.1,
+            "itemId": "woodcutter-shoulder-unique",
+            "iconUrl": "/assets/icons/items/woodcutter-shoulder-unique.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Woodcutter Shoulder (Legendary)",
+            "chance": 0.05,
+            "itemId": "woodcutter-shoulder-legendary",
+            "iconUrl": "/assets/icons/items/woodcutter-shoulder-legendary.webp",
+            "quality": "LEGENDARY",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Woodcutter Shoulder (Mythic)",
+            "chance": 0.02,
+            "itemId": "woodcutter-shoulder-mythic",
+            "iconUrl": "/assets/icons/items/woodcutter-shoulder-mythic.webp",
+            "quality": "MYTHIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rjbv009wet4kjsu4ek9t",
+        "recipeId": "miner-shoulder",
+        "lifeSkill": "tail",
+        "level": 44,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 44,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Miner Shoulder",
+        "nameTr": "Miner Shoulder",
+        "itemId": "miner-shoulder-epic",
+        "iconUrl": "/assets/icons/items/miner-shoulder-epic.webp",
+        "quality": "EPIC",
+        "craftingExp": 8400,
+        "craftingTime": 180,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Mammoth Leather",
+            "itemId": "tanned-mammoth-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-mammoth-leather.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Rhino Leather",
+            "itemId": "tanned-rhino-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-rhino-leather.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Craft coin",
+            "chance": 0.6,
+            "itemId": "craft-coin",
+            "iconUrl": "/assets/icons/items/craft-coin.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Miner Shoulder (Epic)",
+            "chance": 0.23,
+            "itemId": "miner-shoulder-epic",
+            "iconUrl": "/assets/icons/items/miner-shoulder-epic.webp",
+            "quality": "EPIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Miner Shoulder (Unique)",
+            "chance": 0.1,
+            "itemId": "miner-shoulder-unique",
+            "iconUrl": "/assets/icons/items/miner-shoulder-unique.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Miner Shoulder (Legendary)",
+            "chance": 0.05,
+            "itemId": "miner-shoulder-legendary",
+            "iconUrl": "/assets/icons/items/miner-shoulder-legendary.webp",
+            "quality": "LEGENDARY",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Miner Shoulder (Mythic)",
+            "chance": 0.02,
+            "itemId": "miner-shoulder-mythic",
+            "iconUrl": "/assets/icons/items/miner-shoulder-mythic.webp",
+            "quality": "MYTHIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rjcf009xet4k5zwevke7",
+        "recipeId": "quarrier-shoulder",
+        "lifeSkill": "tail",
+        "level": 46,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 46,
+            "skill": "skinning"
+          }
+        ],
+        "nameEn": "Quarrier Shoulder",
+        "nameTr": "Quarrier Shoulder",
+        "itemId": "quarrier-shoulder-epic",
+        "iconUrl": "/assets/icons/items/quarrier-shoulder-epic.webp",
+        "quality": "EPIC",
+        "craftingExp": 8400,
+        "craftingTime": 180,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Mammoth Leather",
+            "itemId": "tanned-mammoth-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-mammoth-leather.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Rhino Leather",
+            "itemId": "tanned-rhino-leather",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-rhino-leather.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tanned Leather (Bear)",
+            "itemId": "tanned-leather-bear",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Fabric",
+            "itemId": "fabric",
+            "source": "Tailoring",
+            "iconUrl": "/assets/icons/items/fabric.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Craft coin",
+            "chance": 0.6,
+            "itemId": "craft-coin",
+            "iconUrl": "/assets/icons/items/craft-coin.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Quarrier Shoulder (Epic)",
+            "chance": 0.23,
+            "itemId": "quarrier-shoulder-epic",
+            "iconUrl": "/assets/icons/items/quarrier-shoulder-epic.webp",
+            "quality": "EPIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Quarrier Shoulder (Unique)",
+            "chance": 0.1,
+            "itemId": "quarrier-shoulder-unique",
+            "iconUrl": "/assets/icons/items/quarrier-shoulder-unique.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Quarrier Shoulder (Legendary)",
+            "chance": 0.05,
+            "itemId": "quarrier-shoulder-legendary",
+            "iconUrl": "/assets/icons/items/quarrier-shoulder-legendary.webp",
+            "quality": "LEGENDARY",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Quarrier Shoulder (Mythic)",
+            "chance": 0.02,
+            "itemId": "quarrier-shoulder-mythic",
+            "iconUrl": "/assets/icons/items/quarrier-shoulder-mythic.webp",
+            "quality": "MYTHIC",
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          }
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudqrc00ucetawfdlc6yx6",
+        "itemId": "cotton",
+        "nameTr": "Cotton",
+        "nameEn": "Cotton",
+        "category": "material",
+        "subCategory": "tailoring",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cotton.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00udetawldch1vwg",
+        "itemId": "cotton-fiber",
+        "nameTr": "Cotton Fiber",
+        "nameEn": "Cotton Fiber",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cotton-fiber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00ueetawesbttn33",
+        "itemId": "cotton-yarn",
+        "nameTr": "Cotton Yarn",
+        "nameEn": "Cotton Yarn",
+        "category": "material",
+        "subCategory": "tailoring",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cotton-yarn.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00ufetawz6qgsu31",
+        "itemId": "fabric",
+        "nameTr": "Fabric",
+        "nameEn": "Fabric",
+        "category": "material",
+        "subCategory": "tailoring",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/fabric.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jvetawlx90y7uu",
+        "itemId": "iron-plate",
+        "nameTr": "Iron Plate",
+        "nameEn": "Iron Plate",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-plate.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "armor_smithing",
+            "leatherworking",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600l3etaw09g45c98",
+        "itemId": "scrap-fabric",
+        "nameTr": "Scrap Fabric",
+        "nameEn": "Scrap Fabric",
+        "category": "material",
+        "subCategory": "tailoring",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/scrap-fabric.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "tailoring",
+            "armor_smithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600keetawexyzk052",
+        "itemId": "tanned-leather-bear",
+        "nameTr": "Tanned Leather (Bear)",
+        "nameEn": "Tanned Leather (Bear)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-bear.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500juetawz8xgcrpg",
+        "itemId": "tanned-leather-boar",
+        "nameTr": "Tanned Leather (Boar)",
+        "nameEn": "Tanned Leather (Boar)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-boar.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kpetawe1bw6u0f",
+        "itemId": "tanned-leather-elephant",
+        "nameTr": "Tanned Leather (Elephant)",
+        "nameEn": "Tanned Leather (Elephant)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kfetaw0ltmyvdf",
+        "itemId": "tanned-leather-leopard",
+        "nameTr": "Tanned Leather (Leopard)",
+        "nameEn": "Tanned Leather (Leopard)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jjetawvhyz3pps",
+        "itemId": "tanned-leather-stag",
+        "nameTr": "Tanned Leather (Stag)",
+        "nameEn": "Tanned Leather (Stag)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-stag.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500k4etaw6ylx0tod",
+        "itemId": "tanned-leather-tiger",
+        "nameTr": "Tanned Leather (Tiger)",
+        "nameEn": "Tanned Leather (Tiger)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-tiger.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500k5etawrrcnljsp",
+        "itemId": "tanned-leather-wolf",
+        "nameTr": "Tanned Leather (Wolf)",
+        "nameEn": "Tanned Leather (Wolf)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jketaw3pl2kboo",
+        "itemId": "tanned-leather-zebra",
+        "nameTr": "Tanned Leather (Zebra)",
+        "nameEn": "Tanned Leather (Zebra)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600l1etaw93w4zj9e",
+        "itemId": "tanned-mammoth-leather",
+        "nameTr": "Tanned Mammoth Leather",
+        "nameEn": "Tanned Mammoth Leather",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-mammoth-leather.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kzetawp1uq3ren",
+        "itemId": "tanned-rhino-leather",
+        "nameTr": "Tanned Rhino Leather",
+        "nameEn": "Tanned Rhino Leather",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-rhino-leather.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "tailoring"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

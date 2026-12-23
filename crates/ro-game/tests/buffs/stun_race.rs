@@ -71,6 +71,39 @@ fn a_swing_of_a_player_stunned_earlier_in_the_pass_lands_nothing() {
     assert_eq!(b.unit().combat.last_basic_hit_at, None, "and uses no slot");
 }
 
+/// K282: a blinded player makes no basic attack: a swing judged before a blind of the same pass lands nothing
+/// and uses no slot, as a stunned player's.
+#[test]
+fn a_swing_of_a_player_blinded_earlier_in_the_pass_lands_nothing() {
+    let monster = |b: &Buffs| b.w.unit(UnitRef::Npc(b.w.npc)).health;
+    let mut b = Buffs::new();
+    let before = monster(&b);
+    let blind = Effect::ApplyBuff {
+        to: b.me(),
+        buff: ro_game::buff::Buff {
+            magic: MagicId(1),
+            kind: BuffType::BLIND,
+            ends_at: b.w.clock.now() + std::time::Duration::from_secs(2),
+            caster: UnitRef::Npc(b.w.npc),
+            applied: ro_game::buff::AppliedAmounts::default(),
+            debuff: true,
+            speed_percent: 100,
+        },
+    };
+    let request = swing(&b);
+    b.w.apply(vec![blind, request]);
+    assert!(
+        b.unit().is_blinded(b.w.clock.now()),
+        "vacuum guard: blinded first"
+    );
+    assert_eq!(
+        monster(&b),
+        before,
+        "the blinded player's swing lands nothing"
+    );
+    assert_eq!(b.unit().combat.last_basic_hit_at, None, "and uses no slot");
+}
+
 /// The MP the test landing charges: the test Shelter is free (`crate::skills`), so the landing is
 /// given a cost and a cooldown, which the refusal must leave untouched.
 const MANA: i32 = 10;

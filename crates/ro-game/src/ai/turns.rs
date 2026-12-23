@@ -121,7 +121,8 @@ pub(super) fn step(
     if profile.casts.is_empty() {
         return out;
     }
-    if npc.unit.is_frozen(now) {
+    // A blind stops the turns' casts as a lock does (K281); a due row stays due.
+    if npc.unit.is_frozen(now) || npc.unit.is_blinded(now) {
         memory.casting = None;
         return out;
     }
@@ -319,8 +320,8 @@ fn castable<'v>(view: &AiView<'v>, magic: MagicId) -> Option<&'v MagicDef> {
 }
 
 /// The skill that lands instead of the hit of a swing at a target `distance_cm` away, if one does: one
-/// roll of the swing, of which each skill the monster can cast now takes its share. A monster without one
-/// draws nothing.
+/// roll of the swing, of which each skill the monster can cast now takes its share. A monster without one,
+/// and a blinded one (K281; it does not swing either, K282), draws nothing.
 pub(super) fn swing_skill(
     npc: &Npc,
     combat: &NpcCombat<'_>,
@@ -330,6 +331,9 @@ pub(super) fn swing_skill(
     rng: &mut impl rand::Rng,
     now: Instant,
 ) -> Option<MagicId> {
+    if npc.unit.is_blinded(now) {
+        return None;
+    }
     let ready = |skill: &&SwingSkill| {
         let cooled = npc.unit.combat.cooldowns.until(skill.magic, now).is_none();
         cooled

@@ -1,0 +1,1195 @@
+{
+  "skill": {
+    "slug": "carpentry",
+    "name": "Carpentry",
+    "category": "crafting",
+    "crafterKey": "carp",
+    "materialKey": "carpentry",
+    "accent": "#d97706",
+    "iconKey": "axe",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Kütükleri kereste ve ahşap parçalara işleyip yay, asa ve klan yapı malzemeleri üreten marangozluk.",
+      "en": "Process logs into planks and timber components for bows, staves, and structures."
+    },
+    "relatedSlugs": [
+      "woodcutting",
+      "blacksmithing",
+      "weapon-crafting"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5rg6y0037et4kv17xxt3i",
+        "recipeId": "charcoal-lv1",
+        "lifeSkill": "carp",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Charcoal",
+        "nameTr": "Charcoal",
+        "itemId": "charcoal",
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "quality": null,
+        "craftingExp": 12,
+        "craftingTime": 2,
+        "craftingCost": 6,
+        "craftingQuantity": 2,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Oak Timber",
+            "itemId": "oak-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/oak-timber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg6j0036et4kptj677de",
+        "recipeId": "oak-plank",
+        "lifeSkill": "carp",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Oak Plank",
+        "nameTr": "Oak Plank",
+        "itemId": "oak-plank",
+        "iconUrl": "/assets/icons/items/oak-plank.webp",
+        "quality": null,
+        "craftingExp": 32,
+        "craftingTime": 2,
+        "craftingCost": 16,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Oak Timber",
+            "itemId": "oak-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/oak-timber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg630035et4kyuw6pt4w",
+        "recipeId": "oak-timber",
+        "lifeSkill": "carp",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Oak Timber",
+        "nameTr": "Oak Timber",
+        "itemId": "oak-timber",
+        "iconUrl": "/assets/icons/items/oak-timber.webp",
+        "quality": null,
+        "craftingExp": 16,
+        "craftingTime": 2,
+        "craftingCost": 8,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Oak Wood",
+            "itemId": "oak-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/oak-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg8o003bet4k2e7ccsig",
+        "recipeId": "charcoal-lv10",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Charcoal",
+        "nameTr": "Charcoal",
+        "itemId": "charcoal",
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "quality": null,
+        "craftingExp": 32,
+        "craftingTime": 3,
+        "craftingCost": 16,
+        "craftingQuantity": 4,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Pine Timber",
+            "itemId": "pine-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/pine-timber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg89003aet4k5pjc1cqo",
+        "recipeId": "holy-tree-lumber",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Holy Tree Lumber",
+        "nameTr": "Holy Tree Lumber",
+        "itemId": "holy-tree-lumber",
+        "iconUrl": "/assets/icons/items/holy-tree-lumber.webp",
+        "quality": null,
+        "craftingExp": 3600,
+        "craftingTime": 12,
+        "craftingCost": 720,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holywood",
+            "itemId": "holywood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/holywood.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg7t0039et4kl27cm72g",
+        "recipeId": "pine-plank",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Pine Plank",
+        "nameTr": "Pine Plank",
+        "itemId": "pine-plank",
+        "iconUrl": "/assets/icons/items/pine-plank.webp",
+        "quality": null,
+        "craftingExp": 96,
+        "craftingTime": 3,
+        "craftingCost": 48,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Pine Timber",
+            "itemId": "pine-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/pine-timber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg7d0038et4k4ecxvqey",
+        "recipeId": "pine-timber",
+        "lifeSkill": "carp",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Pine Timber",
+        "nameTr": "Pine Timber",
+        "itemId": "pine-timber",
+        "iconUrl": "/assets/icons/items/pine-timber.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 3,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Pine Wood",
+            "itemId": "pine-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/pine-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg9i003det4kmo2mruud",
+        "recipeId": "aspen-plank",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Aspen Plank",
+        "nameTr": "Aspen Plank",
+        "itemId": "aspen-plank",
+        "iconUrl": "/assets/icons/items/aspen-plank.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 4,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aspen Timber",
+            "itemId": "aspen-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/aspen-timber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg93003cet4k6f66rzse",
+        "recipeId": "aspen-timber",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Aspen Timber",
+        "nameTr": "Aspen Timber",
+        "itemId": "aspen-timber",
+        "iconUrl": "/assets/icons/items/aspen-timber.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aspen Wood",
+            "itemId": "aspen-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aspen-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgac003fet4kfinukw97",
+        "recipeId": "charcoal-lv20",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Charcoal",
+        "nameTr": "Charcoal",
+        "itemId": "charcoal",
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "quality": null,
+        "craftingExp": 80,
+        "craftingTime": 4,
+        "craftingCost": 40,
+        "craftingQuantity": 6,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Aspen Timber",
+            "itemId": "aspen-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/aspen-timber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg9x003eet4k2dou3nyl",
+        "recipeId": "firefly-lumber",
+        "lifeSkill": "carp",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Firefly Lumber",
+        "nameTr": "Firefly Lumber",
+        "itemId": "firefly-lumber",
+        "iconUrl": "/assets/icons/items/firefly-lumber.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 16,
+        "craftingCost": 960,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Firefly Wood",
+            "itemId": "firefly-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/firefly-wood.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgb9003het4kx75b41bl",
+        "recipeId": "birch-plank",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Birch Plank",
+        "nameTr": "Birch Plank",
+        "itemId": "birch-plank",
+        "iconUrl": "/assets/icons/items/birch-plank.webp",
+        "quality": null,
+        "craftingExp": 720,
+        "craftingTime": 5,
+        "craftingCost": 480,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Birch Timber",
+            "itemId": "birch-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/birch-timber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgat003get4k2aje736g",
+        "recipeId": "birch-timber",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Birch Timber",
+        "nameTr": "Birch Timber",
+        "itemId": "birch-timber",
+        "iconUrl": "/assets/icons/items/birch-timber.webp",
+        "quality": null,
+        "craftingExp": 120,
+        "craftingTime": 4,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Birch Wood",
+            "itemId": "birch-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/birch-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgc6003jet4k5o9zktup",
+        "recipeId": "charcoal-lv30",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Charcoal",
+        "nameTr": "Charcoal",
+        "itemId": "charcoal",
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 5,
+        "craftingCost": 120,
+        "craftingQuantity": 8,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Birch Timber",
+            "itemId": "birch-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/birch-timber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgbr003iet4k5mhcmbsc",
+        "recipeId": "soulsage-lumber",
+        "lifeSkill": "carp",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Soulsage Lumber",
+        "nameTr": "Soulsage Lumber",
+        "itemId": "soulsage-lumber",
+        "iconUrl": "/assets/icons/items/soulsage-lumber.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 20,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Soulsage",
+            "itemId": "soulsage",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/soulsage.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgdw003net4kho6da581",
+        "recipeId": "charcoal-lv40",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Charcoal",
+        "nameTr": "Charcoal",
+        "itemId": "charcoal",
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "quality": null,
+        "craftingExp": 360,
+        "craftingTime": 6,
+        "craftingCost": 180,
+        "craftingQuantity": 10,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "GoldenRain Timber",
+            "itemId": "goldenrain-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/goldenrain-timber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgdh003met4koz524x4w",
+        "recipeId": "dreamwood-lumber",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "Dreamwood Lumber",
+        "nameTr": "Dreamwood Lumber",
+        "itemId": "dreamwood-lumber",
+        "iconUrl": "/assets/icons/items/dreamwood-lumber.webp",
+        "quality": null,
+        "craftingExp": 9600,
+        "craftingTime": 24,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Dreamwood",
+            "itemId": "dreamwood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/dreamwood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgd2003let4kar5vyn5x",
+        "recipeId": "goldenrain-plank",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "GoldenRain Plank",
+        "nameTr": "GoldenRain Plank",
+        "itemId": "goldenrain-plank",
+        "iconUrl": "/assets/icons/items/goldenrain-plank.webp",
+        "quality": null,
+        "craftingExp": 1440,
+        "craftingTime": 6,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "GoldenRain Timber",
+            "itemId": "goldenrain-timber",
+            "source": "Carpentry",
+            "iconUrl": "/assets/icons/items/goldenrain-timber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgcm003ket4kn7x679gp",
+        "recipeId": "goldenrain-timber",
+        "lifeSkill": "carp",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "woodcutting"
+          }
+        ],
+        "nameEn": "GoldenRain Timber",
+        "nameTr": "GoldenRain Timber",
+        "itemId": "goldenrain-timber",
+        "iconUrl": "/assets/icons/items/goldenrain-timber.webp",
+        "quality": null,
+        "craftingExp": 720,
+        "craftingTime": 6,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "GoldenRain Wood",
+            "itemId": "goldenrain-wood",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudql700lxetaw2rxabqak",
+        "itemId": "aspen-plank",
+        "nameTr": "Aspen Plank",
+        "nameEn": "Aspen Plank",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/aspen-plank.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lvetawuivmnfrf",
+        "itemId": "aspen-timber",
+        "nameTr": "Aspen Timber",
+        "nameEn": "Aspen Timber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/aspen-timber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lwetawa939yh71",
+        "itemId": "aspen-wood",
+        "nameTr": "Aspen Wood",
+        "nameEn": "Aspen Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/aspen-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700m2etawzjk9anca",
+        "itemId": "birch-plank",
+        "nameTr": "Birch Plank",
+        "nameEn": "Birch Plank",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/birch-plank.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700m0etawkkvbxvs1",
+        "itemId": "birch-timber",
+        "nameTr": "Birch Timber",
+        "nameEn": "Birch Timber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/birch-timber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700m1etawpyg9riet",
+        "itemId": "birch-wood",
+        "nameTr": "Birch Wood",
+        "nameEn": "Birch Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/birch-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600l6etaw0mnj2a70",
+        "itemId": "charcoal",
+        "nameTr": "Charcoal",
+        "nameEn": "Charcoal",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/charcoal.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600m9etawbc4su5jt",
+        "itemId": "dreamwood",
+        "nameTr": "Dreamwood",
+        "nameEn": "Dreamwood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/dreamwood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lyetawr2v0i2b1",
+        "itemId": "firefly-lumber",
+        "nameTr": "Firefly Lumber",
+        "nameEn": "Firefly Lumber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/firefly-lumber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lzetaw9w9pjzo2",
+        "itemId": "firefly-wood",
+        "nameTr": "Firefly Wood",
+        "nameEn": "Firefly Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/firefly-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m7etawvh9a78n6",
+        "itemId": "goldenrain-plank",
+        "nameTr": "GoldenRain Plank",
+        "nameEn": "GoldenRain Plank",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/goldenrain-plank.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m5etawv8aslwb1",
+        "itemId": "goldenrain-timber",
+        "nameTr": "GoldenRain Timber",
+        "nameEn": "GoldenRain Timber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/goldenrain-timber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m6etawoh7icf9j",
+        "itemId": "goldenrain-wood",
+        "nameTr": "GoldenRain Wood",
+        "nameEn": "GoldenRain Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/goldenrain-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700ltetawsgeokupx",
+        "itemId": "holy-tree-lumber",
+        "nameTr": "Holy Tree Lumber",
+        "nameEn": "Holy Tree Lumber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/holy-tree-lumber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700luetawld1g4xub",
+        "itemId": "holywood",
+        "nameTr": "Holywood",
+        "nameEn": "Holywood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/holywood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lpetawxet81i1m",
+        "itemId": "oak-plank",
+        "nameTr": "Oak Plank",
+        "nameEn": "Oak Plank",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/oak-plank.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lnetawdp5zg33n",
+        "itemId": "oak-timber",
+        "nameTr": "Oak Timber",
+        "nameEn": "Oak Timber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/oak-timber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700loetawoo9pjkk5",
+        "itemId": "oak-wood",
+        "nameTr": "Oak Wood",
+        "nameEn": "Oak Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/oak-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lsetaw5uorixmo",
+        "itemId": "pine-plank",
+        "nameTr": "Pine Plank",
+        "nameEn": "Pine Plank",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pine-plank.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lqetawyyxfkk58",
+        "itemId": "pine-timber",
+        "nameTr": "Pine Timber",
+        "nameEn": "Pine Timber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pine-timber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lretawlzk2djsi",
+        "itemId": "pine-wood",
+        "nameTr": "Pine Wood",
+        "nameEn": "Pine Wood",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pine-wood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql800m4etawuprbpytm",
+        "itemId": "soulsage",
+        "nameTr": "Soulsage",
+        "nameEn": "Soulsage",
+        "category": "material",
+        "subCategory": "woodcutting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/soulsage.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "woodcutting",
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700m3etawc5qtxi62",
+        "itemId": "soulsage-lumber",
+        "nameTr": "Soulsage Lumber",
+        "nameEn": "Soulsage Lumber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/soulsage-lumber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "carpentry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600m8etaw86egfrkv",
+        "itemId": "dreamwood-lumber",
+        "nameTr": "Dreamwood Lumber",
+        "nameEn": "Dreamwood Lumber",
+        "category": "material",
+        "subCategory": "carpentry",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/dreamwood-lumber.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "setGroup": null,
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

@@ -84,12 +84,15 @@ async fn exec(pool: &PgPool, sql: &str) {
 }
 
 /// A `content.class_coefficient` row of class 106 (all factors 1) and a `content.class_start` row of
-/// race 8 that starts in `zone`.
+/// race 8 that starts in `zone`. The row makes the Karus warrior creatable, so the loader checks that
+/// pair's start items; the K284 seed's items (content 0179) are not in this content without an import,
+/// so the pair's seeded item rows are removed.
 fn warrior_start_sql(zone: i32) -> String {
     format!(
         "INSERT INTO content.class_coefficient VALUES (106, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1); \
          INSERT INTO content.class_start VALUES (8, 1, 0, 106, 70, 70, 60, 50, 40, 10, 'observed', 41, 21, \
-         'observed', {zone}, -103610.45, -2891.3936, -56.871857, 0, 1880.2515);"
+         'observed', {zone}, -103610.45, -2891.3936, -56.871857, 0, 1880.2515); \
+         DELETE FROM content.character_new_item WHERE nation = 1 AND character_class = 0;"
     )
 }
 

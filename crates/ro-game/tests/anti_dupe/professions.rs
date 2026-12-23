@@ -11,6 +11,7 @@ use std::time::Duration;
 use proptest::collection::vec;
 use proptest::prelude::*;
 use ro_db::CharacterRepo;
+use ro_game::instance::LeaveReason;
 use ro_game::item::service::ServiceRpc;
 use ro_protocol::FString;
 use ro_protocol::enums::CraftSytemType;
@@ -22,7 +23,7 @@ use super::common;
 use super::services::End;
 use super::sim::{
     AntiDupeSim, At, BAIT, COOLING_RECIPE, CRAFT_RECIPE, CRAFT_XP, DISMANTLE_RULE, FISH, FISH_AREA,
-    GEM, ORB, ROD, SERVICE_PRICE, SWORD, Start, Stats, inv, ready,
+    Fault, GEM, ORB, ROD, SERVICE_PRICE, SWORD, Start, Stats, inv, ready,
 };
 use super::{Op, add, fault, faults_fired, leave, run, runner};
 
@@ -250,6 +251,112 @@ fn professions_never_duplicate_under_faults() {
     assert!(stats.service_while_pending >= 100, "{stats:?}");
     assert!(stats.handovers > 0, "{stats:?}");
     assert!(*learned.borrow() >= 50, "{learned:?}");
+}
+
+/// The pieces of `item` the database holds for the character.
+fn stored_of(sim: &AntiDupeSim, item: ItemId) -> u32 {
+    let (_, items) = sim.stored(0);
+    let of = items.iter().filter(|(_, held, _)| *held == item);
+    of.map(|(_, _, n)| *n).sum()
+}
+
+/// A logout asked with nothing pending, between two ticks, while the angler's pull is due: the tick
+/// applies the leave before it reads the angler's clock, so no catch starts beside the leave, and the
+/// database after the leave holds the memory the player left (the clean-leave check of
+/// `AntiDupeSim::settle`). The twin run without the leave proves that the pull was due in that tick.
+#[test]
+fn a_logout_asked_while_the_pull_is_due_starts_no_catch() {
+    for leaves in [false, true] {
+        let mut sim = angler();
+        sim.service(0, fish());
+        // The bite.
+        sim.advance(BITE);
+        assert_eq!(
+            sim.player(0).unwrap().inventory.get(inv(5)).unwrap().amount,
+            29,
+            "vacuum guard: the bite took a bait"
+        );
+        // The pull is due at the next tick.
+        sim.clock.advance(BITE);
+        if leaves {
+            sim.leave(0, LeaveReason::Logout, 0);
+        }
+        sim.step();
+        if !leaves {
+            assert!(
+                sim.player(0).unwrap().has_pending_txn(),
+                "vacuum guard: the catch's Exchange started in this tick"
+            );
+        }
+        sim.settle();
+        let stats = &sim.stub.stats;
+        if leaves {
+            assert_eq!(
+                stats.clean_leaves, 1,
+                "the clean leave was checked: {stats:?}"
+            );
+            assert_eq!(stats.fish_caught, 0, "{stats:?}");
+            assert_eq!(stored_of(&sim, FISH), 0);
+            assert_eq!(stored_of(&sim, BAIT), 29);
+        } else {
+            assert_eq!(stats.fish_caught, 1, "{stats:?}");
+        }
+    }
+}
+
+/// The case Phase 5's run of `professions_never_duplicate_under_faults` shrank to (2026-12-23), with the
+/// commit of the first catch (job 2) four ticks late. Before the fix the late commit settled after the
+/// fishing pass, so the second pull fell due one tick later, in the tick that read the logout, and its
+/// catch reached the database after a leave asked with nothing pending. Now the commit settles before the
+/// pass of its tick, the second catch starts in the last bite's tick, and the logout is asked beside it
+/// and waits for its commit (the handover barrier): both catches are stored and memory agrees.
+#[test]
+fn the_shrunk_case_of_a_catch_beside_a_logout_stays_whole() {
+    let mut sim = angler();
+    sim.faults([None, Some(Fault::Delay { ticks: 4 })]);
+    let craft = Step::Craft {
+        recipe: CRAFT_RECIPE,
+    };
+    let steps = [
+        Step::Core(Op::Move {
+            who: 0,
+            from: 2,
+            to: 0,
+        }),
+        Step::Fish,
+        Step::Bite,
+        Step::Bite,
+        craft.clone(),
+        Step::Bite,
+        Step::Core(Op::Move {
+            who: 0,
+            from: 0,
+            to: 0,
+        }),
+        craft,
+        Step::Bite,
+        Step::Core(Op::Leave {
+            who: 0,
+            reason: LeaveReason::Logout,
+            to: 0,
+        }),
+    ];
+    for step in steps {
+        run_step(&mut sim, step);
+    }
+    sim.settle();
+    let stats = &sim.stub.stats;
+    // Vacuum guards (R-TEST-3): the delay fired, both catches committed, the logout waited for the
+    // second and the character entered again.
+    assert_eq!(stats.delayed, 1, "{stats:?}");
+    assert_eq!(stats.fish_caught, 2, "{stats:?}");
+    assert_eq!(
+        stats.clean_leaves, 0,
+        "the logout waited for the catch: {stats:?}"
+    );
+    assert_eq!(stats.handovers, 1, "{stats:?}");
+    assert_eq!(stored_of(&sim, FISH), 2);
+    assert_eq!(stored_of(&sim, BAIT), 28);
 }
 
 /// The pieces held, whatever their slot.

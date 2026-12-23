@@ -64,7 +64,7 @@ No other index: content is loaded completely at boot (spec 11.4).
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Meaning of `actor_type` (1 = portals and whirlwinds). | nothing in Phase 0 | observation (K33) |
+| 1 | Meaning of `actor_type` (1 = portals and whirlwinds). Since SK-1 (`docs/phase-4/re-sk1-skill-actors.md`: 1 = gate, teleport, knockback by the blueprint names) the server loads `action_id` and `actor_type` (`ro_content::SkillActorDef`): a placed skill of `actor_type` 1 aimed at a point and without an effect skill is a gate (`magic::type18::placement`); the blueprint path is the client's and is not loaded. | nothing | observation (K33) |
 
 ## 6. Verification
 

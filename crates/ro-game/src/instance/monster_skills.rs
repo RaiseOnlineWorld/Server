@@ -55,7 +55,8 @@ impl Instance {
         let Some(npc) = self.npcs.get_mut(key) else {
             return;
         };
-        if !npc.is_alive() || !target_ok || npc.unit.is_frozen(now) {
+        // A blind of the same pass stops the skill too (K281); the AI draws none while it holds.
+        if !npc.is_alive() || !target_ok || npc.unit.is_frozen(now) || npc.unit.is_blinded(now) {
             return;
         }
         let montages = self

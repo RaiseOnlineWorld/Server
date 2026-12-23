@@ -355,14 +355,39 @@ fn lock(w: &mut World, npc: NpcKey, kind: BuffType, duration: Duration) {
     }]);
 }
 
-/// A stun or a sleep breaks a shown cast, as a lost target and a death do.
+/// K281: a blinded monster starts no cast of its turns while the blind holds; the row stays due and fires once
+/// the blind is over.
+#[test]
+fn a_blind_holds_a_turn_until_it_ends() {
+    let row = AgreeTurn {
+        maximum_trigger_count: 1,
+        ..turn(AiAgreeModeAtack::CenterRegionSkill, AREA)
+    };
+    let (mut w, npc, home) = caster(vec![row]);
+    lock(&mut w, npc, BuffType::BLIND, secs(6));
+    assert!(w.npc(npc).unit.is_blinded(w.clock.now()), "vacuum guard");
+    w.add_player(1, east(home, 300.0));
+    assert!(
+        !w.run_until(secs(5), |w| w.npc(npc).memory.turns.casting.is_some()),
+        "no cast while blinded"
+    );
+    assert!(
+        w.run_until(secs(6), |w| w.npc(npc).memory.turns.casting.is_some()),
+        "the row fires after the blind"
+    );
+}
+
+/// A stun or a sleep breaks a shown cast, as a lost target and a death do; a blind too (K281).
 #[test]
 fn a_shown_cast_ends_with_a_lock_a_lost_target_or_a_death() {
     type Break = fn(&mut World, NpcKey, PlayerId);
-    let breaks: [(&str, Break); 5] = [
+    let breaks: [(&str, Break); 6] = [
         ("nothing", |_, _, _| {}),
         ("stun", |w, npc, _| {
             lock(w, npc, BuffType::STUN, Duration::from_millis(1500));
+        }),
+        ("blind", |w, npc, _| {
+            lock(w, npc, BuffType::BLIND, Duration::from_millis(1500));
         }),
         ("sleep", |w, npc, _| {
             lock(w, npc, BuffType::SLEEP, secs(4));

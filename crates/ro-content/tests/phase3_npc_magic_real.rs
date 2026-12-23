@@ -37,7 +37,7 @@ const DEATH_VALLEY: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
 const CASTLE_DEFENCE_WAR: &str = "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar";
 
 /// The tables the Task 14 loaders read, plus `item` and `event_calendar` for the spawn seed.
-const MAPPINGS: [&str; 28] = [
+const MAPPINGS: [&str; 29] = [
     "premium_type",
     "premium_exp",
     "npc_template",
@@ -58,6 +58,8 @@ const MAPPINGS: [&str; 28] = [
     "magic_type_8",
     "magic_type_9",
     "magic_type_18",
+    // The actor of a placed skill (SK-1).
+    "skill_actor",
     "magic_trigger",
     "skill_tree_page",
     "skill_tree_page_skill",
@@ -218,8 +220,8 @@ async fn every_magic_type_loads() {
     let (_db, c) = content().await;
     // magic.md: 1891 skills; 4.3: the rows per type and the skills without their row.
     assert_eq!(c.counts().magic, 1891);
-    // 740 rows of the build and 13 copies (`content.magic_effect_row_copy`).
-    assert_eq!(c.magic.type4_row_count(), 753);
+    // 740 rows of the build and 15 copies (`content.magic_effect_row_copy`; 2 of content/0180, SK-1).
+    assert_eq!(c.magic.type4_row_count(), 755);
     let mut first: BTreeMap<u8, usize> = BTreeMap::new();
     let mut second: BTreeMap<u8, usize> = BTreeMap::new();
     for def in c.magic.defs() {
@@ -237,7 +239,7 @@ async fn every_magic_type_loads() {
             (1, 274),
             (2, 82),
             (3, 610),
-            (4, 497),
+            (4, 499),
             (5, 24),
             (7, 18),
             (8, 33),
@@ -248,9 +250,9 @@ async fn every_magic_type_loads() {
     assert_eq!(second, BTreeMap::from([(3, 46), (4, 105), (9, 2)]));
     let missing = c.magic.missing_effect_rows();
     let in_slot = |slot: EffectSlot| missing.iter().filter(|m| m.slot == slot).count();
-    // 40 first rows (44 in the build, 4 copied) and 2 second rows (15 in the build, 13 copied) are missing,
+    // 38 first rows (44 in the build, 6 copied) and 2 second rows (15 in the build, 13 copied) are missing,
     // plus the two skills of type 25.
-    assert_eq!(in_slot(EffectSlot::First), 40);
+    assert_eq!(in_slot(EffectSlot::First), 38);
     // `Thunderbolt` of the second job shoots with the row of the master job.
     for id in [30_160_113, 30_325_265] {
         let bolt = c.magic.get(MagicId(id)).unwrap();
@@ -650,4 +652,58 @@ async fn served_levels_report_their_boss_points() {
         );
     }
     assert!(bare.level(DEATH_VALLEY).unwrap().spawnable.is_empty());
+}
+
+#[tokio::test]
+async fn placed_skills_link_their_effect_skills() {
+    // SK-1 (`docs/phase-4/re-sk1-skill-actors.md`): the effect skill each placed skill's actor casts,
+    // by the name rule of `ro_content`'s `skill_actor.rs`, in both nations.
+    let (_db, c) = content().await;
+    let links = [
+        // Poisonous Mushroom → 300505.
+        (30_326_371, 29_951_238),
+        (30_161_091, 29_951_238),
+        // Fire Trail → 300510.
+        (30_162_737, 29_951_233),
+        (30_320_209, 29_951_233),
+        // Icy Trail → 300511.
+        (30_320_173, 29_951_232),
+        (30_154_893, 29_951_232),
+        // Freezing Aura → 210679.
+        (30_154_889, 30_320_168),
+        (30_320_169, 30_320_168),
+        // Vital Touch → 300508.
+        (30_157_052, 29_951_235),
+        (30_322_204, 29_951_235),
+        // Dispelling Aura → 300512.
+        (30_156_642, 29_951_295),
+        (30_322_306, 29_951_295),
+        // Shocking Footsteps → its `Actor Shocking Footsteps` (the plain number of its `action_id`).
+        (30_319_550, 29_979_086),
+        (30_161_950, 29_923_582),
+        (30_320_534, 29_924_566),
+        (30_154_870, 29_926_342),
+    ];
+    for (placed, effect) in links {
+        assert_eq!(
+            c.magic.actor_effect_of(MagicId(placed)),
+            Some(MagicId(effect)),
+            "{placed}"
+        );
+        // Every effect skill holds rows: the two Protean `Actor Shocking Footsteps` by content/0180.
+        assert!(
+            !c.magic.effect_rows_of(MagicId(effect)).is_empty(),
+            "{effect}"
+        );
+    }
+    let linked = c
+        .magic
+        .defs()
+        .filter(|d| c.magic.actor_effect_of(d.base.magic_id).is_some())
+        .count();
+    assert_eq!(linked, links.len(), "no other placed skill links one");
+    // `Healing Circle` links none; `Teleporting Portal`'s actor is a gate (`ActorType` 1).
+    assert_eq!(c.magic.actor_effect_of(MagicId(30_156_643)), None);
+    assert_eq!(c.magic.skill_actor(110_773).map(|a| a.actor_type), Some(1));
+    assert_eq!(c.magic.skill_actor(112_572).map(|a| a.actor_type), Some(0));
 }

@@ -391,7 +391,10 @@ fn engage(
     let mut due = memory
         .next_action_at
         .unwrap_or_else(|| first_swing_at(now, settings.scan_interval, rng));
+    // A blinded monster neither swings nor lands a swing's skill until the blind ends (K282); the swing stays
+    // due.
     if now >= due
+        && !npc.unit.is_blinded(now)
         && let Some(interval_ms) = combat.attack_interval_ms
     {
         let skill = turns::swing_skill(npc, combat, view, distance_cm, reach, rng, now);

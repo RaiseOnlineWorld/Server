@@ -144,8 +144,33 @@ async fn start_template_tables_are_as_their_mappings_say() {
     assert_eq!(columns, 24);
 }
 
+/// The K284 gift (content 0179, guessed): per request class (0 warrior, 1 rogue, 2 mage, 3 priest) the
+/// inventory slot, item and weapon kind (`EItemClass`) of each start item, the same for both nations.
+const GIFT: [&[(i32, i32, i32)]; 4] = [
+    // Training Sword (+1) ITEM_CLASS_SWORD, Small Shield (+1) ITEM_CLASS_SHIELD
+    &[(0, 120_110_041, 21), (1, 170_110_501, 60)],
+    // Training Bow (+1) ITEM_CLASS_BOW, two Basic Knife (+1) ITEM_CLASS_DAGGER
+    &[
+        (0, 160_100_041, 70),
+        (1, 110_010_041, 11),
+        (2, 110_010_041, 11),
+    ],
+    // Wooden Rod (+1) ITEM_CLASS_STAFF of lightning, of fire, of ice
+    &[
+        (0, 180_310_041, 110),
+        (1, 180_310_501, 110),
+        (2, 180_310_511, 110),
+    ],
+    // Cyclops Mace (+1) ITEM_CLASS_MACE2, Small Shield (+1) ITEM_CLASS_SHIELD
+    &[(0, 140_450_041, 181), (1, 170_110_501, 60)],
+];
+/// K284: the gold of every new character.
+const GIFT_GOLD: i64 = 10_000;
+/// `ELogTimingProcessSourceType::Inventory`: K284 gives the items, it does not put them on.
+const INVENTORY: i16 = 2;
+
 #[tokio::test]
-async fn the_seed_is_one_empty_row_per_nation_and_class() {
+async fn the_seed_is_the_k284_gift_of_every_nation_and_class() {
     let db = TestDb::tx().await;
     let rows = texts(
         db.pool(),
@@ -156,17 +181,35 @@ async fn the_seed_is_one_empty_row_per_nation_and_class() {
     .await;
     let expected: Vec<String> = [1, 2]
         .iter()
-        .flat_map(|n| (0..4).map(move |c| format!("{n} {c} 0 0 0 0 0 0 0 none")))
+        .flat_map(|n| (0..4).map(move |c| format!("{n} {c} {GIFT_GOLD} 0 0 0 0 0 0 none")))
         .collect();
     assert_eq!(rows, expected);
-    for table in ["character_new_item", "character_new_skillbar"] {
-        let n = texts(
-            db.pool(),
-            &format!("SELECT count(*)::text FROM content.{table}"),
-        )
-        .await;
-        assert_eq!(n, ["0"], "{table}: the normal start is empty (K98 O-2)");
-    }
+    let items = texts(
+        db.pool(),
+        "SELECT concat_ws(' ', nation, character_class, container, slot_number, item_id, amount, \
+         coalesce(duration::text, 'full'), item_flag, coalesce(expiration_hours::text, 'never')) \
+         FROM content.character_new_item ORDER BY nation, character_class, container, slot_number",
+    )
+    .await;
+    let expected: Vec<String> = [1, 2]
+        .iter()
+        .flat_map(|n| {
+            GIFT.iter().zip(0..).flat_map(move |(items, c)| {
+                items.iter().map(move |(slot, item, _)| {
+                    format!("{n} {c} {INVENTORY} {slot} {item} 1 full 0 never")
+                })
+            })
+        })
+        .collect();
+    // vacuum guard: 2 nations x (2 + 3 + 3 + 2) items
+    assert_eq!(expected.len(), 20);
+    assert_eq!(items, expected);
+    let n = texts(
+        db.pool(),
+        "SELECT count(*)::text FROM content.character_new_skillbar",
+    )
+    .await;
+    assert_eq!(n, ["0"], "character_new_skillbar: K284 gives no shortcut");
 }
 
 #[tokio::test]
@@ -192,21 +235,22 @@ async fn every_check_refuses_its_bad_value_and_accepts_its_bound() {
         (value("loyalty_monthly = -1"), value("loyalty_monthly = 0")),
         (value("action_points = -1"), value("action_points = 0")),
         (value("premium_hours = -1"), value("premium_hours = 0")),
+        // Slots 10 to 13: the K284 seed holds slots 0 to 2 of the inventory.
         (
             item("1, 0, 2, -1, 1, 1, NULL, NULL"),
-            item("1, 0, 2, 0, 1, 1, NULL, NULL"),
+            item("1, 0, 2, 10, 1, 1, NULL, NULL"),
         ),
         (
-            item("1, 0, 2, 1, 1, 0, NULL, NULL"),
-            item("1, 0, 2, 1, 1, 1, NULL, NULL"),
+            item("1, 0, 2, 11, 1, 0, NULL, NULL"),
+            item("1, 0, 2, 11, 1, 1, NULL, NULL"),
         ),
         (
-            item("1, 0, 2, 2, 1, 1, -1, NULL"),
-            item("1, 0, 2, 2, 1, 1, 0, NULL"),
+            item("1, 0, 2, 12, 1, 1, -1, NULL"),
+            item("1, 0, 2, 12, 1, 1, 0, NULL"),
         ),
         (
-            item("1, 0, 2, 3, 1, 1, NULL, 0"),
-            item("1, 0, 2, 3, 1, 1, NULL, 1"),
+            item("1, 0, 2, 13, 1, 1, NULL, 0"),
+            item("1, 0, 2, 13, 1, 1, NULL, 1"),
         ),
         (bar(8, 0), bar(7, 0)),
         (bar(0, 10), bar(0, 9)),
@@ -304,11 +348,7 @@ async fn every_creatable_race_gets_its_level1_values_from_the_real_content() {
         assert_eq!((new.health, new.mana), (s.maximum_health, s.maximum_mana));
         assert_eq!(new.stat_points, 10, "K98 O-1");
         assert_eq!(new.zone_id, 7000);
-        assert_eq!(
-            new.start,
-            ro_db::StartGrant::default(),
-            "the seeded empty template"
-        );
+        assert_eq!(new.start.gold, GIFT_GOLD, "the K284 seed");
         assert_eq!(
             new.guessed_fields.contains(&"health"),
             s.vital_status == ValueStatus::Guessed
@@ -329,6 +369,153 @@ async fn every_creatable_race_gets_its_level1_values_from_the_real_content() {
     for (byte, accepted) in [(-9_i8, false), (-8, true), (6, true), (7, false)] {
         req.appearance.morph_array[0] = byte.to_ne_bytes()[0];
         assert_eq!(validate(&req, &c).is_ok(), accepted, "{byte}");
+    }
+}
+
+/// A stored item as the K284 test compares it: container, slot, item, amount, duration, flag, never
+/// expires, from the test shop.
+type StoredGiftItem = (i16, i32, i32, i32, i32, i16, bool, bool);
+
+/// Request class (0..=3) as `GIFT` indexes it, and its `ClassType` (`content.item.class`).
+fn gift_class(character_class: ro_content::CharacterClass) -> (usize, i32) {
+    use ro_content::CharacterClass as C;
+    match character_class {
+        C::Warrior => (0, 1),
+        C::Rogue => (1, 2),
+        C::Mage => (2, 3),
+        C::Priest => (3, 4),
+        other => panic!("{other:?} is no creatable class"),
+    }
+}
+
+#[tokio::test]
+async fn every_new_character_gets_the_k284_gift_once_as_valid_items() {
+    use ro_db::{AccountRepo, CharacterRepo, PasswordHash, PgAccountRepo, PgCharacterRepo};
+    let db = imported().await;
+    let c = load_content(db.pool()).await.unwrap();
+    let accounts = PgAccountRepo::new(db.pool().clone());
+    let characters = PgCharacterRepo::new(db.pool().clone());
+    // A well-formed Argon2id string that hashes nothing (a fixture, not a credential).
+    let hash =
+        PasswordHash::new("$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU")
+            .unwrap();
+    // One RNG for all characters: item serials are unique over the database (K58).
+    let mut random = StdRng::seed_from_u64(7);
+    let mut created = 0;
+    let mut staff_elements = Vec::new();
+    for (n, s) in c.classes.starts().enumerate() {
+        let (index, class_type) = gift_class(s.character_class);
+        let gift = GIFT[index];
+        // The items are what K284 names and a level-1 character of the class can use: kind, class,
+        // race, required level, and each required stat within the start stat plus its free points.
+        for (_, item_id, kind) in gift {
+            let def = c.items.get(ro_util::ItemId(*item_id)).unwrap();
+            let item = &def.item;
+            assert_eq!(item.kind, *kind, "{item_id}");
+            assert!([0, class_type].contains(&item.class_code), "{item_id}");
+            assert_eq!(item.race_code, 0, "{item_id}");
+            assert!(item.required_level <= 1, "{item_id}");
+            for (required, stat) in [
+                (def.required_strength, s.strength),
+                (def.required_stamina, s.stamina),
+                (def.required_dexterity, s.dexterity),
+                (def.required_intelligence, s.intelligence),
+                (def.required_charisma, s.charisma),
+            ] {
+                assert!(
+                    required <= stat + s.stat_points,
+                    "{item_id}: {required} > {stat}"
+                );
+            }
+            if *kind == 110 {
+                let e = def.elemental;
+                staff_elements.push((e.lightning_damage > 0, e.fire_damage > 0, e.ice_damage > 0));
+            }
+        }
+        let login = format!("Gift{}", char::from(b'A' + u8::try_from(n).unwrap()));
+        let account = accounts.create(&login, &hash).await.unwrap();
+        let req = CreateRequest {
+            name: login.clone(),
+            nation: s.nation,
+            race: s.race,
+            character_class: s.character_class,
+            appearance: appearance(),
+        };
+        let new = initial_character(account.id, &req, &c, &mut random).unwrap();
+        assert_eq!(new.start.gold, GIFT_GOLD, "{:?}", s.race);
+        let row = characters.create(&new).await.unwrap();
+        assert_eq!(row.gold, GIFT_GOLD);
+        // Two logins: each sees exactly the gift, nothing is added by a load.
+        let mut loads = Vec::new();
+        for _ in 0..2 {
+            let entry = characters.load_entry(row.id).await.unwrap().unwrap();
+            assert_eq!(entry.row.gold, GIFT_GOLD);
+            let items: Vec<StoredGiftItem> = entry
+                .items
+                .iter()
+                .map(|i| {
+                    (
+                        i.container,
+                        i.slot_number,
+                        i.item_id,
+                        i.amount,
+                        i.duration,
+                        i.item_flag,
+                        i.expires_at.is_none(),
+                        i.is_test_shop_item,
+                    )
+                })
+                .collect();
+            let expected: Vec<StoredGiftItem> = gift
+                .iter()
+                .map(|(slot, item_id, _)| {
+                    let def = c.items.get(ro_util::ItemId(*item_id)).unwrap();
+                    // a single item, its full durability, no flag, never expires, not from the test shop
+                    assert_eq!(def.item.countable, 0, "{item_id}");
+                    assert!(def.item.duration > 0, "{item_id}");
+                    (
+                        INVENTORY,
+                        *slot,
+                        *item_id,
+                        1,
+                        def.item.duration,
+                        0,
+                        true,
+                        false,
+                    )
+                })
+                .collect();
+            assert_eq!(items, expected, "{:?}", s.race);
+            let serials: std::collections::BTreeSet<i64> =
+                entry.items.iter().map(|i| i.serial).collect();
+            assert_eq!(serials.len(), gift.len(), "a serial per item");
+            assert!(serials.iter().all(|serial| *serial > 0));
+            loads.push(entry.items);
+        }
+        assert_eq!(loads[0], loads[1], "the second login gives nothing more");
+        let stored = texts(
+            db.pool(),
+            &format!(
+                "SELECT count(*)::text FROM game.inventory_slot WHERE character_id = {}",
+                row.id.0
+            ),
+        )
+        .await;
+        assert_eq!(stored, [gift.len().to_string()]);
+        created += 1;
+    }
+    assert_eq!(created, 16, "vacuum guard: the 16 races of class_start");
+    // Each mage race's three staffs: one of lightning, one of fire, one of ice.
+    assert_eq!(staff_elements.len(), 4 * 3);
+    for three in staff_elements.chunks(3) {
+        assert_eq!(
+            three,
+            [
+                (true, false, false),
+                (false, true, false),
+                (false, false, true)
+            ]
+        );
     }
 }
 
@@ -439,7 +626,24 @@ async fn the_loader_refuses_a_start_template_that_breaks_its_rules() {
         ),
     )
     .await;
+    // The K284 seed's rows of the creatable pair are checked; content.item is empty here.
+    assert_eq!(
+        template_problem(load_content(pool).await.unwrap_err()),
+        (
+            "character_new_item",
+            1,
+            0,
+            StartTemplateProblem::UnknownItem(ro_util::ItemId(120_110_041))
+        )
+    );
+    // Without them it loads: the seed's rows of the 7 pairs that cannot be created are not checked.
+    exec(
+        pool,
+        "DELETE FROM content.character_new_item WHERE nation = 1 AND character_class = 0",
+    )
+    .await;
     let c = load_content(pool).await.unwrap();
+    assert_eq!(c.counts().character_new_items, 18);
     assert!(
         c.start_templates
             .template(

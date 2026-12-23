@@ -1,0 +1,95 @@
+{
+  "id": "cmxary8qw1in9et0k1hwvl4lt",
+  "slug": "quest-bloodspiller",
+  "nameTr": "Bloodspiller",
+  "nameEn": "Bloodspiller",
+  "mobType": "mini_boss",
+  "race": "insectoid",
+  "level": 92,
+  "hp": 240000,
+  "exp": null,
+  "coinMin": null,
+  "coinMax": null,
+  "attackType": "melee",
+  "isAggressive": true,
+  "respawnSeconds": null,
+  "imageUrl": null,
+  "iconUrl": null,
+  "descriptionTr": null,
+  "descriptionEn": null,
+  "isActive": true,
+  "dropCount": 1,
+  "spawnCount": 2,
+  "zones": [
+    {
+      "slug": "haddar-lighlands",
+      "nameTr": "Haddar Lighlands",
+      "nameEn": "Haddar Lighlands"
+    },
+    {
+      "slug": "hagard-castle",
+      "nameTr": "Hagard Castle",
+      "nameEn": "Hagard Castle"
+    }
+  ],
+  "weaknesses": [],
+  "resistances": [],
+  "drops": [
+    {
+      "id": "cmxary8rr1inaet0kr2xnxaf6",
+      "itemId": "bloodspillers-axe",
+      "itemNameTr": "Bloodspiller's Axe",
+      "itemNameEn": "Bloodspiller's Axe",
+      "itemIconUrl": "/assets/icons/items/bloodspillers-axe.webp",
+      "itemQuality": null,
+      "minQty": 1,
+      "maxQty": 1,
+      "upgradeLevel": null,
+      "dropRate": 100,
+      "noteTr": null,
+      "noteEn": null
+    }
+  ],
+  "spawns": [
+    {
+      "id": "cmxewmh1u0035etewszl4ygik",
+      "zoneId": "cmx5comtx0001et5wfh3tcubg",
+      "zoneSlug": "haddar-lighlands",
+      "zoneNameTr": "Haddar Lighlands",
+      "zoneNameEn": "Haddar Lighlands",
+      "zoneImageUrl": "/assets/maps/haddar-lighlands.webp",
+      "zoneImageWidth": 1500,
+      "zoneImageHeight": 1500,
+      "zoneGameMinX": null,
+      "zoneGameMaxX": null,
+      "zoneGameMinY": null,
+      "zoneGameMaxY": null,
+      "shapeType": "point",
+      "x": 57.98,
+      "y": 58.18,
+      "polygonPoints": null,
+      "noteTr": null,
+      "noteEn": null
+    },
+    {
+      "id": "cmxt25guf009gwys6o9m8vtij",
+      "zoneId": "cmx5comtx0002et5w4kgi9y58",
+      "zoneSlug": "hagard-castle",
+      "zoneNameTr": "Hagard Castle",
+      "zoneNameEn": "Hagard Castle",
+      "zoneImageUrl": "/assets/maps/hagard-castle.webp",
+      "zoneImageWidth": 1500,
+      "zoneImageHeight": 1500,
+      "zoneGameMinX": null,
+      "zoneGameMaxX": null,
+      "zoneGameMinY": null,
+      "zoneGameMaxY": null,
+      "shapeType": "point",
+      "x": 57.68,
+      "y": 58.3,
+      "polygonPoints": null,
+      "noteTr": null,
+      "noteEn": null
+    }
+  ]
+}

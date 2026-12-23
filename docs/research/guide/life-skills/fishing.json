@@ -1,0 +1,2547 @@
+{
+  "skill": {
+    "slug": "fishing",
+    "name": "Fishing",
+    "category": "gathering",
+    "materialKey": "fishing",
+    "toolSubCategory": "fishing-rod",
+    "accent": "#38bdf8",
+    "iconKey": "fish",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Kıyı ve göllerden yemek tarifleri ve iksirler için çeşitli balık türleri yakalama mesleği.",
+      "en": "Catch fish along shores and lakes for high-tier cooking recipes and buffs."
+    },
+    "relatedSlugs": [
+      "cooking"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmx3iy9ja007cet94m11sky2c",
+        "itemId": "blood-star",
+        "nameTr": "Blood Star",
+        "nameEn": "Blood Star",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/blood-star.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "There is no usage of it.",
+        "stats": {
+          "lifeSkills": [
+            "fishing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700msetaw9esd98z0",
+        "itemId": "bonito",
+        "nameTr": "Bonito",
+        "nameEn": "Bonito",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/bonito.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Bonito",
+        "descriptionEn": "Bonito",
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3ix1sx007bet947g9g8xdg",
+        "itemId": "fishbone",
+        "nameTr": "Fishbone",
+        "nameEn": "Fishbone",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/fishbone.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Herhangi bir kullanımı yoktur.",
+        "descriptionEn": "There is no usage for it.",
+        "stats": {
+          "lifeSkills": [
+            "fishing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n5etawzntbctpt",
+        "itemId": "horse-mackerel",
+        "nameTr": "Horse Mackerel",
+        "nameEn": "Horse Mackerel",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Unique Fishing Rod için balık yemi. Cooking materyali: Fish Soup.",
+        "descriptionEn": "Bait for Unique Fishing Rod. Cooking ingredient: Fish Soup.",
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nketawo2yofy65",
+        "itemId": "lobster",
+        "nameTr": "Lobster",
+        "nameEn": "Lobster",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lobster.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nretaw4d7ncdru",
+        "itemId": "mussels",
+        "nameTr": "Mussels",
+        "nameEn": "Mussels",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mussels.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mvetawgh7h0co9",
+        "itemId": "perch",
+        "nameTr": "Perch",
+        "nameEn": "Perch",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/perch.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwwhofuk0000et94rvgpuevc",
+        "itemId": "pigfish",
+        "nameTr": "Pigfish",
+        "nameEn": "Pigfish",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pigfish.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Tüketildiğinde 320 HP yeniler.",
+        "descriptionEn": "Restores 320 HP upon consuming.",
+        "stats": {
+          "lifeSkills": [
+            "fishing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mxetawgd2nsx1f",
+        "itemId": "salmon",
+        "nameTr": "Salmon",
+        "nameEn": "Salmon",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/salmon.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800ntetaw1py21vxy",
+        "itemId": "scallops",
+        "nameTr": "Scallops",
+        "nameEn": "Scallops",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/scallops.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmx3k2a63007net94dm59tbo1",
+        "itemId": "shrimp",
+        "nameTr": "Shrimp",
+        "nameEn": "Shrimp",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/shrimp.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Elite Fishing Rod için gereken balık yemi.",
+        "descriptionEn": "Required bait for Elite Fishing Rod.",
+        "stats": {
+          "lifeSkills": [
+            "fishing"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600v5etawb3rmx0gq",
+        "itemId": "common-fishing-rod",
+        "nameTr": "Common Fishing Rod",
+        "nameEn": "Common Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-fishing-rod.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Fishing Rod",
+        "descriptionEn": "Common Fishing Rod",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 2,
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 1
+        }
+      },
+      {
+        "id": "cmxc934kn0000et449yqxefny",
+        "itemId": "elite-fishing-rod",
+        "nameTr": "Elite Fishing Rod",
+        "nameEn": "Elite Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/elite-fishing-rod.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Elite Fishing Rod",
+        "descriptionEn": "Elite Fishing Rod",
+        "stats": {
+          "durability": 9600,
+          "attackPower": 2,
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqft00h2etawyb1of1y5",
+        "itemId": "enhanced-rare-fishing-rod",
+        "nameTr": "Enhanced Rare Fishing Rod",
+        "nameEn": "Enhanced Rare Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-fishing-rod.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12116,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 5,
+              "bonusFishingGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8015,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 6,
+              "bonusFishingGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 6,
+              "bonusFishingGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8843,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 7,
+              "bonusFishingGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9259,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 7,
+              "bonusFishingGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9672,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 8,
+              "bonusFishingGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10088,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 9,
+              "bonusFishingGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10501,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 10,
+              "bonusFishingGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10917,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 12,
+              "bonusFishingGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 2,
+              "requiredFishingLevel": 10,
+              "bonusFishingGatheringEXP": 15,
+              "bonusFishingGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9lg750003et44x8sr46fn",
+        "itemId": "rare-fishing-rod",
+        "nameTr": "Rare Fishing Rod",
+        "nameEn": "Rare Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-fishing-rod.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Fishing Rod",
+        "descriptionEn": "Rare Fishing Rod",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 2,
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hbetaw1ppmqsh0",
+        "itemId": "enhanced-epic-fishing-rod",
+        "nameTr": "Enhanced Epic Fishing Rod",
+        "nameEn": "Enhanced Epic Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-fishing-rod.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 7,
+              "bonusFishingGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 7,
+              "bonusFishingGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9316,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 8,
+              "bonusFishingGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9775,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 8,
+              "bonusFishingGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10232,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 9,
+              "bonusFishingGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 9,
+              "bonusFishingGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 10,
+              "bonusFishingGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11608,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 12,
+              "bonusFishingGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12065,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 15,
+              "bonusFishingGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12524,
+              "attackPower": 2,
+              "requiredFishingLevel": 20,
+              "bonusFishingGatheringEXP": 20,
+              "bonusFishingGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfu00hjetawoe42s7bg",
+        "itemId": "enhanced-unique-fishing-rod",
+        "nameTr": "Enhanced Unique Fishing Rod",
+        "nameEn": "Enhanced Unique Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-fishing-rod.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13724,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 10,
+              "bonusFishingGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10123,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 10,
+              "bonusFishingGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10648,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 11,
+              "bonusFishingGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 12,
+              "bonusFishingGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11694,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 13,
+              "bonusFishingGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 14,
+              "bonusFishingGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 16,
+              "bonusFishingGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13266,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 19,
+              "bonusFishingGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 24,
+              "bonusFishingGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14312,
+              "attackPower": 2,
+              "requiredFishingLevel": 30,
+              "bonusFishingGatheringEXP": 30,
+              "bonusFishingGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 30
+        }
+      },
+      {
+        "id": "cmxca06uy000fet44p1ol5bhf",
+        "itemId": "epic-fishing-rod",
+        "nameTr": "Epic Fishing Rod",
+        "nameEn": "Epic Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-fishing-rod.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Fishing Rod",
+        "descriptionEn": "Epic Fishing Rod",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 2,
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hqetawrbx5x0mu",
+        "itemId": "legendary-fishing-rod",
+        "nameTr": "Legendary Fishing Rod",
+        "nameEn": "Legendary Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-fishing-rod.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Fishing için gerekli araç.",
+        "descriptionEn": "Required tool for Fishing.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13127,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 10,
+              "bonusFishingGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9702,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 11,
+              "bonusFishingGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 12,
+              "bonusFishingGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10705,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 13,
+              "bonusFishingGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 14,
+              "bonusFishingGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11710,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 16,
+              "bonusFishingGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12210,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 20,
+              "bonusFishingGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 25,
+              "bonusFishingGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13215,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 32,
+              "bonusFishingGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13716,
+              "attackPower": 2,
+              "requiredFishingLevel": 40,
+              "bonusFishingGatheringEXP": 40,
+              "bonusFishingGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 40
+        }
+      },
+      {
+        "id": "cmxca6ujg000net44ewty8f4z",
+        "itemId": "unique-fishing-rod",
+        "nameTr": "Unique Fishing Rod",
+        "nameEn": "Unique Fishing Rod",
+        "category": "gathering_tool",
+        "subCategory": "fishing-rod",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-fishing-rod.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Fishing Rod",
+        "descriptionEn": "Unique Fishing Rod",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 2,
+          "baseStatWeight": 30,
+          "requiredFishingLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5rght003wet4kos9pum7x",
+        "recipeId": "baked-bonito",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Bonito",
+        "nameTr": "Baked Bonito",
+        "itemId": "baked-bonito",
+        "iconUrl": "/assets/icons/items/baked-bonito.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Bonito",
+            "itemId": "bonito",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/bonito.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgi8003xet4ki2s12d7f",
+        "recipeId": "grilled-perch",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch",
+        "nameTr": "Grilled Perch",
+        "itemId": "grilled-perch",
+        "iconUrl": "/assets/icons/items/grilled-perch.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgio003yet4kazlv4ha4",
+        "recipeId": "salmon-steak",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon Steak",
+        "nameTr": "Salmon Steak",
+        "itemId": "salmon-steak",
+        "iconUrl": "/assets/icons/items/salmon-steak.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkh0042et4ksos5nof4",
+        "recipeId": "salmon-in-tomato-sauce",
+        "lifeSkill": "cook",
+        "level": 14,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 14,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon in Tomato Sauce",
+        "nameTr": "Salmon in Tomato Sauce",
+        "itemId": "salmon-in-tomato-sauce",
+        "iconUrl": "/assets/icons/items/salmon-in-tomato-sauce.webp",
+        "quality": null,
+        "craftingExp": 160,
+        "craftingTime": 10,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkx0043et4knggmlupn",
+        "recipeId": "fish-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Fish Soup",
+        "nameTr": "Fish Soup",
+        "itemId": "fish-soup",
+        "iconUrl": "/assets/icons/items/fish-soup.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Horse Mackerel",
+            "itemId": "horse-mackerel",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgo2004aet4kltc465h2",
+        "recipeId": "grilled-perch-with-potatoes",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch with Potatoes",
+        "nameTr": "Grilled Perch with Potatoes",
+        "itemId": "grilled-perch-with-potatoes",
+        "iconUrl": "/assets/icons/items/grilled-perch-with-potatoes.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgpf004det4k1dmi45ed",
+        "recipeId": "baked-lobster",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Lobster",
+        "nameTr": "Baked Lobster",
+        "itemId": "baked-lobster",
+        "iconUrl": "/assets/icons/items/baked-lobster.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lobster",
+            "itemId": "lobster",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/lobster.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgrq004iet4kkxus7305",
+        "recipeId": "sauteed-mussels",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Sauteed Mussels",
+        "nameTr": "Sauteed Mussels",
+        "itemId": "sauteed-mussels",
+        "iconUrl": "/assets/icons/items/sauteed-mussels.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 30,
+        "craftingCost": 2000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mussels",
+            "itemId": "mussels",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/mussels.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgs7004jet4kjd6pvj8w",
+        "recipeId": "scallop-and-fish-sauce",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Scallop and Fish Sauce",
+        "nameTr": "Scallop and Fish Sauce",
+        "itemId": "scallop-and-fish-sauce",
+        "iconUrl": "/assets/icons/items/scallop-and-fish-sauce.webp",
+        "quality": null,
+        "craftingExp": 3400,
+        "craftingTime": 32,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Scallops",
+            "itemId": "scallops",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/scallops.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lime",
+            "itemId": "lime",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lime.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww99jgs001zet5sdwnizo0f",
+        "slug": "dorion-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Dorion Fishing Spot",
+        "nameTr": "Dorion Balıkçılık Noktası",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 4,
+                    "chance": 40,
+                    "itemId": "fishbone",
+                    "nameEn": "Fishbone",
+                    "nameTr": "Fishbone",
+                    "iconUrl": "/assets/icons/items/fishbone.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 36,
+                    "chance": 6,
+                    "itemId": "blood-star",
+                    "nameEn": "Blood Star",
+                    "nameTr": "Blood Star",
+                    "iconUrl": "/assets/icons/items/blood-star.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 24,
+                    "chance": 35,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 72,
+                    "chance": 5,
+                    "itemId": "mullet",
+                    "nameEn": "Mullet",
+                    "nameTr": "Mullet",
+                    "iconUrl": "/assets/icons/items/mullet.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 44,
+                    "chance": 6,
+                    "itemId": "old-sailor-boot",
+                    "nameEn": "Old Sailor Boot",
+                    "nameTr": "Old Sailor Boot",
+                    "iconUrl": "/assets/icons/items/old-sailor-boot.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 64,
+                    "chance": 4,
+                    "itemId": "cushion-star",
+                    "nameEn": "Cushion Star",
+                    "nameTr": "Cushion Star",
+                    "iconUrl": "/assets/icons/items/cushion-star.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 104,
+                    "chance": 4,
+                    "itemId": "seabass",
+                    "nameEn": "Seabass",
+                    "nameTr": "Seabass",
+                    "iconUrl": "/assets/icons/items/seabass.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": "/assets/icons/map-pins/dorion-fishing.png",
+        "renderImageUrl": null,
+        "descriptionTr": "Dorion'da yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Dorion fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.172Z",
+        "updatedAt": "2026-12-02T01:22:44.449Z"
+      },
+      {
+        "id": "cmww99jhb0020et5sfnxyslp0",
+        "slug": "lunaskar-kingdom-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Lunaskar Kingdom Fishing Spot",
+        "nameTr": "Lunaskar Kingdom Balıkçılık Noktası",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar Kingdom",
+            "label": "Lunaskar Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 4,
+                    "chance": 8,
+                    "itemId": "fishbone",
+                    "nameEn": "Fishbone",
+                    "nameTr": "Fishbone",
+                    "iconUrl": "/assets/icons/items/fishbone.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 24,
+                    "chance": 25,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 72,
+                    "chance": 10,
+                    "itemId": "mullet",
+                    "nameEn": "Mullet",
+                    "nameTr": "Mullet",
+                    "iconUrl": "/assets/icons/items/mullet.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 16,
+                    "chance": 6,
+                    "itemId": "strombus",
+                    "nameEn": "Strombus",
+                    "nameTr": "Strombus",
+                    "iconUrl": "/assets/icons/items/strombus.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 80,
+                    "chance": 6,
+                    "itemId": "blue-crab",
+                    "nameEn": "Blue Crab",
+                    "nameTr": "Blue Crab",
+                    "iconUrl": "/assets/icons/items/blue-crab.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 200,
+                    "chance": 6,
+                    "itemId": "king-crab",
+                    "nameEn": "King Crab",
+                    "nameTr": "King Crab",
+                    "iconUrl": "/assets/icons/items/king-crab.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 104,
+                    "chance": 5,
+                    "itemId": "seabass",
+                    "nameEn": "Seabass",
+                    "nameTr": "Seabass",
+                    "iconUrl": "/assets/icons/items/seabass.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 176,
+                    "chance": 5,
+                    "itemId": "salmon",
+                    "nameEn": "Salmon",
+                    "nameTr": "Salmon",
+                    "iconUrl": "/assets/icons/items/salmon.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 152,
+                    "chance": 5,
+                    "itemId": "perch",
+                    "nameEn": "Perch",
+                    "nameTr": "Perch",
+                    "iconUrl": "/assets/icons/items/perch.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 136,
+                    "chance": 5,
+                    "itemId": "bonito",
+                    "nameEn": "Bonito",
+                    "nameTr": "Bonito",
+                    "iconUrl": "/assets/icons/items/bonito.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 112,
+                    "chance": 5,
+                    "itemId": "pinfish",
+                    "nameEn": "Pinfish",
+                    "nameTr": "Pinfish",
+                    "iconUrl": "/assets/icons/items/pinfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 128,
+                    "chance": 5,
+                    "itemId": "pigfish",
+                    "nameEn": "Pigfish",
+                    "nameTr": "Pigfish",
+                    "iconUrl": "/assets/icons/items/pigfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 164,
+                    "chance": 3,
+                    "itemId": "red-snapper",
+                    "nameEn": "Red Snapper",
+                    "nameTr": "Red Snapper",
+                    "iconUrl": "/assets/icons/items/red-snapper.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 20,
+                    "chance": 1,
+                    "itemId": "message-in-a-bottle",
+                    "nameEn": "Message in a bottle",
+                    "nameTr": "Message in a bottle",
+                    "iconUrl": "/assets/icons/items/message-in-a-bottle.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 32,
+                    "chance": 3,
+                    "itemId": "shrimp",
+                    "nameEn": "Shrimp",
+                    "nameTr": "Shrimp",
+                    "iconUrl": "/assets/icons/items/shrimp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 248,
+                    "chance": 2,
+                    "itemId": "clown-fish",
+                    "nameEn": "Clown Fish",
+                    "nameTr": "Clown Fish",
+                    "iconUrl": "/assets/icons/items/clown-fish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 296,
+                    "chance": 2,
+                    "itemId": "flounder",
+                    "nameEn": "Flounder",
+                    "nameTr": "Flounder",
+                    "iconUrl": "/assets/icons/items/flounder.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 3 Seafood",
+                "groupNameTr": "Seviye 3 Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": "/assets/icons/map-pins/kingdom-fishing.png",
+        "renderImageUrl": null,
+        "descriptionTr": "Lunaskar Kingdom'da yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Lunaskar Kingdom fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.191Z",
+        "updatedAt": "2026-12-05T15:54:31.837Z"
+      },
+      {
+        "id": "cmww99jhx0021et5s4g3nut3h",
+        "slug": "protean-kingdom-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Protean Kingdom Fishing Spot",
+        "nameTr": "Protean Kingdom Balıkçılık Noktası",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Protean Kingdom",
+            "label": "Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 4,
+                    "chance": 8,
+                    "itemId": "fishbone",
+                    "nameEn": "Fishbone",
+                    "nameTr": "Fishbone",
+                    "iconUrl": "/assets/icons/items/fishbone.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 24,
+                    "chance": 25,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 72,
+                    "chance": 10,
+                    "itemId": "mullet",
+                    "nameEn": "Mullet",
+                    "nameTr": "Mullet",
+                    "iconUrl": "/assets/icons/items/mullet.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 16,
+                    "chance": 6,
+                    "itemId": "strombus",
+                    "nameEn": "Strombus",
+                    "nameTr": "Strombus",
+                    "iconUrl": "/assets/icons/items/strombus.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 80,
+                    "chance": 6,
+                    "itemId": "blue-crab",
+                    "nameEn": "Blue Crab",
+                    "nameTr": "Blue Crab",
+                    "iconUrl": "/assets/icons/items/blue-crab.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 200,
+                    "chance": 6,
+                    "itemId": "king-crab",
+                    "nameEn": "King Crab",
+                    "nameTr": "King Crab",
+                    "iconUrl": "/assets/icons/items/king-crab.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 104,
+                    "chance": 5,
+                    "itemId": "seabass",
+                    "nameEn": "Seabass",
+                    "nameTr": "Seabass",
+                    "iconUrl": "/assets/icons/items/seabass.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 176,
+                    "chance": 5,
+                    "itemId": "salmon",
+                    "nameEn": "Salmon",
+                    "nameTr": "Salmon",
+                    "iconUrl": "/assets/icons/items/salmon.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 152,
+                    "chance": 5,
+                    "itemId": "perch",
+                    "nameEn": "Perch",
+                    "nameTr": "Perch",
+                    "iconUrl": "/assets/icons/items/perch.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 136,
+                    "chance": 5,
+                    "itemId": "bonito",
+                    "nameEn": "Bonito",
+                    "nameTr": "Bonito",
+                    "iconUrl": "/assets/icons/items/bonito.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 112,
+                    "chance": 5,
+                    "itemId": "pinfish",
+                    "nameEn": "Pinfish",
+                    "nameTr": "Pinfish",
+                    "iconUrl": "/assets/icons/items/pinfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 164,
+                    "chance": 3,
+                    "itemId": "red-snapper",
+                    "nameEn": "Red Snapper",
+                    "nameTr": "Red Snapper",
+                    "iconUrl": "/assets/icons/items/red-snapper.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 128,
+                    "chance": 5,
+                    "itemId": "pigfish",
+                    "nameEn": "Pigfish",
+                    "nameTr": "Pigfish",
+                    "iconUrl": "/assets/icons/items/pigfish.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 20,
+                    "chance": 1,
+                    "itemId": "message-in-a-bottle",
+                    "nameEn": "Message in a bottle",
+                    "nameTr": "Message in a bottle",
+                    "iconUrl": "/assets/icons/items/message-in-a-bottle.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 32,
+                    "chance": 3,
+                    "itemId": "shrimp",
+                    "nameEn": "Shrimp",
+                    "nameTr": "Shrimp",
+                    "iconUrl": "/assets/icons/items/shrimp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 248,
+                    "chance": 2,
+                    "itemId": "clown-fish",
+                    "nameEn": "Clown Fish",
+                    "nameTr": "Clown Fish",
+                    "iconUrl": "/assets/icons/items/clown-fish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 296,
+                    "chance": 2,
+                    "itemId": "flounder",
+                    "nameEn": "Flounder",
+                    "nameTr": "Flounder",
+                    "iconUrl": "/assets/icons/items/flounder.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 3 Seafood",
+                "groupNameTr": "Seviye 3 Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": "/assets/icons/map-pins/kingdom-fishing.png",
+        "renderImageUrl": null,
+        "descriptionTr": "Protean Kingdom'da yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Protean Kingdom fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.213Z",
+        "updatedAt": "2026-12-05T15:54:51.119Z"
+      },
+      {
+        "id": "cmww99jih0022et5smwyo5xxi",
+        "slug": "haddar-lighlands-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Haddar Lighlands Fishing Spot",
+        "nameTr": "Haddar Lighlands Balıkçılık Noktası",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands",
+            "label": "Haddar Lighlands",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 24,
+                    "chance": 8,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 176,
+                    "chance": 14,
+                    "itemId": "salmon",
+                    "nameEn": "Salmon",
+                    "nameTr": "Salmon",
+                    "iconUrl": "/assets/icons/items/salmon.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 152,
+                    "chance": 14,
+                    "itemId": "perch",
+                    "nameEn": "Perch",
+                    "nameTr": "Perch",
+                    "iconUrl": "/assets/icons/items/perch.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 136,
+                    "chance": 14,
+                    "itemId": "bonito",
+                    "nameEn": "Bonito",
+                    "nameTr": "Bonito",
+                    "iconUrl": "/assets/icons/items/bonito.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 32,
+                    "chance": 12,
+                    "itemId": "shrimp",
+                    "nameEn": "Shrimp",
+                    "nameTr": "Shrimp",
+                    "iconUrl": "/assets/icons/items/shrimp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 248,
+                    "chance": 3,
+                    "itemId": "clown-fish",
+                    "nameEn": "Clown Fish",
+                    "nameTr": "Clown Fish",
+                    "iconUrl": "/assets/icons/items/clown-fish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 296,
+                    "chance": 3,
+                    "itemId": "flounder",
+                    "nameEn": "Flounder",
+                    "nameTr": "Flounder",
+                    "iconUrl": "/assets/icons/items/flounder.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 324,
+                    "chance": 6,
+                    "itemId": "catfish",
+                    "nameEn": "Catfish",
+                    "nameTr": "Catfish",
+                    "iconUrl": "/assets/icons/items/catfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 376,
+                    "chance": 4,
+                    "itemId": "skipjack",
+                    "nameEn": "Skipjack",
+                    "nameTr": "Skipjack",
+                    "iconUrl": "/assets/icons/items/skipjack.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 448,
+                    "chance": 4,
+                    "itemId": "carp",
+                    "nameEn": "Carp",
+                    "nameTr": "Carp",
+                    "iconUrl": "/assets/icons/items/carp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 560,
+                    "chance": 3,
+                    "itemId": "bluefin-tuna",
+                    "nameEn": "Bluefin Tuna",
+                    "nameTr": "Bluefin Tuna",
+                    "iconUrl": "/assets/icons/items/bluefin-tuna.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 3 Seafood",
+                "groupNameTr": "Seviye 3 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 132,
+                    "chance": 4,
+                    "itemId": "squid",
+                    "nameEn": "Squid",
+                    "nameTr": "Squid",
+                    "iconUrl": "/assets/icons/items/squid.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 2,
+                    "itemId": "cod",
+                    "nameEn": "Cod",
+                    "nameTr": "Cod",
+                    "iconUrl": "/assets/icons/items/cod.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 2,
+                    "itemId": "stingray",
+                    "nameEn": "Stingray",
+                    "nameTr": "Stingray",
+                    "iconUrl": "/assets/icons/items/stingray.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 1000,
+                    "chance": 1,
+                    "itemId": "lobster",
+                    "nameEn": "Lobster",
+                    "nameTr": "Lobster",
+                    "iconUrl": "/assets/icons/items/lobster.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 4 Seafood",
+                "groupNameTr": "Seviye 4 Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": "/assets/icons/map-pins/hadgard-fishing.png",
+        "renderImageUrl": null,
+        "descriptionTr": "Haddar Lighlands'te yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Haddar Lighlands fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.233Z",
+        "updatedAt": "2026-12-05T18:53:46.526Z"
+      },
+      {
+        "id": "cmww99jj20023et5s8i0lbygr",
+        "slug": "hagard-castle-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Hagard Castle Fishing Spot",
+        "nameTr": "Hagard Castle Balıkçılık Noktası",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Hagard Castle",
+            "label": "Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 24,
+                    "chance": 8,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 176,
+                    "chance": 14,
+                    "itemId": "salmon",
+                    "nameEn": "Salmon",
+                    "nameTr": "Salmon",
+                    "iconUrl": "/assets/icons/items/salmon.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 152,
+                    "chance": 14,
+                    "itemId": "perch",
+                    "nameEn": "Perch",
+                    "nameTr": "Perch",
+                    "iconUrl": "/assets/icons/items/perch.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 136,
+                    "chance": 14,
+                    "itemId": "bonito",
+                    "nameEn": "Bonito",
+                    "nameTr": "Bonito",
+                    "iconUrl": "/assets/icons/items/bonito.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 32,
+                    "chance": 12,
+                    "itemId": "shrimp",
+                    "nameEn": "Shrimp",
+                    "nameTr": "Shrimp",
+                    "iconUrl": "/assets/icons/items/shrimp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 248,
+                    "chance": 3,
+                    "itemId": "clown-fish",
+                    "nameEn": "Clown Fish",
+                    "nameTr": "Clown Fish",
+                    "iconUrl": "/assets/icons/items/clown-fish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 296,
+                    "chance": 3,
+                    "itemId": "flounder",
+                    "nameEn": "Flounder",
+                    "nameTr": "Flounder",
+                    "iconUrl": "/assets/icons/items/flounder.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 324,
+                    "chance": 6,
+                    "itemId": "catfish",
+                    "nameEn": "Catfish",
+                    "nameTr": "Catfish",
+                    "iconUrl": "/assets/icons/items/catfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 376,
+                    "chance": 4,
+                    "itemId": "skipjack",
+                    "nameEn": "Skipjack",
+                    "nameTr": "Skipjack",
+                    "iconUrl": "/assets/icons/items/skipjack.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 448,
+                    "chance": 4,
+                    "itemId": "carp",
+                    "nameEn": "Carp",
+                    "nameTr": "Carp",
+                    "iconUrl": "/assets/icons/items/carp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 560,
+                    "chance": 3,
+                    "itemId": "bluefin-tuna",
+                    "nameEn": "Bluefin Tuna",
+                    "nameTr": "Bluefin Tuna",
+                    "iconUrl": "/assets/icons/items/bluefin-tuna.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 3 Seafood",
+                "groupNameTr": "Seviye 3 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 132,
+                    "chance": 4,
+                    "itemId": "squid",
+                    "nameEn": "Squid",
+                    "nameTr": "Squid",
+                    "iconUrl": "/assets/icons/items/squid.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 2,
+                    "itemId": "cod",
+                    "nameEn": "Cod",
+                    "nameTr": "Cod",
+                    "iconUrl": "/assets/icons/items/cod.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 2,
+                    "itemId": "stingray",
+                    "nameEn": "Stingray",
+                    "nameTr": "Stingray",
+                    "iconUrl": "/assets/icons/items/stingray.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 1000,
+                    "chance": 1,
+                    "itemId": "lobster",
+                    "nameEn": "Lobster",
+                    "nameTr": "Lobster",
+                    "iconUrl": "/assets/icons/items/lobster.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 4 Seafood",
+                "groupNameTr": "Seviye 4 Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": "/assets/icons/map-pins/hadgard-fishing.png",
+        "renderImageUrl": null,
+        "descriptionTr": "Hagard Castle'da yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Hagard Castle fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.254Z",
+        "updatedAt": "2026-12-05T18:53:59.524Z"
+      },
+      {
+        "id": "cmww99jjn0024et5s9fhxdxku",
+        "slug": "death-valley-fishing-spot",
+        "lifeSkill": "fishing",
+        "nameEn": "Death Valley Fishing Spot",
+        "nameTr": "Death Valley Balıkçılık Noktası",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "exp": 24,
+                    "chance": 4,
+                    "itemId": "horse-mackerel",
+                    "nameEn": "Horse Mackerel",
+                    "nameTr": "Horse Mackerel",
+                    "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 1 Seafood",
+                "groupNameTr": "Seviye 1 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 176,
+                    "chance": 5,
+                    "itemId": "salmon",
+                    "nameEn": "Salmon",
+                    "nameTr": "Salmon",
+                    "iconUrl": "/assets/icons/items/salmon.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 152,
+                    "chance": 5,
+                    "itemId": "perch",
+                    "nameEn": "Perch",
+                    "nameTr": "Perch",
+                    "iconUrl": "/assets/icons/items/perch.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 136,
+                    "chance": 5,
+                    "itemId": "bonito",
+                    "nameEn": "Bonito",
+                    "nameTr": "Bonito",
+                    "iconUrl": "/assets/icons/items/bonito.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 2 Seafood",
+                "groupNameTr": "Seviye 2 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 32,
+                    "chance": 15,
+                    "itemId": "shrimp",
+                    "nameEn": "Shrimp",
+                    "nameTr": "Shrimp",
+                    "iconUrl": "/assets/icons/items/shrimp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 448,
+                    "chance": 7,
+                    "itemId": "carp",
+                    "nameEn": "Carp",
+                    "nameTr": "Carp",
+                    "iconUrl": "/assets/icons/items/carp.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 560,
+                    "chance": 5,
+                    "itemId": "bluefin-tuna",
+                    "nameEn": "Bluefin Tuna",
+                    "nameTr": "Bluefin Tuna",
+                    "iconUrl": "/assets/icons/items/bluefin-tuna.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 3 Seafood",
+                "groupNameTr": "Seviye 3 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 132,
+                    "chance": 6,
+                    "itemId": "squid",
+                    "nameEn": "Squid",
+                    "nameTr": "Squid",
+                    "iconUrl": "/assets/icons/items/squid.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 3,
+                    "itemId": "cod",
+                    "nameEn": "Cod",
+                    "nameTr": "Cod",
+                    "iconUrl": "/assets/icons/items/cod.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 600,
+                    "chance": 4,
+                    "itemId": "stingray",
+                    "nameEn": "Stingray",
+                    "nameTr": "Stingray",
+                    "iconUrl": "/assets/icons/items/stingray.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 1000,
+                    "chance": 3,
+                    "itemId": "lobster",
+                    "nameEn": "Lobster",
+                    "nameTr": "Lobster",
+                    "iconUrl": "/assets/icons/items/lobster.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Tier 4 Seafood",
+                "groupNameTr": "Seviye 4 Deniz Ürünleri"
+              },
+              {
+                "items": [
+                  {
+                    "exp": 1200,
+                    "chance": 3,
+                    "itemId": "captains-red-box",
+                    "nameEn": "Captain's Red Box",
+                    "nameTr": "Captain's Red Box",
+                    "iconUrl": "/assets/icons/items/captains-red-box.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 400,
+                    "chance": 4,
+                    "itemId": "herring",
+                    "nameEn": "Herring",
+                    "nameTr": "Herring",
+                    "iconUrl": "/assets/icons/items/herring.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 1000,
+                    "chance": 5,
+                    "itemId": "lost-pearl",
+                    "nameEn": "Lost Pearl",
+                    "nameTr": "Lost Pearl",
+                    "iconUrl": "/assets/icons/items/lost-pearl.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 800,
+                    "chance": 4,
+                    "itemId": "napoleon-fish",
+                    "nameEn": "Napoleon Fish",
+                    "nameTr": "Napoleon Fish",
+                    "iconUrl": "/assets/icons/items/napoleon-fish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 800,
+                    "chance": 4,
+                    "itemId": "rockfish",
+                    "nameEn": "Rockfish",
+                    "nameTr": "Rockfish",
+                    "iconUrl": "/assets/icons/items/rockfish.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 4960,
+                    "itemId": "mystic-leviathan",
+                    "nameEn": "Mystic Leviathan",
+                    "nameTr": "Mystic Leviathan",
+                    "iconUrl": "/assets/icons/items/mystic-leviathan.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 800,
+                    "itemId": "mussels",
+                    "nameEn": "Mussels",
+                    "nameTr": "Mussels",
+                    "iconUrl": "/assets/icons/items/mussels.webp",
+                    "quality": null
+                  },
+                  {
+                    "exp": 800,
+                    "itemId": "scallops",
+                    "nameEn": "Scallops",
+                    "nameTr": "Scallops",
+                    "iconUrl": "/assets/icons/items/scallops.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": null,
+                "quantity": 1,
+                "groupNameEn": "Death Valley Exclusive Seafood",
+                "groupNameTr": "Death Valley'e Özel Deniz Ürünleri"
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {},
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Death Valley haritasındaki balıkçılık noktalarında yakalanabilen deniz ürünleri, yakalama şansları ve balık başına EXP değerleri.",
+        "descriptionEn": "Catchable seafood, catch rates, and EXP per fish at Death Valley fishing spots.",
+        "createdAt": "2026-11-25T15:05:24.275Z",
+        "updatedAt": "2026-12-05T15:56:16.782Z"
+      }
+    ]
+  }
+}

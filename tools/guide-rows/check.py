@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Finds rows of the player guide in tracked files (K220 (4): they never enter the repository).
+"""Finds rows of the player guide in tracked files (K220 (4); since K286 the guide's data may stay in
+`docs/research/guide/`, which this check skips).
 
 Usage: python tools/guide-rows/check.py [--list-citations]
 Tests: python tools/guide-rows/test_check.py
@@ -33,7 +34,9 @@ TEXT_SUFFIXES = DATA_SUFFIXES | {".md", ".rs", ".py"}
 ROW_FOLDERS = ("docs/research/", "docs/superpowers/plans/2026-12-22-")
 NOT_A_NAME = {"source", "note", "unit", "certainty", "topic"}
 SELF = "tools/guide-rows/"
-SKIP = ("graphify-out/", SELF)
+# K286: the guide's own data may be kept in the repository in this folder.
+GUIDE_DATA = "docs/research/guide/"
+SKIP = ("graphify-out/", SELF, GUIDE_DATA)
 # Lines between a citation and a value that belongs to it.
 NEAR = 3
 # The most lines of a record read on each side of a constant that cites the guide.

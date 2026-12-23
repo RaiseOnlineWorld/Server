@@ -1,0 +1,4156 @@
+{
+  "skill": {
+    "slug": "herbalism",
+    "name": "Herbalism",
+    "category": "gathering",
+    "materialKey": "herbalism",
+    "toolSubCategory": "secateurs",
+    "accent": "#10b981",
+    "iconKey": "leaf",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Şifalı otlar ve nadir bitkiler toplayarak simya ve yemek tariflerine hammadde sağlayan bitki bilimi.",
+      "en": "Gather medicinal herbs and rare flora essential for alchemy potions and cooking."
+    },
+    "relatedSlugs": [
+      "alchemy"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqfw00imetawb4w5klri",
+        "itemId": "cranberry",
+        "nameTr": "Cranberry",
+        "nameEn": "Cranberry",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cranberry.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00ibetaw31x59h2b",
+        "itemId": "dill",
+        "nameTr": "Dill",
+        "nameEn": "Dill",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/dill.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfx00jbetawdymintmb",
+        "itemId": "parsley",
+        "nameTr": "Parsley",
+        "nameEn": "Parsley",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/parsley.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00i4etaw39je16jy",
+        "itemId": "rosehip",
+        "nameTr": "Rosehip",
+        "nameEn": "Rosehip",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rosehip.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfx00jaetaw8wc2q6mu",
+        "itemId": "rosemary",
+        "nameTr": "Rosemary",
+        "nameEn": "Rosemary",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rosemary.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00i9etawts48yvm0",
+        "itemId": "rose-petals",
+        "nameTr": "Rose Petals",
+        "nameEn": "Rose Petals",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rose-petals.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00ioetawu15dgi37",
+        "itemId": "sage",
+        "nameTr": "Sage",
+        "nameEn": "Sage",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sage.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfx00j9etaw06hkrbyx",
+        "itemId": "thyme",
+        "nameTr": "Thyme",
+        "nameEn": "Thyme",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/thyme.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00iwetawz8e8vv9x",
+        "itemId": "valerian",
+        "nameTr": "Valerian",
+        "nameEn": "Valerian",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/valerian.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00iyetaw1uf5jm65",
+        "itemId": "vervain",
+        "nameTr": "Vervain",
+        "nameEn": "Vervain",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/vervain.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfv00i2etawmwtmnqdp",
+        "itemId": "wormwood",
+        "nameTr": "Wormwood",
+        "nameEn": "Wormwood",
+        "category": "material",
+        "subCategory": "herbalism",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/wormwood.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "herbalism",
+            "alchemy"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600v7etaw2vxm77u6",
+        "itemId": "common-secateurs",
+        "nameTr": "Common Secateurs",
+        "nameEn": "Common Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-secateurs.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Secateurs",
+        "descriptionEn": "Common Secateurs",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 3,
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h4etawucxy79n3",
+        "itemId": "enhanced-rare-secateurs",
+        "nameTr": "Enhanced Rare Secateurs",
+        "nameEn": "Enhanced Rare Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-secateurs.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12116,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 5,
+              "bonusHerbalismGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8015,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 6,
+              "bonusHerbalismGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 6,
+              "bonusHerbalismGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8844,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 7,
+              "bonusHerbalismGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 7,
+              "bonusHerbalismGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 8,
+              "bonusHerbalismGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 9,
+              "bonusHerbalismGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 10,
+              "bonusHerbalismGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10916,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 12,
+              "bonusHerbalismGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 4,
+              "requiredHerbalismLevel": 10,
+              "bonusHerbalismGatheringEXP": 15,
+              "bonusHerbalismGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9w976000aet44tlvoadjk",
+        "itemId": "rare-secateurs",
+        "nameTr": "Rare Secateurs",
+        "nameEn": "Rare Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-secateurs.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Secateurs",
+        "descriptionEn": "Rare Secateurs",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 4,
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hcetawtlfnnyhb",
+        "itemId": "enhanced-epic-secateurs",
+        "nameTr": "Enhanced Epic Secateurs",
+        "nameEn": "Enhanced Epic Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-secateurs.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 7,
+              "bonusHerbalismGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 7,
+              "bonusHerbalismGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9317,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 8,
+              "bonusHerbalismGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9774,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 8,
+              "bonusHerbalismGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10233,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 9,
+              "bonusHerbalismGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 9,
+              "bonusHerbalismGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 10,
+              "bonusHerbalismGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11607,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 12,
+              "bonusHerbalismGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12066,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 15,
+              "bonusHerbalismGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12523,
+              "attackPower": 5,
+              "requiredHerbalismLevel": 20,
+              "bonusHerbalismGatheringEXP": 20,
+              "bonusHerbalismGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 20
+        }
+      },
+      {
+        "id": "cmxca2dqu000iet4447m0nmde",
+        "itemId": "epic-secateurs",
+        "nameTr": "Epic Secateurs",
+        "nameEn": "Epic Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-secateurs.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Secateurs",
+        "descriptionEn": "Epic Secateurs",
+        "stats": {
+          "durability": 8000,
+          "attackPower": 5,
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfu00hketawgp5lmobq",
+        "itemId": "enhanced-unique-secateurs",
+        "nameTr": "Enhanced Unique Secateurs",
+        "nameEn": "Enhanced Unique Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-secateurs.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13723,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 10,
+              "bonusHerbalismGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10124,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 10,
+              "bonusHerbalismGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10647,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 11,
+              "bonusHerbalismGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 12,
+              "bonusHerbalismGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11695,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 13,
+              "bonusHerbalismGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 14,
+              "bonusHerbalismGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 16,
+              "bonusHerbalismGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13265,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 19,
+              "bonusHerbalismGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 24,
+              "bonusHerbalismGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14313,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 30,
+              "bonusHerbalismGatheringEXP": 30,
+              "bonusHerbalismGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00hsetawfot42mmr",
+        "itemId": "legendary-secateurs",
+        "nameTr": "Legendary Secateurs",
+        "nameEn": "Legendary Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-secateurs.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Herbalism için gerekli araç.",
+        "descriptionEn": "Required tool for Herbalism.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13128,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 10,
+              "bonusHerbalismGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9701,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 11,
+              "bonusHerbalismGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10204,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 12,
+              "bonusHerbalismGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10706,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 13,
+              "bonusHerbalismGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 14,
+              "bonusHerbalismGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 16,
+              "bonusHerbalismGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 20,
+              "bonusHerbalismGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 25,
+              "bonusHerbalismGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13214,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 32,
+              "bonusHerbalismGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13716,
+              "attackPower": 6,
+              "requiredHerbalismLevel": 40,
+              "bonusHerbalismGatheringEXP": 40,
+              "bonusHerbalismGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 40
+        }
+      },
+      {
+        "id": "cmxca8ys3000qet444vk5rwo8",
+        "itemId": "unique-secateurs",
+        "nameTr": "Unique Secateurs",
+        "nameEn": "Unique Secateurs",
+        "category": "gathering_tool",
+        "subCategory": "secateurs",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-secateurs.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Secateurs",
+        "descriptionEn": "Unique Secateurs",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 6,
+          "baseStatWeight": 20,
+          "requiredHerbalismLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5renq0002et4kgy0rzc6e",
+        "recipeId": "small-health-potion",
+        "lifeSkill": "alch",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Small health potion",
+        "nameTr": "Small health potion",
+        "itemId": "small-health-potion",
+        "iconUrl": "/assets/icons/items/small-health-potion.webp",
+        "quality": null,
+        "craftingExp": 150,
+        "craftingTime": 2,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reo60003et4koxwcmtbq",
+        "recipeId": "small-mana-potion",
+        "lifeSkill": "alch",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Small mana potion",
+        "nameTr": "Small mana potion",
+        "itemId": "small-mana-potion",
+        "iconUrl": "/assets/icons/items/small-mana-potion.webp",
+        "quality": null,
+        "craftingExp": 150,
+        "craftingTime": 2,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rena0001et4kp8crxokb",
+        "recipeId": "small-mp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Small MP Recovery Potion",
+        "nameTr": "Small MP Recovery Potion",
+        "itemId": "small-mp-recovery-potion",
+        "iconUrl": "/assets/icons/items/small-mp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 150,
+        "craftingTime": 2,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reon0004et4k681bktx2",
+        "recipeId": "small-hp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small HP Recovery Potion",
+        "nameTr": "Small HP Recovery Potion",
+        "itemId": "small-hp-recovery-potion",
+        "iconUrl": "/assets/icons/items/small-hp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 150,
+        "craftingTime": 2,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rep40005et4kq5ywchjg",
+        "recipeId": "small-rejuvenation-potion",
+        "lifeSkill": "alch",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small Rejuvenation Potion",
+        "nameTr": "Small Rejuvenation Potion",
+        "itemId": "small-rejuvenation-potion",
+        "iconUrl": "/assets/icons/items/small-rejuvenation-potion.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 3,
+        "craftingCost": 30,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reqg0008et4krzofxgrl",
+        "recipeId": "medium-health-potion",
+        "lifeSkill": "alch",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium health potion",
+        "nameTr": "Medium health potion",
+        "itemId": "medium-health-potion",
+        "iconUrl": "/assets/icons/items/medium-health-potion.webp",
+        "quality": null,
+        "craftingExp": 500,
+        "craftingTime": 4,
+        "craftingCost": 60,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5repk0006et4kclgimxai",
+        "recipeId": "medium-hp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium HP Recovery Potion",
+        "nameTr": "Medium HP Recovery Potion",
+        "itemId": "medium-hp-recovery-potion",
+        "iconUrl": "/assets/icons/items/medium-hp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 500,
+        "craftingTime": 4,
+        "craftingCost": 60,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reqx0009et4k2zm4593z",
+        "recipeId": "medium-mana-potion",
+        "lifeSkill": "alch",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium mana potion",
+        "nameTr": "Medium mana potion",
+        "itemId": "medium-mana-potion",
+        "iconUrl": "/assets/icons/items/medium-mana-potion.webp",
+        "quality": null,
+        "craftingExp": 500,
+        "craftingTime": 4,
+        "craftingCost": 60,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5req00007et4kd4497d8s",
+        "recipeId": "medium-mp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 8,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 8,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium MP Recovery Potion",
+        "nameTr": "Medium MP Recovery Potion",
+        "itemId": "medium-mp-recovery-potion",
+        "iconUrl": "/assets/icons/items/medium-mp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 500,
+        "craftingTime": 4,
+        "craftingCost": 60,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rerd000aet4khdac2r13",
+        "recipeId": "medium-rejuvenation-potion",
+        "lifeSkill": "alch",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium Rejuvenation Potion",
+        "nameTr": "Medium Rejuvenation Potion",
+        "itemId": "medium-rejuvenation-potion",
+        "iconUrl": "/assets/icons/items/medium-rejuvenation-potion.webp",
+        "quality": null,
+        "craftingExp": 720,
+        "craftingTime": 5,
+        "craftingCost": 90,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5reru000bet4k3nf2xnka",
+        "recipeId": "fire-resistance-potion",
+        "lifeSkill": "alch",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Fire Resistance Potion",
+        "nameTr": "Fire Resistance Potion",
+        "itemId": "fire-resistance-potion",
+        "iconUrl": "/assets/icons/items/fire-resistance-potion.webp",
+        "quality": null,
+        "craftingExp": 960,
+        "craftingTime": 6,
+        "craftingCost": 100,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Fire Resistance Potion",
+            "chance": 0.5,
+            "itemId": "fire-resistance-potion",
+            "iconUrl": "/assets/icons/items/fire-resistance-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fire Resistance Potion",
+            "chance": 0.3,
+            "itemId": "fire-resistance-potion",
+            "iconUrl": "/assets/icons/items/fire-resistance-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Fire Resistance Potion",
+            "chance": 0.2,
+            "itemId": "fire-resistance-potion",
+            "iconUrl": "/assets/icons/items/fire-resistance-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5resp000cet4kdofbiti4",
+        "recipeId": "ice-resistance-potion",
+        "lifeSkill": "alch",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Ice Resistance Potion",
+        "nameTr": "Ice Resistance Potion",
+        "itemId": "ice-resistance-potion",
+        "iconUrl": "/assets/icons/items/ice-resistance-potion.webp",
+        "quality": null,
+        "craftingExp": 960,
+        "craftingTime": 6,
+        "craftingCost": 100,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Ice Resistance Potion",
+            "chance": 0.5,
+            "itemId": "ice-resistance-potion",
+            "iconUrl": "/assets/icons/items/ice-resistance-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Ice Resistance Potion",
+            "chance": 0.3,
+            "itemId": "ice-resistance-potion",
+            "iconUrl": "/assets/icons/items/ice-resistance-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Ice Resistance Potion",
+            "chance": 0.2,
+            "itemId": "ice-resistance-potion",
+            "iconUrl": "/assets/icons/items/ice-resistance-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5ret8000det4kozee5oc2",
+        "recipeId": "lightning-resistance-potion",
+        "lifeSkill": "alch",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Lightning Resistance Potion",
+        "nameTr": "Lightning Resistance Potion",
+        "itemId": "lightning-resistance-potion",
+        "iconUrl": "/assets/icons/items/lightning-resistance-potion.webp",
+        "quality": null,
+        "craftingExp": 960,
+        "craftingTime": 6,
+        "craftingCost": 100,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Lightning Resistance Potion",
+            "chance": 0.5,
+            "itemId": "lightning-resistance-potion",
+            "iconUrl": "/assets/icons/items/lightning-resistance-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lightning Resistance Potion",
+            "chance": 0.3,
+            "itemId": "lightning-resistance-potion",
+            "iconUrl": "/assets/icons/items/lightning-resistance-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lightning Resistance Potion",
+            "chance": 0.2,
+            "itemId": "lightning-resistance-potion",
+            "iconUrl": "/assets/icons/items/lightning-resistance-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5retp000eet4kketdgxtk",
+        "recipeId": "poison-resistance-potion",
+        "lifeSkill": "alch",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Poison Resistance Potion",
+        "nameTr": "Poison Resistance Potion",
+        "itemId": "poison-resistance-potion",
+        "iconUrl": "/assets/icons/items/poison-resistance-potion.webp",
+        "quality": null,
+        "craftingExp": 1200,
+        "craftingTime": 6,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Poison Resistance Potion",
+            "chance": 0.5,
+            "itemId": "poison-resistance-potion",
+            "iconUrl": "/assets/icons/items/poison-resistance-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Poison Resistance Potion",
+            "chance": 0.3,
+            "itemId": "poison-resistance-potion",
+            "iconUrl": "/assets/icons/items/poison-resistance-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Poison Resistance Potion",
+            "chance": 0.2,
+            "itemId": "poison-resistance-potion",
+            "iconUrl": "/assets/icons/items/poison-resistance-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5revr000iet4kfmy9mzpk",
+        "recipeId": "big-health-potion",
+        "lifeSkill": "alch",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Big health potion",
+        "nameTr": "Big health potion",
+        "itemId": "big-health-potion",
+        "iconUrl": "/assets/icons/items/big-health-potion.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 8,
+        "craftingCost": 150,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Big health potion",
+            "chance": 0.5,
+            "itemId": "big-health-potion",
+            "iconUrl": "/assets/icons/items/big-health-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big health potion",
+            "chance": 0.3,
+            "itemId": "big-health-potion",
+            "iconUrl": "/assets/icons/items/big-health-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big health potion",
+            "chance": 0.2,
+            "itemId": "big-health-potion",
+            "iconUrl": "/assets/icons/items/big-health-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5reun000get4kql9avvl4",
+        "recipeId": "big-hp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Big HP Recovery Potion",
+        "nameTr": "Big HP Recovery Potion",
+        "itemId": "big-hp-recovery-potion",
+        "iconUrl": "/assets/icons/items/big-hp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 8,
+        "craftingCost": 150,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosehip",
+            "itemId": "rosehip",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosehip.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Big HP Recovery Potion",
+            "chance": 0.5,
+            "itemId": "big-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big HP Recovery Potion",
+            "chance": 0.3,
+            "itemId": "big-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big HP Recovery Potion",
+            "chance": 0.2,
+            "itemId": "big-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rew8000jet4kystwl2rm",
+        "recipeId": "big-mana-potion",
+        "lifeSkill": "alch",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Big mana potion",
+        "nameTr": "Big mana potion",
+        "itemId": "big-mana-potion",
+        "iconUrl": "/assets/icons/items/big-mana-potion.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 8,
+        "craftingCost": 150,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Big mana potion",
+            "chance": 0.5,
+            "itemId": "big-mana-potion",
+            "iconUrl": "/assets/icons/items/big-mana-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big mana potion",
+            "chance": 0.3,
+            "itemId": "big-mana-potion",
+            "iconUrl": "/assets/icons/items/big-mana-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big mana potion",
+            "chance": 0.2,
+            "itemId": "big-mana-potion",
+            "iconUrl": "/assets/icons/items/big-mana-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rev6000het4ktd07nm72",
+        "recipeId": "big-mp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Big MP Recovery Potion",
+        "nameTr": "Big MP Recovery Potion",
+        "itemId": "big-mp-recovery-potion",
+        "iconUrl": "/assets/icons/items/big-mp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 8,
+        "craftingCost": 150,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wormwood",
+            "itemId": "wormwood",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/wormwood.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Big MP Recovery Potion",
+            "chance": 0.5,
+            "itemId": "big-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big MP Recovery Potion",
+            "chance": 0.3,
+            "itemId": "big-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big MP Recovery Potion",
+            "chance": 0.2,
+            "itemId": "big-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/big-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rewp000ket4k2wxmiwtj",
+        "recipeId": "big-rejuvenation-potion",
+        "lifeSkill": "alch",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Big Rejuvenation Potion",
+        "nameTr": "Big Rejuvenation Potion",
+        "itemId": "big-rejuvenation-potion",
+        "iconUrl": "/assets/icons/items/big-rejuvenation-potion.webp",
+        "quality": null,
+        "craftingExp": 2500,
+        "craftingTime": 10,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Big Rejuvenation Potion",
+            "chance": 0.75,
+            "itemId": "big-rejuvenation-potion",
+            "iconUrl": "/assets/icons/items/big-rejuvenation-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Big Rejuvenation Potion",
+            "chance": 0.25,
+            "itemId": "big-rejuvenation-potion",
+            "iconUrl": "/assets/icons/items/big-rejuvenation-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rexm000met4kk3ovcbb5",
+        "recipeId": "small-crafting-speed-potion",
+        "lifeSkill": "alch",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small Crafting Speed Potion",
+        "nameTr": "Small Crafting Speed Potion",
+        "itemId": "small-crafting-speed-potion",
+        "iconUrl": "/assets/icons/items/small-crafting-speed-potion.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 20,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rex5000let4k1p7gj8bm",
+        "recipeId": "small-valor-potion",
+        "lifeSkill": "alch",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small Valor Potion",
+        "nameTr": "Small Valor Potion",
+        "itemId": "small-valor-potion",
+        "iconUrl": "/assets/icons/items/small-valor-potion.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 20,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Small Valor Potion",
+            "chance": 0.75,
+            "itemId": "small-valor-potion",
+            "iconUrl": "/assets/icons/items/small-valor-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Small Valor Potion",
+            "chance": 0.25,
+            "itemId": "small-valor-potion",
+            "iconUrl": "/assets/icons/items/small-valor-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rezh000qet4keeret98r",
+        "recipeId": "great-health-potion",
+        "lifeSkill": "alch",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Great health potion",
+        "nameTr": "Great health potion",
+        "itemId": "great-health-potion",
+        "iconUrl": "/assets/icons/items/great-health-potion.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 10,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Great health potion",
+            "chance": 0.5,
+            "itemId": "great-health-potion",
+            "iconUrl": "/assets/icons/items/great-health-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great health potion",
+            "chance": 0.3,
+            "itemId": "great-health-potion",
+            "iconUrl": "/assets/icons/items/great-health-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great health potion",
+            "chance": 0.2,
+            "itemId": "great-health-potion",
+            "iconUrl": "/assets/icons/items/great-health-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5reyi000oet4kguuph2g0",
+        "recipeId": "great-hp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Great HP Recovery Potion",
+        "nameTr": "Great HP Recovery Potion",
+        "itemId": "great-hp-recovery-potion",
+        "iconUrl": "/assets/icons/items/great-hp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 10,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rose Petals",
+            "itemId": "rose-petals",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rose-petals.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Great HP Recovery Potion",
+            "chance": 0.5,
+            "itemId": "great-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great HP Recovery Potion",
+            "chance": 0.3,
+            "itemId": "great-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great HP Recovery Potion",
+            "chance": 0.2,
+            "itemId": "great-hp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-hp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf01000ret4k3hjncggy",
+        "recipeId": "great-mana-potion",
+        "lifeSkill": "alch",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Great mana potion",
+        "nameTr": "Great mana potion",
+        "itemId": "great-mana-potion",
+        "iconUrl": "/assets/icons/items/great-mana-potion.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 10,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Great mana potion",
+            "chance": 0.5,
+            "itemId": "great-mana-potion",
+            "iconUrl": "/assets/icons/items/great-mana-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great mana potion",
+            "chance": 0.3,
+            "itemId": "great-mana-potion",
+            "iconUrl": "/assets/icons/items/great-mana-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great mana potion",
+            "chance": 0.2,
+            "itemId": "great-mana-potion",
+            "iconUrl": "/assets/icons/items/great-mana-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rez0000pet4kpi5teqvx",
+        "recipeId": "great-mp-recovery-potion",
+        "lifeSkill": "alch",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Great MP Recovery Potion",
+        "nameTr": "Great MP Recovery Potion",
+        "itemId": "great-mp-recovery-potion",
+        "iconUrl": "/assets/icons/items/great-mp-recovery-potion.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 10,
+        "craftingCost": 300,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Dill",
+            "itemId": "dill",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/dill.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Great MP Recovery Potion",
+            "chance": 0.5,
+            "itemId": "great-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great MP Recovery Potion",
+            "chance": 0.3,
+            "itemId": "great-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great MP Recovery Potion",
+            "chance": 0.2,
+            "itemId": "great-mp-recovery-potion",
+            "iconUrl": "/assets/icons/items/great-mp-recovery-potion.webp",
+            "quality": null,
+            "quantity": 10,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf0h000set4kxtxisovh",
+        "recipeId": "phantom-elixir",
+        "lifeSkill": "alch",
+        "level": 34,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 34,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Phantom Elixir",
+        "nameTr": "Phantom Elixir",
+        "itemId": "phantom-elixir",
+        "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 10,
+        "craftingCost": 500,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Holy Water",
+            "itemId": "holy-water",
+            "source": "Potion Merchant",
+            "iconUrl": "/assets/icons/items/holy-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Phantom Elixir",
+            "chance": 0.75,
+            "itemId": "phantom-elixir",
+            "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Phantom Elixir",
+            "chance": 0.25,
+            "itemId": "phantom-elixir",
+            "iconUrl": "/assets/icons/items/phantom-elixir.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf0y000tet4kwxg4ieib",
+        "recipeId": "great-rejuvenation-potion",
+        "lifeSkill": "alch",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Great Rejuvenation Potion",
+        "nameTr": "Great Rejuvenation Potion",
+        "itemId": "great-rejuvenation-potion",
+        "iconUrl": "/assets/icons/items/great-rejuvenation-potion.webp",
+        "quality": null,
+        "craftingExp": 7200,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Great Rejuvenation Potion",
+            "chance": 0.75,
+            "itemId": "great-rejuvenation-potion",
+            "iconUrl": "/assets/icons/items/great-rejuvenation-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Great Rejuvenation Potion",
+            "chance": 0.25,
+            "itemId": "great-rejuvenation-potion",
+            "iconUrl": "/assets/icons/items/great-rejuvenation-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf1f000uet4kd5g48i5x",
+        "recipeId": "medium-crafting-speed-potion",
+        "lifeSkill": "alch",
+        "level": 38,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 38,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium Crafting Speed Potion",
+        "nameTr": "Medium Crafting Speed Potion",
+        "itemId": "medium-crafting-speed-potion",
+        "iconUrl": "/assets/icons/items/medium-crafting-speed-potion.webp",
+        "quality": null,
+        "craftingExp": 9000,
+        "craftingTime": 30,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sage",
+            "itemId": "sage",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/sage.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Cranberry",
+            "itemId": "cranberry",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/cranberry.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rf1v000vet4k39k28zr0",
+        "recipeId": "medium-valor-potion",
+        "lifeSkill": "alch",
+        "level": 38,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 38,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Medium Valor Potion",
+        "nameTr": "Medium Valor Potion",
+        "itemId": "medium-valor-potion",
+        "iconUrl": "/assets/icons/items/medium-valor-potion.webp",
+        "quality": null,
+        "craftingExp": 9000,
+        "craftingTime": 30,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Medium Valor Potion",
+            "chance": 0.75,
+            "itemId": "medium-valor-potion",
+            "iconUrl": "/assets/icons/items/medium-valor-potion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Medium Valor Potion",
+            "chance": 0.25,
+            "itemId": "medium-valor-potion",
+            "iconUrl": "/assets/icons/items/medium-valor-potion.webp",
+            "quality": null,
+            "quantity": 5,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rf36000yet4kg9jc5x3f",
+        "recipeId": "stealth-potion",
+        "lifeSkill": "alch",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Stealth Potion",
+        "nameTr": "Stealth Potion",
+        "itemId": "stealth-potion",
+        "iconUrl": "/assets/icons/items/stealth-potion.webp",
+        "quality": null,
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 500000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Arius Blessing",
+            "itemId": "arius-blessing",
+            "source": "Alchemy",
+            "iconUrl": "/assets/icons/items/arius-blessing.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rf3m000zet4kmdbcbzn8",
+        "recipeId": "superior-rejuvenation-potion",
+        "lifeSkill": "alch",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Superior Rejuvenation Potion",
+        "nameTr": "Superior Rejuvenation Potion",
+        "itemId": "superior-rejuvenation-potion",
+        "iconUrl": "/assets/icons/items/superior-rejuvenation-potion.webp",
+        "quality": null,
+        "craftingExp": 2400,
+        "craftingTime": 40,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Thyme",
+            "itemId": "thyme",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/thyme.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosemary",
+            "itemId": "rosemary",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosemary.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Parsley",
+            "itemId": "parsley",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/parsley.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Valerian",
+            "itemId": "valerian",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/valerian.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Vervain",
+            "itemId": "vervain",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/vervain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rf430010et4kg8wh9i7f",
+        "recipeId": "small-protection-potion",
+        "lifeSkill": "alch",
+        "level": 48,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 48,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small Protection Potion",
+        "nameTr": "Small Protection Potion",
+        "itemId": "small-protection-potion",
+        "iconUrl": "/assets/icons/items/small-protection-potion.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 60,
+        "craftingCost": 2000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Parsley",
+            "itemId": "parsley",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/parsley.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rosemary",
+            "itemId": "rosemary",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosemary.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Thyme",
+            "itemId": "thyme",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/thyme.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rf4i0011et4kxcj0v9w6",
+        "recipeId": "small-attack-potion",
+        "lifeSkill": "alch",
+        "level": 50,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 50,
+            "skill": "herbalism"
+          }
+        ],
+        "nameEn": "Small Attack Potion",
+        "nameTr": "Small Attack Potion",
+        "itemId": "small-attack-potion",
+        "iconUrl": "/assets/icons/items/small-attack-potion.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 60,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rosemary",
+            "itemId": "rosemary",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/rosemary.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Parsley",
+            "itemId": "parsley",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/parsley.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Thyme",
+            "itemId": "thyme",
+            "source": "Herbalism",
+            "iconUrl": "/assets/icons/items/thyme.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww7gvcm000fet74v9rds3ho",
+        "slug": "rosehip",
+        "lifeSkill": "herbalism",
+        "nameEn": "Rosehip",
+        "nameTr": "Rosehip",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rosehip",
+                    "nameEn": "Rosehip",
+                    "nameTr": "Rosehip",
+                    "iconUrl": "/assets/icons/items/rosehip.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 6,
+              "rare": 7,
+              "common": 8,
+              "unique": 5
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rosehip",
+                    "nameEn": "Rosehip",
+                    "nameTr": "Rosehip",
+                    "iconUrl": "/assets/icons/items/rosehip.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 6,
+              "rare": 7,
+              "common": 8,
+              "unique": 5
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/icons/items/rosehip.webp",
+        "mapIconUrl": "/assets/icons/map-pins/rosehip.webp",
+        "renderImageUrl": "/assets/gathering/rosehip.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.935Z",
+        "updatedAt": "2026-12-03T19:02:12.813Z"
+      },
+      {
+        "id": "cmww7gvd5000get74dc9qmovv",
+        "slug": "wormwood",
+        "lifeSkill": "herbalism",
+        "nameEn": "Wormwood",
+        "nameTr": "Wormwood",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion",
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "wormwood",
+                    "nameEn": "Wormwood",
+                    "nameTr": "Wormwood",
+                    "iconUrl": "/assets/icons/items/wormwood.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 6,
+              "rare": 7,
+              "common": 8,
+              "unique": 5
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 1,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "wormwood",
+                    "nameEn": "Wormwood",
+                    "nameTr": "Wormwood",
+                    "iconUrl": "/assets/icons/items/wormwood.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 60,
+            "gatheringTime": {
+              "epic": 6,
+              "rare": 7,
+              "common": 8,
+              "unique": 5
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/icons/items/wormwood.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/wormwood.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.953Z",
+        "updatedAt": "2026-11-26T08:52:04.012Z"
+      },
+      {
+        "id": "cmww7gveh000iet744sb7dizk",
+        "slug": "dill",
+        "lifeSkill": "herbalism",
+        "nameEn": "Dill",
+        "nameTr": "Dill",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "dill",
+                    "nameEn": "Dill",
+                    "nameTr": "Dill",
+                    "iconUrl": "/assets/icons/items/dill.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 7,
+              "rare": 8,
+              "unique": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "dill",
+                    "nameEn": "Dill",
+                    "nameTr": "Dill",
+                    "iconUrl": "/assets/icons/items/dill.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 7,
+              "rare": 8,
+              "unique": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/icons/items/dill.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/dill.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.002Z",
+        "updatedAt": "2026-11-26T08:52:27.009Z"
+      },
+      {
+        "id": "cmww7gvdy000het742309qfyz",
+        "slug": "rose-petals",
+        "lifeSkill": "herbalism",
+        "nameEn": "Rose Petals",
+        "nameTr": "Rose Petals",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom",
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rose-petals",
+                    "nameEn": "Rose Petals",
+                    "nameTr": "Rose Petals",
+                    "iconUrl": "/assets/icons/items/rose-petals.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 7,
+              "rare": 8,
+              "unique": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          },
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 10,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rose-petals",
+                    "nameEn": "Rose Petals",
+                    "nameTr": "Rose Petals",
+                    "iconUrl": "/assets/icons/items/rose-petals.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 120,
+            "gatheringTime": {
+              "epic": 7,
+              "rare": 8,
+              "unique": 6
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/icons/items/rose-petals.webp",
+        "mapIconUrl": "/assets/icons/map-pins/rose-petals.webp",
+        "renderImageUrl": "/assets/gathering/rose-petals.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:06.982Z",
+        "updatedAt": "2026-12-03T18:59:03.438Z"
+      },
+      {
+        "id": "cmww7gvf8000jet74onx06852",
+        "slug": "cranberry",
+        "lifeSkill": "herbalism",
+        "nameEn": "Cranberry",
+        "nameTr": "Cranberry",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "cranberry",
+                    "nameEn": "Cranberry",
+                    "nameTr": "Cranberry",
+                    "iconUrl": "/assets/icons/items/cranberry.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/cranberry.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/cranberry.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.028Z",
+        "updatedAt": "2026-11-26T08:52:47.962Z"
+      },
+      {
+        "id": "cmww7gvfq000ket74b743y8nq",
+        "slug": "sage",
+        "lifeSkill": "herbalism",
+        "nameEn": "Sage",
+        "nameTr": "Sage",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "sage",
+                    "nameEn": "Sage",
+                    "nameTr": "Sage",
+                    "iconUrl": "/assets/icons/items/sage.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 600,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 8,
+              "unique": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/sage.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/sage.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.046Z",
+        "updatedAt": "2026-11-26T08:52:52.011Z"
+      },
+      {
+        "id": "cmww99j9l001ket5s979kmlyf",
+        "slug": "ancient-bush",
+        "lifeSkill": "herbalism",
+        "nameEn": "Ancient Bush",
+        "nameTr": "Ancient Bush",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 20,
+                    "itemId": "sage",
+                    "nameEn": "Sage",
+                    "nameTr": "Sage",
+                    "iconUrl": "/assets/icons/items/sage.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "cranberry",
+                    "nameEn": "Cranberry",
+                    "nameTr": "Cranberry",
+                    "iconUrl": "/assets/icons/items/cranberry.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "valerian",
+                    "nameEn": "Valerian",
+                    "nameTr": "Valerian",
+                    "iconUrl": "/assets/icons/items/valerian.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 15,
+                    "itemId": "vervain",
+                    "nameEn": "Vervain",
+                    "nameTr": "Vervain",
+                    "iconUrl": "/assets/icons/items/vervain.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "rosemary",
+                    "nameEn": "Rosemary",
+                    "nameTr": "Rosemary",
+                    "iconUrl": "/assets/icons/items/rosemary.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "thyme",
+                    "nameEn": "Thyme",
+                    "nameTr": "Thyme",
+                    "iconUrl": "/assets/icons/items/thyme.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "parsley",
+                    "nameEn": "Parsley",
+                    "nameTr": "Parsley",
+                    "iconUrl": "/assets/icons/items/parsley.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 2400,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/sage.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla şifalı bitkiler elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 herbalism materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:23.913Z",
+        "updatedAt": "2026-11-26T08:54:54.502Z"
+      },
+      {
+        "id": "cmww7gvg7000let74t6kwmkzf",
+        "slug": "valerian",
+        "lifeSkill": "herbalism",
+        "nameEn": "Valerian",
+        "nameTr": "Valerian",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "valerian",
+                    "nameEn": "Valerian",
+                    "nameTr": "Valerian",
+                    "iconUrl": "/assets/icons/items/valerian.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "valerian",
+                    "nameEn": "Valerian",
+                    "nameTr": "Valerian",
+                    "iconUrl": "/assets/icons/items/valerian.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 300,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/valerian.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/valerian.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.064Z",
+        "updatedAt": "2026-11-26T08:55:54.925Z"
+      },
+      {
+        "id": "cmww7gvgp000met74fhda9avb",
+        "slug": "vervain",
+        "lifeSkill": "herbalism",
+        "nameEn": "Vervain",
+        "nameTr": "Vervain",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "vervain",
+                    "nameEn": "Vervain",
+                    "nameTr": "Vervain",
+                    "iconUrl": "/assets/icons/items/vervain.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "vervain",
+                    "nameEn": "Vervain",
+                    "nameTr": "Vervain",
+                    "iconUrl": "/assets/icons/items/vervain.webp",
+                    "quality": null,
+                    "quantity": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 300,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 8,
+              "legendary": 7
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/icons/items/vervain.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/vervain.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.081Z",
+        "updatedAt": "2026-11-26T08:55:27.879Z"
+      },
+      {
+        "id": "cmww99ja2001let5snq81ydjj",
+        "slug": "parsley",
+        "lifeSkill": "herbalism",
+        "nameEn": "Parsley",
+        "nameTr": "Parsley",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "parsley",
+                    "nameEn": "Parsley",
+                    "nameTr": "Parsley",
+                    "iconUrl": "/assets/icons/items/parsley.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/parsley.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/parsley.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.930Z",
+        "updatedAt": "2026-11-26T08:56:22.808Z"
+      },
+      {
+        "id": "cmww99jak001met5shfcqkzmq",
+        "slug": "rosemary",
+        "lifeSkill": "herbalism",
+        "nameEn": "Rosemary",
+        "nameTr": "Rosemary",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "rosemary",
+                    "nameEn": "Rosemary",
+                    "nameTr": "Rosemary",
+                    "iconUrl": "/assets/icons/items/rosemary.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/rosemary.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/rosemary.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.948Z",
+        "updatedAt": "2026-11-26T08:56:32.991Z"
+      },
+      {
+        "id": "cmww99jb2001net5sa8ffk1mz",
+        "slug": "thyme",
+        "lifeSkill": "herbalism",
+        "nameEn": "Thyme",
+        "nameTr": "Thyme",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "thyme",
+                    "nameEn": "Thyme",
+                    "nameTr": "Thyme",
+                    "iconUrl": "/assets/icons/items/thyme.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 400,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": null
+          }
+        ],
+        "iconUrl": "/assets/icons/items/thyme.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/thyme.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:23.966Z",
+        "updatedAt": "2026-11-26T08:56:38.473Z"
+      }
+    ]
+  }
+}

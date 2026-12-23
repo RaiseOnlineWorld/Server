@@ -1,0 +1,5049 @@
+{
+  "skill": {
+    "slug": "jewel-crafting",
+    "name": "Jewel Crafting",
+    "category": "crafting",
+    "crafterKey": "jwc",
+    "materialKey": "jewel_crafting",
+    "accent": "#eab308",
+    "iconKey": "gem",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Değerli taşlar ve madenlerle yüzük, küpe, kolye ve kemer işleyen mücevher ustalığı.",
+      "en": "Craft rings, earrings, necklaces, and belts from precious gems and refined metals."
+    },
+    "relatedSlugs": [
+      "archaeology",
+      "blacksmithing",
+      "leatherworking",
+      "stonemasonry"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5rguk004oet4k5zzetr15",
+        "recipeId": "rare-amber",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Amber",
+        "nameTr": "Rare Amber",
+        "itemId": "rare-amber",
+        "iconUrl": "/assets/icons/items/rare-amber.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Amber",
+            "itemId": "crude-amber",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-amber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rguz004pet4k6bhvbrcg",
+        "recipeId": "rare-amethyst",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Amethyst",
+        "nameTr": "Rare Amethyst",
+        "itemId": "rare-amethyst",
+        "iconUrl": "/assets/icons/items/rare-amethyst.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Amethyst",
+            "itemId": "crude-amethyst",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgve004qet4k3y6twedb",
+        "recipeId": "rare-emerald",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Emerald",
+        "nameTr": "Rare Emerald",
+        "itemId": "rare-emerald",
+        "iconUrl": "/assets/icons/items/rare-emerald.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Emerald",
+            "itemId": "crude-emerald",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-emerald.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgvt004ret4kyfaqdcgu",
+        "recipeId": "rare-obsidian",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Obsidian",
+        "nameTr": "Rare Obsidian",
+        "itemId": "rare-obsidian",
+        "iconUrl": "/assets/icons/items/rare-obsidian.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Stoneblock",
+            "itemId": "stoneblock",
+            "source": "Stonemasonry",
+            "iconUrl": "/assets/icons/items/stoneblock.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgwa004set4kwy4s7wwu",
+        "recipeId": "rare-ruby",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Ruby",
+        "nameTr": "Rare Ruby",
+        "itemId": "rare-ruby",
+        "iconUrl": "/assets/icons/items/rare-ruby.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Ruby",
+            "itemId": "crude-ruby",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-ruby.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgwp004tet4krtw1kuv2",
+        "recipeId": "rare-sapphire",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Sapphire",
+        "nameTr": "Rare Sapphire",
+        "itemId": "rare-sapphire",
+        "iconUrl": "/assets/icons/items/rare-sapphire.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Sapphire",
+            "itemId": "crude-sapphire",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgx4004uet4ke5t71llh",
+        "recipeId": "rare-topaz",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Topaz",
+        "nameTr": "Rare Topaz",
+        "itemId": "rare-topaz",
+        "iconUrl": "/assets/icons/items/rare-topaz.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Crude Topaz",
+            "itemId": "crude-topaz",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/crude-topaz.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgxj004vet4kkk2ba82t",
+        "recipeId": "flawless-amber",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Amber",
+        "nameTr": "Flawless Amber",
+        "itemId": "flawless-amber",
+        "iconUrl": "/assets/icons/items/flawless-amber.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Amber",
+            "itemId": "rare-amber",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-amber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgxx004wet4kqzngn9gv",
+        "recipeId": "flawless-amethyst",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Amethyst",
+        "nameTr": "Flawless Amethyst",
+        "itemId": "flawless-amethyst",
+        "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Amethyst",
+            "itemId": "rare-amethyst",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-amethyst.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgyd004xet4kw1bg5xog",
+        "recipeId": "flawless-emerald",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Emerald",
+        "nameTr": "Flawless Emerald",
+        "itemId": "flawless-emerald",
+        "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Emerald",
+            "itemId": "rare-emerald",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-emerald.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgys004yet4ky5qsw13n",
+        "recipeId": "flawless-ruby",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Ruby",
+        "nameTr": "Flawless Ruby",
+        "itemId": "flawless-ruby",
+        "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Ruby",
+            "itemId": "rare-ruby",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-ruby.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgz7004zet4ke1r46s2h",
+        "recipeId": "flawless-sapphire",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Sapphire",
+        "nameTr": "Flawless Sapphire",
+        "itemId": "flawless-sapphire",
+        "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Sapphire",
+            "itemId": "rare-sapphire",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgzl0050et4k9u9co0l0",
+        "recipeId": "flawless-topaz",
+        "lifeSkill": "jwc",
+        "level": 2,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 2,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Topaz",
+        "nameTr": "Flawless Topaz",
+        "itemId": "flawless-topaz",
+        "iconUrl": "/assets/icons/items/flawless-topaz.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 3,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Topaz",
+            "itemId": "rare-topaz",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-topaz.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh000051et4k0gzvmr0k",
+        "recipeId": "exceptional-amber",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Amber",
+        "nameTr": "Exceptional Amber",
+        "itemId": "exceptional-amber",
+        "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Amber",
+            "itemId": "flawless-amber",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-amber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh0f0052et4k5c8573g8",
+        "recipeId": "exceptional-amethyst",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Amethyst",
+        "nameTr": "Exceptional Amethyst",
+        "itemId": "exceptional-amethyst",
+        "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Amethyst",
+            "itemId": "flawless-amethyst",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh0u0053et4khr5h05ap",
+        "recipeId": "exceptional-emerald",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Emerald",
+        "nameTr": "Exceptional Emerald",
+        "itemId": "exceptional-emerald",
+        "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Emerald",
+            "itemId": "flawless-emerald",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh1a0054et4khhmfmu7e",
+        "recipeId": "exceptional-ruby",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Ruby",
+        "nameTr": "Exceptional Ruby",
+        "itemId": "exceptional-ruby",
+        "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Ruby",
+            "itemId": "flawless-ruby",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh1p0055et4kl06hxp5u",
+        "recipeId": "exceptional-sapphire",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Sapphire",
+        "nameTr": "Exceptional Sapphire",
+        "itemId": "exceptional-sapphire",
+        "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Sapphire",
+            "itemId": "flawless-sapphire",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh240056et4kcjga5xzb",
+        "recipeId": "exceptional-topaz",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Exceptional Topaz",
+        "nameTr": "Exceptional Topaz",
+        "itemId": "exceptional-topaz",
+        "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 4,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Topaz",
+            "itemId": "flawless-topaz",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-topaz.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh2k0057et4kds5dz7o6",
+        "recipeId": "flawless-obsidian",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Flawless Obsidian",
+        "nameTr": "Flawless Obsidian",
+        "itemId": "flawless-obsidian",
+        "iconUrl": "/assets/icons/items/flawless-obsidian.webp",
+        "quality": null,
+        "craftingExp": 400,
+        "craftingTime": 4,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rare Obsidian",
+            "itemId": "rare-obsidian",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/rare-obsidian.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh2z0058et4kmogcj8ww",
+        "recipeId": "polished-obsidian",
+        "lifeSkill": "jwc",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Polished Obsidian",
+        "nameTr": "Polished Obsidian",
+        "itemId": "polished-obsidian",
+        "iconUrl": "/assets/icons/items/polished-obsidian.webp",
+        "quality": null,
+        "craftingExp": 800,
+        "craftingTime": 5,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Flawless Obsidian",
+            "itemId": "flawless-obsidian",
+            "source": "Archaeology",
+            "iconUrl": "/assets/icons/items/flawless-obsidian.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh3e0059et4kbey2m4x1",
+        "recipeId": "magus-earring",
+        "lifeSkill": "jwc",
+        "level": 10,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Magus Earring",
+        "nameTr": "Magus Earring",
+        "itemId": "magus-earring",
+        "iconUrl": "/assets/icons/items/magus-earring.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amethyst",
+            "itemId": "flawless-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh3u005aet4kw6ycpgy1",
+        "recipeId": "steel-earring",
+        "lifeSkill": "jwc",
+        "level": 10,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Steel Earring",
+        "nameTr": "Steel Earring",
+        "itemId": "steel-earring",
+        "iconUrl": "/assets/icons/items/steel-earring.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Sapphire",
+            "itemId": "flawless-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh4a005bet4kjyn9lqne",
+        "recipeId": "swiftness-earring",
+        "lifeSkill": "jwc",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Swiftness Earring",
+        "nameTr": "Swiftness Earring",
+        "itemId": "swiftness-earring",
+        "iconUrl": "/assets/icons/items/swiftness-earring.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Emerald",
+            "itemId": "flawless-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh4q005cet4k12n1emky",
+        "recipeId": "travellers-earring",
+        "lifeSkill": "jwc",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Traveller's Earring",
+        "nameTr": "Traveller's Earring",
+        "itemId": "travellers-earring",
+        "iconUrl": "/assets/icons/items/travellers-earring.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amber",
+            "itemId": "flawless-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amber.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh55005det4kvy06a9wk",
+        "recipeId": "vitality-earring",
+        "lifeSkill": "jwc",
+        "level": 10,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Vitality Earring",
+        "nameTr": "Vitality Earring",
+        "itemId": "vitality-earring",
+        "iconUrl": "/assets/icons/items/vitality-earring.webp",
+        "quality": "RARE",
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 300,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Ruby",
+            "itemId": "flawless-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh5l005eet4ktfsk5vip",
+        "recipeId": "magus-ring",
+        "lifeSkill": "jwc",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Magus Ring",
+        "nameTr": "Magus Ring",
+        "itemId": "magus-ring",
+        "iconUrl": "/assets/icons/items/magus-ring.webp",
+        "quality": "RARE",
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 4000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 360,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amethyst",
+            "itemId": "flawless-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh61005fet4kv876skrt",
+        "recipeId": "steel-ring",
+        "lifeSkill": "jwc",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Steel Ring",
+        "nameTr": "Steel Ring",
+        "itemId": "steel-ring",
+        "iconUrl": "/assets/icons/items/steel-ring.webp",
+        "quality": "RARE",
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 4000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 360,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Sapphire",
+            "itemId": "flawless-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh6i005get4kt9pxddsh",
+        "recipeId": "swiftness-ring",
+        "lifeSkill": "jwc",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Swiftness Ring",
+        "nameTr": "Swiftness Ring",
+        "itemId": "swiftness-ring",
+        "iconUrl": "/assets/icons/items/swiftness-ring.webp",
+        "quality": "RARE",
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 4000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 360,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Emerald",
+            "itemId": "flawless-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh6x005het4k1wuopr00",
+        "recipeId": "travellers-ring",
+        "lifeSkill": "jwc",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Traveller's Ring",
+        "nameTr": "Traveller's Ring",
+        "itemId": "travellers-ring",
+        "iconUrl": "/assets/icons/items/travellers-ring.webp",
+        "quality": "RARE",
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 4000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 360,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amber",
+            "itemId": "flawless-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amber.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh7e005iet4knxq50u2h",
+        "recipeId": "vitality-ring",
+        "lifeSkill": "jwc",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Vitality Ring",
+        "nameTr": "Vitality Ring",
+        "itemId": "vitality-ring",
+        "iconUrl": "/assets/icons/items/vitality-ring.webp",
+        "quality": "RARE",
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 4000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 360,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Ruby",
+            "itemId": "flawless-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh7t005jet4km5xoemtw",
+        "recipeId": "magus-necklace",
+        "lifeSkill": "jwc",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Magus Necklace",
+        "nameTr": "Magus Necklace",
+        "itemId": "magus-necklace",
+        "iconUrl": "/assets/icons/items/magus-necklace.webp",
+        "quality": "RARE",
+        "craftingExp": 7200,
+        "craftingTime": 45,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amethyst",
+            "itemId": "flawless-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh89005ket4kavc08zbf",
+        "recipeId": "steel-necklace",
+        "lifeSkill": "jwc",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Steel Necklace",
+        "nameTr": "Steel Necklace",
+        "itemId": "steel-necklace",
+        "iconUrl": "/assets/icons/items/steel-necklace.webp",
+        "quality": "RARE",
+        "craftingExp": 7200,
+        "craftingTime": 45,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Sapphire",
+            "itemId": "flawless-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh8p005let4keum51zxa",
+        "recipeId": "swiftness-pendant",
+        "lifeSkill": "jwc",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Swiftness Pendant",
+        "nameTr": "Swiftness Pendant",
+        "itemId": "swiftness-pendant",
+        "iconUrl": "/assets/icons/items/swiftness-pendant.webp",
+        "quality": "RARE",
+        "craftingExp": 7200,
+        "craftingTime": 45,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Emerald",
+            "itemId": "flawless-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh95005met4k6h4jh40g",
+        "recipeId": "travellers-pendant",
+        "lifeSkill": "jwc",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Traveller's Pendant",
+        "nameTr": "Traveller's Pendant",
+        "itemId": "travellers-pendant",
+        "iconUrl": "/assets/icons/items/travellers-pendant.webp",
+        "quality": "RARE",
+        "craftingExp": 7200,
+        "craftingTime": 45,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amber",
+            "itemId": "flawless-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amber.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rh9l005net4ks3s3n0pn",
+        "recipeId": "vitality-necklace",
+        "lifeSkill": "jwc",
+        "level": 16,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 16,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Vitality Necklace",
+        "nameTr": "Vitality Necklace",
+        "itemId": "vitality-necklace",
+        "iconUrl": "/assets/icons/items/vitality-necklace.webp",
+        "quality": "RARE",
+        "craftingExp": 7200,
+        "craftingTime": 45,
+        "craftingCost": 7200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Ruby",
+            "itemId": "flawless-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rha1005oet4kevnf0esx",
+        "recipeId": "belt-of-agility",
+        "lifeSkill": "jwc",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Belt of Agility",
+        "nameTr": "Belt of Agility",
+        "itemId": "belt-of-agility",
+        "iconUrl": "/assets/icons/items/belt-of-agility.webp",
+        "quality": "RARE",
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 12000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 720,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Emerald",
+            "itemId": "flawless-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhah005pet4kzfvvqdlv",
+        "recipeId": "belt-of-courage",
+        "lifeSkill": "jwc",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Belt of Courage",
+        "nameTr": "Belt of Courage",
+        "itemId": "belt-of-courage",
+        "iconUrl": "/assets/icons/items/belt-of-courage.webp",
+        "quality": "RARE",
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 12000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 720,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amber",
+            "itemId": "flawless-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amber.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhax005qet4krlfv0hfi",
+        "recipeId": "belt-of-pilgrim",
+        "lifeSkill": "jwc",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Belt of Pilgrim",
+        "nameTr": "Belt of Pilgrim",
+        "itemId": "belt-of-pilgrim",
+        "iconUrl": "/assets/icons/items/belt-of-pilgrim.webp",
+        "quality": "RARE",
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 12000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 720,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Sapphire",
+            "itemId": "flawless-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhbc005ret4kb8q7ko1i",
+        "recipeId": "belt-of-wisdom",
+        "lifeSkill": "jwc",
+        "level": 18,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 18,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Belt of Wisdom",
+        "nameTr": "Belt of Wisdom",
+        "itemId": "belt-of-wisdom",
+        "iconUrl": "/assets/icons/items/belt-of-wisdom.webp",
+        "quality": "RARE",
+        "craftingExp": 12000,
+        "craftingTime": 60,
+        "craftingCost": 12000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 720,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Zebra)",
+            "itemId": "tanned-leather-zebra",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Flawless Amethyst",
+            "itemId": "flawless-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Rare Accessory Shard",
+            "itemId": "rare-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/rare-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhbu005set4k54qbh3jx",
+        "recipeId": "fire-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Fire Resistance Belt",
+        "nameTr": "Fire Resistance Belt",
+        "itemId": "fire-resistance-belt",
+        "iconUrl": "/assets/icons/items/fire-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhdp005wet4knzz4a9go",
+        "recipeId": "gaia-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Gaia Belt",
+        "nameTr": "Gaia Belt",
+        "itemId": "gaia-belt",
+        "iconUrl": "/assets/icons/items/gaia-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhca005tet4k1gnpwvgm",
+        "recipeId": "ice-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Ice Resistance Belt",
+        "nameTr": "Ice Resistance Belt",
+        "itemId": "ice-resistance-belt",
+        "iconUrl": "/assets/icons/items/ice-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhcr005uet4kuxiiej38",
+        "recipeId": "lightning-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Lightning Resistance Belt",
+        "nameTr": "Lightning Resistance Belt",
+        "itemId": "lightning-resistance-belt",
+        "iconUrl": "/assets/icons/items/lightning-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhd8005vet4kadmk86pe",
+        "recipeId": "poison-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Poison Resistance Belt",
+        "nameTr": "Poison Resistance Belt",
+        "itemId": "poison-resistance-belt",
+        "iconUrl": "/assets/icons/items/poison-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rheo005yet4kboiu660u",
+        "recipeId": "obsidian-earring",
+        "lifeSkill": "jwc",
+        "level": 22,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 22,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Obsidian Earring",
+        "nameTr": "Obsidian Earring",
+        "itemId": "obsidian-earring",
+        "iconUrl": "/assets/icons/items/obsidian-earring.webp",
+        "quality": "EPIC",
+        "craftingExp": 24000,
+        "craftingTime": 60,
+        "craftingCost": 24000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Polished Obsidian",
+            "itemId": "polished-obsidian",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/polished-obsidian.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhe7005xet4kn77auf51",
+        "recipeId": "valiant-earring",
+        "lifeSkill": "jwc",
+        "level": 22,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 22,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Valiant Earring",
+        "nameTr": "Valiant Earring",
+        "itemId": "valiant-earring",
+        "iconUrl": "/assets/icons/items/valiant-earring.webp",
+        "quality": "EPIC",
+        "craftingExp": 24000,
+        "craftingTime": 60,
+        "craftingCost": 24000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Topaz",
+            "itemId": "exceptional-topaz",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhfl0060et4kpfs02xc7",
+        "recipeId": "obsidian-ring",
+        "lifeSkill": "jwc",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Obsidian Ring",
+        "nameTr": "Obsidian Ring",
+        "itemId": "obsidian-ring",
+        "iconUrl": "/assets/icons/items/obsidian-ring.webp",
+        "quality": "EPIC",
+        "craftingExp": 36000,
+        "craftingTime": 75,
+        "craftingCost": 36000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Polished Obsidian",
+            "itemId": "polished-obsidian",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/polished-obsidian.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhf5005zet4kcltbmw73",
+        "recipeId": "valiant-ring",
+        "lifeSkill": "jwc",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Valiant Ring",
+        "nameTr": "Valiant Ring",
+        "itemId": "valiant-ring",
+        "iconUrl": "/assets/icons/items/valiant-ring.webp",
+        "quality": "EPIC",
+        "craftingExp": 36000,
+        "craftingTime": 75,
+        "craftingCost": 36000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Topaz",
+            "itemId": "exceptional-topaz",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhgh0062et4kol0wcfhq",
+        "recipeId": "obsidian-pendant",
+        "lifeSkill": "jwc",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Obsidian Pendant",
+        "nameTr": "Obsidian Pendant",
+        "itemId": "obsidian-pendant",
+        "iconUrl": "/assets/icons/items/obsidian-pendant.webp",
+        "quality": "EPIC",
+        "craftingExp": 48000,
+        "craftingTime": 90,
+        "craftingCost": 48000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 2400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Polished Obsidian",
+            "itemId": "polished-obsidian",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/polished-obsidian.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhg10061et4k0enlndng",
+        "recipeId": "valiant-pendant",
+        "lifeSkill": "jwc",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Valiant Pendant",
+        "nameTr": "Valiant Pendant",
+        "itemId": "valiant-pendant",
+        "iconUrl": "/assets/icons/items/valiant-pendant.webp",
+        "quality": "EPIC",
+        "craftingExp": 48000,
+        "craftingTime": 90,
+        "craftingCost": 48000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 2400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Topaz",
+            "itemId": "exceptional-topaz",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhh00063et4kign7pxic",
+        "recipeId": "aurora-belt",
+        "lifeSkill": "jwc",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Aurora Belt",
+        "nameTr": "Aurora Belt",
+        "itemId": "aurora-belt",
+        "iconUrl": "/assets/icons/items/aurora-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 60000,
+        "craftingTime": 90,
+        "craftingCost": 60000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 3600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhhh0064et4kyktc1lie",
+        "recipeId": "earring-of-true-faith",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Earring of True Faith",
+        "nameTr": "Earring of True Faith",
+        "itemId": "earring-of-true-faith",
+        "iconUrl": "/assets/icons/items/earring-of-true-faith.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhhy0065et4ktwz8cyyt",
+        "recipeId": "spirit-earring",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Spirit Earring",
+        "nameTr": "Spirit Earring",
+        "itemId": "spirit-earring",
+        "iconUrl": "/assets/icons/items/spirit-earring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amethyst",
+            "itemId": "exceptional-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Topaz",
+            "itemId": "exceptional-topaz",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhie0066et4kmhwy3i8x",
+        "recipeId": "storm-earring",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Storm Earring",
+        "nameTr": "Storm Earring",
+        "itemId": "storm-earring",
+        "iconUrl": "/assets/icons/items/storm-earring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhiw0067et4kf0ro837j",
+        "recipeId": "willpower-earring",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Willpower Earring",
+        "nameTr": "Willpower Earring",
+        "itemId": "willpower-earring",
+        "iconUrl": "/assets/icons/items/willpower-earring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhjt0069et4kagwovxb6",
+        "recipeId": "emerald-dragon-belt",
+        "lifeSkill": "jwc",
+        "level": 34,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 34,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Emerald Dragon Belt",
+        "nameTr": "Emerald Dragon Belt",
+        "itemId": "emerald-dragon-belt",
+        "iconUrl": "/assets/icons/items/emerald-dragon-belt.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 7200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amethyst",
+            "itemId": "exceptional-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhjd0068et4kdwptm34z",
+        "recipeId": "firebreath",
+        "lifeSkill": "jwc",
+        "level": 34,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 34,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Firebreath",
+        "nameTr": "Firebreath",
+        "itemId": "firebreath",
+        "iconUrl": "/assets/icons/items/firebreath.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 320000,
+        "craftingTime": 90,
+        "craftingCost": 320000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 7200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 24,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhk9006aet4kylrjp19u",
+        "recipeId": "ring-of-true-faith",
+        "lifeSkill": "jwc",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Ring of True Faith",
+        "nameTr": "Ring of True Faith",
+        "itemId": "ring-of-true-faith",
+        "iconUrl": "/assets/icons/items/ring-of-true-faith.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 10800,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhkq006bet4kxbeptowe",
+        "recipeId": "spirit-ring",
+        "lifeSkill": "jwc",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Spirit Ring",
+        "nameTr": "Spirit Ring",
+        "itemId": "spirit-ring",
+        "iconUrl": "/assets/icons/items/spirit-ring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 10800,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amethyst",
+            "itemId": "exceptional-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhl6006cet4k1pzvyz36",
+        "recipeId": "storm-ring",
+        "lifeSkill": "jwc",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Storm Ring",
+        "nameTr": "Storm Ring",
+        "itemId": "storm-ring",
+        "iconUrl": "/assets/icons/items/storm-ring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 10800,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhln006det4k7p0ryvb1",
+        "recipeId": "willpower-ring",
+        "lifeSkill": "jwc",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Willpower Ring",
+        "nameTr": "Willpower Ring",
+        "itemId": "willpower-ring",
+        "iconUrl": "/assets/icons/items/willpower-ring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 10800,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhm5006eet4kx0u3nmyo",
+        "recipeId": "necklace-of-true-faith",
+        "lifeSkill": "jwc",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Necklace of True Faith",
+        "nameTr": "Necklace of True Faith",
+        "itemId": "necklace-of-true-faith",
+        "iconUrl": "/assets/icons/items/necklace-of-true-faith.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 600000,
+        "craftingTime": 180,
+        "craftingCost": 600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 14400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 36,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 24,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhmm006fet4kczeqslcl",
+        "recipeId": "spirit-necklace",
+        "lifeSkill": "jwc",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Spirit Necklace",
+        "nameTr": "Spirit Necklace",
+        "itemId": "spirit-necklace",
+        "iconUrl": "/assets/icons/items/spirit-necklace.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 600000,
+        "craftingTime": 180,
+        "craftingCost": 600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 14400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amethyst",
+            "itemId": "exceptional-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+            "quality": null,
+            "quantity": 40,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhn3006get4khdm2xq1b",
+        "recipeId": "storm-necklace",
+        "lifeSkill": "jwc",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Storm Necklace",
+        "nameTr": "Storm Necklace",
+        "itemId": "storm-necklace",
+        "iconUrl": "/assets/icons/items/storm-necklace.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 600000,
+        "craftingTime": 180,
+        "craftingCost": 600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 14400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 40,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhnm006het4k3r1g3i86",
+        "recipeId": "willpower-necklace",
+        "lifeSkill": "jwc",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Willpower Necklace",
+        "nameTr": "Willpower Necklace",
+        "itemId": "willpower-necklace",
+        "iconUrl": "/assets/icons/items/willpower-necklace.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 600000,
+        "craftingTime": 180,
+        "craftingCost": 600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 14400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 40,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rho2006iet4kd6x7depn",
+        "recipeId": "supreme-belt-of-repel",
+        "lifeSkill": "jwc",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Supreme Belt of Repel",
+        "nameTr": "Supreme Belt of Repel",
+        "itemId": "supreme-belt-of-repel",
+        "iconUrl": "/assets/icons/items/supreme-belt-of-repel.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 640000,
+        "craftingTime": 240,
+        "craftingCost": 640000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 18000,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Belt of Repel",
+            "itemId": "belt-of-repel",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/belt-of-repel.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mythril",
+            "itemId": "mythril",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/mythril.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Topaz",
+            "itemId": "exceptional-topaz",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhoj006jet4k16z8j5jg",
+        "recipeId": "supreme-belt-of-battle-mage",
+        "lifeSkill": "jwc",
+        "level": 44,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 44,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Supreme Belt of Battle Mage",
+        "nameTr": "Supreme Belt of Battle Mage",
+        "itemId": "supreme-belt-of-battle-mage",
+        "iconUrl": "/assets/icons/items/supreme-belt-of-battle-mage.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 960000,
+        "craftingTime": 240,
+        "craftingCost": 960000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 18000,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Belt of Battle Mage",
+            "itemId": "belt-of-battle-mage",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/belt-of-battle-mage.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mythril",
+            "itemId": "mythril",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/mythril.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amethyst",
+            "itemId": "exceptional-amethyst",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhp0006ket4kpfsc1h4p",
+        "recipeId": "supreme-elven-belt",
+        "lifeSkill": "jwc",
+        "level": 46,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 46,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Supreme Elven Belt",
+        "nameTr": "Supreme Elven Belt",
+        "itemId": "supreme-elven-belt",
+        "iconUrl": "/assets/icons/items/supreme-elven-belt.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 1000000,
+        "craftingTime": 240,
+        "craftingCost": 1000000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 18000,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Elven Belt",
+            "itemId": "elven-belt",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/elven-belt.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mythril",
+            "itemId": "mythril",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/mythril.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 32,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 16,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhpg006let4kufompz7v",
+        "recipeId": "supreme-belt-of-iron-legionnaire",
+        "lifeSkill": "jwc",
+        "level": 48,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 48,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Supreme Belt of Iron Legionnaire",
+        "nameTr": "Supreme Belt of Iron Legionnaire",
+        "itemId": "supreme-belt-of-iron-legionnaire",
+        "iconUrl": "/assets/icons/items/supreme-belt-of-iron-legionnaire.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 1600000,
+        "craftingTime": 240,
+        "craftingCost": 1600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 18000,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Belt of Iron Legionnaire",
+            "itemId": "belt-of-iron-legionnaire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/belt-of-iron-legionnaire.webp",
+            "quality": "UNIQUE",
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mythril",
+            "itemId": "mythril",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/mythril.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 24,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 24,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudqp900qeetawld1r7zwi",
+        "itemId": "chain",
+        "nameTr": "Chain",
+        "nameEn": "Chain",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/chain.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800p7etawr7bqfr7p",
+        "itemId": "crude-amber",
+        "nameTr": "Crude Amber",
+        "nameEn": "Crude Amber",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-amber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800p9etawymi8shay",
+        "itemId": "crude-amethyst",
+        "nameTr": "Crude Amethyst",
+        "nameEn": "Crude Amethyst",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-amethyst.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pbetaw3pnhmuli",
+        "itemId": "crude-emerald",
+        "nameTr": "Crude Emerald",
+        "nameEn": "Crude Emerald",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-emerald.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800phetawpwjzaq9e",
+        "itemId": "crude-ruby",
+        "nameTr": "Crude Ruby",
+        "nameEn": "Crude Ruby",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-ruby.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pjetaw17oyjufa",
+        "itemId": "crude-sapphire",
+        "nameTr": "Crude Sapphire",
+        "nameEn": "Crude Sapphire",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-sapphire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pletaw8kw01c75",
+        "itemId": "crude-topaz",
+        "nameTr": "Crude Topaz",
+        "nameEn": "Crude Topaz",
+        "category": "material",
+        "subCategory": "archaeology",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/crude-topaz.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "archaeology",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900psetaw4lqcjuc0",
+        "itemId": "exceptional-amber",
+        "nameTr": "Exceptional Amber",
+        "nameEn": "Exceptional Amber",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900ptetawbo34qrcv",
+        "itemId": "exceptional-amethyst",
+        "nameTr": "Exceptional Amethyst",
+        "nameEn": "Exceptional Amethyst",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-amethyst.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900puetawlm7u65h3",
+        "itemId": "exceptional-emerald",
+        "nameTr": "Exceptional Emerald",
+        "nameEn": "Exceptional Emerald",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pvetaw15caa1hm",
+        "itemId": "exceptional-ruby",
+        "nameTr": "Exceptional Ruby",
+        "nameEn": "Exceptional Ruby",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pwetawlc8qivhc",
+        "itemId": "exceptional-sapphire",
+        "nameTr": "Exceptional Sapphire",
+        "nameEn": "Exceptional Sapphire",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pxetawhegpwnhf",
+        "itemId": "exceptional-topaz",
+        "nameTr": "Exceptional Topaz",
+        "nameEn": "Exceptional Topaz",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/exceptional-topaz.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pmetaw848i8fb8",
+        "itemId": "flawless-amber",
+        "nameTr": "Flawless Amber",
+        "nameEn": "Flawless Amber",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-amber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pnetaw4n7iwgfq",
+        "itemId": "flawless-amethyst",
+        "nameTr": "Flawless Amethyst",
+        "nameEn": "Flawless Amethyst",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-amethyst.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800poetaw7qkcypf7",
+        "itemId": "flawless-emerald",
+        "nameTr": "Flawless Emerald",
+        "nameEn": "Flawless Emerald",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-emerald.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pyetawjjptp9j5",
+        "itemId": "flawless-obsidian",
+        "nameTr": "Flawless Obsidian",
+        "nameEn": "Flawless Obsidian",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-obsidian.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900ppetawfots9wbw",
+        "itemId": "flawless-ruby",
+        "nameTr": "Flawless Ruby",
+        "nameEn": "Flawless Ruby",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-ruby.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pqetawogldz0sd",
+        "itemId": "flawless-sapphire",
+        "nameTr": "Flawless Sapphire",
+        "nameEn": "Flawless Sapphire",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-sapphire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pretaw426ggeau",
+        "itemId": "flawless-topaz",
+        "nameTr": "Flawless Topaz",
+        "nameEn": "Flawless Topaz",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/flawless-topaz.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lhetawt0i31zj4",
+        "itemId": "gold",
+        "nameTr": "Gold",
+        "nameEn": "Gold",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/gold.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700lletawuovxxjyf",
+        "itemId": "mythril",
+        "nameTr": "Mythril",
+        "nameEn": "Mythril",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mythril.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qpetawre8xmvva",
+        "itemId": "poison-essence",
+        "nameTr": "Poison Essence",
+        "nameEn": "Poison Essence",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/poison-essence.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp900pzetawa83rphu2",
+        "itemId": "polished-obsidian",
+        "nameTr": "Polished Obsidian",
+        "nameEn": "Polished Obsidian",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/polished-obsidian.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800p6etaws9xhyx1d",
+        "itemId": "rare-amber",
+        "nameTr": "Rare Amber",
+        "nameEn": "Rare Amber",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-amber.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800p8etaw94c45yu3",
+        "itemId": "rare-amethyst",
+        "nameTr": "Rare Amethyst",
+        "nameEn": "Rare Amethyst",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-amethyst.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800paetawenej0nnd",
+        "itemId": "rare-emerald",
+        "nameTr": "Rare Emerald",
+        "nameEn": "Rare Emerald",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-emerald.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pcetawyhxmbod4",
+        "itemId": "rare-obsidian",
+        "nameTr": "Rare Obsidian",
+        "nameEn": "Rare Obsidian",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-obsidian.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pgetaw1x8o9mko",
+        "itemId": "rare-ruby",
+        "nameTr": "Rare Ruby",
+        "nameEn": "Rare Ruby",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-ruby.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pietawd09eblrr",
+        "itemId": "rare-sapphire",
+        "nameTr": "Rare Sapphire",
+        "nameEn": "Rare Sapphire",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-sapphire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pketaw45oyoupf",
+        "itemId": "rare-topaz",
+        "nameTr": "Rare Topaz",
+        "nameEn": "Rare Topaz",
+        "category": "material",
+        "subCategory": "jewel_crafting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rare-topaz.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700ldetawkwy7zev4",
+        "itemId": "silver",
+        "nameTr": "Silver",
+        "nameEn": "Silver",
+        "category": "material",
+        "subCategory": "blacksmithing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/silver.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "blacksmithing",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qoetawhpkj5cj1",
+        "itemId": "sphere-of-air",
+        "nameTr": "Sphere of Air",
+        "nameEn": "Sphere of Air",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800peetawtf0fohar",
+        "itemId": "sphere-of-fire",
+        "nameTr": "Sphere of Fire",
+        "nameEn": "Sphere of Fire",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pfetawdvrfdpne",
+        "itemId": "sphere-of-water",
+        "nameTr": "Sphere of Water",
+        "nameEn": "Sphere of Water",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kpetawe1bw6u0f",
+        "itemId": "tanned-leather-elephant",
+        "nameTr": "Tanned Leather (Elephant)",
+        "nameEn": "Tanned Leather (Elephant)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql600kfetaw0ltmyvdf",
+        "itemId": "tanned-leather-leopard",
+        "nameTr": "Tanned Leather (Leopard)",
+        "nameEn": "Tanned Leather (Leopard)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500k5etawrrcnljsp",
+        "itemId": "tanned-leather-wolf",
+        "nameTr": "Tanned Leather (Wolf)",
+        "nameEn": "Tanned Leather (Wolf)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql500jketaw3pl2kboo",
+        "itemId": "tanned-leather-zebra",
+        "nameTr": "Tanned Leather (Zebra)",
+        "nameEn": "Tanned Leather (Zebra)",
+        "category": "material",
+        "subCategory": "leatherworking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tanned-leather-zebra.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "leatherworking",
+            "armor_smithing",
+            "jewel_crafting",
+            "tailoring",
+            "weapon_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

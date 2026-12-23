@@ -350,6 +350,7 @@ fn slide_rushes_forward_with_or_without_a_target() {
             action_id: 108_675,
             action_type: 5,
             lifetime: RawActorLifetime(0.0),
+            radius: ro_content::RawActorRadius(0.0),
         };
         (base, vec![MagicEffect::Actor(row)])
     };

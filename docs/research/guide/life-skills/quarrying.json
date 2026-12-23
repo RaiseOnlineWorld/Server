@@ -1,0 +1,2411 @@
+{
+  "skill": {
+    "slug": "quarrying",
+    "name": "Quarrying",
+    "category": "gathering",
+    "materialKey": "quarrying",
+    "toolSubCategory": "stonehammer",
+    "accent": "#9ca3af",
+    "iconKey": "mountain",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Kaya kütlelerinden mermer, granit ve yapı taşları çıkaran taş ocağı toplayıcılığı.",
+      "en": "Extract granite, marble, and stone blocks from rock formations for stonemasonry."
+    },
+    "relatedSlugs": [
+      "blacksmithing",
+      "stonemasonry",
+      "weapon-crafting"
+    ]
+  },
+  "data": {
+    "recipes": [],
+    "materials": [
+      {
+        "id": "cmwaudqrc00u9etawj67a0ur8",
+        "itemId": "granite",
+        "nameTr": "Granite",
+        "nameEn": "Granite",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/granite.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudql700l8etaw1ugtucbp",
+        "itemId": "iron-ore",
+        "nameTr": "Iron Ore",
+        "nameEn": "Iron Ore",
+        "category": "material",
+        "subCategory": "mining",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/iron-ore.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "mining",
+            "quarrying",
+            "blacksmithing"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u7etawmkktq4xe",
+        "itemId": "marble",
+        "nameTr": "Marble",
+        "nameEn": "Marble",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/marble.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrc00ubetawcs57vgax",
+        "itemId": "onyx",
+        "nameTr": "Onyx",
+        "nameEn": "Onyx",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/onyx.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qpetawre8xmvva",
+        "itemId": "poison-essence",
+        "nameTr": "Poison Essence",
+        "nameEn": "Poison Essence",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/poison-essence.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqrb00u5etawlx1db55u",
+        "itemId": "rough-stone",
+        "nameTr": "Rough Stone",
+        "nameEn": "Rough Stone",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/rough-stone.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "stonemasonry"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqpa00qoetawhpkj5cj1",
+        "itemId": "sphere-of-air",
+        "nameTr": "Sphere of Air",
+        "nameEn": "Sphere of Air",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800peetawtf0fohar",
+        "itemId": "sphere-of-fire",
+        "nameTr": "Sphere of Fire",
+        "nameEn": "Sphere of Fire",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqp800pfetawdvrfdpne",
+        "itemId": "sphere-of-water",
+        "nameTr": "Sphere of Water",
+        "nameEn": "Sphere of Water",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "quarrying",
+            "jewel_crafting"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwxjrkp70001et74isxtt3um",
+        "itemId": "stone",
+        "nameTr": "Stone",
+        "nameEn": "Stone",
+        "category": "material",
+        "subCategory": "quarrying",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/stone.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Basit bir taş. Dikkatini çekmek için bir yaratığa fırlatabilirsiniz.",
+        "descriptionEn": "A simple stone. You can throw it to a monster to get its attention.",
+        "stats": {
+          "lifeSkills": [
+            "quarrying"
+          ],
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "cmwaudqu600vbetawk4lvcitu",
+        "itemId": "common-stonehammer",
+        "nameTr": "Common Stonehammer",
+        "nameEn": "Common Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "COMMON",
+        "iconUrl": "/assets/icons/items/common-stonehammer.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": "Common Stonehammer",
+        "descriptionEn": "Common Stonehammer",
+        "stats": {
+          "durability": 6400,
+          "attackPower": 6,
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 1
+        }
+      },
+      {
+        "id": "cmwaudqfu00h7etaw93k20hkp",
+        "itemId": "enhanced-rare-stonehammer",
+        "nameTr": "Enhanced Rare Stonehammer",
+        "nameEn": "Enhanced Rare Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/enhanced-rare-stonehammer.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12117,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 5,
+              "bonusQuarryingGatheringSpeed": 10
+            },
+            {
+              "grade": "+2",
+              "durability": 8014,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 6,
+              "bonusQuarryingGatheringSpeed": 12
+            },
+            {
+              "grade": "+3",
+              "durability": 8429,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 6,
+              "bonusQuarryingGatheringSpeed": 14
+            },
+            {
+              "grade": "+4",
+              "durability": 8844,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 7,
+              "bonusQuarryingGatheringSpeed": 16
+            },
+            {
+              "grade": "+5",
+              "durability": 9258,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 7,
+              "bonusQuarryingGatheringSpeed": 18
+            },
+            {
+              "grade": "+6",
+              "durability": 9673,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 8,
+              "bonusQuarryingGatheringSpeed": 20
+            },
+            {
+              "grade": "+7",
+              "durability": 10087,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 9,
+              "bonusQuarryingGatheringSpeed": 22
+            },
+            {
+              "grade": "+8",
+              "durability": 10502,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 10,
+              "bonusQuarryingGatheringSpeed": 26
+            },
+            {
+              "grade": "+9",
+              "durability": 10916,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 12,
+              "bonusQuarryingGatheringSpeed": 32
+            },
+            {
+              "grade": "+10",
+              "durability": 11331,
+              "attackPower": 8,
+              "requiredQuarryingLevel": 10,
+              "bonusQuarryingGatheringEXP": 15,
+              "bonusQuarryingGatheringSpeed": 40
+            }
+          ],
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 10
+        }
+      },
+      {
+        "id": "cmxc9vgjm0009et445vt23grx",
+        "itemId": "rare-stonehammer",
+        "nameTr": "Rare Stonehammer",
+        "nameEn": "Rare Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "RARE",
+        "iconUrl": "/assets/icons/items/rare-stonehammer.webp",
+        "reqLevel": 75,
+        "reqClass": null,
+        "descriptionTr": "Rare Stonehammer",
+        "descriptionEn": "Rare Stonehammer",
+        "stats": {
+          "durability": 7200,
+          "attackPower": 8,
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 10
+        }
+      },
+      {
+        "id": "cmwaudqfu00hgetaw40d8luyi",
+        "itemId": "enhanced-epic-stonehammer",
+        "nameTr": "Enhanced Epic Stonehammer",
+        "nameEn": "Enhanced Epic Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/enhanced-epic-stonehammer.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12131,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 7,
+              "bonusQuarryingGatheringSpeed": 14
+            },
+            {
+              "grade": "+2",
+              "durability": 8858,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 7,
+              "bonusQuarryingGatheringSpeed": 16
+            },
+            {
+              "grade": "+3",
+              "durability": 9317,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 8,
+              "bonusQuarryingGatheringSpeed": 18
+            },
+            {
+              "grade": "+4",
+              "durability": 9774,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 8,
+              "bonusQuarryingGatheringSpeed": 20
+            },
+            {
+              "grade": "+5",
+              "durability": 10233,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 9,
+              "bonusQuarryingGatheringSpeed": 24
+            },
+            {
+              "grade": "+6",
+              "durability": 10691,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 9,
+              "bonusQuarryingGatheringSpeed": 28
+            },
+            {
+              "grade": "+7",
+              "durability": 11149,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 10,
+              "bonusQuarryingGatheringSpeed": 36
+            },
+            {
+              "grade": "+8",
+              "durability": 11607,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 12,
+              "bonusQuarryingGatheringSpeed": 48
+            },
+            {
+              "grade": "+9",
+              "durability": 12066,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 15,
+              "bonusQuarryingGatheringSpeed": 60
+            },
+            {
+              "grade": "+10",
+              "durability": 12523,
+              "attackPower": 10,
+              "requiredQuarryingLevel": 20,
+              "bonusQuarryingGatheringEXP": 20,
+              "bonusQuarryingGatheringSpeed": 80
+            }
+          ],
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 20
+        }
+      },
+      {
+        "id": "cmxca1oce000het44od5zhgeq",
+        "itemId": "epic-stonehammer",
+        "nameTr": "Epic Stonehammer",
+        "nameEn": "Epic Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "EPIC",
+        "iconUrl": "/assets/icons/items/epic-stonehammer.webp",
+        "reqLevel": 80,
+        "reqClass": null,
+        "descriptionTr": "Epic Stonehammer",
+        "descriptionEn": "Epic Stonehammer",
+        "stats": {
+          "durability": 8400,
+          "attackPower": 10,
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 20
+        }
+      },
+      {
+        "id": "cmwaudqfv00hoetaw22cuqc10",
+        "itemId": "enhanced-unique-stonehammer",
+        "nameTr": "Enhanced Unique Stonehammer",
+        "nameEn": "Enhanced Unique Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/enhanced-unique-stonehammer.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 13723,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 10,
+              "bonusQuarryingGatheringSpeed": 20
+            },
+            {
+              "grade": "+2",
+              "durability": 10124,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 10,
+              "bonusQuarryingGatheringSpeed": 22
+            },
+            {
+              "grade": "+3",
+              "durability": 10647,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 11,
+              "bonusQuarryingGatheringSpeed": 24
+            },
+            {
+              "grade": "+4",
+              "durability": 11171,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 12,
+              "bonusQuarryingGatheringSpeed": 30
+            },
+            {
+              "grade": "+5",
+              "durability": 11695,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 13,
+              "bonusQuarryingGatheringSpeed": 38
+            },
+            {
+              "grade": "+6",
+              "durability": 12218,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 14,
+              "bonusQuarryingGatheringSpeed": 48
+            },
+            {
+              "grade": "+7",
+              "durability": 12742,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 16,
+              "bonusQuarryingGatheringSpeed": 60
+            },
+            {
+              "grade": "+8",
+              "durability": 13265,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 19,
+              "bonusQuarryingGatheringSpeed": 76
+            },
+            {
+              "grade": "+9",
+              "durability": 13789,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 24,
+              "bonusQuarryingGatheringSpeed": 96
+            },
+            {
+              "grade": "+10",
+              "durability": 14313,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 30,
+              "bonusQuarryingGatheringEXP": 30,
+              "bonusQuarryingGatheringSpeed": 120
+            }
+          ],
+          "baseStatWeight": 180,
+          "requiredQuarryingLevel": 30
+        }
+      },
+      {
+        "id": "cmwaudqfv00hwetaw7xjeovpk",
+        "itemId": "legendary-stonehammer",
+        "nameTr": "Legendary Stonehammer",
+        "nameEn": "Legendary Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "LEGENDARY",
+        "iconUrl": "/assets/icons/items/legendary-stonehammer.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Quarrying için gerekli araç.",
+        "descriptionEn": "Required tool for Quarrying.",
+        "stats": {
+          "slot": null,
+          "baseGrades": [
+            {
+              "grade": "+1",
+              "durability": 12342,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 10,
+              "bonusQuarryingGatheringSpeed": 24
+            },
+            {
+              "grade": "+2",
+              "durability": 9702,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 11,
+              "bonusQuarryingGatheringSpeed": 28
+            },
+            {
+              "grade": "+3",
+              "durability": 10203,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 12,
+              "bonusQuarryingGatheringSpeed": 32
+            },
+            {
+              "grade": "+4",
+              "durability": 10706,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 13,
+              "bonusQuarryingGatheringSpeed": 40
+            },
+            {
+              "grade": "+5",
+              "durability": 11207,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 14,
+              "bonusQuarryingGatheringSpeed": 50
+            },
+            {
+              "grade": "+6",
+              "durability": 11709,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 16,
+              "bonusQuarryingGatheringSpeed": 62
+            },
+            {
+              "grade": "+7",
+              "durability": 12211,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 20,
+              "bonusQuarryingGatheringSpeed": 78
+            },
+            {
+              "grade": "+8",
+              "durability": 12713,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 25,
+              "bonusQuarryingGatheringSpeed": 98
+            },
+            {
+              "grade": "+9",
+              "durability": 13214,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 32,
+              "bonusQuarryingGatheringSpeed": 124
+            },
+            {
+              "grade": "+10",
+              "durability": 13717,
+              "attackPower": 12,
+              "requiredQuarryingLevel": 40,
+              "bonusQuarryingGatheringEXP": 40,
+              "bonusQuarryingGatheringSpeed": 156
+            }
+          ],
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 40
+        }
+      },
+      {
+        "id": "cmxca8a9u000pet4497ukit2e",
+        "itemId": "unique-stonehammer",
+        "nameTr": "Unique Stonehammer",
+        "nameEn": "Unique Stonehammer",
+        "category": "gathering_tool",
+        "subCategory": "stonehammer",
+        "quality": "UNIQUE",
+        "iconUrl": "/assets/icons/items/unique-stonehammer.webp",
+        "reqLevel": 85,
+        "reqClass": null,
+        "descriptionTr": "Unique Stonehammer",
+        "descriptionEn": "Unique Stonehammer",
+        "stats": {
+          "durability": 9200,
+          "attackPower": 12,
+          "baseStatWeight": 80,
+          "requiredQuarryingLevel": 30
+        }
+      }
+    ],
+    "usedInRecipes": [
+      {
+        "id": "cmwt5rgvt004ret4kyfaqdcgu",
+        "recipeId": "rare-obsidian",
+        "lifeSkill": "jwc",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Rare Obsidian",
+        "nameTr": "Rare Obsidian",
+        "itemId": "rare-obsidian",
+        "iconUrl": "/assets/icons/items/rare-obsidian.webp",
+        "quality": null,
+        "craftingExp": 200,
+        "craftingTime": 2,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Stoneblock",
+            "itemId": "stoneblock",
+            "source": "Stonemasonry",
+            "iconUrl": "/assets/icons/items/stoneblock.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rinj008iet4kqhyf7x3c",
+        "recipeId": "stoneblock",
+        "lifeSkill": "stone",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Stoneblock",
+        "nameTr": "Stoneblock",
+        "itemId": "stoneblock",
+        "iconUrl": "/assets/icons/items/stoneblock.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 5,
+        "craftingCost": 20,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Rough Stone",
+            "itemId": "rough-stone",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/rough-stone.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg1q002vet4khfke5zm0",
+        "recipeId": "iron-bar",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Bar",
+        "nameTr": "Iron Bar",
+        "itemId": "iron-bar",
+        "iconUrl": "/assets/icons/items/iron-stick.webp",
+        "quality": null,
+        "craftingExp": 80,
+        "craftingTime": 5,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rg0w002tet4k3f53k3bz",
+        "recipeId": "iron-plate",
+        "lifeSkill": "bs",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "mining"
+          }
+        ],
+        "nameEn": "Iron Plate",
+        "nameTr": "Iron Plate",
+        "itemId": "iron-plate",
+        "iconUrl": "/assets/icons/items/iron-plate.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 3,
+        "craftingCost": 24,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Iron Ore",
+            "itemId": "iron-ore",
+            "source": "Mining",
+            "iconUrl": "/assets/icons/items/iron-ore.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Charcoal",
+            "itemId": "charcoal",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/charcoal.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhbu005set4k54qbh3jx",
+        "recipeId": "fire-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Fire Resistance Belt",
+        "nameTr": "Fire Resistance Belt",
+        "itemId": "fire-resistance-belt",
+        "iconUrl": "/assets/icons/items/fire-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhdp005wet4knzz4a9go",
+        "recipeId": "gaia-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Gaia Belt",
+        "nameTr": "Gaia Belt",
+        "itemId": "gaia-belt",
+        "iconUrl": "/assets/icons/items/gaia-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 1200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhca005tet4k1gnpwvgm",
+        "recipeId": "ice-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Ice Resistance Belt",
+        "nameTr": "Ice Resistance Belt",
+        "itemId": "ice-resistance-belt",
+        "iconUrl": "/assets/icons/items/ice-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhcr005uet4kuxiiej38",
+        "recipeId": "lightning-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Lightning Resistance Belt",
+        "nameTr": "Lightning Resistance Belt",
+        "itemId": "lightning-resistance-belt",
+        "iconUrl": "/assets/icons/items/lightning-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rio0008jet4k3puoxms7",
+        "recipeId": "marble-block",
+        "lifeSkill": "stone",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Marble Block",
+        "nameTr": "Marble Block",
+        "itemId": "marble-block",
+        "iconUrl": "/assets/icons/items/marble-block.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 15,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Marble",
+            "itemId": "marble",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/marble.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhd8005vet4kadmk86pe",
+        "recipeId": "poison-resistance-belt",
+        "lifeSkill": "jwc",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Poison Resistance Belt",
+        "nameTr": "Poison Resistance Belt",
+        "itemId": "poison-resistance-belt",
+        "iconUrl": "/assets/icons/items/poison-resistance-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 18000,
+        "craftingTime": 60,
+        "craftingCost": 18000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 900,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Wolf)",
+            "itemId": "tanned-leather-wolf",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-wolf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhh00063et4kign7pxic",
+        "recipeId": "aurora-belt",
+        "lifeSkill": "jwc",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Aurora Belt",
+        "nameTr": "Aurora Belt",
+        "itemId": "aurora-belt",
+        "iconUrl": "/assets/icons/items/aurora-belt.webp",
+        "quality": "EPIC",
+        "craftingExp": 60000,
+        "craftingTime": 90,
+        "craftingCost": 60000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 3600,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Leopard)",
+            "itemId": "tanned-leather-leopard",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-leopard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Sapphire",
+            "itemId": "exceptional-sapphire",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-sapphire.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Epic Accessory Shard",
+            "itemId": "epic-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/epic-accessory-shard.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riof008ket4kxgv8y0wz",
+        "recipeId": "granite-block",
+        "lifeSkill": "stone",
+        "level": 30,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 30,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Granite Block",
+        "nameTr": "Granite Block",
+        "itemId": "granite-block",
+        "iconUrl": "/assets/icons/items/granite-block.webp",
+        "quality": null,
+        "craftingExp": 3000,
+        "craftingTime": 20,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Granite",
+            "itemId": "granite",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/granite.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhie0066et4kmhwy3i8x",
+        "recipeId": "storm-earring",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Storm Earring",
+        "nameTr": "Storm Earring",
+        "itemId": "storm-earring",
+        "iconUrl": "/assets/icons/items/storm-earring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhiw0067et4kf0ro837j",
+        "recipeId": "willpower-earring",
+        "lifeSkill": "jwc",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Willpower Earring",
+        "nameTr": "Willpower Earring",
+        "itemId": "willpower-earring",
+        "iconUrl": "/assets/icons/items/willpower-earring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 160000,
+        "craftingTime": 120,
+        "craftingCost": 160000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 5400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Earring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-earring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Water",
+            "itemId": "sphere-of-water",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhjd0068et4kdwptm34z",
+        "recipeId": "firebreath",
+        "lifeSkill": "jwc",
+        "level": 34,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 34,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Firebreath",
+        "nameTr": "Firebreath",
+        "itemId": "firebreath",
+        "iconUrl": "/assets/icons/items/firebreath.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 320000,
+        "craftingTime": 90,
+        "craftingCost": 320000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 7200,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tanned Leather (Elephant)",
+            "itemId": "tanned-leather-elephant",
+            "source": "Leatherworking",
+            "iconUrl": "/assets/icons/items/tanned-leather-elephant.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 24,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Fire",
+            "itemId": "sphere-of-fire",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhln006det4k7p0ryvb1",
+        "recipeId": "willpower-ring",
+        "lifeSkill": "jwc",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Willpower Ring",
+        "nameTr": "Willpower Ring",
+        "itemId": "willpower-ring",
+        "iconUrl": "/assets/icons/items/willpower-ring.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 240000,
+        "craftingTime": 120,
+        "craftingCost": 240000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 10800,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Basic Ring",
+            "itemId": null,
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/basic-ring.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Poison Essence",
+            "itemId": "poison-essence",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/poison-essence.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5riov008let4kiatni8qv",
+        "recipeId": "onyx-block",
+        "lifeSkill": "stone",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "quarrying"
+          }
+        ],
+        "nameEn": "Onyx Block",
+        "nameTr": "Onyx Block",
+        "itemId": "onyx-block",
+        "iconUrl": "/assets/icons/items/onyx-block.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 30,
+        "craftingCost": 800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Onyx",
+            "itemId": "onyx",
+            "source": "Quarrying",
+            "iconUrl": "/assets/icons/items/onyx.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rhn3006get4khdm2xq1b",
+        "recipeId": "storm-necklace",
+        "lifeSkill": "jwc",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "archaeology"
+          }
+        ],
+        "nameEn": "Storm Necklace",
+        "nameTr": "Storm Necklace",
+        "itemId": "storm-necklace",
+        "iconUrl": "/assets/icons/items/storm-necklace.webp",
+        "quality": "UNIQUE",
+        "craftingExp": 600000,
+        "craftingTime": 180,
+        "craftingCost": 600000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 14400,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Chain",
+            "itemId": "chain",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/chain.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Silver",
+            "itemId": "silver",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/silver.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Gold",
+            "itemId": "gold",
+            "source": "Blacksmithing",
+            "iconUrl": "/assets/icons/items/gold.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Emerald",
+            "itemId": "exceptional-emerald",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-emerald.webp",
+            "quality": null,
+            "quantity": 40,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Ruby",
+            "itemId": "exceptional-ruby",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-ruby.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Exceptional Amber",
+            "itemId": "exceptional-amber",
+            "source": "Jewel Crafting",
+            "iconUrl": "/assets/icons/items/exceptional-amber.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Sphere of Air",
+            "itemId": "sphere-of-air",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Unique Accessory Shard",
+            "itemId": "unique-accessory-shard",
+            "source": "Diğer",
+            "iconUrl": "/assets/icons/items/unique-accessory-shard.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "gatheringObjects": [
+      {
+        "id": "cmww7gvmb000vet74wlgslask",
+        "slug": "sandstone",
+        "lifeSkill": "quarrying",
+        "nameEn": "Sandstone",
+        "nameTr": "Sandstone",
+        "minLevel": 1,
+        "maxLevel": 1,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Dorion"
+        ],
+        "variants": [
+          {
+            "zone": "Dorion",
+            "label": "Dorion",
+            "level": 1,
+            "zones": [
+              "Dorion"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 50,
+                    "itemId": "rough-stone",
+                    "nameEn": "Rough Stone",
+                    "nameTr": "Rough Stone",
+                    "iconUrl": "/assets/icons/items/rough-stone.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 50,
+                    "itemId": "stone",
+                    "nameEn": "Stone",
+                    "nameTr": "Stone",
+                    "iconUrl": "/assets/icons/items/stone.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 50,
+            "gatheringTime": {
+              "epic": 14,
+              "rare": 16,
+              "common": 18,
+              "unique": 12,
+              "legendary": 10
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 6
+          }
+        ],
+        "iconUrl": "/assets/gathering/sandstone.webp",
+        "mapIconUrl": "/assets/icons/map-pins/sandstone.png",
+        "renderImageUrl": "/assets/gathering/sandstone.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.284Z",
+        "updatedAt": "2026-12-02T01:19:05.034Z"
+      },
+      {
+        "id": "cmww7gvmu000wet74zypvfm6m",
+        "slug": "ironstone",
+        "lifeSkill": "quarrying",
+        "nameEn": "Ironstone",
+        "nameTr": "Ironstone",
+        "minLevel": 10,
+        "maxLevel": 10,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Lunaskar Kingdom",
+          "Protean Kingdom"
+        ],
+        "variants": [
+          {
+            "zone": "Lunaskar / Protean Kingdom",
+            "label": "Lunaskar / Protean Kingdom",
+            "level": 10,
+            "zones": [
+              "Lunaskar Kingdom",
+              "Protean Kingdom"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 75,
+                    "itemId": "rough-stone",
+                    "nameEn": "Rough Stone",
+                    "nameTr": "Rough Stone",
+                    "iconUrl": "/assets/icons/items/rough-stone.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "iron-ore",
+                    "nameEn": "Iron Ore",
+                    "nameTr": "Iron Ore",
+                    "iconUrl": "/assets/icons/items/iron-ore.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 100,
+            "gatheringTime": {
+              "epic": 16,
+              "rare": 18,
+              "unique": 14,
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 8
+          }
+        ],
+        "iconUrl": "/assets/gathering/ironstone.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/ironstone.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.302Z",
+        "updatedAt": "2026-11-26T13:50:06.064Z"
+      },
+      {
+        "id": "cmww7gvnl000xet74z13pgzax",
+        "slug": "limestone",
+        "lifeSkill": "quarrying",
+        "nameEn": "Limestone",
+        "nameTr": "Limestone",
+        "minLevel": 20,
+        "maxLevel": 20,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 20,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "rough-stone",
+                    "nameEn": "Rough Stone",
+                    "nameTr": "Rough Stone",
+                    "iconUrl": "/assets/icons/items/rough-stone.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "marble",
+                    "nameEn": "Marble",
+                    "nameTr": "Marble",
+                    "iconUrl": "/assets/icons/items/marble.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 900,
+            "gatheringExp": 200,
+            "gatheringTime": {
+              "epic": 18,
+              "unique": 15,
+              "legendary": 12
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/limestone.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/limestone.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.329Z",
+        "updatedAt": "2026-11-26T14:01:23.875Z"
+      },
+      {
+        "id": "cmww99jcy001ret5s7gx8s10m",
+        "slug": "ancient-stone",
+        "lifeSkill": "quarrying",
+        "nameEn": "Ancient Stone",
+        "nameTr": "Ancient Stone",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": 3,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 25,
+                    "itemId": "stoneblock",
+                    "nameEn": "Stoneblock",
+                    "nameTr": "Stoneblock",
+                    "iconUrl": "/assets/icons/items/stoneblock.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 25,
+                    "itemId": "marble",
+                    "nameEn": "Marble",
+                    "nameTr": "Marble",
+                    "iconUrl": "/assets/icons/items/marble.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "granite",
+                    "nameEn": "Granite",
+                    "nameTr": "Granite",
+                    "iconUrl": "/assets/icons/items/granite.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 10,
+                    "itemId": "onyx",
+                    "nameEn": "Onyx",
+                    "nameTr": "Onyx",
+                    "iconUrl": "/assets/icons/items/onyx.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "sphere-of-fire",
+                    "nameEn": "Sphere of Fire",
+                    "nameTr": "Sphere of Fire",
+                    "iconUrl": "/assets/icons/items/sphere-of-fire.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "sphere-of-water",
+                    "nameEn": "Sphere of Water",
+                    "nameTr": "Sphere of Water",
+                    "iconUrl": "/assets/icons/items/sphere-of-water.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "sphere-of-air",
+                    "nameEn": "Sphere of Air",
+                    "nameTr": "Sphere of Air",
+                    "iconUrl": "/assets/icons/items/sphere-of-air.webp",
+                    "quality": null
+                  },
+                  {
+                    "chance": 5,
+                    "itemId": "poison-essence",
+                    "nameEn": "Poison Essence",
+                    "nameTr": "Poison Essence",
+                    "iconUrl": "/assets/icons/items/poison-essence.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": "",
+                "groupNameTr": ""
+              }
+            ],
+            "respawnTime": 3000,
+            "gatheringExp": 1000,
+            "gatheringTime": {
+              "unique": 18,
+              "legendary": 15
+            },
+            "reqGrandmaster": 3,
+            "actionsPerSource": 50
+          }
+        ],
+        "iconUrl": "/assets/icons/items/stoneblock.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": null,
+        "descriptionTr": "Grandmaster 3 gerektirir. İçinden en fazla 50 adet olmak üzere çeşitli olasılıklarla Quarrying ürünleri elde edilir.",
+        "descriptionEn": "Requires Grandmaster 3. Yields up to 50 Quarrying materials with varying drop chances.",
+        "createdAt": "2026-11-25T15:05:24.034Z",
+        "updatedAt": "2026-11-26T14:06:26.253Z"
+      },
+      {
+        "id": "cmww7gvoe000yet74adw0vb4e",
+        "slug": "granite-rock",
+        "lifeSkill": "quarrying",
+        "nameEn": "Granite Rock",
+        "nameTr": "Granite Rock",
+        "minLevel": 30,
+        "maxLevel": 30,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Haddar Lighlands",
+          "Hagard Castle",
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Haddar Lighlands / Hagard Castle",
+            "label": "Haddar Lighlands / Hagard Castle",
+            "level": 30,
+            "zones": [
+              "Haddar Lighlands",
+              "Hagard Castle"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 80,
+                    "itemId": "rough-stone",
+                    "nameEn": "Rough Stone",
+                    "nameTr": "Rough Stone",
+                    "iconUrl": "/assets/icons/items/rough-stone.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 20,
+                    "itemId": "granite",
+                    "nameEn": "Granite",
+                    "nameTr": "Granite",
+                    "iconUrl": "/assets/icons/items/granite.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 1350,
+            "gatheringExp": 400,
+            "gatheringTime": {
+              "unique": 18,
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          },
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 30,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "chance": 60,
+                    "itemId": "rough-stone",
+                    "nameEn": "Rough Stone",
+                    "nameTr": "Rough Stone",
+                    "iconUrl": "/assets/icons/items/rough-stone.webp",
+                    "quality": null,
+                    "quantity": null
+                  },
+                  {
+                    "chance": 40,
+                    "itemId": "granite",
+                    "nameEn": "Granite",
+                    "nameTr": "Granite",
+                    "iconUrl": "/assets/icons/items/granite.webp",
+                    "quantity": null,
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": 450,
+            "gatheringExp": 600,
+            "gatheringTime": {
+              "unique": 18,
+              "legendary": 15
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/granite-rock.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/granite-rock.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T14:15:07.359Z",
+        "updatedAt": "2026-11-26T14:02:48.408Z"
+      },
+      {
+        "id": "cmww99jdf001set5swutd08xb",
+        "slug": "onyx-stone",
+        "lifeSkill": "quarrying",
+        "nameEn": "Onyx Stone",
+        "nameTr": "Onyx Stone",
+        "minLevel": 40,
+        "maxLevel": 40,
+        "reqGrandmaster": null,
+        "isRare": false,
+        "zones": [
+          "Death Valley"
+        ],
+        "variants": [
+          {
+            "zone": "Death Valley",
+            "label": "Death Valley",
+            "level": 40,
+            "zones": [
+              "Death Valley"
+            ],
+            "outcomes": [
+              {
+                "items": [
+                  {
+                    "itemId": "onyx",
+                    "nameEn": "Onyx",
+                    "nameTr": "Onyx",
+                    "iconUrl": "/assets/icons/items/onyx.webp",
+                    "quality": null
+                  }
+                ],
+                "chance": 100,
+                "quantity": 1,
+                "groupNameEn": null,
+                "groupNameTr": null
+              }
+            ],
+            "respawnTime": null,
+            "gatheringExp": 0,
+            "gatheringTime": {
+              "legendary": 21
+            },
+            "reqGrandmaster": null,
+            "actionsPerSource": 10
+          }
+        ],
+        "iconUrl": "/assets/gathering/onyx-stone.webp",
+        "mapIconUrl": null,
+        "renderImageUrl": "/assets/gathering/onyx-stone.webp",
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "createdAt": "2026-11-25T15:05:24.051Z",
+        "updatedAt": "2026-11-26T14:11:08.101Z"
+      }
+    ]
+  }
+}

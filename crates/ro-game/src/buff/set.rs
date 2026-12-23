@@ -65,6 +65,8 @@ pub struct AppliedAmounts {
     pub weapon_defence: [i32; 7],
     /// The percent taken from the own row of the weapon-kind block (`OPEN(+0x14F4)`; `guessed`).
     pub weapon_defence_reduction: i32,
+    /// The defence against a staff ([`crate::combat::CombatFields::staff_defence`]; `guessed`).
+    pub staff_defence: i32,
     /// The attack percent against every monster (`+0x29B2 + 252`; `guessed`).
     pub attack_against_monsters: i32,
     /// The defence percent against every monster (`+0x2AB1 + 252`; `guessed`).
@@ -130,6 +132,7 @@ impl AppliedAmounts {
             weapon_defence_reduction: self
                 .weapon_defence_reduction
                 .saturating_add(other.weapon_defence_reduction),
+            staff_defence: self.staff_defence.saturating_add(other.staff_defence),
             attack_against_monsters: self
                 .attack_against_monsters
                 .saturating_add(other.attack_against_monsters),

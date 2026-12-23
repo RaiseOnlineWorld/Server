@@ -1,0 +1,261 @@
+{
+  "kaynak": {
+    "baslik": "Rise Online Meslekler Veritabanı - Rise Rehberi",
+    "url": "https://riserehberi.com/tr/db/life-skills",
+    "cekilme_tarihi": "2026-12-23",
+    "dil": "tr"
+  },
+  "sayfa_basligi": "Meslekler",
+  "sayfa_aciklamasi": "Rise Online'daki 10 üretim ve 8 toplayıcılık mesleği; ilgili tarifler, materyaller, araçlar ve sınıf hız bonuslarıyla.",
+  "ozet": {
+    "toplam_meslek": 18,
+    "uretim": 10,
+    "toplayicilik": 8
+  },
+  "notlar": [
+    "Üretim meslekleri kartlarında tek rozet vardır: tarif (Tarif) sayısı.",
+    "Toplayıcılık meslekleri kartlarında iki rozet vardır: paket ikonu = materyal (Materyal) sayısı; kazma (pickaxe) ikonu = o mesleğin alet (tool) sayısıdır (detay sayfasındaki data.tools ile doğrulandı).",
+    "Tüm mesleklerin seviye aralığı Sv. 1–50.",
+    "Bu dosya genel liste sayfasının özetidir; her mesleğin tam tarif/materyal/alet/toplama-objesi detayı aynı klasördeki <slug>.json dosyalarındadır."
+  ],
+  "ana_basliklar": [
+    {
+      "baslik": "Üretim Meslekleri",
+      "aciklama": "Toplanan hammaddeleri silah, zırh, takı, iksir ve yemeklere dönüştürün.",
+      "meslek_sayisi": 10,
+      "meslekler": [
+        {
+          "ad": "Alchemy",
+          "slug": "alchemy",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Bitki ve nadir özlerden can, mana, direnç ve savaş iksirleri üreten simya mesleği.",
+          "tarif_sayisi": 38
+        },
+        {
+          "ad": "Armor Smithing",
+          "slug": "armor-smithing",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "İşlenmiş metal plakalar ve cevherlerle ağır zırh parçaları döven zırh ustalığı.",
+          "tarif_sayisi": 61
+        },
+        {
+          "ad": "Blacksmithing",
+          "slug": "blacksmithing",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Ham cevherleri eritip külçe, plaka ve üretim bileşenlerine dönüştüren temel demircilik mesleği.",
+          "tarif_sayisi": 14
+        },
+        {
+          "ad": "Carpentry",
+          "slug": "carpentry",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Kütükleri kereste ve ahşap parçalara işleyip yay, asa ve klan yapı malzemeleri üreten marangozluk.",
+          "tarif_sayisi": 19
+        },
+        {
+          "ad": "Cooking",
+          "slug": "cooking",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Balık, et ve tarım ürünlerinden PvE/PvP stat ve EXP bonusu veren yemekler hazırlama mesleği.",
+          "tarif_sayisi": 58
+        },
+        {
+          "ad": "Jewel Crafting",
+          "slug": "jewel-crafting",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Değerli taşlar ve madenlerle yüzük, küpe, kolye ve kemer işleyen mücevher ustalığı.",
+          "tarif_sayisi": 70
+        },
+        {
+          "ad": "Leatherworking",
+          "slug": "leatherworking",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Ham postları işleyip hafif/orta zırh parçaları ve deri bileşenleri üreten dericilik mesleği.",
+          "tarif_sayisi": 68
+        },
+        {
+          "ad": "Stonemasonry",
+          "slug": "stonemasonry",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Taş ocaklarından çıkarılan kaya ve blokları işleyip yapı taşı ve üretim materyalleri oluşturur.",
+          "tarif_sayisi": 4
+        },
+        {
+          "ad": "Tailoring",
+          "slug": "tailoring",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Pamuk, keten ve kumaşlardan büyücü/rahip zırhları ile çantalar diken terzilik mesleği.",
+          "tarif_sayisi": 48
+        },
+        {
+          "ad": "Weapon Crafting",
+          "slug": "weapon-crafting",
+          "tur": "Üretim Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Kılıç, balta, hançer, yay, asa ve kalkan gibi savaş ekipmanlarını üreten silah ustalığı.",
+          "tarif_sayisi": 133
+        }
+      ]
+    },
+    {
+      "baslik": "Toplayıcılık Meslekleri",
+      "aciklama": "Dünyadaki cevher, kütük, bitki, balık, deri ve antik kalıntıları toplayın.",
+      "meslek_sayisi": 8,
+      "meslekler": [
+        {
+          "ad": "Archaeology",
+          "slug": "archaeology",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Kazı alanlarından antik kalıntılar, nadir taşlar ve değerli üretim parçaları çıkaran arkeoloji mesleği.",
+          "materyal_sayisi": 11,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Fishing",
+          "slug": "fishing",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Kıyı ve göllerden yemek tarifleri ve iksirler için çeşitli balık türleri yakalama mesleği.",
+          "materyal_sayisi": 11,
+          "alet_sayisi": 9
+        },
+        {
+          "ad": "Harvesting",
+          "slug": "harvesting",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Tahıl, sebze, pamuk ve meyve toplayarak yemek ve terzilik üretimini besleyen hasat mesleği.",
+          "materyal_sayisi": 17,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Herbalism",
+          "slug": "herbalism",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Şifalı otlar ve nadir bitkiler toplayarak simya ve yemek tariflerine hammadde sağlayan bitki bilimi.",
+          "materyal_sayisi": 11,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Mining",
+          "slug": "mining",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Bakır, demir, altın ve nadir maden damarlarını kazarak demircilik ve mücevherciliği besleyen madencilik.",
+          "materyal_sayisi": 8,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Quarrying",
+          "slug": "quarrying",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Kaya kütlelerinden mermer, granit ve yapı taşları çıkaran taş ocağı toplayıcılığı.",
+          "materyal_sayisi": 10,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Skinning",
+          "slug": "skinning",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Avlanan yaratıklardan post, deri ve et elde ederek dericilik ile aşçılığı destekleyen meslek.",
+          "materyal_sayisi": 11,
+          "alet_sayisi": 8
+        },
+        {
+          "ad": "Woodcutting",
+          "slug": "woodcutting",
+          "tur": "Toplayıcılık Mesleği",
+          "seviye": {
+            "min": 1,
+            "max": 50,
+            "etiket": "Sv. 1–50"
+          },
+          "aciklama": "Meşe, çam ve nadir ağaçlardan kütük toplayarak marangozluk ve silah üretimini besleyen odunculuk.",
+          "materyal_sayisi": 10,
+          "alet_sayisi": 8
+        }
+      ]
+    }
+  ]
+}

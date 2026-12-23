@@ -43,6 +43,7 @@ mod harness;
 mod mage_priest;
 mod refusals;
 mod rows;
+mod skill_actors;
 mod stealth;
 mod stealth_wire;
 mod swallowed;

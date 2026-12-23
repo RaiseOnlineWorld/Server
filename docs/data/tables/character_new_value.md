@@ -9,7 +9,7 @@ One row per nation and class the creation screen offers. Character creation read
 | Table status | guessed (server-owned; every column is `server: new` or HDKO-inspired) |
 | Approval | 2026-12-08, K101 (`docs/data/tables/_approvals.md`) |
 | Extractor | none (not imported) |
-| Rows | 8, seeded by the migration: (nation 1, 2) × (`character_class` 0–3), every value 0 / none (K98 O-2: the normal start is empty). Edited by the operator afterwards |
+| Rows | 8, seeded by the migration: (nation 1, 2) × (`character_class` 0–3), every value 0 / none (K98 O-2: the normal start is empty); migration `0179_character_new_gift.sql` sets `gold` 10,000 on every row whose gold is still 0 (K284, guessed). Edited by the operator afterwards |
 
 ## 1. Sources
 
@@ -92,7 +92,11 @@ none. Resolved by the approval (K101): account values only on the first characte
 
 ## 6. Verification
 
-- **Seed:** after the migration the table has exactly 8 rows, all values 0 / none, keys = the creatable pairs of `content.class_start` (db test).
+- **Seed:** after the migrations the table has exactly 8 rows, `gold` 10,000 (K284) and every other value 0 / none, keys = the creatable pairs of `content.class_start` (db test).
 - **Loader:** one test per loader check (missing pair, premium type without hours and the reverse, premium or clan while the target does not exist) with a vacuum guard (R-TEST-3).
 - **Creation:** a character created with a non-zero row has exactly those values; one created with the seeded row has all zero; bank money reaches the account on its first character only, also after that character was deleted (in-memory repository; db test of the K68 transaction).
 - **Constraints:** a positive and a negative test per CHECK.
+
+## 7. K284 values (the gift of a new character)
+
+K284 (user, 2026-12-23): every new character gets once, at its creation, **10,000 gold** (`gold`, written on the new character, not on the account). Migration `migrations/content/0179_character_new_gift.sql` sets it on all 8 rows whose `gold` is still the seed's 0 (an operator's own value stays). Status **guessed** until a recording of a new character shows the official amount. Its items are `character_new_item.md` section 7. "Once" holds by construction: the template is read only by character creation (K68 transaction), never at a login.

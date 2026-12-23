@@ -159,7 +159,8 @@ impl Instance {
             .get(magic)
             .is_some_and(|def| crate::magic::gates::debuffed(unit, def, at).is_err())
         {
-            // A silence, a teleport block or `Meditate` landed earlier in the same apply pass (gate 3 again).
+            // A silence, a teleport block, a blind or `Meditate` landed earlier in the same apply pass (gate 3
+            // again).
             Some(LandingRefusal::CannotAct)
         } else if release && unit.combat.arrows.within_floor(at) {
             Some(LandingRefusal::ReleaseFloor)

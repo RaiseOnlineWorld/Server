@@ -1,0 +1,3943 @@
+{
+  "skill": {
+    "slug": "cooking",
+    "name": "Cooking",
+    "category": "crafting",
+    "crafterKey": "cook",
+    "materialKey": "cooking",
+    "accent": "#22c55e",
+    "iconKey": "utensils",
+    "maxLevel": 50,
+    "description": {
+      "tr": "Balık, et ve tarım ürünlerinden PvE/PvP stat ve EXP bonusu veren yemekler hazırlama mesleği.",
+      "en": "Prepare meals from fish, meat, and crops granting combat stats and EXP bonuses."
+    },
+    "relatedSlugs": [
+      "fishing",
+      "harvesting",
+      "skinning",
+      "woodcutting",
+      "alchemy"
+    ]
+  },
+  "data": {
+    "recipes": [
+      {
+        "id": "cmwt5rgf8003qet4kvemu3v2t",
+        "recipeId": "butter",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Butter",
+        "nameTr": "Butter",
+        "itemId": "butter",
+        "iconUrl": "/assets/icons/items/butter.webp",
+        "quality": null,
+        "craftingExp": 4,
+        "craftingTime": 2,
+        "craftingCost": 4,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgec003oet4kci331pxf",
+        "recipeId": "roasted-corn",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Roasted Corn",
+        "nameTr": "Roasted Corn",
+        "itemId": "roasted-corn",
+        "iconUrl": "/assets/icons/items/roasted-corn.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 4,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Corn",
+            "itemId": "corn",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/corn.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rges003pet4kd68wthn5",
+        "recipeId": "roasted-potato",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Roasted Potato",
+        "nameTr": "Roasted Potato",
+        "itemId": "roasted-potato",
+        "iconUrl": "/assets/icons/items/roasted-potato.webp",
+        "quality": null,
+        "craftingExp": 20,
+        "craftingTime": 4,
+        "craftingCost": 40,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgfn003ret4k563iy8a8",
+        "recipeId": "wine",
+        "lifeSkill": "cook",
+        "level": 1,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Wine",
+        "nameTr": "Wine",
+        "itemId": "wine",
+        "iconUrl": "/assets/icons/items/wine.webp",
+        "quality": null,
+        "craftingExp": 12,
+        "craftingTime": 2,
+        "craftingCost": 6,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Grape",
+            "itemId": "grape",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/grape.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Empty Bottle",
+            "itemId": "empty-bottle",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/empty-bottle.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgg3003set4ka4mcj6k1",
+        "recipeId": "carrot-soup",
+        "lifeSkill": "cook",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Carrot Soup",
+        "nameTr": "Carrot Soup",
+        "itemId": "carrot-soup",
+        "iconUrl": "/assets/icons/items/carrot-soup.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 6,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rggi003tet4ks2ye2be2",
+        "recipeId": "omelette",
+        "lifeSkill": "cook",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Omelette",
+        "nameTr": "Omelette",
+        "itemId": "omelette",
+        "iconUrl": "/assets/icons/items/omelette.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 6,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rggy003uet4k3lcmkryu",
+        "recipeId": "tomato-soup",
+        "lifeSkill": "cook",
+        "level": 4,
+        "reqCharLevel": null,
+        "reqLifeSkills": [
+          {
+            "level": 4,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Tomato Soup",
+        "nameTr": "Tomato Soup",
+        "itemId": "tomato-soup",
+        "iconUrl": "/assets/icons/items/tomato-soup.webp",
+        "quality": null,
+        "craftingExp": 48,
+        "craftingTime": 6,
+        "craftingCost": 80,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rghe003vet4k0osyaxta",
+        "recipeId": "asparagus-with-poached-egg",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Asparagus with Poached Egg",
+        "nameTr": "Asparagus with Poached Egg",
+        "itemId": "asparagus-with-poached-egg",
+        "iconUrl": "/assets/icons/items/asparagus-with-poached-egg.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rght003wet4kos9pum7x",
+        "recipeId": "baked-bonito",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Bonito",
+        "nameTr": "Baked Bonito",
+        "itemId": "baked-bonito",
+        "iconUrl": "/assets/icons/items/baked-bonito.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Bonito",
+            "itemId": "bonito",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/bonito.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgi8003xet4ki2s12d7f",
+        "recipeId": "grilled-perch",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch",
+        "nameTr": "Grilled Perch",
+        "itemId": "grilled-perch",
+        "iconUrl": "/assets/icons/items/grilled-perch.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgio003yet4kazlv4ha4",
+        "recipeId": "salmon-steak",
+        "lifeSkill": "cook",
+        "level": 10,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 10,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon Steak",
+        "nameTr": "Salmon Steak",
+        "itemId": "salmon-steak",
+        "iconUrl": "/assets/icons/items/salmon-steak.webp",
+        "quality": null,
+        "craftingExp": 64,
+        "craftingTime": 8,
+        "craftingCost": 120,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgj5003zet4k5lz5h7i2",
+        "recipeId": "cream-of-mushroom-soup",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Cream of Mushroom Soup",
+        "nameTr": "Cream of Mushroom Soup",
+        "itemId": "cream-of-mushroom-soup",
+        "iconUrl": "/assets/icons/items/cream-of-mushroom-soup.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 180,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgjl0040et4ksofud3hf",
+        "recipeId": "roast-chicken",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Roast Chicken",
+        "nameTr": "Roast Chicken",
+        "itemId": "roast-chicken",
+        "iconUrl": "/assets/icons/items/roast-chicken.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Raw Chicken",
+            "itemId": "raw-chicken",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/raw-chicken.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgk10041et4km6gbfw56",
+        "recipeId": "sweet-corn-soup",
+        "lifeSkill": "cook",
+        "level": 12,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 12,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Sweet Corn Soup",
+        "nameTr": "Sweet Corn Soup",
+        "itemId": "sweet-corn-soup",
+        "iconUrl": "/assets/icons/items/sweet-corn-soup.webp",
+        "quality": null,
+        "craftingExp": 100,
+        "craftingTime": 10,
+        "craftingCost": 160,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Corn",
+            "itemId": "corn",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/corn.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkh0042et4ksos5nof4",
+        "recipeId": "salmon-in-tomato-sauce",
+        "lifeSkill": "cook",
+        "level": 14,
+        "reqCharLevel": 60,
+        "reqLifeSkills": [
+          {
+            "level": 14,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Salmon in Tomato Sauce",
+        "nameTr": "Salmon in Tomato Sauce",
+        "itemId": "salmon-in-tomato-sauce",
+        "iconUrl": "/assets/icons/items/salmon-in-tomato-sauce.webp",
+        "quality": null,
+        "craftingExp": 160,
+        "craftingTime": 10,
+        "craftingCost": 200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Salmon",
+            "itemId": "salmon",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/salmon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rglt0045et4kz77ombb6",
+        "recipeId": "bacon-wrapped-asparagus",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Bacon Wrapped Asparagus",
+        "nameTr": "Bacon Wrapped Asparagus",
+        "itemId": "bacon-wrapped-asparagus",
+        "iconUrl": "/assets/icons/items/bacon-wrapped-asparagus.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgm90046et4knxt5hxyp",
+        "recipeId": "cream-of-asparagus-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Cream of Asparagus Soup",
+        "nameTr": "Cream of Asparagus Soup",
+        "itemId": "cream-of-asparagus-soup",
+        "iconUrl": "/assets/icons/items/cream-of-asparagus-soup.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1uh83q000zetncineq4l6o",
+        "recipeId": "delicious-asparagus-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Asparagus Soup",
+        "nameTr": "Delicious Asparagus Soup",
+        "itemId": "delicious-asparagus-soup",
+        "iconUrl": "/assets/icons/items/delicious-asparagus-soup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cream of Asparagus Soup",
+            "itemId": "cream-of-asparagus-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/cream-of-asparagus-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1ul1no0011etncdhaescez",
+        "recipeId": "delicious-baked-bonito",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Baked Bonito",
+        "nameTr": "Delicious Baked Bonito",
+        "itemId": "delicious-baked-bonito",
+        "iconUrl": "/assets/icons/items/delicious-baked-bonito.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Baked Bonito",
+            "itemId": "baked-bonito",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/baked-bonito.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1v4mlv0013etnc8lhrn82z",
+        "recipeId": "delicious-carrot-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Carrot Soup",
+        "nameTr": "Delicious Carrot Soup",
+        "itemId": "delicious-carrot-soup",
+        "iconUrl": "/assets/icons/items/delicious-carrot-sup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Carrot Soup",
+            "itemId": "carrot-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/carrot-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1v8j5x0015etnc70mlh47p",
+        "recipeId": "delicious-corn-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Corn Soup",
+        "nameTr": "Delicious Corn Soup",
+        "itemId": "delicious-corn-soup",
+        "iconUrl": "/assets/icons/items/delicious-corn-soup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Sweet Corn Soup",
+            "itemId": "sweet-corn-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/sweet-corn-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vccdy0017etnccia0kn55",
+        "recipeId": "delicious-filet-mignon",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Filet Mignon",
+        "nameTr": "Delicious Filet Mignon",
+        "itemId": "delicious-filet-mignon",
+        "iconUrl": "/assets/icons/items/delicious-filet-mignon.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Delicious Filet Mignon",
+            "itemId": "delicious-filet-mignon",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/delicious-filet-mignon.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vekfd0019etncq7kgkbcj",
+        "recipeId": "delicious-fish-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Fish Soup",
+        "nameTr": "Delicious Fish Soup",
+        "itemId": "delicious-fish-soup",
+        "iconUrl": "/assets/icons/items/delicious-fish-soup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Fish Soup",
+            "itemId": "fish-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/fish-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vgywj001betncqfandwgd",
+        "recipeId": "delicious-grilled-perch",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Grilled Perch",
+        "nameTr": "Delicious Grilled Perch",
+        "itemId": "delicious-grilled-perch",
+        "iconUrl": "/assets/icons/items/delicious-grilled-perch.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Grilled Perch",
+            "itemId": "grilled-perch",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/grilled-perch.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vk5i5001detncrmc9mxr4",
+        "recipeId": "delicious-mushroom-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Mushroom Soup",
+        "nameTr": "Delicious Mushroom Soup",
+        "itemId": "delicious-mushroom-soup",
+        "iconUrl": "/assets/icons/items/delicious-mushroom-soup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cream of Mushroom Soup",
+            "itemId": "cream-of-mushroom-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/cream-of-mushroom-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vni50001fetncwwmqtqe3",
+        "recipeId": "delicious-omelette",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Omelette",
+        "nameTr": "Delicious Omelette",
+        "itemId": "delicious-omelette",
+        "iconUrl": "/assets/icons/items/delicious-omelette.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Omelette",
+            "itemId": "omelette",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/omelette.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vpown001hetnc14ovqj8b",
+        "recipeId": "delicious-poached-egg",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Poached Egg",
+        "nameTr": "Delicious Poached Egg",
+        "itemId": "delicious-poached-egg",
+        "iconUrl": "/assets/icons/items/delicious-poached-egg.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Asparagus with Poached Egg",
+            "itemId": "asparagus-with-poached-egg",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/asparagus-with-poached-egg.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vt92e001letncz1oesbl8",
+        "recipeId": "delicious-roast-chicken",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Roast Chicken",
+        "nameTr": "Delicious Roast Chicken",
+        "itemId": "delicious-roast-chicken",
+        "iconUrl": "/assets/icons/items/delicious-roast-chicken.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Roast Chicken",
+            "itemId": "roast-chicken",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/roast-chicken.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vxngi001oetncbdu1mxfc",
+        "recipeId": "delicious-tomato-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Tomato Soup",
+        "nameTr": "Delicious Tomato Soup",
+        "itemId": "delicious-tomato-soup",
+        "iconUrl": "/assets/icons/items/delicious-tomato-soup.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tomato Soup",
+            "itemId": "tomato-soup",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/tomato-soup.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1vzdww001qetnch4e6cmqt",
+        "recipeId": "delicious-wrapped-asparagus",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Wrapped Asparagus",
+        "nameTr": "Delicious Wrapped Asparagus",
+        "itemId": "delicious-wrapped-asparagus",
+        "iconUrl": "/assets/icons/items/delicious-wrapped-asparagus.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Bacon Wrapped Asparagus",
+            "itemId": "bacon-wrapped-asparagus",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/bacon-wrapped-asparagus.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgmp0047et4kwxixr5ws",
+        "recipeId": "filet-mignon",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Filet Mignon",
+        "nameTr": "Filet Mignon",
+        "itemId": "filet-mignon",
+        "iconUrl": "/assets/icons/items/filet-mignon.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 8,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgkx0043et4knggmlupn",
+        "recipeId": "fish-soup",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Fish Soup",
+        "nameTr": "Fish Soup",
+        "itemId": "fish-soup",
+        "iconUrl": "/assets/icons/items/fish-soup.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Horse Mackerel",
+            "itemId": "horse-mackerel",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgld0044et4k3vu30u8q",
+        "recipeId": "potatoes-with-mushroom",
+        "lifeSkill": "cook",
+        "level": 20,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 20,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Potatoes with Mushroom",
+        "nameTr": "Potatoes with Mushroom",
+        "itemId": "potatoes-with-mushroom",
+        "iconUrl": "/assets/icons/items/potatoes-with-mushroom.webp",
+        "quality": null,
+        "craftingExp": 240,
+        "craftingTime": 10,
+        "craftingCost": 240,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgn50048et4kplhok4zv",
+        "recipeId": "asparagus-with-tomatoes",
+        "lifeSkill": "cook",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Asparagus with Tomatoes",
+        "nameTr": "Asparagus with Tomatoes",
+        "itemId": "asparagus-with-tomatoes",
+        "iconUrl": "/assets/icons/items/asparagus-with-tomatoes.webp",
+        "quality": null,
+        "craftingExp": 480,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Asparagus",
+            "itemId": "asparagus",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/asparagus.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgnl0049et4kqifz0j1y",
+        "recipeId": "tomato-quiche",
+        "lifeSkill": "cook",
+        "level": 24,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 24,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Tomato Quiche",
+        "nameTr": "Tomato Quiche",
+        "itemId": "tomato-quiche",
+        "iconUrl": "/assets/icons/items/tomato-quiche.webp",
+        "quality": null,
+        "craftingExp": 480,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Milk",
+            "itemId": "milk",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/milk.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgo2004aet4kltc465h2",
+        "recipeId": "grilled-perch-with-potatoes",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Grilled Perch with Potatoes",
+        "nameTr": "Grilled Perch with Potatoes",
+        "itemId": "grilled-perch-with-potatoes",
+        "iconUrl": "/assets/icons/items/grilled-perch-with-potatoes.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 12,
+        "craftingCost": 400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Perch",
+            "itemId": "perch",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/perch.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgoj004bet4kvzkkrd0n",
+        "recipeId": "lemonade",
+        "lifeSkill": "cook",
+        "level": 28,
+        "reqCharLevel": 70,
+        "reqLifeSkills": [
+          {
+            "level": 28,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Lemonade",
+        "nameTr": "Lemonade",
+        "itemId": "lemonade",
+        "iconUrl": "/assets/icons/items/lemonade.webp",
+        "quality": null,
+        "craftingExp": 600,
+        "craftingTime": 14,
+        "craftingCost": 600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Empty Bottle",
+            "itemId": "empty-bottle",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/empty-bottle.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 5,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Aarvad Leaf",
+            "itemId": "aarvad-leaf",
+            "source": "Woodcutting",
+            "iconUrl": "/assets/icons/items/aarvad-leaf.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Lemonade",
+            "chance": 0.6,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Lemonade",
+            "chance": 0.4,
+            "itemId": "lemonade",
+            "iconUrl": "/assets/icons/items/lemonade.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmx1w7t5j001uetncucyh3h5a",
+        "recipeId": "delicious-potatoes-with-mushroom",
+        "lifeSkill": "cook",
+        "level": 30,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Delicious Potatoes with Mushroom",
+        "nameTr": "Delicious Potatoes with Mushroom",
+        "itemId": "delicious-potatoes-with-mushroom",
+        "iconUrl": "/assets/icons/items/delicious-potatoes-with-mushroom.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Potatoes with Mushroom",
+            "itemId": "potatoes-with-mushroom",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/potatoes-with-mushroom.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1w52qx001setncd9ksqsxi",
+        "recipeId": "delicious-tomato-quiche",
+        "lifeSkill": "cook",
+        "level": 30,
+        "reqCharLevel": null,
+        "reqLifeSkills": [],
+        "nameEn": "Delicious Tomato Quiche",
+        "nameTr": "Delicious Tomato Quiche",
+        "itemId": "delicious-tomato-quiche",
+        "iconUrl": "/assets/icons/items/delicious-tomato-quiche.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Tomato Quiche",
+            "itemId": "tomato-quiche",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/tomato-quiche.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgoz004cet4kvmj55b6j",
+        "recipeId": "menemen-with-onion",
+        "lifeSkill": "cook",
+        "level": 32,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 32,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Menemen with Onion",
+        "nameTr": "Menemen with Onion",
+        "itemId": "menemen-with-onion",
+        "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+        "quality": null,
+        "craftingExp": 1200,
+        "craftingTime": 16,
+        "craftingCost": 1200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Menemen with Onion",
+            "chance": 0.5,
+            "itemId": "menemen-with-onion",
+            "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Menemen with Onion",
+            "chance": 0.5,
+            "itemId": "menemen-with-onion",
+            "iconUrl": "/assets/icons/items/menemen-with-onion.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rgpf004det4k1dmi45ed",
+        "recipeId": "baked-lobster",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Baked Lobster",
+        "nameTr": "Baked Lobster",
+        "itemId": "baked-lobster",
+        "iconUrl": "/assets/icons/items/baked-lobster.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lobster",
+            "itemId": "lobster",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/lobster.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgpv004eet4kc6rhk6nq",
+        "recipeId": "egg-stuffed-peppers",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Egg Stuffed Peppers",
+        "nameTr": "Egg Stuffed Peppers",
+        "itemId": "egg-stuffed-peppers",
+        "iconUrl": "/assets/icons/items/egg-stuffed-peppers.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Egg",
+            "itemId": "egg",
+            "source": "DiÄer",
+            "iconUrl": "/assets/icons/items/egg.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgqb004fet4kttwnnyd6",
+        "recipeId": "zucchini-with-sauce",
+        "lifeSkill": "cook",
+        "level": 36,
+        "reqCharLevel": 75,
+        "reqLifeSkills": [
+          {
+            "level": 36,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Zucchini with Sauce",
+        "nameTr": "Zucchini with Sauce",
+        "itemId": "zucchini-with-sauce",
+        "iconUrl": "/assets/icons/items/zucchini-with-sauce.webp",
+        "quality": null,
+        "craftingExp": 1600,
+        "craftingTime": 18,
+        "craftingCost": 1600,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgr9004het4kp49lzpkv",
+        "recipeId": "beef-bourguignon",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Beef Bourguignon",
+        "nameTr": "Beef Bourguignon",
+        "itemId": "beef-bourguignon",
+        "iconUrl": "/assets/icons/items/beef-bourguignon.webp",
+        "quality": null,
+        "craftingExp": 3000,
+        "craftingTime": 24,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 6,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Wine",
+            "itemId": "wine",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/wine.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wazcf001wetnchja8oo7j",
+        "recipeId": "delicious-beef-bourguignon",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Beef Bourguignon",
+        "nameTr": "Delicious Beef Bourguignon",
+        "itemId": "delicious-beef-bourguignon",
+        "iconUrl": "/assets/icons/items/delicious-beef-bourguignon.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Beef Bourguignon",
+            "itemId": "beef-bourguignon",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/beef-bourguignon.webp",
+            "quality": null,
+            "quantity": 20,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wgj3z001yetnc7hxprp7s",
+        "recipeId": "delicious-egg-stuffed-peppers",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Egg Stuffed Peppers",
+        "nameTr": "Delicious Egg Stuffed Peppers",
+        "itemId": "delicious-egg-stuffed-peppers",
+        "iconUrl": "/assets/icons/items/delicious-egg-stuffed-peppers.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Egg Stuffed Peppers",
+            "itemId": "egg-stuffed-peppers",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/egg-stuffed-peppers.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wmcy20024etnc3w6bbvc8",
+        "recipeId": "delicious-green-salad",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Green Salad",
+        "nameTr": "Delicious Green Salad",
+        "itemId": "delicious-green-salad",
+        "iconUrl": "/assets/icons/items/delicious-green-salad.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Green Salad",
+            "itemId": "green-salad",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/green-salad.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wsr610028etnc5rjm9mt9",
+        "recipeId": "delicious-guacamole",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Guacamole",
+        "nameTr": "Delicious Guacamole",
+        "itemId": "delicious-guacamole",
+        "iconUrl": "/assets/icons/items/delicious-guacamole.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Guacamole",
+            "itemId": "guacamole",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/guacamole.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wqbd50026etncu97a0tkm",
+        "recipeId": "delicious-meat-and-vegetable-stir-fry",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Meat and Vegetable Stir Fry",
+        "nameTr": "Delicious Meat and Vegetable Stir Fry",
+        "itemId": "delicious-meat-and-vegetable-stir-fry",
+        "iconUrl": "/assets/icons/items/delicious-meat-and-vetegable-stir-fry.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Meat and Vegetable Stir Fry",
+            "itemId": "meat-and-vegetable-stir-fry",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/meat-and-vegetable-stir-fry.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wik820020etnc412im9zb",
+        "recipeId": "delicious-sauteed-mussels",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Sauteed Mussels",
+        "nameTr": "Delicious Sauteed Mussels",
+        "itemId": "delicious-sauteed-mussels",
+        "iconUrl": "/assets/icons/items/delicious-sauteed-mussels.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Sauteed Mussels",
+            "itemId": "sauteed-mussels",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/sauteed-mussels.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmx1wkhiu0022etnchma0z7hx",
+        "recipeId": "delicious-scallop-and-fish-sauce",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Delicious Scallop and Fish Sauce",
+        "nameTr": "Delicious Scallop and Fish Sauce",
+        "itemId": "delicious-scallop-and-fish-sauce",
+        "iconUrl": "/assets/icons/items/delicious-scallop-and-fish-sauce.webp",
+        "quality": null,
+        "craftingExp": 0,
+        "craftingTime": 1,
+        "craftingCost": 0,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Scallop and Fish Sauce",
+            "itemId": "scallop-and-fish-sauce",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/scallop-and-fish-sauce.webp",
+            "quality": null,
+            "quantity": 10,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgqs004get4k0ojrhc5f",
+        "recipeId": "ratatouille",
+        "lifeSkill": "cook",
+        "level": 40,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 40,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Ratatouille",
+        "nameTr": "Ratatouille",
+        "itemId": "ratatouille",
+        "iconUrl": "/assets/icons/items/ratatouille.webp",
+        "quality": null,
+        "craftingExp": 2400,
+        "craftingTime": 20,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Potato",
+            "itemId": "potato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/potato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 4,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": [
+          {
+            "name": "Ratatouille",
+            "chance": 0.4,
+            "itemId": "ratatouille",
+            "iconUrl": "/assets/icons/items/ratatouille.webp",
+            "quality": null,
+            "quantity": 1,
+            "runeSlotUnlocked": false
+          },
+          {
+            "name": "Ratatouille",
+            "chance": 0.6,
+            "itemId": "ratatouille",
+            "iconUrl": "/assets/icons/items/ratatouille.webp",
+            "quality": null,
+            "quantity": 2,
+            "runeSlotUnlocked": false
+          }
+        ]
+      },
+      {
+        "id": "cmwt5rgrq004iet4kkxus7305",
+        "recipeId": "sauteed-mussels",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Sauteed Mussels",
+        "nameTr": "Sauteed Mussels",
+        "itemId": "sauteed-mussels",
+        "iconUrl": "/assets/icons/items/sauteed-mussels.webp",
+        "quality": null,
+        "craftingExp": 3200,
+        "craftingTime": 30,
+        "craftingCost": 2000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Butter",
+            "itemId": "butter",
+            "source": "Cooking",
+            "iconUrl": "/assets/icons/items/butter.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mussels",
+            "itemId": "mussels",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/mussels.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgs7004jet4kjd6pvj8w",
+        "recipeId": "scallop-and-fish-sauce",
+        "lifeSkill": "cook",
+        "level": 42,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 42,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Scallop and Fish Sauce",
+        "nameTr": "Scallop and Fish Sauce",
+        "itemId": "scallop-and-fish-sauce",
+        "iconUrl": "/assets/icons/items/scallop-and-fish-sauce.webp",
+        "quality": null,
+        "craftingExp": 3400,
+        "craftingTime": 32,
+        "craftingCost": 2400,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Scallops",
+            "itemId": "scallops",
+            "source": "Fishing",
+            "iconUrl": "/assets/icons/items/scallops.webp",
+            "quality": null,
+            "quantity": 12,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lime",
+            "itemId": "lime",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lime.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgsn004ket4kvnikvec4",
+        "recipeId": "green-salad",
+        "lifeSkill": "cook",
+        "level": 44,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 44,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Green Salad",
+        "nameTr": "Green Salad",
+        "itemId": "green-salad",
+        "iconUrl": "/assets/icons/items/green-salad.webp",
+        "quality": null,
+        "craftingExp": 4000,
+        "craftingTime": 36,
+        "craftingCost": 2800,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lettuce",
+            "itemId": "lettuce",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lettuce.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lemon",
+            "itemId": "lemon",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lemon.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Carrot",
+            "itemId": "carrot",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/carrot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgt4004let4kh42b8lyl",
+        "recipeId": "meat-and-vegetable-stir-fry",
+        "lifeSkill": "cook",
+        "level": 46,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 46,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Meat and Vegetable Stir Fry",
+        "nameTr": "Meat and Vegetable Stir Fry",
+        "itemId": "meat-and-vegetable-stir-fry",
+        "iconUrl": "/assets/icons/items/meat-and-vegetable-stir-fry.webp",
+        "quality": null,
+        "craftingExp": 4800,
+        "craftingTime": 36,
+        "craftingCost": 3000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Eggplant",
+            "itemId": "eggplant",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/eggplant.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Zucchini",
+            "itemId": "zucchini",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/zucchini.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgtl004met4k4klwj2ob",
+        "recipeId": "stuffed-eggplant",
+        "lifeSkill": "cook",
+        "level": 48,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 48,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Stuffed Eggplant",
+        "nameTr": "Stuffed Eggplant",
+        "itemId": "stuffed-eggplant",
+        "iconUrl": "/assets/icons/items/stuffed-eggplant.webp",
+        "quality": null,
+        "craftingExp": 5400,
+        "craftingTime": 48,
+        "craftingCost": 3200,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Eggplant",
+            "itemId": "eggplant",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/eggplant.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Pepper",
+            "itemId": "pepper",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/pepper.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Garlic",
+            "itemId": "garlic",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/garlic.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Mushroom",
+            "itemId": "mushroom",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/mushroom.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Meat",
+            "itemId": "meat",
+            "source": "Skinning",
+            "iconUrl": "/assets/icons/items/meat.webp",
+            "quality": null,
+            "quantity": 2,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      },
+      {
+        "id": "cmwt5rgu2004net4kwops6q2k",
+        "recipeId": "guacamole",
+        "lifeSkill": "cook",
+        "level": 50,
+        "reqCharLevel": 80,
+        "reqLifeSkills": [
+          {
+            "level": 50,
+            "skill": "harvesting"
+          }
+        ],
+        "nameEn": "Guacamole",
+        "nameTr": "Guacamole",
+        "itemId": "guacamole",
+        "iconUrl": "/assets/icons/items/guacamole.webp",
+        "quality": null,
+        "craftingExp": 6000,
+        "craftingTime": 60,
+        "craftingCost": 20000,
+        "craftingQuantity": 1,
+        "craftingCooldown": 0,
+        "runeSlotUnlocked": false,
+        "materials": [
+          {
+            "name": "Cooking Pot",
+            "itemId": "cooking-pot",
+            "source": "Supply Merchant",
+            "iconUrl": "/assets/icons/items/cooking-pot.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Avocado",
+            "itemId": "avocado",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/avocado.webp",
+            "quality": null,
+            "quantity": 3,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Onion",
+            "itemId": "onion",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/onion.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lime",
+            "itemId": "lime",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lime.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Lettuce",
+            "itemId": "lettuce",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/lettuce.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          },
+          {
+            "name": "Tomato",
+            "itemId": "tomato",
+            "source": "Harvesting",
+            "iconUrl": "/assets/icons/items/tomato.webp",
+            "quality": null,
+            "quantity": 1,
+            "mutuallyExclusive": false
+          }
+        ],
+        "outcomes": null
+      }
+    ],
+    "materials": [
+      {
+        "id": "cmwaudqn700mqetawp3m7a6xm",
+        "itemId": "asparagus",
+        "nameTr": "Asparagus",
+        "nameEn": "Asparagus",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/asparagus.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800o1etawz9e51guo",
+        "itemId": "avocado",
+        "nameTr": "Avocado",
+        "nameEn": "Avocado",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/avocado.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700msetaw9esd98z0",
+        "itemId": "bonito",
+        "nameTr": "Bonito",
+        "nameEn": "Bonito",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/bonito.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Bonito",
+        "descriptionEn": "Bonito",
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600mdetawr60guu7i",
+        "itemId": "butter",
+        "nameTr": "Butter",
+        "nameEn": "Butter",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/butter.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mketawvfj2gkcj",
+        "itemId": "carrot",
+        "nameTr": "Carrot",
+        "nameEn": "Carrot",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/carrot.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600mcetaw7vzk1ira",
+        "itemId": "corn",
+        "nameTr": "Corn",
+        "nameEn": "Corn",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/corn.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nyetaw5a2hv0ld",
+        "itemId": "eggplant",
+        "nameTr": "Eggplant",
+        "nameEn": "Eggplant",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/eggplant.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mietaw9asn3rpu",
+        "itemId": "empty-bottle",
+        "nameTr": "Empty Bottle",
+        "nameEn": "Empty Bottle",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/empty-bottle.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n6etawkl44c8iy",
+        "itemId": "garlic",
+        "nameTr": "Garlic",
+        "nameEn": "Garlic",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/garlic.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqfw00iketawbqoftctt",
+        "itemId": "grape",
+        "nameTr": "Grape",
+        "nameEn": "Grape",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/grape.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "alchemy",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n5etawzntbctpt",
+        "itemId": "horse-mackerel",
+        "nameTr": "Horse Mackerel",
+        "nameEn": "Horse Mackerel",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/horse-mackerel.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": "Unique Fishing Rod için balık yemi. Cooking materyali: Fish Soup.",
+        "descriptionEn": "Bait for Unique Fishing Rod. Cooking ingredient: Fish Soup.",
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700nbetaw72wn05zu",
+        "itemId": "lemon",
+        "nameTr": "Lemon",
+        "nameEn": "Lemon",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lemon.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nwetawydh2vnp2",
+        "itemId": "lettuce",
+        "nameTr": "Lettuce",
+        "nameEn": "Lettuce",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lettuce.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nuetaw9ytx8m7k",
+        "itemId": "lime",
+        "nameTr": "Lime",
+        "nameEn": "Lime",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lime.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nketawo2yofy65",
+        "itemId": "lobster",
+        "nameTr": "Lobster",
+        "nameEn": "Lobster",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/lobster.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n9etawrq8wwbmx",
+        "itemId": "meat",
+        "nameTr": "Meat",
+        "nameEn": "Meat",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/meat.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mgetawtrm1kfzh",
+        "itemId": "milk",
+        "nameTr": "Milk",
+        "nameEn": "Milk",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/milk.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mzetaw5wifhiq9",
+        "itemId": "mushroom",
+        "nameTr": "Mushroom",
+        "nameEn": "Mushroom",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mushroom.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nretaw4d7ncdru",
+        "itemId": "mussels",
+        "nameTr": "Mussels",
+        "nameEn": "Mussels",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/mussels.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mtetawev7txcte",
+        "itemId": "onion",
+        "nameTr": "Onion",
+        "nameEn": "Onion",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/onion.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nietaw4s1m2wri",
+        "itemId": "pepper",
+        "nameTr": "Pepper",
+        "nameEn": "Pepper",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/pepper.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mvetawgh7h0co9",
+        "itemId": "perch",
+        "nameTr": "Perch",
+        "nameEn": "Perch",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/perch.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mfetawl2og33ty",
+        "itemId": "potato",
+        "nameTr": "Potato",
+        "nameEn": "Potato",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/potato.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700n1etawksu88r3u",
+        "itemId": "raw-chicken",
+        "nameTr": "Raw Chicken",
+        "nameEn": "Raw Chicken",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/raw-chicken.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mxetawgd2nsx1f",
+        "itemId": "salmon",
+        "nameTr": "Salmon",
+        "nameEn": "Salmon",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/salmon.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800ntetaw1py21vxy",
+        "itemId": "scallops",
+        "nameTr": "Scallops",
+        "nameEn": "Scallops",
+        "category": "material",
+        "subCategory": "fishing",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/scallops.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "fishing",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700moetawvltcpo2h",
+        "itemId": "tomato",
+        "nameTr": "Tomato",
+        "nameEn": "Tomato",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/tomato.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mhetaweq640mfd",
+        "itemId": "wine",
+        "nameTr": "Wine",
+        "nameEn": "Wine",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/wine.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn800nnetawu73dh3st",
+        "itemId": "zucchini",
+        "nameTr": "Zucchini",
+        "nameEn": "Zucchini",
+        "category": "material",
+        "subCategory": "harvesting",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/zucchini.webp",
+        "reqLevel": 0,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "lifeSkills": [
+            "harvesting",
+            "cooking"
+          ],
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn600mbetawlqmpry96",
+        "itemId": "cooking-pot",
+        "nameTr": "Cooking Pot",
+        "nameEn": "Cooking Pot",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/cooking-pot.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "setGroup": null,
+          "baseStatWeight": 1
+        }
+      },
+      {
+        "id": "cmwaudqn700mmetawys5crg6h",
+        "itemId": "egg",
+        "nameTr": "Egg",
+        "nameEn": "Egg",
+        "category": "material",
+        "subCategory": "cooking",
+        "quality": null,
+        "iconUrl": "/assets/icons/items/egg.webp",
+        "reqLevel": 1,
+        "reqClass": null,
+        "descriptionTr": null,
+        "descriptionEn": null,
+        "stats": {
+          "slot": null,
+          "setGroup": null,
+          "baseStatWeight": 1
+        }
+      }
+    ],
+    "tools": [],
+    "usedInRecipes": [],
+    "gatheringObjects": []
+  }
+}

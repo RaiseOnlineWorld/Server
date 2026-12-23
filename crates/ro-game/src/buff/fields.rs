@@ -45,6 +45,8 @@ pub struct FieldInputs {
     pub weapon_defence: [i32; 7],
     /// The percent taken from a monster's weapon-kind row (a player's is a recalc input).
     pub weapon_defence_reduction: i32,
+    /// Added to the defence against a staff (`guessed`).
+    pub staff_defence: i32,
     /// Added to the attack percent against every monster.
     pub attack_against_monsters: i32,
     /// Added to the defence percent against every monster.
@@ -122,6 +124,7 @@ fn apply(a: &AppliedAmounts, inputs: &mut CombatInputs, sign: i32) {
         add(defence, amount);
     }
     add(&mut f.weapon_defence_reduction, a.weapon_defence_reduction);
+    add(&mut f.staff_defence, a.staff_defence);
     add(&mut f.attack_against_monsters, a.attack_against_monsters);
     add(&mut f.defence_against_monsters, a.defence_against_monsters);
     add(&mut f.block_magic, a.block_magic);
@@ -139,6 +142,7 @@ pub fn field_inputs(a: &AppliedAmounts) -> FieldInputs {
         resistance_percent: a.resistance_percent,
         weapon_defence: a.weapon_defence,
         weapon_defence_reduction: a.weapon_defence_reduction,
+        staff_defence: a.staff_defence,
         attack_against_monsters: a.attack_against_monsters,
         defence_against_monsters: a.defence_against_monsters,
         block_magic: a.block_magic,
@@ -169,7 +173,7 @@ fn against_monsters(bonus: &mut TypeBonus, amount: i32) {
 }
 
 /// The damage-body inputs of a **player** whose recalc already took the recalc terms: the six
-/// resistances, the weapon-kind percents and skill row, the bonuses against monsters, the magic power
+/// resistances, the weapon-kind percents and skill row, the staff defence, the bonuses against monsters, the magic power
 /// and the magic block (`fields` of [`CombatInputs`]).
 pub fn write_player_fields(f: &FieldInputs, fields: &mut CombatFields) {
     for (resistance, amount) in fields.resistances.iter_mut().zip(f.resistances) {
@@ -182,6 +186,7 @@ pub fn write_player_fields(f: &FieldInputs, fields: &mut CombatFields) {
     for (defence, amount) in skill_row.iter_mut().zip(f.weapon_defence) {
         *defence = defence.saturating_add(amount);
     }
+    fields.staff_defence = fields.staff_defence.saturating_add(f.staff_defence);
     against_monsters(&mut fields.attack_bonus_by_type, f.attack_against_monsters);
     against_monsters(
         &mut fields.defence_bonus_by_type,

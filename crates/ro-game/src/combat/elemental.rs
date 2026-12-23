@@ -14,6 +14,11 @@
 //!
 //! The item-skill triggers of the tail (`fsd` §4.6, `0x1457C30C0`) are built as their structure with
 //! no candidates: the writer of their columns is open (O-1, O-2), so they never draw.
+//!
+//! **Build 17.0.0 (RE B5, `docs/phase-4/re-b5-combat-formula-impls.md`, `FUN_14581c7b0`):** the same body,
+//! verified again: the four slots (6, 8, 0x22, 0x15) × nine kinds, `230 / (resist + 250)`, `× 1.1500001`,
+//! `× level × 0.033333335`, the resistance with `m_bResistanceBonus` capped at 200 against a player (the
+//! "halving against players" of B5 is this cap), and the tail's attacker side before the target side.
 
 use super::arith::{CombatError, add, mul_div, to_f32};
 use super::settings::CombatSettings;
@@ -143,6 +148,8 @@ pub fn get_magic_damage(
     if mirror > 0 {
         drains.reflect = add(drains.reflect, i32::from(mirror))?;
     }
+    // The attacker's side (type 1), then the target's (type 2) against a player target: the order is verified
+    // on build 17.0.0 (`docs/phase-4/re-b5-combat-formula-impls.md`, `FUN_14581c7b0`).
     if a.is_player() {
         let count = if settings.item_trigger_spell_count_on {
             spell_count
@@ -150,6 +157,9 @@ pub fn get_magic_damage(
             0
         };
         item_skill_trigger(count);
+        if t.is_player() {
+            item_skill_trigger_on_defence(count);
+        }
     }
     Ok((damage, drains))
 }
@@ -174,5 +184,11 @@ fn resistance(t: &CombatFields, index: usize) -> Result<i32, CombatError> {
 /// is open, O-1, O-2), so it shuffles nothing and rolls nothing. `spell_count` divides a candidate's
 /// chance once candidates exist.
 fn item_skill_trigger(spell_count: i32) {
+    let _ = spell_count;
+}
+
+/// `ItemSkillTriggerOnDefence` (`0x1457C39C0`, `fsd` §4.4) with type 2: the target's item triggers when it is
+/// hit, a player target only. Its body is not read (O-2) and its candidates have no writer, so it rolls nothing.
+fn item_skill_trigger_on_defence(spell_count: i32) {
     let _ = spell_count;
 }

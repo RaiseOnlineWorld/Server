@@ -53,6 +53,8 @@ mod recovery;
 mod refusals;
 #[path = "common/remote.rs"]
 mod remote;
+#[path = "item_services/skill_quest.rs"]
+mod skill_quest;
 #[path = "common/ue_client.rs"]
 mod ue_client;
 #[path = "common/zone_join.rs"]
@@ -208,7 +210,11 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
         item(ANKLET, 81, 0, 1, 0),
         item(PURE_ANKLET, 81, 0, 1, 0),
         item(ORB, 97, 1, 1, 0),
-        item(awake::SKILL_BOOK, 97, 1, 1, 0),
+        // Slot code 17, as the build's row (`ITEMEXT_22`): an item that is not worn.
+        Item {
+            slot: 17,
+            ..item(awake::SKILL_BOOK, 97, 1, 1, 0)
+        },
         item(character::NAME_SCROLL, 255, 0, 0, 0),
         item(character::NATION_SCROLL, 255, 0, 0, 0),
         item(character::RACE_SCROLL, 255, 0, 0, 0),

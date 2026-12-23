@@ -110,10 +110,11 @@ impl Instance {
         // A stun or a freeze that landed earlier in this pass (K177, final review A I-1): compute
         // judged the swing on a free unit (Task 24's first gate), the official server would refuse
         // it now; it lands nothing and uses no slot.
-        if placed.player.unit.is_frozen(at) {
+        // A blind of the same pass as well (K282).
+        if placed.player.unit.is_frozen(at) || placed.player.unit.is_blinded(at) {
             tracing::debug!(
                 character_id = placed.player.character.0,
-                "basic swing of a player stunned in this pass dropped"
+                "basic swing of a player stunned or blinded in this pass dropped"
             );
             return;
         }
@@ -514,8 +515,8 @@ impl Instance {
             .ai
             .get(npc.template)
             .map_or(0, |profile| profile.melee_attack_montage_count);
-        // A stunned or frozen monster does not swing (Task 28: the freeze slot).
-        if !npc.is_alive() || !target_ok || npc.unit.is_frozen(now) {
+        // A stunned or frozen monster does not swing (Task 28: the freeze slot), nor a blinded one (K282).
+        if !npc.is_alive() || !target_ok || npc.unit.is_frozen(now) || npc.unit.is_blinded(now) {
             return;
         }
         let mut streams = npc.unit.streams;

@@ -8,8 +8,8 @@ use std::time::Duration;
 use ro_content::{
     CastRange, DamagePercentSetting, MagicBase, MagicEffect, MagicId, MagicServerSetting,
     MagicType3, MagicType5, MagicType6, MagicType7, MagicType8, MagicType9, MagicType18,
-    PlayerClass, RawActorLifetime, RawCastTime, RawDetectionRadius, RawItemGroup, RawSuccessRate,
-    RawWarpDistance, SkillPointCategory,
+    PlayerClass, RawActorLifetime, RawActorRadius, RawCastTime, RawDetectionRadius, RawItemGroup,
+    RawSuccessRate, RawWarpDistance, SkillPointCategory,
 };
 use ro_protocol::enums::{EMagicEtcTypes, SkillMoral};
 use ro_util::ItemId;
@@ -155,6 +155,8 @@ fn actor(id: i32, action_id: i32, action_type: i32, lifetime: f32) -> MagicEffec
         action_id,
         action_type,
         lifetime: RawActorLifetime(lifetime),
+        // The placed actors' `radius` 1.0; 0 on every other action.
+        radius: RawActorRadius(if action_type == 1 { 1.0 } else { 0.0 }),
     })
 }
 

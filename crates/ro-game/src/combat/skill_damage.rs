@@ -124,7 +124,9 @@ fn class_column(t: &CombatFields) -> Option<ClassCategory> {
 }
 
 /// The value of a type-1 row against `t`: `other` for a target that is no player, else the column of its
-/// class; a priest with a base STR above 150 has its own (`fsd` §6.2).
+/// class; a priest with a base STR above 150 has its own (`fsd` §6.2). That the per-class columns hold the
+/// values against players is verified (RE B5, `docs/phase-4/re-b5-sk-combat-static-data.md`); the order in
+/// which the native body picks the column and halves is Part B, so the ported order is kept: `guessed`.
 pub fn type1_column(
     t: &CombatFields,
     other: i32,

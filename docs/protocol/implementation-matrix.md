@@ -20,11 +20,11 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | 2 (closed) | 24 | 0 | 0 | 24 | 24 | 24 | 10 | 1 | 13 | 0 |
 | 3 (closed) | 110 | 0 | 0 | 110 | 110 | 110 | 61 | 5 | 44 | 0 |
 | 4 (closed) | 121 | 0 | 0 | 121 | 121 | 121 | 38 | 1 | 80 | 2 |
-| 5 | 37 | 31 | 6 | 0 | 6 | 0 | 12 | 0 | 25 | 0 |
+| 5 | 37 | 30 | 7 | 0 | 7 | 0 | 12 | 0 | 25 | 0 |
 | 6 | 154 | 144 | 10 | 0 | 0 | 0 | 29 | 0 | 125 | 0 |
 | 7 | 130 | 115 | 15 | 0 | 4 | 0 | 30 | 1 | 99 | 0 |
 | 8 | 435 | 426 | 9 | 0 | 8 | 0 | 49 | 0 | 382 | 4 |
-| all | 1073 | 716 | 40 | 317 | 335 | 317 | 273 | 8 | 786 | 6 |
+| all | 1073 | 715 | 41 | 317 | 336 | 317 | 273 | 8 | 786 | 6 |
 
 ## TCP messages (151)
 
@@ -133,7 +133,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `tcp:0x27:party_set_target` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x29:send_unequip_item` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::bags, ro-game::equipment, ro-game::item_records_golden |
 | `tcp:0x29:equip_item_result` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::bags, ro-game::equipment, ro-game::item_records_golden |
-| `tcp:0x29:send_equip_item` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::equipment, ro-game::item_records_golden |
+| `tcp:0x29:send_equip_item` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::equipment, ro-game::item_records_golden, ro-game::item_services, ro-game::loot, ro-game::magic |
 | `tcp:0x29:equip_item_visual_multicast` | s2c | 2 | implemented | verified (17.0.0) | recording | ro-game::bags, ro-game::equipment, ro-game::remote_tcp |
 | `tcp:0x29:unequip_item_result` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::equipment, ro-game::item_records_golden |
 | `tcp:0x30:server_move_inventory_stack` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::inventory_wire, ro-game::item_records_golden |
@@ -301,7 +301,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:MMOPlayerController_C.NativeServerNftEquip` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.NativeServerNftUnEquip` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.NativeServerNftUnEquipBySlot` | c2s | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerController_C.NativeServerPlayerSkillQuest` | c2s | 5 | none | to check again (17.0.0) | - | no |
+| `rpc:MMOPlayerController_C.NativeServerPlayerSkillQuest` | c2s | 5 | stub | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:MMOPlayerController_C.OnClientRandomMacroCaptcha` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.OnServerStartedVisualLogger` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.OpenClinetPlayerSkillQuest` | s2c | 5 | none | to check again (17.0.0) | - | no |

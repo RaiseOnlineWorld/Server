@@ -1003,6 +1003,28 @@ fn a_start_template_that_breaks_its_rules_stops_the_content() {
     );
 }
 
+#[test]
+fn an_item_row_of_a_pair_that_cannot_be_created_is_not_checked() {
+    // The K284 seed (content 0179) has item rows for all 8 pairs; before the first import no pair is
+    // creatable and content.item is empty. Only the rows creation can read are checked.
+    let unknown = ItemId(1);
+    let inventory = ELogTimingProcessSourceType::Inventory;
+    let without_starts = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+        .character_new_item(new_item(inventory, 0, unknown, 1))
+        .build()
+        .unwrap();
+    assert_eq!(without_starts.counts().character_new_items, 1);
+    assert_eq!(without_starts.classes.starts().count(), 0);
+    // vacuum guard: the same row of a creatable pair is refused
+    assert_eq!(
+        refusal(builder().character_new_item(new_item(inventory, 0, unknown, 1))),
+        (
+            "character_new_item".to_owned(),
+            StartTemplateProblem::UnknownItem(unknown)
+        )
+    );
+}
+
 #[tokio::test]
 async fn creation_through_the_memory_repository_applies_the_template_once_per_account() {
     let c = templated();

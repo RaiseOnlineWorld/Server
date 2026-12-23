@@ -151,5 +151,6 @@ async fn every_sold_item_has_an_effect_and_the_gains_hold_their_texts() {
         .defs()
         .filter(|def| uses_an_item_for_nothing(def));
     let refused = refused.count();
-    assert!(refused >= 60, "vacuum guard: {refused}");
+    // 59 since the staff defence scroll (233) has its effect (Phase 4 skill gaps).
+    assert!(refused >= 59, "vacuum guard: {refused}");
 }
