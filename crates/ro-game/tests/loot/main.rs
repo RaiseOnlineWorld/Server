@@ -49,6 +49,7 @@ mod chests;
 mod flow;
 mod helper;
 mod magic;
+mod one_reward;
 mod pet;
 mod pickups;
 mod ports;

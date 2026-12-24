@@ -233,8 +233,9 @@ pub struct Player {
     pub stat_points: i32,
     /// `skill_point0` (unspent) .. `skill_point10`.
     pub skill_points: [i32; SKILL_POINT_COLUMNS],
-    /// The skills unlocked by a skill quest (`MMO_Native_Player.SkillQuest`, `+0x29A0`); empty until the
-    /// skill quests are built (Phase 5). The login tells the client this list.
+    /// The skills unlocked by a skill quest (`MMO_Native_Player.SkillQuest`, `+0x29A0`), loaded at the
+    /// entry from `game.character_skill_quest` (K295) and kept in memory; Phase 5's skill quests add to
+    /// it. The login tells the client this list.
     pub unlocked_skills: Vec<ro_content::MagicId>,
     /// Maximum MP before the item bonuses (the first 0x08/0x01 of the login burst).
     pub base_max_mana: i32,

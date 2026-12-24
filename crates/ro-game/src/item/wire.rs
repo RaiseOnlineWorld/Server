@@ -86,6 +86,9 @@ pub enum ItemCall {
     Protection(pc::ClientProtectionItemResultParams),
     /// `Client_CrossExchangeResult(…)` on the controller's `SocialSystemComponent` (Phase 4 Task 11c).
     CrossExchange(social::ClientCrossExchangeResultParams),
+    /// `Client_ExchangeItemRunResult(ResultCode, ExchangeItemGroup)` on the controller's
+    /// `SocialSystemComponent`: the answer of a chest opening ([`crate::loot::chest`], K294).
+    ChestResult(Box<social::ClientExchangeItemRunResultParams>),
     /// `ClientReciveAnimalsInfo(NewPlayerAnimals)`: the registered mounts and pets after a change of
     /// the list (Phase 4 Task 13, [`crate::animal`]).
     AnimalsInfo(pawn::ClientReciveAnimalsInfoParams),
@@ -145,6 +148,7 @@ impl ItemCall {
             Self::BankGold(_) => pawn::BankaGoldIslemClinetParams::NAME,
             Self::Protection(_) => pc::ClientProtectionItemResultParams::NAME,
             Self::CrossExchange(_) => social::ClientCrossExchangeResultParams::NAME,
+            Self::ChestResult(_) => social::ClientExchangeItemRunResultParams::NAME,
             Self::AnimalsInfo(_) => pawn::ClientReciveAnimalsInfoParams::NAME,
             Self::AnimalAdded(_) => pc::ClientUpdateAnimalParams::NAME,
             Self::WebShopAnswer(_) => pc::ClinetSendWebShopParams::NAME,

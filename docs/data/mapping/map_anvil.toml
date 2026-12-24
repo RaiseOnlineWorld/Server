@@ -1,7 +1,7 @@
 target = "content.map_anvil"
 kind = "imported"
 status = "verified"
-basis = "placed Bp_Anvil_C actors and their Blueprint subclasses (DorionAnvil_C) of every client level, exported read-only from the paks by tools/ro-uexport (level export v6, K197); the name of L_Dorion's anvil is the one ShowAnvilFx names in capture phase3-anvil-20261212-203244 (docs/data/tables/map_anvil.md)"
+basis = "placed Bp_Anvil_C actors and their Blueprint subclasses (DorionAnvil_C) of every client level, exported read-only from the paks by tools/ro-uexport (level export v6, K197; v7 adds the package of every export, which gives the cell, K297); the name of L_Dorion's anvil is the one ShowAnvilFx names in capture phase3-anvil-20261212-203244 (docs/data/tables/map_anvil.md)"
 key = ["level_path", "actor_name"]
 
 [[source]]
@@ -36,3 +36,10 @@ ty = "double precision"
 target = "location_z"
 source = "Location.Z"
 ty = "double precision"
+
+[[column]]
+target = "cell"
+source = "Cell"
+ty = "text"
+nullable = true
+note = "the World Partition cell the anvil is stored in, its name under <level_path>/_Generated_/ (package of level export v7); NULL in the level's own package (K297)"

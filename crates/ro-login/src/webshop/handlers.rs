@@ -20,7 +20,7 @@ use serde_json::json;
 
 use super::assets::{AssetKind, CACHE_CONTROL};
 use super::calls::RunningCall;
-use super::page::{FAVOURITES, PageView, listed, page_of, render};
+use super::page::{FAVOURITES, MAX_QUERY_CHARS, PageView, listed, page_of, render};
 use super::texts::Lang;
 use super::{ShopFailure, ShopSession, ShopState, refuse};
 
@@ -41,13 +41,31 @@ pub(super) fn routes() -> Router<Shared> {
 }
 
 /// The query of a page: the client's first open carries `session_key` and `user_id`, a link of the
-/// page carries `token`.
+/// page carries `token`; `page` is the page of the list (a malformed one is the first), `q` the search.
 #[derive(Debug, Default, Deserialize)]
 pub(super) struct PageQuery {
     session_key: Option<String>,
     user_id: Option<String>,
     token: Option<String>,
     lang: Option<String>,
+    page: Option<String>,
+    q: Option<String>,
+}
+
+impl PageQuery {
+    /// The page of the list asked for, from 1.
+    fn list_page(&self) -> usize {
+        self.page
+            .as_deref()
+            .and_then(|page| page.trim().parse::<usize>().ok())
+            .unwrap_or(1)
+    }
+
+    /// The search text, trimmed and cut to [`MAX_QUERY_CHARS`] characters.
+    fn search(&self) -> String {
+        let text = self.q.as_deref().unwrap_or_default().trim();
+        text.chars().take(MAX_QUERY_CHARS).collect()
+    }
 }
 
 fn bounded(text: &str) -> bool {
@@ -204,12 +222,15 @@ async fn render_page(state: &ShopState, path: &str, query: &PageQuery) -> Respon
     if path == FAVOURITES {
         products.retain(|product| favourites.contains(&product.id));
     }
-    let popular = listed(&content.cash_shop, Some(CashShopCategory::Popular));
+    let popular = listed(&content.cash_shop, Some(CashShopCategory::PopularColumn));
+    let search = query.search();
     Html(render(&PageView {
         lang,
         styles: state.assets.styles(),
         path,
         products: &products,
+        page: query.list_page(),
+        query: &search,
         popular: &popular,
         favourites: &favourites,
         token: &token,

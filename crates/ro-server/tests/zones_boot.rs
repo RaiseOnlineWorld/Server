@@ -334,6 +334,7 @@ async fn zone_info_matches_the_zone_row_and_channel() {
         animals: Vec::new(),
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
+        unlocked_skills: Vec::new(),
     };
     let player = Player::from_row(&row, entry, &content).unwrap();
     let social = SocialPorts {

@@ -6174,6 +6174,7 @@ udp/rpcs/npc_c.toml | /rpc["NPC_C" "PointChangeServer" "c2s"]/params["TypeValue"
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "ahmedtest" "s2c"]/params["TypeValue"] | note | c4b54347
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "ahmedtest" "s2c"]/params["TypeValue"] | status | c4b54347
 # commit 1bfc855b4: Phase 4 Task 38c, the calls that show a monster's scripted skill, as the official recording of 2026-12-22 holds them
+# commit 8e7dee73c: Phase 4 matrix sweep (2026-12-24): 0x33 player_change_mount and 0x21/0x01 server_player_magic_attack_arrow_targeted verified by the 17.0.0 recording and the in-game trial of 2026-12-23 (opcode 0x33 follows its message)
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreModePlayAnim" "s2c"]/params["AnimMontage"] | meaning | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreModePlayAnim" "s2c"]/params["AnimMontage"] | note | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreModePlayAnim" "s2c"]/params["AnimMontage"] | status | 1bfc855b4
@@ -6195,3 +6196,6 @@ udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Trin
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | note | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | status | 1bfc855b4
 udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Tringer Anim"] | value_source | 1bfc855b4
+tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33] | status | 8e7dee73c
+tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33]/sub_opcodes["player_change_mount" "s2c"] | status | 8e7dee73c
+tcp/opcodes/combat.toml | /opcode["magic_attack_arrow" 0x21]/sub_opcodes["server_player_magic_attack_arrow_targeted" 0x01 "c2s"] | status | 8e7dee73c

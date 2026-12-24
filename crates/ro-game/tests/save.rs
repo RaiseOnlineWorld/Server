@@ -68,6 +68,8 @@ mod durability;
 mod packs;
 #[path = "save/premium.rs"]
 mod premium;
+#[path = "save/unlocks.rs"]
+mod unlocks;
 #[path = "save/uses.rs"]
 mod uses;
 

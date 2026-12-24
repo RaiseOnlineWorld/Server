@@ -189,6 +189,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             animals,
             helper,
             auto_loot,
+            unlocked_skills,
         } = entry?
             .filter(|e| e.row.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
@@ -242,6 +243,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             animals,
             helper,
             auto_loot,
+            unlocked_skills,
             last_premium_switch: self.sessions.last_premium_switch(account),
             last_job_change: self.sessions.last_job_change(character),
             guard: LeaveGuard {

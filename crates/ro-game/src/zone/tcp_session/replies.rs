@@ -151,7 +151,12 @@ pub(super) struct ActorListCounts {
 /// `npc::tcp_out`; never pushed unrequested), every id of another player the entry that player
 /// writes, in request order; the 0x03/0x06 list holds the players' identity entries in the same order (capture
 /// `zone-20261204-141121-multi`: each 0x03/0x05 answer is followed by its 0x03/0x06, frames
-/// 2180-2248). A repeated id is answered again (the official server answers every request in full,
+/// 2180-2248). **Every** answer has its 0x03/0x06, an empty one when it names no player (a monster,
+/// an NPC, a pet): 452 of 452 such answers of `phase3-official-20261212-173003` are followed by a
+/// 6-byte 0x03/0x06 with no entry, and the pet's answer of the recording of 2026-12-22 too
+/// (`docs/phase-4/evidence-official-pet.md` B). Until 2026-12-24 the server left the empty list out;
+/// the play test of that day saw a summoned pet without its name until a town return or a while later
+/// (`docs/phase-4/re-mount-pet.md` section 24.6). A repeated id is answered again (the official server answers every request in full,
 /// repeats included: frames 2177-2243). The answer follows the visible set, the same rule as the
 /// UDP opens (plan addition T20-1): a player, a spawned NPC, or an NPC interest management opens, that
 /// the requester cannot see gets no entry and is refused ([`Effect::RefuseActorRequest`]). The entries of one
@@ -369,20 +374,21 @@ pub(crate) fn actor_list(
         unknown = counts.unknown,
         "actor list request (0x03/0x05)"
     );
-    if !entries.is_empty() {
-        out.push(Effect::SendTcp {
-            unit,
-            msg: TcpMessage::ActorSpawnFullList(ActorSpawnFullList { entries }),
-        });
+    // No entry, no answer: neither list goes out (the identity entries come only with full ones).
+    if entries.is_empty() {
+        return;
     }
-    if !compact.is_empty() {
-        out.push(Effect::SendTcp {
-            unit,
-            msg: TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList {
-                entries: compact,
-            }),
-        });
-    }
+    out.push(Effect::SendTcp {
+        unit,
+        msg: TcpMessage::ActorSpawnFullList(ActorSpawnFullList { entries }),
+    });
+    // Its 0x03/0x06, empty when the answer names no player (the official server's, see above).
+    out.push(Effect::SendTcp {
+        unit,
+        msg: TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList {
+            entries: compact,
+        }),
+    });
 }
 
 /// Queues a message the player wrote; a writer error is a server-side fault and is logged.

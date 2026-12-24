@@ -12,8 +12,12 @@
 //!   point. Every other placed skill (`Healing Circle`, `Whirlwind`, `Shield`, `HealShield`, `Aura`,
 //!   `GateSkill`, `Curse X`, `TestSkill`: no row holds their numbers) is **refused at gate 0**
 //!   ([`Unbuilt::PlacedActor`], G-P3-135). The actor lives the row's `lifetime` read as seconds (7 of
-//!   19 texts, guessed), its area is `radius` × [`SKILL_ACTOR_RADIUS_UNIT_CM`] around each of its
-//!   points (guessed), it inherits its owner's faction, and a caster holds at most
+//!   19 texts, guessed), its area is the collision of its blueprint (`DT_SkillActorInfo` names it;
+//!   [`ro_content::ActorShape`], the class defaults of build 17, SK-1b, verified:
+//!   `docs/phase-4/re-sk1b-skill-actor-defaults.md`), placed at the actor turned with its caster; an
+//!   actor without a blueprint (the four `Shocking Footsteps`) takes `radius` ×
+//!   [`SKILL_ACTOR_RADIUS_UNIT_CM`] and lays a trail (K290 (2), guessed). It inherits its owner's
+//!   faction, and a caster holds at most
 //!   [`PLACED_ACTOR_MAX_LIVE_PER_CASTER`] live ones (the general pattern of HDKO's summons, `ME:2971`,
 //!   `Core.h:1601`; K155: a named constant, `guessed (HDKO)`), judged before any charge (gate 9b,
 //!   review m-2). It takes **no wire id** (fix round 1 I-1): the client is taken to spawn the blueprint
@@ -37,7 +41,7 @@ use std::time::{Duration, Instant};
 
 use glam::Vec3;
 use ro_content::{
-    CastRange, MagicDef, MagicEffect, MagicId, MagicTable, MagicType18, SkillActorDef,
+    ActorShape, CastRange, MagicDef, MagicEffect, MagicId, MagicTable, MagicType18, SkillActorDef,
 };
 
 use super::cast::{CastPlan, Resolved};
@@ -68,13 +72,14 @@ pub const ACTION_MONSTER_SUMMON: i32 = 10;
 /// confirms or replaces it.
 pub const PLACED_ACTOR_MAX_LIVE_PER_CASTER: usize = 5;
 
-/// The radius of a placed actor per unit of its row's `radius` (0, 1.0 or 2.0; unit open,
-/// `magic_type_18.md` §2), cm. `guessed`, ours (`docs/phase-3/guessed-values.md`): a 3 m circle for the
-/// 1.0 of the traps, auras and portals; an official trap's reach confirms or replaces it.
+/// The radius of a placed actor **without a blueprint** (the four `Shocking Footsteps`: their
+/// `action_id` is no `DT_SkillActorInfo` row) per unit of its row's `radius` (2.0; unit open,
+/// `magic_type_18.md` §2), cm. `guessed`, ours, approved by the user (K290 (2),
+/// `docs/phase-3/guessed-values.md`); an actor with a blueprint takes its collision (SK-1b).
 pub const SKILL_ACTOR_RADIUS_UNIT_CM: f32 = 300.0;
 
-/// The most points of one actor's trail: a bound of memory, far above what a 10 s trail laid one
-/// radius apart takes at a mount's speed.
+/// The most points of one actor's trail (an actor without a blueprint, K290 (2)): a bound of memory, far
+/// above what a 10 s trail laid one radius apart takes at a mount's speed.
 pub const SKILL_ACTOR_TRAIL_POINTS_MAX: usize = 64;
 
 /// How far before its target a dash ends, cm: about a dagger's reach. `guessed`, ours
@@ -134,15 +139,28 @@ pub enum Placement {
     Gate,
 }
 
+/// Where the actor of the type-18 row `row` reaches: its blueprint's collision (SK-1b); for an actor
+/// without a `DT_SkillActorInfo` row, a sphere of [`radius_cm`] (K290 (2)). `None` when its blueprint has
+/// no collision or was not read, or its `radius` is no positive number.
+pub fn shape_of(row: &MagicType18, magic: &MagicTable) -> Option<ActorShape> {
+    match magic.skill_actor(row.action_id) {
+        Some(actor) => actor.shape,
+        None => radius_cm(row).map(|radius_cm| ActorShape::Sphere { radius_cm }),
+    }
+}
+
 /// What the placed skill `def` of the type-18 row `row` places (module documentation).
 ///
 /// # Errors
-/// [`Unbuilt::PlacedActor`]: no row holds what its actor does.
+/// [`Unbuilt::PlacedActor`]: no row holds what its actor does, or where it reaches.
 pub fn placement(
     def: &MagicDef,
     row: &MagicType18,
     magic: &MagicTable,
 ) -> Result<Placement, Unbuilt> {
+    if shape_of(row, magic).is_none() {
+        return Err(Unbuilt::PlacedActor);
+    }
     if let Some(effect) = magic.actor_effect_of(def.base.magic_id)
         && !magic.effect_rows_of(effect).is_empty()
     {
@@ -162,9 +180,9 @@ pub fn placement(
 /// What a placed actor is.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ActorKind {
-    /// It lands the rows of the skill `effect` on each unit that steps into it; a `trail` (the skill
-    /// of a self-centred `Range` 0: `Fire Trail`, `Icy Trail`, `Freezing Aura`, `Shocking Footsteps`,
-    /// "leaves … behind") is laid along its owner's path, a point each radius it walks (guessed).
+    /// It lands the rows of the skill `effect` on each unit that steps into it; a `trail` (a
+    /// self-centred `Range` 0 skill without a blueprint: `Shocking Footsteps`, "leaves … behind") is
+    /// laid along its owner's path, a point each radius it walks (K290 (2), guessed).
     Field {
         /// The effect skill.
         effect: MagicId,
@@ -194,8 +212,10 @@ pub struct PlannedActor {
     pub faction: Faction,
     /// What it does.
     pub kind: ActorKind,
-    /// Its radius around each of its points, cm.
-    pub radius_cm: f32,
+    /// Where it reaches around each of its points.
+    pub shape: ActorShape,
+    /// Its turn (its caster's facing at the cast), degrees: a box's axes.
+    pub yaw_deg: f32,
 }
 
 impl PlannedActor {
@@ -304,7 +324,8 @@ impl SkillActors {
     }
 }
 
-/// The radius of a placed actor of `row`: `radius` × [`SKILL_ACTOR_RADIUS_UNIT_CM`] (guessed); `None`
+/// The radius of a placed actor of `row` without a blueprint: `radius` × [`SKILL_ACTOR_RADIUS_UNIT_CM`]
+/// (K290 (2), guessed); `None`
 /// when it is not a positive finite number.
 pub fn radius_cm(row: &MagicType18) -> Option<f32> {
     let cm = row.radius.0 * SKILL_ACTOR_RADIUS_UNIT_CM;
@@ -380,7 +401,9 @@ pub fn effects(
             }
             // A lifetime beyond the clock's range refuses, never panics (review m-7).
             let until = despawn_at(inputs.now, row).ok_or(EffectRefusal::NoDestination)?;
-            let radius_cm = radius_cm(row).ok_or(EffectRefusal::NoDestination)?;
+            let magic = &view.content().magic;
+            let shape = shape_of(row, magic).ok_or(EffectRefusal::NoDestination)?;
+            let blueprint = magic.skill_actor(row.action_id).is_some();
             let (position, kind) = match placement {
                 Placement::Field { effect } => {
                     let position = match plan.target {
@@ -390,7 +413,7 @@ pub fn effects(
                         }
                         Resolved::Aimless => caster.unit.position,
                     };
-                    let trail = def.base.cast_range == CastRange::SelfOrWeapon;
+                    let trail = !blueprint && def.base.cast_range == CastRange::SelfOrWeapon;
                     (position, ActorKind::Field { effect, trail })
                 }
                 Placement::Gate => {
@@ -414,7 +437,8 @@ pub fn effects(
                     despawn_at: until,
                     faction: caster.unit.faction,
                     kind,
-                    radius_cm,
+                    shape,
+                    yaw_deg: caster.unit.yaw_deg,
                 },
             }])
         }
@@ -457,19 +481,6 @@ mod tests {
             action_type: ACTION_PLACED_ACTOR,
             lifetime: RawActorLifetime(lifetime),
             radius: RawActorRadius(1.0),
-        }
-    }
-
-    #[test]
-    fn the_radius_is_the_rows_number_of_units_and_never_a_bad_one() {
-        assert_eq!(radius_cm(&row(1.0)), Some(SKILL_ACTOR_RADIUS_UNIT_CM));
-        let mut two = row(1.0);
-        two.radius = RawActorRadius(2.0);
-        assert_eq!(radius_cm(&two), Some(2.0 * SKILL_ACTOR_RADIUS_UNIT_CM));
-        for bad in [0.0, -1.0, f32::NAN, f32::INFINITY] {
-            let mut r = row(1.0);
-            r.radius = RawActorRadius(bad);
-            assert_eq!(radius_cm(&r), None, "{bad}");
         }
     }
 

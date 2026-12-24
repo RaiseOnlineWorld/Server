@@ -324,6 +324,10 @@ fn encode(msg: &NmtMessage) -> (Vec<u8>, usize) {
     (w.finish(false), bits)
 }
 
+// covers: nmt:Hello nmt:Welcome nmt:Upgrade nmt:Challenge nmt:Netspeed
+// covers: nmt:Login nmt:Failure nmt:Join nmt:JoinSplit nmt:Skip
+// covers: nmt:Abort nmt:PCSwap nmt:ActorChannelFailure nmt:DebugText nmt:NetGUIDAssign
+// covers: nmt:SecurityViolation nmt:GameSpecific nmt:EncryptionAck nmt:CloseReason nmt:NetPing
 #[test]
 fn every_message_with_a_codec_roundtrips() {
     let status = catalog_status();

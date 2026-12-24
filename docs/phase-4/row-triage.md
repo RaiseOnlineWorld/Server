@@ -107,7 +107,7 @@ A row Task 35 moved carries the note `Owning phase n (K121 U-1, Phase 4 Task 35,
 | `rpc:MMOPlayerController_C.ServerCommandModePvpTradeReady` | phase 7 | phase 7 | the same PvP command mode (phase 7) | class-net-field-tables.json |
 | `rpc:MMOPlayerController_C.ClinetCommandModePvpTradeOkey` | phase 7 | phase 7 | the same PvP command mode (phase 7) | class-net-field-tables.json |
 | `tcp:0x84:actor_merchant_state_update` | phase 6 | phase 6 | the player merchant (market), a Phase 6 system; `docs/phase-3/row-triage.md` moved it there | catalog; Phase 3 triage |
-| `rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult` | phase 8 | phase 8 | the chest opening reply (Phase 3 final review, pending evidence G-P3-123), not the player trade | catalog; `docs/phase-3/pending-rows.md` |
+| `rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult` | phase 4 | phase 4 | the chest opening reply, not the player trade; the Phase 3 final review moved it to phase 8 pending evidence (G-P3-123); taken back by the play-test fix of 2026-12-23: the Fortune Teller's wheel waits for it, its codes are RE8-14's (`docs/phase-8/re-combat-records.md`) | catalog; `docs/phase-3/pending-rows.md` |
 
 ### Item upgrade (plan Task 11)
 

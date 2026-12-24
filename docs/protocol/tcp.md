@@ -975,7 +975,7 @@ No fields.
 
 ### 0x18/0x00 c2s actor\_state\_flag\_00
 
-- Source: Phase 3 Task 16 from the captures: the client sets its state flag to 0 (the sub-opcode byte is the flag value). 16 in the 14 earlier official zone streams (Task 15a walker, .superpowers/sdd/2026-12-11-phase-3-combat/r3-06-attack-carrier-counts.md section 4): each 0 to 67 ms after a c2s 0x18/0x01, and each echoed as s2c 0x18 with flag 0 for the sender. ChangeIdleType::TargetSlect: the client sends it when an attackable target is highlighted (MMOPlayerCharacter\_C.Set Target Highlights, docs/phase-4/re-combat.md RE-16, G-P3-11); the layout is two bytes in every frame. (status `guessed`)
+- Source: Phase 3 Task 16 from the captures: the client sets its state flag to 0 (the sub-opcode byte is the flag value). 16 in the 14 earlier official zone streams (Task 15a walker, .superpowers/sdd/2026-12-11-phase-3-combat/r3-06-attack-carrier-counts.md section 4): each 0 to 67 ms after a c2s 0x18/0x01, and each echoed as s2c 0x18 with flag 0 for the sender. ChangeIdleType::TargetSlect: the client sends it when an attackable target is highlighted (MMOPlayerCharacter\_C.Set Target Highlights, docs/phase-4/re-combat.md RE-16, G-P3-11); the layout is two bytes in every frame. Verified (matrix sweep 2026-12-24): the native sender SendPlayerChangeIdle writes \[0x18\]\[u8 type\], the type being the ChangeIdleType enum (0 TargetSlect, 1 UnTargetSlect, 2 SitDown, 3 SitUP), and the Blueprint callers are read (docs/phase-4/re-combat.md, RE-16 and G-P3-11). (status `verified`)
 - Phase: 3
 - Codec: `ro_protocol::tcp::ActorStateFlag00`
 
@@ -983,7 +983,7 @@ No fields.
 
 ### 0x18/0x01 c2s actor\_state\_flag\_01
 
-- Source: tcp-field-matrix.json: SKILL\_USE\_ACK (data/tcp-field-layouts/op10-op19-stats-skills.json), handler ServerPlayerAttack path (FMMOClinetSocket sender; address not re-decompiled this session). Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-22000 2, proxy-26000 6). Renamed from skill\_use\_ack by Phase 3 Task 16: the client sets its state flag to 1 (the sub-opcode byte is the flag value), echoed as s2c 0x18 with flag 1 for the sender; it is not the basic-attack request (that is c2s 0x06) and with 0x18/0x00 it is not a start and stop bracket: 57 of the 84 earlier official ones stand alone, 73 follow no c2s 0x06 (docs/phase-3/blockers.md R3-06 as revised on 2026-12-12; Task 15a walker counts). ChangeIdleType::UnTargetSlect: the client sends it when the target is cleared (ClearTarget; docs/phase-4/re-combat.md RE-16, G-P3-11). Owning phase 3 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 logs it; combat is Phase 3 (G-P3-11). (status `guessed`)
+- Source: tcp-field-matrix.json: SKILL\_USE\_ACK (data/tcp-field-layouts/op10-op19-stats-skills.json), handler ServerPlayerAttack path (FMMOClinetSocket sender; address not re-decompiled this session). Status: decoded byte-exactly with exact consumption from real frames (frames per capture: dorion-20261204 3, proxy-22000 2, proxy-26000 6). Renamed from skill\_use\_ack by Phase 3 Task 16: the client sets its state flag to 1 (the sub-opcode byte is the flag value), echoed as s2c 0x18 with flag 1 for the sender; it is not the basic-attack request (that is c2s 0x06) and with 0x18/0x00 it is not a start and stop bracket: 57 of the 84 earlier official ones stand alone, 73 follow no c2s 0x06 (docs/phase-3/blockers.md R3-06 as revised on 2026-12-12; Task 15a walker counts). ChangeIdleType::UnTargetSlect: the client sends it when the target is cleared (ClearTarget; docs/phase-4/re-combat.md RE-16, G-P3-11). Owning phase 3 (K112 implementation matrix, Phase 1 Task 39b): Phase 1 logs it; combat is Phase 3 (G-P3-11). Verified (matrix sweep 2026-12-24): the native sender SendPlayerChangeIdle writes \[0x18\]\[u8 type\], the type being the ChangeIdleType enum (0 TargetSlect, 1 UnTargetSlect, 2 SitDown, 3 SitUP), and the Blueprint callers are read (docs/phase-4/re-combat.md, RE-16 and G-P3-11). (status `verified`)
 - Phase: 3
 - Codec: `ro_protocol::tcp::ActorStateFlag01`
 
@@ -991,7 +991,7 @@ No fields.
 
 ### 0x18/0x02 c2s sit\_down\_request
 
-- Source: Phase 3 Task 16 from the captures: the sit request of R3-10 (docs/phase-3/blockers.md), the client sets its state flag to 2 (the sub-opcode byte is the flag value). Official session 2026-12-12 (docs/phase-3/official-session-mining.md section 7): the character sat with c2s 0x18/0x02 (two bytes), the server echoed s2c 0x18 with flag 2 for its actor 0.017 s later, and the sitting regeneration ticks followed (first one 5.41 s after the sit); one more in the D6A-V stream (docs/phase-3/observation-offline.md section 2). The stand-up record is c2s 0x18/0x03 (stand\_up\_request). Served by Phase 3 Task 29 (crate::posture): a living player that is not gathering sits (PlayerResHpType 1) and the flag is echoed to it and its observers. (status `observed`)
+- Source: Phase 3 Task 16 from the captures: the sit request of R3-10 (docs/phase-3/blockers.md), the client sets its state flag to 2 (the sub-opcode byte is the flag value). Official session 2026-12-12 (docs/phase-3/official-session-mining.md section 7): the character sat with c2s 0x18/0x02 (two bytes), the server echoed s2c 0x18 with flag 2 for its actor 0.017 s later, and the sitting regeneration ticks followed (first one 5.41 s after the sit); one more in the D6A-V stream (docs/phase-3/observation-offline.md section 2). The stand-up record is c2s 0x18/0x03 (stand\_up\_request). Served by Phase 3 Task 29 (crate::posture): a living player that is not gathering sits (PlayerResHpType 1) and the flag is echoed to it and its observers. Verified (matrix sweep 2026-12-24): the native sender SendPlayerChangeIdle writes \[0x18\]\[u8 type\], the type being the ChangeIdleType enum (0 TargetSlect, 1 UnTargetSlect, 2 SitDown, 3 SitUP), and the Blueprint callers are read (docs/phase-4/re-combat.md, RE-16 and G-P3-11). Sitting down and standing up were tried in the game on 2026-12-21 (docs/superpowers/plans/2026-12-19-phase-4-item.md, Task 19). (status `verified`)
 - Phase: 3
 - Codec: `ro_protocol::tcp::SitDownRequest`
 
@@ -999,7 +999,7 @@ No fields.
 
 ### 0x18/0x03 c2s stand\_up\_request
 
-- Source: Phase 3 Task 16 from the captures: the client sets its state flag to 3 (the sub-opcode byte is the flag value). One in the 14 earlier official zone streams (S3-D, Task 15a walker counts), echoed as s2c 0x18 with flag 3. Named by Phase 4 Task 23: ModularPlayerCharacter\_C.IdleKalk sends SendPlayerChangeIdle(3), ChangeIdleType::SitUP, when its own stance is not standing (docs/phase-4/re-combat.md RE-16); it ends the sitting. (status `observed`)
+- Source: Phase 3 Task 16 from the captures: the client sets its state flag to 3 (the sub-opcode byte is the flag value). One in the 14 earlier official zone streams (S3-D, Task 15a walker counts), echoed as s2c 0x18 with flag 3. Named by Phase 4 Task 23: ModularPlayerCharacter\_C.IdleKalk sends SendPlayerChangeIdle(3), ChangeIdleType::SitUP, when its own stance is not standing (docs/phase-4/re-combat.md RE-16); it ends the sitting. Verified (matrix sweep 2026-12-24): the native sender SendPlayerChangeIdle writes \[0x18\]\[u8 type\], the type being the ChangeIdleType enum (0 TargetSlect, 1 UnTargetSlect, 2 SitDown, 3 SitUP), and the Blueprint callers are read (docs/phase-4/re-combat.md, RE-16 and G-P3-11). Sitting down and standing up were tried in the game on 2026-12-21 (docs/superpowers/plans/2026-12-19-phase-4-item.md, Task 19). (status `verified`)
 - Phase: 3
 - Codec: `ro_protocol::tcp::StandUpRequest`
 
@@ -1085,15 +1085,15 @@ No fields.
 
 ### 0x21/0x01 c2s server\_player\_magic\_attack\_arrow\_targeted
 
-- Source: tcp-field-matrix.json: SERVER\_PLAYER\_MAGIC\_ATTACK\_ARROW\_TARGETED (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566AFC0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 2331 times, 15 bytes, first at 20:13:05 (status `guessed`)
+- Source: tcp-field-matrix.json: SERVER\_PLAYER\_MAGIC\_ATTACK\_ARROW\_TARGETED (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566AFC0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 2331 times, 15 bytes, first at 20:13:05. Verified (matrix sweep 2026-12-24): the official recording of 2026-12-22 read with the readers of tools/drop-tables holds 1,419 arrow releases of the character, 1,411 of them Quick Shot 30325852, each a known arrow skill, and 1,036 of them answered by the server's s2c 0x21 (docs/phase-4/evidence-official-item-use.md section 8); and in the play test of 2026-12-23 (17.0.0) Rapid Arrow, Quick Shot, Triple Shot and Penta Shot released this way hit their targets and the connection stayed on our server (\`ro\_game::magic::release\`; play-test ledger \`.superpowers/sdd/plans/PLAY-TEST-PHASE-4.md\`, results of 2026-12-23 \~20:00, local). (status `verified`)
 - Phase: 3
 - Codec: `ro_protocol::tcp::ServerPlayerMagicAttackArrowTargeted`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| skill\_id |  | i32 | id | type range; a MAGIC table number (content.magic) | ServerPlayerMagicAttackArrow.SkillId | client-selected skill id |  | guessed | base | Evidence (captured values removed): 0x14566AFC0: param\_2. |
-| target\_actor\_id |  | u64 | id | 0..=u64::MAX | network id of ptarget, read from \*(ptarget+0xD60)+0xC8 | client target actor id |  | guessed | base | Evidence (captured values removed): 0x14566AFC0: \*(u64\*)(\*(target+0xd60)+\<n\>). |
-| target\_realm |  | u8, enum ReplicationType |  |  | realm/type key of ptarget, read from \*(ptarget+0xD60)+0xC0 | client target realm |  | guessed | base | Evidence (captured values removed): 0x14566AFC0: \*(u8\*)(\*(target+0xd60)+0xc0). |
+| skill\_id |  | i32 | id | type range; a MAGIC table number (content.magic) | ServerPlayerMagicAttackArrow.SkillId | client-selected skill id |  | verified | base | Evidence (captured values removed): 0x14566AFC0: param\_2. |
+| target\_actor\_id |  | u64 | id | 0..=u64::MAX | network id of ptarget, read from \*(ptarget+0xD60)+0xC8 | client target actor id |  | verified | base | Evidence (captured values removed): 0x14566AFC0: \*(u64\*)(\*(target+0xd60)+\<n\>). |
+| target\_realm |  | u8, enum ReplicationType |  |  | realm/type key of ptarget, read from \*(ptarget+0xD60)+0xC0 | client target realm |  | verified | base | Evidence (captured values removed): 0x14566AFC0: \*(u8\*)(\*(target+0xd60)+0xc0). |
 
 ### 0x21/0x02 c2s server\_player\_magic\_attack\_arrow\_no\_target
 
@@ -2230,18 +2230,18 @@ No fields.
 
 ## 0x33 player\_change\_mount (group character)
 
-- Source: tcp-field-matrix.json: the layouts of opcode 0x33; name and group from legacy/tcp-fixes.toml; verified when one of its messages is (status `guessed`)
+- Source: tcp-field-matrix.json: the layouts of opcode 0x33; name and group from legacy/tcp-fixes.toml; verified when one of its messages is (status `verified`)
 
 ### 0x33/- s2c player\_change\_mount
 
-- Source: tcp-field-matrix.json: PLAYER\_CHANGE\_MOUNT (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563FF50. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 40 times, 13 bytes, first at 20:11:50 (status `guessed`)
+- Source: tcp-field-matrix.json: PLAYER\_CHANGE\_MOUNT (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x14563FF50. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 40 times, 13 bytes, first at 20:11:50. Verified (matrix sweep 2026-12-24): the handler's reading of both fields is static evidence (docs/phase-4/enum-review.md, row 0x33: verified (static)); every one of the 40 official messages of 17.0.0 reads to its end (catalog/verified-on.toml, recording); and in the play test of 2026-12-23 (17.0.0, our server sends it from \`ro\_game::instance::animals\` at every mount change) the character mounted and dismounted with the mount skill (play-test ledger \`.superpowers/sdd/plans/PLAY-TEST-PHASE-4.md\`, results of 2026-12-23 \~20:00, local). (status `verified`)
 - Phase: 4
 - Codec: `ro_protocol::tcp::PlayerChangeMount`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mount\_id |  | i32 |  |  | New mount id of the player (0 or less = dismount). Written to MMO\_Native\_Player.IsMount (+0xCB8); used to look up the mount speed bonus table 0x14C48EB58 (+0x1018 speed, +0x1020 movement mode 3); non-local players fire BP event OnChangeMount(ID) | character mount item/id after the mount change |  | guessed | base | Evidence (captured values removed): MMOClient\_Handle\_0x33\_ActorU32Event 0x14563FF50 reads u32 first, posts lambda 0x145634030 -\> FUN\_14562F680: plVar7\[0x197\] (=+0xCB8 IsMount) = value; local player (+0x168 == 3) blocked from mounting on MAPTYPE MOUNTRACE maps ("\<text\>"); FUN\_1454FAD60 ProcessEvent FName 0x14C334A20 = "\<text\>". |
-| actor\_id |  | u64 |  |  | Server object id of the player whose mount changed; resolved via object manager FUN\_14565FE00(GI+0x240-\>+0x78-\>+0x240, 0, id), must be an MMO\_Native\_Player (class 0x14547C340) and not pending kill | session actor id of the mounting player |  | guessed | base | Evidence (captured values removed): MMOClient\_Handle\_0x33 0x14563FF50: u64 read at pos+4. |
+| mount\_id |  | i32 |  |  | New mount id of the player (0 or less = dismount). Written to MMO\_Native\_Player.IsMount (+0xCB8); used to look up the mount speed bonus table 0x14C48EB58 (+0x1018 speed, +0x1020 movement mode 3); non-local players fire BP event OnChangeMount(ID) | character mount item/id after the mount change |  | verified | base | Evidence (captured values removed): MMOClient\_Handle\_0x33\_ActorU32Event 0x14563FF50 reads u32 first, posts lambda 0x145634030 -\> FUN\_14562F680: plVar7\[0x197\] (=+0xCB8 IsMount) = value; local player (+0x168 == 3) blocked from mounting on MAPTYPE MOUNTRACE maps ("\<text\>"); FUN\_1454FAD60 ProcessEvent FName 0x14C334A20 = "\<text\>". |
+| actor\_id |  | u64 |  |  | Server object id of the player whose mount changed; resolved via object manager FUN\_14565FE00(GI+0x240-\>+0x78-\>+0x240, 0, id), must be an MMO\_Native\_Player (class 0x14547C340) and not pending kill | session actor id of the mounting player |  | verified | base | Evidence (captured values removed): MMOClient\_Handle\_0x33 0x14563FF50: u64 read at pos+4. |
 
 ### 0x33/- c2s player\_change\_mount\_request
 

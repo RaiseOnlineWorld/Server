@@ -748,6 +748,66 @@ async fn entry_load_carries_the_start_skill_bar_ordered_by_bar_and_slot() {
     );
 }
 
+/// K295: the skills a character has unlocked (`game.character_skill_quest`, K228) come back with the
+/// entry, ascending, and only its own.
+#[tokio::test]
+async fn entry_load_carries_the_characters_unlocked_skills() {
+    // `Slide` of both nations and `Explosive Bolt`, each with its skill quest row (the key the unlock
+    // names; the asset paths are test values).
+    const SLIDE_KARUS: i32 = 30_160_988;
+    const SLIDE_ELMORAD: i32 = 30_326_780;
+    const EXPLOSIVE_BOLT: i32 = 30_161_146;
+    let db = seeded_db().await;
+    for (n, magic) in [SLIDE_KARUS, SLIDE_ELMORAD, EXPLOSIVE_BOLT]
+        .into_iter()
+        .enumerate()
+    {
+        insert_content_row(&db, "magic", "magic_id", i64::from(magic)).await;
+        sqlx::query("INSERT INTO content.skill_quest VALUES ($1, $2, 1, $3, 75, 0, 0)")
+            .bind(magic)
+            .bind(format!("/Game/Test/SkillQuest_{n}.SkillQuest_{n}"))
+            .bind(CLASS)
+            .execute(db.pool())
+            .await
+            .unwrap();
+    }
+    let a = account(&db, "Ali").await;
+    let repo = PgCharacterRepo::new(db.pool().clone());
+    let row = repo
+        .create(&new_character(a.id, "Dabrin", KARUS))
+        .await
+        .unwrap();
+    let other = repo
+        .create(&new_character(a.id, "Other", KARUS))
+        .await
+        .unwrap();
+    let fresh = repo.load_entry(row.id).await.unwrap().unwrap();
+    assert!(fresh.unlocked_skills.is_empty(), "nothing unlocked yet");
+    for (character, magic) in [
+        (row.id, EXPLOSIVE_BOLT),
+        (row.id, SLIDE_KARUS),
+        (other.id, SLIDE_ELMORAD),
+    ] {
+        sqlx::query(
+            "INSERT INTO game.character_skill_quest (character_id, magic_id) VALUES ($1, $2)",
+        )
+        .bind(character.0)
+        .bind(magic)
+        .execute(db.pool())
+        .await
+        .unwrap();
+    }
+
+    let entry = repo.load_entry(row.id).await.unwrap().unwrap();
+    assert_eq!(entry.unlocked_skills, [SLIDE_KARUS, EXPLOSIVE_BOLT]);
+    let theirs = repo.load_entry(other.id).await.unwrap().unwrap();
+    assert_eq!(
+        theirs.unlocked_skills,
+        [SLIDE_ELMORAD],
+        "another character's unlocks are not mixed in"
+    );
+}
+
 #[tokio::test]
 async fn an_unknown_start_item_rolls_the_whole_creation_back() {
     let db = seeded_db().await;

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT action_id, actor_type FROM content.skill_actor ORDER BY action_id",
+  "query": "SELECT action_id, actor_type, actor_class FROM content.skill_actor ORDER BY action_id",
   "describe": {
     "columns": [
       {
@@ -24,6 +24,17 @@
             "name": "actor_type"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.skill_actor",
+            "name": "actor_class"
+          }
+        }
       }
     ],
     "parameters": {
@@ -31,8 +42,9 @@
     },
     "nullable": [
       false,
+      false,
       false
     ]
   },
-  "hash": "f424b29ef489de5ade4063b8c91b759957591b4a27fd0fe116ff1a5bb37df90c"
+  "hash": "2a6161df744c835079c962ab9116c2f1dae5934ad04725c16629c30c34cbebad"
 }

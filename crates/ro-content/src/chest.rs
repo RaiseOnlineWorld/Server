@@ -16,7 +16,9 @@ use crate::{ItemDef, Nation};
 pub enum ChestChance {
     /// One weighted lot is given per opening, chosen in proportion to the weights.
     Weight(u32),
-    /// Independent chance in basis points: 10000 = always.
+    /// A chance in basis points (10000 = always), the K172 placeholder of the copied lots. Since K294 an
+    /// opening gives exactly one lot, so it is drawn as one equal-weight outcome
+    /// ([`ChestLot::opening_weight`]); 0 is never given.
     BasisPoints(u16),
 }
 
@@ -62,10 +64,30 @@ pub struct ChestLot {
     pub is_active: bool,
 }
 
+/// The weight of a lot that carries a chance in basis points instead of a weight (K294): one
+/// equal-weight outcome, as each `RATE_INFO_EXCHANGE` row of a chest is one outcome of the client's
+/// wheel (`docs/phase-4/re-fortune-teller-exchange.md`, verified for the rows; that the copied
+/// placeholder lots stand for those rows one to one is the copy's rule).
+pub const EQUAL_OUTCOME_WEIGHT: u32 = 1;
+
 impl ChestLot {
     /// `true` if the lot can ever be given: active and with a chance.
     pub fn can_be_given(&self) -> bool {
         self.is_active && self.chance.is_some()
+    }
+
+    /// The weight the lot is drawn with (K294: an opening gives exactly one lot, chosen in proportion
+    /// to these weights): its own weight; [`EQUAL_OUTCOME_WEIGHT`] for a chance in basis points above 0
+    /// (the K172 placeholder of every copied lot, no longer an independent chance); `None` for a lot
+    /// that is never given (no chance, a chance of 0, or switched off).
+    pub fn opening_weight(&self) -> Option<u32> {
+        if !self.is_active {
+            return None;
+        }
+        match self.chance? {
+            ChestChance::Weight(weight) => (weight > 0).then_some(weight),
+            ChestChance::BasisPoints(points) => (points > 0).then_some(EQUAL_OUTCOME_WEIGHT),
+        }
     }
 }
 

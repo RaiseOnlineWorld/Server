@@ -12,8 +12,9 @@
 //!   a list names but the pool table lacks becomes an empty group with a description saying so;
 //! - one chest candidate per `exchange_reward_info` row (id = source id), numbered per opened item; an
 //!   item candidate carries amount, duration and expiry, a group candidate none (K33, K76); the
-//!   conditions are the neutral values of section 2c; no weight, the placeholder chance
-//!   [`PLACEHOLDER_CHANCE_BASIS_POINTS`] (K172).
+//!   conditions are the neutral values of section 2c; the weight [`EQUAL_WEIGHT`], no chance: one
+//!   equal-weight outcome per client row (K294; before it the placeholder chance
+//!   [`PLACEHOLDER_CHANCE_BASIS_POINTS`] of K172).
 //!
 //! The placeholders are guessed: the user's testing values until Task 36 rates every row (K172). The
 //! seed only says what a row the table lacks starts with; a row the table holds keeps its operator
@@ -64,11 +65,9 @@ pub const EVERY_SERVER: &str = "0";
 /// The `drop_rate` of a monster slot no recording and no decision gives a chance: the slot never
 /// fires (K238 (2); before it was the 50 % placeholder of K172).
 pub const UNMEASURED_DROP_RATE: i32 = 0;
-/// The `chance_basis_points` of every chest candidate the copy inserts: 5,000 of 10,000
-/// (`exchange_reward.md` 2). The chest roll gives each percent candidate on its own roll
-/// (`exchange_reward.md` 2d), so every reward of a chest is given on half the openings; the
-/// candidate gets no weight, because a candidate is either a percent or a weighted one
-/// (`exchange_reward_chance_or_weight_check`). A placeholder, guessed (K172).
+/// The `chance_basis_points` every chest candidate the copy inserted before K294: 5,000 of 10,000
+/// (K172). Since K294 an opening gives exactly one lot, and the copy writes [`EQUAL_WEIGHT`] instead
+/// (content 0183 turns the rows that still hold this value into it).
 pub const PLACEHOLDER_CHANCE_BASIS_POINTS: i32 = 5_000;
 /// The cells of a monster group's lottery (`monster_drop_group_item.md` 2c; `fpl` §5.3): the copy
 /// of `ro_content::LOTTERY_CELLS` (ro-import does not depend on ro-content), pinned to it by
@@ -201,7 +200,7 @@ pub(crate) fn seed(lists: &DisplayLists) -> Result<Seed, DropError> {
 }
 
 /// The operator values a copied candidate starts with (`exchange_reward.md` 2c): the neutral
-/// conditions and the placeholder chance of K172.
+/// conditions and the equal weight of K294.
 pub(crate) fn copied_candidate_settings() -> CandidateSettings {
     CandidateSettings {
         group_description: String::new(),
@@ -211,15 +210,17 @@ pub(crate) fn copied_candidate_settings() -> CandidateSettings {
         level_maximum: LEVEL_MAXIMUM_ANY,
         rune_type: NO_RUNE,
         item_flag: ITEM_FLAG_NONE,
-        weight: None,
-        chance_basis_points: Some(PLACEHOLDER_CHANCE_BASIS_POINTS),
+        // K294: one equal-weight outcome per client row (`RATE_INFO_EXCHANGE`), never a chance as
+        // well (`exchange_reward_chance_or_weight_check`).
+        weight: Some(EQUAL_WEIGHT),
+        chance_basis_points: None,
         is_active: true,
         verified_on: None,
     }
 }
 
-/// The operator values a candidate starts with: a published weight in place of the placeholder chance
-/// where one is known, never both (`exchange_reward_chance_or_weight_check`).
+/// The operator values a candidate starts with: a published weight in place of the equal weight where
+/// one is known.
 fn start_settings(exchange_reward_id: i32, required_item_id: i32) -> CandidateSettings {
     let settings = copied_candidate_settings();
     match chest_weight(exchange_reward_id, required_item_id) {

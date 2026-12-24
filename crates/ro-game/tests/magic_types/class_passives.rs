@@ -397,3 +397,115 @@ fn slide_rushes_forward_with_or_without_a_target() {
     t.cast_monster(SLIDE);
     assert!(near(t.me().position, from - glam::Vec3::X * 1000.0), "10 m");
 }
+
+/// The real `Slide` of Karus (`dump_ram_MAGIC` 30160988, builds 2026-12-04 and 2026-12-17): page 1086,
+/// 75 points, 100 MP, `ReCastTime` 60, `Range` 10, `Moral` 7, `SuccessRate` 0, `ItemGroup` 1,
+/// `TargetAction` 1 (a quest skill, open once unlocked: K295); `MAGIC_TYPE18` `skillID` 108675,
+/// `skillType` 5.
+fn real_slide() -> Skill {
+    let mut base = rows::base(
+        SLIDE,
+        1086,
+        75,
+        100,
+        0,
+        0.0,
+        60.0,
+        10.0,
+        SkillMoral::MoralEnemy,
+        (18, 0),
+        0,
+    );
+    base.needs_unlock = true;
+    base.item_group = ro_content::RawItemGroup(1);
+    let row = MagicType18 {
+        magic_id: MagicId(SLIDE),
+        action_id: 108_675,
+        action_type: 5,
+        lifetime: RawActorLifetime(0.0),
+        radius: ro_content::RawActorRadius(0.0),
+    };
+    (base, vec![MagicEffect::Actor(row)])
+}
+
+/// A dagger (`Kind` 11: `Kind / 10` is `Slide`'s `ItemGroup` 1, gate 7 of the cast chain).
+const DAGGER: i32 = 110_010_041;
+
+fn dagger() -> ItemDef {
+    crate::item_rows::def(DAGGER, |d| {
+        d.item.kind = 11;
+        d.item.slot = 1;
+    })
+}
+
+/// A Bounty Hunter with a dagger in its right hand who unlocked the real `Slide`, `east_cm` east of the
+/// monster (5 cm above), facing east.
+fn hunter_at(east_cm: f32) -> Types {
+    let mut t = Types::with_content(vec![real_slide()], None, |b| b.item_def(dagger()));
+    t.as_class_of(1086);
+    let p = t.p;
+    let worn = crate::item_rows::instance(7_000_006, &dagger(), 12_000);
+    t.player_mut(p)
+        .inventory
+        .place(crate::item_rows::equip_at(6), worn, false)
+        .unwrap();
+    let monster = t.w.monster().unit.position;
+    let player = t.player_mut(p);
+    player.unlocked_skills = vec![MagicId(SLIDE)];
+    player.unit.position = monster + glam::Vec3::X * east_cm + glam::Vec3::Z * 5.0;
+    player.unit.yaw_deg = 0.0;
+    t
+}
+
+/// Audit of play row 17 (item 9), with the real row and its unlock: a target id that resolves to no unit
+/// is no target, so `Slide` rushes its 10 m along the facing (`guessed`, ours: the client sends such a
+/// record when its target left the instance; what the official server does with it is not observed). An
+/// enemy 25 m away is beyond the client's own gate (`isInAttackRange`, `fsd` §9.2: `Range` 10 + 10 m for
+/// a skill of `Type1` 18; [`ro_game::magic::reach::in_attack_range`]), so the cast is refused with
+/// `RangeFailed` and the caster does not move; the official client does not send it.
+// covers-skill: dash
+#[test]
+fn the_real_slide_rushes_at_no_unit_and_is_refused_at_an_enemy_25_m_away() {
+    // The control: the same caster without the unlock is refused (K295) and does not move.
+    let mut t = hunter_at(300.0);
+    let p = t.p;
+    t.player_mut(p).unlocked_skills.clear();
+    let from = t.me().position;
+    let nobody = targeted(CASTING, SLIDE, 987_654_321, ReplicationType::AiRep);
+    assert_eq!(
+        result_of(&t.judge(&nobody)),
+        Some(Some(SkillFailedType::UnknowFailed))
+    );
+    t.send(nobody.clone());
+    assert_eq!(t.me().position, from, "locked: no rush");
+
+    let mut t = hunter_at(300.0);
+    let from = t.me().position;
+    let effects = t.judge(&nobody);
+    assert_eq!(result_of(&effects), Some(None), "no unit: lands");
+    assert!(
+        !flatten(&effects)
+            .iter()
+            .any(|e| matches!(e, Effect::Violation(_))),
+        "no violation"
+    );
+    t.send(nobody);
+    assert!(
+        (t.me().position - (from + glam::Vec3::X * 1000.0)).length() < 0.1,
+        "10 m along the facing: {:?}",
+        t.me().position - from
+    );
+    assert_eq!(t.me().mana, 3336 - 100);
+
+    let mut t = hunter_at(2500.0);
+    let from = t.me().position;
+    let monster = t.w.monster_actor();
+    let at_enemy = targeted(CASTING, SLIDE, monster, ReplicationType::AiRep);
+    assert_eq!(
+        result_of(&t.judge(&at_enemy)),
+        Some(Some(SkillFailedType::RangeFailed))
+    );
+    t.send(at_enemy);
+    assert_eq!(t.me().position, from, "refused: no rush");
+    assert_eq!(t.me().mana, 3336, "nothing paid");
+}

@@ -642,11 +642,16 @@ async fn npc_harness() -> (remote::Harness, PrometheusHandle) {
     (h, metrics)
 }
 
-/// The one list of an answer with only NPC entries (no 0x03/0x06 follows).
+/// The 0x03/0x05 list of an answer with only NPC entries; the empty 0x03/0x06 list follows it, as
+/// after every official answer that names no player (452 of 452 in
+/// `phase3-official-20261212-173003`).
 fn npc_answer(got: &[TcpMessage]) -> &ActorSpawnFullList {
     match got {
-        [TcpMessage::ActorSpawnFullList(list)] => list,
-        other => panic!("one 0x03/0x05 list expected: {other:?}"),
+        [
+            TcpMessage::ActorSpawnFullList(list),
+            TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList { entries }),
+        ] if entries.is_empty() => list,
+        other => panic!("a 0x03/0x05 list and an empty 0x03/0x06 expected: {other:?}"),
     }
 }
 
@@ -660,7 +665,7 @@ async fn an_opened_npc_out_of_view_is_still_answered() {
     h.update();
     drain(&mut h.tcp).await;
     h.send_tcp(request(&[remote::NEAR_NPC_ID]));
-    let got = receive(&mut h.tcp, 1).await;
+    let got = receive(&mut h.tcp, 2).await;
     let list = npc_answer(&got);
     let entry = &list.entries[..];
     assert_eq!(entry.len(), 1);

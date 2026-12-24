@@ -30,7 +30,12 @@ impl Instance {
         if self.died_in_this_pass(id, "gate teleport") || self.is_held_back(id, at) {
             return;
         }
-        let Some(effects) = gate::landing(unit, points, at, &mut self.rng) else {
+        let content = std::sync::Arc::clone(&self.session.content);
+        let level = self.player_level().map(str::to_owned);
+        let ground = (&content.ground, level.as_deref());
+        let Some(effects) = gate::landing(unit, points, ground, at, &mut self.rng) else {
+            // K306: no arrival point with ground under it; never a landing in the air.
+            self.refuse_gate(id);
             return;
         };
         if !self.charge_gate(id, cost) {
@@ -39,6 +44,24 @@ impl Instance {
         for effect in effects {
             self.apply_effect(effect);
         }
+    }
+
+    /// s2c 0x38 [`RejectReason::GateZoneNotServed`] to player `id`: its gate has no arrival spot on
+    /// the ground (K306).
+    fn refuse_gate(&mut self, id: PlayerId) {
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        tracing::debug!(
+            character_id = placed.player.character.0,
+            "gate refused: no arrival spot on the ground"
+        );
+        let msg = TcpMessage::TownTeleportReject(
+            placed
+                .player
+                .town_teleport_reject(RejectReason::GateZoneNotServed, 0.0),
+        );
+        self.queue_tcp(id, msg);
     }
 
     /// Whether a stun or a fight keeps player `id` from its gate at `at` (apply phase; judged again for what
@@ -113,7 +136,17 @@ impl Instance {
         {
             return;
         }
-        let Some(arrival) = gate::arrival(points, &mut self.rng) else {
+        // The destination's level (the level its arrival points come from, K122) and its ground
+        // (K306).
+        let content = std::sync::Arc::clone(&self.session.content);
+        let level = content
+            .zones
+            .default_level(zone)
+            .map(|level| level.level_path.as_str());
+        let Some(arrival) = gate::arrival(points, (&content.ground, level), &mut self.rng) else {
+            if !is_gm_order {
+                self.refuse_gate(id);
+            }
             return;
         };
         let Some(placed) = self.players.get_mut(id) else {

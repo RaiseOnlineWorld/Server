@@ -6,7 +6,9 @@
 //!   of class_start.md §1c ([`derived_max_health`], [`derived_max_mana`]), which reproduce the observed
 //!   Warrior and Rogue values; current HP and MP equal the maximum (observed, §3c).
 //! - Zone and place: the class start's zone, at a random point within its `random_radius` around its
-//!   centre (K98 O-3, [`crate::placement::random_point_within`]), facing its yaw.
+//!   centre (K98 O-3, [`crate::placement::random_point_within`]), facing its yaw, on the ground of the
+//!   zone's default level (K306, [`crate::GroundGrids::player_landing`]); a start point without ground
+//!   under it in a level with ground data makes the class not creatable (a content gap).
 //! - Level 1, experience 0, skill points 0 (§3c).
 //! - The start template of the nation and class: gold, loyalty, action points, bank money (the
 //!   repository gives it only to the account's first character ever), items and shortcuts. Item
@@ -120,7 +122,17 @@ pub fn initial_character<R: CryptoRng>(
         .start_templates
         .template(req.nation, req.character_class)
         .ok_or(CreateRejection::ClassNotCreatable)?;
-    let position = random_point_within(start.location_cm, start.random_radius_cm, rng);
+    let spot = random_point_within(start.location_cm, start.random_radius_cm, rng);
+    // K306: on the ground of the start zone's level; a start point without ground under it is a
+    // content gap.
+    let level = content
+        .zones
+        .default_level(start.zone_id)
+        .map(|level| level.level_path.as_str());
+    let position = content
+        .ground
+        .player_landing(level, start.location_cm, start.random_radius_cm, spot)
+        .ok_or(CreateRejection::ClassNotCreatable)?;
     let start_grant = grant(template, &content.items, rng)?;
     Ok(NewCharacter {
         account,

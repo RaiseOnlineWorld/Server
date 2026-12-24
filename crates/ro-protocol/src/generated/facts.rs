@@ -653,6 +653,14 @@ pub const UDP_DISMANTLE_RESULT_OTHER_QUALITY: i64 = 6;
 pub const UDP_DISMANTLE_RESULT_RULE_OFF: i64 = 2;
 /// `udp.dismantle.result.weight`. Source: 0x1456D4D30: NeedWeight above the free weight (verified).
 pub const UDP_DISMANTLE_RESULT_WEIGHT: i64 = 8;
+/// `udp.exchange_item.result.bag_full_or_weight`. Source: WBP_ExchangeItem.ExchangeResult case 2: 'Your inventory was full or weight has maximum exceeded.' (RE8-14) (verified).
+pub const UDP_EXCHANGE_ITEM_RESULT_BAG_FULL_OR_WEIGHT: i64 = 2;
+/// `udp.exchange_item.result.busy_or_dead`. Source: WBP_ExchangeItem.ExchangeResult case 1: 'You are busy or dead, cannot use exchange system.' (RE8-14) (verified).
+pub const UDP_EXCHANGE_ITEM_RESULT_BUSY_OR_DEAD: i64 = 1;
+/// `udp.exchange_item.result.done`. Source: WBP_ExchangeItem.ExchangeResult case 0: 'Exchange item operation completed successfully.', the slot cleared and the reward shown from the EXCHANGE_ITEM_GROUP (RE8-14) (verified).
+pub const UDP_EXCHANGE_ITEM_RESULT_DONE: i64 = 0;
+/// `udp.exchange_item.result.materials_mismatch`. Source: WBP_ExchangeItem.ExchangeResult cases 3, 4 and 5: 'Item materials do not match!' (RE8-14) (verified).
+pub const UDP_EXCHANGE_ITEM_RESULT_MATERIALS_MISMATCH: i64 = 3;
 /// `udp.game_state.game_mode_class`. Source: pcap zone-20261204-141121-multi: NMT_Welcome GameName /Game/MMO/Blueprints/GameModes/MMOGame.MMOGame_C (frame 1092, tests/golden/2026-12-04/nmt.jsonl) and the GameModeClass export of the SocialGameState_C open (frame 1484); catalog/udp/classes/mmo_game_c.toml (observed).
 pub const UDP_GAME_STATE_GAME_MODE_CLASS: &str = "MMOGame_C";
 /// `udp.game_state.match_state_in_progress`. Source: UE 5.8.2 Engine/Private/GameMode.cpp MatchState::InProgress = FName(TEXT("InProgress")); pcap frame 1484: SocialGameState_C open MatchState 'InProgress' (prototype data/pcap-actor-opens-walk.jsonl) (verified).

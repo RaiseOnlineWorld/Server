@@ -1,4 +1,5 @@
-//! The effect skill of a placed skill (type 18 action 1; `docs/phase-4/re-sk1-skill-actors.md`).
+//! The effect skill of a placed skill (type 18 action 1; `docs/phase-4/re-sk1-skill-actors.md`) and the
+//! collision of its actor's blueprint ([`blueprint_shape`], SK-1b: `docs/phase-4/re-sk1b-skill-actor-defaults.md`).
 //!
 //! A placed skill's own rows hold only its actor (`MAGIC_TYPE18`: the actor number, its lifetime and
 //! radius) and `DT_SkillActorInfo` only the blueprint and its `ActorType`; what the actor does to a unit
@@ -18,6 +19,77 @@ use std::collections::BTreeMap;
 
 use crate::magic::{MagicDef, MagicId, MagicTable};
 use crate::magic_effect::{MagicEffect, MagicType18, SkillActorDef};
+
+/// The collision of a skill actor's blueprint: where its effect reaches, around its place, cm (UE units).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ActorShape {
+    /// A sphere (`SphereComponent.SphereRadius`); the server reads it on the ground.
+    Sphere {
+        /// The radius.
+        radius_cm: f32,
+    },
+    /// A box (`BoxComponent.BoxExtent`, half sizes) turned with the actor; the server reads it on the
+    /// ground.
+    Box {
+        /// The half size along the actor's forward axis (X).
+        forward_cm: f32,
+        /// The half size along the actor's right axis (Y).
+        right_cm: f32,
+    },
+}
+
+/// The collisions of the skill actors' blueprints, by class name: the class defaults of build 17
+/// (`docs/phase-4/re-sk1b-skill-actor-defaults.md`, SK-1b; status `verified`). `Mantar` has two
+/// spheres, 132.5 and 228.9: the outer one is taken (which ring does what is not read, guessed).
+/// `GateSkill` has a second, thinner box (48.3) beside the one taken. `Shield_FX_BP` has no collision
+/// (a visual effect); the blueprints not listed (`Aura`, `Posion`, `LunaskarShield`, `MageLR`, `ZAr`,
+/// `MagicAura`) were not read.
+const BLUEPRINT_SHAPES: [(&str, ActorShape); 10] = [
+    (
+        "FireTrap_C",
+        ActorShape::Box {
+            forward_cm: 44.7,
+            right_cm: 685.7,
+        },
+    ),
+    (
+        "MageIceTrap_C",
+        ActorShape::Box {
+            forward_cm: 44.3,
+            right_cm: 688.4,
+        },
+    ),
+    ("Mantar_C", ActorShape::Sphere { radius_cm: 228.9 }),
+    ("AuraHP_C", ActorShape::Sphere { radius_cm: 320.0 }),
+    ("HealShield_C", ActorShape::Sphere { radius_cm: 640.0 }),
+    ("AlanDispel_C", ActorShape::Sphere { radius_cm: 600.0 }),
+    ("AlanICE_C", ActorShape::Sphere { radius_cm: 850.0 }),
+    ("DonerekVurma_C", ActorShape::Sphere { radius_cm: 160.0 }),
+    (
+        "GateSkill_C",
+        ActorShape::Box {
+            forward_cm: 115.4,
+            right_cm: 100.0,
+        },
+    ),
+    (
+        "ProteanGate_C",
+        ActorShape::Box {
+            forward_cm: 115.4,
+            right_cm: 100.0,
+        },
+    ),
+];
+
+/// The collision of the blueprint `actor_class` (`content.skill_actor.actor_class`, a soft class path
+/// such as `/Game/…/FireTrap.FireTrap_C`); `None` for one without a collision or not read.
+pub fn blueprint_shape(actor_class: &str) -> Option<ActorShape> {
+    let class = actor_class.rsplit('.').next()?;
+    BLUEPRINT_SHAPES
+        .iter()
+        .find(|(name, _)| *name == class)
+        .map(|(_, shape)| *shape)
+}
 
 /// The name prefix of the effect skill a placed skill's actor casts (`Actor Shocking Footsteps`).
 pub const ACTOR_SKILL_PREFIX: &str = "Actor ";
@@ -145,6 +217,57 @@ mod tests {
             },
             second: None,
         }
+    }
+
+    #[test]
+    fn the_blueprint_collisions_are_the_class_defaults_of_build_17() {
+        let yeni =
+            |name: &str| format!("/Game/Blueprints/PuzzleActors/YeniSkiller/{name}.{name}_C");
+        assert_eq!(
+            blueprint_shape(&yeni("FireTrap")),
+            Some(ActorShape::Box {
+                forward_cm: 44.7,
+                right_cm: 685.7
+            })
+        );
+        assert_eq!(
+            blueprint_shape("/Game/MMO/Blueprints/SkillActor/MageIceTrap.MageIceTrap_C"),
+            Some(ActorShape::Box {
+                forward_cm: 44.3,
+                right_cm: 688.4
+            })
+        );
+        for (name, radius_cm) in [
+            ("Mantar", 228.9),
+            ("AuraHP", 320.0),
+            ("HealShield", 640.0),
+            ("AlanDispel", 600.0),
+            ("AlanICE", 850.0),
+            ("DonerekVurma", 160.0),
+        ] {
+            assert_eq!(
+                blueprint_shape(&yeni(name)),
+                Some(ActorShape::Sphere { radius_cm }),
+                "{name}"
+            );
+        }
+        for name in ["GateSkill", "ProteanGate"] {
+            assert_eq!(
+                blueprint_shape(&yeni(name)),
+                Some(ActorShape::Box {
+                    forward_cm: 115.4,
+                    right_cm: 100.0
+                }),
+                "{name}"
+            );
+        }
+        // A visual effect and a blueprint not read have none.
+        assert_eq!(
+            blueprint_shape("/Game/Blueprints/Priest_Shield_FX/Shield_FX_BP.Shield_FX_BP_C"),
+            None
+        );
+        assert_eq!(blueprint_shape(&yeni("Aura")), None);
+        assert_eq!(blueprint_shape(""), None);
     }
 
     fn table(defs: Vec<MagicDef>) -> BTreeMap<MagicId, MagicDef> {

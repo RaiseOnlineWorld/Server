@@ -328,4 +328,6 @@ pub struct PlayerEntry {
     pub helper: ro_db::CharacterHelper,
     /// The character's stored auto-loot filter (`CharacterEntry::auto_loot`, Phase 4 Task 35).
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
+    /// The skills the character has unlocked (`CharacterEntry::unlocked_skills`, K295).
+    pub unlocked_skills: Vec<i32>,
 }

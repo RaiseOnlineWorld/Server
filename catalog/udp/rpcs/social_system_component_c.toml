@@ -731,23 +731,23 @@ meaning = ""
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_ExchangeItemRunResult"
-phase = 8
-impl = "none"
+phase = 4
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "ResultCode"
 type = "u8"
-meaning = "the result of the chest opening"
+meaning = "the result of the chest opening: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials do not match (the texts of WBP_ExchangeItem.ExchangeResult); above 5 the widget does nothing"
 unit = "code"
-range = "0..=255; the codes are not resolved"
+range = "0..=5 (udp.exchange_item.result.*)"
 value_source = "server: the result"
 status = "guessed"
-note = "8 bits on the wire: a ByteProperty parameter without an Enum pointer (live-read batch, docs/phase-3/blockers.md R3-11, G-P1-04 procedure); the meaning applies client-side; enum-review 1b. Width: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked SocialSystemComponent (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+note = "RE8-14 (docs/phase-8/re-combat-records.md), the bytecode case values re-traced on 2026-12-24; the client's wheel waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). Which code a refusal of the server gets is the server's mapping (ro_game::loot::chest::ChestResult, guessed). 8 bits on the wire: a ByteProperty parameter without an Enum pointer (live-read batch, docs/phase-3/blockers.md R3-11, G-P1-04 procedure); the meaning applies client-side; enum-review 1b. Width: the same parameter of the native event this RPC raises is a ByteProperty without an enum in the cooked SocialSystemComponent (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
 
 [[rpc.params]]
 name = "ExchangeItemGroup"
@@ -3258,7 +3258,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_GmGetUserInfo"
 phase = 8
-impl = "none"
+impl = "stub"
 direction = "c2s"
 kind = "server"
 reliable = true

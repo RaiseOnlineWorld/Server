@@ -176,6 +176,7 @@ pub(crate) fn enter(
         animals: admission.animals.clone(),
         helper: admission.helper,
         auto_loot: admission.auto_loot.clone(),
+        unlocked_skills: admission.unlocked_skills.clone(),
     };
     let mut player = Player::from_row(&admission.row, entry, &deps.content)?;
     // Before the recalc, which projects the registered animals.

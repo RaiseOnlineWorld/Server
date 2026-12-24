@@ -415,14 +415,16 @@ async fn read_effects(conn: &mut PgConnection) -> Result<EffectRows, ContentErro
             radius: RawActorRadius(r.radius),
         });
     }
-    for r in
-        sqlx::query!("SELECT action_id, actor_type FROM content.skill_actor ORDER BY action_id")
-            .fetch_all(&mut *conn)
-            .await?
+    for r in sqlx::query!(
+        "SELECT action_id, actor_type, actor_class FROM content.skill_actor ORDER BY action_id"
+    )
+    .fetch_all(&mut *conn)
+    .await?
     {
         e.skill_actor.push(SkillActorDef {
             action_id: r.action_id,
             actor_type: r.actor_type,
+            shape: crate::blueprint_shape(&r.actor_class),
         });
     }
     Ok(e)

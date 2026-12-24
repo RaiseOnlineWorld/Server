@@ -9,7 +9,7 @@ use crate::anvil::{Anvil, AnvilTable};
 /// `content.map_anvil`, every level.
 pub(super) async fn read_anvils(conn: &mut PgConnection) -> Result<AnvilTable, ContentError> {
     let rows = sqlx::query!(
-        "SELECT level_path, actor_name, location_x, location_y, location_z FROM content.map_anvil \
+        "SELECT level_path, actor_name, location_x, location_y, location_z, cell FROM content.map_anvil \
          ORDER BY level_path COLLATE \"C\", actor_name COLLATE \"C\""
     )
     .fetch_all(&mut *conn)
@@ -20,6 +20,7 @@ pub(super) async fn read_anvils(conn: &mut PgConnection) -> Result<AnvilTable, C
             Anvil {
                 actor_name: r.actor_name,
                 location_cm: vector(r.location_x, r.location_y, r.location_z),
+                cell: r.cell,
             },
         )
     })))

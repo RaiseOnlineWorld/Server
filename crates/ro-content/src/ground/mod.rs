@@ -6,10 +6,12 @@
 //! A level without a grid, a grid that fails a check of section 7b, and a position outside its
 //! grid or over a cell without a layer all mean "no ground data": the caller keeps the Z it has
 //! (registered as guessed, `docs/phase-3/guessed-values.md`). The ground is picked with the two
-//! rules of section 7c: [`grid::pick`] for a placement, [`grid::nearest`] for a step.
+//! rules of section 7c: [`grid::pick`] for a placement, [`grid::nearest`] for a step. Where the
+//! server puts a player is `player`'s (K306, section 9).
 
 pub mod grid;
 mod manifest;
+mod player;
 pub mod rozh;
 
 use std::collections::HashMap;
@@ -19,6 +21,7 @@ use ro_util::ClientBuild;
 
 pub use grid::{GridSpec, LayeredGrid, Layers};
 pub use manifest::{GroundReport, ManifestError, RefusedLevel};
+pub use player::PLAYER_HALF_HEIGHT_CM;
 
 /// Why a `.rozh` file or a grid was refused (section 7b). The level then has no ground data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]

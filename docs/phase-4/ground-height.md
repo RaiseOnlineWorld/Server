@@ -360,7 +360,8 @@ Per level:
 - **Rules.** `nav::GroundHeight::ground_at` applies the placement rule of section 7c (a slot's own point, a GM's spawn, a
   skill's placement), `step_at` the movement rule (wander, chase, flee, the walk home, and the way from a slot's own point to
   the spot drawn for a spawn or a respawn); `ro_game::instance::ground` calls them. Both take the height of the **feet**: the slot's Z, the body's own feet, or, when a warp puts a monster in another
-  unit's place, the surface that unit stands on. Players are never corrected.
+  unit's place, the surface that unit stands on. A player's own moves are never corrected; the positions the server
+  chooses for a player follow section 9 (K306).
 - **Location above the layer.** A unit's location is its capsule's centre: the surface plus its half height. A spawned
   NPC's is its template's **`pawn_capsule_height`**, measured on the official capture of 2026-12-12 (walking 0x02/0x02
   states, location minus the highest layer at or below it):
@@ -382,9 +383,78 @@ Per level:
   are different**: their cooked root capsule is `capsule_height` (389 of the 391 placed `NPC_C` whose columns differ, Althea
   7111 with 120). The server never moves those, so only a humanoid spawned as a monster (a GM's spawn) is open.
 - **A player** stands 95 cm above its surface: the median of 375 walking states of the 2026-12-04 capture over the Dorion
-  grid is 94.9 cm. It is used only when a monster and a player change places and for a GM's spawn at the GM's own spot.
+  grid is 94.9 cm. It is used when a monster and a player change places, for a GM's spawn at the GM's own spot and, since
+  K306, for every position the server chooses for a player (section 9; `ro_content::ground::PLAYER_HALF_HEIGHT_CM`).
 - **Without ground data** a placed body's feet are at the slot's Z, so its location is the half height above it, as on a grid.
 - **Wire.** The open's spawn location and the 0x02/0x02 states carry the location. A moving NPC's state carries `MOVE_Walking` and
   its velocity, so the client's proxy runs `FindFloor` while it moves (Q4-2).
 - **s2c 0x05 selector 100** is not sent. It is on the wire of the official server, but not at a spawn
   (`docs/phase-4/residual-triage.md`, G-P3-23).
+
+## 9. Where the server puts a player (K306)
+
+K306 (1), the user, 2026-12-24: "zemin yüksekliklerini maplerden çekelim, özellikle town atınca havada kalma falan olmasın"
+(take the ground heights from the maps, so that a town return never leaves a character floating). Before it every
+server-chosen player position kept the height of its point (a town point's marker 38 to 799 cm above the ground, a GM's
+number, a dash at the caster's height), and the client fell from there or stood in the air.
+
+### 9a. Measurements on the 2026-12-17 grids (client 17.0.0)
+
+Read independently of the server (a Python reader of the `.rozh` files and of the `PlayerTown_C` actors of
+`data/builds/2026-12-17/data/levels/level-actors.jsonl`, the root `CapsuleComponent`'s `RelativeLocation` and the actor's
+`RandomRadius`):
+
+- The server loads `<zones_dir>/<client_build>/`, and the manifest must name the build (section 8): a server on build
+  2026-12-17 reads `data/zones/2026-12-17`, the renewed maps (Dorion, Lunaskar, Protean and the others) included; the
+  2026-12-04 folder is refused for it. The Karus castle town point of L_Dorion (`LunaskarCastleTown1`, -103610.45,
+  -2891.39, -56.87, radius 1880.25) is unchanged; its terrain reads -289 cm (two layers there: the deep floor at -19,632 and
+  the terrain).
+- **190 `PlayerTown_C` points**, every one in a level with a grid. 185 have ground under their own centre; by the placement
+  rule from the point's own Z they lie **-4 to 799 cm above** that ground (median 224 cm; the marker is a capsule of half height
+  92 x 1.456 = 134 cm, placed by hand). A feet height (Z less 95 cm) would miss the floor of the lowest ones
+  (`L_Narungard PlayerTown_2` 38 cm, `L_IsleOfConquest_Revize TarronCamp_3` -4 cm), so the point's own Z is the reference
+  of the placement rule.
+- **5 points have no ground**: `TarronCamp_0` and `TarronCamp_1` of L_IsleOfConquest_Revize (Z 487,300 cm, outside the
+  grid) and `CzHumanGate2_3`, `CzKarusTown2_2`, `CzKarusTown_0` of L_SevenFold (the Isle of Conquest coordinates copied into
+  another level). They are no destination.
+- **Spots in the radius.** A 100 cm lattice over every point's disc (the layer nearest to the point's ground at each
+  spot): no spot of any point lies farther than 548 cm from its point's ground, except the **deep floor under the Dorion
+  castle towns**: two cells inside each of the four castle town points (`LunaskarCastleTown1`, `_0`, `ProteanCastleTown1`,
+  `_1`; e.g. the cells at -104,300, -3,700 and -104,300, -3,100) hold only the layer at -19,632 cm, 193 m below the town.
+  8 of the 1,109 lattice spots of the Karus disc fall there. Cells without any layer lie only in L_NarunTower discs (up to
+  12 of 317 spots).
+- The Lunaskar landings of official session 2 (2036.5 and 2088.4 cm against the point's 2141.7 cm) lie 0.5 to 1 m below
+  the point: consistent with a landing 95 cm above terrain at about 1,940 and 1,990 cm (the 2026-12-17 terrain under the
+  point reads 1,926 cm; the landing spots' own X/Y were not compared).
+
+### 9b. The rules (`ro_content::ground`, `GroundGrids::player_*`)
+
+A player's location is its capsule's centre, 95 cm above its surface (section 8). Every position the server chooses for a
+player goes through one of three rules:
+
+| Rule | Used by | How |
+|---|---|---|
+| `player_placed(level, at)` | a GM's place (panel, admin API), a GM's zone transfer to a position, a GM's channel move, the check that a town or arrival point has ground | the placement rule of section 7c at `at`'s own height |
+| `player_landing(level, center, radius, spot)` | town return, town revive, the skill warp to the resurrection point, a same-zone gate, a zone arrival (gate, GM transfer without a position), a new character's start spot | the point's own ground by the placement rule; at the spot (K122's random spot, its draw unchanged) the layer nearest to that ground, if it lies within `radius` of it; else the point's own ground at the point's centre |
+| `player_stepped(level, at, feet, reach)` | a player's forward (`warp_type` 20) and backward (30) skill warp | the layer nearest to the feet (the movement rule) within `reach` (the warp's distance) of them |
+
+The radius bound reads the point's area as its `Sphere` component (radius `RandomRadius`, the level export): a layer
+farther above or below the point's ground than the radius is not in the town. It drops exactly the deep-floor cells of 9a.
+
+**No ground.** In a level with a grid every rule answers "none" outside the grid or over a cell without a layer, and
+nothing is put in the air:
+
+- a town or arrival point without ground is dropped from the points (`TownPoint::on_ground`); a town return left without
+  points answers s2c 0x38 reason 12, a gate reason 11 (K126), a revive revives where the player lies, the skill warp is
+  refused as without a destination;
+- a GM's place, zone transfer to a position or channel move is refused with "no ground at the position";
+- a forward or backward warp is refused;
+- a new character's start point without ground makes the class not creatable (a content gap).
+
+In a level without ground data at all (none that holds a town point in build 2026-12-17) every position stays as given.
+
+**Not changed:** the player's own moves and the server's correction to its last accepted position (both the client's
+positions), a channel change by the player (it keeps its position), the warp to a friend and the swap (they take a unit's
+own location), the login position (the saved one: the client's last position or an arrival grounded when it was chosen),
+and the development command `dev_send_position`.
+

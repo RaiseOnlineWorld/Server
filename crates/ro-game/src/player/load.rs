@@ -215,7 +215,13 @@ impl Player {
             stats,
             stat_points: repaired.points.stat_points,
             skill_points: repaired.points.skill_points,
-            unlocked_skills: Vec::new(),
+            // K295: the stored unlocks, kept in memory; a cast never reads the database (K171).
+            unlocked_skills: entry
+                .unlocked_skills
+                .iter()
+                .copied()
+                .map(ro_content::MagicId)
+                .collect(),
             base_max_mana: bare.max_mana,
             combat: combat_of(&derived),
             derived,

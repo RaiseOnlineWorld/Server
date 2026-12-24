@@ -1102,7 +1102,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.E106F975E",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 8,
         redacted: false,
         unvetted: false,
@@ -5710,8 +5710,8 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult",
-        impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 4,
         redacted: false,
         unvetted: false,
         others: false,
@@ -6622,7 +6622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GmGetUserInfo",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 8,
         redacted: false,
         unvetted: false,

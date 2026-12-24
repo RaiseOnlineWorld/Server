@@ -2069,11 +2069,11 @@ secret = true
 class = "MMOPlayerController_C"
 name = "E106F975E"
 phase = 8
-impl = "none"
+impl = "stub"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMOPlayerController_C.E106F975E, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: MMOPlayerController_C.E106F975E, flags 0xC2000C0, net NetReliable|NetServer Owning phase 8 (K112 implementation matrix, matrix sweep 2026-12-24): stub: the GM client's keepalive (every 15 s, docs/phase-2/blockers.md R-14 #2) is decoded and logged, never answered (`ro_game::zone::udp_join::calls`, `Call::GmHeartbeat`)."
 status = "verified"
 
 [[rpc.params]]

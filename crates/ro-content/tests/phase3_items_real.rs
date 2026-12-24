@@ -415,8 +415,8 @@ async fn drop_coverage_counts_monsters_without_chances() {
         );
     }
     assert!(c.drops.table_for(NpcId(i32::MAX)).is_none());
-    // Chests: 1,695 candidates in 48 chests, each a percent lot with the K172 placeholder chance of
-    // 5,000 basis points and no weight.
+    // Chests: 1,695 candidates in 48 chests, each one equal-weight outcome (K294: weight 1, no chance;
+    // before it the K172 placeholder chance of 5,000 basis points).
     assert_eq!(c.chests.lot_count(), 1_695);
     assert_eq!(c.chests.chest_count(), 48);
     let chests: Vec<i32> = sqlx::query_scalar(
@@ -439,7 +439,7 @@ async fn drop_coverage_counts_monsters_without_chances() {
             };
             assert_eq!(
                 lot.chance,
-                Some(weight.map_or(ChestChance::BasisPoints(5_000), ChestChance::Weight)),
+                Some(ChestChance::Weight(weight.unwrap_or(1))),
                 "chest {chest} slot {}",
                 lot.slot_number
             );
@@ -450,6 +450,32 @@ async fn drop_coverage_counts_monsters_without_chances() {
     // vacuum guard
     assert_eq!(lots, 1_695);
     assert_eq!(c.chests.group_count(), 49);
+    // K294: every opening of every chest draws exactly one lot by `opening_weight`: each placeholder lot is
+    // one equal-weight outcome (a `RATE_INFO_EXCHANGE` row), the Christmas wing box keeps its published
+    // weights, and every chest has a lot that can be drawn.
+    let mut drawable_chests = 0;
+    for chest in &chests {
+        let chest_lots = c.chests.lots(ItemId(*chest)).unwrap();
+        for lot in chest_lots {
+            let expected = match lot.chance {
+                Some(ChestChance::Weight(weight)) => Some(weight),
+                _ => Some(ro_content::EQUAL_OUTCOME_WEIGHT),
+            };
+            assert_eq!(
+                lot.opening_weight(),
+                expected,
+                "chest {chest} slot {}",
+                lot.slot_number
+            );
+        }
+        if chest_lots.iter().any(|lot| lot.opening_weight().is_some()) {
+            drawable_chests += 1;
+        }
+    }
+    assert_eq!(
+        drawable_chests, 48,
+        "vacuum guard: every chest of the build"
+    );
     assert!(
         c.counts().chest_lots == 1_695 && c.counts().drop_slots == 3_706,
         "counts mirror the tables"

@@ -312,6 +312,8 @@ struct Characters {
     pub(super) helpers: std::collections::HashMap<CharacterId, super::helper::CharacterHelper>,
     /// The auto-loot filter of each character that set one (Phase 4 Task 35), written by a save.
     auto_loot: Vec<(CharacterId, crate::repo::auto_loot::CharacterAutoLoot)>,
+    /// The skills each character has unlocked (`game.character_skill_quest`, K295).
+    unlocked: std::collections::BTreeMap<CharacterId, std::collections::BTreeSet<i32>>,
     /// The economy log rows the item transactions wrote, oldest first.
     economy_log: Vec<EconomyLogRow>,
     /// The stored world route of a character and the zone it was drawn for (K123).
@@ -456,6 +458,25 @@ impl MemCharacterRepo {
             .iter()
             .find(|(c, _, _)| *c == id)
             .map(|(_, items, _)| items.clone())
+            .unwrap_or_default()
+    }
+
+    /// Stores the unlock of `magic_id` for `character`, as a finished skill quest or skill book writes it
+    /// (`game.character_skill_quest`, K228, K295). A second unlock of the same skill changes nothing.
+    pub fn unlock_skill(&self, character: CharacterId, magic_id: i32) {
+        locked(&self.state)
+            .unlocked
+            .entry(character)
+            .or_default()
+            .insert(magic_id);
+    }
+
+    /// The skills a character has unlocked, ascending (empty for an unknown one).
+    pub fn unlocked_skills(&self, character: CharacterId) -> Vec<i32> {
+        locked(&self.state)
+            .unlocked
+            .get(&character)
+            .map(|skills| skills.iter().copied().collect())
             .unwrap_or_default()
     }
 
@@ -778,6 +799,7 @@ impl CharacterRepo for MemCharacterRepo {
                 let animals = self.animals(row.id);
                 let helper = self.helper(row.id);
                 let auto_loot = self.auto_loot(row.id);
+                let unlocked_skills = self.unlocked_skills(row.id);
                 Ok(CharacterEntry {
                     row,
                     bank_money,
@@ -790,6 +812,7 @@ impl CharacterRepo for MemCharacterRepo {
                     animals,
                     helper,
                     auto_loot,
+                    unlocked_skills,
                 })
             })
             .transpose();

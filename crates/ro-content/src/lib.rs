@@ -81,7 +81,7 @@ pub use character_new::{
     CharacterNewItem, CharacterNewShortcut, CharacterNewValue, StartTemplate, StartTemplateProblem,
     StartTemplateTable,
 };
-pub use chest::{ChestChance, ChestLot, ChestTable, reward_pieces};
+pub use chest::{ChestChance, ChestLot, ChestTable, EQUAL_OUTCOME_WEIGHT, reward_pieces};
 pub use drop::{
     BoxMode, DropCoverage, DropGroupId, DropLimit, DropMember, DropRate, DropReward, DropSlotDef,
     DropTableDef, DropTables, Expiration, ItemDropLimits, MemberConditions, MonsterGroupMember,
@@ -138,6 +138,7 @@ pub use set_bonus::{
     SetBonus, SetBonusTable, extra_set_index, piece_weight, set_index, upgrade_level,
 };
 pub use shop::{SellingGroupId, ShopList, ShopTable, TEST_SHOP};
+pub use skill_actor::{ActorShape, blueprint_shape};
 pub use skill_area::{SkillArea, SkillAreaTable, SkillRuleList};
 pub use snapshot::ContentHandle;
 pub use spawn::{

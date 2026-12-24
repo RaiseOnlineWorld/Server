@@ -536,6 +536,7 @@ pub fn entry(authority: i32, actor_id: ActorId) -> PlayerEntry {
         animals: Vec::new(),
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
+        unlocked_skills: Vec::new(),
     }
 }
 

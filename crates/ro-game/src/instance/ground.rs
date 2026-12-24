@@ -20,8 +20,13 @@
 //! **No data.** In a level without a grid, at a point outside it or over a cell without a layer, a
 //! placed body's feet are at the placement's height (a spawned one's at its slot's ground, or at the
 //! slot's Z when the slot has none) and a step keeps the height it blends toward the
-//! goal's (`ai::advance`; guessed, registered in `docs/phase-3/guessed-values.md`). Players are never
-//! corrected: only NPCs follow the ground.
+//! goal's (`ai::advance`; guessed, registered in `docs/phase-3/guessed-values.md`).
+//!
+//! **Players (K306).** A player's own moves are never corrected to the ground. Every position the
+//! server chooses for a player (a town return, a gate, a town revive, a zone or channel arrival, a
+//! GM's move, a skill's warp) is put on the ground of the player's level by the rules of
+//! `ro_content::ground` (`GroundGrids::player_placed`, `player_landing`, `player_stepped`;
+//! `docs/phase-4/ground-height.md` section 9); [`Instance::player_level`] names that level.
 
 use glam::Vec3;
 use ro_util::NpcId;
@@ -30,10 +35,8 @@ use super::{Instance, InstanceView};
 use crate::nav::GroundHeight;
 use crate::unit::UnitRef;
 
-/// A player's location above the surface it stands on, cm. Observed: the median of the 375 walking
-/// player states of the 2026-12-04 capture (`tests/golden/2026-12-04/tcp-frames.jsonl`, s2c
-/// 0x02/0x02 of kind 0) above the layer of `L_Dorion.rozh` under them is 94.9 cm.
-pub const PLAYER_HALF_HEIGHT_CM: f32 = 95.0;
+/// A player's location above the surface it stands on, cm (observed; `ro_content::ground`).
+pub use ro_content::ground::PLAYER_HALF_HEIGHT_CM;
 
 impl InstanceView<'_> {
     /// The height of `unit`'s location above the surface it stands on; 0 for a unit without a
@@ -57,6 +60,15 @@ impl Instance {
         zones
             .default_level(self.def.zone)
             .map(|level| level.level_path.as_str())
+    }
+
+    /// The path of the level the instance's players stand in (K306): the level its zone net was set
+    /// up with (the one its town points come from), else its zone's default level.
+    pub(crate) fn player_level(&self) -> Option<&str> {
+        self.zone
+            .as_deref()
+            .map(|zone| zone.level_path.as_str())
+            .or_else(|| self.ground_level())
     }
 
     /// The half height of `template`'s bodies; 0 for an NPC without a template.

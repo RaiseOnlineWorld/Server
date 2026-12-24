@@ -353,14 +353,18 @@ impl MagicType18 {
 }
 
 /// A `content.skill_actor` row (`DT_SkillActorInfo`): the actor a placed skill spawns, keyed by the
-/// `action_id` of its type-18 row. The blueprint's class path is the client's and is not loaded.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// `action_id` of its type-18 row. Its blueprint's class path is read for the blueprint's collision only
+/// ([`crate::blueprint_shape`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SkillActorDef {
     /// `action_id`: the row key, a `magic_type_18.action_id` of action type 1.
     pub action_id: i32,
     /// `actor_type`: 0 for the traps, auras and fields, 1 for the gates and the whirlwinds (the
     /// blueprint names, `docs/phase-4/re-sk1-skill-actors.md`; status `guessed`, `skill_actor.md`).
     pub actor_type: i32,
+    /// The collision of its blueprint (`actor_class`); `None` for a blueprint without one (a visual
+    /// effect) or one not read.
+    pub shape: Option<crate::ActorShape>,
 }
 
 impl SkillActorDef {

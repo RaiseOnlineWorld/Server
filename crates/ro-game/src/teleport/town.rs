@@ -49,9 +49,12 @@
 //!
 //! **Landing (apply).** The instance's injected RNG (R-ARCH-8) draws one of the points
 //! ([`choose_point`]) and a spot within its RandomRadius ([`random_point_within`]), both K122 G1/G2,
-//! guessed. The spot keeps the point's height (guessed): the official landings were 0.5–1 m below
-//! the point's height, which looks like a ground projection; that waits for the Phase 8 navmesh.
-//! The player faces a random whole degree there ([`random_yaw`]; observed on every official landing with the
+//! guessed. The spot is put on the ground of the level (K306, `ro_content::GroundGrids::player_landing`,
+//! `docs/phase-4/ground-height.md` section 9): the layer under it nearest to the point's own ground,
+//! the player's 95 cm above it, or the point's own ground when the spot has no layer within the
+//! point's radius of it; the official landings were 0.5–1 m below the point's height, a ground
+//! projection. A town point without ground under it in a level with a grid is no destination
+//! ([`TownPoint::on_ground`]). The player faces a random whole degree there ([`random_yaw`]; observed on every official landing with the
 //! town selector, revives included) and is teleported with [`teleport_within_zone`] ([`TeleportKind::Town`]).
 
 use crate::buff::BuffType;
@@ -63,7 +66,7 @@ use crate::unit::UnitRef;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use glam::Vec3;
 use ro_content::placement::{choose_point, random_point_within};
-use ro_content::{Content, MsKey};
+use ro_content::{Content, GroundGrids, MsKey, StartPoint};
 use ro_protocol::{TcpMessage, facts};
 use std::time::{Duration, Instant};
 
@@ -91,16 +94,58 @@ pub struct TownPoint {
 }
 
 impl TownPoint {
-    /// A spot for one arrival: one of `points` at random, then a random spot within its radius.
-    /// `None` if there is no point.
-    pub fn draw(points: &[Self], rng: &mut impl rand::Rng) -> Option<Vec3> {
+    /// The points of `starts` a player can land on (K306): each start point with ground under its
+    /// own centre in its level ([`GroundGrids::player_placed`]); a point over no ground of a level
+    /// with a grid is dropped (build 2026-12-17: two `TarronCamp` points of
+    /// `L_IsleOfConquest_Revize` and three copied points of `L_SevenFold` lie outside their grids).
+    pub fn on_ground<'a>(
+        ground: &GroundGrids,
+        starts: impl IntoIterator<Item = &'a StartPoint>,
+    ) -> Vec<Self> {
+        starts
+            .into_iter()
+            .filter(|p| {
+                let on = ground
+                    .player_placed(Some(&p.level_path), p.location_cm)
+                    .is_some();
+                if !on {
+                    tracing::debug!(
+                        level = %p.level_path,
+                        point = %p.actor_name,
+                        "a point without ground under it is no destination"
+                    );
+                }
+                on
+            })
+            .map(|p| Self {
+                center: p.location_cm,
+                radius_cm: p.random_radius_cm,
+            })
+            .collect()
+    }
+
+    /// A spot for one arrival in `level`: one of `points` at random, then a random spot within its
+    /// radius, put on the level's ground ([`GroundGrids::player_landing`], K306). `None` if there
+    /// is no point, or the drawn point has no ground under it.
+    pub fn draw(
+        points: &[Self],
+        ground: &GroundGrids,
+        level: Option<&str>,
+        rng: &mut impl rand::Rng,
+    ) -> Option<Vec3> {
         let point = choose_point(points, rng)?;
-        Some(random_point_within(point.center, point.radius_cm, rng))
+        let spot = random_point_within(point.center, point.radius_cm, rng);
+        ground.player_landing(level, point.center, point.radius_cm, spot)
     }
 
     /// [`Self::draw`] with the way the player faces there: the landing of a town return and of a town revive.
-    pub fn draw_landing(points: &[Self], rng: &mut impl rand::Rng) -> Option<Placement> {
-        let position = Self::draw(points, rng)?;
+    pub fn draw_landing(
+        points: &[Self],
+        ground: &GroundGrids,
+        level: Option<&str>,
+        rng: &mut impl rand::Rng,
+    ) -> Option<Placement> {
+        let position = Self::draw(points, ground, level, rng)?;
         Some(Placement {
             position,
             yaw_deg: Some(random_yaw(rng)),
@@ -207,21 +252,17 @@ pub(crate) fn combat_window(content: &Content) -> Duration {
     Duration::from_millis(u64::from(window))
 }
 
-/// The town points of `player`'s nation in the instance's level (empty without a zone or a point).
+/// The town points of `player`'s nation in the instance's level that have ground under them
+/// ([`TownPoint::on_ground`]; empty without a zone or a point).
 pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> {
     instance
         .zone()
         .map(|zone| {
-            instance
-                .content()
-                .zones
-                .town_points(&zone.level_path, player.nation)
-                .into_iter()
-                .map(|p| TownPoint {
-                    center: p.location_cm,
-                    radius_cm: p.random_radius_cm,
-                })
-                .collect()
+            let content = instance.content();
+            TownPoint::on_ground(
+                &content.ground,
+                content.zones.town_points(&zone.level_path, player.nation),
+            )
         })
         .unwrap_or_default()
 }
@@ -321,15 +362,16 @@ fn refuse(player: &Player, unit: UnitRef, reason: RejectReason, value: f32, out:
     });
 }
 
-/// Apply: the landing of a town return that passed its checks, drawn with the instance's RNG,
-/// as the effects of [`teleport_within_zone`].
+/// Apply: the landing of a town return that passed its checks, drawn with the instance's RNG on
+/// the ground of `level`, as the effects of [`teleport_within_zone`].
 pub(crate) fn landing(
     unit: UnitRef,
     points: &[TownPoint],
+    (ground, level): (&GroundGrids, Option<&str>),
     at: Instant,
     rng: &mut impl rand::Rng,
 ) -> Option<Vec<Effect>> {
-    let landing = TownPoint::draw_landing(points, rng)?;
+    let landing = TownPoint::draw_landing(points, ground, level, rng)?;
     Some(teleport_within_zone(unit, landing, TeleportKind::Town, at))
 }
 
@@ -352,7 +394,8 @@ mod tests {
         let unit = UnitRef::Player(PlayerId::default());
         let at = Instant::now();
         let mut rng = StdRng::seed_from_u64(7);
-        let effects = landing(unit, &[POINT], at, &mut rng).expect("one point");
+        let none = GroundGrids::new();
+        let effects = landing(unit, &[POINT], (&none, None), at, &mut rng).expect("one point");
         let [
             Effect::Placing { .. },
             Effect::MoveTo { position, .. },
@@ -374,7 +417,7 @@ mod tests {
         assert!((*position - POINT.center).truncate().length() <= POINT.radius_cm + rounding);
         assert_eq!(position.z, POINT.center.z);
         assert_eq!((anchor.position, anchor.at), (*position, at));
-        assert!(landing(unit, &[], at, &mut rng).is_none());
+        assert!(landing(unit, &[], (&none, None), at, &mut rng).is_none());
     }
 
     #[test]

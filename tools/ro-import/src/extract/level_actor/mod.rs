@@ -82,6 +82,9 @@ const PACKAGE_PREFIX: &str = "RiseOnline/Content/";
 const LEVEL_EXTENSION: &str = ".umap";
 /// The outer class of a top-level actor.
 const LEVEL_CLASS: &str = "Level";
+/// The folder of a level's World Partition cells under the level's package (`docs/tools/ro-uexport.md`
+/// section 4d): `/Game/Maps/Dorion/L_Dorion/_Generated_/<cell>`.
+const CELL_FOLDER: &str = "/_Generated_/";
 
 fn run(ctx: &mut ExtractContext<'_>) -> Result<(), ImportError> {
     let part = part_of(ctx)?;
@@ -119,6 +122,40 @@ fn part_of(ctx: &ExtractContext<'_>) -> Result<&'static Part, ImportError> {
         .iter()
         .find(|p| p.name == name)
         .ok_or_else(|| ctx.fail(format!("unknown part `{name}`")))
+}
+
+/// Where an export is stored, by its `package` (export v7).
+enum Stored {
+    /// An export before v7 names no package; its builds have no cells.
+    Unnamed,
+    /// The level's own package.
+    Level,
+    /// A World Partition cell of the level, by its name under `<level>/_Generated_/`.
+    Cell(String),
+}
+
+/// Where the export `node` of `level` is stored. A package that is neither the level nor one of its
+/// cells is an error: an export of a level line is stored in the level or in one of its cells.
+fn cell_of(node: &Node, level: &str) -> Result<Stored, ImportError> {
+    let Some(field) = node.get("package")? else {
+        return Ok(Stored::Unnamed);
+    };
+    let Scalar::Text(package) = field.scalar()? else {
+        return Err(field.error("expected a string"));
+    };
+    if package == level {
+        return Ok(Stored::Level);
+    }
+    package
+        .strip_prefix(level)
+        .and_then(|rest| rest.strip_prefix(CELL_FOLDER))
+        .filter(|cell| !cell.is_empty() && !cell.contains('/'))
+        .map(|cell| Stored::Cell(cell.to_owned()))
+        .ok_or_else(|| {
+            field.error(format!(
+                "`{package}` is neither the level `{level}` nor one of its cells"
+            ))
+        })
 }
 
 /// The export metadata no part reads.
@@ -161,6 +198,9 @@ pub(super) struct Export<'a> {
     pub node: &'a Node,
     /// The `properties` object.
     pub properties: &'a Node,
+    /// The World Partition cell of the level the export is stored in (`package` of export v7, K297);
+    /// `None` in the level's own package and in an export before v7, whose builds have no cells.
+    pub cell: Option<String>,
     /// Position in [`Level::exports`] of the top-level actor this export belongs to.
     top: usize,
 }
@@ -208,7 +248,19 @@ impl<'a> Level<'a> {
                 int("outerIndex")?,
                 text("outerClass")? == LEVEL_CLASS,
                 node,
+                cell_of(node, &path)?,
             ));
+        }
+        // Export v7 names the package of every export, an older export of none.
+        let named = heads
+            .iter()
+            .filter(|head| !matches!(head.6, Stored::Unnamed))
+            .count();
+        if named != 0 && named != heads.len() {
+            return Err(line.error(format!(
+                "{named} of {} exports name their package: an export names all or none",
+                heads.len()
+            )));
         }
         let mut by_index = HashMap::new();
         for (position, head) in heads.iter().enumerate() {
@@ -219,7 +271,7 @@ impl<'a> Level<'a> {
             }
         }
         let mut exports = Vec::with_capacity(heads.len());
-        for (position, (index, class, name, _, _, node)) in heads.iter().enumerate() {
+        for (position, (index, class, name, _, _, node, package)) in heads.iter().enumerate() {
             // follow the outers up to the actor whose outer is the level
             let mut top = position;
             let mut steps = 0;
@@ -240,6 +292,10 @@ impl<'a> Level<'a> {
                 name: name.clone(),
                 node,
                 properties: node.field("properties")?,
+                cell: match package {
+                    Stored::Cell(cell) => Some(cell.clone()),
+                    Stored::Unnamed | Stored::Level => None,
+                },
                 top,
             });
         }

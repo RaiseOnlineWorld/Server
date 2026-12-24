@@ -15,8 +15,8 @@ use ro_util::ItemId;
 use super::super::{Instance, InstancePlayer};
 use super::{LootRpc, OrphanPickUp};
 use crate::effect::Effect;
-use crate::item::inbound::PROTECTED_TEXT;
-use crate::item::{ItemCall, ItemTxnFailure, SlotRef, TxnError, TxnId, TxnNotice};
+use crate::item::{ItemCall, ItemTxnFailure, SlotRef, TxnId, TxnNotice};
+use crate::loot::chest::ChestResult;
 use crate::loot::container::LootClaim;
 use crate::loot::pickup::{self, LootRefusal};
 use crate::loot::{LootBoxId, MAX_DROP_ENTRIES};
@@ -37,7 +37,7 @@ impl Instance {
             LootRpc::TryToLootBox(target) => self.open_loot_box(id, &target),
             LootRpc::LootItem(slot) => self.take_loot(id, slot),
             LootRpc::OpenChest { npc, item, slot } => {
-                self.open_chest(id, &npc, item, slot);
+                self.open_chest(id, &npc, item, slot, true);
                 Ok(())
             }
             LootRpc::MagicLoot(target) => self.magic_loot(id, &target),
@@ -276,19 +276,35 @@ impl Instance {
         }
     }
 
-    /// The chest request: the NPC gate when it names one, then one Exchange of the chest for its
-    /// rewards; its answer is not sent (`Client_ExchangeItemRunResult`'s codes are open). The roll's
-    /// seed is drawn from the instance's RNG only once the room of the largest reward set is there
-    /// ([`chest::open`]), so a refused opening draws nothing.
+    /// The chest request: the NPC gate when it names one, then one Exchange of the chest for the one lot
+    /// it gives (K294). The roll's seed is drawn from the instance's RNG only once the room of the largest
+    /// reward set is there ([`chest::opening`]), so a refused opening draws nothing.
+    ///
+    /// `wheel`: the request is `Server_ExchangeItemRun`, whose client wheel waits for
+    /// `Client_ExchangeItemRunResult` without a timeout (`docs/phase-4/re-fortune-teller-exchange.md`):
+    /// every refusal is answered with its [`chest::ChestResult`] (the client shows its own text), a commit
+    /// with the won lot ([`TxnNotice::ChestOpened`]). A right-click over c2s 0x29 (K287 (1)) opened no
+    /// wheel: its refusal is a chat line instead. The rule that a full bag refuses even when the chest is the last piece of its
+    /// stack (its slot frees only by the opening) is kept: whether the official server counts that slot is
+    /// unknown.
     pub(in crate::instance) fn open_chest(
         &mut self,
         id: PlayerId,
         npc: &ObjectRef,
         item: i32,
         slot: u8,
+        wheel: bool,
     ) {
+        let chest_item = ItemId(item);
         let Some(at) = SlotRef::new(crate::item::Container::Inventory, u16::from(slot)) else {
             self.record_slot_outside(id, "chest request names a slot outside the inventory");
+            self.chest_refused(
+                id,
+                chest_item,
+                ChestResult::Mismatch,
+                chest::NOT_OPENED_TEXT,
+                wheel,
+            );
             return;
         };
         let content = Arc::clone(&self.session.content);
@@ -298,6 +314,13 @@ impl Instance {
         if placed.player.is_dead() {
             // As `TryToLootBox` and `LootItem` (review n-7).
             tracing::debug!(item, "chest request of a dead player refused");
+            self.chest_refused(
+                id,
+                chest_item,
+                ChestResult::BusyOrDead,
+                chest::NOT_OPENED_TEXT,
+                wheel,
+            );
             return;
         }
         if npc.net_guid != 0 {
@@ -310,26 +333,61 @@ impl Instance {
                 &content.mechanics,
             ) {
                 tracing::debug!(%refusal, "chest request refused at the NPC gate");
+                self.chest_refused(
+                    id,
+                    chest_item,
+                    ChestResult::BusyOrDead,
+                    chest::NOT_OPENED_TEXT,
+                    wheel,
+                );
                 return;
             }
         }
         let rng = &mut self.rng;
-        match chest::open(&placed.player, ItemId(item), at, &content, || {
-            rng.next_u32()
-        }) {
-            Ok(txn) => self.apply_effect(Effect::ItemTxnNoticed {
-                player: id,
-                txn,
-                notice: TxnNotice::Changed,
-            }),
+        match chest::opening(&placed.player, chest_item, at, &content, || rng.next_u32()) {
+            Ok(opening) => {
+                let notice = if wheel {
+                    TxnNotice::ChestOpened {
+                        chest: chest_item,
+                        won: opening.won,
+                    }
+                } else {
+                    TxnNotice::Changed
+                };
+                self.apply_effect(Effect::ItemTxnNoticed {
+                    player: id,
+                    txn: opening.txn,
+                    notice,
+                });
+            }
             Err(error) => {
                 tracing::debug!(%error, item, "chest request refused");
-                if error == TxnError::Protected {
-                    let line = placed.player.bag_refusal(PROTECTED_TEXT);
-                    self.queue_tcp(id, TcpMessage::WriteLogFromServer(line));
-                }
+                let result = ChestResult::of_refusal(error);
+                self.chest_refused(id, chest_item, result, chest::refusal_text(error), wheel);
             }
         }
+    }
+
+    /// A refused chest opening of player `id`: for the wheel its `result`, for a right-click the chat line
+    /// `text` (module documentation of [`chest`]).
+    fn chest_refused(
+        &mut self,
+        id: PlayerId,
+        chest_item: ItemId,
+        result: ChestResult,
+        text: &str,
+        wheel: bool,
+    ) {
+        if wheel {
+            let call = chest::exchange_result(result, chest_item, None);
+            self.queue_item_call(id, ItemCall::ChestResult(Box::new(call)));
+            return;
+        }
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let line = placed.player.bag_refusal(text);
+        self.queue_tcp(id, TcpMessage::WriteLogFromServer(line));
     }
 }
 

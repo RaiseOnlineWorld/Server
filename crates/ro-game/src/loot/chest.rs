@@ -4,13 +4,15 @@
 //! piece of the chest and creates the rewards its `content.exchange_reward` lots give (K55, K56).
 //! Not part of the monster generator: the lot chances are `exchange_reward.md`'s design (guessed).
 //!
-//! **The roll** ([`roll_lots`]): every active lot with a chance, of the player's nation and level
-//! range, and with a member when it names a group, takes part (`exchange_reward.md` 2d step 1); a
-//! chest with none is refused and kept (step 2, [`TxnError::NoCandidate`]). The lots with a
-//! weight give exactly one of them, chosen in proportion to the weights; each lot with a chance in
-//! basis points gives on its own roll of 1 ..= 10000. A group lot gives one member of its group,
-//! chosen in proportion to the members' weights. The draws come from a stream seeded from the
-//! instance's injected RNG (R-ARCH-8).
+//! **The roll** ([`roll_lot`], K294: "a chest always gives exactly one item"): every active lot with a
+//! chance, of the player's nation and level range, and with a member when it names a group, takes
+//! part (`exchange_reward.md` 2d step 1); a chest with none is refused and kept (step 2,
+//! [`TxnError::NoCandidate`]). Exactly one of them is given, chosen in proportion to
+//! [`ChestLot::opening_weight`]: its weight, or one equal-weight outcome for a lot with a chance in
+//! basis points (the K172 placeholder of every copied `RATE_INFO_EXCHANGE` row; each row is one outcome
+//! of the client's wheel, `docs/phase-4/re-fortune-teller-exchange.md`). A group lot gives one member
+//! of its group, chosen in proportion to the members' weights. The draws come from a stream seeded
+//! from the instance's injected RNG (R-ARCH-8).
 //!
 //! **The room first** (fix round 1 of the task review, m-9; registered): before any draw the opening
 //! checks the room of the chest's largest reward set ([`largest_rewards`]) and is refused without a
@@ -21,15 +23,20 @@
 //!
 //! **A protected chest** is refused and kept (K198 (2)); nothing is drawn, and the player is told.
 //!
-//! **What is open.** `Client_ExchangeItemRunResult(ResultCode, ExchangeItemGroup)`'s codes are not
-//! resolved, so the answer is not sent (R-PROTO-1, gap row); the inventory change goes out as the
-//! whole inventory, with a record of its own for a used-up chest (`TxnNotice::Changed`, guessed).
+//! **The answer** (`docs/phase-4/re-fortune-teller-exchange.md`): the client's wheel waits for
+//! `Client_ExchangeItemRunResult(ResultCode, ExchangeItemGroup)` without a timeout, so every request is
+//! answered ([`exchange_group`], the instance's `loot::requests`): 0 and the won lot once the opening
+//! committed, the refusal's [`ChestResult`] and an empty group on every refusal (RE8-14's codes; which
+//! refusal is which is our mapping), without a chat line: the client shows its own text. The
+//! inventory change goes out as the whole inventory, with a record of its own for a used-up chest
+//! (`TxnNotice::Changed`, guessed).
 
 use jiff::Timestamp;
-use ro_content::{
-    ChestChance, ChestLot, ChestTable, Content, DropReward, Expiration, Nation, reward_pieces,
-};
+use ro_content::{ChestLot, ChestTable, Content, DropReward, Expiration, Nation, reward_pieces};
 use ro_protocol::enums::{EGiveItemType, EItemDeleteOperationType};
+use ro_protocol::rpcs::social_system_component_c as social;
+use ro_protocol::structs::ExchangeItemGroup;
+use ro_protocol::{FString, facts};
 use ro_util::ItemId;
 
 use crate::item::protection::is_protected;
@@ -40,11 +47,49 @@ use crate::item::{
 };
 use crate::player::Player;
 use crate::random_stream::FRandomStream;
+use crate::zone::channel_info::fact_u8;
 
-/// The roll of a lot in basis points (`RandRange(1, 10000)`).
-const BASIS_POINTS_MIN: i32 = 1;
-/// Its upper bound: a chance of 10000 always gives.
-const BASIS_POINTS_MAX: i32 = 10_000;
+/// The outcome of a chest opening as `Client_ExchangeItemRunResult.ResultCode` tells it: the four texts of
+/// the client's `WBP_ExchangeItem.ExchangeResult` (RE8-14, verified from the bytecode; catalog facts
+/// `udp.exchange_item.result.*`). Which refusal of ours is which ([`ChestResult::of_refusal`]) is our own
+/// mapping (`guessed`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChestResult {
+    /// The opening was done: the slot is cleared and the reward shown.
+    Success,
+    /// The player is busy or dead.
+    BusyOrDead,
+    /// The bag is full or the weight would be passed.
+    BagFullOrWeight,
+    /// The items do not match: every other refusal.
+    Mismatch,
+}
+
+impl ChestResult {
+    /// The byte on the wire.
+    pub const fn code(self) -> u8 {
+        fact_u8(match self {
+            Self::Success => facts::UDP_EXCHANGE_ITEM_RESULT_DONE,
+            Self::BusyOrDead => facts::UDP_EXCHANGE_ITEM_RESULT_BUSY_OR_DEAD,
+            Self::BagFullOrWeight => facts::UDP_EXCHANGE_ITEM_RESULT_BAG_FULL_OR_WEIGHT,
+            Self::Mismatch => facts::UDP_EXCHANGE_ITEM_RESULT_MATERIALS_MISMATCH,
+        })
+    }
+
+    /// The result of a refusal of the opening's plan (`guessed` mapping): a full bag and the weight are
+    /// [`Self::BagFullOrWeight`], a stack a pending exchange holds is [`Self::BusyOrDead`], every other
+    /// refusal [`Self::Mismatch`].
+    pub const fn of_refusal(error: TxnError) -> Self {
+        match error {
+            TxnError::NoRoom | TxnError::Overweight => Self::BagFullOrWeight,
+            TxnError::SlotLocked(_) => Self::BusyOrDead,
+            _ => Self::Mismatch,
+        }
+    }
+}
+/// The scale of `EXCHANGE_ITEM_GROUP.Droprate` the server fills: the won lot's share of the opening
+/// in ten-thousandths (guessed; `RATE_INFO_EXCHANGE` has no column of its own).
+const DROPRATE_SCALE: u64 = 10_000;
 /// The pieces of an item lot without a count.
 const ONE_PIECE: u32 = 1;
 /// The chest piece an opening takes.
@@ -65,7 +110,7 @@ pub struct Opener {
 /// never takes part: no instance of one may be made (item.md decision 6), so its roll would refuse the
 /// whole opening after the draw. The build has one, `Exalted Ruby Axe (+1)`, in three chests.
 fn takes_part(lot: &ChestLot, content: &Content, opener: Opener) -> bool {
-    lot.can_be_given()
+    lot.opening_weight().is_some()
         && (lot.nation == Nation::All || lot.nation == opener.nation)
         && (lot.level_minimum == 0 || opener.level >= lot.level_minimum)
         && (lot.level_maximum == 0 || opener.level <= lot.level_maximum)
@@ -126,51 +171,129 @@ fn expiry(expiration: Expiration) -> Option<Timestamp> {
     }
 }
 
-/// The rewards of opening `chest` for `opener` (module documentation).
-pub fn roll_lots(
+/// The chat line of a chest the opening refused for any reason but a full bag, the weight and a
+/// protection (our own text, `guessed`). Only a right-click over c2s 0x29 gets a line: the wheel shows the
+/// client's own text of its result code.
+pub const NOT_OPENED_TEXT: &str = "The chest could not be opened.";
+
+/// The chat line of a refused right-click opening (`error`, the plan's or the room check's): the client's
+/// own texts of a full bag and of the weight (the bank's, `udp.bank.text.*`: that the chest says the same
+/// is `guessed`), the protection's line, else [`NOT_OPENED_TEXT`].
+pub fn refusal_text(error: TxnError) -> &'static str {
+    match error {
+        TxnError::NoRoom => ro_protocol::facts::UDP_BANK_TEXT_INVENTORY_FULL,
+        TxnError::Overweight => ro_protocol::facts::UDP_BANK_TEXT_TOO_HEAVY,
+        TxnError::Protected => crate::item::inbound::PROTECTED_TEXT,
+        _ => NOT_OPENED_TEXT,
+    }
+}
+
+/// `Client_ExchangeItemRunResult(result, group)` of opening `chest`: the won lot as an
+/// `EXCHANGE_ITEM_GROUP`, or a group of zeros without one (a refusal; `guessed`). `ID` is the lot's row
+/// number within the chest; the lot has no description, zone or rune, so those are empty or 0.
+pub fn exchange_result(
+    result: ChestResult,
+    chest: ItemId,
+    won: Option<&WonLot>,
+) -> social::ClientExchangeItemRunResultParams {
+    let group = match won {
+        Some(won) => {
+            let lot = &won.lot;
+            ExchangeItemGroup {
+                id: i32::from(lot.slot_number),
+                required_id: chest.0,
+                group_description: FString::new(""),
+                zone_id: 0,
+                nation: u8::from(lot.nation),
+                level_min: u8::try_from(lot.level_minimum).unwrap_or(u8::MAX),
+                level_max: u8::try_from(lot.level_maximum).unwrap_or(u8::MAX),
+                item_id: match lot.reward {
+                    DropReward::Item(item) => item.0,
+                    DropReward::Group(group) => group.0,
+                },
+                item_duration: lot.duration.unwrap_or(0),
+                item_count: lot
+                    .count
+                    .map_or(0, |count| i32::try_from(count).unwrap_or(i32::MAX)),
+                ruin_type: 0,
+                item_flag: u8::from(lot.item_flag),
+                item_expiration: match lot.expiration {
+                    Some(Expiration::Minutes(value) | Expiration::UnixSeconds(value)) => {
+                        i32::try_from(value).unwrap_or(i32::MAX)
+                    }
+                    Some(Expiration::Never) | None => 0,
+                },
+                droprate: won.droprate,
+                status: lot.is_active,
+            }
+        }
+        None => ExchangeItemGroup {
+            id: 0,
+            required_id: chest.0,
+            group_description: FString::new(""),
+            zone_id: 0,
+            nation: 0,
+            level_min: 0,
+            level_max: 0,
+            item_id: 0,
+            item_duration: 0,
+            item_count: 0,
+            ruin_type: 0,
+            item_flag: 0,
+            item_expiration: 0,
+            droprate: 0,
+            status: false,
+        },
+    };
+    social::ClientExchangeItemRunResultParams {
+        result_code: Some(result.code()),
+        exchange_item_group: Some(group),
+    }
+}
+
+/// The lot an opening gives, with its share.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WonLot {
+    /// The lot.
+    pub lot: ChestLot,
+    /// Its share of the opening in ten-thousandths (`EXCHANGE_ITEM_GROUP.Droprate`, guessed scale).
+    pub droprate: i32,
+}
+
+/// The one lot opening `chest` gives `opener` and the item it makes (module documentation, K294);
+/// `None` when no lot takes part, or a group lot's member is missing.
+pub fn roll_lot(
     chest: ItemId,
     content: &Content,
     opener: Opener,
     stream: &mut FRandomStream,
-) -> Vec<NewItem> {
+) -> Option<(WonLot, NewItem)> {
     let table = &content.chests;
-    let Some(lots) = table.lots(chest) else {
-        return Vec::new();
+    let lots: Vec<(&ChestLot, u32)> = table
+        .lots(chest)?
+        .iter()
+        .filter(|l| takes_part(l, content, opener))
+        .filter_map(|l| Some((l, l.opening_weight()?)))
+        .collect();
+    let weights: Vec<u32> = lots.iter().map(|(_, w)| *w).collect();
+    let (lot, weight) = lots.get(weighted(&weights, stream)?)?;
+    let item = reward(lot, table, stream)?;
+    let total: u64 = weights.iter().map(|w| u64::from(*w)).sum();
+    let share = u64::from(*weight)
+        .saturating_mul(DROPRATE_SCALE)
+        .checked_div(total)
+        .unwrap_or(0);
+    let won = WonLot {
+        lot: (*lot).clone(),
+        droprate: i32::try_from(share).unwrap_or(i32::MAX),
     };
-    let mut rewards = Vec::new();
-    let weighted_lots: Vec<&ChestLot> = lots
-        .iter()
-        .filter(|l| {
-            takes_part(l, content, opener) && matches!(l.chance, Some(ChestChance::Weight(_)))
-        })
-        .collect();
-    let weights: Vec<u32> = weighted_lots
-        .iter()
-        .filter_map(|l| match l.chance {
-            Some(ChestChance::Weight(w)) => Some(w),
-            _ => None,
-        })
-        .collect();
-    if let Some(lot) = weighted(&weights, stream).and_then(|i| weighted_lots.get(i))
-        && let Some(item) = reward(lot, table, stream)
-    {
-        rewards.push(item);
-    }
-    for lot in lots.iter().filter(|l| takes_part(l, content, opener)) {
-        if let Some(ChestChance::BasisPoints(bp)) = lot.chance
-            && stream.rand_range(BASIS_POINTS_MIN, BASIS_POINTS_MAX) <= i32::from(bp)
-            && let Some(item) = reward(lot, table, stream)
-        {
-            rewards.push(item);
-        }
-    }
-    rewards
+    Some((won, item))
 }
 
 /// The room the largest reward set of a chest can take: a reward fills the stacks of its kind and
 /// takes at most one new inventory slot (`item::planner`), so a set needs at most one free slot per
-/// choice that can give (the weighted pick, and each lot with a chance in basis points above 0)
-/// and at most the heaviest candidate's weight per choice.
+/// choice that can give and at most the heaviest candidate's weight per choice; since K294 an
+/// opening is one choice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct RewardRoom {
     /// Free inventory slots.
@@ -207,33 +330,25 @@ fn heaviest(candidates: &[(ItemId, u32)], content: &Content) -> u32 {
         .unwrap_or(0)
 }
 
-/// The room the largest reward set of opening `chest` can take for `opener` ([`RewardRoom`]).
+/// The room the largest reward set of opening `chest` can take for `opener` ([`RewardRoom`]): one
+/// choice (K294), so one free slot and its heaviest candidate.
 pub fn largest_rewards(chest: ItemId, content: &Content, opener: Opener) -> RewardRoom {
     let table = &content.chests;
     let Some(lots) = table.lots(chest) else {
         return RewardRoom::default();
     };
-    let mut room = RewardRoom::default();
-    let weighted: Vec<(ItemId, u32)> = lots
+    let candidates: Vec<(ItemId, u32)> = lots
         .iter()
-        .filter(|l| {
-            takes_part(l, content, opener) && matches!(l.chance, Some(ChestChance::Weight(_)))
-        })
+        .filter(|l| takes_part(l, content, opener))
         .flat_map(|l| candidates(l, table))
         .collect();
-    if !weighted.is_empty() {
-        room.slots = room.slots.saturating_add(1);
-        room.weight = room.weight.saturating_add(heaviest(&weighted, content));
+    if candidates.is_empty() {
+        return RewardRoom::default();
     }
-    for lot in lots.iter().filter(|l| takes_part(l, content, opener)) {
-        if matches!(lot.chance, Some(ChestChance::BasisPoints(bp)) if bp > 0) {
-            room.slots = room.slots.saturating_add(1);
-            room.weight = room
-                .weight
-                .saturating_add(heaviest(&candidates(lot, table), content));
-        }
+    RewardRoom {
+        slots: 1,
+        weight: heaviest(&candidates, content),
     }
-    room
 }
 
 /// Whether `player` has the room of `need`: the free inventory slots, and the weight carried plus
@@ -275,6 +390,30 @@ pub fn open(
     content: &Content,
     seed: impl FnOnce() -> u32,
 ) -> Result<ItemTxn, TxnError> {
+    opening(player, chest, slot, content, seed).map(|o| o.txn)
+}
+
+/// A chest opening ready to start: its Exchange and the lot it gives (`None`: a lot took part but its
+/// group gave nothing; the chest is consumed alone).
+#[derive(Debug, Clone)]
+pub struct ChestOpening {
+    /// The Exchange.
+    pub txn: ItemTxn,
+    /// The lot it gives.
+    pub won: Option<WonLot>,
+}
+
+/// [`open`] with the lot it gives, for `Client_ExchangeItemRunResult`.
+///
+/// # Errors
+/// As [`open`].
+pub fn opening(
+    player: &Player,
+    chest: ItemId,
+    slot: SlotRef,
+    content: &Content,
+    seed: impl FnOnce() -> u32,
+) -> Result<ChestOpening, TxnError> {
     let held = player
         .inventory
         .get(slot)
@@ -299,7 +438,9 @@ pub fn open(
     }
     check_room(player, largest_rewards(chest, content, opener), content)?;
     let mut stream = FRandomStream::with_seed(seed());
-    let mut rewards = roll_lots(chest, content, opener, &mut stream);
+    let rolled = roll_lot(chest, content, opener, &mut stream);
+    let won = rolled.as_ref().map(|(won, _)| won.clone());
+    let mut rewards: Vec<NewItem> = rolled.into_iter().map(|(_, item)| item).collect();
     for reward in &mut rewards {
         // An item the content does not hold is refused by the plan.
         if let Some(def) = content.items.get(reward.item) {
@@ -315,7 +456,7 @@ pub fn open(
             removal: EItemDeleteOperationType::DeleteOperationItemExchange,
         }
     };
-    plan(
+    let txn = plan(
         &player.inventory,
         player.gold,
         &content.items,
@@ -334,5 +475,6 @@ pub fn open(
                 counterpart: Counterpart::None,
             }),
         },
-    )
+    )?;
+    Ok(ChestOpening { txn, won })
 }

@@ -274,37 +274,46 @@ fn upgrades() -> UpgradeRows {
     }
 }
 
+/// The rows of the tests without an anvil.
+fn without_anvil() -> ro_content::test_support::ContentBuilder {
+    let mut builder = crate::common::content_builder(crate::common::dorion()).upgrades(upgrades());
+    for def in items() {
+        let base = ItemBase {
+            item_base_id: ItemId(def.item.item_id.0 / 1000 * 1000),
+            extension_number: 0,
+        };
+        builder = builder.item_def(def).item_base(base);
+    }
+    builder
+}
+
 /// The content of the tests; `edit` may change its rows.
 pub fn content_with(
     edit: impl FnOnce(
         ro_content::test_support::ContentBuilder,
     ) -> ro_content::test_support::ContentBuilder,
 ) -> Content {
-    let mut builder = crate::common::content_builder(crate::common::dorion()).upgrades(upgrades());
-    for def in items() {
-        let base = ItemBase {
-            item_base_id: ItemId(def.item.item_id.0 / 1000 * 1000),
-            extension_number: 0,
-        };
-        builder = builder.item_def(def).item_base(base);
-    }
     // The level's anvil, where the player stands (`fixture::smith_with`).
-    edit(builder.anvil(crate::common::DORION_LEVEL, ANVIL, ANVIL_AT))
+    edit(without_anvil().anvil(crate::common::DORION_LEVEL, ANVIL, ANVIL_AT))
         .build()
         .unwrap()
 }
 
 /// The test content whose only anvil stands in the level `level_path`, at [`ANVIL_AT`].
 pub fn content_with_anvil_in(level_path: &str) -> Content {
-    let mut builder = crate::common::content_builder(crate::common::dorion()).upgrades(upgrades());
-    for def in items() {
-        let base = ItemBase {
-            item_base_id: ItemId(def.item.item_id.0 / 1000 * 1000),
-            extension_number: 0,
-        };
-        builder = builder.item_def(def).item_base(base);
-    }
-    builder.anvil(level_path, ANVIL, ANVIL_AT).build().unwrap()
+    without_anvil()
+        .anvil(level_path, ANVIL, ANVIL_AT)
+        .build()
+        .unwrap()
+}
+
+/// The test content whose only anvil stands at [`ANVIL_AT`] in the World Partition cell `cell` of
+/// L_Dorion, as client 17.0.0 places it (K297).
+pub fn content_with_anvil_in_cell(cell: &str) -> Content {
+    without_anvil()
+        .anvil_in_cell(crate::common::DORION_LEVEL, cell, ANVIL, ANVIL_AT)
+        .build()
+        .unwrap()
 }
 
 pub fn content() -> Content {

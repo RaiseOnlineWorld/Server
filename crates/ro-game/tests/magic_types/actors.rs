@@ -7,7 +7,7 @@
 use std::time::Duration;
 
 use glam::Vec3;
-use ro_content::{MagicId, Nation};
+use ro_content::{ActorShape, MagicId, Nation};
 use ro_game::effect::Effect;
 use ro_game::magic::type18::{
     ActorKind, PLACED_ACTOR_MAX_LIVE_PER_CASTER, PlannedActor, SKILL_ACTOR_RADIUS_UNIT_CM,
@@ -60,7 +60,10 @@ fn placed_actor_despawns_at_its_deadline_and_respects_the_live_cap() {
             effect: MagicId(rows::AURA),
             trail: false,
         },
-        radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
+        shape: ActorShape::Sphere {
+            radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
+        },
+        yaw_deg: 0.0,
     };
     t.w.apply(vec![Effect::PlaceSkillActor {
         owner: me,
@@ -114,7 +117,10 @@ fn placed_actors_take_no_id_of_the_spawned_range() {
             effect: MagicId(rows::AURA),
             trail: false,
         },
-        radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
+        shape: ActorShape::Sphere {
+            radius_cm: SKILL_ACTOR_RADIUS_UNIT_CM,
+        },
+        yaw_deg: 0.0,
     };
     for _ in 0..=SPAWNED_ID_COUNT {
         t.w.apply(vec![Effect::PlaceSkillActor {

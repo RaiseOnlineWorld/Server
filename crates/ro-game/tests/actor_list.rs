@@ -20,8 +20,8 @@ use ro_game::instance::{ActorIdRange, InstanceInput};
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_protocol::enums::{Nation, UnitType};
 use ro_protocol::tcp::{
-    ActorListRequest, ActorListRequestEntries, ActorSpawnFullList, ActorSpawnFullListEntries,
-    ActorSpawnFullListEntriesCharacter, PingKeepalive, Pong,
+    ActorListRequest, ActorListRequestEntries, ActorSpawnCompactRemoteList, ActorSpawnFullList,
+    ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter, PingKeepalive, Pong,
 };
 use ro_protocol::{TcpMessage, udp};
 use ro_util::{ClientBuild, Clock, NpcId, ZoneId};
@@ -173,6 +173,22 @@ fn list(msg: TcpMessage) -> ActorSpawnFullList {
     }
 }
 
+/// The entries of an s2c 0x03/0x05 list, or `None` for the empty 0x03/0x06 that follows it (counted
+/// in `identity_lists`); any other message fails.
+fn full_entries(
+    msg: TcpMessage,
+    identity_lists: &mut usize,
+) -> Option<Vec<ActorSpawnFullListEntries>> {
+    match msg {
+        TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList { entries }) => {
+            assert!(entries.is_empty(), "no player is named");
+            *identity_lists += 1;
+            None
+        }
+        other => Some(list(other).entries),
+    }
+}
+
 /// The entry of a seeded level NPC: the form of every captured NPC entry (facts `tcp.actor.npc_*`)
 /// with the seed's values.
 fn npc_entry(actor_id: u64, mana: u32) -> ActorSpawnFullListEntries {
@@ -222,7 +238,15 @@ async fn level_npcs_are_answered_in_request_order() {
         ],
         "one entry per requested seeded NPC, repeats answered again"
     );
-    // Nothing else: the next message is the ping's answer.
+    // Then its 0x03/0x06, empty (no player is named), as after every official answer without a
+    // player (452 of 452 in `phase3-official-20261212-173003`); nothing else: the next message is the
+    // ping's answer.
+    assert_eq!(
+        zone.tcp.recv().await,
+        TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList {
+            entries: Vec::new(),
+        })
+    );
     tick(&mut zone, vec![keepalive(7)]);
     assert_eq!(
         zone.tcp.recv().await,
@@ -278,16 +302,26 @@ async fn the_entries_of_one_tick_are_bounded() {
     tick(&mut zone, (0..7).map(|_| request(&ten)).collect());
     // The answers each within the long wait (a compressed list is written off the async worker,
     // `spawn_blocking`); then the drain proves that nothing more comes.
-    let mut answered = 0;
+    // Each answer is followed by its empty 0x03/0x06.
+    let (mut answered, mut answers, mut identity_lists) = (0, 0, 0);
     while answered < ENTRIES_PER_TICK {
-        let entries = list(zone.tcp.recv().await).entries;
+        let Some(entries) = full_entries(zone.tcp.recv().await, &mut identity_lists) else {
+            continue;
+        };
         assert!(entries.iter().all(|e| *e == npc_entry(ALTHEA_ID, 2000)));
+        answers += 1;
         answered += entries.len();
     }
     for msg in zone.tcp.drain().await {
-        answered += list(msg).entries.len();
+        if let Some(entries) = full_entries(msg, &mut identity_lists) {
+            answers += 1;
+            answered += entries.len();
+        }
     }
     assert_eq!(answered, ENTRIES_PER_TICK);
+    // Six answers of ten entries and one cut to the bound's rest, every one with its 0x03/0x06.
+    assert_eq!(answers, ENTRIES_PER_TICK.div_ceil(ten.len()));
+    assert_eq!(identity_lists, answers);
     // The next tick answers again.
     tick(&mut zone, vec![request(&ten)]);
     assert_eq!(list(zone.tcp.recv().await).entries.len(), ten.len());

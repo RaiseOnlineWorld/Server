@@ -306,7 +306,9 @@ impl Instance {
             .zones
             .definition(self.def.zone)
             .is_some_and(|zone| zone.is_blink_enabled);
-        let spot = town_spot(&points, &mut self.rng);
+        let content = std::sync::Arc::clone(&self.session.content);
+        let level = self.player_level().map(str::to_owned);
+        let spot = town_spot(&points, &content.ground, level.as_deref(), &mut self.rng);
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };

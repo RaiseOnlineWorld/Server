@@ -1,15 +1,15 @@
 # `content.map_anvil` — where the upgrade anvils stand (Phase 4 Task 26, K197)
 
-Approved 2026-12-21 (K197 (1)); proposed by Task 11b (G-P4-60), built by Task 26. Migration `migrations/content/0056_map_anvil.sql`. The server refuses an upgrade of any of the three windows (anvil, accessory, relic and Nyra) when no anvil of the player's level is within reach; the build places one, in L_Dorion, so every other level refuses (K201).
+Approved 2026-12-21 (K197 (1)); proposed by Task 11b (G-P4-60), built by Task 26. Migration `migrations/content/0056_map_anvil.sql`; the column `cell` approved 2026-12-24 (K297), migration `migrations/content/0184_map_anvil_cell.sql`. The server refuses an upgrade of any of the three windows (anvil, accessory, relic and Nyra) when no anvil of the player's level is within reach; the build places one, in L_Dorion, so every other level refuses (K201).
 
 | Field | Value |
 |---|---|
 | Kind | imported |
 | Task group | 14j (placed level actors, beside `map_replicated_actor`) |
 | Table status | verified |
-| Approval | 2026-12-21 (K197), recorded in `docs/data/tables/_approvals.md` |
-| Extractor | `level_actor`, part `anvil` (`tools/ro-import/src/extract/level_actor/anvil.rs`): the classes `Bp_Anvil_C` and `DorionAnvil_C`; root location as `map_replicated_actor` (its section 2c); the rotation is read and not stored; every other property is dropped with one reason |
-| Rows | **1** in the 65 levels of build 2026-12-04 (level export v6, section 1c) |
+| Approval | 2026-12-21 (K197), `cell` 2026-12-24 (K297), recorded in `docs/data/tables/_approvals.md` |
+| Extractor | `level_actor`, part `anvil` (`tools/ro-import/src/extract/level_actor/anvil.rs`): the classes `Bp_Anvil_C` and `DorionAnvil_C`; root location as `map_replicated_actor` (its section 2c); the rotation is read and not stored; the cell from the export's `package` (export v7); every other property is dropped with one reason |
+| Rows | **1** in the 65 levels of build 2026-12-04 (level export v6, section 1c); **1** in build 2026-12-17 (export v7), in a cell of L_Dorion |
 
 ## 1. Sources
 
@@ -20,6 +20,8 @@ Approved 2026-12-21 (K197 (1)); proposed by Task 11b (G-P4-60), built by Task 26
 | Level export | `data/levels/level-actors.jsonl` (`ro-uexport` levels, build 2026-12-04, export **v6** of 2026-12-21, which maps `Bp_Anvil_C` and its Blueprint subclasses; snapshot origin `uexport`) | every placed anvil: name, class chain, root transform | verified |
 | Blueprint | `MMO/Blueprints/AnvilActor/Bp_Anvil` (cooked bytecode) | the client's rule: selecting and using the anvil is refused above **1500 cm** (3D distance of the two actors, `VSize`), and while the player trades or runs a stall | verified |
 | Capture | `phase3-anvil-20261212-203244`, frames 13865, 14080, 14233, 14428 | `ShowAnvilFx` names `DorionAnvil_2` in L_Dorion: the actor of the level | observed |
+| Level export v7 (K297) | `data/levels/level-actors.jsonl` of build 2026-12-17, `package` of every export (`docs/tools/ro-uexport.md` section 4d) | the package the anvil is stored in: client 17.0.0 cooks L_Dorion as a World Partition level and puts `DorionAnvil_2` into a cell, `/Game/Maps/Dorion/L_Dorion/_Generated_/<cell>` | verified |
+| Client 17.0.0 | `ServerUpdateLevelVisibility` of the trial server's wire log, 2026-12-23 | the client streams Dorion's cells under these package names | observed |
 
 ### 1b. Inspiration (HDKO, K40)
 
@@ -85,6 +87,7 @@ Against the task's four candidates:
 | `location_x` | `Location.X` | double precision | world location X of the root component, cm | — | — | no | verified | |
 | `location_y` | `Location.Y` | double precision | world location Y, cm | — | — | no | verified | |
 | `location_z` | `Location.Z` | double precision | world location Z, cm | — | — | no | verified | |
+| `cell` | `Cell` | text | the World Partition cell the anvil is stored in: its name under `<level_path>/_Generated_/`; NULL in the level's own package | — | — | yes | verified | the `package` of export v7 (K297). Build 2026-12-04 has no cells: NULL. The server names a cell's anvil under the cell's persistent level (section 4, decision 7) |
 
 ### 2a. Guessed columns
 
@@ -114,17 +117,19 @@ none. The reach is the catalog fact `udp.upgrade.anvil_range_cm` (1500, verified
 | 4 | **A level without an anvil refuses every upgrade** (K201, 2026-12-21; K197 (1)). The build places one anvil (1c to 1e), so upgrades happen at Dorion's anvil alone; K197 (4)'s switch-off for levels without an anvil (Task 26's first version) is gone | the client opens the window only from a placed anvil (1d) | K201 |
 | 5 | A refusal answers `UpgradeNoMatch` (code 4), registered as guessed; a preview out of reach is refused too | the client never sends such a request, so the answer is ours | `docs/phase-3/guessed-values.md` |
 | 6 | `ShowAnvilFx` names only anvils of the table; the server gives an anvil its static NetGUID on first use | a client cannot make the server name invented actors | `ro_game::zone::anvils` |
+| 7 | **An anvil in a cell** (K297): the server names it by the cell's path, `<level_path>/_Generated_/<cell>`, the level's world, `PersistentLevel`, the actor, in `ShowAnvilFx` too; the upgrade request counts it only under that cell, never under another cell or the level's own persistent level. The wire form is **guessed** until an official 17.0.0 anvil upgrade is recorded (`docs/phase-3/guessed-values.md`) | the anvil exists on the client only under its cell; the 17.0.0 client names cell actors by the cell's path (play test 2026-12-23) | K297 |
 
 ## 5. Open questions
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | Where do players of Lunaskar, Protean and the other levels upgrade on the official server? No level but Dorion places an anvil | nothing: **decided by K201** (2026-12-21): upgrades only at Dorion's anvil, every other level refuses | **Resolved (section 1e).** A placed actor of `Bp_Anvil_C` lineage is the only opener (1d), and the exhaustive static search of the 2026-12-04 build finds none anywhere in Lunaskar/Protean — not embedded, external, level-instance, child-actor, or streamed-sublevel. The v6 export is complete (1 anvil, Dorion). The only remaining unknown is whether the **official server** opens upgrades there by a server-only rule; that needs a live official-client check, out of scope. |
+| 2 | Does the official 17.0.0 server name the anvil by its cell's path in `ShowAnvilFx`, as decision 7 does? | nothing; the effect may not show if not | an official 17.0.0 anvil upgrade in Dorion, recorded |
 
 ## 6. Verification
 
 - **Parity and source:** `tools/ro-import/tests/group_14j.rs` imports the real export: 1 row with difference 0, and the rows equal every actor of the export whose class chain holds `Bp_Anvil_C`.
 - **Sample row:** `L_Dorion` / `DorionAnvil_2` at its location; its name equals the one in the capture.
 - **Mapping vs migration:** columns, types, nullability and `Rise:` comments equal `information_schema`; the primary key.
-- **Part on hand-written lines:** `tools/ro-import/tests/replicated_actor.rs` (both classes, nothing else read).
+- **Part on hand-written lines:** `tools/ro-import/tests/replicated_actor.rs` (both classes, nothing else read; the cell of a v7 export, the level's own package, an export before v7, and the refusals).
 - **The check:** `crates/ro-game/tests/upgrade/reach.rs`.

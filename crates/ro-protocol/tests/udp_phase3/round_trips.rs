@@ -37,6 +37,23 @@ fn every_phase_three_rpc_parameter_block_round_trips() {
 /// The RPCs Tasks 24 (G-P3-72), 26, 27 (G-P3-100, 101) and 32 and the final review (K171 (5))
 /// moved to phase 8 keep their codec: each round trips, every shorter prefix is refused, and each
 /// is a phase 8 row.
+// covers: rpc:SocialSystemComponent_C.Client_GMAddAttackDamageEvent rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass
+// covers: rpc:SocialSystemComponent_C.Server_GmGiveRewardEx rpc:SocialSystemComponent_C.Server_UpdateForceAttackDamageGMEvent
+// covers: rpc:SocialSystemComponent_C.SetTargetAttackRateDeffence rpc:SocialSystemComponent_C.SetTargetResistances
+// covers: rpc:CharacterHelperComponent_C.TownForce rpc:ModularPlayerCharacter_C.MoveItemFailed
+// covers: rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep rpc:ModularPlayerCharacter_C.ClinetDeatNotice
+// covers: rpc:MMOPlayerController_C.ServerPlayerAnFx rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer
+// covers: rpc:ModularPlayerCharacter_C.Multi_PlayMontage rpc:ModularPlayerCharacter_C.multiCastRunMontage
+// covers: rpc:ModularPlayerCharacter_C.serverRunMontage rpc:SocialSystemComponent_C.Client_GetTargetAttackRateDeffence
+// covers: rpc:SocialSystemComponent_C.Client_GetTargetResistances rpc:SocialSystemComponent_C.GetTargetAttackRateDeffence
+// covers: rpc:SocialSystemComponent_C.GetTargetResistances rpc:MMOPlayerState_C.ClinetSendPlayerLevel
+// covers: rpc:ModularPlayerCharacter_C.SendMyInfo rpc:ModularPlayerCharacter_C.SendSkillPoint
+// covers: rpc:MMOPlayerController_C.ItemBoxRec rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd
+// covers: rpc:ModularPlayerCharacter_C.LootItemSpecial rpc:ModularPlayerCharacter_C.TryToLootBoxSpecialbox
+// covers: rpc:NPC_C.MultiCastAlanEmiter rpc:NPC_C.MultiCastAlanNiagra
+// covers: rpc:NPC_C.Multi_PlayMontage rpc:NPC_C.Multi_PlaySound
+// covers: rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult rpc:SocialSystemComponent_C.ReloadMagicClinet
+// covers: rpc:SocialSystemComponent_C.Server_RecastSavedMagic rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic
 #[test]
 fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
     let mut checked = 0;
@@ -56,9 +73,9 @@ fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
         checked += 1;
     }
     // Vacuum guard: the nine rows of Task 24, the four of Task 26, the three of Task 27, the six
-    // of Task 32 and the fourteen of the final review (K171 (5)), less `AIFlyAtack` (Phase 4 Task 38c) and `TyLooatMagic` (Phase 4
-    // Task 31 took it back to phase 4).
-    assert_eq!(checked, 34);
+    // of Task 32 and the fourteen of the final review (K171 (5)), less `AIFlyAtack` (Phase 4 Task 38c), `TyLooatMagic` (Phase 4
+    // Task 31 took it back to phase 4) and `Client_ExchangeItemRunResult` (the play-test fix of 2026-12-23 took it back).
+    assert_eq!(checked, 33);
 }
 
 /// The bag rows the final review moved to their owning phase 4 keep their codec (K171 (5),
@@ -195,6 +212,8 @@ fn the_premium_rows_round_trip() {
 /// sends it, Phase 4 Task 28), and Task 30's `LootNotificationMultiCast` (G-P3-121: it carries the looter's name and
 /// had 0 calls at the looted boxes of the official session; its audience is unknown).
 /// Each round trips, every shorter prefix is refused, and each is a row of its phase.
+// covers: rpc:ModularPlayerCharacter_C.Client_ResetPointCallback rpc:ModularPlayerCharacter_C.SendClientActionPointsChange
+// covers: rpc:ModularPlayerCharacter_C.LootNotificationMultiCast
 #[test]
 fn the_rows_moved_out_of_phase_three_keep_their_codec() {
     let cases = [

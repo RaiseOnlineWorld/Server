@@ -227,6 +227,7 @@ Waits for a network recording of the official game (passive, `.superpowers/sdd/p
 | P9-192 | 8 | G-P4-190: Attacking and casting while mounted: the server has no rule, so a rider strikes and casts as on foot | strike and cast from a mount on the official server | `docs/phase-1/gap-list.md` G-P4-190 |
 | P9-193 | 8 | G-P4-196: When does a death tell the client the end of a buff with s2c 0x11? Two official deaths differ. 2026-12-12 (build 2026-12-04, Priest of level 82, no premium) | an official death with a skill buff and a scroll buff running at once | `docs/phase-1/gap-list.md` G-P4-196 |
 | P9-194 | 8 | G-P4-197: `TownForce` was sent once: `CharacterHelperComponent_C.TownForce` (c2s, no parameters) came from the client at the moment its player died while the assistant ran | a second official death with the assistant on, and one without | `docs/phase-1/gap-list.md` G-P4-197 |
+| P9-296 | 4 | Answered in `docs/phase-8/re-combat-records.md` RE8-14 (0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials; re-traced 2026-12-24). The `ResultCode` of `Client_ExchangeItemRunResult` for a full bag (and the other refusals): the server sends 1 for every refusal (guessed); any non-zero code stops the Fortune Teller's wheel | a capture of a chest opening refused with a full bag, or a read of `WBP_ExchangeItem`'s graph | `docs/phase-4/re-fortune-teller-exchange.md` |
 
 ## Questions to the user
 
@@ -234,47 +235,47 @@ A decision only the user can give; asked through AskUserQuestion (K43) in batche
 
 | Id | Phase | Item | What settles it | Source |
 |---|---|---|---|---|
-| P9-195 | 5 | P5-U8: rune fees from the client's table (1 million for a Common item) or the official list (2 million) | the user; recommended: client | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` A |
-| P9-196 | 5 | P5-U7: a quest item from a gathering node: always one, or by a chance | the user; recommended: always one | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` A |
-| P9-197 | 6 | P6-U7: the same channel when there is room: party then clan / party only / neither | the user; recommended: party then clan | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` C |
-| P9-198 | 7 | P7-U1: calendar events: when they are switched on (after each live test / all at once / GM only), and whose hours where the client and the official page differ | the user; recommended: after each live test, the client's hours | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` section 14.5 |
-| P9-199 | 7 | P7-U15 and P7-U5: stakes of party, clan and duel fights (needs `game.event_stake`; T14b, T19) | the user and a source; no current official text names stakes | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` sections 14.1 T14b, T19; `docs/research/local/phase-7-web/pvp-rooms-minigames.md` point 2 |
-| P9-200 | 7 | P7-U4: the fewest players of a team (built: 2, `EventMinimumTeamSize`; 8 at most) | confirm | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` section 9; `.superpowers/sdd/ahead/p7-pure1-report.md` U-2 |
-| P9-201 | 7 | P7-U16: dates of the New Year event (15 December to 5 January / other / GM only) | the user | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D |
-| P9-202 | 7 | Will two game servers ever share one database? (then the run tables need a server number first) | the user; recommended: not until a second server is planned | `.superpowers/sdd/ahead/p7-t4a-report.md` U-1 |
-| P9-203 | 7 | May the four skill book bosses of Death Valley appear on channels 1 and 2 only (official PN 9.0.4)? | the user; recommended: yes | `.superpowers/sdd/ahead/p7-t8-report.md` U-1 |
-| P9-204 | 7 | One book boss's respawn in the level data does not fit the official "every 4 minutes" | the user, or a recording of the boss points | `.superpowers/sdd/ahead/p7-t8-report.md` U-2 |
-| P9-205 | 7 | A war that was due while the server was down: hold it after a short outage (with a new 10-minute registration)? | the user; recommended: yes | `.superpowers/sdd/ahead/p7-pure1-report.md` U-1 |
-| P9-206 | 7 | Hunting race: does hunting with the ROW Assistant count? May its prize scrolls be traded? | the user; recommended: yes / no | `.superpowers/sdd/ahead/p7-pure2-report.md` U-3, U-4 |
-| P9-207 | 7 | Castle: the tax gold not yet withdrawn when the owner changes (stays for the new owner / deleted / to the old owner) | the user; recommended: stays | `.superpowers/sdd/ahead/p7-misc-report.md` U-1 |
-| P9-208 | 7 | Death match: does a player without a single kill get the prize of a place when fewer than ten fought? | the user; recommended: at least one kill | `.superpowers/sdd/ahead/p7-misc-report.md` U-3 |
-| P9-209 | 7 | Bonus events: does an experience event raise quest rewards too? Is an own drop event wanted? | the user; recommended: no / not now | `.superpowers/sdd/ahead/p7-t24-t26-report.md` U-1, U-2 |
-| P9-210 | 7 | May a character that changes class, nation or gender keep a king's title whose condition it no longer meets? | the user; recommended: no | `.superpowers/sdd/ahead/p7-t24-t26-report.md` U-3 |
-| P9-211 | 7 | Daily sign-in: the pets and mounts of the reward list | the user | `.superpowers/sdd/ahead/p7-main-report.md` sections 9, 14.1 T27; `.superpowers/sdd/ahead/p7-t27-report.md` |
-| P9-212 | 7 | Duel: does a duel shield the two from real enemies? | the user | `.superpowers/sdd/ahead/p7-main-report.md` section 9; `.superpowers/sdd/ahead/p7-duel-anger-report.md` |
+| P9-195 | 5 | P5-U8: rune fees from the client's table (1 million for a Common item) or the official list (2 million) | answered by K298 (1) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` A |
+| P9-196 | 5 | P5-U7: a quest item from a gathering node: always one, or by a chance | answered by K298 (2) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` A |
+| P9-197 | 6 | P6-U7: the same channel when there is room: party then clan / party only / neither | answered by K298 (3) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` C |
+| P9-198 | 7 | P7-U1: calendar events: when they are switched on (after each live test / all at once / GM only), and whose hours where the client and the official page differ | answered by K302 (4) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` section 14.5 |
+| P9-199 | 7 | P7-U15 and P7-U5: stakes of party, clan and duel fights (needs `game.event_stake`; T14b, T19) | answered by K304 (3) (if the client supports stakes) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` sections 14.1 T14b, T19; `docs/research/local/phase-7-web/pvp-rooms-minigames.md` point 2 |
+| P9-200 | 7 | P7-U4: the fewest players of a team (built: 2, `EventMinimumTeamSize`; 8 at most) | answered by K303 (3) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D; `.superpowers/sdd/ahead/p7-main-report.md` section 9; `.superpowers/sdd/ahead/p7-pure1-report.md` U-2 |
+| P9-201 | 7 | P7-U16: dates of the New Year event (15 December to 5 January / other / GM only) | answered by K302 (4) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` D |
+| P9-202 | 7 | Will two game servers ever share one database? (then the run tables need a server number first) | answered by K298 (4) | `.superpowers/sdd/ahead/p7-t4a-report.md` U-1 |
+| P9-203 | 7 | May the four skill book bosses of Death Valley appear on channels 1 and 2 only (official PN 9.0.4)? | answered by K302 (4) | `.superpowers/sdd/ahead/p7-t8-report.md` U-1 |
+| P9-204 | 7 | One book boss's respawn in the level data does not fit the official "every 4 minutes" | answered by K302 (4) | `.superpowers/sdd/ahead/p7-t8-report.md` U-2 |
+| P9-205 | 7 | A war that was due while the server was down: hold it after a short outage (with a new 10-minute registration)? | answered by K299 (1) | `.superpowers/sdd/ahead/p7-pure1-report.md` U-1 |
+| P9-206 | 7 | Hunting race: does hunting with the ROW Assistant count? May its prize scrolls be traded? | answered by K304 (4) | `.superpowers/sdd/ahead/p7-pure2-report.md` U-3, U-4 |
+| P9-207 | 7 | Castle: the tax gold not yet withdrawn when the owner changes (stays for the new owner / deleted / to the old owner) | answered by K299 (2) | `.superpowers/sdd/ahead/p7-misc-report.md` U-1 |
+| P9-208 | 7 | Death match: does a player without a single kill get the prize of a place when fewer than ten fought? | answered by K303 (4) | `.superpowers/sdd/ahead/p7-misc-report.md` U-3 |
+| P9-209 | 7 | Bonus events: does an experience event raise quest rewards too? Is an own drop event wanted? | answered by K299 (3) | `.superpowers/sdd/ahead/p7-t24-t26-report.md` U-1, U-2 |
+| P9-210 | 7 | May a character that changes class, nation or gender keep a king's title whose condition it no longer meets? | answered by K299 (4) | `.superpowers/sdd/ahead/p7-t24-t26-report.md` U-3 |
+| P9-211 | 7 | Daily sign-in: the pets and mounts of the reward list | answered by K302 (4), K303 (2) | `.superpowers/sdd/ahead/p7-main-report.md` sections 9, 14.1 T27; `.superpowers/sdd/ahead/p7-t27-report.md` |
+| P9-212 | 7 | Duel: does a duel shield the two from real enemies? | answered by K304 (2) | `.superpowers/sdd/ahead/p7-main-report.md` section 9; `.superpowers/sdd/ahead/p7-duel-anger-report.md` |
 | P9-213 | 7 | A late player after a crash: one column for the late reward | answered by K240 (1): the table of unpaid rewards with `held_until` | `.superpowers/sdd/ahead/p7-main-report.md` sections 9, 13 |
-| P9-214 | 8 | Texts and language of the warnings before a deployment (10, 5, 1 minutes), the three outage notices, "Too many attempts" | the user | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 16 |
-| P9-215 | 8 | Account panel: a thief who changes the account password: the owner waits ten days for a reset? | the user | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 17 |
-| P9-216 | 8 | Account panel: does a changed account password also throw the character out? | the user | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 18 |
-| P9-217 | 8 | Account panel: may the history show a shortened address of each login? How long are login rows kept? | the user | `.superpowers/sdd/ahead/p8-main-report.md` section 5 questions 19, 20 |
-| P9-218 | 8 | Account panel: registration there at the opening (P8-Q11, automatic accounts); its address (domain) | the user; recommended: off at the opening, on for tests | `.superpowers/sdd/ahead/p8-main-report.md` section 5 questions 21, 22; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
-| P9-219 | 8 | The guessed values of Phase 8 (`docs/phase-8/guessed-values.md`) shown before the first measured run | the user, row by row | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 23 |
-| P9-220 | 8 | From which networks the GMs log in (`RO_GM_NETWORKS`; the rule is K234 (4)); without it nobody can be a GM on the live server | the user (the addresses stay out of the repository) | `.superpowers/sdd/ahead/p8-main-report.md` section 7 question 24 |
-| P9-221 | 8 | P8-Q6: how long a machine's hash is kept after the last login (proposed 12 months; now for ever) | the user | `.superpowers/sdd/ahead/p8-main-report.md` section 9 question 26; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
-| P9-222 | 8 | P8-Q17: announce rare drops and upgrades to everybody, from a list the user sees first | the user; recommended: yes | `.superpowers/sdd/ahead/p8-main-report.md` section 9 question 27; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
-| P9-223 | 8 | `/playerinfo`: show the other player's gold and bag if the official server fills them (now: never) | the recording of step 22, then the user | `.superpowers/sdd/ahead/p8-main-report.md` section 13 question 29 |
-| P9-224 | 8 | P8-Q16: support tickets in the game | the user; recommended: not now | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E; `.superpowers/sdd/ahead/p8-main-report.md` section 9 (T21) |
-| P9-225 | 8 | P8-Q12: the premium cafe (`PREMIUM_INFOEX`) stays inactive (G-P4-54)? | the user; recommended: inactive | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E; gap-list G-P4-54 |
-| P9-226 | 8 | P8-Q14: an official upgrade session, if Phase 4 leaves it open | the user; recommended: yes | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
-| P9-227 | 8 | G-P8-53: an index for the one read of kicks in `game.account_event` (a proposal in the table page, not approved, not written) | the user's approval | `.superpowers/sdd/ahead/p8-main-report.md` section 7 |
-| P9-228 | 4 | The guessed values of Phase 4 that K213 (3) did not cover (ground height, bags, bank, upgrade, item services, premium, cart and gifts): 47 rows listed in Turkish on 2026-12-22, unanswered | the user, row by row; they stay `guessed` until then | `docs/phase-4/closing-scan.md` section 6 (2); `.superpowers/sdd/plans/GUESSES-FOR-USER.md` |
-| P9-229 | 4 | K218: the rows the controller moved between phases were never confirmed one by one | the user | `docs/phase-4/closing-scan.md` section 6 (3); K218 |
-| P9-230 | 4 | Spider Queen's stun may come back to back (P4-C18) | the user, or the boss fight of step 18 | `docs/phase-4/closing-scan.md` section 6 (1) |
-| P9-231 | 4 | Morning questions of batch 4-C: is Invincible given only after killing a player? Are basic attacks refused during Meditate? | the user, or a recording | `.superpowers/sdd/2026-12-19-phase-4-item/progress.md` 03:10 |
+| P9-214 | 8 | Texts and language of the warnings before a deployment (10, 5, 1 minutes), the three outage notices, "Too many attempts" | answered by K300 (1) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 16 |
+| P9-215 | 8 | Account panel: a thief who changes the account password: the owner waits ten days for a reset? | answered by K300 (2) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 17 |
+| P9-216 | 8 | Account panel: does a changed account password also throw the character out? | answered by K300 (2) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 18 |
+| P9-217 | 8 | Account panel: may the history show a shortened address of each login? How long are login rows kept? | answered by K300 (3) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 questions 19, 20 |
+| P9-218 | 8 | Account panel: registration there at the opening (P8-Q11, automatic accounts); its address (domain) | answered by K300 (4) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 questions 21, 22; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
+| P9-219 | 8 | The guessed values of Phase 8 (`docs/phase-8/guessed-values.md`) shown before the first measured run | answered by K306 (2) | `.superpowers/sdd/ahead/p8-main-report.md` section 5 question 23 |
+| P9-220 | 8 | From which networks the GMs log in (`RO_GM_NETWORKS`; the rule is K234 (4)); without it nobody can be a GM on the live server | answered by K305 (1) | `.superpowers/sdd/ahead/p8-main-report.md` section 7 question 24 |
+| P9-221 | 8 | P8-Q6: how long a machine's hash is kept after the last login (proposed 12 months; now for ever) | answered by K301 (1) | `.superpowers/sdd/ahead/p8-main-report.md` section 9 question 26; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
+| P9-222 | 8 | P8-Q17: announce rare drops and upgrades to everybody, from a list the user sees first | answered by K301 (2) | `.superpowers/sdd/ahead/p8-main-report.md` section 9 question 27; `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
+| P9-223 | 8 | `/playerinfo`: show the other player's gold and bag if the official server fills them (now: never) | answered by K305 (2) | `.superpowers/sdd/ahead/p8-main-report.md` section 13 question 29 |
+| P9-224 | 8 | P8-Q16: support tickets in the game | answered by K301 (3) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E; `.superpowers/sdd/ahead/p8-main-report.md` section 9 (T21) |
+| P9-225 | 8 | P8-Q12: the premium cafe (`PREMIUM_INFOEX`) stays inactive (G-P4-54)? | answered by K301 (4) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E; gap-list G-P4-54 |
+| P9-226 | 8 | P8-Q14: an official upgrade session, if Phase 4 leaves it open | answered by K304 (5) | `.superpowers/sdd/plans/QUESTIONS-LEFT.md` E |
+| P9-227 | 8 | G-P8-53: an index for the one read of kicks in `game.account_event` (a proposal in the table page, not approved, not written) | answered by K302 (1) | `.superpowers/sdd/ahead/p8-main-report.md` section 7 |
+| P9-228 | 4 | The guessed values of Phase 4 that K213 (3) did not cover (ground height, bags, bank, upgrade, item services, premium, cart and gifts): 47 rows listed in Turkish on 2026-12-22, unanswered | answered by K306 (1) | `docs/phase-4/closing-scan.md` section 6 (2); `.superpowers/sdd/plans/GUESSES-FOR-USER.md` |
+| P9-229 | 4 | K218: the rows the controller moved between phases were never confirmed one by one | answered by K305 (3) | `docs/phase-4/closing-scan.md` section 6 (3); K218 |
+| P9-230 | 4 | Spider Queen's stun may come back to back (P4-C18) | answered by K302 (3) | `docs/phase-4/closing-scan.md` section 6 (1) |
+| P9-231 | 4 | Morning questions of batch 4-C: is Invincible given only after killing a player? Are basic attacks refused during Meditate? | answered by K302 (4); the basic attack during Meditate is refused by the client itself (CanAttack reads m_bProtectionMode, docs/phase-4/re-canattack-blind-gate.md) | `.superpowers/sdd/2026-12-19-phase-4-item/progress.md` 03:10 |
 | P9-232 | 4 | Noted "to ask later" and not found in K249 to K278: the gift date column of the shop, an economy log line, top-ups; six Otto items | the user | `.superpowers/sdd/2026-12-19-phase-4-item/progress.md` "TO ASK later" |
-| P9-233 | 8 | A rule for a flying GM's cast, if wanted (the client neither stops nor gives up a cast while it flies) | the user | gap-list G-P4-73 |
-| P9-234 | 6 | G-P6-08: Chat socket binding by address is an interim rule (K128). Production blocker for Phase 6/8: (a) zone-change race | RE (peer: `RegGuidGate` carrier) + user decision | `docs/phase-1/gap-list.md` G-P6-08 |
-| P9-235 | 8 | G-P8-16: Movement kick policy (`kick` is refused in config, K113 Q8): the policy and thresholds are chosen with the final verification | user decision | `docs/phase-1/gap-list.md` G-P8-16 |
+| P9-233 | 8 | A rule for a flying GM's cast, if wanted (the client neither stops nor gives up a cast while it flies) | answered by K304 (1) (replaces K303 (1)) | gap-list G-P4-73 |
+| P9-234 | 6 | G-P6-08: Chat socket binding by address is an interim rule (K128). Production blocker for Phase 6/8: (a) zone-change race | answered by K305 (4) | `docs/phase-1/gap-list.md` G-P6-08 |
+| P9-235 | 8 | G-P8-16: Movement kick policy (`kick` is refused in config, K113 Q8): the policy and thresholds are chosen with the final verification | answered by K302 (2) | `docs/phase-1/gap-list.md` G-P8-16 |
 | P9-236 | later | G-P3-50: The scripted turns (`npc_agree_mode`) stay inert (K140 U-1). Of the monsters the served levels spawn, three have turns | answered by K243 (1), (2): the turn columns approved; Phase 7 T13 builds them | `docs/phase-1/gap-list.md` G-P3-50 |
 | P9-237 | 4 | G-P4-53: The start template grants no premium: `content.character_new_value.premium_type` is still refused at boot (K101) | answered by K223 (1): a new account starts without a premium | `docs/phase-1/gap-list.md` G-P4-53 |
 | P9-238 | 4 | G-P4-83: The pet's actor: built, not yet seen in the game. The server sent nothing after the accepted cast | answered: the pet was seen spawning and looting in the play test of 2026-12-23 (phase-4-item ledger, 14:20) | `docs/phase-1/gap-list.md` G-P4-83 |
@@ -382,12 +383,12 @@ Open rows only; answered rows are left out.
 |---|---|---|
 | RE (static) | 76 | 12 |
 | RE (live, our own server only) | 25 | 6 |
-| Recordings needed | 74 | 1 |
+| Recordings needed | 74 | 2 |
 | Questions to the user | 40 | 5 |
 | Left out on purpose | 18 | 0 |
 | Guessed values that need a measurement | 19 | 0 |
 | Other gaps | 18 | 1 |
-| **All** | **270** | **25** |
+| **All** | **270** | **26** |
 
 ### Per kind and phase of origin
 

@@ -111,8 +111,9 @@ fn slots_are_numbered_per_monster_in_id_order_and_split_into_item_or_group() {
 }
 
 #[test]
-fn a_slot_nobody_measured_never_fires_and_a_chest_reward_keeps_the_placeholder() {
-    // K238: no copied slot starts at the 50 % of K172 any more; a chest candidate still does.
+fn a_slot_nobody_measured_never_fires_and_a_chest_reward_is_one_equal_outcome() {
+    // K238: no copied slot starts at the 50 % of K172 any more; K294: neither does a chest candidate,
+    // which is one equal-weight outcome of its chest.
     assert_eq!(UNMEASURED_DROP_RATE, 0);
     assert_eq!(PLACEHOLDER_CHANCE_BASIS_POINTS, 5_000);
     let rows = seed(&lists()).unwrap().rows;
@@ -120,14 +121,14 @@ fn a_slot_nobody_measured_never_fires_and_a_chest_reward_keeps_the_placeholder()
     assert_eq!((rows.slots.len(), rows.candidates.len()), (5, 2));
     assert!(rows.slots.iter().all(|s| s.drop_rate == Some(0)));
     for candidate in &rows.candidates {
-        // a percent candidate, never a weighted one: the table refuses both together
+        // a weighted candidate, never a percent one as well: the table refuses both together
         // (`exchange_reward_chance_or_weight_check`)
         assert_eq!(
             (
                 candidate.settings.weight,
                 candidate.settings.chance_basis_points
             ),
-            (None, Some(5_000)),
+            (Some(EQUAL_WEIGHT), None),
             "candidate {}",
             candidate.exchange_reward_id
         );
@@ -290,8 +291,8 @@ fn chest_candidates_keep_the_source_id_and_carry_attributes_only_for_items() {
             settings.chance_basis_points,
             settings.is_active
         ),
-        // no weight; the K172 placeholder chance of 5,000 basis points
-        ("", 0, 0, 0, 255, 0, 0, None, Some(5_000), true)
+        // K294: the equal weight, no chance
+        ("", 0, 0, 0, 255, 0, 0, Some(1), None, true)
     );
     assert_eq!(rows.chest_groups.len(), 1);
     assert_eq!(rows.chest_members.len(), 1);

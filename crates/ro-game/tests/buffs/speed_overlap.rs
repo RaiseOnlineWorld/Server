@@ -146,3 +146,124 @@ fn a_speed_buff_that_lost_its_speed_may_be_cast_again() {
     assert_eq!(slot(&b), SpeedSlot::Percent(150), "the speed is back");
     assert!(refuses(&b));
 }
+
+/// The real `Dash` of the Karus Bounty Hunter (`dump_ram_MAGIC` 30160181, builds 2026-12-04 and
+/// 2026-12-17): free page 1080, level 7, 15 MP, `Range` 25, `CastTime` 15 (a cast bar), `ReCastTime` 0,
+/// `Moral` 2, `SuccessRate` 100, `ItemGroup` 9; `MAGIC_TYPE4` row `BuffType` 6, `Speed` 150, 600 s.
+const DASH: i32 = 30_160_181;
+
+fn real_dash() -> (ro_content::MagicBase, Vec<ro_content::MagicEffect>) {
+    let base = crate::rows::base(
+        DASH,
+        1080,
+        7,
+        15,
+        0,
+        15.0,
+        0.0,
+        25.0,
+        ro_protocol::enums::SkillMoral::MoralFriendWithme,
+        (4, 0),
+        100,
+        9,
+    );
+    (base, vec![crate::rows::buff(DASH, 6, 150, 600)])
+}
+
+/// Audit of play row 11 (item 3): a monster's slow lands on a Bounty Hunter whose real `Dash` runs; while
+/// the slow runs the client's `Dash` is refused, and once it ended the client's `Dash` (open, 1.5 s, land)
+/// is accepted and its 150 % is back for 600 s. The re-cast rule itself is `guessed`
+/// (`docs/phase-4/guessed-values.md`, Phase 4 Task 38c).
+#[test]
+fn the_real_dash_is_cast_again_through_the_client_after_a_monsters_slow() {
+    use ro_content::MagicId;
+    use ro_game::effect::Effect;
+    use ro_game::magic::monster::{MonsterAim, MonsterCast, MonsterCastOrigin};
+    use ro_game::unit::UnitRef;
+    use ro_protocol::TcpMessage;
+
+    use crate::harness::{CASTING, EFFECTING, on_self, result_of};
+
+    const ME: i64 = 7;
+    let slow = crate::skills::skill(
+        crate::skills::row(skills::SLOW_40, 40, 5, |r| r.movement_speed_percent = 50),
+        ro_protocol::enums::SkillMoral::MoralEnemy,
+    );
+    let (dash, dash_rows) = real_dash();
+    let builder = crate::world::content(20_000)
+        .magic_def(slow.0, slow.1)
+        .magic_def(dash, dash_rows);
+    let mut w = crate::world::World::new(builder, 1);
+    let p = w.add_player(ME, 300.0);
+    {
+        let player = w.instance.player_mut(p).unwrap();
+        player.class = ro_content::PlayerClass::BountyHunter;
+        player.level = 82;
+        player.unit.max_mana = 1000;
+        player.unit.mana = 1000;
+    }
+    let me = UnitRef::Player(p);
+    let judge = |w: &crate::world::World, cast| {
+        let placed = w.instance.player(p).unwrap();
+        ro_game::magic::on_cast(&w.instance.view(), p, placed, &cast, w.start + w.elapsed())
+    };
+    let dash_through_the_client = |w: &mut crate::world::World| {
+        w.send(ME, TcpMessage::SkillCast(on_self(CASTING, DASH)));
+        w.step();
+        w.run(Duration::from_millis(1600));
+        let landing = judge(w, on_self(EFFECTING, DASH));
+        w.send(ME, TcpMessage::SkillCast(on_self(EFFECTING, DASH)));
+        w.step();
+        result_of(&landing)
+    };
+    let speed_slot = |w: &crate::world::World| w.unit(me).speed.slot;
+    let holds = |w: &crate::world::World, kind| w.unit(me).buffs.get(kind).is_some();
+
+    w.run(Duration::from_secs(1));
+    assert_eq!(
+        dash_through_the_client(&mut w),
+        Some(None),
+        "the first Dash lands"
+    );
+    assert_eq!(speed_slot(&w), SpeedSlot::Percent(150));
+
+    // The monster's turn casts the slow at the player (not an injected buff).
+    w.apply(vec![Effect::NpcTurnCast {
+        npc: w.npc,
+        cast: MonsterCast {
+            magic: MagicId(skills::SLOW_40),
+            aim: MonsterAim::Unit(me),
+            origin: MonsterCastOrigin::Turn,
+        },
+    }]);
+    w.step();
+    assert!(
+        holds(&w, BuffType::SPEED) && holds(&w, BuffType::SLOW),
+        "vacuum guard: the slow landed and Dash still runs"
+    );
+    assert_eq!(speed_slot(&w), SpeedSlot::Percent(50));
+    let refused = result_of(&judge(&w, on_self(CASTING, DASH)));
+    assert!(
+        matches!(refused, Some(Some(_))),
+        "refused while the slow runs: {refused:?}"
+    );
+
+    while holds(&w, BuffType::SLOW) {
+        w.step();
+    }
+    assert!(holds(&w, BuffType::SPEED), "vacuum guard: Dash still runs");
+    assert_eq!(speed_slot(&w), SpeedSlot::Neutral);
+    assert_eq!(
+        dash_through_the_client(&mut w),
+        Some(None),
+        "accepted again"
+    );
+    assert_eq!(speed_slot(&w), SpeedSlot::Percent(150), "the speed is back");
+    let dash = w.unit(me).buffs.get(BuffType::SPEED).copied().unwrap();
+    assert_eq!(dash.magic, MagicId(DASH));
+    assert_eq!(
+        dash.ends_at - (w.start + w.elapsed()),
+        Duration::from_secs(600),
+        "a new 600 s"
+    );
+}

@@ -62,6 +62,59 @@ fn a_thrown_weapon_reaches_its_range_and_ten_metres() {
     }
 }
 
+/// The real `Shuriken` of Karus (`dump_ram_MAGIC` 30161071, builds 2026-12-04 and 2026-12-17): page 1086,
+/// 64 points, 150 MP, `UseItem` 370007000, `CastTime` 13, `ReCastTime` 10, `Range` 30, `Moral` 7,
+/// `ItemGroup` 9; `MAGIC_TYPE2` `HitType` 2, `HitRate` 100, `AddDamage` 400 against every class, `AddRange`
+/// 100, `NeedArrow` 0.
+const SHURIKEN: i32 = 30_161_071;
+/// The thrown item of `Shuriken`.
+const SHURIKEN_ITEM: i32 = 370_007_000;
+
+fn real_shuriken() -> (MagicBase, Vec<MagicEffect>) {
+    let base = rows::base(
+        SHURIKEN,
+        1086,
+        64,
+        150,
+        SHURIKEN_ITEM,
+        13.0,
+        10.0,
+        30.0,
+        ro_protocol::enums::SkillMoral::MoralEnemy,
+        (2, 0),
+        100,
+        9,
+    );
+    let MagicEffect::Arrow(mut row) = rows::arrow(SHURIKEN, 2, 0, rows::all(400)) else {
+        unreachable!()
+    };
+    row.hit_rate = 100;
+    row.additional_range = 100;
+    (base, vec![MagicEffect::Arrow(row)])
+}
+
+/// Audit of play row 14 (item 8): the real `Shuriken` at exactly 40 m (`Range` 30 + 10 m, `guessed`,
+/// Phase 4 Task 38c) lands; 1 cm beyond is refused with `RangeFailed`, though its `AddRange` 100 puts the
+/// client's own arrow bound (`AddRange` + weapon + 50 m) far beyond: the server's thrown-weapon reach
+/// (`arrow_reach_cm`) refuses alone.
+#[test]
+fn the_real_shuriken_reaches_exactly_forty_metres() {
+    for (east, lands) in [(4000.0_f32, true), (4001.0, false)] {
+        let mut c = Cast::with_content(vec![real_shuriken()], 1_000_000, |b| {
+            b.item_def(crate::harness::stackable(SHURIKEN_ITEM))
+        });
+        c.player_mut().class = PlayerClass::BountyHunter;
+        c.give(0, SHURIKEN_ITEM, 10, 9_000_003);
+        let target = enemy(&mut c, 8, 300.0 + east);
+        let monster = c.w.monster_actor();
+        c.send(targeted(CASTING, SHURIKEN, monster));
+        c.wait(CAST_TIME);
+        let released = judge_release_at(&c, SHURIKEN, target);
+        let expected = (!lands).then_some(SkillFailedType::RangeFailed);
+        assert_eq!(result_of(&released), Some(expected), "{east} cm");
+    }
+}
+
 /// The arrow of `Explosive Bolt` (direct type 201, radius 5 m) explodes where it hits: the target and an
 /// enemy 4 m from it lose HP and are stunned, one 6 m away is not touched; an arrow that misses explodes
 /// nowhere.

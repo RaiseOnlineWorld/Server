@@ -15,7 +15,7 @@ use super::*;
 /// from a name only, or `iRewardType` is open, R-PROTO-1), and the fourteen the final review moved
 /// pending evidence (K171 (5), `docs/phase-3/pending-rows.md`): the special box and the magic loot
 /// (G-P3-122), `Client_UpdateSkillCooldownReduceOrAdd` (G-P3-87), the `NPC_C` multicasts (no call on a
-/// captured monster channel; `AIFlyAtack` went back to phase 4 with Phase 4 Task 38c), `Client_ExchangeItemRunResult` (G-P3-123) and the three
+/// captured monster channel; `AIFlyAtack` went back to phase 4 with Phase 4 Task 38c), `Client_ExchangeItemRunResult` (G-P3-123; the play-test fix of 2026-12-23 took it back to phase 4 with RE8-14's codes, and `ro-game`'s `item_services` test `fortune_teller.rs` decodes it end to end, so it is not here) and the three
 /// saved-magic calls (G-P3-110). `MoveItemFailed` came with Phase 4 Task 23 (no
 /// code of the build calls it); `TyLooatMagic` went back to phase 4 with Phase 4 Task 31
 /// (its call is decoded end to end by `ro-game`'s `loot` test `magic.rs`), so it is not here. Their codecs stay and keep their round trip.
@@ -259,29 +259,6 @@ pub(super) fn moved_cases() -> Vec<Case> {
         ),
         case!(npc_c::MultiPlayMontageParams, [W::Send, W::Obj(42)]),
         case!(npc_c::MultiPlaySoundParams, [W::Send, W::Obj(42)]),
-        case!(
-            social_system_component_c::ClientExchangeItemRunResultParams,
-            [
-                W::Send,
-                W::Int(0x5A, 8),
-                W::Send,
-                W::Int(123_456, 32),
-                W::Int(123_456, 32),
-                W::Str("ab"),
-                W::Int(123_456, 32),
-                W::Int(0x5A, 8),
-                W::Int(0x5A, 8),
-                W::Int(0x5A, 8),
-                W::Int(123_456, 32),
-                W::Int(123_456, 32),
-                W::Int(123_456, 32),
-                W::Int(123_456, 32),
-                W::Int(0x5A, 8),
-                W::Int(123_456, 32),
-                W::Int(123_456, 32),
-                W::Bool(true)
-            ]
-        ),
         case!(social_system_component_c::ReloadMagicClinetParams, []),
         case!(
             social_system_component_c::ServerRecastSavedMagicParams,

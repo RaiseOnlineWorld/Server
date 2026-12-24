@@ -10,8 +10,18 @@ async fn monster_entry_extends_the_spawn_list_record() {
     let _ = tcp(&mut w).await;
     w.h.instance.npc_mut(key).unwrap().unit.health = 999;
     w.h.send_tcp(request(&[npc.actor_id.get()]));
-    let list = entries(&tcp(&mut w).await);
+    let got = tcp(&mut w).await;
+    let list = entries(&got);
     assert_eq!(list.len(), 1, "the monster's entry");
+    // Then the empty 0x03/0x06, as after every official answer that names no player.
+    let identities: Vec<_> = got
+        .iter()
+        .filter_map(|m| match m {
+            TcpMessage::ActorSpawnCompactRemoteList(l) => Some(l.entries.len()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(identities, [0]);
     let e = &list[0];
     assert_eq!(e.selector, 1);
     assert_eq!(e.actor_id, npc.actor_id.get());

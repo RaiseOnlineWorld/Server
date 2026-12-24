@@ -42,7 +42,7 @@ Rise columns are `NOT NULL`: no source row has a null or a missing key. "Data" =
 
 ### 2a. Guessed columns
 
-`radius`. The values are exact; only their meaning is a guess. They are the observation list for the combat phase (K33). Since SK-1 the server reads it as a number of 3 m units around each point of a placed actor (`magic::type18::SKILL_ACTOR_RADIUS_UNIT_CM`, guessed, `docs/phase-3/guessed-values.md`).
+`radius`. The values are exact; only their meaning is a guess. They are the observation list for the combat phase (K33). Since SK-1 the server reads it, for an actor without a blueprint only (the four `Shocking Footsteps`; SK-1b gives every other actor its blueprint's collision), as a number of 3 m units around each point of a placed actor (`magic::type18::SKILL_ACTOR_RADIUS_UNIT_CM`, guessed, `docs/phase-3/guessed-values.md`).
 
 ### 2b. Source columns not imported
 

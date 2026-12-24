@@ -1,13 +1,13 @@
 # Files of one client build snapshot. Written by `ro-import snapshot`; do not edit.
 # The files themselves are not in git (spec 18.4).
 client_build = "2026-12-17"
-created_at = "2026-12-23T10:35:37Z"
+created_at = "2026-12-23T22:48:13Z"
 generated_by = "ro-import snapshot --from gamedb=<gamedb> --from ramtables=<ramtables> --from uexport=<uexport> --build 2026-12-17"
 
 [source_root]
 gamedb = "2026-12-17"
 ramtables = "dump2-inzone-17.0.0"
-uexport = "2026-12-17"
+uexport = "2026-12-17-v7"
 
 [[file]]
 path = "data/assets/pak_data_assets.jsonl"
@@ -35,7 +35,7 @@ sha256 = "3d0ea6a2b541e7b684cf10aebc00ca37e8e1c1b134b10cd962d5b2a56e7a212b"
 [[file]]
 path = "data/levels/level-actors.jsonl"
 origin = "uexport"
-sha256 = "7932db8a34c871fd4a216530c66d78a8448b98ca79081f3a1a461fd2ebe811c5"
+sha256 = "d6741172403c58ab7483de8a28897633a6b47c84da3da2c94584980864a9d67f"
 rows = 216
 
 [[file]]

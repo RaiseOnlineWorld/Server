@@ -78,6 +78,12 @@ fn roundtrip<T: Rpc>(bytes: &[u8], n: usize, source: &str) -> &'static str {
     T::INFO.name
 }
 
+// covers: rpc:ModularPlayerCharacter_C.AcceptQuest rpc:ModularPlayerCharacter_C.ChangePlayerLvlClinet
+// covers: rpc:ModularPlayerCharacter_C.ClinetCoplateAcceptQuest rpc:ModularPlayerCharacter_C.ClinetNewAcceptQuest
+// covers: rpc:ModularPlayerCharacter_C.DestroyInventoryStack rpc:ModularPlayerCharacter_C.DestroyInventoryStackClinet
+// covers: rpc:ModularPlayerCharacter_C.LootItem rpc:ModularPlayerCharacter_C.OpenLootContainer
+// covers: rpc:ModularPlayerCharacter_C.SendClinetUpdateQuestTask rpc:ModularPlayerCharacter_C.ServerBagProcess
+// covers: rpc:ModularPlayerCharacter_C.Server_TeleportQuestSlot rpc:ModularPlayerCharacter_C.TurnInQuest
 #[test]
 fn the_recorded_calls_of_the_new_build_read_and_write_back() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden");

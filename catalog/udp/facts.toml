@@ -1131,6 +1131,33 @@ status = "verified"
 
 # --- The item services beside the upgrade (Phase 4 Task 11c; docs/phase-4/re-item-services.md) -------
 
+# The ResultCode of Client_ExchangeItemRunResult (the chest opening, the Fortune Teller's wheel): a plain
+# byte; WBP_ExchangeItem.ExchangeResult switches on it (RE8-14, docs/phase-8/re-combat-records.md, the
+# bytecode case values re-traced on 2026-12-24). Above 5 the widget does nothing.
+[[fact]]
+key = "udp.exchange_item.result.done"
+value = 0
+source = "WBP_ExchangeItem.ExchangeResult case 0: 'Exchange item operation completed successfully.', the slot cleared and the reward shown from the EXCHANGE_ITEM_GROUP (RE8-14)"
+status = "verified"
+
+[[fact]]
+key = "udp.exchange_item.result.busy_or_dead"
+value = 1
+source = "WBP_ExchangeItem.ExchangeResult case 1: 'You are busy or dead, cannot use exchange system.' (RE8-14)"
+status = "verified"
+
+[[fact]]
+key = "udp.exchange_item.result.bag_full_or_weight"
+value = 2
+source = "WBP_ExchangeItem.ExchangeResult case 2: 'Your inventory was full or weight has maximum exceeded.' (RE8-14)"
+status = "verified"
+
+[[fact]]
+key = "udp.exchange_item.result.materials_mismatch"
+value = 3
+source = "WBP_ExchangeItem.ExchangeResult cases 3, 4 and 5: 'Item materials do not match!' (RE8-14)"
+status = "verified"
+
 # Client_CrossExchangeResult.ResultCode: the codes OnCrossExchangeResult (SocialSystemComponent_C) gives a
 # text of their own.
 [[fact]]

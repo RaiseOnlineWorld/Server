@@ -328,3 +328,75 @@ async fn town_return_under_a_teleport_block_is_refused() {
     let msgs = town(&mut h).await;
     assert_eq!(transforms(&msgs).len(), 1, "vacuum guard: {msgs:?}");
 }
+
+/// The viewer's facing now.
+fn viewer_yaw(h: &Harness) -> f32 {
+    h.instance.player(h.viewer).unwrap().player.unit.yaw_deg
+}
+
+/// Audit of play row 25 (item 4): the border of reason 1 is half the maximum HP itself. 444 of 888 is
+/// half: the return is allowed; 443 of 888 is refused with its share. Odd maxima: 445 of 889 is above half
+/// (889 / 2 = 444.5) and allowed, 444 of 889 below it and refused; 445 of 890 is half. Where the official limit lies between the recorded 0.494 refusal
+/// and the 0.559 acceptance is `guessed` (`docs/phase-3/guessed-values.md`); the code's limit is exactly
+/// one half.
+// covers: tcp:0x38:town_teleport_reject
+#[tokio::test]
+async fn town_return_at_exactly_half_health_is_allowed_and_one_below_is_refused() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    for (health, max_health, refused) in [
+        (444, 888, false),
+        (443, 888, true),
+        (445, 889, false),
+        (444, 889, true),
+        (445, 890, false),
+    ] {
+        // Past the re-use window of the last accepted return.
+        later(&mut h, Duration::from_secs(4));
+        viewer_health(&mut h, health, max_health);
+        let msgs = town(&mut h).await;
+        let whole = |hp: i32| f32::from(i16::try_from(hp).unwrap());
+        let share = whole(health) / whole(max_health);
+        if refused {
+            assert_eq!(
+                refusals(&msgs),
+                [(1, share)],
+                "{health}/{max_health}: {msgs:?}"
+            );
+            assert!(transforms(&msgs).is_empty(), "{health}/{max_health}");
+        } else {
+            assert!(
+                refusals(&msgs).is_empty(),
+                "{health}/{max_health}: {msgs:?}"
+            );
+            assert_eq!(
+                transforms(&msgs).len(),
+                1,
+                "{health}/{max_health}: {msgs:?}"
+            );
+        }
+    }
+}
+
+/// Audit of play row 25 (item 4): after a town return the player faces a random whole degree from -179
+/// to 180 (`random_yaw`, every official town landing of the recordings), not the way it faced before and
+/// not a constant: 200 returns from the instance's seeded stream, each from a facing no landing can draw
+/// (37.5).
+#[tokio::test]
+async fn the_facing_after_a_town_return_is_a_random_whole_degree() {
+    const BEFORE: f32 = 37.5;
+    const RETURNS: usize = 200;
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    let mut seen = std::collections::BTreeSet::new();
+    for n in 0..RETURNS {
+        later(&mut h, Duration::from_secs(4));
+        h.instance.player_mut(h.viewer).unwrap().unit.yaw_deg = BEFORE;
+        let msgs = town(&mut h).await;
+        assert_eq!(transforms(&msgs).len(), 1, "return {n}: {msgs:?}");
+        let yaw = viewer_yaw(&h);
+        assert_eq!(yaw.fract(), 0.0, "return {n}: a whole degree, got {yaw}");
+        assert!((-179.0..=180.0).contains(&yaw), "return {n}: {yaw}");
+        seen.insert(yaw.to_bits());
+    }
+    // Not a constant: a fixed facing (0, or the one before) would give one value.
+    assert!(seen.len() >= 2, "{} distinct facings", seen.len());
+}

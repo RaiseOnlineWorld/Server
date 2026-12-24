@@ -25,11 +25,13 @@
 //! **The landing** (K98 O-3): a spot drawn with the instance's RNG (R-ARCH-8) within the
 //! RandomRadius of a town point of the player's nation in the level, as the town return's
 //! ([`crate::teleport::town::TownPoint::draw_landing`], facing a random whole degree); the transform carries the town return's selector 3,
-//! as the captured respawn's did (frame 186274). A level without a town point of the nation (none
+//! as the captured respawn's did (frame 186274). The spot is put on the level's ground like the town
+//! return's (K306). A level without a town point of the nation with ground under it (none
 //! in the zones the content serves) revives the player where it lies (guessed, registered).
 
 use crate::movement::Placement;
 use crate::teleport::town::TownPoint;
+use ro_content::GroundGrids;
 
 /// A revive request of a dead player's client (UDP RPCs on its pawn), decoded once where it arrives
 /// (`zone::udp_join`) and served by the instance (apply phase).
@@ -87,8 +89,13 @@ pub fn rpc_name(class: &str, name: &str) -> Option<ReviveRpcName> {
     }
 }
 
-/// Where a town revive puts the player and the way it faces: a spot within a town point of `points`, drawn with `rng`;
-/// `None` when the level has no town point of the player's nation.
-pub fn town_spot(points: &[TownPoint], rng: &mut impl rand::Rng) -> Option<Placement> {
-    TownPoint::draw_landing(points, rng)
+/// Where a town revive puts the player and the way it faces: a spot within a town point of `points`, drawn with `rng`
+/// and put on the ground of `level` (K306); `None` when the level has no town point of the player's nation.
+pub fn town_spot(
+    points: &[TownPoint],
+    ground: &GroundGrids,
+    level: Option<&str>,
+    rng: &mut impl rand::Rng,
+) -> Option<Placement> {
+    TownPoint::draw_landing(points, ground, level, rng)
 }

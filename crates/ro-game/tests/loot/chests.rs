@@ -11,7 +11,9 @@ use ro_game::loot::chest::{Opener, RewardRoom, largest_rewards};
 use ro_game::persist::PersistJob;
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::ItemFlag;
+use ro_protocol::rep::Rpc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::ObjectRef;
 use ro_util::{ItemId, ItemSerial};
 use tokio::sync::mpsc;
@@ -67,6 +69,41 @@ fn open_chest(h: &mut Harness) {
             slot: CHEST_SLOT,
         },
     );
+}
+
+/// The client's `AuthorizeEnterGame` on its controller (one tick).
+pub(super) fn enter_game(h: &mut Harness) {
+    let channel = h.pc_channel();
+    let call = crate::ue_client::call(
+        &ro_protocol::rpcs::mmo_player_controller_c::AuthorizeEnterGameParams {},
+        &ro_protocol::udp::MMO_PLAYER_CONTROLLER_C,
+    );
+    let bunch = h.client.actor_calls(channel, true, &[call]);
+    h.send(&[bunch]);
+}
+
+/// The `ResultCode`s of `Client_ExchangeItemRunResult` (on the controller's `SocialSystemComponent`)
+/// since the client's delivery `mark`; an absent code is 0 (the engine does not send a zero).
+pub(super) fn chest_results(h: &Harness, mark: usize) -> Vec<u8> {
+    let channel = h.pc_channel();
+    h.client.delivered[mark..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| crate::ue_client::items(d, &ro_protocol::udp::MMO_PLAYER_CONTROLLER_C))
+        .filter_map(|item| match item {
+            crate::ue_client::Item::Rpc(name, params)
+            | crate::ue_client::Item::SubRpc(_, name, params)
+                if name == social::ClientExchangeItemRunResultParams::INFO.name =>
+            {
+                Some(
+                    crate::ue_client::decode::<social::ClientExchangeItemRunResultParams>(&params)
+                        .result_code
+                        .unwrap_or(0),
+                )
+            }
+            _ => None,
+        })
+        .collect()
 }
 
 /// The item changes of the next queued Exchange.
@@ -144,26 +181,26 @@ async fn a_protected_chest_is_not_opened() {
         player.inventory.place(at, chests, true).unwrap();
         player.weight.maximum = 5000;
     }
+    // The client's own entry (`AuthorizeEnterGame`) makes the controller's `SocialSystemComponent`, on
+    // which the wheel's result travels: before it the server writes no call there. A client can only
+    // spin the wheel through that component, so it always exists then.
+    enter_game(&mut h);
     h.tcp.drain().await;
+    let mark = h.client.delivered.len();
     open_chest(&mut h);
     assert!(jobs.try_recv().is_err(), "refused");
     h.tick();
-    let lines: Vec<String> = h
+    // The wheel gets its result and no chat line: RE8-14's code 3 for every refusal but a busy or dead
+    // player and a full bag (the mapping is ours).
+    assert_eq!(chest_results(&h, mark), [3]);
+    let lines = h
         .tcp
         .drain()
         .await
         .into_iter()
-        .filter_map(|msg| match msg {
-            TcpMessage::WriteLogFromServer(line) => {
-                Some(line.log_text.to_str().unwrap().to_owned())
-            }
-            _ => None,
-        })
-        .collect();
-    assert!(
-        matches!(&lines[..], [text] if text.contains("protected")),
-        "{lines:?}"
-    );
+        .filter(|msg| matches!(msg, TcpMessage::WriteLogFromServer(_)))
+        .count();
+    assert_eq!(lines, 0, "no chat line beside the wheel's result");
     // Without the protection it opens, with the roll the refusal did not draw.
     let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
     let viewer = h.viewer;
@@ -257,12 +294,12 @@ fn a_chest_without_room_is_refused_before_its_seed_is_drawn() {
         nation: Nation::All,
         level: 1,
     };
-    // Two lots of a chance each: two slots, the two items' weights (1 each).
+    // K294: one reward per opening, so one slot and the heavier item's weight (1 each).
     assert_eq!(
         largest_rewards(CHEST, &content, opener),
         RewardRoom {
-            slots: 2,
-            weight: 2
+            slots: 1,
+            weight: 1
         }
     );
     let mut player = crate::common::player(&crate::common::warrior_row(), 1);
@@ -338,7 +375,8 @@ const GROUP: DropGroupId = DropGroupId(41);
 
 #[test]
 fn the_largest_reward_set_counts_one_slot_per_choice_and_its_heaviest_candidate() {
-    // Review r-1. Every test item weighs 1 a piece (a stack weighs its pieces).
+    // Review r-1. Every test item weighs 1 a piece (a stack weighs its pieces). K294: an opening is one
+    // choice among every lot that can give, so one slot and the heaviest candidate of them all.
     let content = super::item_content(|b| {
         b.chest_group(GROUP, vec![member(SWORD, 1), member(POTION, 30)])
             // The weighted pick: one choice between a sword (1) and 10 potions (10).
@@ -389,8 +427,8 @@ fn the_largest_reward_set_counts_one_slot_per_choice_and_its_heaviest_candidate(
     assert_eq!(
         largest_rewards(CHEST, &content, opener),
         RewardRoom {
-            slots: 2,
-            weight: 10 + 30
+            slots: 1,
+            weight: 30
         }
     );
     assert_eq!(
@@ -402,7 +440,8 @@ fn the_largest_reward_set_counts_one_slot_per_choice_and_its_heaviest_candidate(
 
 #[test]
 fn a_chest_without_free_slots_is_refused_as_no_room_before_its_seed_is_drawn() {
-    // Review r-1: two lots of a chance each need two free slots; the player keeps one.
+    // Review r-1, K294: an opening needs one free slot; the player keeps none beside the chest's own
+    // stack (of two pieces, so the opening frees no slot).
     let content = super::item_content(|b| {
         [SWORD, POTION]
             .into_iter()
@@ -416,13 +455,12 @@ fn a_chest_without_free_slots_is_refused_as_no_room_before_its_seed_is_drawn() {
         .inventory
         .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
         .unwrap();
-    let last = Container::Inventory.slot_count() - 1;
-    for index in (0..last).filter(|i| *i != u16::from(CHEST_SLOT)) {
+    for index in (0..Container::Inventory.slot_count()).filter(|i| *i != u16::from(CHEST_SLOT)) {
         let slot = SlotRef::new(Container::Inventory, index).unwrap();
         let sword = ItemInstance::plain(ItemSerial(100 + i64::from(index)), SWORD, 1, 0);
         player.inventory.place(slot, sword, false).unwrap();
     }
-    assert_eq!(player.inventory.free_slots(Container::Inventory), 1);
+    assert_eq!(player.inventory.free_slots(Container::Inventory), 0);
     let mut drawn = 0;
     let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
         drawn += 1;
@@ -435,47 +473,37 @@ fn a_chest_without_free_slots_is_refused_as_no_room_before_its_seed_is_drawn() {
 #[test]
 fn a_chest_reward_without_a_duration_gets_its_rows() {
     // Review r-2: an item lot without a duration and a group member of duration 0 both arrive with
-    // their item row's (7500, `main.rs`), as a picked-up item does.
-    let content = super::item_content(|b| {
-        b.chest_group(GROUP, vec![member(POTION, 2)])
-            .chest_lot(
-                CHEST,
-                lot(
-                    1,
-                    DropReward::Item(SWORD),
-                    Some(1),
-                    Some(ChestChance::BasisPoints(10_000)),
-                ),
-            )
-            .chest_lot(
-                CHEST,
-                lot(
-                    2,
-                    DropReward::Group(GROUP),
-                    None,
-                    Some(ChestChance::BasisPoints(10_000)),
-                ),
-            )
-    });
-    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
-    player.weight.maximum = 5000;
-    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
-    player
-        .inventory
-        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
-        .unwrap();
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
-    let made: Vec<(ItemId, i32)> = txn
-        .ops()
-        .iter()
-        .filter_map(|op| match op {
-            ro_game::item::ItemOp::Create { instance, .. } => {
-                Some((instance.item, instance.duration))
-            }
-            _ => None,
-        })
-        .collect();
-    assert_eq!(made, [(SWORD, 7500), (POTION, 7500)]);
+    // their item row's (7500, `main.rs`), as a picked-up item does. K294: one lot per opening, so each
+    // chest below holds one of the two.
+    let always = Some(ChestChance::BasisPoints(10_000));
+    for (chest_lot, expected) in [
+        (lot(1, DropReward::Item(SWORD), Some(1), always), SWORD),
+        (lot(2, DropReward::Group(GROUP), None, always), POTION),
+    ] {
+        let content = super::item_content(|b| {
+            b.chest_group(GROUP, vec![member(POTION, 2)])
+                .chest_lot(CHEST, chest_lot)
+        });
+        let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+        player.weight.maximum = 5000;
+        let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+        player
+            .inventory
+            .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+            .unwrap();
+        let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+        let made: Vec<(ItemId, i32)> = txn
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ro_game::item::ItemOp::Create { instance, .. } => {
+                    Some((instance.item, instance.duration))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(made, [(expected, 7500)]);
+    }
 }
 
 #[test]
@@ -565,76 +593,82 @@ fn with_pack(
 }
 
 /// G-P4-180 (guessed): the pieces of a reward that counts its uses are the uses of one pack, from an item
-/// lot and from a group; one piece without a duration gets its row's, and a stack keeps its pieces.
+/// lot and from a group; one piece without a duration gets its row's, and a stack keeps its pieces. K294:
+/// each chest below holds one of the four lots, as an opening gives one.
 #[test]
 fn a_chest_gives_a_pack_of_uses_as_one_item() {
     let always = Some(ChestChance::BasisPoints(10_000));
-    let content = super::item_content(|b| {
-        with_pack(b)
-            .chest_group(
-                GROUP,
-                vec![DropMember {
-                    duration: 1,
-                    ..member(PACK, 25)
-                }],
-            )
-            .chest_lot(
-                CHEST,
-                ChestLot {
-                    duration: Some(1),
-                    ..lot(1, DropReward::Item(PACK), Some(500), always)
-                },
-            )
-            .chest_lot(CHEST, lot(2, DropReward::Group(GROUP), None, always))
-            .chest_lot(CHEST, lot(3, DropReward::Item(PACK), Some(1), always))
-            .chest_lot(
-                CHEST,
-                ChestLot {
-                    duration: Some(1),
-                    ..lot(4, DropReward::Item(POTION), Some(30), always)
-                },
-            )
-    });
+    let lots = [
+        (
+            ChestLot {
+                duration: Some(1),
+                ..lot(1, DropReward::Item(PACK), Some(500), always)
+            },
+            (PACK, 1, 500),
+            1,
+        ),
+        (
+            lot(2, DropReward::Group(GROUP), None, always),
+            (PACK, 1, 25),
+            1,
+        ),
+        (
+            lot(3, DropReward::Item(PACK), Some(1), always),
+            (PACK, 1, 1000),
+            1,
+        ),
+        (
+            ChestLot {
+                duration: Some(1),
+                ..lot(4, DropReward::Item(POTION), Some(30), always)
+            },
+            (POTION, 30, 1),
+            30,
+        ),
+    ];
     let opener = Opener {
         nation: Nation::All,
         level: 1,
     };
-    // A pack weighs one piece.
-    assert_eq!(
-        largest_rewards(CHEST, &content, opener),
-        RewardRoom {
-            slots: 4,
-            weight: 1 + 1 + 1 + 30
-        }
-    );
-    let mut player = crate::common::player(&crate::common::warrior_row(), 1);
-    // Exactly the room of the rewards beside the two chests.
-    player.weight.maximum = 2 + 33;
-    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
-    player
-        .inventory
-        .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
-        .unwrap();
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
-    let made: Vec<(ItemId, u32, i32)> = txn
-        .ops()
-        .iter()
-        .filter_map(|op| match op {
-            ro_game::item::ItemOp::Create { instance, .. } => {
-                Some((instance.item, instance.amount, instance.duration))
-            }
-            _ => None,
-        })
-        .collect();
-    assert_eq!(
-        made,
-        [
-            (PACK, 1, 500),
-            (PACK, 1, 25),
-            (PACK, 1, 1000),
-            (POTION, 30, 1)
-        ]
-    );
+    for (chest_lot, expected, weight) in lots {
+        let content = super::item_content(|b| {
+            with_pack(b)
+                .chest_group(
+                    GROUP,
+                    vec![DropMember {
+                        duration: 1,
+                        ..member(PACK, 25)
+                    }],
+                )
+                .chest_lot(CHEST, chest_lot)
+        });
+        // A pack weighs one piece.
+        assert_eq!(
+            largest_rewards(CHEST, &content, opener),
+            RewardRoom { slots: 1, weight },
+            "{expected:?}"
+        );
+        let mut player = crate::common::player(&crate::common::warrior_row(), 1);
+        // Exactly the room of the reward beside the two chests.
+        player.weight.maximum = 2 + i32::try_from(weight).unwrap();
+        let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+        player
+            .inventory
+            .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
+            .unwrap();
+        let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+        let made: Vec<(ItemId, u32, i32)> = txn
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ro_game::item::ItemOp::Create { instance, .. } => {
+                    Some((instance.item, instance.amount, instance.duration))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(made, [expected]);
+    }
 }
 
 /// An item whose row stands in another ext table than its base names cannot be looked up by the client, so

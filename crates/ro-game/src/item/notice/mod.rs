@@ -24,6 +24,7 @@
 //! | [`TxnNotice::Bank`] (`ServerBankaIslem`, Phase 4 Task 8) | `SendClinetBankaIslem(Type, BankSlotIndex, TargetSlot, BankItem, TargetItem)`, the two slots as they are now | nothing (no refusal is answered with the record) | `ServerBankaIslem_Impl` `0x1457B6A70` and `SendClinetBankaIslem_Implementation` `0x1457B1760` (Ghidra, `docs/phase-4/re-bank.md`); operations 0 and 2 observed (2026-12-22) |
 //! | [`TxnNotice::BankGold`] (`BankaGoldIslemServer`, Phase 4 Task 8) | `BankaGoldIslemClinet(Type, NewBankaGold, NewInvGold)` | the same with `Type` 0 | `BankaGoldIslemServer_Impl` `0x14577B930` and `BankaGoldIslemClinet_Implementation` `0x14577B4B0`; not captured |
 //! | [`TxnNotice::Protected`] (`Server_ProtectItem`, Phase 4 Task 11c) | `UpdateInventory`, then `Client_ProtectionItemResult(ItemNum, itemslot, OldItemFlag, NewItemFlag)`, and a chat line (s2c 0x27/0x15) | the result with the old flag twice, and a chat line | the window tells success from failure by the two flags (`docs/phase-4/RE-queue.md` Q-UP-7); it does not change the client's inventory, so the list comes first: `guessed` |
+//! | [`TxnNotice::ChestOpened`] (`Server_ExchangeItemRun`, K294) | the records of [`TxnNotice::Changed`], then `Client_ExchangeItemRunResult(0, the won lot)` | `Client_ExchangeItemRunResult(1 busy, an empty group)` | the client's wheel waits for the result without a timeout (`docs/phase-4/re-fortune-teller-exchange.md`); the codes are RE8-14's, which of them a refused commit gets is `guessed` |
 //! | [`TxnNotice::CrossExchanged`] (`Server_CrossExchange`, Phase 4 Task 11c) | `ChangeGoldClinetSend(Type 1, cost, balance)`, `UpdateInventory`, then `Client_CrossExchangeResult` with code 0 | the result with code 4 (busy) | the code 0 makes the window read the inventory again, so the list comes first (`docs/phase-4/re-item-services.md`); the order is `guessed` |
 //! | [`TxnNotice::ShopDelivered`] (`ServerSendWebShop`, Phase 4 Task 28) | `ClientReceiveLoot` per slot that received a piece, then `ClinetSendWebShop` with code 0 | the chat line of a refused send | observed (official recording of 2026-12-22); the refused commit is unseen: `guessed` |
 //! | [`TxnNotice::CostumeRune`] (`ServerKostumRuneItem`, Phase 4 Task 35) | `ChangeGoldClinetSend` for a cost, the records of [`TxnNotice::Changed`], `ClinetKostumRuneItem` and a chat line | `ClinetKostumRuneItem` and a chat line | the record empties the window (cooked `CosplayRune`); the line is ours |
@@ -234,6 +235,16 @@ pub enum TxnNotice {
         /// `GoldCarryCap`.
         cap: Gold,
     },
+    /// A chest opened (`Server_ExchangeItemRun`, [`crate::loot::chest`]; K294): the records of
+    /// [`TxnNotice::Changed`], then `Client_ExchangeItemRunResult` with the won lot; refused, the result
+    /// with [`crate::loot::chest::ChestResult::BusyOrDead`] (the database refused it), so the client's
+    /// wheel stops and shows its own text.
+    ChestOpened {
+        /// The chest item.
+        chest: ro_util::ItemId,
+        /// The lot it gives.
+        won: Option<crate::loot::chest::WonLot>,
+    },
     /// A box entry picked up (Task 30, `LootItem`): `gold` above 0 for the gold entry, 0 for an
     /// item; the claim is settled when the Exchange ends.
     Looted {
@@ -288,6 +299,16 @@ impl TxnNotice {
         let mut out = Outgoing::default();
         match self {
             Self::Changed => changed(player, changes, &mut out)?,
+            Self::ChestOpened { chest, won } => {
+                changed(player, changes, &mut out)?;
+                out.calls.push(ItemCall::ChestResult(Box::new(
+                    crate::loot::chest::exchange_result(
+                        crate::loot::chest::ChestResult::Success,
+                        *chest,
+                        won.as_ref(),
+                    ),
+                )));
+            }
             Self::Move { new, old } => out.tcp.push(TcpMessage::InventoryMoveStackResult(
                 player.move_result(*new, *old)?,
             )),

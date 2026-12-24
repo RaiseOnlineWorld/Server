@@ -213,6 +213,11 @@ pub async fn run(level: Vec<LevelActorSetup>) -> Vec<Compared> {
                     break;
                 }
                 TcpMessage::ActorSpawnFullList(list) => list,
+                // The 0x03/0x06 after every answer: empty, as our answers name no player.
+                TcpMessage::ActorSpawnCompactRemoteList(identities) => {
+                    assert!(identities.entries.is_empty(), "{identities:?}");
+                    continue;
+                }
                 TcpMessage::ZlibEnvelopeS2c(env) => match *env.compressed_block {
                     TcpMessage::ActorSpawnFullList(list) => list,
                     other => panic!("unexpected {other:?}"),

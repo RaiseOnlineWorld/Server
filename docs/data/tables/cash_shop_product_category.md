@@ -7,9 +7,9 @@ Mapping: [`../mapping/cash_shop_product_category.toml`](../mapping/cash_shop_pro
 | Kind | server_owned |
 | Task group | Phase 4, Task 25 |
 | Table status | observed |
-| Approval | approved 2026-12-20 (K196; `_approvals.md`); migration content 0054 (0055 changes no row of it) |
+| Approval | approved 2026-12-20 (K196; `_approvals.md`); migration content 0054 (0055 changes no row of it); content 0181 adds the column of popular products (user, 2026-12-23) |
 | Extractor | none |
-| Rows | 460 |
+| Rows | 470 |
 
 ## 1. Sources
 
@@ -39,6 +39,7 @@ None. The numbers of `CashShopCategory` are ours.
 | 6 | glory-shop | 55 | 53 | 2 |
 | 7 | general | 49 | 49 | 0 |
 | 8, 9, 10 | bundles, discounts, rewards | 0 | 0 | 0 |
+| 11 | the column "Popüler Ürünler" beside every page (content/0181) | 10 | 10 | 0 |
 | — | on no page | 2 | 1 | 1 |
 
 - A product can be on several pages: 89 are on "popular" and one more.
@@ -59,6 +60,7 @@ None. The numbers of `CashShopCategory` are ours.
 |---|---|---|
 | 1 | Each page has its own order | six of the seven pages list their products in another order than the full list |
 | 2 | Pages 8 to 10 are members of the enum although they are empty | the shop has them; an operator can fill them |
+| 3 | The column of popular products is category 11, `sort_order` its place | the official column shows the same ten products (385, 329, 315, 307, 306, 305, 304, 287, 44, 14, in this order) on every saved page of 2026-12-19 and 2026-12-20; they are not the first ten of the page Popular |
 
 ## 5. Open questions
 

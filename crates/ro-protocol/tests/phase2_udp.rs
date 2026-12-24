@@ -192,6 +192,7 @@ fn zone_row(number: i32, channel: i32) -> ZoneNetWorkOnlineServer {
     }
 }
 
+// covers: rpc:SocialSystemComponent_C.Client_Client_GetActiveZoneList
 #[test]
 fn the_gm_zone_list_params_roundtrip() {
     // Task 16b: the reply struct of Server_GmGetActiveZoneList (official session S3.9).

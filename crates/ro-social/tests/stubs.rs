@@ -32,6 +32,7 @@ fn clan_query(character_id: i64, session_key: &str) -> String {
     )
 }
 
+// covers: socketio:clan.s2c.handshake_login
 #[tokio::test]
 async fn clan_connect_receives_handshake_login() {
     let server = start().await;
@@ -85,6 +86,9 @@ async fn clan_connect_receives_handshake_login() {
     stranger.expect_quiet().await;
 }
 
+// covers: socketio:clan.c2s.get_server socketio:clan.s2c.server_info
+// covers: socketio:clan.c2s.get_members socketio:clan.s2c.members_reply
+// covers: socketio:clan.c2s.buffs socketio:clan.s2c.buffs_reply
 #[tokio::test]
 async fn get_server_is_answered_with_the_catalog_shape() {
     let server = start().await;
@@ -117,6 +121,7 @@ async fn get_server_is_answered_with_the_catalog_shape() {
     );
 }
 
+// covers: socketio:chat_auction.c2s.pazar_message socketio:chat_auction.s2c.pazar_message_reply
 #[tokio::test]
 async fn chat_and_auction_share_a_port_by_host() {
     let server = start().await;
@@ -188,6 +193,8 @@ async fn unknown_event_is_logged_not_fatal() {
     .await;
 }
 
+// covers: socketio:subevent.s2c.sub_event_auth_result socketio:subevent.s2c.sub_event_list
+// covers: socketio:subevent.c2s.lucky_draw_close socketio:subevent.s2c.lucky_draw_close_reply
 #[tokio::test]
 async fn malformed_payload_does_not_disconnect_the_service() {
     let server = start().await;
@@ -251,6 +258,8 @@ async fn malformed_payload_does_not_disconnect_the_service() {
     assert_eq!(again.next_event().await.0, "pazarMessage");
 }
 
+// covers: socketio:subevent.c2s.sub_event_auth socketio:subevent.s2c.sub_event_auth_result
+// covers: socketio:chat_auction.c2s.pazar_items
 #[tokio::test]
 async fn session_key_is_not_logged() {
     let server = start().await;
@@ -583,6 +592,7 @@ async fn stub_events_and_rejected_payloads_are_written_to_the_wire_log() {
 
 /// Fix round 1, I1: the lucky draw open request is kept as any object and echoed in its reply; a
 /// session key in it (also nested) never reaches the IN or the OUT line.
+// covers: socketio:subevent.c2s.lucky_draw_open socketio:subevent.s2c.lucky_draw_open_reply
 #[tokio::test]
 async fn an_echoed_session_key_never_reaches_the_wire_log() {
     const SECRET: &str = "EchoSecret42";

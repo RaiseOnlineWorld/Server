@@ -158,7 +158,7 @@ impl MagicAttackArrowApply {
         Ok(())
     }
 }
-/// `server_player_magic_attack_arrow_targeted`: opcode 0x21, c2s. Source: tcp-field-matrix.json: SERVER_PLAYER_MAGIC_ATTACK_ARROW_TARGETED (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566AFC0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 2331 times, 15 bytes, first at 20:13:05 (guessed).
+/// `server_player_magic_attack_arrow_targeted`: opcode 0x21, c2s. Source: tcp-field-matrix.json: SERVER_PLAYER_MAGIC_ATTACK_ARROW_TARGETED (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566AFC0. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone.; recorded on 2026-12-22 (official, build 2026-12-17): 2331 times, 15 bytes, first at 20:13:05. Verified (matrix sweep 2026-12-24): the official recording of 2026-12-22 read with the readers of tools/drop-tables holds 1,419 arrow releases of the character, 1,411 of them Quick Shot 30325852, each a known arrow skill, and 1,036 of them answered by the server's s2c 0x21 (docs/phase-4/evidence-official-item-use.md section 8); and in the play test of 2026-12-23 (17.0.0) Rapid Arrow, Quick Shot, Triple Shot and Penta Shot released this way hit their targets and the connection stayed on our server (`ro_game::magic::release`; play-test ledger `.superpowers/sdd/plans/PLAY-TEST-PHASE-4.md`, results of 2026-12-23 ~20:00, local). (verified).
 /// catalog: tcp `0x21/0x01 c2s`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ServerPlayerMagicAttackArrowTargeted {

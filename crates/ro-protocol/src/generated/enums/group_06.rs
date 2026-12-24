@@ -122,6 +122,8 @@ pub enum CashShopCategory {
     Discounts = 9,
     /// `CashShopCategory::Rewards`
     Rewards = 10,
+    /// `CashShopCategory::PopularColumn`
+    PopularColumn = 11,
 }
 impl TryFrom<u8> for CashShopCategory {
     type Error = u8;
@@ -137,6 +139,7 @@ impl TryFrom<u8> for CashShopCategory {
             8 => Ok(Self::Bundles),
             9 => Ok(Self::Discounts),
             10 => Ok(Self::Rewards),
+            11 => Ok(Self::PopularColumn),
             other => Err(other),
         }
     }
@@ -154,6 +157,7 @@ impl From<CashShopCategory> for u8 {
             CashShopCategory::Bundles => 8,
             CashShopCategory::Discounts => 9,
             CashShopCategory::Rewards => 10,
+            CashShopCategory::PopularColumn => 11,
         }
     }
 }

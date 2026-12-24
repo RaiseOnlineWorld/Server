@@ -51,7 +51,7 @@ impl Instance {
             let Ok(slot) = u8::try_from(at.index()) else {
                 return;
             };
-            self.open_chest(id, &ObjectRef::new(NO_NPC), item.0, slot);
+            self.open_chest(id, &ObjectRef::new(NO_NPC), item.0, slot, false);
             return;
         }
         let own_magic = content

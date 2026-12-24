@@ -271,6 +271,10 @@ pub struct CharacterEntry {
     /// The character's auto-loot filter (`game.character_auto_loot`, Phase 4 Task 35); `None`: it never
     /// set one.
     pub auto_loot: Option<super::auto_loot::CharacterAutoLoot>,
+    /// The skills the character has unlocked (`game.character_skill_quest`, Rise `SkillQuestDb`; K228,
+    /// K295), ascending. Read in the same transaction; the game keeps them in memory, so a cast never
+    /// reads the database.
+    pub unlocked_skills: Vec<i32>,
 }
 
 /// One stored skill bar entry (`game.character_skillbar`; Rise `SKILLSHOTCUT`: `bar` is `Colum`,
@@ -1317,7 +1321,8 @@ impl CharacterRepo for PgCharacterRepo {
     }
 
     /// One transaction (READ COMMITTED, the server default): the row first, then its account's bank
-    /// money and protection password, then the clearing of a stored waiting-process flag (K59), the items and the skill bar. A deletion or
+    /// money and protection password, then the clearing of a stored waiting-process flag (K59), the items, the skill bar and the
+    /// other parts of the character (the last: its unlocked skills, K295). A deletion or
     /// a bank or item change committed by another session between two of these statements is
     /// therefore seen by the later ones of the same load, and the K59 clear commits only together
     /// with the load that reported it.
@@ -1357,6 +1362,12 @@ impl CharacterRepo for PgCharacterRepo {
             let animals = super::animal::fetch(&mut tx, id.0).await?;
             let helper = super::helper::fetch(&mut tx, id.0).await?;
             let auto_loot = super::auto_loot::fetch(&mut tx, id.0).await?;
+            let unlocked_skills = sqlx::query_scalar!(
+                "SELECT magic_id FROM game.character_skill_quest WHERE character_id = $1 ORDER BY magic_id",
+                id.0
+            )
+            .fetch_all(&mut *tx)
+            .await?;
             tx.commit().await?;
             Ok(Some(CharacterEntry {
                 row,
@@ -1370,6 +1381,7 @@ impl CharacterRepo for PgCharacterRepo {
                 animals,
                 helper,
                 auto_loot,
+                unlocked_skills,
             }))
         }
     }

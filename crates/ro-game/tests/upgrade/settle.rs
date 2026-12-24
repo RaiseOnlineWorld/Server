@@ -93,6 +93,40 @@ async fn the_anvil_plays_its_effect_for_the_owner() {
     assert!(result.succes);
 }
 
+/// K297: the effect of an anvil the table stores in a World Partition cell names it under the cell's
+/// persistent level, where client 17.0.0 has it: the NetGUID it carries is exported with the cell's
+/// path (wire form guessed until a recording).
+// covers: rpc:ModularPlayerCharacter_C.ShowAnvilFx
+#[tokio::test]
+async fn the_effect_of_an_anvil_in_a_cell_names_it_under_its_cell() {
+    let cell = super::reach::CELL;
+    let mut s = smith_with(content_with_anvil_in_cell(cell)).await;
+    s.set_items(&bracers());
+    s.rest();
+    let mark = s.mark();
+    let mut request = anvil(1, 0, &[1]);
+    request.anvil_actor = Some(cell_actor(crate::common::DORION_LEVEL, cell, ANVIL));
+    let job = s.attempt(&request, 0);
+    s.answer(job, Ok(()));
+    let shown: pawn::ShowAnvilFxParams = s.one(mark);
+    assert_eq!(shown.succes, Some(1));
+    let guid = ro_net_ue::NetGuid(shown.anvil.unwrap().net_guid);
+    let cache = s.h.instance.zone().unwrap().netguids();
+    let mut names = Vec::new();
+    let mut at = guid;
+    while at.is_valid() {
+        let path = cache.lookup(at).unwrap().path.as_ref().unwrap();
+        names.push(path.name.to_text().unwrap());
+        at = path.outer;
+    }
+    names.reverse();
+    let package = format!("{}/_Generated_/{cell}", crate::common::DORION_LEVEL);
+    assert_eq!(
+        names,
+        [package.as_str(), "L_Dorion", "PersistentLevel", ANVIL]
+    );
+}
+
 /// Another player's upgrade: the viewer hears the effect on that player's pawn and nothing else.
 #[tokio::test]
 async fn an_observer_hears_the_effect_of_another_players_upgrade() {

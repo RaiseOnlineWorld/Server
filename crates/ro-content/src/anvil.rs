@@ -1,6 +1,7 @@
 //! The upgrade anvils of the levels (`content.map_anvil`, Phase 4 Task 26, K197;
 //! `docs/data/tables/map_anvil.md`): a placed `Bp_Anvil_C` or a subclass, by level and actor name, with
-//! the location of its root component. An upgrade needs one within reach.
+//! the location of its root component and the World Partition cell it is stored in (K297). An upgrade
+//! needs one within reach.
 
 use std::collections::BTreeMap;
 
@@ -13,6 +14,10 @@ pub struct Anvil {
     pub actor_name: String,
     /// The world location of its root component, in cm.
     pub location_cm: Vec3,
+    /// The World Partition cell of the level the anvil is stored in, by its name under
+    /// `<level_path>/_Generated_/` (client 17.0.0: L_Dorion's anvil); `None` in the level's own
+    /// package. The network names the anvil under that cell.
+    pub cell: Option<String>,
 }
 
 /// The anvils of every level, each list in actor-name order.
@@ -64,6 +69,7 @@ mod tests {
         Anvil {
             actor_name: name.to_owned(),
             location_cm: Vec3::ZERO,
+            cell: None,
         }
     }
 

@@ -378,19 +378,21 @@ async fn the_table_matches_its_mapping_and_document(group: &ImportedGroup) {
 }
 
 /// Phase 4 Task 26 (K197, `map_anvil.md`): the anvils of the level export v6: one, `DorionAnvil_2` of
-/// L_Dorion (the name the capture's `ShowAnvilFx` gives), and exactly the actors of the export whose
-/// class chain holds `Bp_Anvil_C`, so a new subclass the part does not own fails here.
+/// L_Dorion (the name the capture's `ShowAnvilFx` gives), in the level's own package (no cell, K297:
+/// build 2026-12-04 has no World Partition level), and exactly the actors of the export whose class
+/// chain holds `Bp_Anvil_C`, so a new subclass the part does not own fails here.
 async fn the_anvils_are_the_export_s_and_the_capture_s(group: &ImportedGroup) {
     let rows = texts(
         group.db.pool(),
         "SELECT level_path || ' ' || actor_name || ' ' || location_x || ' ' || location_y || ' ' \
-         || location_z FROM content.map_anvil ORDER BY level_path, actor_name",
+         || location_z || ' ' || coalesce(cell, 'no-cell') FROM content.map_anvil \
+         ORDER BY level_path, actor_name",
     )
     .await;
     assert_eq!(
         rows,
         [format!(
-            "{DORION} DorionAnvil_2 -89691.74 -3446.0503 -308.03873"
+            "{DORION} DorionAnvil_2 -89691.74 -3446.0503 -308.03873 no-cell"
         )]
     );
     let export =
@@ -450,8 +452,8 @@ async fn the_anvil_table_matches_its_mapping_and_document(group: &ImportedGroup)
          AND NOT a.attisdropped ORDER BY a.attnum",
     )
     .await;
-    // vacuum guard: the five columns of map_anvil.md section 2
-    assert_eq!(expected.len(), 5);
+    // vacuum guard: the six columns of map_anvil.md section 2
+    assert_eq!(expected.len(), 6);
     assert_eq!(stored, expected);
     let constraints = texts(
         group.db.pool(),

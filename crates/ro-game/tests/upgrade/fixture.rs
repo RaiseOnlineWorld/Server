@@ -216,6 +216,20 @@ fn by_path(outer: ObjectRef, name: &str, network_checksum: Option<u32>) -> Objec
     }
 }
 
+/// The actor `name` in the World Partition cell `cell` of the level `level`, as client 17.0.0 names an
+/// actor the cook put into a cell (`<level>/_Generated_/<cell>`, the world and its persistent level).
+pub fn cell_actor(level: &str, cell: &str, name: &str) -> ObjectRef {
+    let world = level.rsplit('/').next().unwrap();
+    [
+        format!("{level}/_Generated_/{cell}").as_str(),
+        world,
+        "PersistentLevel",
+        name,
+    ]
+    .into_iter()
+    .fold(ObjectRef::new(0), |outer, name| by_path(outer, name, None))
+}
+
 /// The level actor `name` of the test zone as the client names it.
 pub fn level_actor(name: &str) -> ObjectRef {
     [

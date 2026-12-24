@@ -1284,3 +1284,25 @@ async fn a_single_useless_row_is_reported() {
         ]
     );
 }
+
+/// `effect1` is loaded for the three kinds of the "Pets & Mounts" window, the emotes (`Kind` 223)
+/// included: play test 2026-12-23, an emote's registration was refused as "no mount or pet" because its
+/// summon skill was never loaded. Another kind keeps 0.
+#[tokio::test]
+async fn effect1_is_loaded_for_the_emotes_too() {
+    let db = empty().await;
+    let pool = db.pool();
+    // `Ill kill you` (emote, 800550090 → 30040906) and an item of kind 97 with the same column.
+    let rows = [
+        (800_550_090, "223", "30040906", 30_040_906),
+        (800_550_999, "97", "30040906", 0),
+    ];
+    for (id, kind, effect, _) in rows {
+        item(pool, id, &[("kind", kind), ("effect1", effect)]).await;
+    }
+    let c = load_content(pool).await.unwrap();
+    for (id, kind, _, loaded) in rows {
+        let def = c.items.get(ItemId(id)).unwrap();
+        assert_eq!(def.effect_magic, loaded, "item {id} of kind {kind}");
+    }
+}

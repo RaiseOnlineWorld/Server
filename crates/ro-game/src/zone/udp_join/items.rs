@@ -307,6 +307,7 @@ impl UdpSession {
             }
             ItemCall::ActionPoints(p) => self.write_pawn_call(&p, zone),
             ItemCall::CrossExchange(p) => self.write_social_call(&p, zone),
+            ItemCall::ChestResult(p) => self.write_social_call(p.as_ref(), zone),
             ItemCall::Craft(call) => match *call {
                 CraftCall::Status(p) => self.write_social_call(&p, zone),
                 CraftCall::Result(p) => self.write_social_call(&p, zone),

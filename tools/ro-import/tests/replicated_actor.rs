@@ -449,6 +449,7 @@ fn every_anvil_class_gives_its_name_and_world_location_and_nothing_else_is_read(
                 Cell::Double(-89_691.742),
                 Cell::Double(-3_446.05),
                 Cell::Double(-308.039),
+                Cell::Null,
             ],
             vec![
                 text(LEVEL),
@@ -456,9 +457,86 @@ fn every_anvil_class_gives_its_name_and_world_location_and_nothing_else_is_read(
                 Cell::Double(10.0),
                 Cell::Double(20.0),
                 Cell::Double(30.0),
+                Cell::Null,
             ],
         ]
     );
+}
+
+/// `exports` with the `package` of export v7 (K297): each export's own, by index.
+fn stored_in(exports: Vec<Value>, package: impl Fn(i64) -> String) -> Vec<Value> {
+    exports
+        .into_iter()
+        .map(|mut e| {
+            e["package"] = json!(package(e["index"].as_i64().unwrap()));
+            e
+        })
+        .collect()
+}
+
+/// Export v7 (K297): an anvil stored in a World Partition cell of the level gets the cell's name; one
+/// in the level's own package, and every anvil of an export before v7 (above), no cell.
+#[test]
+fn an_anvil_in_a_cell_of_the_level_gets_its_cell() {
+    let cell = format!("{LEVEL}/_Generated_/CQ9638SQU9EVWAMYF7597TGU7");
+    let mut exports = Vec::new();
+    exports.extend(anvil(
+        2,
+        "DorionAnvil_C",
+        "DorionAnvil_2",
+        component([1.0, 2.0, 3.0], 0.0, 1.0),
+    ));
+    exports.extend(anvil(
+        4,
+        "Bp_Anvil_C",
+        "Bp_Anvil_1",
+        component([4.0, 5.0, 6.0], 0.0, 1.0),
+    ));
+    let exports = stored_in(exports, |index| {
+        if index < 4 {
+            cell.clone()
+        } else {
+            LEVEL.to_owned()
+        }
+    });
+    let cells: Vec<Cell> = anvil_rows(&level(exports))
+        .into_iter()
+        .map(|row| row[5].clone())
+        .collect();
+    assert_eq!(cells, [text("CQ9638SQU9EVWAMYF7597TGU7"), Cell::Null]);
+}
+
+/// A `package` that is neither the level nor one of its cells, and a line where only some exports
+/// name their package, are refused.
+#[test]
+fn a_package_outside_the_level_or_on_some_exports_only_is_refused() {
+    let one = || {
+        anvil(
+            2,
+            "DorionAnvil_C",
+            "DorionAnvil_2",
+            component([1.0, 2.0, 3.0], 0.0, 1.0),
+        )
+        .to_vec()
+    };
+    for package in [
+        "/Game/Maps/Other/L_Other/_Generated_/A".to_owned(),
+        format!("{LEVEL}2/_Generated_/A"),
+        format!("{LEVEL}/_Generated_/"),
+        format!("{LEVEL}/_Generated_/A/B"),
+        format!("{LEVEL}/A"),
+    ] {
+        let message =
+            rows_of("map_anvil", &level(stored_in(one(), |_| package.clone()))).unwrap_err();
+        assert!(
+            message.contains("is neither the level"),
+            "{package}: {message}"
+        );
+    }
+    let mut some = one();
+    some[0]["package"] = json!(LEVEL);
+    let message = rows_of("map_anvil", &level(some)).unwrap_err();
+    assert!(message.contains("an export names all or none"), "{message}");
 }
 
 // --- the part `npc_presentation` (map_npc_presentation.md) -----------------------------------------------

@@ -37,6 +37,8 @@ mod fishing;
 mod fishing_ends;
 #[path = "item_services/fishing_stance.rs"]
 mod fishing_stance;
+#[path = "item_services/fortune_teller.rs"]
+mod fortune_teller;
 #[path = "item_services/helper.rs"]
 mod helper;
 #[path = "item_services/link.rs"]
@@ -238,7 +240,7 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
         });
         builder = builder.item(row);
     }
-    builder = character::content_rows(awake::awake_rows(builder));
+    builder = fortune_teller::wheel_rows(character::content_rows(awake::awake_rows(builder)));
     builder = profession_rows::profession_rows(builder);
     builder
         .cross_exchange(group(

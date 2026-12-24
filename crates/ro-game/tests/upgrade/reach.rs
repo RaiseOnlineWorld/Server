@@ -96,8 +96,8 @@ async fn a_preview_out_of_reach_is_refused() {
 }
 
 /// The anvil window counts the anvil it names: a far one is out of reach even beside a near one, and a
-/// reference to anything but an anvil of the level is refused; a request that names none counts the
-/// nearest.
+/// reference to anything but an anvil of the level where the table stores it is refused; a request that
+/// names none counts the nearest.
 #[tokio::test]
 async fn the_anvil_window_counts_the_anvil_it_names() {
     const FAR: &str = "Bp_Anvil_9";
@@ -118,6 +118,11 @@ async fn the_anvil_window_counts_the_anvil_it_names() {
         (Some(level_actor(FAR)), false),
         (Some(level_actor("Invented_1")), false),
         (Some(ObjectRef::new(424_242)), false),
+        // The level's own anvil is not in a cell (K297).
+        (
+            Some(cell_actor(crate::common::DORION_LEVEL, CELL, ANVIL)),
+            false,
+        ),
     ] {
         let mut s = smith_with(content()).await;
         let mut request = anvil(1, 0, &[1]);
@@ -130,13 +135,67 @@ async fn the_anvil_window_counts_the_anvil_it_names() {
         );
         done += 1;
     }
-    assert_eq!(done, 6);
+    assert_eq!(done, 7);
     // The nearest counts for the other windows: at the far anvil the near one is out of reach, but the
     // far one is in it.
     let [_, accessory, _] = cases();
     let mut s = smith_with(content()).await;
     stand(&mut s, Vec3::new(REACH * 3.0, 0.0, 0.0));
     assert!(tried(&mut s, &accessory.items, &accessory.ask));
+}
+
+/// A cell name of the form the 17.0.0 client reports for Dorion (`ServerUpdateLevelVisibility`).
+pub const CELL: &str = "CQ9638SQU9EVWAMYF7597TGU7";
+
+/// Client 17.0.0 (play test of 2026-12-23: every upgrade beside Dorion's anvil was refused): the cook
+/// puts `DorionAnvil_2` into a World Partition cell of L_Dorion (export of build 2026-12-17, the
+/// table's `cell`, K297), so the client names it under the cell's persistent level,
+/// `/Game/Maps/Dorion/L_Dorion/_Generated_/<cell>`. In reach it upgrades, beyond 1500 cm it is refused;
+/// under another cell, a cell of another level, or the level's own persistent level it is no anvil.
+#[tokio::test]
+async fn a_17_client_names_the_anvil_in_its_world_partition_cell() {
+    use crate::common::{DORION_LEVEL as DORION, LUNASKAR_LEVEL as LUNASKAR};
+    const OTHER_CELL: &str = "088U7I6EUULODPGVOJPRYNWBI";
+    let items = [held(1, BRACERS_6, 1), held(2, COMMON_SCROLL, 1)];
+    let mut done = 0;
+    for (reference, offset, allowed) in [
+        (cell_actor(DORION, CELL, ANVIL), Vec3::ZERO, true),
+        (
+            cell_actor(DORION, CELL, ANVIL),
+            Vec3::new(REACH, 0.0, 0.0),
+            true,
+        ),
+        (
+            cell_actor(DORION, CELL, ANVIL),
+            Vec3::new(0.0, 0.0, REACH),
+            true,
+        ),
+        (
+            cell_actor(DORION, CELL, ANVIL),
+            Vec3::new(REACH + 1.0, 0.0, 0.0),
+            false,
+        ),
+        (
+            cell_actor(DORION, CELL, ANVIL),
+            Vec3::new(0.0, -REACH - 1.0, 0.0),
+            false,
+        ),
+        (cell_actor(DORION, OTHER_CELL, ANVIL), Vec3::ZERO, false),
+        (cell_actor(LUNASKAR, CELL, ANVIL), Vec3::ZERO, false),
+        (level_actor(ANVIL), Vec3::ZERO, false),
+    ] {
+        let mut s = smith_with(content_with_anvil_in_cell(CELL)).await;
+        stand(&mut s, offset);
+        let mut request = anvil(1, 0, &[1]);
+        request.anvil_actor = Some(reference.clone());
+        assert_eq!(
+            tried(&mut s, &items, &Ask::Anvil(request)),
+            allowed,
+            "{reference:?} {offset}"
+        );
+        done += 1;
+    }
+    assert_eq!(done, 8);
 }
 
 /// K201: the whole build places one anvil, in L_Dorion; a level without one refuses every upgrade, a

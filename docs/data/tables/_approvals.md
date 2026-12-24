@@ -469,6 +469,7 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
 | `content.map_anvil` | imported | 2026-12-21 (K197 (1); user) | the proposal of Task 11b as written: an upgrade of any of the three windows needs an anvil of the level within the client's 1500 cm; a level without an anvil offers no upgrade. The export v6 read all 65 levels: one anvil (L_Dorion). **K201 (2026-12-21):** upgrades only at Dorion's anvil; every other level refuses. Migration content/0056 |
+| `content.map_anvil` `cell` | imported (additive column) | 2026-12-24 (K297; user, via AskUserQuestion) | nullable text: the cell name under `<level_path>/_Generated_/` when the anvil is in a World Partition cell (client 17.0.0: L_Dorion), NULL in the level's own package (all of build 2026-12-04). Source: `package` of ro-uexport export v7 and a re-export of client 17.0.0. The server names the anvil by its cell path in `ShowAnvilFx` and accepts only that cell; the wire form stays guessed until an official 17.0.0 anvil upgrade is recorded. Migration content/0184 |
 
 ## Phase 4 (Task 28, K203, K204)
 

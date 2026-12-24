@@ -54,6 +54,7 @@ none
 |---|---|---|---|
 | 1 | One row per unlocked skill | the source is a plain list of numbers; order has no meaning | SDK |
 | 2 | No date and no price paid | not in the source | SDK |
+| 3 | Read with the character's entry (`CharacterRepo::load_entry`) and kept in memory (`Player::unlocked_skills`); a cast never reads the table | a quest skill (`TargetAction` 1) the character unlocked works from its entry; no database access per event (K171) | K295 |
 
 ## 5. Open questions
 

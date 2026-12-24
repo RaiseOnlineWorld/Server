@@ -12,9 +12,7 @@ use ro_game::effect::Effect;
 use ro_game::magic::monster::{MonsterAim, MonsterCast, MonsterCastOrigin};
 use ro_protocol::enums::SkillMoral;
 
-#[path = "../magic/rows.rs"]
-#[allow(dead_code)]
-mod rows;
+use crate::rows;
 
 /// A curse: 25 m, a cooldown of 1 s.
 pub(crate) const CURSE: i32 = 29_979_225;

@@ -50,6 +50,13 @@ impl TxnNotice {
                 let text = service::protect::refusal_text(ProtectRefusal::Unavailable);
                 out.tcp.push(line(player, &text, false));
             }
+            Self::ChestOpened { chest, .. } => out.calls.push(ItemCall::ChestResult(Box::new(
+                crate::loot::chest::exchange_result(
+                    crate::loot::chest::ChestResult::BusyOrDead,
+                    *chest,
+                    None,
+                ),
+            ))),
             Self::CrossExchanged { swap, .. } => out.calls.push(ItemCall::CrossExchange(
                 swap.answer(CrossExchangeCode::Busy),
             )),

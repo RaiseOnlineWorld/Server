@@ -289,6 +289,7 @@ internal sealed class LevelExporter
             ["class"] = classNames[i],
             ["classChain"] = new JArray(chains[i]),
             ["name"] = obj.Name,
+            ["package"] = LevelPackages.GamePath(path),
             ["outer"] = outer >= 0 ? pkg.CreateFNameFromMappedName(pkg.ExportMap[outer].ObjectName).Text : (pkg.ResolveObjectIndex(pkg.ExportMap[i].OuterIndex)?.Name.Text),
             ["outerIndex"] = outer >= 0 ? firstIndex + outer : null,
             ["outerClass"] = outer >= 0 ? classNames[outer] : null,

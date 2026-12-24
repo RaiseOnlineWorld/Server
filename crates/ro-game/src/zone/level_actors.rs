@@ -79,7 +79,7 @@ use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::tcp::{ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter};
 use ro_protocol::udp::{self, ChatAreaBaseCRep, ChatAreaMaradonCRep, NpcCRep};
-use ro_protocol::ue::{ObjectRef, SoftObjectPath, SourceText};
+use ro_protocol::ue::{ObjectPath as WirePath, ObjectRef, SoftObjectPath, SourceText};
 use ro_protocol::{FString, facts};
 use std::collections::HashMap;
 
@@ -588,6 +588,82 @@ pub(super) fn resolve(
         Some(checksum) if checksum != known.network_checksum => None,
         _ => Some(found),
     }
+}
+
+/// The folder of a World Partition level's cell packages under the level's own package: client
+/// 17.0.0 cooks part of a level's actors into `<level>/_Generated_/<cell>` packages (the export of
+/// build 2026-12-17, `docs/tools/ro-uexport.md` section 4; the packages the 17.0.0 client names in
+/// `ServerUpdateLevelVisibility` in Dorion are all of this form).
+const CELL_FOLDER: &str = "/_Generated_/";
+
+/// The name of the actor `path` names directly in a persistent level of the zone's level `level`
+/// (whose path is `level_object`): the level's own, named by NetGUID or by path, or the persistent
+/// level of one of the level's World Partition cells, which the server never exports, so the client
+/// can only name it by path. Client 17.0.0 places Dorion's anvil and fishing areas in cells (the
+/// export of build 2026-12-17). `None` for anything else; the caller compares the name with its
+/// table (R-PROTO-7).
+pub(super) fn level_actor_name(
+    cache: &NetGuidCache,
+    (level, level_object): (NetGuid, &ObjectPath),
+    path: &WirePath,
+) -> Option<String> {
+    let name = path.name.to_text().ok()?;
+    let in_level = resolve(cache, &path.outer, 0) == Some(level)
+        || cell_named(level_object, &path.outer).is_some();
+    in_level.then_some(name)
+}
+
+/// The persistent level of the World Partition cell `cell` of `level_object`'s level: the names,
+/// loads and checksums of `level_object` but the package, which is `<level package>/_Generated_/<cell>`
+/// (K297).
+pub(super) fn cell_level(level_object: &ObjectPath, cell: &str) -> ObjectPath {
+    match level_object.outer.as_deref() {
+        None => ObjectPath::package(
+            &format!("{}{CELL_FOLDER}{cell}", level_object.name),
+            level_object.load,
+        ),
+        Some(outer) => cell_level(outer, cell).child(
+            &level_object.name,
+            level_object.load,
+            level_object.checksum,
+        ),
+    }
+}
+
+/// The cell whose persistent level `reference` names by path, of `level_object`'s level: the names of
+/// `level_object` but the package, which is `<level package>/_Generated_/<cell>` with one non-empty
+/// cell name. `None` for anything else.
+pub(super) fn cell_named(level_object: &ObjectPath, reference: &ObjectRef) -> Option<String> {
+    let mut expected = level_object;
+    let mut at = reference;
+    for _ in 0..=ObjectRef::MAX_DEPTH {
+        let path = named_by_path(at)?;
+        let name = path.name.to_text().ok()?;
+        let Some(outer) = expected.outer.as_deref() else {
+            if path.outer.net_guid != NetGuid::NULL.0 {
+                return None;
+            }
+            return name
+                .strip_prefix(expected.name.as_str())
+                .and_then(|rest| rest.strip_prefix(CELL_FOLDER))
+                .filter(|cell| !cell.is_empty() && !cell.contains('/'))
+                .map(str::to_owned);
+        };
+        if name != expected.name {
+            return None;
+        }
+        expected = outer;
+        at = &path.outer;
+    }
+    None
+}
+
+/// The path of a reference by path: the default NetGUID with an export that carries a path.
+fn named_by_path(reference: &ObjectRef) -> Option<&WirePath> {
+    if reference.net_guid != ObjectRef::DEFAULT_GUID {
+        return None;
+    }
+    reference.export.as_ref()?.path.as_ref()
 }
 
 /// The names of a static object and its outers, package first.

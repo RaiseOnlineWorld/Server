@@ -412,6 +412,24 @@ The new table needs one `ro-import import` before the first start. Register a pe
 
 To record: summon, stand 30 s, run 20 s, kill three monsters standing still, one more at 30 m or more, mount and dismount, town return, summon again, call it back.
 
+### 24.6 The pet without its name (play test 2026-12-24)
+
+**Seen:** a summoned pet showed no name over it; after a town return, or after a while, the name came.
+
+**The development server's logs** (build 41655f58b and the day before; three summons, read locally, no name or address copied): each summon is `pet comes out`, the pet's channel opens 0.04 to 0.17 s later (after the owner's pawn, `Instigator` = that pawn), and the client's c2s 0x03/0x05 for the pet's id is answered 0.02 to 0.11 s after the open with the entry (`spawned` 1, `<Owner>`). The town return sends s2c 0x05 for the player and the pet's s2c 0x05 of kind 100; **the pet is not opened again and its entry is not asked for again**. So the three suspects of the task are ruled out: no replicated property carries the name (official: `PetName` is not sent; section 24.1), the owner's pawn is open before the pet (the `waits` gate of `zone::udp_join::replicate`), and there is no second open. No 0x03/0x05 answer of that day named a player.
+
+**What the client does with the name** (cooked `Pet` package, `ExecuteUbergraph_Pet` read to the end with the field paths and names of the cooked format; old build 2026-12-04): `ReceiveBeginPlay` branches on `IsDedicatedServer`. Only the **server** branch takes `GetInstigator()`, casts it to `ModularPlayerCharacter_C` (else prints `spawn olamadi` and calls `ClosePet`), and calls `SetPlayerName("<" + AIOwnerPlayer.PlayerName + ">")`, the follow tag and `ChangeBehavior(1)`. The **client** branch only sets the cull distance of the `MonsterName` widget component to 500 and of its mesh to the draw distance setting. So the client shows the pet's name from the TCP entry (`short_body.player_name`, written by the 0x03 handler to `PlayerName`), never from `Instigator`.
+
+**The one difference from the official server in the first second:** the official server follows **every** 0x03/0x05 answer with a 0x03/0x06 list, an empty one (6 bytes) when the answer names no player: 452 of 452 such answers in `phase3-official-20261212-173003` (4 of them with pets; `ro-pcap walk-tcp`), and the pet's answer of the recording of 2026-12-22 (`evidence-official-pet.md` B). Our server sent the 0x03/0x06 only when it had a player entry, so after a pet's (and every monster's and NPC's) answer nothing followed. Movement is not a difference: other players' pets get no 0x02/0x02 while they stand (first state 685 to 895 frames after the entry in that capture), as ours.
+
+**Fix (2026-12-24):** every answer with an entry is followed by its 0x03/0x06, empty when it names no player (`zone::tcp_session::replies::actor_list`). Tests: `loot::pet::the_first_open_of_a_pet_gets_its_entry_and_the_empty_identity_list`, `loot::pet::the_empty_identity_list_is_the_official_six_bytes`, and the updated NPC answers of `actor_list`, `remote_tcp`, `npc_wire::entry` and the golden run.
+
+**Not proven (guessed):** that the empty 0x03/0x06 is what makes the client show the name. The client's 0x03 handler (`MMOClient_Handle_0x03_ActorSpawn` 0x1456410F0) was not read for what sub 0x06 does after its loop, nor where `BP_NPC_Base_C` fills its `Monstername` widget (its package is not in `zendecoded`). If the name still comes late after this fix, the live read below decides:
+
+1. Summon on our server; right after the pet appears, read the pet actor (`Pet_C`): `PlayerName` (MMO_Native_Player), `monsterNamee`, the `Monstername` widget's text and visibility, `isHpHudFinish`, `RegTime`.
+2. Read them again after a town return, and compare. `PlayerName` set but the widget empty points at a refresh event the client waits for; `PlayerName` empty points at the 0x03 handler not applying the entry (then read 0x1456410F0's 0x05 and 0x06 branches for a pending table that the 0x06 list or a later record flushes).
+3. Also note the distance from the camera to the pet when the name is missing: the client culls the pet's name widget beyond 500 cm (above), which would hide it while the camera is farther, on the official server too.
+
 > **Superseded by section 24 where they differ** (class data, 49 decoded opens, and the Blueprint's `GetInstigator()`): `OwnerPlayer` is a property of `BP_BehaviorComponent_C`, is not replicated and is in no captured pet; the owner is the `Instigator`. The super class is `BP_NPC_Base_C`. The loot AI runs on the server. The two sections below are kept as the peer wrote them.
 
 ## Official-capture PET decode (2026-12-22, live official session, UDP :7000) — Q1/Q2/Q4 first pass

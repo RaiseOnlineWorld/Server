@@ -337,3 +337,126 @@ fn the_resistance_bonus_lowers_magic_damage() {
     assert!(damage(100, 60, 1) > damage(100, 0, 1), "less damage");
     assert_eq!(damage(100, 60, 0), damage(0, 0, 0));
 }
+
+/// A real type-1 skill row (`dump_ram_MAGIC` and `dump_ram_MAGIC_TYPE1` of builds 2026-12-04 and
+/// 2026-12-17): `id` on `page` with `points`, `mana`, `cooldown_s`, `ItemGroup` `item_group`; its row's
+/// `Type`, `Hit` (every class the same), `AddDamage` (every class the same), `ComboDamage`, `ComboType`.
+fn real_strike(
+    id: i32,
+    page: i32,
+    points: i32,
+    mana: i32,
+    cooldown_s: f32,
+    item_group: i32,
+    (attack_type, hit, add, combo_damage, combo_type): (u8, i32, i32, i32, i32),
+) -> Skill {
+    let base = rows::base(
+        id,
+        page,
+        points,
+        mana,
+        0,
+        0.0,
+        cooldown_s,
+        0.0,
+        ro_protocol::enums::SkillMoral::MoralEnemy,
+        (1, 0),
+        100,
+        item_group,
+    );
+    edited(
+        (
+            base,
+            vec![rows::melee(id, attack_type, 100, hit, rows::all(hit))],
+        ),
+        |row| {
+            row.additional_damage = add;
+            row.additional_damage_against = rows::all(add);
+            row.additional_damage_against_attacker_priests = add;
+            row.combo_damage = combo_damage;
+            row.combo_type = combo_type;
+        },
+    )
+}
+
+/// A dagger (`Kind` 11): what a skill of `ItemGroup` 1 needs in hand (gate 7 of the cast chain).
+const DAGGER: i32 = 110_010_041;
+
+fn dagger() -> ro_content::ItemDef {
+    crate::item_rows::def(DAGGER, |d| {
+        d.item.kind = 11;
+        d.item.slot = 1;
+    })
+}
+
+/// The caster of `skill` as the class of its page, with 1,000,000 of HP missing all but 1000, against a
+/// monster of `monster_max` HP that holds `monster_hp` and does not regenerate. A skill of `ItemGroup` 1
+/// gets a dagger in the right hand.
+fn real_caster(skill: Skill, monster_max: i32, monster_hp: i32) -> Cast {
+    let class = PlayerClass::try_from(u8::try_from(skill.0.skill_page_id / 10).unwrap()).unwrap();
+    let needs_dagger = skill.0.item_group.0 == 1;
+    let mut c = Cast::with_content(vec![skill], monster_max, |b| b.item_def(dagger()));
+    if needs_dagger {
+        let worn = crate::item_rows::instance(7_000_006, &dagger(), 12_000);
+        c.player_mut()
+            .inventory
+            .place(crate::item_rows::equip_at(6), worn, false)
+            .unwrap();
+    }
+    c.player_mut().class = class;
+    c.player_mut().unit.max_health = 1_000_000;
+    c.player_mut().unit.health = 1000;
+    c.player_mut().unit.max_mana = 10_000;
+    c.player_mut().unit.mana = 10_000;
+    let npc = c.w.npc;
+    let unit = &mut c.w.instance.npc_mut(npc).unwrap().unit;
+    unit.health = monster_hp;
+    unit.next_regen_at = None;
+    c
+}
+
+/// Audit of play row 15 (item 5): the real `Ripper` rows through the client's cast. The master page's row
+/// (30159087, page 1065) holds `ComboDamage` 40, the Warrior page's (30149783, page 1055) holds 5, though
+/// both texts say 40 (`docs/data/tables/magic_type_1.md` §5 q3, open): the row wins (K290 (4)), so the
+/// second gives back 5 % of the damage dealt.
+// covers-skill: drain
+#[test]
+fn the_real_ripper_rows_give_back_their_own_combo_damage() {
+    for (skill, returned) in [
+        (
+            real_strike(30_159_087, 1065, 48, 160, 20.0, 0, (10, 200, 100, 40, 0)),
+            40,
+        ),
+        (
+            real_strike(30_149_783, 1055, 48, 160, 20.0, 0, (10, 175, 100, 5, 0)),
+            5,
+        ),
+    ] {
+        let id = skill.0.magic_id.0;
+        let mut c = real_caster(skill, 1_000_000, 1_000_000);
+        let monster = c.w.monster_actor();
+        c.send(targeted(CASTING, id, monster));
+        let dealt = 1_000_000 - c.monster_hp();
+        assert!(dealt > 100, "vacuum guard {id}: {dealt}");
+        assert_eq!(c.unit().health, 1000 + dealt * returned / 100, "{id}");
+    }
+}
+
+/// Audit of play row 15 (item 5): the real `Savage` (30161072, page 1086: `Type` 11, `Hit` 600,
+/// `ComboDamage` 20, `ComboType` 150) through the client's cast at a monster whose HP the instance holds:
+/// at 20 % of its maximum it takes 150 % of the same roll, at 20 % + 1 HP the plain damage. "Critical" as
+/// × 1.5 (`ComboType` 150) is `guessed` (`magic_type_1.md`).
+#[test]
+fn the_real_savage_is_stronger_at_a_fifth_of_the_monsters_health() {
+    let savage = || real_strike(30_161_072, 1086, 56, 105, 11.2, 1, (11, 600, 0, 20, 150));
+    let dealt = |monster_hp: i32| {
+        let mut c = real_caster(savage(), 1_000_000, monster_hp);
+        let monster = c.w.monster_actor();
+        c.send(targeted(CASTING, 30_161_072, monster));
+        monster_hp - c.monster_hp()
+    };
+    let plain = dealt(200_001);
+    assert!(plain > 0, "vacuum guard");
+    assert_eq!(dealt(1_000_000), plain, "the same roll above the border");
+    assert_eq!(dealt(200_000), plain * 150 / 100);
+}

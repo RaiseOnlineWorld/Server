@@ -239,13 +239,37 @@ impl ContentBuilder {
         self
     }
 
-    /// Adds a `content.map_anvil` row: the anvil `actor_name` of `level_path` at `location_cm`.
-    pub fn anvil(mut self, level_path: &str, actor_name: &str, location_cm: glam::Vec3) -> Self {
+    /// Adds a `content.map_anvil` row: the anvil `actor_name` of `level_path` at `location_cm`, in the
+    /// level's own package.
+    pub fn anvil(self, level_path: &str, actor_name: &str, location_cm: glam::Vec3) -> Self {
+        self.anvil_row(level_path, actor_name, location_cm, None)
+    }
+
+    /// Adds a `content.map_anvil` row of an anvil stored in the World Partition cell `cell` of
+    /// `level_path` (K297).
+    pub fn anvil_in_cell(
+        self,
+        level_path: &str,
+        cell: &str,
+        actor_name: &str,
+        location_cm: glam::Vec3,
+    ) -> Self {
+        self.anvil_row(level_path, actor_name, location_cm, Some(cell.to_owned()))
+    }
+
+    fn anvil_row(
+        mut self,
+        level_path: &str,
+        actor_name: &str,
+        location_cm: glam::Vec3,
+        cell: Option<String>,
+    ) -> Self {
         self.anvils.push((
             level_path.to_owned(),
             crate::Anvil {
                 actor_name: actor_name.to_owned(),
                 location_cm,
+                cell,
             },
         ));
         self

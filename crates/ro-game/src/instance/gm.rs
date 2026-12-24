@@ -19,6 +19,9 @@ use std::time::Instant;
 /// Why a GM's zone transfer or placement of a dead player is refused (final re-review N-1 and its
 /// follow-up; guessed, registered: a dead player is not moved). The admin API's caller reads it.
 const DEAD_CHARACTER: &str = "the character is dead";
+/// Why a GM's move to a position without ground is refused (K306: a level with ground data has no
+/// layer under it, so the player would stand in the air). The admin API's caller reads it.
+const NO_GROUND: &str = "no ground at the position";
 
 impl Instance {
     /// Compute phase: the effects of a World [`crate::gm::GmOrder`] and its answer.
@@ -140,6 +143,21 @@ impl Instance {
         use super::channel_change::ChannelChangeStart;
         let Some(id) = self.player_id(character) else {
             return Some(GmReply::NotHere);
+        };
+        // K306: a GM's arrival in the other channel lies on the ground of the zone's level.
+        let gm_arrival = match gm_arrival {
+            None => None,
+            Some(at) => match self.content().ground.player_placed(self.player_level(), at) {
+                Some(grounded) => Some(grounded),
+                None => {
+                    tracing::info!(
+                        character_id = character.0,
+                        reason = NO_GROUND,
+                        "GM: channel move refused"
+                    );
+                    return Some(GmReply::TransferRefused { reason: NO_GROUND });
+                }
+            },
         };
         match self.channel_change(id, channel, gm_arrival, true, out) {
             Ok(ChannelChangeStart::Asked(_)) => {
@@ -314,7 +332,9 @@ impl Instance {
     /// restarts the anchor, the move history and the placement epoch, and the s2c 0x05 (the GM
     /// selector, guessed) goes to the player and to every player that sees it; the interest update
     /// then closes and opens it. A player killed earlier in this pass, judged alive by compute, is
-    /// not moved and the order is refused (K177).
+    /// not moved and the order is refused (K177). The position is put on the ground of the player's
+    /// level (K306, the placement rule at its own height); a position without ground there is
+    /// refused ([`NO_GROUND`]).
     pub(super) fn gm_place(
         &mut self,
         input: Option<InputIndex>,
@@ -323,10 +343,27 @@ impl Instance {
         at: Instant,
     ) {
         let character = self.players.get(id).map(|placed| placed.player.character);
-        let reply = match (character, self.dead_placement(id, true)) {
-            (None, _) => GmReply::NotHere,
-            (Some(_), Some(refused)) => refused,
-            (Some(character), None) => {
+        // K306: the position on the ground of the player's level.
+        let grounded = self
+            .session
+            .content
+            .ground
+            .player_placed(self.player_level(), position);
+        let reply = match (character, self.dead_placement(id, true), grounded) {
+            (None, _, _) => GmReply::NotHere,
+            (Some(_), Some(refused), _) => refused,
+            (Some(character), None, None) => {
+                tracing::info!(
+                    character_id = character.0,
+                    x = position.x,
+                    y = position.y,
+                    z = position.z,
+                    reason = NO_GROUND,
+                    "GM: placement refused"
+                );
+                GmReply::TransferRefused { reason: NO_GROUND }
+            }
+            (Some(character), None, Some(position)) => {
                 tracing::info!(
                     character_id = character.0,
                     x = position.x,
@@ -394,26 +431,30 @@ impl Instance {
             return refused("the character is in this zone; another channel is the channel change");
         }
         let content = self.content();
+        let level = content.zones.default_level(zone);
+        // K306: the arrival lies on the ground of the destination's level (drawn there when the
+        // transfer starts); a position without ground and a town point without it are refused.
         let points: Vec<TownPoint> = match position {
-            Some(center) => vec![TownPoint {
-                center,
-                radius_cm: 0.0,
-            }],
-            None => content
-                .zones
-                .default_level(zone)
-                .map(|level| {
-                    content
-                        .zones
-                        .town_points(&level.level_path, placed.player.nation)
-                })
-                .unwrap_or_default()
-                .into_iter()
-                .map(|p| TownPoint {
-                    center: p.location_cm,
-                    radius_cm: p.random_radius_cm,
-                })
-                .collect(),
+            Some(center) => {
+                let path = level.map(|level| level.level_path.as_str());
+                if content.ground.player_placed(path, center).is_none() {
+                    return refused(NO_GROUND);
+                }
+                vec![TownPoint {
+                    center,
+                    radius_cm: 0.0,
+                }]
+            }
+            None => TownPoint::on_ground(
+                &content.ground,
+                level
+                    .map(|level| {
+                        content
+                            .zones
+                            .town_points(&level.level_path, placed.player.nation)
+                    })
+                    .unwrap_or_default(),
+            ),
         };
         if points.is_empty() {
             return refused("the zone has no town point of the character's nation");

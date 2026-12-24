@@ -17,9 +17,9 @@ use std::path::PathBuf;
 
 use glam::Vec3;
 use ro_content::{
-    CharacterClass, Content, DamageReaction, EffectSlot, EnumBehaviorType, EnumIdleType,
-    MagicEffect, MagicId, MagicTriggerId, SkillRuleList, SpawnReportLine, SpawnerClass,
-    load_content,
+    ActorShape, CharacterClass, Content, DamageReaction, EffectSlot, EnumBehaviorType,
+    EnumIdleType, MagicEffect, MagicId, MagicTriggerId, SkillRuleList, SpawnReportLine,
+    SpawnerClass, load_content,
 };
 use ro_db::test_support::{KeyHasher, TestDb};
 use ro_import::extract::ExtractorRegistry;
@@ -706,4 +706,131 @@ async fn placed_skills_link_their_effect_skills() {
     assert_eq!(c.magic.actor_effect_of(MagicId(30_156_643)), None);
     assert_eq!(c.magic.skill_actor(110_773).map(|a| a.actor_type), Some(1));
     assert_eq!(c.magic.skill_actor(112_572).map(|a| a.actor_type), Some(0));
+    // SK-1b: each actor's area is its blueprint's collision, read from `actor_class`.
+    let shape = |action_id: i32| c.magic.skill_actor(action_id).and_then(|a| a.shape);
+    let gate = ActorShape::Box {
+        forward_cm: 115.4,
+        right_cm: 100.0,
+    };
+    assert_eq!(shape(110_773), Some(gate), "GateSkill");
+    assert_eq!(shape(210_773), Some(gate), "ProteanGate");
+    assert_eq!(
+        shape(110_574),
+        Some(ActorShape::Box {
+            forward_cm: 44.7,
+            right_cm: 685.7
+        }),
+        "FireTrap"
+    );
+    assert_eq!(
+        shape(110_678),
+        Some(ActorShape::Sphere { radius_cm: 850.0 }),
+        "AlanICE"
+    );
+    assert_eq!(
+        shape(108_572),
+        Some(ActorShape::Sphere { radius_cm: 228.9 }),
+        "Mantar"
+    );
+    assert_eq!(
+        shape(112_573),
+        Some(ActorShape::Sphere { radius_cm: 600.0 }),
+        "AlanDispel"
+    );
+    assert_eq!(
+        shape(112_675),
+        Some(ActorShape::Sphere { radius_cm: 320.0 }),
+        "AuraHP"
+    );
+    assert_eq!(
+        shape(106_573),
+        Some(ActorShape::Sphere { radius_cm: 160.0 }),
+        "DonerekVurma"
+    );
+    assert_eq!(shape(112_572), None, "Aura: not read");
+    assert_eq!(shape(300_501), None, "Shield_FX_BP: a visual effect");
+}
+
+/// Audit of play rows 17 and 18 (test 1): the class skills that stay closed until their skill quest or
+/// skill book unlocks them (`TargetAction` 1, `needs_unlock`; K228, K295) are 144 on the real snapshot:
+/// the 145 rows of `TargetAction` 1 counted by SQL over `content.magic`, minus `Mana Infusion` (page 1, no
+/// class). Builds 2026-12-04 and 2026-12-17 hold the same 144 (counted over `dump_ram_MAGIC.jsonl`). The
+/// names are printed, so the set is visible; skills other play rows expect to work stand in it.
+///
+/// 140 of them are learnable (each has its skill quest); 4 are fired by an engine and never learned, so
+/// they have no skill quest and no unlock row can name them (`docs/phase-4/re-quest-closed-skills-no-skillquest.md`):
+/// `Onslaught 2` (30158986, 30324266) is the executed skill of a `MAGIC_TRIGGER` charge on 30158987 /
+/// 30324267, `Red Dragon Breath` (30028737) the received-damage proc of its weapon set (`SET_ITEM`), `Red
+/// Dragon Pyrestorm` (30028740) an effect bound to its weapon.
+#[tokio::test]
+async fn the_quest_closed_skills_of_the_real_snapshot_are_144() {
+    let (db, c) = content().await;
+    let rows: i64 = sqlx::query_scalar(AssertSqlSafe(
+        "SELECT count(*) FROM content.magic WHERE target_action = 1".to_owned(),
+    ))
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    let classless: i64 = sqlx::query_scalar(AssertSqlSafe(
+        "SELECT count(*) FROM content.magic WHERE target_action = 1 AND skill_page_id < 10"
+            .to_owned(),
+    ))
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        (rows, classless),
+        (145, 1),
+        "the stored rows (vacuum guard)"
+    );
+    let closed: Vec<(i32, String, i32)> = c
+        .magic
+        .defs()
+        .filter(|d| d.base.needs_unlock && d.base.class.is_some())
+        .map(|d| {
+            (
+                d.base.magic_id.0,
+                d.base.english_name.clone(),
+                d.base.skill_page_id,
+            )
+        })
+        .collect();
+    for (id, name, page) in &closed {
+        println!("quest-closed: {id} {name} (page {page})");
+    }
+    assert_eq!(closed.len(), 144);
+    let engine_fired = [30_158_986, 30_324_266, 30_028_737, 30_028_740];
+    for id in engine_fired {
+        assert!(closed.iter().any(|(m, _, _)| *m == id), "engine-fired {id}");
+    }
+    let learnable = closed
+        .iter()
+        .filter(|(m, _, _)| !engine_fired.contains(m))
+        .count();
+    assert_eq!(learnable, 140, "the learnable ones, one skill quest each");
+    // `Onslaught 2` is what its trigger executes: the trigger table names both.
+    for (base, executed) in [(30_158_987, 30_158_986), (30_324_267, 30_324_266)] {
+        assert_eq!(
+            c.magic_triggers
+                .get(MagicTriggerId(base))
+                .and_then(|t| t.executed_magic),
+            Some(MagicId(executed)),
+            "{base}"
+        );
+        assert!(c.magic_triggers.is_executed(MagicId(executed)));
+    }
+    // The skills the audit found in the set; both nations of each.
+    for id in [
+        30_160_988, 30_326_780, // Slide
+        30_160_981, 30_326_773, // Leeching Strike
+        30_161_146, 30_326_298, // Explosive Bolt
+        30_156_912, 30_322_576, // Superior Impact
+        30_158_995, 30_324_275, // Spectral Spear
+        30_161_090, 30_326_370, // Fatal Arrow
+        30_160_694, 30_326_358, // Stepback
+        30_161_295, 30_326_575, // Smoke Bomb
+        30_160_990, 30_326_782, // Blinding Thrust
+    ] {
+        assert!(closed.iter().any(|(m, _, _)| *m == id), "{id}");
+    }
 }

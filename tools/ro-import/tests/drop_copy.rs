@@ -73,6 +73,11 @@ fn repository() -> PathBuf {
 }
 
 fn options() -> (TempDir, ImportOptions) {
+    options_of(BUILD)
+}
+
+/// The import of [`IMPORTED`] from the snapshot of `build_id`.
+fn options_of(build_id: &str) -> (TempDir, ImportOptions) {
     let dir = tempfile::tempdir().unwrap();
     for name in IMPORTED {
         let file = format!("{name}.toml");
@@ -84,7 +89,7 @@ fn options() -> (TempDir, ImportOptions) {
     }
     let options = ImportOptions {
         builds_dir: repository().join("data/builds"),
-        build: build(BUILD),
+        build: build(build_id),
         mapping_dir: dir.path().to_owned(),
         only: None,
         registry: ExtractorRegistry::builtin(),
@@ -314,14 +319,14 @@ async fn copied_sample_rows(pool: &PgPool) {
             ],
         ),
         // exchange_reward_info 2: an item candidate with its attributes, the neutral conditions and the
-        // K172 placeholder chance (no weight, 5000 basis points)
+        // K294 equal weight (weight 1, no chance)
         (
             "SELECT required_item_id || ' ' || slot_number || ' ' || item_id || ' ' || coalesce(drop_group_id::text, '-') || ' ' \
              || item_count || ' ' || item_duration || ' ' || item_expiration || ' [' || group_description || '] ' || zone_id || ' ' \
              || nation || ' ' || level_minimum || ' ' || level_maximum || ' ' || rune_type || ' ' || item_flag || ' ' \
              || coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') || ' ' || is_active \
              FROM content.exchange_reward WHERE exchange_reward_id = 2",
-            &["379101000 2 391010000 - 50 0 0 [] 0 0 0 255 0 0 NULL 5000 true"],
+            &["379101000 2 391010000 - 50 0 0 [] 0 0 0 255 0 0 1 NULL true"],
         ),
         // exchange_reward_info 779: a group row with Amount 0, attributes not carried (K33, K76)
         (
@@ -426,7 +431,7 @@ async fn every_copied_row_equals_its_display_row(pool: &PgPool) {
                         ELSE r.drop_group_id = d.item_or_pool_id AND num_nonnulls(r.item_id, r.item_count, r.item_duration, r.item_expiration) = 0 END \
                AND (r.group_description, r.zone_id, r.nation, r.level_minimum, r.level_maximum, r.rune_type, r.item_flag, r.is_active) \
                    = ('', 0, 0, 0, 255, 0, 0, true) \
-               AND r.weight IS NULL AND r.chance_basis_points = 5000 AND r.verified_on IS NULL",
+               AND r.weight = 1 AND r.chance_basis_points IS NULL AND r.verified_on IS NULL",
             1690,
         ),
         // the Christmas wing box: one of five by the published chances (K243 (4))
@@ -495,7 +500,7 @@ async fn coverage_after_the_copy(pool: &PgPool) {
     assert!(c.shown_cannot_drop.is_empty() && c.drops_not_shown.is_empty());
     assert!(c.attribute_differences.is_empty());
     assert!(c.no_drop_table.is_empty() && c.unused_drop_tables.is_empty());
-    // K172: every copied candidate is a percent candidate with the placeholder chance
+    // K294: every copied candidate is one equal-weight outcome (weight 1)
     assert!(c.without_chance.is_empty(), "{:?}", c.without_chance);
     assert!(c.missing_pools.is_empty());
     assert_eq!(c.unnamed_groups.len(), 18);
@@ -509,7 +514,8 @@ async fn coverage_after_the_copy(pool: &PgPool) {
         c.weights
             .iter()
             .filter(|(chest, _)| **chest != 385_159_000)
-            .all(|(_, w)| (w.weighted, w.weight_sum, w.percent) == (0, 0, w.candidates))
+            .all(|(_, w)| (w.weighted, w.weight_sum, w.percent)
+                == (w.candidates, i64::try_from(w.candidates).unwrap(), 0))
     );
     let wing_box = &c.weights[&385_159_000];
     assert_eq!(
@@ -523,7 +529,7 @@ async fn coverage_after_the_copy(pool: &PgPool) {
         "  orphans: 0 drop table(s) used by no monster, 49 group(s) named by no slot, 3 group(s) without members",
         "drop_coverage chests: 48 with a display list",
         "  without chance: 0 chest(s), 0 candidate(s)",
-        "    chest 379101000: 0 weighted (sum 0), 92 percent, 92 candidate(s)",
+        "    chest 379101000: 92 weighted (sum 92), 0 percent, 92 candidate(s)",
     ] {
         assert!(text.lines().any(|l| l == line), "missing `{line}`");
     }
@@ -541,14 +547,15 @@ async fn second_copy_writes_nothing(pool: &PgPool) {
     assert_eq!(fingerprints(pool).await, before);
 }
 
-/// A database copied before K238 (every chance the 50 % of K172) and one copied today hold the same
-/// chances once the migrations ran; a chest reward an operator rated stays (K243 (4)).
+/// A database copied before K238 and K294 (every chance the 50 % of K172) and one copied today hold the
+/// same chances once the migrations ran; a chest reward an operator rated stays (K243 (4)).
 async fn an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool: &PgPool) {
     let fresh = fingerprints(pool).await;
     exec(
         pool,
         "UPDATE content.monster_drop_slot SET drop_rate = 5000, verified_on = NULL; \
-         UPDATE content.exchange_reward SET weight = NULL, chance_basis_points = 5000 WHERE required_item_id = 385159000;",
+         UPDATE content.exchange_reward SET weight = NULL, chance_basis_points = 5000 \
+             WHERE required_item_id = 385159000 OR (weight = 1 AND chance_basis_points IS NULL AND verified_on IS NULL);",
     )
     .await;
     assert_ne!(fingerprints(pool).await, fresh, "vacuum guard");
@@ -556,10 +563,14 @@ async fn an_old_copy_brought_up_by_the_migrations_equals_a_fresh_one(pool: &PgPo
     let mut names: Vec<String> = fs::read_dir(&folder)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.starts_with("0161_") || name.ends_with("_official_values.sql"))
+        .filter(|name| {
+            name.starts_with("0161_")
+                || name.starts_with("0183_")
+                || name.ends_with("_official_values.sql")
+        })
         .collect();
     names.sort_unstable();
-    assert!(names.len() >= 2, "vacuum guard: {names:?}");
+    assert!(names.len() >= 3, "vacuum guard: {names:?}");
     let run = async || {
         for name in &names {
             let text = fs::read_to_string(folder.join(name)).unwrap();
@@ -597,7 +608,7 @@ const OPERATOR_EDITS: &str = "
     UPDATE content.exchange_reward SET weight = 70, chance_basis_points = NULL, zone_id = 21, level_maximum = 60
         WHERE exchange_reward_id = 2;
     UPDATE content.exchange_reward SET verified_on = '2026-12-22' WHERE exchange_reward_id = 2;
-    UPDATE content.exchange_reward SET chance_basis_points = 10000 WHERE exchange_reward_id = 1;
+    UPDATE content.exchange_reward SET weight = NULL, chance_basis_points = 10000 WHERE exchange_reward_id = 1;
     UPDATE content.exchange_reward_group_item SET weight = 3 WHERE drop_group_id = 1 AND member_number = 1;
     INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type)
         VALUES (55001, 8, 389043000, NULL, 100, 0);
@@ -668,12 +679,7 @@ async fn operator_values_and_additions_survive_a_copy(pool: &PgPool) {
         (
             "SELECT exchange_reward_id || ' ' || coalesce(weight::text, 'NULL') || ' ' || coalesce(chance_basis_points::text, 'NULL') \
              FROM content.exchange_reward WHERE exchange_reward_id IN (1, 2, 3, 900001) ORDER BY exchange_reward_id",
-            &[
-                "1 NULL 10000",
-                "2 70 NULL",
-                "3 NULL 5000",
-                "900001 NULL NULL",
-            ],
+            &["1 NULL 10000", "2 70 NULL", "3 1 NULL", "900001 NULL NULL"],
         ),
         (
             "SELECT member_number || ' ' || weight FROM content.exchange_reward_group_item \
@@ -704,9 +710,9 @@ async fn operator_values_and_additions_survive_a_copy(pool: &PgPool) {
     assert_eq!(
         c.weights[&379_101_000],
         ChestWeights {
-            weighted: 1,
-            weight_sum: 70,
-            percent: 91,
+            weighted: 91,
+            weight_sum: 70 + 90,
+            percent: 1,
             candidates: 93
         }
     );
@@ -860,7 +866,7 @@ async fn overwrite_replaces_copied_columns_and_keeps_operator_values(pool: &PgPo
     let report = copy(pool, true).await;
     assert!(report.matches());
     assert_eq!(report.table("content.exchange_reward").unwrap().inserted, 1);
-    // the candidate written back is a percent candidate with the K172 placeholder chance
+    // the candidate written back is one equal-weight outcome (K294)
     assert_eq!(
         texts(
             pool,
@@ -868,7 +874,7 @@ async fn overwrite_replaces_copied_columns_and_keeps_operator_values(pool: &PgPo
              FROM content.exchange_reward WHERE exchange_reward_id = 3"
         )
         .await,
-        ["3 NULL 5000"]
+        ["3 1 NULL"]
     );
     let before = fingerprints(pool).await;
     let report = copy(pool, false).await;
@@ -966,5 +972,271 @@ async fn the_report_reads_after_a_running_import(pool: &PgPool) {
     assert!(
         coverage.monsters.no_drop_table.contains(&monster),
         "the report read a snapshot taken before the import finished"
+    );
+}
+
+// ------------------------------------------------------------------------------------------------
+// The real chain onto the lists of client build 2026-12-17 (audit of play row 24, 2026-12-23)
+// ------------------------------------------------------------------------------------------------
+
+/// The build whose lists the chain copies.
+const BUILD_17: &str = "2026-12-17";
+/// `Aarvad Essence`: 15 % wherever it drops (K243 (3)).
+const AARVAD_ESSENCE: i32 = 614_200_000;
+const AARVAD_CHANCE: i32 = 1_500;
+/// The placeholder chance of a quest item (K172), until a recording measures it.
+const QUEST_ITEM_CHANCE: i32 = 5_000;
+/// The quest items of the monster lists (`drop-chances.csv`: "quest item ... needed by <quest>"), the
+/// only items that may drop at the K172 placeholder without a recording.
+const QUEST_ITEMS: [i32; 65] = [
+    379_101_000,
+    379_301_000,
+    379_302_000,
+    379_303_000,
+    379_305_000,
+    601_900_000,
+    604_400_000,
+    604_500_000,
+    604_600_000,
+    604_700_000,
+    605_100_000,
+    605_200_000,
+    605_300_000,
+    605_400_000,
+    605_500_000,
+    605_600_000,
+    605_900_000,
+    606_100_000,
+    606_200_000,
+    606_300_000,
+    606_700_000,
+    606_900_000,
+    607_000_000,
+    607_100_000,
+    607_200_000,
+    607_400_000,
+    607_500_000,
+    607_600_000,
+    607_900_000,
+    608_000_000,
+    608_200_000,
+    608_400_000,
+    608_500_000,
+    608_700_000,
+    608_800_000,
+    608_900_000,
+    609_000_000,
+    609_100_000,
+    609_200_000,
+    609_300_000,
+    609_400_000,
+    609_500_000,
+    609_700_000,
+    609_800_000,
+    609_900_000,
+    610_000_000,
+    610_100_000,
+    610_200_000,
+    610_400_000,
+    610_500_000,
+    610_600_000,
+    610_700_000,
+    610_800_000,
+    610_900_000,
+    611_000_000,
+    611_100_000,
+    611_200_000,
+    611_300_000,
+    611_400_000,
+    611_500_000,
+    613_700_000,
+    613_800_000,
+    613_900_000,
+    614_000_000,
+    614_100_000,
+];
+/// The groups of the Narun quest items (Narun Dust, Stone, Crystal, Cube), at the quest placeholder.
+const QUEST_GROUPS: [i32; 3] = [9002, 9003, 9004];
+/// The other chances that hold without a recording day, each with its source: (`'i'` item or `'g'`
+/// group, id, chance).
+const SOURCED_UNDATED: [(char, i32, i32); 15] = [
+    // K243 (3): the decision, not a recording
+    ('i', AARVAD_ESSENCE, AARVAD_CHANCE),
+    // K236: official patch notes 9.0.4, the mini bosses' Skill Book at 15 %
+    ('i', 389_044_000, 1_500),
+    // the publisher's Christmas chances (forum topic 31190): the boxes, the Candy Cane, the Present
+    ('g', 301, 1_500),
+    ('g', 302, 2_000),
+    ('g', 303, 1_500),
+    ('g', 304, 1_500),
+    ('g', 305, 1_250),
+    ('i', 385_155_000, 5_000),
+    // the publisher's 17.0.0 event chances (patch notes, forum topic 31191)
+    ('i', 650_005_040, 50),
+    ('i', 650_005_220, 2_000),
+    ('i', 650_005_220, 5_000),
+    ('i', 650_008_270, 100),
+    ('i', 650_012_040, 100),
+    // the Bingo Chips: the publisher's 10 % of the bingo number, guessed for the chip (drop-chances.csv);
+    // 2026-12-17 names the chip 800655000 where 2026-12-04 named 800653000 (9002 re-keys it)
+    ('i', 800_653_000, 1_000),
+    ('i', 800_655_000, 1_000),
+];
+
+/// The slots of `AARVAD_ESSENCE` in a monster list of the snapshot of `build_id`, read from the source file
+/// itself (independent of the import and the copy): rows of every server (`ServerID` "0").
+fn aarvad_rows_in_the_list(build_id: &str) -> usize {
+    let path = repository()
+        .join("data/builds")
+        .join(build_id)
+        .join("dump_ram_RATE_INFO_MONSTER.jsonl");
+    fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .filter(|row| {
+            row["ItemID"].as_i64() == Some(i64::from(AARVAD_ESSENCE))
+                && row["ServerID"].as_str() == Some("0")
+        })
+        .count()
+}
+
+/// The rows of the `measured_list_chance` block of content 9002, cell by cell (generated text: one row per
+/// line, cells separated by ", ", text cells quoted).
+fn measured_list_rows(sql: &str) -> Vec<Vec<String>> {
+    let head = "INSERT INTO measured_list_chance VALUES\n";
+    let (_, rest) = sql.split_once(head).unwrap();
+    let (block, _) = rest.split_once(";\n").unwrap();
+    block
+        .lines()
+        .map(|line| {
+            let line = line.trim().trim_end_matches(',');
+            let inner = line
+                .strip_prefix('(')
+                .and_then(|l| l.strip_suffix(')'))
+                .unwrap();
+            inner
+                .split(", ")
+                .map(|c| c.trim_matches('\'').to_owned())
+                .collect()
+        })
+        .collect()
+}
+
+/// The chain a database goes through at the switch to client build 2026-12-17 (audit of play row 24): every
+/// content migration (9001 included), the import of the 2026-12-17 lists, the copy (which starts each slot
+/// with the chance of `drop-chances.csv`, keyed by the 2026-12-04 slot numbers, K238), then content 9002
+/// of `migrations/build-2026-12-17` (the measured chances and the 20 re-keyed hand-set ones, K266 (3)).
+/// Afterwards (a) every slot of `Aarvad Essence` holds 1500 (K243 (3)): an Aarvad slot whose number moved
+/// would keep the copy's 0, since 9002 re-keys only the 20; (b) no slot drops without a source: a chance
+/// above 0 without a recording day is a quest item's placeholder or one of [`SOURCED_UNDATED`]; (c) every row
+/// of 9002 lands (no `WARNING` of 9002), and the re-keyed ones did not hold their chance before it.
+#[tokio::test]
+async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17() {
+    let (_dir, options) = options_of(BUILD_17);
+    let group = ImportedGroup::import(&options).await;
+    println!("{}", group.parity);
+    let pool = group.db.pool();
+    let report = copy(pool, false).await;
+    assert!(report.matches(), "a fresh copy writes every row");
+
+    let sql = fs::read_to_string(
+        repository().join("migrations/build-2026-12-17/content/9002_measured_list_chances.sql"),
+    )
+    .unwrap();
+    let rows = measured_list_rows(&sql);
+    let slot = |row: &[String]| {
+        format!(
+            "SELECT coalesce(drop_rate::text, 'NULL') || ' ' || coalesce(verified_on::text, 'NULL') \
+             FROM content.monster_drop_slot WHERE drop_table_id = {} AND slot_number = {}",
+            row[0], row[1]
+        )
+    };
+    // before 9002: every listed slot holds the copy's chance (9002's own precondition), and the re-keyed ones
+    // do not hold their chance yet, so the check after it bites
+    let mut moved = 0;
+    for row in &rows {
+        let [_, _, _, _, _, old, new, ..] = &row[..] else {
+            panic!("{row:?}");
+        };
+        let held = texts(pool, &slot(row.as_slice())).await;
+        let rate = held[0].split(' ').next().unwrap().to_owned();
+        assert!(&rate == old || &rate == new, "{row:?}: holds {held:?}");
+        if row.iter().any(|c| c.starts_with("moved from slot")) {
+            assert_eq!(&rate, old, "{row:?}");
+            assert_ne!(old, new, "{row:?}");
+            moved += 1;
+        }
+    }
+    assert_eq!(
+        moved, 20,
+        "K266 (3): the hand-set chances whose slots moved"
+    );
+    exec(pool, &format!("BEGIN; {sql} COMMIT;")).await;
+    for row in &rows {
+        assert_eq!(
+            texts(pool, &slot(row.as_slice())).await,
+            [format!("{} {}", row[6], row[7])],
+            "{row:?}"
+        );
+    }
+
+    // (a) Aarvad Essence: every slot of the 2026-12-17 lists, each at 1500
+    let listed = aarvad_rows_in_the_list(BUILD_17);
+    assert!(listed > 0, "vacuum guard");
+    let aarvad =
+        format!("SELECT count(*) FROM content.monster_drop_slot WHERE item_id = {AARVAD_ESSENCE}");
+    assert_eq!(number(pool, &aarvad).await, i64::try_from(listed).unwrap());
+    assert_eq!(
+        texts(
+            pool,
+            &format!(
+                "SELECT drop_table_id || ' ' || slot_number || ' ' || coalesce(drop_rate::text, 'NULL') \
+                 FROM content.monster_drop_slot WHERE item_id = {AARVAD_ESSENCE} \
+                 AND drop_rate IS DISTINCT FROM {AARVAD_CHANCE} ORDER BY 1"
+            ),
+        )
+        .await,
+        Vec::<String>::new(),
+        "an Aarvad slot without its 15 %"
+    );
+
+    // (b) no chance above 0 without a source
+    let undated = texts(
+        pool,
+        "SELECT DISTINCT CASE WHEN item_id IS NULL THEN 'g' ELSE 'i' END || ' ' \
+             || coalesce(item_id, drop_group_id) || ' ' || drop_rate \
+         FROM content.monster_drop_slot WHERE drop_rate > 0 AND verified_on IS NULL ORDER BY 1",
+    )
+    .await;
+    assert!(undated.len() > 10, "vacuum guard: {undated:?}");
+    let allowed: Vec<String> = QUEST_ITEMS
+        .iter()
+        .map(|item| format!("i {item} {QUEST_ITEM_CHANCE}"))
+        .chain(
+            QUEST_GROUPS
+                .iter()
+                .map(|group| format!("g {group} {QUEST_ITEM_CHANCE}")),
+        )
+        .chain(
+            SOURCED_UNDATED
+                .iter()
+                .map(|(kind, id, chance)| format!("{kind} {id} {chance}")),
+        )
+        .collect();
+    let unsourced: Vec<&String> = undated.iter().filter(|u| !allowed.contains(u)).collect();
+    assert!(
+        unsourced.is_empty(),
+        "chances without a source: {unsourced:?}"
+    );
+    // and the measured ones carry their day
+    assert!(
+        number(
+            pool,
+            "SELECT count(*) FROM content.monster_drop_slot WHERE drop_rate > 0 AND verified_on IS NOT NULL"
+        )
+        .await
+            > 0,
+        "vacuum guard"
     );
 }

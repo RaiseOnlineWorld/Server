@@ -91,13 +91,6 @@ function shopPrompt(title, text, done) {
 function shopPromptClose() { shopPromptDone = null; document.getElementById('shop-prompt').classList.remove('show'); }
 function shopPromptYes() { var done = shopPromptDone; shopPromptClose(); if (done) { done(); } }
 
-function shopSearch(text) {
-  var wanted = text.trim().toLowerCase();
-  document.querySelectorAll('.product-item').forEach(function (card) {
-    var name = card.querySelector('.product-name').textContent.toLowerCase();
-    card.style.display = name.indexOf(wanted) < 0 ? 'none' : '';
-  });
-}
 function shopBuy(el) {
   var d = el.dataset;
   shopPrompt(T.buy, shopFill(T.buy_question, [d.name, d.price]), function () {
@@ -106,9 +99,9 @@ function shopBuy(el) {
 }
 
 function shopFavourite(el) {
-  var id = parseInt(el.dataset.favourite, 10), marked = !el.classList.contains('active');
+  var id = parseInt(el.dataset.id, 10), marked = !el.classList.contains('active');
   shopAsk('favourite', {id: id, marked: marked}, function (r) {
-    document.querySelectorAll('[data-favourite="' + r.id + '"]').forEach(function (heart) { heart.classList.toggle('active', r.marked); });
+    document.querySelectorAll('[data-type="favorite"][data-id="' + r.id + '"]').forEach(function (heart) { heart.classList.toggle('active', r.marked); });
   });
 }
 

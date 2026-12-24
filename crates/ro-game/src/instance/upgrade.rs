@@ -141,8 +141,9 @@ impl Instance {
     /// The anvil's reach (K197; `docs/data/tables/map_anvil.md`): the anvil the request counts must be
     /// within [`ANVIL_REACH_CM`] of the player, 3D. The anvil window counts the anvil it names (a
     /// reference that is not an anvil of the level is refused), a null reference and the other two
-    /// windows the nearest anvil of the level. A level without an anvil refuses every upgrade (K201:
-    /// the build places one anvil, in L_Dorion).
+    /// windows the nearest anvil of the level. The anvil may be named in a World Partition cell of the
+    /// level (client 17.0.0, `zone::anvils`). A level without an anvil refuses every upgrade
+    /// (K201: the build places one anvil, in L_Dorion).
     /// Returns the NetGUID of a named anvil, for its effect.
     fn anvil_in_reach(
         &mut self,
@@ -162,9 +163,11 @@ impl Instance {
         let anvils = content.anvils.of_level(zone.level_path());
         let (anvil, guid) = match asked.anvil.filter(|reference| reference.net_guid != 0) {
             Some(reference) => {
-                let (index, guid) = zone
-                    .anvil_of_request(anvils, reference)
-                    .ok_or(UpgradeRefusal::NoAnvil)?;
+                let Some((index, guid)) = zone.anvil_of_request(anvils, reference) else {
+                    // The object path the client named, for a reference that is no anvil of the level.
+                    tracing::debug!(?reference, "upgrade names no anvil of the level");
+                    return Err(UpgradeRefusal::NoAnvil);
+                };
                 (anvils.get(index), Some(guid))
             }
             None => (

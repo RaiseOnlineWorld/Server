@@ -1,11 +1,14 @@
 //! The pulse of a placed actor (type 18 action 1, SK-1; [`super::type18`] places it): each tick's
 //! compute finds the units that stand inside it now and lands its work on those that stepped in since
 //! its last pulse; apply keeps the new inside set and a trail's new point
-//! ([`Effect::SkillActorPulse`], R-ARCH-2). All of it is `guessed` (registered in
-//! `docs/phase-3/guessed-values.md`): no official placed actor was recorded (G-P3-135), the client's
-//! apply is a stub (`docs/phase-4/re-skill-engine-type4.md`).
+//! ([`Effect::SkillActorPulse`], R-ARCH-2). The client spawns the actor's blueprint itself and ticks
+//! it for its own visuals only; the effect and the lifetime are the server's (SK-1b,
+//! `docs/phase-4/re-sk1b-skill-actor-defaults.md`). Its area is verified (the blueprint's collision);
+//! the rest is `guessed` (registered in `docs/phase-3/guessed-values.md`): no official placed actor was
+//! recorded (G-P3-135), the client's apply is a stub (`docs/phase-4/re-skill-engine-type4.md`).
 //!
-//! - **Inside**: a unit whose ground distance to one of the actor's points is at most its radius.
+//! - **Inside**: a unit whose ground position lies in the actor's collision ([`ActorShape`]) around one
+//!   of its points: a sphere by its radius, a box by its half sizes along the actor's turned axes.
 //! - **Whom it takes**: an effect skill whose rows harm ([`harms`]: damage, a debuff, a control)
 //!   takes the units its owner may attack (Task 24's target rule, as an enemy area); any other takes
 //!   its owner alone, as every party skill does until Phase 6 Task 7b (K281 (2): "party members").
@@ -19,14 +22,14 @@
 use std::time::Instant;
 
 use glam::Vec3;
-use ro_content::MagicEffect;
+use ro_content::{ActorShape, MagicEffect};
 
 use super::cast::{CastPlan, Caster, Resolved};
 use super::gates;
 use super::landing::LandingInputs;
 use super::row_effects::row_effects;
 use super::settings::MagicSettings;
-use super::type8::place;
+use super::type8::{facing, place};
 use super::type18::{ActorKind, SKILL_ACTOR_TRAIL_POINTS_MAX, SkillActor};
 use crate::buff::is_debuff;
 use crate::combat::CombatSettings;
@@ -49,11 +52,28 @@ pub fn harms(rows: &[MagicEffect]) -> bool {
     })
 }
 
-/// Whether `at` stands inside a circle of `radius_cm` around one of `points` (ground distance).
-fn within(points: &[Vec3], at: Vec3, radius_cm: f32) -> bool {
-    points
-        .iter()
-        .any(|p| p.truncate().distance(at.truncate()) <= radius_cm)
+/// Whether `at` stands in `shape` turned by `yaw_deg` around `center`, on the ground.
+pub fn contains(shape: ActorShape, center: Vec3, yaw_deg: f32, at: Vec3) -> bool {
+    let offset = at.truncate() - center.truncate();
+    match shape {
+        ActorShape::Sphere { radius_cm } => offset.length() <= radius_cm,
+        ActorShape::Box {
+            forward_cm,
+            right_cm,
+        } => {
+            let forward = facing(yaw_deg).truncate();
+            let right = facing(yaw_deg + RIGHT_ANGLE_DEG).truncate();
+            offset.dot(forward).abs() <= forward_cm && offset.dot(right).abs() <= right_cm
+        }
+    }
+}
+
+/// A quarter turn, degrees: the actor's right axis from its forward axis.
+const RIGHT_ANGLE_DEG: f32 = 90.0;
+
+/// Whether `at` stands in the area of an actor of `shape` turned by `yaw_deg` around one of `points`.
+fn within(points: &[Vec3], at: Vec3, shape: ActorShape, yaw_deg: f32) -> bool {
+    points.iter().any(|p| contains(shape, *p, yaw_deg, at))
 }
 
 /// The effects of the pulse of `actor` at `now` (module documentation).
@@ -78,7 +98,7 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
         fields: &fields,
     };
     let planned = &actor.actor;
-    let radius = planned.radius_cm;
+    let (shape, yaw) = (planned.shape, planned.yaw_deg);
     let content = view.content();
     let (rows, effect) = match planned.kind {
         ActorKind::Field { effect, .. } => (content.magic.effect_rows_of(effect), Some(effect)),
@@ -88,7 +108,7 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
     let trail = matches!(planned.kind, ActorKind::Field { trail: true, .. });
     let point = (trail
         && actor.points.len() < SKILL_ACTOR_TRAIL_POINTS_MAX
-        && !within(&actor.points, unit.position, radius))
+        && !within(&actor.points, unit.position, shape, yaw))
     .then_some(unit.position);
     let mut points = actor.points.clone();
     points.extend(point);
@@ -108,7 +128,7 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
             view.unit(*u).is_some_and(|other| {
                 !matches!(other.life, Life::Dead { .. })
                     && other.health > 0
-                    && within(&points, other.position, radius)
+                    && within(&points, other.position, shape, yaw)
             })
         })
         .collect();
@@ -173,4 +193,71 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
         after: streams,
     });
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `FireTrap`'s box (SK-1b).
+    const LINE: ActorShape = ActorShape::Box {
+        forward_cm: 44.7,
+        right_cm: 685.7,
+    };
+
+    #[test]
+    fn without_a_blueprint_the_radius_is_the_rows_number_of_units_and_never_a_bad_one() {
+        use super::super::type18::{SKILL_ACTOR_RADIUS_UNIT_CM, radius_cm};
+        use ro_content::{MagicId, MagicType18, RawActorLifetime, RawActorRadius};
+        let row = |radius: f32| MagicType18 {
+            magic_id: MagicId(1),
+            action_id: 340_761,
+            action_type: MagicType18::ACTION_PLACED_ACTOR,
+            lifetime: RawActorLifetime(5.0),
+            radius: RawActorRadius(radius),
+        };
+        assert_eq!(radius_cm(&row(1.0)), Some(SKILL_ACTOR_RADIUS_UNIT_CM));
+        assert_eq!(radius_cm(&row(2.0)), Some(2.0 * SKILL_ACTOR_RADIUS_UNIT_CM));
+        for bad in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            assert_eq!(radius_cm(&row(bad)), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_sphere_holds_what_its_radius_reaches_on_the_ground() {
+        let sphere = ActorShape::Sphere { radius_cm: 850.0 };
+        let center = Vec3::new(100.0, 100.0, 0.0);
+        assert!(contains(
+            sphere,
+            center,
+            0.0,
+            center + Vec3::new(600.0, 600.0, 0.0)
+        ));
+        assert!(!contains(
+            sphere,
+            center,
+            0.0,
+            center + Vec3::new(610.0, 610.0, 0.0)
+        ));
+        // The height does not count.
+        assert!(contains(
+            sphere,
+            center,
+            0.0,
+            center + Vec3::new(0.0, 849.0, 500.0)
+        ));
+    }
+
+    #[test]
+    fn a_box_turns_with_its_actor() {
+        let center = Vec3::ZERO;
+        // Facing +X: the line runs along Y.
+        assert!(contains(LINE, center, 0.0, Vec3::new(40.0, 680.0, 0.0)));
+        assert!(contains(LINE, center, 0.0, Vec3::new(-40.0, -680.0, 0.0)));
+        assert!(!contains(LINE, center, 0.0, Vec3::new(50.0, 0.0, 0.0)));
+        assert!(!contains(LINE, center, 0.0, Vec3::new(0.0, 690.0, 0.0)));
+        // Facing +Y: the line runs along X.
+        assert!(contains(LINE, center, 90.0, Vec3::new(680.0, 40.0, 0.0)));
+        assert!(!contains(LINE, center, 90.0, Vec3::new(40.0, 680.0, 0.0)));
+    }
 }

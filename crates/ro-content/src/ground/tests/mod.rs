@@ -165,4 +165,5 @@ fn one_cell(layers: &[i32]) -> LayeredGrid {
 mod committed;
 mod decode;
 mod folder;
+mod player;
 mod rule;

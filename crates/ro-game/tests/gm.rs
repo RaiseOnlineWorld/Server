@@ -891,6 +891,7 @@ async fn gm_mode_change_is_set_and_multicast() {
 /// R-PROTO-8: every served GM RPC decodes to its call; a truncation, an absent mode or a position
 /// that is not finite is refused; an unserved `Server_Gm*` RPC is `Unserved`; another class's RPC
 /// and a call of the class that is no GM call are not GM calls.
+// covers: rpc:SocialSystemComponent_C.Server_GmGetUserInfo
 #[test]
 fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
     let params = |w: BitWriter| -> Bits {

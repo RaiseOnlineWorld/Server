@@ -16,12 +16,13 @@ The user added seven screenshots of the official shop as a reference (2026-12-22
 | "+ Yükle" (top-up) | missing | **left out**: there is no payment system | section 4 | - |
 | Language switch TR / EN | English only | **same now**: Turkish first, as the official pages; the links keep the choice | done | `webshop/texts.rs:11` |
 | **Product pages** | | | | |
-| Search field | missing | **same in effect**: it filters the cards of the open page while one types; Home holds every product | done | `webshop/script.rs:92` |
+| Search field | missing | **same now** (2026-12-23): a form; the server keeps the products of the open page whose name holds the text, then pages them; the page links keep it | done | `webshop/page.rs`, `webshop/handlers.rs` |
+| Twelve cards a page, then First, Previous, the pages from the open one - 3 to + 3, Next, Last; none for a list of one page (Pets) | every product of the page at once (Home: 370 cards) | **same now** (user 2026-12-23: the home page was far too full) | done | `webshop/page.rs` |
 | "Ödüllerini Al" (rewards) | missing | **left out**: no reward system | section 4 | - |
 | Choice of nation, class, gender and order (in the older saved pages; the screenshots do not show it) | missing | **missing**, not in the reference | - | - |
 | Card: picture, name, cart button, price; the old price struck out | the same, with a gift button; no old price | **same now**; the gift button of a card stays ours (K212) | done | `webshop/page.rs:114` |
 | Stock on a card (older saved pages) | missing | **missing**: the page knows only the stock at the server's start and would show a wrong number | - | - |
-| "Popüler Ürünler" on the right: ten products with cart button and price | missing | **same now**: the first ten of the category Popular | done | `webshop/page.rs:138` |
+| "Popüler Ürünler" on the right: ten products with cart button and price, the same ten on every page (385, 329, 315, 307, 306, 305, 304, 287, 44, 14); a long name cut to 26 characters and ".." | missing | **same now** (2026-12-23): the category `PopularColumn` (content/0181), no longer the first ten of the page Popular. Item shape, the cut (26 characters) and the page links checked against the official markup the user gave on 2026-12-24 | done | `webshop/page.rs`, `migrations/content/0181_cash_shop_popular_column.sql` |
 | A question in the page before a purchase | the browser's own box | **same now** | done | `webshop/windows.rs:104` |
 | **"Satın Alımlarım"** | | | | |
 | One window, four tabs: Bekleyenler (n), İşlem Geçmişi, Yüklemelerim, Hediye Gönderimlerim; the balance on the right | one list of everything, no balance | **same now**, without Yüklemelerim (top-ups) | done; section 4 | `webshop/windows.rs:37` |

@@ -316,7 +316,20 @@ impl Instance {
             self.queue_tcp(id, msg);
             return;
         }
-        let Some(effects) = town::landing(unit, points, at, &mut self.rng) else {
+        let content = std::sync::Arc::clone(&self.session.content);
+        let level = self.player_level().map(str::to_owned);
+        let ground = (&content.ground, level.as_deref());
+        let Some(effects) = town::landing(unit, points, ground, at, &mut self.rng) else {
+            // K306: no point with ground under it (compute dropped the others); never a landing in
+            // the air.
+            if let Some(player) = self.players.get(id) {
+                let msg = TcpMessage::TownTeleportReject(
+                    player
+                        .player
+                        .town_teleport_reject(crate::teleport::RejectReason::NoTownPoint, 0.0),
+                );
+                self.queue_tcp(id, msg);
+            }
             return;
         };
         let Some(player) = self.players.get_mut(id) else {

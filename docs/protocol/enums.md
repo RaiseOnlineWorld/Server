@@ -357,6 +357,7 @@ The first name of a value is the Rust variant, later names are associated consta
 | CashShopCategory::Bundles |  | 8 | variant \`Bundles\` |
 | CashShopCategory::Discounts |  | 9 | variant \`Discounts\` |
 | CashShopCategory::Rewards |  | 10 | variant \`Rewards\` |
+| CashShopCategory::PopularColumn |  | 11 | variant \`PopularColumn\` |
 
 ## CashShopCurrency (`CashShopCurrency`)
 

@@ -71,7 +71,7 @@ fn before_the_copy_every_listed_owner_has_no_drop_table() {
 #[test]
 fn right_after_the_copy_every_lot_has_its_placeholder_chance_and_only_orphans_are_reported() {
     // K172: the copy rates every slot and candidate with the placeholder, so nothing is "without
-    // chance"; the chest's candidates are percent candidates.
+    // chance"; K294: the chest's candidates are weighted ones of weight 1.
     let lists = lists();
     let report = coverage(&lists, &seed(&lists).unwrap().rows);
     let m = &report.monsters;
@@ -92,9 +92,9 @@ fn right_after_the_copy_every_lot_has_its_placeholder_chance_and_only_orphans_ar
         BTreeMap::from([(
             900,
             ChestWeights {
-                weighted: 0,
-                weight_sum: 0,
-                percent: 2,
+                weighted: 2,
+                weight_sum: 2,
+                percent: 0,
                 candidates: 2
             }
         )])
@@ -121,6 +121,7 @@ fn operator_changes_show_up_in_their_sections() {
     // switched off
     rows.candidates[0].settings.weight = Some(70);
     rows.candidates[0].settings.chance_basis_points = None;
+    rows.candidates[1].settings.weight = None;
     rows.candidates[1].settings.chance_basis_points = Some(10_000);
     rows.candidates[1].settings.is_active = false;
     let report = coverage(&lists, &rows);
@@ -216,7 +217,7 @@ fn the_printed_report_has_every_section() {
         "  orphans: 0 drop table(s) used by no monster, 1 group(s) named by no slot, 1 group(s) without members",
         "    group(s) without members: 11008",
         "drop_coverage chests: 1 with a display list",
-        "    chest 900: 0 weighted (sum 0), 2 percent, 2 candidate(s)",
+        "    chest 900: 2 weighted (sum 2), 0 percent, 2 candidate(s)",
     ] {
         assert!(
             text.lines().any(|l| l == line),

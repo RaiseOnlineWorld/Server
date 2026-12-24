@@ -13,6 +13,12 @@
 
 #[path = "../common/mod.rs"]
 mod common;
+#[path = "../common/item_rows.rs"]
+mod item_rows;
+// One copy of the skill rows for `skills` and `real_turns` (a file is loaded as a module once).
+#[path = "../magic/rows.rs"]
+#[allow(dead_code)]
+mod rows;
 
 mod aggro;
 mod cadence;
@@ -23,6 +29,7 @@ mod interest;
 mod kinds;
 mod pawn_attack;
 mod reaction;
+mod real_turns;
 mod rules;
 mod skills;
 mod swing_skills;

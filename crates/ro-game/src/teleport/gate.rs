@@ -41,7 +41,9 @@
 //! **Landing (apply).** The arrival points (K122 G1/G2): a destination in the gate's own zone lands
 //! on the points of the gate's level named after the destination, one in another zone on the town
 //! points of the player's nation in that zone's default level ([`ro_content::GateTable::arrival_points`]).
-//! The instance's RNG draws one point and a spot within its RandomRadius ([`TownPoint::draw`]).
+//! The instance's RNG draws one point and a spot within its RandomRadius ([`TownPoint::draw`]), on
+//! the ground of the destination's level (K306; an arrival point without ground under it is dropped
+//! by [`TownPoint::on_ground`], and a destination left without points is refused as above).
 //! - **Same zone:** [`teleport_within_zone`] with [`TeleportKind::Gate`] (s2c 0x05 selector 1 to the
 //!   player and its observers, official session 2).
 //! - **Another zone:** the player's zone transfer starts ([`crate::world::TransferRequest`]); see
@@ -57,7 +59,7 @@ use crate::teleport::town::{self, TownPoint};
 use crate::teleport::{RejectReason, TeleportKind, teleport_within_zone};
 use crate::unit::UnitRef;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
-use ro_content::Nation;
+use ro_content::{GroundGrids, Nation};
 use ro_protocol::TcpMessage;
 use ro_protocol::tcp::GateTeleportRequest;
 use ro_util::Gold;
@@ -220,15 +222,13 @@ pub(crate) fn request(
         }
         return;
     }
-    let points: Vec<TownPoint> = content
-        .gates
-        .arrival_points(&content.zones, destination_id, player.nation)
-        .into_iter()
-        .map(|p| TownPoint {
-            center: p.location_cm,
-            radius_cm: p.random_radius_cm,
-        })
-        .collect();
+    // K306: an arrival point without ground under it is no destination.
+    let points: Vec<TownPoint> = TownPoint::on_ground(
+        &content.ground,
+        content
+            .gates
+            .arrival_points(&content.zones, destination_id, player.nation),
+    );
     if points.is_empty() {
         tracing::warn!(
             character_id = player.character.0,
@@ -273,10 +273,11 @@ pub(crate) fn request(
 pub(crate) fn landing(
     unit: UnitRef,
     points: &[TownPoint],
+    (ground, level): (&GroundGrids, Option<&str>),
     at: Instant,
     rng: &mut impl rand::Rng,
 ) -> Option<Vec<Effect>> {
-    let spot = TownPoint::draw(points, rng)?;
+    let spot = TownPoint::draw(points, ground, level, rng)?;
     Some(teleport_within_zone(
         unit,
         Placement::at(spot),
@@ -285,10 +286,15 @@ pub(crate) fn landing(
     ))
 }
 
-/// Apply: the arrival spot of a gate into another zone, drawn with the instance's RNG; written into
-/// the player's final save when the transfer is issued.
-pub(crate) fn arrival(points: &[TownPoint], rng: &mut impl rand::Rng) -> Option<glam::Vec3> {
-    TownPoint::draw(points, rng)
+/// Apply: the arrival spot of a gate into another zone, drawn with the instance's RNG on the
+/// ground of the destination's level `level`; written into the player's final save when the
+/// transfer is issued.
+pub(crate) fn arrival(
+    points: &[TownPoint],
+    (ground, level): (&GroundGrids, Option<&str>),
+    rng: &mut impl rand::Rng,
+) -> Option<glam::Vec3> {
+    TownPoint::draw(points, ground, level, rng)
 }
 
 /// s2c 0x38 to the player, with a `debug` line.

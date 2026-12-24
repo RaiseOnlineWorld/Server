@@ -21,16 +21,16 @@ use ro_game::pet::rules::{Errand, way_cm};
 use ro_game::teleport::TeleportKind;
 use ro_game::unit::{PlayerId, UnitRef};
 use ro_net_ue::replication::{read_content_block_header, read_new_actor};
-use ro_protocol::TcpMessage;
 use ro_protocol::enums::{EChannelCloseReason, ItemFlag, UnitType};
 use ro_protocol::rep::ReplicatedClass;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::{
-    ActorListRequest, ActorListRequestEntries, ActorSpawnFullListEntries,
-    PositionSmoothsyncBroadcast,
+    ActorListRequest, ActorListRequestEntries, ActorSpawnCompactRemoteList,
+    ActorSpawnFullListEntries, PositionSmoothsyncBroadcast,
 };
 use ro_protocol::udp::BpNpcBaseCRep;
 use ro_protocol::ue::ObjectRef;
+use ro_protocol::{Dir, TcpMessage, decode_tcp};
 use ro_util::{Clock, ItemId, ItemSerial, NpcId};
 use tokio::sync::mpsc;
 
@@ -229,6 +229,27 @@ async fn asked(h: &mut Harness, actor_id: u64) -> Vec<ActorSpawnFullListEntries>
         .collect()
 }
 
+/// The s2c 0x03 lists of the answer to the client's c2s 0x03/0x05 for `actor_id`, in their order.
+async fn answer_lists(h: &mut Harness, actor_id: u64) -> Vec<TcpMessage> {
+    let _ = received(h).await;
+    h.send_tcp(TcpMessage::ActorListRequest(ActorListRequest {
+        entries: vec![ActorListRequestEntries {
+            cached_actor_ptr: 0,
+            actor_id,
+        }],
+    }));
+    received(h)
+        .await
+        .into_iter()
+        .filter(|msg| {
+            matches!(
+                msg,
+                TcpMessage::ActorSpawnFullList(_) | TcpMessage::ActorSpawnCompactRemoteList(_)
+            )
+        })
+        .collect()
+}
+
 /// The export name of the archetype the pet's first open names.
 fn archetype(h: &Harness, pet: &Pet) -> String {
     let open = h.opens_of(pet.net.net_guid)[0];
@@ -286,6 +307,63 @@ async fn a_summoned_pet_appears_to_its_owner_as_the_official_pets_do() {
         [Some(EChannelCloseReason::Destroyed)]
     );
     assert!(asked(&mut h, kitty.actor_id.get()).await.is_empty());
+}
+
+/// Play test 2026-12-24: a summoned pet showed no name until a town return or a while later. On its
+/// FIRST open the owner's client gets everything the name needs, in the official order
+/// (`docs/phase-4/evidence-official-pet.md` A, B): the opening bunch names the owner's pawn as
+/// `Instigator`, the client's request is answered with the entry `<Owner>`, and an empty 0x03/0x06
+/// list follows it, as after every official answer that names no player.
+#[tokio::test]
+async fn the_first_open_of_a_pet_gets_its_entry_and_the_empty_identity_list() {
+    let (mut h, _, _jobs) = world().await;
+    let viewer = h.viewer;
+    summon(&mut h, viewer, PET_ITEM, true);
+    h.update();
+    let kitty = pet(&h);
+    assert_eq!(h.opens_of(kitty.net.net_guid).len(), 1, "its first open");
+    let (instigator, _, _) = opening(&h, &kitty);
+    assert_eq!(
+        instigator, kitty.owner_pawn.0,
+        "the opening bunch names its owner"
+    );
+    let lists = answer_lists(&mut h, kitty.actor_id.get()).await;
+    let name = h.instance.player(viewer).unwrap().player.name.clone();
+    let [
+        TcpMessage::ActorSpawnFullList(full),
+        TcpMessage::ActorSpawnCompactRemoteList(identities),
+    ] = &lists[..]
+    else {
+        panic!("the entry, then the 0x03/0x06 list: {lists:?}");
+    };
+    assert_eq!(full.entries.len(), 1, "vacuum guard: the pet's entry");
+    let entry = &full.entries[0];
+    assert_eq!(entry.actor_id, kitty.actor_id.get());
+    assert_eq!(entry.character.unit_type, UnitType::UnitPet);
+    assert_eq!(
+        entry
+            .character
+            .short_body
+            .as_ref()
+            .unwrap()
+            .player_name
+            .to_ascii(),
+        Some(format!("<{name}>").as_str())
+    );
+    assert!(identities.entries.is_empty(), "it names no player");
+}
+
+/// The empty 0x03/0x06 the official server sends after an answer without a player is 6 bytes
+/// (452 of 452 in `phase3-official-20261212-173003`, read with `ro-pcap walk-tcp`): ours is the same.
+#[test]
+fn the_empty_identity_list_is_the_official_six_bytes() {
+    let mut bytes = Vec::new();
+    let empty = TcpMessage::ActorSpawnCompactRemoteList(ActorSpawnCompactRemoteList {
+        entries: Vec::new(),
+    });
+    empty.encode(&mut bytes).unwrap();
+    assert_eq!(bytes.len(), 6);
+    assert_eq!(decode_tcp(Dir::S2C, &bytes).unwrap(), empty);
 }
 
 /// The state of the pet's first open: its `Instigator`, its `Owner`, and the index of the open.

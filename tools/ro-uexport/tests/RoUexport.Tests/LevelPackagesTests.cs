@@ -29,6 +29,20 @@ public sealed class LevelPackagesTests
         Assert.Throws<ExportException>(() => LevelPackages.Cells(Paths, "RiseOnline/Content/Maps/Dorion/L_Dorion.uasset"));
     }
 
+    /// <summary>
+    /// Export v7 (K297): every export carries <c>package</c>, the object path of the package it is stored in: the
+    /// level's own, or the cell the cook put it into, as the client names that cell's objects on the network.
+    /// </summary>
+    [Fact]
+    public void An_export_names_its_own_package_the_level_or_its_cell()
+    {
+        Assert.Equal("/Game/Maps/Dorion/L_Dorion", LevelPackages.GamePath(Level));
+        Assert.Equal("/Game/Maps/Dorion/L_Dorion/_Generated_/0A", LevelPackages.GamePath(CellA));
+        Assert.Equal("/Game/Maps/Dorion/L_Dorion/_Generated_/9Z", LevelPackages.GamePath(CellB));
+        Assert.Throws<ExportException>(() => LevelPackages.GamePath("RiseOnline/Content/Maps/Dorion/L_Dorion/_Generated_/0A.ubulk"));
+        Assert.Throws<ExportException>(() => LevelPackages.GamePath("Engine/Content/Maps/L_Entry.umap"));
+    }
+
     [Fact]
     public void References_into_a_cell_become_references_into_the_joined_level()
     {

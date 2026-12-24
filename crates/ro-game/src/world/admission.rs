@@ -134,6 +134,8 @@ pub struct TcpAdmission {
     pub helper: ro_db::CharacterHelper,
     /// The character's auto-loot filter, loaded with the row (Phase 4 Task 35).
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
+    /// The skills the character has unlocked, loaded with the row (K295).
+    pub unlocked_skills: Vec<i32>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).
@@ -166,6 +168,7 @@ impl TcpAdmission {
             animals,
             helper,
             auto_loot,
+            unlocked_skills,
             last_premium_switch,
             last_job_change,
             mut guard,
@@ -199,6 +202,7 @@ impl TcpAdmission {
             animals,
             helper,
             auto_loot,
+            unlocked_skills,
             last_premium_switch,
             last_job_change,
             leave,
@@ -246,6 +250,8 @@ pub struct HandedOver {
     pub helper: ro_db::CharacterHelper,
     /// The character's auto-loot filter, loaded with the row (Phase 4 Task 35).
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
+    /// The skills the character has unlocked, loaded with the row (K295).
+    pub unlocked_skills: Vec<i32>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).

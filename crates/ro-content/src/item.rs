@@ -162,10 +162,11 @@ pub struct ItemDef {
     pub elemental: ElementalDamage,
     /// What the item's sets, its runes and the gear score read (Phase 4 Task 12).
     pub gear: ItemGear,
-    /// `effect1` (Rise `Effect1`) of a mount or pet item (`Kind` 222, 221; [`summons`]): its summon
-    /// skill, a `MAGIC_TYPE18` row of action 2 or 3 for every one of the 150 such rows of build
-    /// 2026-12-04 (Phase 4 Task 13, `docs/data/tables/mount.md` decision 2). 0 for every other item,
-    /// whose `effect1` has no resolved meaning (item.md).
+    /// `effect1` (Rise `Effect1`) of a mount, pet or emote item (`Kind` 222, 221, 223; [`summons`]):
+    /// its summon skill, a `MAGIC_TYPE18` row of action 2 or 3 for every one of the 150 mount and pet
+    /// rows of build 2026-12-04 (Phase 4 Task 13, `docs/data/tables/mount.md` decision 2), of action 4
+    /// for the 100 emote rows of build 2026-12-17. 0 for every other item, whose `effect1` has no
+    /// resolved meaning (item.md).
     pub effect_magic: i32,
 }
 
@@ -234,12 +235,16 @@ pub struct ElementalDamage {
     pub mirror_damage: i32,
 }
 
-/// Whether an item of `Kind` `kind` summons a mount or a pet (`udp.animal.mount_item_kind`,
-/// `udp.animal.pet_item_kind`): the kinds whose `effect1` is loaded.
+/// Whether an item of `Kind` `kind` makes an entry of the "Pets & Mounts" window: a mount, a pet or
+/// an emote (`udp.animal.mount_item_kind`, `udp.animal.pet_item_kind`, `udp.animal.other_item_kind`):
+/// the kinds whose `effect1` is loaded. The emotes were missing (play test 2026-12-23: every emote's
+/// registration was refused as "no mount or pet"); all 100 `Kind` 223 rows of build 2026-12-17 name a
+/// `MAGIC_TYPE18` row of action 4 in `Effect1`.
 pub fn summons(kind: i32) -> bool {
     [
         ro_protocol::facts::UDP_ANIMAL_MOUNT_ITEM_KIND,
         ro_protocol::facts::UDP_ANIMAL_PET_ITEM_KIND,
+        ro_protocol::facts::UDP_ANIMAL_OTHER_ITEM_KIND,
     ]
     .contains(&i64::from(kind))
 }
@@ -401,6 +406,21 @@ fn base_number(item_id: ItemId) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The emote items (`Kind` 223) have their `effect1` loaded like the mounts and pets, so their
+    /// registration finds its summon skill (play test 2026-12-23); other kinds do not.
+    #[test]
+    fn mounts_pets_and_emotes_have_their_summon_loaded() {
+        for (kind, loaded) in [
+            (222, true),
+            (221, true),
+            (223, true),
+            (97, false),
+            (0, false),
+        ] {
+            assert_eq!(summons(kind), loaded, "kind {kind}");
+        }
+    }
 
     fn item(item_id: i32, extension_number: i32) -> ItemDef {
         ItemDef::from_item(Item {

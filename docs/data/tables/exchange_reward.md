@@ -82,14 +82,16 @@ The command `ro-import copy-drops` (`monster_drop_slot.md` 2f: re-running, `--ov
 | `item_duration` | `Duration` | NULL |
 | `item_expiration` | `ExpirationTime` | NULL |
 | `rune_type`, `item_flag` | 0, 0 | 0, 0 |
-| `weight`, `chance_basis_points` | NULL, 5,000 (K172 placeholder) | NULL, 5,000 (K172 placeholder) |
+| `weight`, `chance_basis_points` | 1, NULL (K294; before it NULL, 5,000, the K172 placeholder) | 1, NULL (K294; before it NULL, 5,000, the K172 placeholder) |
 | `is_active` | true | true |
 
 **The Christmas wing box (385159000, K243 (4)).** Its five candidates are weighted 35, 30, 20, 10 and 5 (1, 3, 7, 15 and 30 days), the publisher's chances; one is given per opening (`drops::official::chest_weight`; content 0161). Every other chest:
 
 **Placeholder chance (K172, guessed).** Until Task 36 every candidate the copy inserts is a **percent candidate** with `chance_basis_points` 5,000 (`PLACEHOLDER_CHANCE_BASIS_POINTS`) and no weight. The chest roll (2d; `ro_game::loot::chest::roll_lots`) rolls each percent candidate on its own, 1..10,000 against its chance, so **every reward of a chest is given on half the openings**, independently of the others: the user's "everything at 50 %" (K172). A weighted placeholder could not express it: the weighted candidates give exactly one of them per opening, always, so each reward would get 1/n of the openings and a chest would never give nothing. The two columns are exclusive (`exchange_reward_chance_or_weight_check`), so the weight stays NULL. As for the monster slots, the placeholder reaches only rows the table lacks and never changes a value the table holds (`monster_drop_slot.md` 2f); Task 36 replaces it (gap G-P3-143).
 
-**Consequence for large chests.** An opening first checks the room of the chest's largest reward set, one free inventory slot per percent candidate (`ro_game::loot::chest::largest_rewards`; Task 30 fix m-9), and the inventory has 32 slots. With every candidate a percent candidate, a chest with more candidates than the player's free slots is refused with no room and not consumed: build 2026-12-04 has 16 of its 48 chests above 31 candidates (the largest 221 and 211); the 32 others (at most 28 candidates) open and give about half their rewards. Task 36 decides the real mix of weighted and percent candidates.
+**K294 (2026-12-23, user: "a chest always gives exactly one item").** The independent 50 % reading is dropped: every opening gives exactly one lot. A lot with a weight is drawn by its weight, a lot with a chance in basis points above 0 (the placeholder) as one equal-weight outcome (`ChestLot::opening_weight`), so each copied `RATE_INFO_EXCHANGE` row is one outcome of the client's wheel, as the RE live read of the Fortune Teller showed (`docs/phase-4/re-fortune-teller-exchange.md`). The copy now writes `weight` 1 and no chance for a new candidate (`ro_import::drops::seed`), and content 0183 turns every row that still holds the placeholder (no weight, 5,000, never measured) into the same; an operator's own value stays. An opening needs one free slot. The paragraph below describes the rule before K294.
+
+**Consequence for large chests (before K294).** An opening first checks the room of the chest's largest reward set, one free inventory slot per percent candidate (`ro_game::loot::chest::largest_rewards`; Task 30 fix m-9), and the inventory has 32 slots. With every candidate a percent candidate, a chest with more candidates than the player's free slots is refused with no room and not consumed: build 2026-12-04 has 16 of its 48 chests above 31 candidates (the largest 221 and 211); the 32 others (at most 28 candidates) open and give about half their rewards. Task 36 decides the real mix of weighted and percent candidates.
 
 **Why NULL on group rows (K33).** The client ignores `Amount`, `Duration` and `ExpirationTime` of a row that names a pool and adds every member with the member's own values (E-3; the exchange loader 0x145588C80 expands a pool row even when its `Amount` is below 1). 64 of the 113 group rows have `Amount` 0, in 10 chests (385053000, 385054000, 385055000, 385056000, 385058000, 385061000, 385062000, 385063000, 385064000, 385162000); the other 49 have 1, and all 113 have duration and expiry 0. Writing NULL keeps the client's meaning; the imported row in `exchange_reward_info` keeps the source value unchanged.
 
@@ -97,7 +99,7 @@ Groups: one per Rise pool (49 groups, group number = pool number), members in `i
 
 ### 2d. Opening a chest (design; guessed until observed, R-PROTO-10)
 
-The operator (the user) enters the values (Task 36); until then every copied candidate holds the K172 placeholder chance (2c), and a candidate the operator leaves without a chance is never given.
+The operator (the user) enters the values (Task 36); until then every copied candidate holds the K294 equal weight 1 (before K294 the K172 placeholder chance, 2c), and a candidate the operator leaves without a chance is never given.
 
 1. Candidates take part if they are active, match zone, nation and level, have a `chance_basis_points` or a `weight`, and, if they name a group, the group has at least one member. A lot that names an empty group never counts as filled.
 2. If no candidate takes part, the opening is refused and the chest is not consumed; the result code is still to be observed (Phase 4).
@@ -152,7 +154,7 @@ The loader report `drop_coverage` (see `monster_drop_slot` 2e; `ro-import drop-c
 ## 6. Verification
 
 - **Empty:** the table has 0 rows after an import, and an import does not change rows added by hand.
-- **Copy:** filled by `ro-import copy-drops` (`monster_drop_slot.md` 2f; copied columns and operator values listed there); asserted by `tools/ro-import/tests/drop_copy.rs`, every candidate with the K172 placeholder (`weight` NULL, `chance_basis_points` 5,000).
+- **Copy:** filled by `ro-import copy-drops` (`monster_drop_slot.md` 2f; copied columns and operator values listed there); asserted by `tools/ro-import/tests/drop_copy.rs`, every candidate with the K294 equal weight (`weight` 1, `chance_basis_points` NULL; before K294 the K172 placeholder).
 - **Constraints:** one refused insert per check, unique rule and foreign key.
 - **Mapping vs migration:** columns and types equal `information_schema.columns`.
 - **Enum values:** every value exists in the catalog enum.

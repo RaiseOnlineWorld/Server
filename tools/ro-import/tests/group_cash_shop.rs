@@ -31,7 +31,7 @@ const IMPORTED: [(&str, i64); 2] = [("item", 27682), ("premium_type", 9)];
 /// The five tables and their rows (table documents, field "Rows").
 const TABLES: [(&str, i64); 5] = [
     ("cash_shop_product", 373),
-    ("cash_shop_product_category", 460),
+    ("cash_shop_product_category", 470),
     ("cash_shop_product_image", 774),
     ("cash_shop_product_item", 542),
     ("cash_shop_product_premium", 15),
@@ -107,8 +107,9 @@ fn number(word: &str, members: &[(&str, i32)]) -> i32 {
 
 /// `CashShopCurrency`.
 const CURRENCY: [(&str, i32); 3] = [("rise_cash", 1), ("action_point", 2), ("coin", 3)];
-/// `CashShopCategory`, the pages that list a product.
-const CATEGORY: [(&str, i32); 7] = [
+/// `CashShopCategory`, the pages that list a product, and the column of popular products beside them
+/// (content/0181).
+const CATEGORY: [(&str, i32); 8] = [
     ("popular", 1),
     ("costumes", 2),
     ("pets", 3),
@@ -116,6 +117,7 @@ const CATEGORY: [(&str, i32); 7] = [
     ("cosmetics", 5),
     ("glory_shop", 6),
     ("general", 7),
+    ("popular_column", 11),
 ];
 /// `Nation`: KARUS (Lunaskar) 1, ELMORAD (Protean) 2.
 const NATION: [(&str, i32); 2] = [("lunaskar", 1), ("protean", 2)];

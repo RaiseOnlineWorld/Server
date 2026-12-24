@@ -17,7 +17,9 @@
 //! 35 (bring the party) and the party morals of 1 (`Recall`), 25 (the Warrior's `Blink`) and 26 (the
 //! Rogue's `Swap`); 59 (an event jump) waits for its event. **Taken from HDKO** (`ME:6938-7120`): a dead
 //! target is not warped, and a destination from the client is bounded (`ME:4196-4204`, `ME:7503`).
-//! The destination keeps the caster's height (no navmesh, D-5; guessed). A player lands through
+//! A player's forward or backward destination lies on the layer nearest its feet there, within the
+//! warp's distance of them, else the warp is refused (K306, `ro_content::GroundGrids::player_stepped`;
+//! guessed: the reach bound); a monster's is grounded by the NPC movement hook. A player lands through
 //! [`teleport_within_zone`] (the speed anchor re-seeded, the open cast closed, s2c 0x05 with
 //! [`TeleportKind::Skill`]); a monster through the NPC movement hook ([`Effect::PlaceNpc`]). A target
 //! is always of the caster's instance, so no warp crosses a zone (`Transfer` is not needed).
@@ -150,6 +152,19 @@ pub fn teleport_effects(unit: UnitRef, at: Vec3, now: std::time::Instant) -> Vec
     teleport_within_zone(unit, Placement::at(at), TeleportKind::Skill, now)
 }
 
+/// The level the instance's players stand in (K306; `Instance::player_level`): its zone net's level,
+/// else its zone's default level.
+fn player_level<'v>(view: &InstanceView<'v>) -> Option<&'v str> {
+    view.zone()
+        .map(|zone| zone.level_path.as_str())
+        .or_else(|| {
+            view.content()
+                .zones
+                .default_level(view.def().zone)
+                .map(|level| level.level_path.as_str())
+        })
+}
+
 /// The distance of `row` in cm; `None` when it is not positive.
 fn distance_cm(row: &MagicType8) -> Option<f32> {
     // A stored distance is far below 2^24: exact in f32.
@@ -188,6 +203,18 @@ pub fn effects(
                 forward_point(from, caster.unit.yaw_deg, plan.point, distance)
             } else {
                 from - facing(caster.unit.yaw_deg) * distance
+            };
+            // K306: a player lands on the layer nearest its feet there, within the warp's own
+            // distance of them; none there is no destination (never a fall into a deeper floor).
+            // A monster is put on the ground by the NPC movement hook.
+            let to = if matches!(caster.who, UnitRef::Player(_)) {
+                let feet = from.z - view.half_height_cm(caster.who);
+                view.content()
+                    .ground
+                    .player_stepped(player_level(view), to, feet, distance)
+                    .ok_or(EffectRefusal::NoDestination)?
+            } else {
+                to
             };
             Ok(place(view, caster.who, to, caster.who))
         }
@@ -243,20 +270,21 @@ pub(super) fn town_points(
         .map(|level| {
             let (path, nation) = (&level.level_path, placed.player.nation);
             // The chosen point (K242 (4)), where this level has it; else the town.
+            // K306: a point without ground under it is no destination.
             let chosen = placed
                 .player
                 .resurrection_gate_name
                 .as_deref()
-                .map(|gate| content.zones.gate_arrival_points(path, nation, gate))
-                .filter(|points| !points.is_empty());
-            chosen
-                .unwrap_or_else(|| content.zones.town_points(path, nation))
-                .into_iter()
-                .map(|p| TownPoint {
-                    center: p.location_cm,
-                    radius_cm: p.random_radius_cm,
+                .map(|gate| {
+                    TownPoint::on_ground(
+                        &content.ground,
+                        content.zones.gate_arrival_points(path, nation, gate),
+                    )
                 })
-                .collect()
+                .filter(|points| !points.is_empty());
+            chosen.unwrap_or_else(|| {
+                TownPoint::on_ground(&content.ground, content.zones.town_points(path, nation))
+            })
         })
         .unwrap_or_default();
     if points.is_empty() {

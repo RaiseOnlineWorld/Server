@@ -481,12 +481,12 @@ impl ZoneNet {
         )
     }
 
-    /// The name of the actor of the persistent level a client's `reference` names; `None` for anything
-    /// else. The caller compares it with the level's table (R-PROTO-7).
+    /// The name of the actor of the persistent level, or of a World Partition cell of the level, that a
+    /// client's `reference` names by path ([`super::level_actors::level_actor_name`]); `None` for
+    /// anything else. The caller compares it with the level's table (R-PROTO-7).
     pub(crate) fn named_level_actor(&self, reference: &ObjectRef) -> Option<String> {
         let path = reference.export.as_ref()?.path.as_ref()?;
-        let level = super::level_actors::resolve(&self.cache, &path.outer, 0)?;
-        (level == self.level).then(|| path.name.to_text().ok())?
+        super::level_actors::level_actor_name(&self.cache, (self.level, &self.level_object), path)
     }
 
     /// The NetGUID of the data asset `path`, which the client loads by it. Apply phase only.

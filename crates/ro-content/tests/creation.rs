@@ -715,6 +715,54 @@ fn first_spawn_lands_within_the_random_radius_fixed_by_the_seed() {
     assert!(distinct.len() > 1, "the point depends on the RNG");
 }
 
+/// K306: with the ground grid of L_Dorion of build 2026-12-17 (client 17.0.0) a new character stands
+/// on the ground of the start point's level, its 95 cm above a layer of the cell under it (or on the
+/// point's own ground), never at the point's own height (232 cm above the Karus terrain).
+#[test]
+fn a_new_character_stands_on_the_ground_of_dorion_17() {
+    let dir =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/zones/2026-12-17");
+    let (grids, report) =
+        ro_content::GroundGrids::load_dir(&dir, &ClientBuild::new("2026-12-17").unwrap()).unwrap();
+    assert!(report.refused.is_empty(), "{:#?}", report.refused);
+    let dorion = grids
+        .level("/Game/Maps/Dorion/L_Dorion")
+        .unwrap()
+        .grid()
+        .clone();
+    let c = builder().ground(grids).build().unwrap();
+    let half = ro_content::ground::PLAYER_HALF_HEIGHT_CM;
+    let elmorad = request(
+        Race::HumanWarriorBarbar,
+        Nation::Elmorad,
+        CharacterClass::Warrior,
+    );
+    let mut on_ground = 0;
+    for (req, center, radius) in [
+        (warrior(), KARUS_CENTER, KARUS_RADIUS),
+        (elmorad, ELMORAD_CENTER, ELMORAD_RADIUS),
+    ] {
+        for seed in 0..50 {
+            let new = initial_character(AccountId(1), &req, &c, &mut rng(seed)).unwrap();
+            let p = new.position;
+            let rounding = 2.0 * center.abs().max_element() * f32::EPSILON;
+            assert!((p - center).truncate().length() <= radius + rounding, "{p}");
+            let layers: Vec<i32> = dorion
+                .layers_at(f64::from(p.x), f64::from(p.y))
+                .unwrap()
+                .iter()
+                .collect();
+            #[allow(clippy::cast_possible_truncation, reason = "whole cm")]
+            let surface = (p.z - half) as i32;
+            assert_eq!(f64::from(surface), f64::from(p.z - half), "{p}");
+            assert!(layers.contains(&surface), "{p}: {layers:?}");
+            assert_ne!(p.z, center.z, "{p}");
+            on_ground += 1;
+        }
+    }
+    assert_eq!(on_ground, 100, "vacuum guard");
+}
+
 #[test]
 fn the_seeded_empty_template_gives_nothing() {
     let new = initial_character(AccountId(1), &warrior(), &content(), &mut rng(4)).unwrap();

@@ -898,3 +898,62 @@ async fn a_malformed_purchase_is_refused_in_json() {
     }
     assert_eq!(*fake.cash.lock().unwrap(), 700);
 }
+
+/// The user (2026-12-23): the home page like the official one. Twelve cards a page, the page and the
+/// search in the query, and the "popular" column from its own category, not from the page Popular.
+#[tokio::test]
+async fn the_home_page_is_paged_and_searched_and_its_column_lists_its_own_products() {
+    let products = (1..=13)
+        .map(|id| CashShopProduct {
+            id: CashShopProductId(id),
+            name: format!("Thing {id}"),
+            sort_order: id,
+            categories: match id {
+                1 => vec![(CashShopCategory::PopularColumn, 1)],
+                2 => vec![(CashShopCategory::PopularColumn, 0)],
+                _ => vec![(CashShopCategory::Popular, 0)],
+            },
+            ..product()
+        })
+        .collect();
+    let (state, _) = shop_of(700, products);
+    let app = ro_login::webshop::router(state);
+    let open = format!("/?session_key={KEY}&user_id={USER}");
+    let (status, html) = call(&app, Method::GET, &open, None, "").await;
+    assert_eq!(status, StatusCode::OK);
+    let token = page_token(&html);
+    let page = async |query: &str| {
+        let (status, html) = call(
+            &app,
+            Method::GET,
+            &format!("/?token={token}{query}"),
+            None,
+            "",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{query}");
+        html
+    };
+    let cards = |html: &str| -> Vec<i32> {
+        html.split(r#"<li class="product-item product-"#)
+            .skip(1)
+            .map(|card| card.split('"').next().unwrap().parse().unwrap())
+            .collect()
+    };
+    assert_eq!(cards(&page("").await), (1..=12).collect::<Vec<_>>());
+    assert_eq!(cards(&page("&page=2").await), [13]);
+    // A malformed page is the first, one beyond the last the last.
+    assert_eq!(cards(&page("&page=x").await).len(), 12);
+    assert_eq!(cards(&page("&page=-1").await).len(), 12);
+    assert_eq!(cards(&page("&page=9").await), [13]);
+    assert_eq!(cards(&page("&q=thing%201").await), [1, 10, 11, 12, 13]);
+    assert_eq!(cards(&page("&q=THING+13").await), [13]);
+    // The column: its own two products in their order, not the page Popular's.
+    let column: Vec<String> = page("")
+        .await
+        .split(r#"<span class="rn-popular-name">"#)
+        .skip(1)
+        .map(|name| name.split('<').next().unwrap().to_owned())
+        .collect();
+    assert_eq!(column, ["Thing 2", "Thing 1"]);
+}

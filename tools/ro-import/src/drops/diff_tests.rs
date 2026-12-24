@@ -8,8 +8,7 @@ use super::super::rows::{
     Reward, Target,
 };
 use super::super::seed::{
-    PLACEHOLDER_CHANCE_BASIS_POINTS, Seed, ServerLimited, UNMEASURED_DROP_RATE,
-    copied_candidate_settings,
+    EQUAL_WEIGHT, Seed, ServerLimited, UNMEASURED_DROP_RATE, copied_candidate_settings,
 };
 use super::{CopyPlan, SeedRow};
 
@@ -189,6 +188,7 @@ fn overwrite_replaces_the_copied_columns_and_keeps_the_operator_values() {
     current.monster_members[1].attributes.amount = 3;
     current.monster_members[1].weight = 4;
     current.candidates[0].reward = item(500, 6);
+    current.candidates[0].settings.weight = None;
     current.candidates[0].settings.chance_basis_points = Some(10_000);
     let plan = plan(&seed(), &current, &items(), true);
     assert_eq!((plan.slots.replaced(), plan.slots.inserted()), (1, 0));
@@ -217,7 +217,7 @@ fn the_placeholder_reaches_only_new_rows_and_never_replaces_an_operator_value() 
         .iter()
         .map(|w| (w.row.settings.weight, w.row.settings.chance_basis_points))
         .collect();
-    assert_eq!(chances, [(None, Some(PLACEHOLDER_CHANCE_BASIS_POINTS)); 2]);
+    assert_eq!(chances, [(Some(EQUAL_WEIGHT), None); 2]);
 
     let mut current = seed();
     // every row differs from the client lists in a copied column and holds its own operator value
@@ -231,6 +231,7 @@ fn the_placeholder_reaches_only_new_rows_and_never_replaces_an_operator_value() 
     current.candidates[0].settings.weight = Some(70);
     current.candidates[0].settings.chance_basis_points = None;
     current.candidates[1].slot_number = 3;
+    current.candidates[1].settings.weight = None;
     current.candidates[1].settings.chance_basis_points = None;
     let plan = plan(&seed(), &current, &items(), true);
     // vacuum guard: every differing row is replaced

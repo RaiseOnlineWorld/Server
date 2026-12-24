@@ -563,6 +563,11 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.bank.text.bad_slot", is("Item Bad slot!")),
         ("udp.bank.text.bank_full", is("Your Bank is full")),
         // Cross exchange (Phase 4 Task 11c): docs/phase-4/re-item-services.md.
+        // RE8-14: the four texts of WBP_ExchangeItem.ExchangeResult (Client_ExchangeItemRunResult).
+        ("udp.exchange_item.result.done", is(0)),
+        ("udp.exchange_item.result.busy_or_dead", is(1)),
+        ("udp.exchange_item.result.bag_full_or_weight", is(2)),
+        ("udp.exchange_item.result.materials_mismatch", is(3)),
         ("udp.cross_exchange.result.done", is(0)),
         ("udp.cross_exchange.result.too_soon", is(1)),
         ("udp.cross_exchange.result.unsuccessful", is(2)),

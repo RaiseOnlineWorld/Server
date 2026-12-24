@@ -1,5 +1,6 @@
 //! The `level_actor` part of the upgrade anvils (Phase 4 Task 26, K197; `map_anvil.md`): every placed
-//! `Bp_Anvil_C` and Blueprint subclass of it, with the world location of its root component.
+//! `Bp_Anvil_C` and Blueprint subclass of it, with the world location of its root component and the
+//! World Partition cell it is stored in (K297: client 17.0.0 puts L_Dorion's anvil into a cell).
 
 use super::replicated::root_transform;
 use super::{Actor, Level, Part};
@@ -27,6 +28,10 @@ fn anvils(ctx: &mut ExtractContext<'_>, level: &Level<'_>) -> Result<(), ImportE
         let mut fields = vec![
             ("LevelPath", Scalar::Text(level.path.clone())),
             ("ActorName", Scalar::Text(export.name.clone())),
+            (
+                "Cell",
+                export.cell.clone().map_or(Scalar::Null, Scalar::Text),
+            ),
         ];
         // The location; the rotation of the transform is read and not stored.
         fields.extend(

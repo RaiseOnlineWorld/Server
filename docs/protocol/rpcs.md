@@ -1808,7 +1808,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::E106F975EParams`
-- Source: class-net-field-tables.json: MMOPlayerController\_C.E106F975E, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: MMOPlayerController\_C.E106F975E, flags 0xC2000C0, net NetReliable\|NetServer Owning phase 8 (K112 implementation matrix, matrix sweep 2026-12-24): stub: the GM client's keepalive (every 15 s, docs/phase-2/blockers.md R-14 \#2) is decoded and logged, never answered (\`ro\_game::zone::udp\_join::calls\`, \`Call::GmHeartbeat\`). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMOPlayerController\_C.E106F975E in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11560,14 +11560,14 @@ No parameters.
 - Reliable: true
 - Index: 19
 - Implemented in Node: false
-- Phase: 8
+- Phase: 4
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientExchangeItemRunResultParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE\_ITEM\_GROUP, the group form of the chest lots of content.exchange\_reward\* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its \`ResultCode\` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request \`Server\_ExchangeItemRun\` carries out its exchange and the client hears the inventory (\`UpdateInventory\`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE\_ITEM\_GROUP, the group form of the chest lots of content.exchange\_reward\* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its \`ResultCode\` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request \`Server\_ExchangeItemRun\` carries out its exchange and the client hears the inventory (\`UpdateInventory\`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_ExchangeItemRunResult in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ResultCode |  | u8 |  | code | 0..=255; the codes are not resolved | the result of the chest opening | server: the result | guessed | base |
+| ResultCode |  | u8 |  | code | 0..=5 (udp.exchange\_item.result.\*) | the result of the chest opening: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials do not match (the texts of WBP\_ExchangeItem.ExchangeResult); above 5 the widget does nothing | server: the result | guessed | base |
 | ExchangeItemGroup |  | struct:EXCHANGE\_ITEM\_GROUP |  |  |  | the chest lot the player received (EXCHANGE\_ITEM\_GROUP) | content: exchange\_reward | verified | base |
 
 ## SocialSystemComponent\_C.Client\_FriendAddRequest
