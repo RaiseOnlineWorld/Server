@@ -531,10 +531,11 @@ fn a_switched_off_log_writes_no_upgrade_line() {
 fn a_socketio_event_carries_json_only_without_a_marked_field() {
     let (dump, rx) = WireDump::channel(8);
     let tap = dump.tap(Peer::Socket("abc".to_owned()));
+    // A record that is still a stub (an implemented one is not written, `socketio_event`).
     tap.socketio(
         Flow::In,
-        "chat_auction",
-        "pazarMessage",
+        "clan",
+        "get-server",
         Outcome::Refused,
         || r#"{"text":"merhaba"}"#.to_owned(),
         || None,
@@ -542,8 +543,8 @@ fn a_socketio_event_carries_json_only_without_a_marked_field() {
     let line = format_event(&only_event(&rx));
     assert_eq!(
         line,
-        "[SIO-IN rec=socketio:chat_auction.c2s.pazar_message impl=stub phase=6 peer=sid:abc \
-         outcome=refused service=chat_auction event=pazarMessage len=18 json={\"text\":\"merhaba\"}]"
+        "[SIO-IN rec=socketio:clan.c2s.get_server impl=stub phase=6 peer=sid:abc \
+         outcome=refused service=clan event=get-server len=18 json={\"text\":\"merhaba\"}]"
     );
     tap.socketio(
         Flow::In,
@@ -634,17 +635,30 @@ fn a_reply_is_known_by_its_payload_type_not_its_shared_event_name() {
             json.len()
         )
     );
-    tap.socketio_payload::<ro_protocol::socketio::MembersReply>(
+    // Two stub replies of one wire name (`Client_LuckyDrawResult`), told apart by their payload types.
+    tap.socketio_payload::<ro_protocol::socketio::LuckyDrawSessionReply>(
         Flow::Out,
-        "clan",
-        "message",
+        "subevent",
+        "Client_LuckyDrawResult",
         Outcome::Sent,
         || "{}".to_owned(),
         || None,
     );
     assert_eq!(
         only_event(&rx).record_id(),
-        "socketio:clan.s2c.members_reply"
+        "socketio:subevent.s2c.lucky_draw_session_reply"
+    );
+    tap.socketio_payload::<ro_protocol::socketio::LuckyDrawCleanReply>(
+        Flow::Out,
+        "subevent",
+        "Client_LuckyDrawResult",
+        Outcome::Sent,
+        || "{}".to_owned(),
+        || None,
+    );
+    assert_eq!(
+        only_event(&rx).record_id(),
+        "socketio:subevent.s2c.lucky_draw_clean_reply"
     );
     tap.socketio_payload::<String>(
         Flow::Out,
@@ -663,9 +677,9 @@ fn a_reply_is_known_by_its_payload_type_not_its_shared_event_name() {
     assert!(!line.contains("SECRET"), "{line}");
 }
 
-/// Follow-up 41b: a client Socket.IO event the catalog does not model (the clan `teleport-event`,
-/// the in-game travel request) is written with its JSON through the scrubber, so it can be
-/// reverse engineered; a session key in it stays redacted. Throttled by service and event.
+/// Follow-up 41b: a client Socket.IO event the catalog does not model (once the clan `teleport-event`,
+/// modelled since Phase 6; here a made-up name) is written with its JSON through the scrubber, so it can
+/// be reverse engineered; a session key in it stays redacted. Throttled by service and event.
 #[test]
 fn an_unknown_socketio_event_writes_its_scrubbed_json() {
     let (dump, rx) = WireDump::channel(8);
@@ -674,17 +688,17 @@ fn an_unknown_socketio_event_writes_its_scrubbed_json() {
     tap.socketio(
         Flow::In,
         "clan",
-        "teleport-event",
+        "unmodelled-event",
         Outcome::Ignored,
         || json.to_owned(),
         || None,
     );
     let event = only_event(&rx);
-    assert_eq!(event.throttle_key(), "?:sio:clan.teleport-event");
+    assert_eq!(event.throttle_key(), "?:sio:clan.unmodelled-event");
     assert_eq!(
         format_event(&event),
         format!(
-            "[SIO-IN rec=? impl=unknown phase=? peer=sid:abc outcome=ignored service=clan event=teleport-event len={} json={{\"inner\":{{\"sessionKey\":\"<redacted:6>\"}},\"x\":1.5,\"zone\":21}} redacted=true]",
+            "[SIO-IN rec=? impl=unknown phase=? peer=sid:abc outcome=ignored service=clan event=unmodelled-event len={} json={{\"inner\":{{\"sessionKey\":\"<redacted:6>\"}},\"x\":1.5,\"zone\":21}} redacted=true]",
             json.len()
         )
     );

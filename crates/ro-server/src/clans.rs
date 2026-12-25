@@ -1,0 +1,563 @@
+//! The clans of the server (Phase 6 Tasks 10 to 12): their owner in `ro-game`, the clan sockets of
+//! `ro-social`, and what of World and of the characters stands between them ([`ClanDesk`]).
+
+use std::collections::HashSet;
+use std::sync::Arc;
+
+use futures::future::BoxFuture;
+use ro_content::ClanCape;
+use ro_db::clan::{
+    Balances, ClanAuthority, ClanCurrency, ClanLogEvent, ClanLogRow, ClanMemberRow, ClanRepo,
+    ClanState, Recruitment,
+};
+use ro_db::{CharacterRepo, CharacterRow};
+use ro_game::moderation::punishment::Forbidden;
+use ro_game::social::clan::{ClanDraft, ClanNews, ClanQuery, MemberRef, Newcomer, NewsKind};
+use ro_game::social::{ClanAnswer, ClanCommand, ClanHandle, SocialInput, SocialRefusal};
+use ro_game::world::WorldHandle;
+use ro_protocol::enums::{EExternalBonusTypes, SpinBoardPriceType};
+use ro_social::{
+    ApplicationView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanMemberView, ClanMoney,
+    ClanRole, ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
+};
+use ro_util::{CharacterId, ClanId, ItemId};
+use tokio::sync::broadcast;
+use tokio::sync::broadcast::error::RecvError;
+
+use crate::clan_yard::{BLUEPRINT_GOOD, CLAN_PREMIUM_GOOD, ClanLook, speed_up_good};
+use crate::logging::subsystem;
+use crate::moderation::is_refused;
+
+/// How many entries of its diary a clan sees (ours).
+const DIARY_ROWS: i64 = 100;
+
+/// The clans as the clan sockets need them.
+#[derive(Debug)]
+pub struct ClanDesk<R, C> {
+    clans: ClanHandle,
+    /// For the diary, which no memory holds.
+    diaries: Arc<C>,
+    world: WorldHandle,
+    characters: Arc<R>,
+    look: ClanLook,
+}
+
+impl<R, C> Clone for ClanDesk<R, C> {
+    fn clone(&self) -> Self {
+        Self {
+            clans: self.clans.clone(),
+            diaries: Arc::clone(&self.diaries),
+            world: self.world.clone(),
+            characters: Arc::clone(&self.characters),
+            look: self.look.clone(),
+        }
+    }
+}
+
+impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
+    /// The desk of `clans`, whose diaries `diaries` reads.
+    pub fn new(
+        clans: ClanHandle,
+        diaries: Arc<C>,
+        world: WorldHandle,
+        characters: Arc<R>,
+        look: ClanLook,
+    ) -> Self {
+        Self {
+            clans,
+            diaries,
+            world,
+            characters,
+            look,
+        }
+    }
+
+    async fn own(&self, character: CharacterId) -> Option<ClanView> {
+        let state = self.state(character, ClanCommand::Own).await?;
+        Some(view(&state, &self.look, &self.online().await))
+    }
+
+    /// The clan `command` of `character` asks for.
+    async fn state(&self, character: CharacterId, command: ClanCommand) -> Option<Arc<ClanState>> {
+        match self.clans.ask(character, command).await {
+            Ok(ClanAnswer::Clan(state)) => state,
+            _ => None,
+        }
+    }
+
+    async fn online(&self) -> HashSet<CharacterId> {
+        match self.world.players().await {
+            Ok(players) => players.iter().map(|player| player.character).collect(),
+            Err(error) => {
+                tracing::warn!(target: subsystem::SOCIAL, %error, "who plays is not known");
+                HashSet::new()
+            }
+        }
+    }
+
+    async fn waiting(&self, by: CharacterId) -> Vec<ApplicationView> {
+        let command = ClanCommand::Applications;
+        let Ok(ClanAnswer::Applications(open)) = self.clans.ask(by, command).await else {
+            return Vec::new();
+        };
+        let online = self.online().await;
+        let mut rows = Vec::with_capacity(open.len());
+        for entry in open {
+            // The owner knows who asked since the server started; the others are read.
+            let who = match entry.who {
+                Some(who) => Some(who),
+                None => self.character(entry.character).await.ok().map(newcomer),
+            };
+            if let Some(who) = who {
+                rows.push(ApplicationView {
+                    character: who.character.0,
+                    name: who.name,
+                    class: who.class,
+                    level: who.level,
+                    battle_points: who.battle_points,
+                    battle_points_monthly: who.battle_points_monthly,
+                    is_online: online.contains(&who.character),
+                    at: entry.at.to_string(),
+                });
+            }
+        }
+        rows
+    }
+
+    async fn read_diary(&self, by: CharacterId) -> Vec<(String, String)> {
+        let Some(state) = self.state(by, ClanCommand::Own).await else {
+            return Vec::new();
+        };
+        match self.diaries.log(state.clan.id, None, DIARY_ROWS).await {
+            Ok(rows) => rows
+                .iter()
+                .map(|row| (diary_line(row, &state), row.happened_at.to_string()))
+                .collect(),
+            Err(error) => {
+                tracing::warn!(target: subsystem::SOCIAL, %error, "diary of a clan not read");
+                Vec::new()
+            }
+        }
+    }
+
+    /// The command `act` comes to. What the client does not say truthfully, its level for one, is read
+    /// from the character.
+    async fn command(&self, by: CharacterId, act: ClanAct) -> Result<ClanCommand, SocialRefusal> {
+        let member = |id: i64| MemberRef::Id(CharacterId(id));
+        Ok(match act {
+            ClanAct::Create(form) => ClanCommand::Create(ClanDraft {
+                name: form.name,
+                symbol: form.symbol,
+                recruitment: Recruitment {
+                    description: form.description,
+                    application_type: form.application_type,
+                    minimum_level: form.minimum_level,
+                    minimum_points: form.minimum_points,
+                },
+                level: self.character(by).await?.level,
+            }),
+            ClanAct::Join(clan) => ClanCommand::Apply {
+                clan: clan_id(clan)?,
+                applicant: Box::new(newcomer(self.character(by).await?)),
+            },
+            ClanAct::CancelApplication(clan) => ClanCommand::CancelApplication(clan_id(clan)?),
+            ClanAct::AnswerApplication { character, accept } => ClanCommand::AnswerApplication {
+                who: CharacterId(character),
+                accept,
+            },
+            ClanAct::Invite(to) => ClanCommand::Invite {
+                to: Box::new(newcomer(self.character(CharacterId(to)).await?)),
+                by_socket: true,
+            },
+            ClanAct::AcceptInvite(from) => ClanCommand::AcceptInvite(CharacterId(from)),
+            ClanAct::Describe(terms) => ClanCommand::Recruit(Recruitment {
+                description: terms.description,
+                application_type: terms.application_type,
+                minimum_level: terms.minimum_level,
+                minimum_points: terms.minimum_points,
+            }),
+            ClanAct::BuyCape(cape) => {
+                ClanCommand::BuyCape(i16::try_from(cape).map_err(|_| SocialRefusal::NoSuchCape)?)
+            }
+            ClanAct::AskAlly(leader) => ClanCommand::AskAlly(CharacterId(leader)),
+            ClanAct::AnswerAlly { parent, accept } => ClanCommand::AnswerAlly {
+                parent: clan_id(parent)?,
+                accept,
+            },
+            ClanAct::EndAlly(with) => ClanCommand::EndAlly(with.map(clan_id).transpose()?),
+            ClanAct::Buy { good, count } => match (i32::try_from(good), count) {
+                // One at a time: the window cannot say that a second one lasts longer.
+                (Ok(CLAN_PREMIUM_GOOD), 1) => ClanCommand::BuyPremium,
+                (Ok(good), count) => ClanCommand::BuyGoods {
+                    item: if good == BLUEPRINT_GOOD {
+                        self.look.rules.blueprint
+                    } else {
+                        speed_up_good(good).ok_or(SocialRefusal::Invalid)?
+                    },
+                    count: u32::try_from(count).map_err(|_| SocialRefusal::Invalid)?,
+                },
+                (Err(_), _) => return Err(SocialRefusal::Invalid),
+            },
+            ClanAct::Leave => ClanCommand::Leave,
+            ClanAct::Kick(who) => ClanCommand::Kick(member(who)),
+            ClanAct::SetRole {
+                character,
+                role: ClanRole::Leader,
+            } => ClanCommand::SetLeader(member(character)),
+            ClanAct::SetRole { character, role } => ClanCommand::SetAssistant {
+                who: member(character),
+                on: role == ClanRole::Assistant,
+            },
+            ClanAct::Donate { money, amount } => ClanCommand::Donate {
+                currency: match money {
+                    ClanMoney::Gold => ClanCurrency::Gold,
+                    ClanMoney::BattlePoints => ClanCurrency::BattlePoints,
+                    ClanMoney::Cash => ClanCurrency::Cash,
+                    ClanMoney::ActionPoints => ClanCurrency::ActionPoints,
+                },
+                amount,
+            },
+            ClanAct::DonateMaterial { item, count } => ClanCommand::DonateMaterial {
+                item: ItemId(number(item)?),
+                count: u32::try_from(count).map_err(|_| SocialRefusal::Invalid)?,
+            },
+            ClanAct::Upgrade(building) => ClanCommand::Upgrade(number(building)?),
+            ClanAct::Repair(building) => ClanCommand::Repair(number(building)?),
+            ClanAct::SpeedUp { building, item } => ClanCommand::UseSpeedUp {
+                building: number(building)?,
+                item: ItemId(number(item)?),
+            },
+            ClanAct::Activate(kind) => ClanCommand::ActivateBonus(
+                u8::try_from(kind)
+                    .ok()
+                    .and_then(|kind| EExternalBonusTypes::try_from(kind).ok())
+                    .ok_or(SocialRefusal::Invalid)?,
+            ),
+            ClanAct::NotYet => return Err(SocialRefusal::NotYet),
+        })
+    }
+
+    /// The stored character: its level and points are at most one save behind.
+    async fn character(&self, id: CharacterId) -> Result<CharacterRow, SocialRefusal> {
+        match self.characters.load(id).await {
+            Ok(Some(row)) => Ok(row),
+            Ok(None) => Err(SocialRefusal::Invalid),
+            Err(error) => {
+                tracing::warn!(
+                    target: subsystem::SOCIAL,
+                    character_id = id.0,
+                    %error,
+                    "character of a clan request not read"
+                );
+                Err(SocialRefusal::Database)
+            }
+        }
+    }
+
+    async fn carry_out(&self, by: CharacterId, act: ClanAct) -> bool {
+        // The description and the name of a clan are lines everybody reads.
+        if matches!(act, ClanAct::Create(_) | ClanAct::Describe(_))
+            && is_refused(&self.world, self.look.clock.as_ref(), by, Forbidden::Speech).await
+        {
+            return false;
+        }
+        let result = match self.command(by, act).await {
+            Ok(command) => self.clans.ask(by, command).await,
+            Err(reason) => Err(reason),
+        };
+        match result {
+            Ok(_) => true,
+            Err(reason) => {
+                // The recorded sockets show no refusal: the game's chat window says it.
+                self.world
+                    .try_social(by, None, SocialInput::Refused(reason));
+                false
+            }
+        }
+    }
+}
+
+impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanService for ClanDesk<R, C> {
+    fn clan(&self, character: i64) -> BoxFuture<'static, Option<ClanView>> {
+        let desk = self.clone();
+        Box::pin(async move { desk.own(CharacterId(character)).await })
+    }
+
+    fn yard(&self, character: i64) -> BoxFuture<'static, Option<ClanYard>> {
+        let desk = self.clone();
+        Box::pin(async move {
+            let state = desk.state(CharacterId(character), ClanCommand::Own).await?;
+            Some(desk.look.yard(&state))
+        })
+    }
+
+    fn look(&self, clan: i64) -> BoxFuture<'static, Option<ClanView>> {
+        let desk = self.clone();
+        Box::pin(async move {
+            // The owner does not look at who asks.
+            let look = ClanCommand::Look(clan_id(clan).ok()?);
+            let state = desk.state(CharacterId(0), look).await?;
+            Some(view(&state, &desk.look, &desk.online().await))
+        })
+    }
+
+    fn list(&self, character: i64, search: ClanSearch) -> BoxFuture<'static, Vec<ClanView>> {
+        let desk = self.clone();
+        Box::pin(async move {
+            let command = ClanCommand::List(query(search));
+            match desk.clans.ask(CharacterId(character), command).await {
+                // A list shows how many members a clan has, not who of them plays.
+                Ok(ClanAnswer::Clans(clans)) => clans
+                    .iter()
+                    .map(|state| view(state, &desk.look, &HashSet::new()))
+                    .collect(),
+                _ => Vec::new(),
+            }
+        })
+    }
+
+    fn asked(&self, character: i64) -> BoxFuture<'static, Vec<(i64, String)>> {
+        let desk = self.clone();
+        Box::pin(async move {
+            match desk
+                .clans
+                .ask(CharacterId(character), ClanCommand::Asked)
+                .await
+            {
+                Ok(ClanAnswer::Asked(clans)) => clans
+                    .into_iter()
+                    .map(|(clan, name)| (i64::from(clan.0), name))
+                    .collect(),
+                _ => Vec::new(),
+            }
+        })
+    }
+
+    fn applications(&self, character: i64) -> BoxFuture<'static, Vec<ApplicationView>> {
+        let desk = self.clone();
+        Box::pin(async move { desk.waiting(CharacterId(character)).await })
+    }
+
+    fn capes(&self, character: i64) -> BoxFuture<'static, Option<CapeShelf>> {
+        let desk = self.clone();
+        Box::pin(async move {
+            let state = desk.state(CharacterId(character), ClanCommand::Own).await?;
+            let capes = desk.look.content.clan_capes.for_sale(state.clan.nation);
+            Some(CapeShelf {
+                grade: i32::from(state.clan.grade),
+                capes: capes.filter_map(|(id, cape)| shown(id, cape)).collect(),
+            })
+        })
+    }
+
+    fn diary(&self, character: i64) -> BoxFuture<'static, Vec<(String, String)>> {
+        let desk = self.clone();
+        Box::pin(async move { desk.read_diary(CharacterId(character)).await })
+    }
+
+    fn act(&self, character: i64, act: ClanAct) -> BoxFuture<'static, bool> {
+        let desk = self.clone();
+        Box::pin(async move { desk.carry_out(CharacterId(character), act).await })
+    }
+}
+
+fn number(value: i64) -> Result<i32, SocialRefusal> {
+    i32::try_from(value).map_err(|_| SocialRefusal::Invalid)
+}
+
+fn clan_id(value: i64) -> Result<ClanId, SocialRefusal> {
+    let id = i32::try_from(value).map_err(|_| SocialRefusal::NoSuchClan)?;
+    Ok(ClanId(id))
+}
+
+/// A number the client sent, held inside its type: a level beyond every level finds the same clans.
+fn query(search: ClanSearch) -> ClanQuery {
+    match search {
+        ClanSearch::Named(text) => ClanQuery::Named(text),
+        ClanSearch::Open {
+            grade,
+            level,
+            points,
+        } => ClanQuery::Open {
+            grade: i16::try_from(grade.max(0)).unwrap_or(i16::MAX),
+            level: i32::try_from(level.max(0)).unwrap_or(i32::MAX),
+            points: points.max(0),
+        },
+        ClanSearch::Ranking => ClanQuery::Ranking,
+        ClanSearch::Ally => ClanQuery::Ally,
+    }
+}
+
+fn shown(id: i16, cape: &ClanCape) -> Option<CapeView> {
+    Some(CapeView {
+        id: i32::from(id),
+        price: cape.price,
+        pay: match cape.pay_type {
+            SpinBoardPriceType::PriceGold => CapePay::Gold,
+            SpinBoardPriceType::PriceBattlePoint => CapePay::BattlePoints,
+            SpinBoardPriceType::PriceRiseCash => CapePay::Cash,
+            _ => return None,
+        },
+    })
+}
+
+/// An entry of the diary in words (ours: no recorded message has one).
+fn diary_line(row: &ClanLogRow, state: &ClanState) -> String {
+    let who = row.character.map_or("The clan", |id| {
+        let member = state.members.iter().find(|member| member.character == id);
+        member.map_or("A former member", |member| member.name.as_str())
+    });
+    let what = match row.event {
+        ClanLogEvent::Founded => "founded the clan",
+        ClanLogEvent::Joined => "joined",
+        ClanLogEvent::Left => "left",
+        ClanLogEvent::Kicked => "was removed",
+        ClanLogEvent::AssistantAppointed => "became an assistant",
+        ClanLogEvent::AssistantDismissed => "is no assistant any more",
+        ClanLogEvent::LeaderChanged => "leads the clan",
+        ClanLogEvent::Renamed => "changed the name of the clan",
+        ClanLogEvent::Donated => "donated",
+        ClanLogEvent::MaterialDonated => "donated material",
+        ClanLogEvent::Refunded => "got a refund",
+        ClanLogEvent::CapeBought => "bought a cape",
+        ClanLogEvent::UpgradeStarted => "started a construction",
+        ClanLogEvent::UpgradeFinished => "finished a construction",
+        ClanLogEvent::PremiumBought => "bought Clan Premium",
+        ClanLogEvent::AllianceFormed => "has an ally",
+        ClanLogEvent::AllianceEnded => "has no ally any more",
+        ClanLogEvent::Disbanded => "disbanded the clan",
+        ClanLogEvent::BonusActivated => "activated a bonus",
+        ClanLogEvent::Repaired => "repaired a building",
+        ClanLogEvent::ItemDeposited => "put an item into the Clan Bank",
+        ClanLogEvent::ItemWithdrawn => "took an item out of the Clan Bank",
+        ClanLogEvent::MaterialBought => "bought material",
+        ClanLogEvent::CoinsDeposited => "put coins into the Clan Bank",
+        ClanLogEvent::SpedUp => "used a speed-up",
+        ClanLogEvent::CoinsWithdrawn => "took coins out of the Clan Bank",
+    };
+    let of = match row.currency {
+        Some(ClanCurrency::Gold | ClanCurrency::BankGold) => " coins",
+        Some(ClanCurrency::BattlePoints) => " battle points",
+        Some(ClanCurrency::Cash) => " Rise Cash",
+        Some(ClanCurrency::ActionPoints) => " action points",
+        None => "",
+    };
+    match row.delta {
+        Some(delta) => format!("{who} {what}: {}{of}", delta.unsigned_abs()),
+        None => format!("{who} {what}"),
+    }
+}
+
+fn newcomer(row: CharacterRow) -> Newcomer {
+    Newcomer {
+        character: row.id,
+        name: row.name,
+        nation: row.nation,
+        class: row.class,
+        level: row.level,
+        awake_level: row.awake_level,
+        battle_points: row.loyalty,
+        battle_points_monthly: row.loyalty_monthly,
+    }
+}
+
+const fn role(rank: ClanAuthority) -> ClanRole {
+    match rank {
+        ClanAuthority::Leader => ClanRole::Leader,
+        ClanAuthority::Assistant => ClanRole::Assistant,
+        ClanAuthority::Member => ClanRole::Member,
+    }
+}
+
+pub(crate) const fn amounts(balances: Balances) -> ClanAmounts {
+    ClanAmounts {
+        gold: balances.gold,
+        battle_points: balances.battle_points,
+        cash: balances.cash,
+        action_points: balances.action_points,
+    }
+}
+
+fn view(state: &ClanState, look: &ClanLook, online: &HashSet<CharacterId>) -> ClanView {
+    let clan = &state.clan;
+    let base_member_limit = look.rules.member_limit;
+    let member = |row: &ClanMemberRow| ClanMemberView {
+        character: row.character.0,
+        name: row.name.clone(),
+        class: row.class,
+        level: row.level,
+        awake_level: row.awake_level,
+        role: role(row.authority),
+        is_online: online.contains(&row.character),
+        joined_at: row.joined_at.to_string(),
+        last_login: row.logged_out_at.map(|at| at.to_string()),
+        donated: amounts(row.donated),
+    };
+    ClanView {
+        id: i64::from(clan.id.0),
+        name: clan.name.clone(),
+        nation: clan.nation,
+        flag: i32::from(clan.type_flag),
+        symbol: clan.symbol,
+        description: clan.recruitment.description.clone(),
+        created_at: clan.created_at.to_string(),
+        parent: clan.alliance_parent.map(|parent| i64::from(parent.0)),
+        grade: i32::from(clan.grade),
+        cape: clan.cape_id.map(i32::from),
+        application_type: i32::from(clan.recruitment.application_type),
+        minimum_level: clan.recruitment.minimum_level,
+        minimum_points: clan.recruitment.minimum_points,
+        base_member_limit,
+        member_limit: ro_game::social::clan::member_limit(
+            base_member_limit,
+            &look.content.clan_buildings,
+            state,
+        ),
+        balances: amounts(clan.balances),
+        members: state.members.iter().map(member).collect(),
+    }
+}
+
+/// Passes the news of the clans on to the clan sockets until the owner ends.
+pub async fn tell_sockets(
+    mut news: broadcast::Receiver<ClanNews>,
+    sockets: ClanSockets,
+    look: ClanLook,
+) {
+    loop {
+        match news.recv().await {
+            Ok(ClanNews { to, kind }) => match kind {
+                NewsKind::Kicked(clan) => {
+                    // It is told to the member that left it: who else plays is not asked for.
+                    let clan = view(&clan, &look, &HashSet::new());
+                    sockets.kicked(to.0, &clan);
+                }
+                NewsKind::RankChanged(rank) => sockets.rank_changed(to.0, role(rank)),
+                NewsKind::Joined(clan) => {
+                    sockets.joined(to.0, &view(&clan, &look, &HashSet::new()));
+                }
+                // The client hears it in the zone (`Client_ClanBankaClosedByServer`).
+                NewsKind::BankClosed => {
+                    tracing::debug!(character_id = to.0, "the time at the Clan Bank is over");
+                }
+                NewsKind::Left(clan) => {
+                    sockets.left(to.0, &view(&clan, &look, &HashSet::new()));
+                }
+                NewsKind::Described(clan) => {
+                    sockets.described(to.0, &view(&clan, &look, &HashSet::new()));
+                }
+                NewsKind::Invited { by, by_name, clan } => {
+                    sockets.invited(to.0, by.0, &by_name, &clan);
+                }
+                NewsKind::AllyAsked { request, clan } => {
+                    let (parent, child) = (request.parent.0.into(), request.child.0.into());
+                    sockets.ally_asked(to.0, request.by.0, &clan, parent, child);
+                }
+            },
+            Err(RecvError::Lagged(lost)) => {
+                tracing::warn!(target: subsystem::SOCIAL, lost, "clan news not told to the sockets");
+            }
+            Err(RecvError::Closed) => break,
+        }
+    }
+}

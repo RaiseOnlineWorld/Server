@@ -208,6 +208,15 @@ impl Player {
     }
 }
 
+/// The answer to a whisper to a player that is not online (Phase 6 Task 5; the server body of
+/// `Server_CreatePrivateMessage`): a line of the type 6, `Status`.
+pub(crate) fn whisper_not_online() -> social::ClientReceiveSystemMessageParams {
+    social::ClientReceiveSystemMessageParams {
+        system_message_type: Some(MmoESystemMessageType::Status),
+        message: Some(FString::new(facts::UDP_WHISPER_TEXT_NOT_ONLINE)),
+    }
+}
+
 /// An `ExtraBonusInfo` without bonus.
 fn no_bonus() -> ExtraBonusInfo {
     ExtraBonusInfo {

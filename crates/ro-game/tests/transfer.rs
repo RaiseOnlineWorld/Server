@@ -45,6 +45,8 @@ use tokio::sync::{mpsc, watch};
 mod channels;
 #[path = "transfer/identity.rs"]
 mod identity;
+#[path = "transfer/punished.rs"]
+mod punished;
 #[path = "transfer/stay.rs"]
 mod stay;
 #[path = "transfer/teleport.rs"]
@@ -122,6 +124,14 @@ impl CharacterRepo for GatedLoads {
         id: CharacterId,
     ) -> impl Future<Output = Result<Option<CharacterRow>, DbError>> + Send {
         self.inner.load(id)
+    }
+
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<ro_db::moderation::PunishmentRow>, DbError>> + Send {
+        self.inner.punishments(account, character)
     }
 
     fn load_entry(
@@ -425,6 +435,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                points: None,
                 quests: ro_db::QuestSave::default(),
             })
             .await
@@ -506,6 +517,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                points: None,
                 quests: ro_db::QuestSave::default(),
             })
             .await

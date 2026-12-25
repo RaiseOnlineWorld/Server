@@ -99,6 +99,8 @@ pub enum ItemCall {
     WebShopAnswer(pc::ClinetSendWebShopParams),
     /// A trade record (Phase 4 Task 10, [`crate::trade::wire`]).
     Trade(Box<crate::trade::wire::TradeCall>),
+    /// A stall record (Phase 6 Task 16a, [`crate::stall::wire`]).
+    Stall(Box<crate::stall::wire::StallCall>),
     /// The mirror of a hide flag on the own or an observed pawn (Phase 4 Task 31,
     /// [`crate::appearance`]).
     Appearance(Box<crate::appearance::AppearanceCall>),
@@ -120,6 +122,10 @@ pub enum ItemCall {
     /// `SendClientActionPointsChange(NewiActionPoints)`: the Action Points after a web shop purchase
     /// (Phase 4 Task 28).
     ActionPoints(pawn::SendClientActionPointsChangeParams),
+    /// `Client_ResetPointCallback(ePointType)`: the action points of a month ended (Phase 6 Task 18).
+    PointReset(pawn::ClientResetPointCallbackParams),
+    /// `Client_TeleportBlockStatusRep(bStatus)`: `TP Block` landed on the player or ended (P9-152).
+    TeleportBlock(pawn::ClientTeleportBlockStatusRepParams),
 }
 
 impl ItemCall {
@@ -158,6 +164,7 @@ impl ItemCall {
             Self::AnimalAdded(_) => pc::ClientUpdateAnimalParams::NAME,
             Self::WebShopAnswer(_) => pc::ClinetSendWebShopParams::NAME,
             Self::Trade(call) => call.name(),
+            Self::Stall(call) => call.name(),
             Self::Appearance(call) => call.name(),
             Self::AwakeWindow(_) => pc::ClientCanAwakeLevelcHangeParams::NAME,
             Self::OpenedSkills(_) => pawn::ClinetRecvSkillOpenParams::NAME,
@@ -166,6 +173,8 @@ impl ItemCall {
             Self::CostumeRuneEnd => pc::ClinetKostumRuneItemParams::NAME,
             Self::Craft(call) => call.name(),
             Self::ActionPoints(_) => pawn::SendClientActionPointsChangeParams::NAME,
+            Self::PointReset(_) => pawn::ClientResetPointCallbackParams::NAME,
+            Self::TeleportBlock(_) => pawn::ClientTeleportBlockStatusRepParams::NAME,
         }
     }
 }
@@ -176,6 +185,11 @@ fn empty_record() -> ItemSlot {
         slot_number: EMPTY_SLOT_NUMBER,
         ..ItemSlot::default()
     }
+}
+
+/// The empty slot as an `InventorySlotInfo`.
+pub(crate) fn empty_slot_info() -> InventorySlotInfo {
+    slot_info(&empty_record())
 }
 
 fn rune(rune: &RuneSlot) -> RuinSlotDetails {

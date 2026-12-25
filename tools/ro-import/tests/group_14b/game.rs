@@ -97,8 +97,8 @@ async fn every_table_and_column_carries_its_rise_name() {
             columns += 1;
         }
     }
-    // Vacuum guard: 70 + 10 + 98 + 98 + 51 + 8 + 36 + 5 columns.
-    assert_eq!(columns, 376);
+    // Vacuum guard: 70 + 10 + 98 + 98 + 51 + 8 + 36 + 6 columns.
+    assert_eq!(columns, 377);
 }
 
 #[tokio::test]
@@ -159,6 +159,9 @@ async fn game_constraints_and_indexes_are_as_designed() {
             "inventory_slot_account_id_fkey f game.account r not-deferrable",
             "inventory_slot_character_id_container_slot_number_key u - immediate",
             "inventory_slot_character_id_fkey f game.\"character\" r not-deferrable",
+            // the Clan Bank (game 0510)
+            "inventory_slot_clan_id_container_slot_number_key u - immediate",
+            "inventory_slot_clan_id_fkey f game.clan r not-deferrable",
             "inventory_slot_item_serial_fkey f game.item_instance r not-deferrable",
             "inventory_slot_owner_check c - not-deferrable",
             "inventory_slot_pkey p - not-deferrable",
@@ -183,6 +186,7 @@ async fn game_constraints_and_indexes_are_as_designed() {
         [
             "inventory_slot_account_id_container_slot_number_key: CREATE UNIQUE INDEX inventory_slot_account_id_container_slot_number_key ON game.inventory_slot USING btree (account_id, container, slot_number)",
             "inventory_slot_character_id_container_slot_number_key: CREATE UNIQUE INDEX inventory_slot_character_id_container_slot_number_key ON game.inventory_slot USING btree (character_id, container, slot_number)",
+            "inventory_slot_clan_id_container_slot_number_key: CREATE UNIQUE INDEX inventory_slot_clan_id_container_slot_number_key ON game.inventory_slot USING btree (clan_id, container, slot_number)",
             "inventory_slot_pkey: CREATE UNIQUE INDEX inventory_slot_pkey ON game.inventory_slot USING btree (item_serial)",
         ]
     );

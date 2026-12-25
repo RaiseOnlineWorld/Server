@@ -205,15 +205,12 @@ fn pazar_message_accepts_its_three_shapes() {
     let own: PazarMessage =
         serde_json::from_str(r#"{"MessageType":1,"PazarType":1,"ZoneId":4}"#).unwrap();
     assert_eq!(own.message_type, PazarMessage::MESSAGE_TYPE_OPEN);
-    assert_eq!(own.pazar_type, Some(PazarMessage::PAZAR_TYPE_OWN_STALL));
+    assert_eq!(own.pazar_type, Some(PazarMessage::PAZAR_TYPE_MERCHANTS));
     let other: PazarMessage = serde_json::from_str(
         r#"{"MessageType":1,"PazarType":2,"RightClickedPlayerId":"77","ZoneId":4}"#,
     )
     .unwrap();
-    assert_eq!(
-        other.pazar_type,
-        Some(PazarMessage::PAZAR_TYPE_PLAYER_STALL)
-    );
+    assert_eq!(other.pazar_type, Some(PazarMessage::PAZAR_TYPE_SALES));
     assert_eq!(other.right_clicked_player_id.unwrap().to_text(), "77");
 }
 

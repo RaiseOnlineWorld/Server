@@ -15,14 +15,14 @@ use std::future::Future;
 use ro_util::{AccountId, CharacterId};
 
 pub(super) use super::item_ops::{slots_shared, step, store, stored};
-use super::{MemCharacterRepo, locked};
+use super::{Characters, MemCharacterRepo, locked};
 use crate::DbError;
 use crate::repo::character::{BANK_CONTAINER, CharacterItem};
 use crate::repo::economy_log::{EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM};
 use crate::repo::identity::IdentityChange;
 use crate::repo::item::{
     AWAKE_REFUSED, BANK_GOLD_REFUSED, GOLD_REFUSED, ItemRepo, ItemRepoError, ItemTxnRecord,
-    NO_CHARACTER, SEAL_PASSWORD_EXISTS,
+    NO_CHARACTER, SEAL_PASSWORD_EXISTS, SERVER_PLACE,
 };
 use crate::repo::service::{BATTLE_POINTS_HELD, SERVICE_STALE, ServiceChange, StoredIdentity};
 
@@ -162,7 +162,19 @@ impl MemCharacterRepo {
     }
 
     fn apply_now(&self, txn: &ItemTxnRecord) -> Result<(), ItemRepoError> {
-        let mut state = locked(&self.state);
+        self.apply_in(&mut locked(&self.state), txn)
+    }
+
+    /// Applies `txn` to the locked state, whole or not at all: it checks everything before it changes
+    /// anything. The clan's records run it beside their own change (Phase 6 Task 3).
+    pub(super) fn apply_in(
+        &self,
+        state: &mut Characters,
+        txn: &ItemTxnRecord,
+    ) -> Result<(), ItemRepoError> {
+        if txn.touches_server_places() {
+            return Err(ItemRepoError::Conflict(SERVER_PLACE));
+        }
         let Some(row_index) = state
             .rows
             .iter()
@@ -179,6 +191,8 @@ impl MemCharacterRepo {
         items.extend(stored(&state.banked, &account));
         {
             let (held, banked) = (&state.held, &state.banked);
+            // Goods on sale or in the My Orders box exist too, whoever they belong to.
+            let escrowed = &state.escrowed;
             let taken = |serial: i64| {
                 let others = held
                     .iter()
@@ -188,7 +202,11 @@ impl MemCharacterRepo {
                     .iter()
                     .filter(|(owner, _)| *owner != account)
                     .flat_map(|(_, items)| items);
-                others.chain(banks).any(|item| item.serial == serial)
+                let escrowed = escrowed.iter().flat_map(|(_, items)| items);
+                others
+                    .chain(banks)
+                    .chain(escrowed)
+                    .any(|item| item.serial == serial)
             };
             // The carried uses first, like the Postgres repository (K173 (1)).
             for carried in &txn.carried {
@@ -322,7 +340,7 @@ impl MemCharacterRepo {
                 }
                 if let IdentityChange::Nation { account, .. } = change
                     && super::quests::others_have_open(
-                        &state,
+                        state,
                         *account,
                         txn.character,
                         txn.occurred_at,
@@ -330,7 +348,7 @@ impl MemCharacterRepo {
                 {
                     return Err(ItemRepoError::AccountQuests);
                 }
-                Self::change_identity_in(&self.accounts, &mut state, change)?;
+                Self::change_identity_in(&self.accounts, state, change)?;
             }
             Some(ServiceChange::BattlePoints(_)) => {
                 if state.rows.get(row_index).map(|(row, _)| row.loyalty) != Some(0) {

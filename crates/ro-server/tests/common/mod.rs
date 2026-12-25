@@ -40,8 +40,9 @@ use ro_protocol::enums::{
 use ro_protocol::tcp::{LoginPush, LoginRequest};
 use ro_protocol::{CLIENT_BUILD, Dir, TcpMessage, decode_tcp, facts};
 use ro_server::config::{
-    AdminConfig, Config, DbConfig, InstanceSection, LogConfig, LogFileFormat, LoginSection, Mode,
-    PartySection, QuestScriptLimitsSection, QuestSection, Secret, SocialSection,
+    AdminConfig, ChatConfig, Config, DbConfig, InstanceSection, LogConfig, LogFileFormat,
+    LoginSection, Mode, PartySection, QuestScriptLimitsSection, QuestSection, Secret,
+    SocialSection,
 };
 use ro_util::{CharacterId, ClientBuild, ItemId, ZoneId};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -255,6 +256,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         // NPCs keep their height; the grids are tested in ro-content and ro-game).
         zones_dir: std::path::PathBuf::from("data/zones"),
         quest_scripts_dir: certs.quest_scripts.clone(),
+        market_not_ordered_file: std::path::PathBuf::new(),
         web_shop_dir: std::path::PathBuf::new(),
         web_shop_host: "shop.riseonlineworld.com".to_owned(),
         server_utc_offset_hours: 3,
@@ -266,6 +268,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             token: None,
             allowed_cidrs: vec!["127.0.0.0/8".to_owned()],
         },
+        chat: ChatConfig { identity_key: None },
         log: LogConfig {
             dir: log_dir.to_owned(),
             level: "info".to_owned(),

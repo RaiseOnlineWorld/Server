@@ -212,9 +212,24 @@ async fn identity(
             ro_db::IdentityError::NoCounterpart(id) => {
                 GmError::Refused(super::GmRefusal::NoCounterpart(id.0))
             }
+            ro_db::IdentityError::LeadsAClan(id) => {
+                GmError::Refused(super::GmRefusal::LeadsAClan(id.0))
+            }
             ro_db::IdentityError::NotCreatable => GmError::Refused(super::GmRefusal::NotCreatable),
             ro_db::IdentityError::Db(error) => GmError::Unavailable(error.to_string()),
         })?;
+    // The memberships ended in the change's transaction (K306 (4)): the clans' owner tells them as leaves.
+    for left in &changed {
+        if let Some(clan) = left.left_clan
+            && !ctx.transfer.left_clan(left.character, clan)
+        {
+            tracing::warn!(
+                character_id = left.character.0,
+                clan_id = clan.0,
+                "the clans were not told of a member that left with its nation; they keep it until their next start"
+            );
+        }
+    }
     let Some(written) = changed.iter().find(|c| c.character == character) else {
         return Err(GmError::Unavailable(
             "the database did not change the character".to_owned(),

@@ -180,6 +180,7 @@ pub(super) fn save(state: &mut Characters, s: &CharacterSnapshot) -> SaveReport 
         .map(|(row, _)| row.awake_level);
     let progress = s.progress.map(|p| p.awake_level);
     let rows = state.quests.entry(s.id).or_default();
+    let mut paid = 0i64;
     let mut report = SaveReport::default();
     for row in &s.quests.rows {
         if save_row(rows, row) {
@@ -196,14 +197,20 @@ pub(super) fn save(state: &mut Characters, s: &CharacterSnapshot) -> SaveReport 
         if progress.is_none() || progress == awake_level {
             row.owed.experience = 0;
         }
-        if progress.is_some() {
-            row.owed.battle_points = 0;
-        }
+        paid = paid.saturating_add(std::mem::take(&mut row.owed.battle_points));
         report.owed.push(OwedCleared {
             mark: *mark,
             experience: row.owed.experience == 0,
             battle_points: row.owed.battle_points == 0,
         });
+    }
+    if let Some((row, _)) = state
+        .rows
+        .iter_mut()
+        .find(|(row, deleted)| !*deleted && row.id == s.id)
+    {
+        row.loyalty = row.loyalty.saturating_add(paid);
+        row.loyalty_monthly = row.loyalty_monthly.saturating_add(paid);
     }
     report
 }

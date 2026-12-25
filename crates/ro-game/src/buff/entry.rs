@@ -9,6 +9,8 @@ use super::{BuffSet, BuffType};
 
 /// The percent base of the rows.
 const PERCENT: i64 = 100;
+/// The same base for a duration's percent.
+const PERCENT_U32: u32 = 100;
 /// What `Reflecting Blaze` sends back ("back to the enemy as 1200 damage"; the row holds no number).
 const REFLECTED_BY_FIRE: i32 = 1200;
 /// What `Glacial Reflection` sends back (its text).
@@ -83,4 +85,14 @@ pub fn healing_hits_percent(buffs: &BuffSet, magic: &MagicTable) -> i32 {
 /// 50, "Mana equal to 50% of damage dealt").
 pub fn mana_burn_percent(buffs: &BuffSet, magic: &MagicTable) -> i32 {
     row_of(buffs, BuffType::MANA_BURN_HIT, magic).map_or(0, |row| row.attack.max(0))
+}
+
+/// The percent of its time a debuff of another caster keeps when it lands on a unit with `buffs` (kind 236:
+/// `special_amount` 80 and 90, `De Buff Reduce %20` and `%10`; K318, guessed); `None` without the entry or
+/// with a column outside 1 to 99.
+pub fn debuff_time_percent(buffs: &BuffSet, magic: &MagicTable) -> Option<u32> {
+    let percent = row_of(buffs, BuffType::SHORTER_DEBUFFS, magic)?.special_amount;
+    u32::try_from(percent)
+        .ok()
+        .filter(|percent| (1..PERCENT_U32).contains(percent))
 }

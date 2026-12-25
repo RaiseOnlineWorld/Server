@@ -99,6 +99,7 @@ impl AntiDupeSim {
             stored_uses: BTreeMap::new(),
             memory_uses: BTreeMap::new(),
             orders: Vec::new(),
+            market: None,
         };
         let hash = PasswordHash::new(
             "$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU",

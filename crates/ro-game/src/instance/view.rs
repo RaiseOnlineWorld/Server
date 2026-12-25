@@ -46,6 +46,12 @@ impl<'a> InstanceView<'a> {
         self.instance.players.get(id)
     }
 
+    /// The members of the party of `character` that play in this instance, itself among them, the
+    /// longest-standing first (Phase 6 Task 7b); empty without a party.
+    pub fn party_members_here(&self, character: ro_util::CharacterId) -> Vec<PlayerId> {
+        self.instance.party_members_here(character)
+    }
+
     /// The spawned NPCs.
     pub fn npcs(&self) -> &'a NpcArena {
         &self.instance.npcs

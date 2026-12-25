@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT authority FROM game.clan_member WHERE clan_id = $1 AND character_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "authority",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "authority"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b9219a7d3a4d0ae58ad97e57f45fffd650cea60b051de2f935431b813b42d362"
+}

@@ -25,6 +25,7 @@ use crate::character_new::{
     check_start_templates,
 };
 use crate::chest::{ChestLot, ChestTable};
+use crate::clan_building::ClanBuildingTable;
 use crate::drop::{
     DropGroupId, DropLimit, DropMember, DropReward, DropSlotDef, DropTables, ItemDropLimits,
     MonsterGroupMember, check_references,
@@ -166,6 +167,8 @@ pub struct ContentBuilder {
     bonus_clamps: Vec<(EExternalBonusTypes, BonusClamp)>,
     upgrades: UpgradeRows,
     anvils: Vec<(String, crate::Anvil)>,
+    clan_buildings: crate::clan_building::ClanBuildingRows,
+    clan_capes: Vec<(i16, crate::ClanCape)>,
     cash_shop: Vec<crate::CashShopProduct>,
     quests: QuestRows,
     quest_areas: Vec<(String, crate::QuestArea)>,
@@ -468,6 +471,8 @@ impl ContentBuilder {
             cash_shop: Vec::new(),
             quests: QuestRows::default(),
             quest_areas: Vec::new(),
+            clan_buildings: crate::clan_building::ClanBuildingRows::default(),
+            clan_capes: Vec::new(),
         }
     }
 
@@ -650,6 +655,8 @@ impl ContentBuilder {
             skill_areas: SkillAreaTable::new(self.skill_areas),
             quests,
             quest_areas: crate::QuestAreaTable::new(self.quest_areas),
+            clan_buildings: ClanBuildingTable::new(self.clan_buildings)?,
+            clan_capes: crate::ClanCapeTable::new(self.clan_capes),
             build: self.build,
             ground: self.ground,
         };

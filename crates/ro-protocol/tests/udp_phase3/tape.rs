@@ -162,7 +162,7 @@ fn the_spawned_npc_class_is_npc_cs_layout_with_its_own_relevancy() {
 }
 
 #[test]
-fn open_loot_container_has_784_bits_for_one_entry_and_refuses_a_sent_title() {
+fn open_loot_container_has_784_bits_for_one_entry_and_reads_a_sent_title_as_a_source_text() {
     use modular_player_character_c::OpenLootContainerParams;
     // The captured shape (official session 2026-12-12): 196 bits empty, 784 with one entry.
     let (bytes, n) = write(&open_loot_spec(false));
@@ -174,13 +174,10 @@ fn open_loot_container_has_784_bits_for_one_entry_and_refuses_a_sent_title() {
         (items[0].item_num, items[0].amount, items[0].slot_number),
         (900_000_000, 1265, -1)
     );
-    // A sent FText is not catalogued: refused, never a panic (R-PROTO-7).
-    let (bytes, n) = write(&open_loot_spec(true));
-    assert!(OpenLootContainerParams::decode(&mut BitReader::new(&bytes, n)).is_err());
-    // The writer never sends a title.
-    let mut w = BitWriter::new();
-    let empty = OpenLootContainerParams {
-        name: Some(ro_protocol::ue::EmptyText),
+    // P9-278: the title is the one FText form of the catalog, a source text. The server sends none (every
+    // captured box has the empty one, whose send bit is 0): 196 bits for an empty box.
+    let box_of = |name| OpenLootContainerParams {
+        name,
         items_array: Some(Vec::new()),
         location: Some(ro_protocol::ue::Vector {
             x: 0.0,
@@ -189,6 +186,17 @@ fn open_loot_container_has_784_bits_for_one_entry_and_refuses_a_sent_title() {
         }),
         is_special: false,
     };
-    ro_protocol::rep::Rpc::write_params(&empty, &mut w, &mut AnyRefs).unwrap();
+    let mut w = BitWriter::new();
+    ro_protocol::rep::Rpc::write_params(&box_of(None), &mut w, &mut AnyRefs).unwrap();
     assert_eq!(w.num_bits(), 196);
+    // A sent title comes back as it was written.
+    let titled = box_of(Some(ro_protocol::ue::SourceText::literal(
+        "BoxTitle", "Chest",
+    )));
+    let mut w = BitWriter::new();
+    ro_protocol::rep::Rpc::write_params(&titled, &mut w, &mut AnyRefs).unwrap();
+    let n = w.num_bits();
+    let bytes = w.finish(false);
+    let read = OpenLootContainerParams::decode(&mut BitReader::new(&bytes, n)).unwrap();
+    assert_eq!(read.name, titled.name);
 }

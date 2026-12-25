@@ -183,9 +183,21 @@ async fn the_matrix_holds_every_skill_and_shows_the_known_gaps() {
     let row = |id: i32| matrix.rows.iter().find(|r| r.id == id).unwrap();
     // The Repair Hammer (K222, c8672a852: its repair of the worn items), the Scroll of Valor (buff-55)
     // and the experience scroll (buff-11) once took a use and did nothing; all three are built now.
-    assert_eq!(row(30_075_397).state, State::Implemented);
-    assert_eq!(row(30_028_180).state, State::Implemented);
-    assert_eq!(row(30_028_691).state, State::Implemented);
+    assert!(
+        matches!(row(30_075_397).state, State::Implemented | State::Tested),
+        "{:?}",
+        row(30_075_397).state
+    );
+    assert!(
+        matches!(row(30_028_180).state, State::Implemented | State::Tested),
+        "{:?}",
+        row(30_028_180).state
+    );
+    assert!(
+        matches!(row(30_028_691).state, State::Implemented | State::Tested),
+        "{:?}",
+        row(30_028_691).state
+    );
     assert!(OVERVIEW.ends_with("skill-matrix.md"));
 }
 

@@ -1,6 +1,6 @@
 //! Type 8: teleport skills (`magst` §3.8): the server computes the destination, lands the caster
 //! through the Phase 2 teleport path (the speed anchor re-seeded), bounds a client's point, warps no
-//! dead target, and refuses the warps that need a party until Phase 6.
+//! dead target, and refuses the party warps that find no member (the party warps themselves: `party.rs`).
 
 use std::time::Duration;
 
@@ -168,14 +168,41 @@ fn a_level_without_teleport_skills_refuses_the_jump_to_a_friend_and_allows_a_bli
     }
 }
 
+/// The party warps (Phase 6 Task 7b) without another member of the party: `Recall` has nobody to send,
+/// `Teleport` at the caster itself nobody to bring. Both are refused before any charge, the cast bar does
+/// not open, and the refusal names its reason. (With a party: `party.rs`.)
 #[test]
-fn party_bound_warps_are_refused_until_phase_6() {
-    let mut t = Types::new(vec![rows::recall(), rows::teleport()], None);
+fn party_warps_without_a_member_are_refused_before_any_charge() {
+    // `Recall` and `Teleport` with their cast bars on the caster's own free page (the class and the
+    // points are not the point here).
+    const RECALL: i32 = 30_900_420;
+    const TELEPORT: i32 = 30_900_421;
+    let on_page = |id, mana, moral| {
+        rows::base(
+            id,
+            rows::PALADIN_PAGE,
+            0,
+            mana,
+            0,
+            15.0,
+            0.0,
+            10_000.0,
+            moral,
+            (8, 0),
+            100,
+        )
+    };
+    let recall = (
+        on_page(RECALL, 400, ro_protocol::enums::SkillMoral::MoralPartyAll),
+        vec![rows::warp(RECALL, 1, 50_008)],
+    );
+    let teleport = (
+        on_page(TELEPORT, 5, ro_protocol::enums::SkillMoral::MoralParty),
+        vec![rows::warp(TELEPORT, 12, 50_008)],
+    );
+    let mut t = Types::new(vec![recall, teleport], None);
     let mana = t.me().mana;
-    let casts = [
-        on_self(CASTING, rows::RECALL),
-        on_self(CASTING, rows::TELEPORT),
-    ];
+    let casts = [on_self(CASTING, RECALL), on_self(CASTING, TELEPORT)];
     for cast in &casts {
         let effects = t.judge(cast);
         assert!(matches!(result_of(&effects), Some(Some(_))), "refused");
@@ -189,7 +216,7 @@ fn party_bound_warps_are_refused_until_phase_6() {
         t.send(cast);
     }
     assert_eq!(
-        logs.text().matches("party_warp_until_phase_6").count(),
+        logs.text().matches("no_party_member").count(),
         2,
         "each refusal names its reason"
     );

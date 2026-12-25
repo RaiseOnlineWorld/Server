@@ -27,6 +27,7 @@
 //! when a maximum moved, 0x13/0x02, 0x12 when the maximum weight moved), in the same tick, and the
 //! player's snapshot is queued for saving.
 
+pub mod action_points;
 pub mod exp;
 pub mod level;
 pub mod points;

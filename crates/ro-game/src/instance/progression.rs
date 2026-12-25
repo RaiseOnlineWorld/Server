@@ -12,12 +12,13 @@ use std::sync::Arc;
 use ro_content::CountKey;
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::EExpChangeProcessTye;
-use ro_util::{Exp, NpcId};
+use ro_util::{CharacterId, Exp, NpcId};
 
 use super::Instance;
 use crate::combat::validate::distance_m;
 use crate::effect::Effect;
 use crate::npc::NpcKey;
+use crate::party::PartyId;
 use crate::player::StatsChange;
 use crate::progression::{PawnTarget, ProgressionCall, exp, level};
 use crate::unit::{PlayerId, UnitRef};
@@ -28,7 +29,8 @@ impl Instance {
     /// `RecvUserExpServer` let through, each with its share ([`exp::for_kill`]) less the cut of a
     /// monster far below it ([`exp::by_level`]) and the percent of
     /// its premium ([`crate::premium::modifiers`]), its worn gear and its experience boost
-    /// ([`crate::buff::gains`]).
+    /// ([`crate::buff::gains`]). The damagers of one party make one share, which its members here
+    /// split ([`Instance::party_experience`], Phase 6 Task 6, `guessed`).
     pub(super) fn kill_credit_experience(&mut self, key: NpcKey, template: NpcId) {
         let content = Arc::clone(&self.session.content);
         let Some(stat) = content.npc_stats.get(template) else {
@@ -40,6 +42,8 @@ impl Instance {
         let at = npc.unit.position;
         let total = saturated_i32(npc.ledger.total());
         let mut gains = Vec::new();
+        // The damage of each party here, added up, and the member it was first seen with (Phase 6 Task 6).
+        let mut parties: Vec<(PartyId, CharacterId, i64)> = Vec::new();
         for entry in npc.ledger.entries() {
             let UnitRef::Player(id) = entry.by else {
                 continue;
@@ -47,6 +51,14 @@ impl Instance {
             let Some(placed) = self.players.get(id) else {
                 continue;
             };
+            let character = placed.player.character;
+            if let Some(party) = self.party_of(character) {
+                match parties.iter_mut().find(|(seen, _, _)| *seen == party.id) {
+                    Some((_, _, sum)) => *sum = sum.saturating_add(entry.sum),
+                    None => parties.push((party.id, character, entry.sum)),
+                }
+                continue;
+            }
             let damage = saturated_i32(entry.sum);
             let distance = distance_m(placed.player.unit.position, at);
             if !exp::eligible(&placed.player, stat, damage, total, distance) {
@@ -67,6 +79,19 @@ impl Instance {
             if amount.0 > 0 {
                 gains.push((id, amount));
             }
+        }
+        for (party, character, damage) in parties {
+            let shares =
+                self.party_experience(stat, &content, character, saturated_i32(damage), total, at);
+            tracing::debug!(
+                party_id = party.0,
+                npc_id = template.0,
+                damage,
+                total,
+                sharers = shares.len(),
+                "the party's experience of the kill"
+            );
+            gains.extend(shares);
         }
         for (player, amount) in gains {
             self.apply_effect(Effect::GainExp {

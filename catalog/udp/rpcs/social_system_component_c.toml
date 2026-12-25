@@ -292,7 +292,7 @@ note = "element type from the IntProperty inner property of the cooked event OnC
 class = "SocialSystemComponent_C"
 name = "Client_ClanNameChangeInfo"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -302,7 +302,7 @@ status = "verified"
 [[rpc.params]]
 name = "NewClanName"
 type = "fstring"
-meaning = ""
+meaning = "the new name of the own clan"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -411,38 +411,38 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Client_CommandPm"
-phase = 8
-impl = "none"
+phase = 6
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: SocialSystemComponent_C.Client_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Client_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 5: the answer to Server_isOnline, read from the Blueprints SocialSystemComponent (Server Command Pm) and ChatHUDLayout (NewPmWindow), docs/phase-6/re-friends.md."
 status = "verified"
 
 [[rpc.params]]
 name = "ID"
 type = "i32"
-meaning = ""
+meaning = "character id of the other player; not above -1: the client writes that it is not online"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "name of the other player, the title of the whisper window"
 
 [[rpc.params]]
 name = "isNation"
 type = "bool"
-meaning = ""
+meaning = "flag of the whisper window beside isMyParty, isMyFriend and isMyClan: the other player is of the own nation; the official body always sends false"
 
 [[rpc.params]]
 name = "Message"
 type = "fstring"
-meaning = ""
+meaning = "the text the player typed after the name, put into the window"
 
 [[rpc.params]]
 name = "VerifyRank"
 type = "i32"
-meaning = ""
+meaning = "verification rank badge of the other player in the window; the official body always sends 0"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -765,13 +765,13 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequest, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequest, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the player who asks"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -781,13 +781,13 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequestCall, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequestCall, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the player who asks"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -797,18 +797,18 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the player who is asked"
 
 [[rpc.params]]
 name = "bStatus"
 type = "bool"
-meaning = ""
+meaning = "whether the request reached the player"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1029,10 +1029,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "serverList"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:ServerListInfo"
+meaning = "the servers the player can go to"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: SDK: a member of the same name, serverList, is TArray<ServerListInfo>"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1692,44 +1692,44 @@ note = "element type read live (docs/phase-4/RE.md P4-RE-12)"
 class = "SocialSystemComponent_C"
 name = "Client_SeekPartyCanYouAddMeRequest"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 8."
 status = "verified"
 
 [[rpc.params]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "character id of the player who wants to join"
 
 [[rpc.params]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "its name"
 
 [[rpc.params]]
 name = "PlayerClanName"
 type = "fstring"
-meaning = ""
+meaning = "name of its clan, empty without one"
 
 [[rpc.params]]
 name = "PlayerLevel"
 type = "i32"
-meaning = ""
+meaning = "its level"
 
 [[rpc.params]]
 name = "PlayerClass"
 type = "enum:EPlayerClass"
 bits = 8
-meaning = ""
+meaning = "its class"
 
 [[rpc.params]]
 name = "PlayerNation"
 type = "enum:Nation"
 bits = 3
-meaning = ""
+meaning = "its nation"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1789,7 +1789,7 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Client_UpdateClanNotice"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1799,7 +1799,7 @@ status = "verified"
 [[rpc.params]]
 name = "NewNotice"
 type = "fstring"
-meaning = ""
+meaning = "the notice of the day of the own clan"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -1847,15 +1847,15 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateFriendList, flags 0x5020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateFriendList, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "friendArray"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:FriendInfo"
+meaning = "the friend list"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: SDK: FriendListArray is TArray<FriendInfo> on the pawn and the player controller, the only friend list struct"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2117,7 +2117,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "ClinetGetGuildMemberInfo"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2126,28 +2126,32 @@ status = "verified"
 
 [[rpc.params]]
 name = "GuildMembers"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:ClanMembersStructClinetInfo"
+meaning = "the members of the clan"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: SDK: ClanUsers and TempClanMemberInfoArray of the clan window are TArray<ClanMembersStructClinetInfo>, the struct named for the client"
 
 [[rpc.params]]
 name = "Points"
 type = "i32"
-meaning = ""
+meaning = "the clan's points (ClansDataStruct.Points, int32 at 0x3C)"
+status = "verified"
+note = "docs/phase-4/re-p6-clan-structs-rights.md (P6-R6, SDK header). K292: the server sends the clan's ranking points (guessed until a recording); no clan ranking is kept before Phase 7, so 0 (guessed)"
 
 [[rpc.params]]
 name = "ClanPointFund"
 type = "i32"
-meaning = ""
+meaning = "the clan's point fund, a pool apart from Points (ClansDataStruct.ClanPointFund, int32 at 0x40)"
+status = "verified"
+note = "docs/phase-4/re-p6-clan-structs-rights.md (P6-R6, SDK header). K292: the pool the members donated with /guildDonatePoint (ClanDonate) (guessed until a recording)"
 
 [[rpc.params]]
 name = "GuildInfoFlag"
 client_name = "Flag"
 type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits. Renamed: a byte after the guild member list, Points and ClanPointFund; the sources do not say what it means (gap list)."
+meaning = "the clan's grade, EClanTypeFlag: None 0, Training 1, Promoted 2, Accredited5..1 3..7, Royal5..1 8..12 (ClansInfoStruct.Flag)"
+status = "verified"
+note = "the meaning: docs/phase-4/re-p6-clan-structs-rights.md (P6-R6; G-P6-03). The width: a live read_class of the parameter found a ByteProperty with no enum attached, so a full byte of 8 bits (docs/phase-4/re-live-batch2-20261223.md, P6-R6b; docs/phase-9/open-list.md P9-298, answered); the value is still the EClanTypeFlag grade"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2390,7 +2394,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "ReportPMChat"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2400,23 +2404,26 @@ status = "verified"
 [[rpc.params]]
 name = "TargetUserName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the reported player"
+status = "guessed"
 
 [[rpc.params]]
 name = "LogTitle"
 type = "fstring"
-meaning = ""
+meaning = "the title of the report"
+status = "guessed"
 
 [[rpc.params]]
 name = "LogBody"
 type = "fstring"
-meaning = ""
+meaning = "the reported lines"
+status = "guessed"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "ServerGetGuildMemberInfo"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2438,7 +2445,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "ServerOflinePazarClose"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -2603,7 +2610,7 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_ClanNameChangeRequest"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2613,7 +2620,7 @@ status = "verified"
 [[rpc.params]]
 name = "NewClanName"
 type = "fstring"
-meaning = ""
+meaning = "the name the leader wants"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2894,17 +2901,17 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Server_FriendAddRequest"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_FriendAddRequest, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_FriendAddRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket."
 status = "verified"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the player who is asked"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2980,11 +2987,11 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Server_GetServerList"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GetServerList, flags 0x4220CC0, net NetReliable|NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_GetServerList, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 18: no Blueprint of the client calls it, and none shows its answer Client_GetServerList; the gate asks over the clan socket (teleport-event, docs/phase-6/re-clan.md). The server refuses it as a violation. Owning phase 6 (K121 U-1, K121 U-6; Phase 2 Task 35, docs/phase-2/row-triage.md)."
 status = "verified"
 
 [[rpc]]
@@ -3777,23 +3784,23 @@ value_source = "client: the location typed in the GM panel"
 class = "SocialSystemComponent_C"
 name = "Server_InsertFriendVerification"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_InsertFriendVerification, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_InsertFriendVerification, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket."
 status = "verified"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the player who asked"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_JoinChannelID"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3802,15 +3809,16 @@ status = "verified"
 
 [[rpc.params]]
 name = "ChannelType"
-type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+type = "enum:MMO_EChannelTypes"
+bits = 3
+meaning = "the kind of the chat channel: 0 General, 1 Trade; the server body joins these two and does nothing for another (docs/phase-4/re-blueprint-server-bodies.md)"
+status = "verified"
+note = "3 bits: the parameter names the enum EChannelTypes in the class exports of both builds (docs/phase-4/enum-widths.md)"
 
 [[rpc.params]]
 name = "ChannelId"
 type = "i32"
-meaning = ""
+meaning = "the global chat channel to join (ChatChannelInfoDT.ID)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3995,27 +4003,27 @@ note = "live read (R3-07, G-P3-10)"
 class = "SocialSystemComponent_C"
 name = "Server_RefreshFriendListRequest"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket."
 status = "verified"
 
 [[rpc.params]]
 name = "isLoadDatabase"
 type = "bool"
-meaning = ""
+meaning = "whether the list is to be read from the database again"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_RefreshSeekingPartyByFilter"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket."
 status = "verified"
 
 [[rpc.params]]
@@ -4078,32 +4086,32 @@ note = "WBP_RAP_SelfPage passes the own MMO_Native_Player (Phase 4 Task 34, docs
 class = "SocialSystemComponent_C"
 name = "Server_RemoveFriend"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_RemoveFriend, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_RemoveFriend, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket."
 status = "verified"
 
 [[rpc.params]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "character id of the friend"
 
 [[rpc.params]]
 name = "TargetName"
 type = "fstring"
-meaning = ""
+meaning = "name of the friend"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "Server_RemoveSeekingParty"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RemoveSeekingParty, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_RemoveSeekingParty, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket."
 status = "verified"
 
 [[rpc]]
@@ -4183,17 +4191,17 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_SeekPartyCanYouAddMeRequest"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 8: the request button of the party board."
 status = "verified"
 
 [[rpc.params]]
 name = "PartyLeaderID"
 type = "i32"
-meaning = ""
+meaning = "character id of the leader whose entry the player answers"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -4273,17 +4281,17 @@ meaning = ""
 class = "SocialSystemComponent_C"
 name = "Server_SetStatus"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_SetStatus, flags 0xC2000C0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_SetStatus, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 14: the chat command Away sends the opposite of the replicated IsAway."
 status = "verified"
 
 [[rpc.params]]
 name = "IsAway"
 type = "bool"
-meaning = ""
+meaning = "whether the player shows itself as away"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -4406,7 +4414,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "SocialSystemComponent_C"
 name = "Server_UpdateClanNotice"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4416,7 +4424,7 @@ status = "verified"
 [[rpc.params]]
 name = "NewNotice"
 type = "fstring"
-meaning = ""
+meaning = "the notice the leader wrote"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -4760,27 +4768,27 @@ note = "cooked ChatInput, ubergraph 0xEE3"
 class = "SocialSystemComponent_C"
 name = "Server_isOnline"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
-source = "class-net-field-tables.json: SocialSystemComponent_C.Server_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log."
+source = "class-net-field-tables.json: SocialSystemComponent_C.Server_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 14: the chat command that opens a whisper window sends it, not the friend list; answered by Client_CommandPm (docs/phase-6/re-friends.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "name of the player to whisper to"
 
 [[rpc.params]]
 name = "Message"
 type = "fstring"
-meaning = ""
+meaning = "the text typed after the name"
 
 [[rpc.params]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "character id of that player"
 
 [[rpc]]
 class = "SocialSystemComponent_C"

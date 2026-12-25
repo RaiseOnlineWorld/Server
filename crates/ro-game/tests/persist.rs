@@ -141,6 +141,14 @@ impl CharacterRepo for Flaky {
         self.inner.load(id)
     }
 
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<ro_db::moderation::PunishmentRow>, DbError>> + Send {
+        self.inner.punishments(account, character)
+    }
+
     fn load_entry(
         &self,
         id: CharacterId,
@@ -393,6 +401,7 @@ fn snapshot(id: CharacterId, version: i32) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     }
 }
@@ -816,6 +825,7 @@ fn try_enqueue_on_full_queue_returns_full_without_waiting() {
             PersistJob::ItemTxn(_) => panic!("the final save came back as an item transaction"),
             PersistJob::Barrier { .. } => panic!("the final save came back as a fence"),
             PersistJob::Trade(_) => panic!("the final save came back as a trade"),
+            PersistJob::Social(_) => panic!("the final save came back as a payment"),
             PersistJob::Quest(_) => panic!("the final save came back as a quest job"),
         }
     });

@@ -137,7 +137,7 @@ sub_id = 0x04
 direction = "s2c"
 name = "party_member_remove_skill"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_MEMBER_REMOVE_SKILL (data/tcp-field-layouts/op01-op09-login-actors.json), handler 0x14563EFC0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 1). Description (captured values removed): Party member buff removed: NativePlayerState.OnPartyPlayerRemoveSkill(ID, SkillNum) on the member's PlayerState + party-list buff icon removal (0x1456AA0A0)."
 status = "verified"
 
@@ -627,7 +627,7 @@ sub_id = 0x16
 direction = "c2s"
 name = "clan_create"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_CREATE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145663840, UFunction NativePlayerState.ServerCreateClan. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -654,7 +654,7 @@ sub_id = 0x18
 direction = "c2s"
 name = "clan_disband"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_DISBAND (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145669AF0. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -663,7 +663,7 @@ sub_id = 0x19
 direction = "c2s"
 name = "clan_leave"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_LEAVE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A4E0. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -672,7 +672,7 @@ sub_id = 0x20
 direction = "c2s"
 name = "clan_change_leader"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_CHANGE_LEADER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145669770. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -688,7 +688,7 @@ sub_id = 0x21
 direction = "c2s"
 name = "clan_invite_accept"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_INVITE_ACCEPT (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145669530. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -711,7 +711,7 @@ sub_id = 0x22
 direction = "c2s"
 name = "clan_invite"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_INVITE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A2B0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -727,7 +727,7 @@ sub_id = 0x23
 direction = "c2s"
 name = "clan_invite_decline"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_INVITE_DECLINE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456699A0. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -750,7 +750,7 @@ sub_id = 0x24
 direction = "c2s"
 name = "clan_kick_member"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_KICK_MEMBER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145663D60. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -768,7 +768,7 @@ sub_id = 0x25
 direction = "c2s"
 name = "clan_set_assistant"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_SET_ASSISTANT (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145663550. Status: never captured (D1); client disassembly at the handler address, 4/4 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -793,7 +793,7 @@ sub_id = 0x26
 direction = "c2s"
 name = "clan_donate_np"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_DONATE_NP (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145669C10. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -827,14 +827,14 @@ sub_id = 0x31
 direction = "c2s"
 name = "party_set_target"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_SET_TARGET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x145667DE0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
 name = "target_id"
 type = "i32"
-meaning = "SendPartyTargetId.targetId (party-shared target; echoed back by s2c 0x27/0x31)"
+meaning = "SendPartyTargetId.targetId: the low 32 bits of the selected pawn's IRep (a monster or a player pawn), not a character id; echoed verbatim by s2c 0x27/0x31 (docs/phase-9/re-p9-phase6-sweep-batch17.md (a)). Which registry the frame assumes is not read: the server takes AIRep (guessed)"
 value_source = "client current target id"
 note = "Evidence (captured values removed): sender 0x145667DE0: 4-byte write #1."
 
@@ -844,7 +844,7 @@ direction = "s2c"
 name = "chat_party_message"
 phase = 6
 impl = "none"
-source = "tcp-field-matrix.json: CHAT_PARTY_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone."
+source = "tcp-field-matrix.json: CHAT_PARTY_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 6 (Phase 6 Task 5, not sent on purpose): the party chat of the client runs over the chat socket (chatMessage, type 4; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
@@ -1215,7 +1215,7 @@ sub_id = 0x17
 direction = "s2c"
 name = "clan_membership_set"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: CLAN_MEMBERSHIP_SET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 4/12 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -1733,7 +1733,7 @@ sub_id = 0x30
 direction = "s2c"
 name = "party_seeking_set"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_SEEKING_SET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 3)."
 status = "verified"
 
@@ -1747,7 +1747,7 @@ note = "Evidence (captured values removed): 0x14562DA60."
 [[opcode.sub_opcodes.fields]]
 name = "is_party_seeking"
 type = "u8"
-meaning = "NativePlayerState.isPartySeeking (0x388)"
+meaning = "NativePlayerState.isPartySeeking (0x388): 0 no entry on the party board, 1 the player leads a party and looks for members, 2 it looks for a party"
 value_source = "party-seeking state"
 note = "Evidence (captured values removed): *(u8*)(PS+0x388)."
 
@@ -1756,14 +1756,14 @@ sub_id = 0x31
 direction = "s2c"
 name = "party_target_set"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_TARGET_SET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 2/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
 name = "target_id"
 type = "i32"
-meaning = "OnSetReceivePartyTarget.targetId (echo of c2s 0x27/0x31 SendPartyTargetId)"
+meaning = "OnSetReceivePartyTarget.targetId: the c2s 0x27/0x31 target_id verbatim, the low 32 bits of the target pawn's IRep (docs/phase-9/re-p9-phase6-sweep-batch17.md (a))"
 value_source = "party leader target id"
 note = "Evidence (captured values removed): closure 0x14562DDD0 -> FUN_145501C30 = ProcessEvent(FName \"<text>\")."
 

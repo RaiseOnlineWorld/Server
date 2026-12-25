@@ -441,6 +441,66 @@ The first name of a value is the Rust variant, later names are associated consta
 | CharacterNFTMintOpcodes::CNFTMintProtectionPasswordUncorrect |  | 16 | variant \`CnftMintProtectionPasswordUncorrect\` |
 | CharacterNFTMintOpcodes::CharacterNFTMintOpcodes\_MAX |  | 17 | not generated (\`\_MAX\`) |
 
+## ClanBuildingEffect (`ClanBuildingEffect`)
+
+- Source: docs/data/tables/clan\_building\_type.md, content.clan\_building\_effect.effect\_kind: the two effects of the Main Hall. Every other effect is a value of the client's EExternalBonusTypes, which the official clan socket sends as \`type\` (recorded: building 10, Altar of Courage, type 2 StrStat; building 13, Warehouse, type 47 ClanBuildingItemSlot); the Main Hall's entry has \`member\` and \`grade\` instead of a type (status `guessed`)
+- Client name: ClanBuildingEffect
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| ClanBuildingEffect::MemberPlaces |  | 1000 | variant \`MemberPlaces\` |
+| ClanBuildingEffect::ClanGrade |  | 1001 | variant \`ClanGrade\` |
+
+## ClanCurrency (`ClanCurrency`)
+
+- Source: docs/data/tables/clan\_log.md, column currency\_kind: the balances of a clan; BankGold is the coins of the Clan Bank, which can be taken out again (game/0511) (status `guessed`)
+- Client name: ClanCurrency
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| ClanCurrency::Gold |  | 1 | variant \`Gold\` |
+| ClanCurrency::BattlePoints |  | 2 | variant \`BattlePoints\` |
+| ClanCurrency::Cash |  | 3 | variant \`Cash\` |
+| ClanCurrency::ActionPoints |  | 4 | variant \`ActionPoints\` |
+| ClanCurrency::BankGold |  | 5 | variant \`BankGold\` |
+
+## ClanLogEvent (`ClanLogEvent`)
+
+- Source: docs/data/tables/clan\_log.md, column event\_kind (status `guessed`)
+- Client name: ClanLogEvent
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| ClanLogEvent::Founded |  | 1 | variant \`Founded\` |
+| ClanLogEvent::Joined |  | 2 | variant \`Joined\` |
+| ClanLogEvent::Left |  | 3 | variant \`Left\` |
+| ClanLogEvent::Kicked |  | 4 | variant \`Kicked\` |
+| ClanLogEvent::AssistantAppointed |  | 5 | variant \`AssistantAppointed\` |
+| ClanLogEvent::AssistantDismissed |  | 6 | variant \`AssistantDismissed\` |
+| ClanLogEvent::LeaderChanged |  | 7 | variant \`LeaderChanged\` |
+| ClanLogEvent::Renamed |  | 8 | variant \`Renamed\` |
+| ClanLogEvent::Donated |  | 9 | variant \`Donated\` |
+| ClanLogEvent::MaterialDonated |  | 10 | variant \`MaterialDonated\` |
+| ClanLogEvent::Refunded |  | 11 | variant \`Refunded\` |
+| ClanLogEvent::CapeBought |  | 12 | variant \`CapeBought\` |
+| ClanLogEvent::UpgradeStarted |  | 13 | variant \`UpgradeStarted\` |
+| ClanLogEvent::UpgradeFinished |  | 14 | variant \`UpgradeFinished\` |
+| ClanLogEvent::PremiumBought |  | 15 | variant \`PremiumBought\` |
+| ClanLogEvent::AllianceFormed |  | 16 | variant \`AllianceFormed\` |
+| ClanLogEvent::AllianceEnded |  | 17 | variant \`AllianceEnded\` |
+| ClanLogEvent::Disbanded |  | 18 | variant \`Disbanded\` |
+| ClanLogEvent::BonusActivated |  | 19 | variant \`BonusActivated\` |
+| ClanLogEvent::Repaired |  | 20 | variant \`Repaired\` |
+| ClanLogEvent::ItemDeposited |  | 21 | variant \`ItemDeposited\` |
+| ClanLogEvent::ItemWithdrawn |  | 22 | variant \`ItemWithdrawn\` |
+| ClanLogEvent::MaterialBought |  | 23 | variant \`MaterialBought\` |
+| ClanLogEvent::CoinsDeposited |  | 24 | variant \`CoinsDeposited\` |
+| ClanLogEvent::CoinsWithdrawn |  | 25 | variant \`CoinsWithdrawn\` |
+| ClanLogEvent::SpedUp |  | 26 | variant \`SpedUp\` |
+
 ## ClassRace (`ClassRace`)
 
 - Source: dump-20261204-193545-Ingame.jsonl (status `verified`)
@@ -5112,6 +5172,27 @@ The first name of a value is the Rust variant, later names are associated consta
 | EClanBankaCloseReason::LockLost |  | 5 | variant \`LockLost\` |
 | EClanBankaCloseReason::GradeTooLow |  | 6 | variant \`GradeTooLow\` |
 | EClanBankaCloseReason::EClanBankaCloseReason\_MAX |  | 7 | not generated (\`\_MAX\`) |
+
+## EClanBankaLogOpType (`EClanBankaLogOpType`)
+
+- Source: RiseOnline-Win64-Shipping-dump-Ingame\_17-20261223-020543.jsonl (status `verified`)
+- Client name: EClanBankaLogOpType
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| EClanBankaLogOpType::None |  | 0 | variant \`None\` |
+| EClanBankaLogOpType::TakeItemStack |  | 101 | variant \`TakeItemStack\` |
+| EClanBankaLogOpType::TakeItem |  | 102 | variant \`TakeItem\` |
+| EClanBankaLogOpType::MoveItem |  | 103 | variant \`MoveItem\` |
+| EClanBankaLogOpType::PutItemStack |  | 104 | variant \`PutItemStack\` |
+| EClanBankaLogOpType::PutItem |  | 105 | variant \`PutItem\` |
+| EClanBankaLogOpType::TakeGold |  | 106 | variant \`TakeGold\` |
+| EClanBankaLogOpType::PutGold |  | 107 | variant \`PutGold\` |
+| EClanBankaLogOpType::TakeItemDenied |  | 108 | variant \`TakeItemDenied\` |
+| EClanBankaLogOpType::MoveItemDenied |  | 109 | variant \`MoveItemDenied\` |
+| EClanBankaLogOpType::TakeGoldDenied |  | 110 | variant \`TakeGoldDenied\` |
+| EClanBankaLogOpType::EClanBankaLogOpType\_MAX |  | 111 | not generated (\`\_MAX\`) |
 
 ## EClanBankaPortalResult (`EClanBankaPortalResult`)
 
@@ -39982,7 +40063,7 @@ The first name of a value is the Rust variant, later names are associated consta
 
 ## EconomyCounterpartKind (`EconomyCounterpartKind`)
 
-- Source: K133 (docs/data/tables/economy\_log.md section 2, column counterpart\_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy\_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash\_shop\_order\_id: the row the order was paid with (section 8) (status `guessed`)
+- Source: K133 (docs/data/tables/economy\_log.md section 2, column counterpart\_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy\_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash\_shop\_order\_id: the row the order was paid with (section 8); Market and Clan (Phase 6 Task 3) name a listing and a clan (section 9) (status `guessed`)
 - Client name: EconomyCounterpartKind
 - Underlying: -
 
@@ -39996,6 +40077,8 @@ The first name of a value is the Rust variant, later names are associated consta
 | EconomyCounterpartKind::Merchant |  | 6 | variant \`Merchant\` |
 | EconomyCounterpartKind::CashShop |  | 7 | variant \`CashShop\` |
 | EconomyCounterpartKind::CashShopOrder |  | 8 | variant \`CashShopOrder\` |
+| EconomyCounterpartKind::Market |  | 20 | variant \`Market\` |
+| EconomyCounterpartKind::Clan |  | 21 | variant \`Clan\` |
 
 ## Enum\_BehaviorType (`EnumBehaviorType`)
 
@@ -40809,6 +40892,20 @@ The first name of a value is the Rust variant, later names are associated consta
 | MapConstraintsBehaviorType::None |  | 2 | variant \`None\` |
 | MapConstraintsBehaviorType::MapConstraintsBehaviorType\_MAX |  | 3 | not generated (\`\_MAX\`) |
 
+## MarketClaimReason (`MarketClaimReason`)
+
+- Source: docs/data/tables/market\_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason) (status `guessed`)
+- Client name: MarketClaimReason
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| MarketClaimReason::Sold |  | 1 | variant \`Sold\` |
+| MarketClaimReason::Bought |  | 2 | variant \`Bought\` |
+| MarketClaimReason::Cancelled |  | 3 | variant \`Cancelled\` |
+| MarketClaimReason::Expired |  | 4 | variant \`Expired\` |
+| MarketClaimReason::ClanRefund |  | 5 | variant \`ClanRefund\` |
+
 ## MediaTextureOrientation (`MediaTextureOrientation`)
 
 - Source: dump-20261204-193545-Ingame.jsonl (status `verified`)
@@ -41608,9 +41705,22 @@ The first name of a value is the Rust variant, later names are associated consta
 | SequentialFlag::Completed |  | 2 | variant \`Completed\` |
 | SequentialFlag::SequentialFlag\_MAX |  | 3 | not generated (\`\_MAX\`) |
 
+## ServerContainer (`ServerContainer`)
+
+- Source: docs/data/tables/inventory\_slot.md section 7: places of game.inventory\_slot no client shows; the numbers start above the client's ELogTimingProcessSourceType. ClanBank belongs to a clan (migration game/0510). EventStake is Phase 7's: the table's check does not allow it yet (status `guessed`)
+- Client name: ServerContainer
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| ServerContainer::MarketEscrow |  | 100 | variant \`MarketEscrow\` |
+| ServerContainer::MarketClaim |  | 101 | variant \`MarketClaim\` |
+| ServerContainer::EventStake |  | 102 | variant \`EventStake\` |
+| ServerContainer::ClanBank |  | 103 | variant \`ClanBank\` |
+
 ## ServerEconomyReason (`ServerEconomyReason`)
 
-- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift (status `guessed`)
+- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; Phase 6 Task 3 (economy\_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either (status `guessed`)
 - Client name: ServerEconomyReason
 - Underlying: -
 
@@ -41623,6 +41733,12 @@ The first name of a value is the Rust variant, later names are associated consta
 | ServerEconomyReason::CashShopPurchase |  | 1006 | variant \`CashShopPurchase\` |
 | ServerEconomyReason::CharacterService |  | 1007 | variant \`CharacterService\` |
 | ServerEconomyReason::CashShopGift |  | 1008 | variant \`CashShopGift\` |
+| ServerEconomyReason::MarketListed |  | 1020 | variant \`MarketListed\` |
+| ServerEconomyReason::MarketReturned |  | 1021 | variant \`MarketReturned\` |
+| ServerEconomyReason::MarketTax |  | 1022 | variant \`MarketTax\` |
+| ServerEconomyReason::ClanMaterialDonated |  | 1023 | variant \`ClanMaterialDonated\` |
+| ServerEconomyReason::ClanBankDeposit |  | 1024 | variant \`ClanBankDeposit\` |
+| ServerEconomyReason::ClanBankWithdrawal |  | 1025 | variant \`ClanBankWithdrawal\` |
 
 ## SkeletalMeshOptimizationImportance (`SkeletalMeshOptimizationImportance`)
 

@@ -385,6 +385,14 @@ pub(super) static KINDS: &[Kind] = {
             nature: Debuff,
             feeds: ENTRY,
         },
+        // `Confuse`: "Shuffles the target's skillbar for 2s". The shuffle is the client's own on the s2c 0x23
+        // of the kind (RE SK-4, `docs/phase-4/re-sk-native-impls.md`); the server lands the entry for the
+        // row's time and nothing more reads it (K318, guessed).
+        Kind {
+            kind: BuffType::CONFUSE,
+            nature: Debuff,
+            feeds: ENTRY,
+        },
         // Their effects read the entry's row (`super::entry`).
         Kind {
             kind: BuffType::INSTANT_CAST,
@@ -587,6 +595,13 @@ pub(super) static KINDS: &[Kind] = {
                 Feed(C::Special, Flat, I::WeaponDefence(5)),
                 Feed(C::Special, Flat, I::WeaponDefence(6)),
             ],
+        },
+        // `De Buff Reduce %20` and `%10`: a debuff landing on the holder lasts `SpecialAmount` (80, 90) percent
+        // of its time (`super::entry::debuff_time_percent`; K318, guessed from the names and the column).
+        Kind {
+            kind: BuffType::SHORTER_DEBUFFS,
+            nature: Buff,
+            feeds: ENTRY,
         },
         // 242 and 243 are procs of accessories, which do not fire yet; 244 also the magic attack foods.
         Kind {

@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.character_id, p.zone_id, p.channel, p.position_x, p.position_y, p.position_z,\n                p.yaw, c.name, c.race\n         FROM game.market_order_place p JOIN game.character c USING (character_id)\n         WHERE $1::int8 IS NULL OR p.character_id = $1\n         ORDER BY p.character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "channel",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "channel"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "position_x",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position_y",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position_z",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "game.market_order_place",
+            "name": "yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "race",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "race"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "31a2f1836db361ee7f07d0f623bf0208578c4d0b1384b4db604d2b1653e95a0c"
+}

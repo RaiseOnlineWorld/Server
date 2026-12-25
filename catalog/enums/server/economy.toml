@@ -4,7 +4,7 @@
 
 [[enum]]
 name = "EconomyCounterpartKind"
-source = "K133 (docs/data/tables/economy_log.md section 2, column counterpart_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash_shop_order_id: the row the order was paid with (section 8)"
+source = "K133 (docs/data/tables/economy_log.md section 2, column counterpart_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash_shop_order_id: the row the order was paid with (section 8); Market and Clan (Phase 6 Task 3) name a listing and a clan (section 9)"
 status = "guessed"
 values = [
     { name = "EconomyCounterpartKind::Npc", value = 1 },
@@ -15,11 +15,13 @@ values = [
     { name = "EconomyCounterpartKind::Merchant", value = 6 },
     { name = "EconomyCounterpartKind::CashShop", value = 7 },
     { name = "EconomyCounterpartKind::CashShopOrder", value = 8 },
+    { name = "EconomyCounterpartKind::Market", value = 20 },
+    { name = "EconomyCounterpartKind::Clan", value = 21 },
 ]
 
 [[enum]]
 name = "ServerEconomyReason"
-source = "K133 (docs/data/tables/economy_log.md section 2, decoding rule of reason): reasons of an economy_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift"
+source = "K133 (docs/data/tables/economy_log.md section 2, decoding rule of reason): reasons of an economy_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; Phase 6 Task 3 (economy_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either"
 status = "guessed"
 values = [
     { name = "ServerEconomyReason::BankDeposit", value = 1002 },
@@ -29,6 +31,12 @@ values = [
     { name = "ServerEconomyReason::CashShopPurchase", value = 1006 },
     { name = "ServerEconomyReason::CharacterService", value = 1007 },
     { name = "ServerEconomyReason::CashShopGift", value = 1008 },
+    { name = "ServerEconomyReason::MarketListed", value = 1020 },
+    { name = "ServerEconomyReason::MarketReturned", value = 1021 },
+    { name = "ServerEconomyReason::MarketTax", value = 1022 },
+    { name = "ServerEconomyReason::ClanMaterialDonated", value = 1023 },
+    { name = "ServerEconomyReason::ClanBankDeposit", value = 1024 },
+    { name = "ServerEconomyReason::ClanBankWithdrawal", value = 1025 },
 ]
 
 [[enum]]

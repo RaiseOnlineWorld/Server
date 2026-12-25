@@ -233,7 +233,7 @@ note = "8 bits: the same parameter of the native event this RPC raises is a Byte
 class = "MMOPlayerState_C"
 name = "Client_SyncAllPartySkillDepot"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -243,20 +243,22 @@ status = "verified"
 [[rpc.params]]
 name = "syncPlayerId"
 type = "i32"
-meaning = ""
+meaning = "the character id of the party member whose skill depot is synced (the party frame's PlayerID)"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (2): the key of the party list's depot icons (WBP_PartySkillDepotIcon_C)"
 
 [[rpc.params]]
 name = "syncSkillIds"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:i32"
+meaning = "the skills of the buffs running on the member"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: Client_SyncPartySkillDepot sends one of them as syncSkillId, i32; that the depot shows the running buffs is guessed"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Client_SyncDPSMeter"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -265,51 +267,65 @@ status = "verified"
 
 [[rpc.params]]
 name = "UserDPSMetrics"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:DamageMeterStat"
+meaning = "one entry per party member"
+status = "verified"
+note = "Phase 6 Task 2: SDK PartyMemberDamageState holds a TMap<int32, DamageMeterStat> beside the totals this RPC sends as parameters; a map does not replicate, so its values are sent as an array"
 
 [[rpc.params]]
 name = "PartyCreationTime"
 type = "date_time"
-meaning = ""
+meaning = "when the party was formed (the meter's start)"
+status = "guessed"
+note = "the parameter's name; the SDK's PartyMemberDamageState has no such member: sent as the earliest start of a member's counting here"
 
 [[rpc.params]]
 name = "ReCalculationTime"
 type = "date_time"
-meaning = ""
+meaning = "when the meter was computed"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState.ReCalculationTime"
 
 [[rpc.params]]
 name = "TotalAllPlayerKillCount"
 type = "i32"
-meaning = ""
+meaning = "players the party's members killed"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState"
 
 [[rpc.params]]
 name = "TotalAllMonsterKillCount"
 type = "i32"
-meaning = ""
+meaning = "monsters the party's members killed"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState"
 
 [[rpc.params]]
 name = "TotalAllPlayerDeathCount"
 type = "i32"
-meaning = ""
+meaning = "deaths of the party's members by players"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState"
 
 [[rpc.params]]
 name = "TotalAllMonsterDeathCount"
 type = "i32"
-meaning = ""
+meaning = "deaths of the party's members by monsters"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState"
 
 [[rpc.params]]
 name = "TotalDamage"
 type = "i64"
-meaning = ""
+meaning = "the damage of the whole party, raw (no scaling)"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (5): PartyMemberDamageState.TotalDamage, int64"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "Client_SyncPartySkillDepot"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -319,17 +335,23 @@ status = "verified"
 [[rpc.params]]
 name = "syncPlayerId"
 type = "i32"
-meaning = ""
+meaning = "the character id of the party member whose skill depot changes"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (2)"
 
 [[rpc.params]]
 name = "syncSkillId"
 type = "i32"
-meaning = ""
+meaning = "the skill of the buff that is added to or removed from the member's depot icons"
+status = "guessed"
+note = "the one-skill form of Client_SyncAllPartySkillDepot.syncSkillIds"
 
 [[rpc.params]]
 name = "syncIsRemoved"
 type = "bool"
-meaning = ""
+meaning = "false: the entry is added or updated; true: it is removed"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (2): the same add-or-remove shape as the party frame's insert and remove"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -360,7 +382,7 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Task 5, not sent on purpose): the clan chat of the client runs over the chat socket (chatMessage, type 5; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice."
 status = "verified"
 
 [[rpc.params]]
@@ -454,10 +476,10 @@ meaning = ""
 
 [[rpc.params]]
 name = "PartyFrame"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:MMOPartyFrame"
+meaning = "the members of the team"
+status = "verified"
+note = "Phase 6 Task 2: docs/phase-6/re-party.md R2"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -569,22 +591,21 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose, pending the user's word): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md)."
 status = "verified"
 
 [[rpc.params]]
 name = "PartyInfo"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:FindPartyInfo"
+meaning = "the entries of the party board"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the only party list struct of the client; SDK: SeekingPartyHostClient, CurrentZonePartyFindArray are TArray<FindPartyInfo>"
 
 [[rpc.params]]
 name = "ZoneArrayAll"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:ZoneNetWorkOnlineServer"
+meaning = "the zones of the board's zone box"
+note = "Phase 6 Task 8: the element type is that of the parameter AllZoneArray of the client's ChatWidget_C.SekkingPartyUpdatePartySeekerList"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -805,7 +826,7 @@ meaning = ""
 class = "MMOPlayerState_C"
 name = "ServerChangeSeekParty"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -816,8 +837,8 @@ status = "verified"
 [[rpc.params]]
 name = "seekPartyState"
 type = "u8"
-meaning = ""
-status = "verified"
+meaning = "0 the player has no entry on the party board, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md)"
+status = "guessed"
 note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04"
 
 [[rpc]]
@@ -847,7 +868,7 @@ status = "verified"
 class = "MMOPlayerState_C"
 name = "ServerStatePartyInviteClan"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -857,7 +878,7 @@ status = "verified"
 [[rpc.params]]
 name = "UserId"
 type = "i32"
-meaning = ""
+meaning = "character id of the player who is invited"
 
 [[rpc]]
 class = "MMOPlayerState_C"

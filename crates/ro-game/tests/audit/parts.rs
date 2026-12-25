@@ -146,8 +146,9 @@ fn the_unnamed_stun_row_counts_and_another_unnamed_row_does_not() {
     );
 }
 
+/// Phase 6 Task 7b: a party skill lands on the members of the caster's party, so its party part is built.
 #[test]
-fn a_party_skill_reaches_the_caster_alone() {
+fn a_party_skill_reaches_the_members_of_the_party() {
     let audit = audited(
         (
             base(ID, 0, 0, SkillMoral::MoralPartyAll, (3, 0)),
@@ -159,10 +160,10 @@ fn a_party_skill_reaches_the_caster_alone() {
         kinds(&audit),
         [
             (PartKind::Heal, Support::Built),
-            (PartKind::PartyMembers, Support::Inert)
+            (PartKind::PartyMembers, Support::Built)
         ]
     );
-    assert!(!audit.is_whole());
+    assert!(audit.is_whole());
 }
 
 #[test]

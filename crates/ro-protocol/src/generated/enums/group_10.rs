@@ -986,6 +986,69 @@ impl From<EChaosVdsqVisitRejectReason> for u8 {
         }
     }
 }
+/// `EClanBankaLogOpType`. Source: RiseOnline-Win64-Shipping-dump-Ingame_17-20261223-020543.jsonl (verified).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum EClanBankaLogOpType {
+    /// `EClanBankaLogOpType::None`
+    None = 0,
+    /// `EClanBankaLogOpType::TakeItemStack`
+    TakeItemStack = 101,
+    /// `EClanBankaLogOpType::TakeItem`
+    TakeItem = 102,
+    /// `EClanBankaLogOpType::MoveItem`
+    MoveItem = 103,
+    /// `EClanBankaLogOpType::PutItemStack`
+    PutItemStack = 104,
+    /// `EClanBankaLogOpType::PutItem`
+    PutItem = 105,
+    /// `EClanBankaLogOpType::TakeGold`
+    TakeGold = 106,
+    /// `EClanBankaLogOpType::PutGold`
+    PutGold = 107,
+    /// `EClanBankaLogOpType::TakeItemDenied`
+    TakeItemDenied = 108,
+    /// `EClanBankaLogOpType::MoveItemDenied`
+    MoveItemDenied = 109,
+    /// `EClanBankaLogOpType::TakeGoldDenied`
+    TakeGoldDenied = 110,
+}
+impl TryFrom<u8> for EClanBankaLogOpType {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            0 => Ok(Self::None),
+            101 => Ok(Self::TakeItemStack),
+            102 => Ok(Self::TakeItem),
+            103 => Ok(Self::MoveItem),
+            104 => Ok(Self::PutItemStack),
+            105 => Ok(Self::PutItem),
+            106 => Ok(Self::TakeGold),
+            107 => Ok(Self::PutGold),
+            108 => Ok(Self::TakeItemDenied),
+            109 => Ok(Self::MoveItemDenied),
+            110 => Ok(Self::TakeGoldDenied),
+            other => Err(other),
+        }
+    }
+}
+impl From<EClanBankaLogOpType> for u8 {
+    fn from(value: EClanBankaLogOpType) -> Self {
+        match value {
+            EClanBankaLogOpType::None => 0,
+            EClanBankaLogOpType::TakeItemStack => 101,
+            EClanBankaLogOpType::TakeItem => 102,
+            EClanBankaLogOpType::MoveItem => 103,
+            EClanBankaLogOpType::PutItemStack => 104,
+            EClanBankaLogOpType::PutItem => 105,
+            EClanBankaLogOpType::TakeGold => 106,
+            EClanBankaLogOpType::PutGold => 107,
+            EClanBankaLogOpType::TakeItemDenied => 108,
+            EClanBankaLogOpType::MoveItemDenied => 109,
+            EClanBankaLogOpType::TakeGoldDenied => 110,
+        }
+    }
+}
 /// `ECollectionRacePlusEndReason`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -7298,7 +7361,7 @@ impl From<SellingErrorCode> for u64 {
         }
     }
 }
-/// `ServerEconomyReason`. Source: K133 (docs/data/tables/economy_log.md section 2, decoding rule of reason): reasons of an economy_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift (guessed).
+/// `ServerEconomyReason`. Source: K133 (docs/data/tables/economy_log.md section 2, decoding rule of reason): reasons of an economy_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; Phase 6 Task 3 (economy_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either (guessed).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u16)]
 pub enum ServerEconomyReason {
@@ -7316,6 +7379,18 @@ pub enum ServerEconomyReason {
     CharacterService = 1007,
     /// `ServerEconomyReason::CashShopGift`
     CashShopGift = 1008,
+    /// `ServerEconomyReason::MarketListed`
+    MarketListed = 1020,
+    /// `ServerEconomyReason::MarketReturned`
+    MarketReturned = 1021,
+    /// `ServerEconomyReason::MarketTax`
+    MarketTax = 1022,
+    /// `ServerEconomyReason::ClanMaterialDonated`
+    ClanMaterialDonated = 1023,
+    /// `ServerEconomyReason::ClanBankDeposit`
+    ClanBankDeposit = 1024,
+    /// `ServerEconomyReason::ClanBankWithdrawal`
+    ClanBankWithdrawal = 1025,
 }
 impl TryFrom<u16> for ServerEconomyReason {
     type Error = u16;
@@ -7328,6 +7403,12 @@ impl TryFrom<u16> for ServerEconomyReason {
             1006 => Ok(Self::CashShopPurchase),
             1007 => Ok(Self::CharacterService),
             1008 => Ok(Self::CashShopGift),
+            1020 => Ok(Self::MarketListed),
+            1021 => Ok(Self::MarketReturned),
+            1022 => Ok(Self::MarketTax),
+            1023 => Ok(Self::ClanMaterialDonated),
+            1024 => Ok(Self::ClanBankDeposit),
+            1025 => Ok(Self::ClanBankWithdrawal),
             other => Err(other),
         }
     }
@@ -7342,6 +7423,12 @@ impl From<ServerEconomyReason> for u16 {
             ServerEconomyReason::CashShopPurchase => 1006,
             ServerEconomyReason::CharacterService => 1007,
             ServerEconomyReason::CashShopGift => 1008,
+            ServerEconomyReason::MarketListed => 1020,
+            ServerEconomyReason::MarketReturned => 1021,
+            ServerEconomyReason::MarketTax => 1022,
+            ServerEconomyReason::ClanMaterialDonated => 1023,
+            ServerEconomyReason::ClanBankDeposit => 1024,
+            ServerEconomyReason::ClanBankWithdrawal => 1025,
         }
     }
 }

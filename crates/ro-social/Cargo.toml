@@ -15,6 +15,7 @@ axum = { workspace = true }
 futures = { workspace = true }
 metrics = { workspace = true }
 hyper-util = { workspace = true }
+md-5 = { workspace = true }
 rustls = { workspace = true }
 rustls-webpki = { workspace = true }
 serde = { workspace = true }

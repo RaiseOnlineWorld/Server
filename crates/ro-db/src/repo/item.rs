@@ -288,6 +288,28 @@ pub struct ItemTxnRecord {
     pub shop_order: Option<Box<ShopOrderWrite>>,
 }
 
+impl ItemTxnRecord {
+    /// Whether an op or a carried use names a place of the server's own
+    /// ([`super::character::SERVER_CONTAINERS_FROM`]: goods on sale, the My Orders box). Refused in an
+    /// item transaction: only the market's records move items there (Phase 6 Task 3).
+    pub(crate) fn touches_server_places(&self) -> bool {
+        let server = |at: &Place| at.container >= super::character::SERVER_CONTAINERS_FROM;
+        self.carried.iter().any(|carried| server(&carried.at))
+            || self.ops.iter().any(|op| match op {
+                ItemOpRecord::Create { at, .. }
+                | ItemOpRecord::Delete { at, .. }
+                | ItemOpRecord::SetAmount { at, .. }
+                | ItemOpRecord::Decrement { at, .. }
+                | ItemOpRecord::SetDuration { at, .. }
+                | ItemOpRecord::SetExpiry { at, .. }
+                | ItemOpRecord::SetFlag { at, .. }
+                | ItemOpRecord::Become { at, .. } => server(at),
+                ItemOpRecord::Move { from, to, .. } => server(from) || server(to),
+                ItemOpRecord::Swap { a, b } => server(&a.0) || server(&b.0),
+            })
+    }
+}
+
 /// What a transaction writes of a web shop order (Phase 4 Task 28): its delivery into the game, or
 /// its purchase paid with the character's Action Points or gold (fix round 1, K203).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -381,6 +403,8 @@ pub const SOLD_OUT: &str = "the product is sold out";
 /// cover its cost.
 pub(crate) const AWAKE_REFUSED: &str =
     "the awake level is another by now or the action points do not cover the cost";
+/// The conflict of an item transaction that names a place only the market moves items into and out of.
+pub(crate) const SERVER_PLACE: &str = "the place is the market's";
 /// The conflict of a transaction of an unknown or deleted character.
 pub(crate) const NO_CHARACTER: &str = "no such character";
 

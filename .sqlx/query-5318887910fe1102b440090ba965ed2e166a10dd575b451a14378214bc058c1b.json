@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET\n             loyalty = loyalty + $2, loyalty_monthly = loyalty_monthly + $3,\n             action_points = action_points + $4\n         WHERE character_id = $1 AND deleted_at IS NULL\n           AND loyalty + $2 >= 0 AND loyalty_monthly + $3 >= 0 AND action_points + $4 >= 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5318887910fe1102b440090ba965ed2e166a10dd575b451a14378214bc058c1b"
+}

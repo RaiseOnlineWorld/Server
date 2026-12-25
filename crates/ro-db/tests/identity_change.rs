@@ -18,10 +18,17 @@ use ro_db::{
     AccountPremium, AccountPremiumSave, AccountRepo, Appearance, CharacterIdentity,
     CharacterProgress, CharacterRepo, CharacterRow, CharacterSnapshot, EconomyLogEntry, GoldChange,
     IdentityChange, IdentityError, ItemRepo, ItemRepoError, ItemTxnRecord, MORPH_ARRAY_LEN,
-    NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo, RaceMapping,
-    ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping, StartGrant, StoredIdentity,
+    NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo, PointDelta,
+    PointPeriod, RaceMapping, ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping, StartGrant,
+    StoredIdentity,
 };
 use ro_util::AccountId;
+
+fn december() -> PointPeriod {
+    let day = jiff::civil::date(2026, 12, 22);
+    let (starts, ends) = (day.first_of_month(), jiff::civil::date(2027, 1, 1));
+    PointPeriod::new(day, starts, ends).unwrap()
+}
 
 const KARUS: i32 = 1;
 const ELMORAD: i32 = 2;
@@ -186,12 +193,14 @@ async fn a_nation_change_moves_every_character_of_the_account() {
                 nation: ELMORAD,
                 race: 10,
                 class: 206,
+                left_clan: None,
             },
             CharacterIdentity {
                 character: mage.id,
                 nation: ELMORAD,
                 race: 5,
                 class: 210,
+                left_clan: None,
             },
         ]
     );
@@ -281,6 +290,7 @@ async fn the_foreign_keys_refuse_a_combination_creation_would_refuse() {
             nation: KARUS,
             race: 15,
             class: 106,
+            left_clan: None,
         }]
     );
     assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 15, 106));
@@ -657,7 +667,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
     let row = karus(&repo, account_id, "Dabrin", 8, 106).await;
     let mut skill_points = row.skill_points;
     skill_points[5] = 7;
-    let save = |class, loyalty: Option<i64>| CharacterSnapshot {
+    let save = |class, earned: Option<i64>| CharacterSnapshot {
         helper: None,
         id: row.id,
         zone_id: row.zone_id,
@@ -682,8 +692,6 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
             skill_points,
             awake_level: row.awake_level,
             class,
-            loyalty,
-            loyalty_monthly: loyalty.unwrap_or(0),
         }),
         saved_skills: None,
         item_durations: Vec::new(),
@@ -692,6 +700,11 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         premiums: None,
         professions: None,
         auto_loot: None,
+        points: earned.map(|earned| PointDelta {
+            battle_points: earned,
+            battle_points_monthly: earned,
+            ..PointDelta::none(december())
+        }),
         quests: ro_db::QuestSave::default(),
     };
     let stored = || async {
@@ -750,10 +763,10 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
     let now = stored().await;
     assert_eq!((now.0, now.1), reset);
     repo.save_snapshot(&save(106, Some(9))).await.unwrap();
-    assert_eq!(stored().await, (reset.0, reset.1, (9, 9)));
-    // A save while a purchase of battle points waits leaves the stored ones.
+    // Its battle points are a difference: they do not depend on the class.
+    assert_eq!(stored().await, (reset.0, reset.1, (14, 14)));
     repo.save_snapshot(&save(106, None)).await.unwrap();
-    assert_eq!(stored().await.2, (9, 0));
+    assert_eq!(stored().await.2, (14, 14));
 }
 
 /// Two skills of class 106 with their counterparts of 206, one of 110 and one of no class.
@@ -901,9 +914,9 @@ fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
             skill_points: row.skill_points,
             awake_level: row.awake_level,
             class,
-            loyalty: Some(row.loyalty),
-            loyalty_monthly: row.loyalty_monthly,
         }),
+        points: None,
+        quests: ro_db::QuestSave::default(),
         item_durations: Vec::new(),
         item_decrements: Vec::new(),
         item_rune_flags: Vec::new(),
@@ -912,6 +925,5 @@ fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
         professions: None,
         auto_loot: None,
         helper: None,
-        quests: ro_db::QuestSave::default(),
     }
 }

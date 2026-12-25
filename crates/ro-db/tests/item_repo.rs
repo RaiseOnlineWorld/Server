@@ -1195,6 +1195,7 @@ async fn snapshot_save_never_touches_item_rows() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     // Then an exchange commits: 5 potions for 60 gold.
@@ -1287,6 +1288,7 @@ async fn a_save_writes_the_item_durations_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())
@@ -1436,6 +1438,7 @@ async fn a_save_writes_its_decrements_and_skips_one_that_does_not_fit() {
             take(141, 0, 99),
             take(999_999, 3, 1),
         ],
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())
@@ -1730,8 +1733,6 @@ async fn a_save_built_before_an_awakening_leaves_its_level_and_experience() {
             skill_points: row.skill_points,
             awake_level,
             class: row.class,
-            loyalty: Some(row.loyalty),
-            loyalty_monthly: row.loyalty_monthly,
         }),
         saved_skills: None,
         professions: None,
@@ -1741,6 +1742,7 @@ async fn a_save_built_before_an_awakening_leaves_its_level_and_experience() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     let characters = PgCharacterRepo::new(pool.clone());
@@ -1800,6 +1802,7 @@ async fn helper_time_is_bought_by_the_item_transaction_and_used_by_the_save() {
         auto_loot: None,
         professions: None,
         helper: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     let empty = txn(&row, Vec::new());
@@ -1891,6 +1894,7 @@ async fn a_save_writes_the_rune_flags_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())

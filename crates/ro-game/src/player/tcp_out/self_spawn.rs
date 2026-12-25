@@ -2,9 +2,8 @@
 //! and the inventory sync with the skill bar.
 
 use super::{
-    CAPE_SKIN_NONE, CLAN_GRADE_NONE, ID_NONE, ID_NONE_U32, INVENTORY_SYNC_GENDER,
-    SELF_SPAWN_COMPACT, SELF_SPAWN_FULL, argb, ascii, bag_record, bank_record, fit,
-    inventory_record, word,
+    ID_NONE, ID_NONE_U32, INVENTORY_SYNC_GENDER, SELF_SPAWN_COMPACT, SELF_SPAWN_FULL, argb, ascii,
+    bag_record, bank_record, fit, inventory_record, word,
 };
 use crate::item::Container;
 use crate::player::shortcuts::EMPTY_SKILL_NO;
@@ -12,27 +11,26 @@ use crate::player::{ItemSlot, Player, PlayerError, RuneSlot, SkillShortcut};
 use ro_db::{SKILLBAR_BARS, SKILLBAR_SLOTS};
 use ro_protocol::enums::{Eclanyetki, RoomType, UnitType};
 use ro_protocol::tcp;
-use ro_protocol::text::AnsiString;
 
 impl Player {
-    /// 0x03/0x01 compact: the player's own identity (reply to c2s 0x03/0x03). Clan and party are
-    /// "none" (Phase 6).
+    /// 0x03/0x01 compact: the player's own identity (reply to c2s 0x03/0x03), with its clan and
+    /// its party.
     ///
     /// # Errors
     /// [`PlayerError`] when a value does not fit its field or the name is not ASCII.
     pub fn self_identity(&self) -> Result<tcp::ActorSpawnSelfCompact, PlayerError> {
+        let clan = self.clan_identity();
+        // The record's `u32` holds the bits of the client's `int32`.
+        let bits = |id: i32| u32::from_le_bytes(id.to_le_bytes());
         Ok(tcp::ActorSpawnSelfCompact {
             op_kind: SELF_SPAWN_COMPACT,
             name: ascii(&self.name, "name")?,
-            player_clan_id: ID_NONE_U32,
-            clan_authority: Eclanyetki::None,
-            clan_name: AnsiString::from_bytes(Vec::new()),
-            is_player_clan_leader: u8::from(false),
-            is_player_vice_chief: u8::from(false),
-            // The record's `u32` holds the bits of the client's `int32`.
-            player_party_id: self.party.map_or(ID_NONE_U32, |tag| {
-                u32::from_le_bytes(tag.id.0.to_le_bytes())
-            }),
+            player_clan_id: bits(clan.id),
+            clan_authority: clan.authority,
+            clan_name: clan.ansi_name(),
+            is_player_clan_leader: u8::from(clan.authority == Eclanyetki::Leader),
+            is_player_vice_chief: u8::from(clan.authority == Eclanyetki::Assistant),
+            player_party_id: self.party.map_or(ID_NONE_U32, |tag| bits(tag.id.0)),
             is_player_party_leader: u8::from(self.leads_party()),
             session_idx: self.session.session_idx,
             personal_rank: self.ranks.personal,
@@ -41,14 +39,14 @@ impl Player {
             from_previous_level: u8::from(self.session.from_previous_level),
             start_time: self.session.start_time_s,
             player_character_id: fit(self.character.0, "player_character_id")?,
-            is_party_seeking: u8::from(false),
-            player_clan_grade: CLAN_GRADE_NONE,
-            player_cape_skin_id: CAPE_SKIN_NONE,
+            is_party_seeking: u8::from(self.seeking),
+            player_clan_grade: clan.grade,
+            player_cape_skin_id: clan.cape,
             player_king_title_id: self.ranks.king_title,
             verify_rank: fit(self.verify_rank, "verify_rank")?,
-            clan_alliance_id: ID_NONE_U32,
-            // No clan has Clan Premium yet (Phase 6). Only client build 2026-12-17 has the field; its
-            // meaning is guessed (docs/phase-4/build-17-report.md section 3).
+            clan_alliance_id: bits(clan.alliance),
+            // Only client build 2026-12-17 has the field; its meaning is guessed (docs/phase-4/build-17-report.md
+            // section 3), so 0 is sent until it is read.
             is_clan_premium: 0,
         })
     }
@@ -180,7 +178,7 @@ impl Player {
             mana: self.unit.mana,
             level: self.level,
             experience: ascii(&self.exp.0.to_string(), "experience")?,
-            clan_id: ID_NONE,
+            clan_id: self.clan_identity().id,
             pos_x,
             pos_y,
             pos_z,

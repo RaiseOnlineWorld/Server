@@ -210,7 +210,9 @@ fn every_dynamic_kind_answers_the_dynamic_actor_path() {
         // (Task 30; 100 Hz, the AActor default, every tick at 30 Hz).
         let (every, removed) = match kind {
             DynamicKind::Npc => (6, EChannelCloseReason::Relevancy),
-            DynamicKind::LootBox => (1, EChannelCloseReason::Destroyed),
+            // The class of a hired merchant is a child of the NPC's; it goes for good all the same.
+            DynamicKind::Hired => (6, EChannelCloseReason::Destroyed),
+            DynamicKind::LootBox | DynamicKind::Orders => (1, EChannelCloseReason::Destroyed),
             // A pet called back (Phase 4 Task 13): the update rate of its super class.
             DynamicKind::Pet => (6, EChannelCloseReason::Destroyed),
         };
@@ -220,7 +222,7 @@ fn every_dynamic_kind_answers_the_dynamic_actor_path() {
             removed
         );
     }
-    assert_eq!(DynamicKind::ALL.len(), 3);
+    assert_eq!(DynamicKind::ALL.len(), 5);
     // The unit reference of a spawned NPC is of the NPC kind; players and level actors are none.
     assert_eq!(
         DynamicKind::of(UnitRef::Npc(NpcKey::default())),

@@ -14,7 +14,8 @@ use futures::future::BoxFuture;
 use futures::{SinkExt, StreamExt};
 use ro_protocol::socketio::Service;
 use ro_social::{
-    ActorDirectory, ChatDirectory, ChatHandshake, ChatIdentity, ChatLimits, ClanCharacter,
+    ActorDirectory, ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatLimits, ChatScope,
+    ClanCharacter, ClanSockets, CompanionSockets, IdentityKey, MarketSlot, MuteSink,
     NoChatDirectory, NoticeSink, PresenceSink, SessionKey, SocialConfig, SocialServer, TlsConfig,
 };
 use rustls::pki_types::{CertificateDer, ServerName};
@@ -108,6 +109,11 @@ pub fn log_text() -> String {
     text_of(&log_capture())
 }
 
+/// Forgets the captured lines, so that a later wait does not find an earlier one.
+pub fn clear_log() {
+    log_capture().lock().unwrap().clear();
+}
+
 /// Waits until `buf` holds a line with every one of `parts`; returns that line.
 pub async fn wait_for_in(buf: &LogBuffer, parts: &[&str]) -> String {
     let deadline = tokio::time::Instant::now() + WAIT;
@@ -187,12 +193,22 @@ pub struct OneCharacter;
 
 /// The character the session [`KNOWN_SESSION`] selected.
 pub const KNOWN_CHARACTER: i64 = 4242;
-/// The only live session of [`OneCharacter`].
+/// The live session of [`OneCharacter`]; one whose key only begins with it can be ended ([`end_session`]).
 pub const KNOWN_SESSION: &str = "SessionOf4242";
+
+/// The sessions that ended.
+static ENDED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// The login behind the session `key` ends.
+pub fn end_session(key: &str) {
+    ENDED.lock().unwrap().push(key.to_owned());
+}
 
 impl ActorDirectory for OneCharacter {
     fn session_character(&self, key: &SessionKey) -> BoxFuture<'static, Option<ClanCharacter>> {
-        let known = key.expose() == KNOWN_SESSION;
+        let key = key.expose();
+        let has_ended = ENDED.lock().unwrap().iter().any(|ended| ended == key);
+        let known = key.starts_with(KNOWN_SESSION) && !has_ended;
         Box::pin(async move {
             known.then(|| ClanCharacter {
                 id: KNOWN_CHARACTER,
@@ -221,6 +237,13 @@ pub struct TestChat {
     in_range: Arc<Mutex<Vec<InRange>>>,
     held: Arc<Mutex<Option<Arc<tokio::sync::Notify>>>>,
     range_held: Arc<Mutex<Option<Arc<tokio::sync::Notify>>>>,
+    groups: Arc<Mutex<Vec<(ChatScope, ChatGroup)>>>,
+    groups_held: Arc<Mutex<Option<Arc<tokio::sync::Semaphore>>>>,
+    not_online: Arc<Mutex<Vec<i64>>>,
+    muted: Arc<Mutex<Vec<(i64, bool)>>>,
+    /// The binding lookups get no whole answer ([`TestChat::answer_nothing`]).
+    silent: Arc<Mutex<bool>>,
+    key: Option<IdentityKey>,
 }
 
 /// A character and the characters that see it.
@@ -263,6 +286,45 @@ impl TestChat {
         sets.push((character, seen_by.to_vec()));
     }
 
+    /// The sockets of this directory are bound by the identity token of `key`.
+    pub fn with_key(self, key: &str) -> Self {
+        Self {
+            key: IdentityKey::new(key),
+            ..self
+        }
+    }
+
+    /// The members of the group `id` from now on; nobody ends it.
+    pub fn set_group(&self, scope: ChatScope, id: i64, members: &[i64]) {
+        let mut groups = self.groups.lock().unwrap();
+        groups.retain(|(s, group)| (*s, group.id) != (scope, id));
+        let members = members.to_vec();
+        groups.push((scope, ChatGroup { id, members }));
+    }
+
+    /// Holds the group asks that start from now on until [`Self::release_groups`]. Their answer is taken
+    /// when they are let go, as World and the clans' owner answer from their state then.
+    pub fn hold_groups(&self) {
+        *self.groups_held.lock().unwrap() = Some(Arc::new(tokio::sync::Semaphore::new(0)));
+    }
+
+    /// Lets the held group asks answer; later asks are not held.
+    pub fn release_groups(&self) {
+        if let Some(gate) = self.groups_held.lock().unwrap().take() {
+            gate.add_permits(tokio::sync::Semaphore::MAX_PERMITS);
+        }
+    }
+
+    /// The characters that were told that a player is not online, in order.
+    pub fn told_not_online(&self) -> Vec<i64> {
+        self.not_online.lock().unwrap().clone()
+    }
+
+    /// The characters that were told of their mute, and whether it stopped a whisper, in order.
+    pub fn told_muted(&self) -> Vec<(i64, bool)> {
+        self.muted.lock().unwrap().clone()
+    }
+
     /// Holds the binding lookups that start from now on until [`Self::release`]; their identity is
     /// taken when they start.
     pub fn hold(&self) {
@@ -275,6 +337,12 @@ impl TestChat {
             gate.notify_waiters();
             gate.notify_one();
         }
+    }
+
+    /// From now on the directory does not know every player of an address (`true`), as when World does not
+    /// answer in time, or knows them again (`false`).
+    pub fn answer_nothing(&self, is_silent: bool) {
+        *self.silent.lock().unwrap() = is_silent;
     }
 
     fn gate(&self) -> Option<Arc<tokio::sync::Notify>> {
@@ -296,7 +364,10 @@ impl TestChat {
 }
 
 impl ChatDirectory for TestChat {
-    fn candidates(&self, handshake: &ChatHandshake) -> BoxFuture<'static, Vec<ChatIdentity>> {
+    fn candidates(
+        &self,
+        handshake: &ChatHandshake,
+    ) -> BoxFuture<'static, Option<Vec<ChatIdentity>>> {
         let guid = handshake.guid().unwrap_or_default().to_owned();
         let found: Vec<ChatIdentity> = self
             .by_guid
@@ -307,11 +378,12 @@ impl ChatDirectory for TestChat {
             .map(|(_, identity)| identity.clone())
             .collect();
         let gate = self.gate();
+        let is_silent = *self.silent.lock().unwrap();
         Box::pin(async move {
             if let Some(gate) = gate {
                 gate.notified().await;
             }
-            found
+            (!is_silent).then_some(found)
         })
     }
 
@@ -342,6 +414,33 @@ impl ChatDirectory for TestChat {
             found
         })
     }
+
+    fn group(&self, character: i64, scope: ChatScope) -> BoxFuture<'static, Option<ChatGroup>> {
+        let gate = self.groups_held.lock().unwrap().clone();
+        let groups = Arc::clone(&self.groups);
+        Box::pin(async move {
+            if let Some(gate) = gate {
+                let _permit = gate.acquire().await.unwrap();
+            }
+            let groups = groups.lock().unwrap();
+            groups
+                .iter()
+                .find(|(s, group)| *s == scope && group.members.contains(&character))
+                .map(|(_, group)| group.clone())
+        })
+    }
+
+    fn tell_not_online(&self, character: i64) {
+        self.not_online.lock().unwrap().push(character);
+    }
+
+    fn tell_muted(&self, character: i64, is_whisper: bool) {
+        self.muted.lock().unwrap().push((character, is_whisper));
+    }
+
+    fn identity_key(&self) -> Option<&IdentityKey> {
+        self.key.as_ref()
+    }
 }
 
 /// One listener per service on ephemeral loopback ports.
@@ -369,6 +468,14 @@ pub struct Running {
     pub presence: PresenceSink,
     /// Where the GM notices for the clan sockets go (the test plays the instances).
     pub notices: NoticeSink,
+    /// Where the mutes of the players go (the test plays World).
+    pub mutes: MuteSink,
+    /// The clan sockets as the friends reach them, and the place of the desk (the test plays both).
+    pub companions: CompanionSockets,
+    /// The clan sockets, and the place of the clan service (the test plays the clans' owner).
+    pub clans: ClanSockets,
+    /// The place of the market (the test plays it).
+    pub market: MarketSlot,
     _stop: oneshot::Sender<()>,
 }
 
@@ -416,6 +523,10 @@ async fn start_full(
     );
     let presence = server.presence();
     let notices = server.notices();
+    let mutes = server.mutes();
+    let companions = server.companions();
+    let clans = server.clans();
+    let market = server.market();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::spawn(server.run(async move {
         let _ = stopped.await;
@@ -428,6 +539,10 @@ async fn start_full(
         game_events,
         presence,
         notices,
+        mutes,
+        companions,
+        clans,
+        market,
         _stop: stop,
     }
 }

@@ -680,6 +680,7 @@ fn broken_item_stops_counting_in_the_stats() {
 // ================================================================================ step 3: attack, defence
 
 /// `Frenzy` (Phase 4 Task 38c): 25 % more attack, at most its cap, beside another attack buff.
+// covers-skill: buff-18
 #[test]
 fn a_capped_attack_buff_stops_at_its_cap() {
     let armed = club(974_190_236, 88, 100, 100);

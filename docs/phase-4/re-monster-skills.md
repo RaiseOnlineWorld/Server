@@ -108,6 +108,7 @@ Read with `ro-pcap walk-tcp` from all six zone TCP streams of the session (64,19
 | Flame Rock, Gloomgong, Bandit Mage, Treant, Poisonous Rock, Venom Golem, Lizardman, Ogre | 49 to 70 | 45 together | 0 | too few swings to say | |
 
 **Reading (guessed):** a chance of 20 % per swing for both harpies. Swings that missed are counted in, and a curse may refresh a running one, so the chance per landed hit can be higher. The rows of the magic table hold the damage over time (5,000 and 10,000 over 200 s, ticks every 2 s) and `success_rate` 100; the chance to fire is therefore not in the row. Other rows named after a general skill (Curse III to IX, Stun, Bash, Strike) most likely work the same way for other monsters; which ones is not known.
+
 ---
 ## RETRACTION + correct Curse picture (2026-12-22, peer solved it)
 **RETRACT** the "Curse caster — zone-TCP decode status" section above (the `0x23` layout with `sub 0xE7/0xEA/0xEB` and the `0x01CC2558`/`0x01CA3xxx` actor clusters): **that decode used the wrong nonce** (my scan finding 0 was the tell), so those bytes are garbage — ignore them. The correct tool is **`tools/ro-pcap/src/tcp_walk.rs`** (`read_nonce_frame`; cipher from the frame after the nonce; zlib envelopes); a built `ro-pcap.exe` (`walk-tcp --capture <file> --from 1 --to 9999999`) is the right way for every zone question.

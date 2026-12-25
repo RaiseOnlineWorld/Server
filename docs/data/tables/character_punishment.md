@@ -7,7 +7,7 @@
 | Table status | guessed (owner columns, `parameters`; the rest is verified) |
 | Approval | 2026-12-07, K68 (`docs/data/tables/_approvals.md`) |
 | Extractor | none |
-| Rows | written by the server (admin commands) |
+| Rows | written by the server (`ro-server` `moderation::Moderation::change`, the one way: admin commands `punish` and `pardon`, later the GM windows) |
 
 ## 1. Sources
 

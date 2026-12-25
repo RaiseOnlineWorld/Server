@@ -349,6 +349,22 @@ meaning = "frame kind of 0x27/0x06 s2c party_membership_set: cipher, plain or co
 source = "value in the build layer; K94 P3"
 status = "observed"
 
+# Phase 6 Task 10: s2c 0x27/0x17 clan_membership_set, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET"
+per_build = true
+meaning = "frame kind of 0x27/0x17 s2c clan_membership_set: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 6 Task 8: s2c 0x27/0x30 party_seeking_set.
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_SEEKING_SET"
+per_build = true
+meaning = "frame kind of 0x27/0x30 s2c party_seeking_set: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
 # Phase 4 Task 33: s2c 0x83 player_helper_start_result, its kind captured with the four records.
 [[constant]]
 name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
@@ -376,5 +392,29 @@ status = "guessed"
 name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
 per_build = true
 meaning = "frame kind of 0x40/0x01 s2c rune_socket_result_success: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 6 Task 14: s2c 0x84/0x06 actor_merchant_state_update, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"
+per_build = true
+meaning = "frame kind of 0x84/0x06 s2c actor_merchant_state_update: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 6 Task 7: s2c 0x08/0x04 party_member_remove_skill.
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL"
+per_build = true
+meaning = "frame kind of 0x08/0x04 s2c party_member_remove_skill: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 6 Task 7: s2c 0x27/0x31 party_target_set, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
+per_build = true
+meaning = "frame kind of 0x27/0x31 s2c party_target_set: cipher, plain or compressed (K94 P3)"
 source = "value in the build layer; K94 P3"
 status = "guessed"

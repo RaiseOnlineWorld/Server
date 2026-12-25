@@ -290,6 +290,71 @@ fn debuff(t: &mut Types, id: PlayerId) {
     );
 }
 
+/// `Vital Touch`: a party aura whose effect skill raises the maximum HP (SK-1).
+fn vital_touch() -> Vec<Skill> {
+    vec![
+        placed(
+            VITAL_TOUCH,
+            "Vital Touch",
+            1126,
+            15.0,
+            10.0,
+            SkillMoral::MoralPartyAll,
+            112_675,
+            10.0,
+        ),
+        effect_skill(
+            VITAL_EFFECT,
+            "Vital Touch",
+            SkillMoral::MoralSelf,
+            (4, 0),
+            vec![MagicEffect::Buff(buff_row(VITAL_EFFECT, 1, 100, 750, 10))],
+        ),
+    ]
+}
+
+/// `Dispelling Aura`: an aura whose effect skill cures (SK-1).
+fn dispelling_aura() -> Vec<Skill> {
+    vec![
+        placed(
+            DISPELLING_AURA,
+            "Dispelling Aura",
+            1125,
+            10.0,
+            15.0,
+            SkillMoral::MoralSelf,
+            112_573,
+            10.0,
+        ),
+        effect_skill(
+            DISPEL_EFFECT,
+            "Dispelling Aura",
+            SkillMoral::MoralFriendWithme,
+            (0, 0),
+            vec![MagicEffect::Cure(MagicType5 {
+                magic_id: MagicId(DISPEL_EFFECT),
+                recover_type: 7,
+                experience_recovery_percent: 0,
+                required_stone_count: 0,
+            })],
+        ),
+    ]
+}
+
+/// `Teleporting Portal`: a gate (SK-1).
+fn portal() -> Vec<Skill> {
+    vec![placed(
+        PORTAL,
+        "Teleporting Portal",
+        1107,
+        15.0,
+        30.0,
+        SkillMoral::MoralAreaEnemy,
+        110_773,
+        6.0,
+    )]
+}
+
 #[test]
 fn a_trap_slows_the_enemy_that_steps_in_until_its_lifetime_ends() {
     let mut t = world(mushroom(), &[(108_572, 0, yeni("Mantar").as_str())]);
@@ -505,25 +570,7 @@ fn footsteps_without_a_blueprint_trail_their_caster_with_the_rows_radius() {
 
 #[test]
 fn a_friendly_aura_raises_its_owners_maximum_hp_when_it_steps_in() {
-    let vital = vec![
-        placed(
-            VITAL_TOUCH,
-            "Vital Touch",
-            1126,
-            15.0,
-            10.0,
-            SkillMoral::MoralPartyAll,
-            112_675,
-            10.0,
-        ),
-        effect_skill(
-            VITAL_EFFECT,
-            "Vital Touch",
-            SkillMoral::MoralSelf,
-            (4, 0),
-            vec![MagicEffect::Buff(buff_row(VITAL_EFFECT, 1, 100, 750, 10))],
-        ),
-    ];
+    let vital = vital_touch();
     let mut t = world(vital, &[(112_675, 0, yeni("AuraHP").as_str())]);
     assert_eq!(
         placement_of(&t, VITAL_TOUCH),
@@ -568,30 +615,7 @@ fn a_friendly_aura_raises_its_owners_maximum_hp_when_it_steps_in() {
 
 #[test]
 fn a_dispelling_aura_cast_cures_its_owner_whenever_it_steps_in() {
-    let dispel = vec![
-        placed(
-            DISPELLING_AURA,
-            "Dispelling Aura",
-            1125,
-            10.0,
-            15.0,
-            SkillMoral::MoralSelf,
-            112_573,
-            10.0,
-        ),
-        effect_skill(
-            DISPEL_EFFECT,
-            "Dispelling Aura",
-            SkillMoral::MoralFriendWithme,
-            (0, 0),
-            vec![MagicEffect::Cure(MagicType5 {
-                magic_id: MagicId(DISPEL_EFFECT),
-                recover_type: 7,
-                experience_recovery_percent: 0,
-                required_stone_count: 0,
-            })],
-        ),
-    ];
+    let dispel = dispelling_aura();
     let mut t = world(dispel, &[(112_573, 0, yeni("AlanDispel").as_str())]);
     let radius = 600.0;
     assert_eq!(
@@ -659,16 +683,7 @@ fn a_dispelling_aura_cast_cures_its_owner_whenever_it_steps_in() {
 
 #[test]
 fn a_portal_moves_its_owner_from_the_entrance_to_the_exit() {
-    let portal = vec![placed(
-        PORTAL,
-        "Teleporting Portal",
-        1107,
-        15.0,
-        30.0,
-        SkillMoral::MoralAreaEnemy,
-        110_773,
-        6.0,
-    )];
+    let portal = portal();
     let mut t = world(
         portal,
         &[(
@@ -821,4 +836,115 @@ fn placed_skills_without_their_numbers_are_refused_before_any_charge() {
     assert_eq!(t.me().mana, mana, "no MP");
     assert!(t.me().combat.cooldowns.is_empty(), "no cooldown");
     assert_eq!(live(&t), 0, "nothing placed");
+}
+
+/// K290 (3), Phase 6 Task 7b: a friendly aura works on the members of its owner's party that step in, never
+/// on a player of the same nation outside the party.
+#[test]
+fn a_friendly_aura_raises_the_maximum_hp_of_a_party_member_and_not_of_a_stranger() {
+    let mut t = world(vital_touch(), &[(112_675, 0, yeni("AuraHP").as_str())]);
+    assert_eq!(
+        placement_of(&t, VITAL_TOUCH),
+        Ok(Placement::Field {
+            effect: MagicId(VITAL_EFFECT)
+        })
+    );
+    let p = t.p;
+    let raised = |t: &Types, id: PlayerId| t.player(id).unit.buffs.get(BuffType(1)).is_some();
+    let circle = t.me().position + Vec3::Y * 1_000.0;
+    let member = t.friend(8, 300.0);
+    let stranger = t.friend(9, 320.0);
+    t.party(&[p, member]);
+    move_to(&mut t, member, circle);
+    move_to(&mut t, stranger, circle + Vec3::X * 50.0);
+    let kind = ActorKind::Field {
+        effect: MagicId(VITAL_EFFECT),
+        trail: false,
+    };
+    place(&mut t, VITAL_TOUCH, circle, kind, Duration::from_secs(10));
+    t.w.step();
+    assert!(raised(&t, member), "the party member in the circle");
+    assert!(!raised(&t, stranger), "a friend outside the party");
+    assert!(!raised(&t, p), "the owner stands outside the circle");
+}
+
+/// K290 (3): a dispelling aura cures the party member that steps in; a stranger in it keeps its debuff.
+#[test]
+fn a_dispelling_aura_cures_a_party_member_and_not_a_stranger() {
+    let mut t = world(
+        dispelling_aura(),
+        &[(112_573, 0, yeni("AlanDispel").as_str())],
+    );
+    assert_eq!(
+        placement_of(&t, DISPELLING_AURA),
+        Ok(Placement::Field {
+            effect: MagicId(DISPEL_EFFECT)
+        })
+    );
+    let p = t.p;
+    let center = t.me().position + Vec3::Y * 2_000.0;
+    let member = t.friend(8, 300.0);
+    let stranger = t.friend(9, 320.0);
+    t.party(&[p, member]);
+    debuff(&mut t, member);
+    debuff(&mut t, stranger);
+    move_to(&mut t, member, center);
+    move_to(&mut t, stranger, center + Vec3::X * 100.0);
+    let kind = ActorKind::Field {
+        effect: MagicId(DISPEL_EFFECT),
+        trail: false,
+    };
+    place(
+        &mut t,
+        DISPELLING_AURA,
+        center,
+        kind,
+        Duration::from_secs(10),
+    );
+    t.w.step();
+    let cured = |t: &Types, id: PlayerId| t.player(id).unit.buffs.get(BuffType::DEFENCE).is_none();
+    assert!(cured(&t, member), "the party member in the aura");
+    assert!(!cured(&t, stranger), "a friend outside the party");
+}
+
+/// K290 (3): a portal takes the party member that steps onto its entrance to the exit; a stranger on it stays.
+#[test]
+fn a_portal_moves_a_party_member_and_not_a_stranger() {
+    let mut t = world(
+        portal(),
+        &[(
+            110_773,
+            SkillActorDef::ACTOR_TYPE_GATE,
+            yeni("GateSkill").as_str(),
+        )],
+    );
+    assert_eq!(placement_of(&t, PORTAL), Ok(Placement::Gate));
+    let p = t.p;
+    let entrance = t.me().position;
+    let exit = entrance + Vec3::Y * 2_000.0;
+    let member = t.friend(8, 700.0);
+    let stranger = t.friend(9, 720.0);
+    t.party(&[p, member]);
+    move_to(&mut t, p, entrance + Vec3::X * 700.0);
+    place(
+        &mut t,
+        PORTAL,
+        exit,
+        ActorKind::Gate { entrance },
+        Duration::from_secs(6),
+    );
+    t.w.step();
+    move_to(&mut t, member, entrance);
+    move_to(&mut t, stranger, entrance);
+    t.w.step();
+    assert!(
+        (t.player(member).unit.position - exit).length() < 1e-2,
+        "the party member at the exit, {:?}",
+        t.player(member).unit.position
+    );
+    assert_eq!(
+        t.player(stranger).unit.position,
+        entrance,
+        "a friend outside the party"
+    );
 }

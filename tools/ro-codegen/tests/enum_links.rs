@@ -209,8 +209,9 @@ fn the_system_message_and_the_gm_rpcs_carry_their_enums() {
 #[test]
 fn a_code_without_a_client_enum_stays_unlinked() {
     // 0x38: the client switches on 1, 2, 3 and a default (peer RE Task 8a batch 2), no enum; the
-    // 0x05/0x03 destination index (a position in the gate's menu) matches no enum; Server_JoinChannelID's ChannelType
-    // matches RiseOnline_EChannelTypes / MMO_EChannelTypes by value only (a candidate, not a link).
+    // 0x05/0x03 destination index (a position in the gate's menu) matches no enum. (Server_JoinChannelID's
+    // ChannelType is linked since Phase 6: the class exports of both builds name EChannelTypes as its
+    // parameter's enum, docs/phase-4/enum-widths.md.)
     let c = committed();
     let field = |op: u8, message: &str, name: &str| {
         let o = c.tcp.iter().find(|o| o.id == op).unwrap();
@@ -230,7 +231,7 @@ fn a_code_without_a_client_enum_stays_unlinked() {
     let join = rpc(&c, "SocialSystemComponent_C", "Server_JoinChannelID");
     assert_eq!(
         param_ty(join, "ChannelType").0,
-        &RepTy::Int(ro_codegen::model::IntTy::U8)
+        &RepTy::Enum("MMO_EChannelTypes".to_owned())
     );
 }
 

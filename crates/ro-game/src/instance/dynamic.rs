@@ -32,6 +32,10 @@ impl Instance {
                 .pets
                 .get(id)
                 .map(|pet| (DynamicKind::Pet, pet.position)),
+            (kind, UnitRef::Merchant(key)) => {
+                let standing = self.market.standing.get(&key)?;
+                Some((kind, standing.position()))
+            }
             _ => None,
         }
     }
@@ -49,6 +53,7 @@ impl Instance {
                 .get(&id)
                 .and_then(|b| i64::try_from(b.id.0).ok()),
             (_, UnitRef::Pet(id)) => self.pets.get(id).map(|pet| pet.actor_id.irep()),
+            (_, UnitRef::Merchant(key)) => Some(key.owner.0),
             _ => None,
         }
     }
@@ -70,6 +75,12 @@ impl Instance {
                     .iter()
                     .map(|pet| (UnitRef::Pet(pet.id), pet.position)),
             )
+            .chain(
+                self.market
+                    .standing
+                    .iter()
+                    .map(|(key, m)| (UnitRef::Merchant(*key), m.position())),
+            )
             .collect()
     }
 
@@ -82,8 +93,12 @@ impl Instance {
         let Some(zone) = self.zone.as_deref_mut() else {
             return;
         };
-        zone.dynamic
-            .project(&self.npcs, &self.loot.boxes, &self.pets);
+        zone.dynamic.project(
+            &self.npcs,
+            &self.loot.boxes,
+            &self.market.standing,
+            &self.pets,
+        );
         let times = StateTimes {
             owner: zone.world_time_s(now),
             world: zone.world_time_s(now),

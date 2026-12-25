@@ -217,6 +217,7 @@ async fn a_purchase_keeps_the_anti_dupe_rules() {
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     }

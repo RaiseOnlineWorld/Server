@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id FROM game.character\n         WHERE account_id = $1 AND deleted_at IS NULL\n         ORDER BY character_id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "character_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d641398622fc1e61a58123beb4545e7620cc0e1c65d1ba60d63b38a8bff8aca5"
+}

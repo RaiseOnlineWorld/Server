@@ -86,6 +86,17 @@ pub(super) fn decode_item_rpc(which: ItemRpcName, payload: &Bits) -> Result<Item
         ItemRpcName::ShowItem => ItemRpc::ShowItem(Box::new(params::<
             social::ServerUserItemShowWithRegionParams,
         >(payload)?)),
+        ItemRpcName::ReportChat => {
+            ItemRpc::ReportChat(Box::new(params::<social::ReportPmChatParams>(payload)?))
+        }
+        ItemRpcName::JoinChannel => {
+            let p = params::<social::ServerJoinChannelIdParams>(payload)?;
+            ItemRpc::JoinChannel {
+                // An absent type is the first one.
+                kind: p.channel_type.map_or(0, u8::from),
+                channel: p.channel_id.unwrap_or(0),
+            }
+        }
         ItemRpcName::AwakeWindow => {
             params::<pc::ServerCanAwakeLevelChangeParams>(payload)?;
             ItemRpc::Service(ServiceRpc::AwakeWindow)
@@ -307,6 +318,8 @@ impl UdpSession {
                 self.write_controller_call(&pc::ClinetKostumRuneItemParams {}, zone)
             }
             ItemCall::ActionPoints(p) => self.write_pawn_call(&p, zone),
+            ItemCall::PointReset(p) => self.write_pawn_call(&p, zone),
+            ItemCall::TeleportBlock(p) => self.write_pawn_call(&p, zone),
             ItemCall::CrossExchange(p) => self.write_social_call(&p, zone),
             ItemCall::ChestResult(p) => self.write_social_call(p.as_ref(), zone),
             ItemCall::Craft(call) => match *call {
@@ -324,6 +337,7 @@ impl UdpSession {
             ItemCall::AnimalAdded(p) => self.write_controller_call(&p, zone),
             ItemCall::WebShopAnswer(p) => self.write_controller_call(&p, zone),
             ItemCall::Trade(call) => self.write_trade_call(*call, zone),
+            ItemCall::Stall(call) => self.write_stall_call(*call, zone),
             ItemCall::CharacterService(call) => match *call {
                 ServiceCall::Name(p) => self.write_social_call(&p, zone),
                 ServiceCall::Nation(p) => self.write_social_call(&p, zone),

@@ -132,7 +132,9 @@ impl Instance {
 
     /// The pick-up of the entry `slot` of `id`'s list in `box_id` at `now` (`LootItem` and the magic
     /// loot, [`Self::magic_loot`]): the entry is claimed and its Exchange started (or, for a gold
-    /// entry of 0 pieces, taken at once). The caller checked the reach.
+    /// entry of 0 pieces, taken at once). The gold of a shared box that `id`'s party splits is taken at
+    /// once and paid as one Exchange per share ([`Self::party_gold_shares`]). The caller checked the
+    /// reach.
     pub(super) fn pick_up_entry(
         &mut self,
         id: PlayerId,
@@ -156,6 +158,18 @@ impl Instance {
             slot,
             player: id,
         };
+        // A party's gold (Phase 6 Task 6): the shares are computed once, from the members here now; the
+        // entry is taken at once and never offered again, whatever becomes of each share's Exchange.
+        if let Some(shares) = self.party_gold_shares(id, box_id, &entry) {
+            self.loot_settled(claim, true);
+            if let Some(Ok(done)) = self.players.get(id).map(|p| p.player.loot_taken(slot)) {
+                self.queue_item_call(id, ItemCall::LootTaken(done));
+            }
+            for (member, share) in shares {
+                self.pay_gold_share(member, share, &entry, at);
+            }
+            return Ok(());
+        }
         let planned = self
             .players
             .get(id)

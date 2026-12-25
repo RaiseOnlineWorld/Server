@@ -228,34 +228,6 @@ impl BitCodec for Rotator {
     }
 }
 
-/// The empty `FText` (catalog type `ftext_empty`, Phase 3 Task 30 ruling on G-P3-35): the only
-/// text value the catalog can write. As an RPC parameter it is the engine's zero value and is never
-/// sent (`FRepLayout::SendPropertiesForRPC` writes its send bit 0; every captured
-/// `OpenLootContainer.Name` is the empty text). A sent one is refused when read and cannot be
-/// written; a parameter that carries text has the type [`SourceText`].
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub struct EmptyText;
-
-impl EmptyText {
-    /// Always `true`: the value is the empty text, the parameter's zero value.
-    pub fn is_empty(&self) -> bool {
-        true
-    }
-}
-
-impl BitCodec for EmptyText {
-    fn read(_r: &mut BitReader<'_>, field: &'static str) -> Result<Self, DecodeError> {
-        Err(DecodeError::Unsupported {
-            field,
-            what: "a sent FText (only the empty text is catalogued, G-X-01)",
-        })
-    }
-    fn write(&self, _w: &mut BitWriter, field: &'static str) -> Result<(), EncodeError> {
-        // Never reached through the RPC writers: the empty text is not sent.
-        Err(EncodeError::OutOfRange { field })
-    }
-}
-
 /// A soft object or class pointer sent by its path (catalog type `soft_object_path`;
 /// `FNetBitWriter::operator<<(FSoftObjectPtr&)`, UE 5.8.2 `CoreNet.cpp:454-497`): one bit, 1 for "by
 /// path", then the path. The form with a NetGUID is for objects without a stable name; it is refused.

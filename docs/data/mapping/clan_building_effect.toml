@@ -1,0 +1,29 @@
+target = "content.clan_building_effect"
+kind = "server_owned"
+status = "observed"
+basis = "official forum thread 31129 (docs/research/web/tables/01-clan-buildings.csv), written by migration content/0260"
+origin = "none"
+
+[[column]]
+target = "building_id"
+original = "BuildType"
+ty = "integer"
+note = "content.clan_building_type"
+
+[[column]]
+target = "level"
+original = "BuildLevel"
+ty = "integer"
+
+[[column]]
+target = "effect_kind"
+original = "type of the clan socket's buffs and passives"
+ty = "smallint"
+status = "guessed"
+basis = "the official clan socket sends 2 for the Altar of Courage and 47 for the Warehouse; the others are the EExternalBonusTypes value of the printed effect"
+note = "below 1000 EExternalBonusTypes, from 1000 on ClanBuildingEffect"
+
+[[column]]
+target = "value"
+ty = "integer"
+note = "the total at the level, in the unit of the kind (a percent where the page prints one)"

@@ -5,6 +5,7 @@
 use crate::game_server_admin::{
     LAN_PUBLIC_IP_COMMAND, LISTENER_COMMAND, NAME_COMMAND, STATE_COMMAND, ZONE_ENDPOINT_COMMAND,
 };
+use crate::moderation::{PARDON_COMMAND, PUNISH_COMMAND};
 use glam::Vec3;
 use ro_content::PremiumKind;
 use ro_game::gm::{GmCommand, GmTarget, MAX_COORDINATE_CM, MAX_NOTICE_CHARS, PremiumOrder};
@@ -57,6 +58,9 @@ pub(super) fn reads_number(route: &str, index: usize) -> bool {
         "teleport" => index < 5,
         // `spawn <character> <npc> [count] [x y z]`.
         "spawn" => index < 6,
+        // `punish <gm login> <account or character> <id> <kind> <minutes>`, `pardon <gm login> <id>`.
+        PUNISH_COMMAND => (2..5).contains(&index),
+        PARDON_COMMAND => index == 1,
         // `authority <login> <value>`: the login is text, the value a number.
         "authority" => index == 1,
         // The game-server commands: the server or listener id, and the endpoint id; the values are in

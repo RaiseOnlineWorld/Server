@@ -210,11 +210,12 @@ pub(crate) fn request(
         return;
     }
     // 5. Gold: refused, never clamped; charged on the landing or World's issued transfer. The
-    // player's premium lowers the cost (`getGateCostFinal` `0x14557F040`, Phase 4 Task 14).
+    // player's premium and clan lower the cost (`getGateCostFinal` `0x14557F040`, Phase 4 Task 14).
     let discount = player
         .premiums
         .modifiers(&content.premiums)
-        .teleport_discount_percent();
+        .teleport_discount_percent()
+        .saturating_add(player.clan_bonuses.discount_percent);
     let cost = final_cost(destination.cost, discount);
     if let Err(error) = has_gold(player, cost, money::POLICY) {
         tracing::debug!(

@@ -296,6 +296,18 @@ impl ContentBuilder {
         self
     }
 
+    /// What a clan can build: `rows` (`content.clan_building_*`, Phase 6 Task 12b).
+    pub fn clan_buildings(mut self, rows: crate::clan_building::ClanBuildingRows) -> Self {
+        self.clan_buildings = rows;
+        self
+    }
+
+    /// Adds a cape of the clans (`content.clan_cape`, Phase 6 Task 13).
+    pub fn clan_cape(mut self, id: i16, cape: crate::ClanCape) -> Self {
+        self.clan_capes.push((id, cape));
+        self
+    }
+
     /// Adds a web shop product with its children (`content.cash_shop_product`, Phase 4 Task 28).
     pub fn cash_shop_product(mut self, product: crate::CashShopProduct) -> Self {
         self.cash_shop.push(product);

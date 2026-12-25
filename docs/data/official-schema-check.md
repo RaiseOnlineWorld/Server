@@ -67,7 +67,23 @@ What follows, and what ours does:
 | **Slots** | no number in this source; 5 pages of 32 come from the patch note's picture | setting 160, check to 255 | none |
 | **Log** | arrives by the clan socket; the reader takes three texts and three numbers and names the item by number **and duration** | `clan_log` has the item and the pieces, no duration | wait for the payload; perhaps one nullable column `item_duration` |
 
-The requests of the client are not in the export (it holds the overridden events, not the native calls), and the values of the two new enums are not in our files: section 5.
+**The calls (type list of the running client, 2026-12-23), wired the same day** (records in `catalog/udp/rpcs/modular_player_character_c.toml`, their numbers in the layer of 2026-12-17; `ro-game` `social/clan/bank_desk.rs`):
+
+| Call | Parameters |
+|---|---|
+| `Server_ClanBankaOpen`, `Server_ClanBankaClose` | none: no NPC is named |
+| `Server_ClanBankaIslem` | `Type` `EBankaServer`, `BankSlotIndex`, `TargetSlot`, `Amount` |
+| `Server_ClanBankaGoldIslem` | `bType` byte, `Amount` int64 |
+| `Client_SendClanBankaList` | `NewClanBankaArray`, `NewClanBankaGold` int64, `bCanWithdraw`, `bClanPremium`, `SessionRemainingSeconds` |
+| `Client_SendClanBankaIslem` | `Type`, `BankSlotIndex`, `TargetSlot`, `BankItem`, `TargetItem` |
+| `Client_SendClanBankaGoldIslem` | `bType`, `NewClanBankaGold`, `NewInvGold` |
+| `Client_ClanBankaIslemResult` | `Type`, `bSuccess`, `Result` `EClanBankaPortalResult` |
+| `Client_ClanBankaInUse`, `Client_ClanBankaClosedByServer` | `LockHolderName`; `Reason` `EClanBankaCloseReason` |
+| `Client_ClanBankaChanged` | `SlotIndexes`, `Slots`, `NewClanBankaGold` |
+
+Between two official servers (`MMOOnlineBeaconClientServer`, never to a client) the order carries `TxId`, `ExpectedItemNum`, `ExpectedSerialNum`, `bStackable`, and there are `RollbackItem` and `RollbackGold`. So the official bank also compares the item the window saw, and takes a half-done move back; ours does both sides in one transaction. The answer carries `LockHolderId`, `LockHolderName` and `SessionRemainingSeconds`: **the lock with a time limit is proven.**
+
+The numbers of the official log (`EClanBankaLogOpType`) name denied tries for taking an item, **moving one** and taking gold, none for putting in. So a plain member may not move stacks inside the bank; ours follows since 2026-12-23. The server writes the number in its log line; `game.clan_log` keeps its own codes.
 
 The Warehouse of building materials is a different thing and unchanged. `ClanBuildingInfoDT` (SDK 89383) has levels and requirements, no costs and no state.
 
@@ -148,8 +164,8 @@ No design should be replaced by an official form.
 
 | # | Question | Blocks |
 |---|---|---|
-| 1 | Clan Bank of build 17: the client's requests (open, close, move, coins) with parameters, and the bodies of `ClanBankasi` | wiring the bank |
-| 2 | The values of `EClanBankaCloseReason` and `EClanBankaPortalResult`; the meaning of `bType` | the answers |
+| 1 | **Answered 2026-12-23** (type list of the running client): the eleven calls and their parameters, 3.1. Open: the inner types of three arrays (taken for `InventorySlotInfo` and `int`), and how the window behaves on `Client_ClanBankaIslemResult` with success | nothing |
+| 2 | **Answered 2026-12-23:** all values, 3.1. The meaning of `bType` is still taken from the personal bank (1 out, 2 in) | nothing |
 | 3 | The keys of the payloads of `ClanBankSocketUpdate` and `ClanBankSocketLog`; what `Seq` counts; whether the log shows a duration | `clan_log.item_duration` |
 | 4 | Length of a bank session, and whether it is renewed by use | the lock |
 | 5 | `Events_Ban.ban_count`: bans received or events still barred; what `last_operation_time` marks | showing it |

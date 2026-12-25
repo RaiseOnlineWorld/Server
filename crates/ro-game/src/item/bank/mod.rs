@@ -24,7 +24,9 @@
 //! Before any operation: a dead, stunned, gathering or selling player and an NPC that is no banker of
 //! the level are ignored; beyond `udp.bank.range_cm` the answer is `far_npc`, while an exchange waits
 //! for its commit `busy`; a balance above the gold cap on either side blocks the bank, as officially. The official handler also knows
-//! a switch for the whole bank and the punishment `PunishmentWarehouseBlock`; this server has neither.
+//! a switch for the whole bank, which this server has not, and the punishment `PunishmentWarehouseBlock`: the instance
+//! answers a punished player's operations and gold with the client's line about the punishment alone (Phase 6 Task 19,
+//! `instance::inventory`; that nothing else is answered is `guessed`).
 //!
 //! **Splitting** happens here and nowhere else (the user, K132 Q2, K186): an `Amount` below the stack
 //! splits it, and the pieces join a stack of their kind when the slot search finds one. Stacks that

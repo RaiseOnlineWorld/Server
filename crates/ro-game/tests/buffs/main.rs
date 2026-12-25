@@ -35,6 +35,8 @@ mod world;
 #[path = "../common/zone_join.rs"]
 mod zone_join;
 
+mod combat_buffs;
+mod consumables;
 mod flow;
 mod kinds;
 mod model;

@@ -252,3 +252,8 @@ where = "crates/ro-game/src/magic/cast.rs:244; content.magic_type_3"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
+
+[[fixed]]
+ids = [30161204, 30162188, 30318676, 30319788]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"

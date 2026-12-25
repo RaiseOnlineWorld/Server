@@ -37,12 +37,14 @@ Mapping: `docs/data/mapping/inventory_slot.toml`.
 | `character_id` | — | bigint | owner of inventory, equipment and bags; NULL for the bank | — | — | yes | verified |  |
 | `account_id` | — | bigint | owner of the bank; NULL otherwise | — | — | yes | guessed | user decision K57 (2026-12-07): the bank belongs to the account and is shared by its characters, as in KO/HDKO:warehouses; still to be confirmed by observation on the official server (the captures show one character only) |
 | `slot_number` | `SlotNumber` | integer | index inside the container, from 0 | — | — | no | verified |  |
+| `clan_id` | — | integer | owner of the Clan Bank (container 103); NULL otherwise | — | — | yes | guessed | K227 (2); migration game/0510, approved K240 (1) (section 8) |
 
 ### 2a. Guessed and observed columns
 
 | Column | Status | Why |
 |---|---|---|
 | `account_id` | guessed | bank per account: user decision K57, to be confirmed by observation (open question 1) |
+| `clan_id` | guessed | ours: the client has no such field (Phase 6 Task 12c) |
 
 ### 2b. Source columns not imported
 
@@ -108,3 +110,40 @@ A later place becomes a further container number here, with its details in a sid
 
 - **Mapping vs migration:** columns, types and nullability equal `information_schema.columns`.
 - **Constraints:** a positive and a negative test per constraint, including a swap in one statement and the deferred check at commit.
+
+## 7. Two places of the market (Phase 6 Task 3; approved 2026-12-22, K231 (3))
+
+Migration `game/0234_inventory_slot_market.sql`, on its own: it is the one change of the phase that is not purely additive. Only `inventory_slot_slot_number_check` is replaced. It accepts everything it accepted before, so every stored row stays valid; `inventory_slot_owner_check` already fits, because both places belong to a character.
+
+| Container | Slots | Holds | Its row beside the slot |
+|---|---|---|---|
+| 100 `ServerContainer::MarketEscrow` | 0..127 | goods on sale: up to 20 orders (Craft) and the lines of one hired merchant (the client's buying window has 20; the selling window's number is not read yet) | `game.market_listing` |
+| 101 `ServerContainer::MarketClaim` | 0..255 | the My Orders box (256 is guessed) | `game.market_claim` |
+
+102 is kept for the event stakes of Phase 7 and not allowed here; 103 is the Clan Bank (section 8).
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | The numbers start at 100 and are a server enum | they are no values of the client's `ELogTimingProcessSourceType`, whose range stays free |
+| 2 | A character's load skips containers from 100 on, and so do the durations and rune flags of a save | the player does not hold these items; a late save must not change goods on sale |
+| 3 | An item transaction that names one of these places is refused (`ItemTxnRecord::touches_server_places`) | only a market record, which writes the listing or entry too, moves items there |
+| 4 | An item there always has its listing or entry; both reference `item_serial` | `MarketRepo::load_all` reports any item without one (`strays`), and never moves it by itself |
+
+Tests: `ro-db::market_repo` `escrowed_item_has_one_place`, `bank_and_bag_slot_checks_are_unchanged`, `a_sale_moves_goods_and_gold_once` (a load does not see the goods).
+
+## 8. The Clan Bank (Phase 6 Task 12c; approved 2026-12-22, K240 (1))
+
+Migration `game/0510_inventory_slot_clan_bank.sql`. In plain words: an item can now also belong to a clan. The table gets one column, `clan_id`, which is empty for every stored row, a key "one item per slot of a clan", and the two checks are replaced by wider ones that accept everything they accepted before.
+
+| Container | Slots | Holds | Owner |
+|---|---|---|---|
+| 103 `ServerContainer::ClanBank` | 0..255; how many a clan uses is a setting, 160: 5 pages of 32 (PN 17.0.0) | items of the members | `clan_id` |
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | The owner is a column here, not a table of its own | "an item is in at most one place" stays the primary key of this table |
+| 2 | Only a clan record moves items there (`ItemTxnRecord::touches_server_places` refuses the others) | the clan's row is locked, its rank and premium are checked in the same transaction |
+| 3 | A whole stack keeps its row and serial, a part gets a new one; pieces that join a stack end their row. Before a deposit the duration the server knows in memory is written | else a partly used pack would come back as full as its last save |
+| 4 | A clan with an item in its bank cannot be disbanded | an item is never lost with its clan (guessed) |
+
+Tests: `ro-db::clan_repo` `the_clan_bank_moves_whole_stacks_once`, `the_clan_bank_in_memory_follows_the_same_steps`, `two_withdrawals_give_one_item`, `the_clan_bank_moves_parts_and_coins`, `parts_and_coins_in_memory_follow_the_same_steps`; `ro-game::social` `bank.rs`.

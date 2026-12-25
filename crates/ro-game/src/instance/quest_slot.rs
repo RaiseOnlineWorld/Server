@@ -79,7 +79,7 @@ impl Instance {
                         character,
                         "quest slot teleport the client never offers",
                     );
-                    self.violations.record(&violation, self.tick_at);
+                    self.record_violation(&violation);
                 }
                 self.service_line(id, &refusal.text(), false);
             }

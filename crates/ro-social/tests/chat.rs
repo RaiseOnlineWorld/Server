@@ -20,6 +20,7 @@ const DORION_2: i32 = 7001;
 
 fn identity(character: i64, name: &str, instance: u32, zone_number: i32) -> ChatIdentity {
     ChatIdentity {
+        account: character,
         character,
         name: name.to_owned(),
         nation: 1,
@@ -376,12 +377,13 @@ async fn whisper_reaches_the_target_player_id_only() {
 #[tokio::test]
 async fn whisper_to_an_unknown_id_is_not_delivered_and_a_name_is_malformed() {
     let chat = TestChat::of(&[("a", identity(501, "Ali", 1, DORION_1))]);
-    let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
+    let server = start_chat(chat.clone(), ChatLimits::DEVELOPMENT).await;
     let mut a = bound(&server, "a", 501, DORION_1).await;
     a.emit("chatMessage", line(6, "psst", &[], Some("999999")))
         .await;
     a.expect_quiet().await;
     wait_for_log(&["chat line not delivered", "unknown or offline player id"]).await;
+    assert_eq!(chat.told_not_online(), [501]);
     // A name is not a player id.
     a.emit("chatMessage", line(6, "psst", &[], Some("Ali")))
         .await;
@@ -389,18 +391,20 @@ async fn whisper_to_an_unknown_id_is_not_delivered_and_a_name_is_malformed() {
     // A whisper without RMP breaks its shape.
     a.emit("chatMessage", line(6, "psst", &[], None)).await;
     wait_for_log(&["kind=\"malformed\"", "whisper without RMP"]).await;
+    assert_eq!(chat.told_not_online(), [501], "a broken line says nothing");
 }
 
 #[tokio::test]
-async fn party_guild_and_alliance_lines_are_logged_not_delivered_and_other_types_refused() {
+async fn group_lines_without_a_group_reach_nobody_and_other_types_are_refused() {
     let chat = TestChat::of(&[("a", identity(601, "Ali", 1, DORION_1))]);
     let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
     let mut a = bound(&server, "a", 601, DORION_1).await;
     for message_type in [4, 5, 12] {
-        a.emit("chatMessage", line(message_type, "later", &[], None))
+        a.emit("chatMessage", line(message_type, "alone", &[], None))
             .await;
         wait_for_log(&[
-            "chat line logged, delivered from Phase 6",
+            "chat line not delivered",
+            "the sender is in no such group",
             &format!("message_type={message_type}"),
         ])
         .await;
@@ -552,7 +556,7 @@ async fn chat_text_is_never_logged() {
     }
     // Vacuum guard: the lines were handled and logged by type.
     wait_for_log(&["kind=\"unexpected_type\""]).await;
-    wait_for_log(&["chat line logged, delivered from Phase 6", "message_type=4"]).await;
+    wait_for_log(&["the sender is in no such group", "message_type=4"]).await;
     assert!(
         !support::log_text().contains(secret),
         "chat text in the log"
@@ -695,7 +699,7 @@ async fn say_lines_waiting_for_their_range_are_bounded() {
         a.emit("chatMessage", line(1, &format!("s{n}"), &[], None))
             .await;
     }
-    wait_for_log(&["kind=\"flood\"", "Say lines waiting for their range"]).await;
+    wait_for_log(&["kind=\"flood\"", "lines waiting for their hearers"]).await;
     chat.release_range();
     for n in 0..9 {
         assert_eq!(received(&mut a).await.2, format!("s{n}"));

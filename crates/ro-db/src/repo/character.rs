@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use glam::{IVec3, Vec3};
 use jiff::Timestamp;
+use jiff::civil::Date;
 use ro_util::{AccountId, CharacterId, Clock, SystemClock};
 use sqlx::PgPool;
 
@@ -178,6 +179,18 @@ pub const EQUIPMENT_CONTAINER: i16 = 3;
 /// The bank (`ELogTimingProcessSourceType::Bank`) and its size: the one container whose slots belong
 /// to the account, not to a character (`inventory_slot_owner_check`, K57).
 pub const BANK_CONTAINER: (i16, i32) = (5, 160);
+/// The containers from this number on are the server's own (catalog enum `ServerContainer`): no client
+/// shows them, a character's load skips them and no item transaction may name them.
+pub const SERVER_CONTAINERS_FROM: i16 = 100;
+/// Goods on sale (`ServerContainer::MarketEscrow`) and the number of its slots; its slots belong to the
+/// seller (Phase 6 Task 3).
+pub const MARKET_ESCROW_CONTAINER: (i16, i32) = (100, 128);
+/// The My Orders box (`ServerContainer::MarketClaim`) and the number of its slots; its slots belong to who
+/// may take the goods (Phase 6 Task 3).
+pub const MARKET_CLAIM_CONTAINER: (i16, i32) = (101, 256);
+/// The Clan Bank (`ServerContainer::ClanBank`) and the most slots it can have; its slots belong to the clan
+/// (Phase 6 Task 12c).
+pub const CLAN_BANK_CONTAINER: (i16, i32) = (103, 256);
 
 /// One worn item of a character list (`/characters` `items`, G-P1-30): the item and its equipment
 /// slot.
@@ -220,6 +233,8 @@ pub struct CharacterRow {
     pub skill_points: [i32; SKILL_POINT_COLUMNS],
     pub awake_level: i32,
     pub action_points: i32,
+    /// The game day the action points belong to; `None` = never written with a day.
+    pub action_points_reset_day: Option<Date>,
     pub gold: i64,
     pub loyalty: i64,
     pub loyalty_monthly: i64,
@@ -252,6 +267,9 @@ pub struct CharacterEntry {
     /// The account's premiums (`game.account_premium`, Phase 4 Task 14), by kind and server; ended
     /// ones included. Read in the same transaction.
     pub premiums: Vec<super::premium::AccountPremium>,
+    /// The punishments of the account and the character (`game.character_punishment`, Phase 6 Task 19),
+    /// ended ones included. Read in the same transaction.
+    pub punishments: Vec<super::moderation::PunishmentRow>,
     /// The character's inventory, equipment and bag items and the items of its account's bank
     /// ([`BANK_CONTAINER`]), by container and slot (K101 start items in Phase 1). A stored [`WAITING_PROCESS_ITEM_FLAG`] is cleared to 0 at this load and logged at
     /// `warn` (K59).
@@ -334,8 +352,8 @@ pub struct CharacterSnapshot {
     /// `game.character_profession` row of the character in the save's transaction (experience and
     /// cooldown together, K207 (5)); `None` leaves the rows as they are.
     pub professions: Option<Vec<CharacterProfession>>,
-    /// The progression to store (Phase 3 Task 27): `Some` writes the base stats, the free stat and
-    /// skill points and the loyalty in the save's transaction (G-P3-94); `None` leaves them as they
+    /// The progression to store (Phase 3 Task 27): `Some` writes the base stats and the free stat and
+    /// skill points in the save's transaction; `None` leaves them as they
     /// are. Its awake level is never written (the awakening's transaction is the only writer, Phase 4
     /// Task 27 review C1): [`Self::experience`] is written only where the stored awake level is still
     /// this one, so a save built before an awakening never writes the old counter over it. In the same way the
@@ -371,6 +389,10 @@ pub struct CharacterSnapshot {
     /// The auto-loot filter to store (Phase 4 Task 35): `Some` once the player set one in this entry,
     /// and then in every later save of it; `None` leaves the row as it is.
     pub auto_loot: Option<super::auto_loot::CharacterAutoLoot>,
+    /// The battle points and action points earned or lost in memory that no save and no payment took yet
+    /// (Phase 6 Task 12): added to the stored values, like [`Self::item_decrements`], so a donation or a
+    /// refund written meanwhile stays. What a quest owes is not in it: the quest part pays that.
+    pub points: Option<super::points::PointDelta>,
     /// The quest part (Phase 5 Task 8, [`super::quest`]): every accepted quest that changed and every
     /// owed value that was given, since the last save whose [`SaveReport`] came back.
     pub quests: super::quest::QuestSave,
@@ -395,7 +417,8 @@ pub struct ItemRuneFlags {
 }
 
 /// The progression values of a character a save writes (Phase 3 Task 27): what experience,
-/// level-ups, point requests, resets and PvP loyalty change in the world.
+/// level-ups, point requests and resets change in the world. The battle points are not in it: they are
+/// written as a difference ([`CharacterSnapshot::points`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CharacterProgress {
     pub strength: i32,
@@ -412,10 +435,6 @@ pub struct CharacterProgress {
     /// The class memory held when the save was built: not written, it guards the stats and the points
     /// ([`CharacterSnapshot::progress`]).
     pub class: i32,
-    /// `None` leaves the stored battle points: a purchase of them waits for its commit, or its outcome
-    /// is not known (Phase 4 Task 34).
-    pub loyalty: Option<i64>,
-    pub loyalty_monthly: i64,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -595,6 +614,14 @@ pub trait CharacterRepo: Send + Sync {
         id: CharacterId,
     ) -> impl Future<Output = Result<Option<CharacterEntry>, DbError>> + Send;
 
+    /// The punishments of `account` and, with a `character`, of that character (Phase 6 Task 19), ended ones
+    /// included: read at a login, a selection and after a GM's change.
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<super::moderation::PunishmentRow>, DbError>> + Send;
+
     /// Writes `snapshot` in one transaction; what it wrote of the quests.
     fn save_snapshot(
         &self,
@@ -612,7 +639,9 @@ pub trait CharacterRepo: Send + Sync {
     }
 
     /// A GM's change of the identity of characters (Phase 3 Task 32, K163,
-    /// [`super::identity`]): one transaction; the identities written, in character order.
+    /// [`super::identity`]): one transaction; the identities written, in character order. A nation change ends
+    /// the clan memberships of the account's characters (each identity names the clan it left) and is refused
+    /// while one of them leads a clan (K306 (4)).
     fn change_identity(
         &self,
         change: &super::identity::IdentityChange,
@@ -686,6 +715,7 @@ struct RawCharacter {
     skill_points: Vec<i32>,
     awake_level: i32,
     action_points: i32,
+    action_points_reset_day: Option<String>,
     gold: i64,
     loyalty: i64,
     loyalty_monthly: i64,
@@ -745,6 +775,11 @@ impl TryFrom<RawCharacter> for CharacterRow {
             skill_points,
             awake_level: r.awake_level,
             action_points: r.action_points,
+            action_points_reset_day: r
+                .action_points_reset_day
+                .map(|day| day.parse())
+                .transpose()
+                .map_err(|_| DbError::StoredValue("action_points_reset_day"))?,
             gold: r.gold,
             loyalty: r.loyalty,
             loyalty_monthly: r.loyalty_monthly,
@@ -793,7 +828,9 @@ async fn fetch_by_account(pool: &PgPool, account: i64) -> Result<Vec<CharacterRo
                ARRAY[skill_point0, skill_point1, skill_point2, skill_point3, skill_point4,
                      skill_point5, skill_point6, skill_point7, skill_point8, skill_point9,
                      skill_point10] AS "skill_points!",
-               awake_level, action_points, gold, loyalty, loyalty_monthly, verify_rank,
+               awake_level, action_points,
+               action_points_reset_day::text AS action_points_reset_day,
+               gold, loyalty, loyalty_monthly, verify_rank,
                zone_id, channel, resurrection_gate_name, position_x, position_y, position_z, rotation_yaw,
                skin_color_index, eye_index, hair_index, hair_color, eye_color, lip_edge_color,
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
@@ -822,7 +859,9 @@ async fn fetch_by_id<'e>(
                ARRAY[skill_point0, skill_point1, skill_point2, skill_point3, skill_point4,
                      skill_point5, skill_point6, skill_point7, skill_point8, skill_point9,
                      skill_point10] AS "skill_points!",
-               awake_level, action_points, gold, loyalty, loyalty_monthly, verify_rank,
+               awake_level, action_points,
+               action_points_reset_day::text AS action_points_reset_day,
+               gold, loyalty, loyalty_monthly, verify_rank,
                zone_id, channel, resurrection_gate_name, position_x, position_y, position_z, rotation_yaw,
                skin_color_index, eye_index, hair_index, hair_color, eye_color, lip_edge_color,
                lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,
@@ -1022,7 +1061,8 @@ impl TryFrom<RawItem> for CharacterItem {
     }
 }
 
-/// The items of a character (inventory, equipment, bags) on the caller's transaction: a stored
+/// The items of a character (inventory, equipment, bags; never what lies on sale or in the My Orders box,
+/// [`SERVER_CONTAINERS_FROM`]) on the caller's transaction: a stored
 /// [`WAITING_PROCESS_ITEM_FLAG`] is cleared first (K59), then the rows are read.
 async fn fetch_items(
     tx: &mut sqlx::PgConnection,
@@ -1033,11 +1073,12 @@ async fn fetch_items(
         r#"UPDATE game.item_instance i SET item_flag = 0
            FROM game.inventory_slot s
            WHERE s.item_serial = i.item_serial AND (s.character_id = $1 OR s.account_id = $3)
-             AND i.item_flag = $2
+             AND s.container < $4 AND i.item_flag = $2
            RETURNING i.item_serial, i.item_id"#,
         character,
         WAITING_PROCESS_ITEM_FLAG,
         account,
+        SERVER_CONTAINERS_FROM,
     )
     .fetch_all(&mut *tx)
     .await?;
@@ -1070,12 +1111,56 @@ async fn fetch_items(
                (extract(epoch FROM i.rune4_expires_at) * 1000000)::bigint AS rune4_expires_micros
            FROM game.inventory_slot s
            JOIN game.item_instance i ON i.item_serial = s.item_serial
-           WHERE s.character_id = $1 OR s.account_id = $2
+           WHERE (s.character_id = $1 OR s.account_id = $2) AND s.container < $3
            ORDER BY s.container, s.slot_number"#,
         character,
-        account
+        account,
+        SERVER_CONTAINERS_FROM,
     )
     .fetch_all(&mut *tx)
+    .await?;
+    rows.into_iter().map(CharacterItem::try_from).collect()
+}
+
+/// The items in the server's own containers ([`SERVER_CONTAINERS_FROM`]), by serial: all of them, those of
+/// the character `owner`, or the one with `serial`. The market reads them with its listings and claims
+/// (Phase 6 Task 3).
+pub(super) async fn fetch_server_items(
+    conn: &mut sqlx::PgConnection,
+    owner: Option<i64>,
+    serial: Option<i64>,
+    of_clans: bool,
+) -> Result<Vec<CharacterItem>, DbError> {
+    let rows = sqlx::query_as!(
+        RawItem,
+        r#"SELECT i.item_serial, i.item_id, s.container, s.slot_number, i.amount, i.duration,
+               i.remaining_rental_time,
+               (extract(epoch FROM i.expires_at) * 1000000)::bigint AS expires_micros,
+               i.item_flag, i.is_test_shop_item,
+               i.is_rune1_slot_empty, i.is_rune1_slot_open, i.rune1_type, i.rune1_value,
+               i.rune1_limited_slot, i.rune1_flag,
+               (extract(epoch FROM i.rune1_expires_at) * 1000000)::bigint AS rune1_expires_micros,
+               i.is_rune2_slot_empty, i.is_rune2_slot_open, i.rune2_type, i.rune2_value,
+               i.rune2_limited_slot, i.rune2_flag,
+               (extract(epoch FROM i.rune2_expires_at) * 1000000)::bigint AS rune2_expires_micros,
+               i.is_rune3_slot_empty, i.is_rune3_slot_open, i.rune3_type, i.rune3_value,
+               i.rune3_limited_slot, i.rune3_flag,
+               (extract(epoch FROM i.rune3_expires_at) * 1000000)::bigint AS rune3_expires_micros,
+               i.is_rune4_slot_empty, i.is_rune4_slot_open, i.rune4_type, i.rune4_value,
+               i.rune4_limited_slot, i.rune4_flag,
+               (extract(epoch FROM i.rune4_expires_at) * 1000000)::bigint AS rune4_expires_micros
+           FROM game.inventory_slot s
+           JOIN game.item_instance i ON i.item_serial = s.item_serial
+           WHERE s.container >= $1 AND ($2::int8 IS NULL OR s.character_id = $2)
+             AND ($3::int8 IS NULL OR s.item_serial = $3)
+             AND (s.clan_id IS NOT NULL) = $4::bool
+           ORDER BY i.item_serial"#,
+        SERVER_CONTAINERS_FROM,
+        owner,
+        serial,
+        of_clans,
+    )
+    .fetch_all(conn)
     .await?;
     rows.into_iter().map(CharacterItem::try_from).collect()
 }
@@ -1411,6 +1496,7 @@ impl CharacterRepo for PgCharacterRepo {
                 .transpose()
                 .map_err(|_| DbError::StoredValue("seal_password_hash"))?;
             let premiums = super::premium::fetch(&mut tx, row.account.0).await?;
+            let punishments = super::moderation::fetch(&mut tx, row.account, Some(id)).await?;
             let items = fetch_items(&mut tx, id.0, row.account.0).await?;
             let shortcuts = sqlx::query_as!(
                 CharacterShortcut,
@@ -1434,6 +1520,7 @@ impl CharacterRepo for PgCharacterRepo {
                 bank_money: account.bank_money,
                 seal_password,
                 premiums,
+                punishments,
                 items,
                 shortcuts,
                 saved_skills,
@@ -1446,6 +1533,18 @@ impl CharacterRepo for PgCharacterRepo {
                 unlocked_skills,
                 next_wheel_spin,
             }))
+        }
+    }
+
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<super::moderation::PunishmentRow>, DbError>> + Send {
+        let pool = self.pool.clone();
+        async move {
+            let mut conn = pool.acquire().await?;
+            super::moderation::fetch(&mut conn, account, character).await
         }
     }
 
@@ -1484,9 +1583,7 @@ impl CharacterRepo for PgCharacterRepo {
                        eye_color = $17, lip_edge_color = $18, lip_center_color = $19,
                        eye_shadow_color = $20, eyelash_color = $21, head_tattoo_image_index = $22,
                        tattoo_color = $23, mask_scalar = $24, fade_distance = $25, morph_array = $26,
-                       channel = $27,
-                       loyalty = COALESCE($29, loyalty),
-                       loyalty_monthly = COALESCE($30, loyalty_monthly)
+                       channel = $27
                    WHERE character_id = $1 AND deleted_at IS NULL"#,
                 s.id.0,
                 s.zone_id,
@@ -1516,8 +1613,6 @@ impl CharacterRepo for PgCharacterRepo {
                 &a.morph_array[..],
                 channel,
                 s.progress.map(|p| p.awake_level),
-                s.progress.and_then(|p| p.loyalty),
-                s.progress.map(|p| p.loyalty_monthly),
             )
             .execute(&mut *tx)
             .await?;
@@ -1561,6 +1656,9 @@ impl CharacterRepo for PgCharacterRepo {
                 .await?;
                 keeps_class = written.rows_affected() > 0;
             }
+            if let Some(points) = &s.points {
+                super::points::save(&mut tx, s.id, points).await?;
+            }
             if let Some(shortcuts) = s.shortcuts.as_ref().filter(|_| keeps_class) {
                 replace_shortcuts(&mut tx, s.id.0, shortcuts).await?;
             }
@@ -1587,10 +1685,12 @@ impl CharacterRepo for PgCharacterRepo {
                        FROM unnest($2::int8[], $3::int4[]) AS d(serial, duration)
                        WHERE i.item_serial = d.serial
                          AND EXISTS (SELECT 1 FROM game.inventory_slot AS s
-                                     WHERE s.item_serial = d.serial AND s.character_id = $1)"#,
+                                     WHERE s.item_serial = d.serial AND s.character_id = $1
+                                       AND s.container < $4)"#,
                     s.id.0,
                     &serials[..],
                     &durations[..],
+                    SERVER_CONTAINERS_FROM,
                 )
                 .execute(&mut *tx)
                 .await?;
@@ -1641,7 +1741,7 @@ impl CharacterRepo for PgCharacterRepo {
     ) -> impl Future<
         Output = Result<Vec<super::identity::CharacterIdentity>, super::identity::IdentityError>,
     > + Send {
-        super::identity::change_pg(&self.pool, change)
+        super::identity::change_pg(&self.pool, change, self.now())
     }
 
     fn world_route(
@@ -1703,13 +1803,15 @@ async fn set_rune_flags(
                 AS d(serial, first, second, third, fourth)
            WHERE i.item_serial = d.serial
              AND EXISTS (SELECT 1 FROM game.inventory_slot AS s
-                         WHERE s.item_serial = d.serial AND s.character_id = $1)"#,
+                         WHERE s.item_serial = d.serial AND s.character_id = $1
+                           AND s.container < $7)"#,
         character,
         &serials[..],
         &first[..],
         &second[..],
         &third[..],
         &fourth[..],
+        SERVER_CONTAINERS_FROM,
     )
     .execute(&mut *tx)
     .await?;

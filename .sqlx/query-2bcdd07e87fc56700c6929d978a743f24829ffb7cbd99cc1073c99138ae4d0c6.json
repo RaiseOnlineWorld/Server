@@ -1,0 +1,143 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT market_claim_id, character_id, reason, item_serial, gold, tax, market_listing_id,\n                  sold_item_id, sold_amount, partner_name,\n                  (extract(epoch FROM created_at) * 1000000)::bigint AS \"created_us!\"\n           FROM game.market_claim WHERE $1::int8 IS NULL OR character_id = $1\n           ORDER BY market_claim_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "market_claim_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "market_claim_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reason",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "item_serial"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tax",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "tax"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "market_listing_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "market_listing_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sold_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "sold_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "sold_amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "sold_amount"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "partner_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "partner_name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "2bcdd07e87fc56700c6929d978a743f24829ffb7cbd99cc1073c99138ae4d0c6"
+}

@@ -3,6 +3,7 @@
 
 use super::{SessionError, Stage, UdpSession, ZoneNet, params, pawn, pc};
 use crate::options::{OptionCall, OptionRpc};
+use crate::progression::PawnTarget;
 use ro_net_ue::Bits;
 use ro_protocol::DecodeError;
 use ro_protocol::enums::LocamatifEnum;
@@ -73,6 +74,10 @@ impl UdpSession {
             match call {
                 OptionCall::AutoLoot(p) => self.write_controller_call(&p, zone)?,
                 OptionCall::WalkStyle(on, p) => self.write_progression_on(on, &p, zone)?,
+                OptionCall::SystemLine(p) => self.write_social_call(&p, zone)?,
+                OptionCall::Forbidden(p) => {
+                    self.write_progression_on(PawnTarget::Own, p.as_ref(), zone)?;
+                }
             }
         }
         Ok(())

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan\n         SET disbanded_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n         WHERE clan_id = $1 AND leader_character_id = $2 AND disbanded_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "97e39c4dc9bd0ec4dfccc053b63f987f49635b9c0adf6db3ba905314e3b117c2"
+}

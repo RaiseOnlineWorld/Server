@@ -13,9 +13,14 @@
 //! | 26 | swap places with the target (`Swap`; KO's 26 is a blink) | each to the other's position |
 //! | 30 | step back (`Stepback`; KO's 30 is a rush) | the row's distance against the facing |
 //!
-//! Refused until Phase 6 ([`Unbuilt::PartyWarp`]): 12 (bring a member), 15 (jump to a nearby member),
-//! 35 (bring the party) and the party morals of 1 (`Recall`), 25 (the Warrior's `Blink`) and 26 (the
-//! Rogue's `Swap`); 59 (an event jump) waits for its event. **Taken from HDKO** (`ME:6938-7120`): a dead
+//! **The party warps** (Phase 6 Task 7b, K281 (2); [`super::party`]): 12 `Teleport` brings the member it
+//! names to the caster ("from any distance": of this instance); 15 and the party moral of 25 (`Blink`,
+//! "Teleports to a nearby party member") take the caster to a member within the row's `Radius` in metres
+//! (25 or 35, `guessed`); the party moral of 26 (`Swap`) swaps with such a member; the party moral of 1
+//! (`Recall`, "Summon all party members from any distance to the gate you've chosen") sends every other
+//! member of this instance to the caster's resurrection point (each by its own town return, whose windows
+//! it judges for itself; the caster stays, `guessed`); 35 (the `Summoning Scroll`) brings every other
+//! member to the caster. 59 (an event jump) waits for its event. **Taken from HDKO** (`ME:6938-7120`): a dead
 //! target is not warped, and a destination from the client is bounded (`ME:4196-4204`, `ME:7503`).
 //! A player's forward or backward destination lies on the layer nearest its feet there, within the
 //! warp's distance of them, else the warp is refused before anything is charged (K306,
@@ -43,9 +48,9 @@ use crate::unit::{Life, UnitRef};
 
 /// `warp_type` 1: to the resurrection point.
 pub const WARP_RESURRECTION_POINT: i32 = 1;
-/// `warp_type` 12: bring a party member (Phase 6).
+/// `warp_type` 12: bring a party member.
 pub const WARP_BRING_MEMBER: i32 = 12;
-/// `warp_type` 15: jump to a nearby party member (Phase 6).
+/// `warp_type` 15: jump to a nearby party member.
 pub const WARP_TO_NEAR_MEMBER: i32 = 15;
 /// `warp_type` 20: forward.
 pub const WARP_FORWARD: i32 = 20;
@@ -55,7 +60,7 @@ pub const WARP_TO_FRIEND: i32 = 25;
 pub const WARP_SWAP: i32 = 26;
 /// `warp_type` 30: step back.
 pub const WARP_STEP_BACK: i32 = 30;
-/// `warp_type` 35: bring the whole party (Phase 6).
+/// `warp_type` 35: bring the whole party.
 pub const WARP_BRING_PARTY: i32 = 35;
 /// `warp_type` 59: an event jump.
 pub const WARP_EVENT_JUMP: i32 = 59;
@@ -66,6 +71,16 @@ const CM_PER_M: f32 = 100.0;
 /// A warp this server executes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Warp {
+    /// 12: the member comes to the caster (`Teleport`).
+    BringMember,
+    /// 15, and 25 with a party moral: to a member nearby (`Blink`).
+    ToMember,
+    /// 26 with a party moral: swap with a member nearby (`Swap`).
+    SwapMember,
+    /// 1 with a party moral: every other member to the caster's resurrection point (`Recall`).
+    RecallParty,
+    /// 35: every other member to the caster (`Summoning Scroll`).
+    BringParty,
     /// 1: to the resurrection point.
     ResurrectionPoint,
     /// 20: forward.
@@ -78,7 +93,7 @@ pub enum Warp {
     StepBack,
 }
 
-/// Whether `moral` names a party (Phase 6).
+/// Whether `moral` names a party.
 pub(super) fn is_party(moral: SkillMoral) -> bool {
     matches!(moral, SkillMoral::MoralParty | SkillMoral::MoralPartyAll)
 }
@@ -90,11 +105,13 @@ impl Warp {
     /// Why the row is not executed.
     pub fn of(row: &MagicType8, moral: SkillMoral) -> Result<Self, Unbuilt> {
         match row.warp_type {
-            WARP_BRING_MEMBER | WARP_TO_NEAR_MEMBER | WARP_BRING_PARTY => Err(Unbuilt::PartyWarp),
+            WARP_BRING_MEMBER => Ok(Self::BringMember),
+            WARP_TO_NEAR_MEMBER => Ok(Self::ToMember),
+            WARP_BRING_PARTY => Ok(Self::BringParty),
             WARP_EVENT_JUMP => Err(Unbuilt::EventWarp),
-            WARP_RESURRECTION_POINT | WARP_TO_FRIEND | WARP_SWAP if is_party(moral) => {
-                Err(Unbuilt::PartyWarp)
-            }
+            WARP_RESURRECTION_POINT if is_party(moral) => Ok(Self::RecallParty),
+            WARP_TO_FRIEND if is_party(moral) => Ok(Self::ToMember),
+            WARP_SWAP if is_party(moral) => Ok(Self::SwapMember),
             WARP_RESURRECTION_POINT => Ok(Self::ResurrectionPoint),
             WARP_FORWARD => Ok(Self::Forward),
             WARP_TO_FRIEND => Ok(Self::ToFriend),
@@ -106,11 +123,18 @@ impl Warp {
 
     /// Whether the warp takes its caster away from where it stands: what a level with
     /// `isTeleportSkill` off forbids (Phase 5 Task 5c). A blink, a step back and a swap stay within a
-    /// fight and are allowed (guessed: the setting's name is all that is known).
+    /// fight and are allowed (guessed: the setting's name is all that is known). The party warps (Phase 6
+    /// Task 7b) are judged as their single kinds: to a member as to a friend, a swap with a member as a
+    /// swap; a member brought, `Recall` and the `Summoning Scroll` move a player from elsewhere (guessed).
     fn leaves_the_place(self) -> bool {
         match self {
-            Self::ResurrectionPoint | Self::ToFriend => true,
-            Self::Forward | Self::Swap | Self::StepBack => false,
+            Self::ResurrectionPoint
+            | Self::ToFriend
+            | Self::ToMember
+            | Self::BringMember
+            | Self::RecallParty
+            | Self::BringParty => true,
+            Self::Forward | Self::Swap | Self::StepBack | Self::SwapMember => false,
         }
     }
 }
@@ -167,7 +191,9 @@ pub(super) fn place(
             player,
             at: feet + Vec3::Z * view.half_height_cm(unit),
         }],
-        UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => Vec::new(),
+        UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+            Vec::new()
+        }
     }
 }
 
@@ -240,7 +266,7 @@ pub(super) fn step_end(
 }
 
 /// The distance of `row` in cm; `None` when it is not positive.
-fn distance_cm(row: &MagicType8) -> Option<f32> {
+pub(super) fn distance_cm(row: &MagicType8) -> Option<f32> {
     // A stored distance is far below 2^24: exact in f32.
     #[expect(
         clippy::cast_precision_loss,
@@ -278,17 +304,56 @@ pub fn effects(
             let to = step_end(view, caster, warp, row, plan.point)?;
             Ok(place(view, caster.who, to, caster.who))
         }
-        Warp::ToFriend | Warp::Swap => {
+        Warp::ToFriend | Warp::Swap | Warp::ToMember | Warp::SwapMember => {
             let target = target.ok_or(EffectRefusal::TargetGone)?;
             let other = view.unit(target).ok_or(EffectRefusal::TargetGone)?;
             if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
                 return Err(EffectRefusal::TargetDead);
             }
+            // A member "nearby" (gate 10 judged it before the charge; the member may have moved since).
+            if matches!(warp, Warp::ToMember | Warp::SwapMember)
+                && distance_cm(row).is_some_and(|reach| from.distance(other.position) > reach)
+            {
+                return Err(EffectRefusal::NoDestination);
+            }
             let mut out = place(view, caster.who, other.position, target);
-            if warp == Warp::Swap {
+            if matches!(warp, Warp::Swap | Warp::SwapMember) {
                 out.extend(place(view, target, from, caster.who));
             }
             Ok(out)
+        }
+        Warp::BringMember => {
+            let target = target.ok_or(EffectRefusal::TargetGone)?;
+            let other = view.unit(target).ok_or(EffectRefusal::TargetGone)?;
+            if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
+                return Err(EffectRefusal::TargetDead);
+            }
+            Ok(place(view, target, from, caster.who))
+        }
+        Warp::RecallParty => {
+            let members = super::party::others(caster, None, view);
+            if members.is_empty() {
+                return Err(EffectRefusal::TargetGone);
+            }
+            let points = town_points(caster, view, inputs.now)?;
+            Ok(members
+                .into_iter()
+                .map(|unit| Effect::TownReturn {
+                    unit,
+                    points: points.clone(),
+                    at: inputs.now,
+                })
+                .collect())
+        }
+        Warp::BringParty => {
+            let members = super::party::others(caster, None, view);
+            if members.is_empty() {
+                return Err(EffectRefusal::TargetGone);
+            }
+            Ok(members
+                .into_iter()
+                .flat_map(|unit| place(view, unit, from, caster.who))
+                .collect())
         }
     }
 }

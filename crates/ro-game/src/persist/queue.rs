@@ -20,8 +20,9 @@
 //! The writer takes new jobs only between attempts, so the job being saved is never replaced
 //! under it.
 
-use super::{ItemTxnJob, JobKind, PersistJob, QuestJob, QuestJobFailure, TradeJob};
+use super::{ItemTxnJob, JobKind, PersistJob, QuestJob, QuestJobFailure, SocialJob, TradeJob};
 use crate::item::ItemTxnFailure;
+use crate::social::{PaymentOutcome, SocialCommitted, SocialRecord, SocialRefusal, Ticket};
 use crate::world::SaveCommitted;
 use ro_db::{CharacterSnapshot, ItemTxnRecord, QuestJobRecord, SaveReport};
 use ro_util::CharacterId;
@@ -105,6 +106,13 @@ pub(super) enum Work {
     Quest(QuestJobRecord),
     /// A fence of the character: nothing to write ([`PersistJob::Barrier`]).
     Barrier(CharacterId),
+    /// A payment to a social service ([`PersistJob::Social`]).
+    Social {
+        /// Who pays.
+        character: CharacterId,
+        /// Both sides.
+        record: SocialRecord,
+    },
     /// A trade, in the queue of its first character (module documentation).
     Trade {
         /// Its number among the trades of the queues.
@@ -121,6 +129,17 @@ pub(super) enum Work {
     },
 }
 
+/// What a committed job wrote, for the one who waits for it.
+#[derive(Debug)]
+pub(super) enum Written {
+    /// Nothing anybody has to be told.
+    Nothing,
+    /// A save, with the report of its quest part.
+    Save(SaveReport),
+    /// A payment to a social service: what it made.
+    Social(SocialCommitted),
+}
+
 /// Who waits for the outcome of a queued job.
 #[derive(Debug)]
 pub(super) enum Reply {
@@ -133,6 +152,8 @@ pub(super) enum Reply {
     Save(SaveDone),
     /// The instance of an item transaction.
     Items(ItemsDone),
+    /// The instance and the service of a payment; each hears the end by itself, a drop included.
+    Social(ItemsDone, Ticket),
     /// The instance of a quest job.
     Quest(QuestDone),
     /// The forwarder of a lost player's leave report ([`PersistJob::Barrier`]).
@@ -150,6 +171,7 @@ impl Queued {
     pub(super) fn kind(&self) -> JobKind {
         match (&self.work, &self.reply) {
             (Work::Items(_) | Work::Trade { .. } | Work::Follow { .. }, _) => JobKind::ItemTxn,
+            (Work::Social { .. }, _) => JobKind::Social,
             (Work::Quest(_), _) => JobKind::Quest,
             (Work::Barrier(_), _) => JobKind::Barrier,
             (Work::Save(_), Reply::Save(_)) => JobKind::FinalSave,
@@ -163,7 +185,7 @@ impl Queued {
             Work::Save(snapshot) => snapshot.id,
             Work::Items(record) => record.character,
             Work::Quest(record) => record.character,
-            Work::Barrier(character) => *character,
+            Work::Barrier(character) | Work::Social { character, .. } => *character,
             Work::Trade { record, .. } => record.sides[0].character,
             Work::Follow { character, .. } => *character,
         }
@@ -174,14 +196,25 @@ impl Queued {
         self.kind() == JobKind::Snapshot
     }
 
-    /// The job committed; a save wrote `report` of its quest part.
-    pub(super) fn report_committed(self, report: SaveReport) {
+    /// The job committed and wrote `written`.
+    pub(super) fn report_committed(self, written: Written) {
         match self.reply {
             Reply::None => {}
             Reply::Save(done) => done.report(SaveCommitted::Saved),
             Reply::Items(done) => done.report(Ok(())),
             Reply::Quest(done) => done.report(Ok(())),
+            // Without what was made only by a mistake of the writer: the ticket says "unknown".
+            Reply::Social(done, ticket) => {
+                done.report(Ok(()));
+                if let Written::Social(made) = written {
+                    ticket.end(PaymentOutcome::Committed(made));
+                }
+            }
             Reply::Committed(done) => {
+                let report = match written {
+                    Written::Save(report) => report,
+                    Written::Nothing | Written::Social(_) => SaveReport::default(),
+                };
                 let _ = done.send(report);
             }
             Reply::Barrier(done) => {
@@ -203,6 +236,10 @@ impl Queued {
             Reply::None | Reply::Committed(_) => {}
             Reply::Save(done) => done.report(SaveCommitted::Failed),
             Reply::Items(done) => done.report(Err(ItemTxnFailure::Database)),
+            Reply::Social(done, ticket) => {
+                done.report(Err(ItemTxnFailure::Database));
+                ticket.refuse(SocialRefusal::Database);
+            }
             Reply::Quest(done) => done.report(Err(QuestJobFailure::Database)),
             Reply::Barrier(done) => {
                 let _ = done.send(());
@@ -218,6 +255,10 @@ impl Queued {
             Reply::None | Reply::Committed(_) => {}
             Reply::Save(done) => done.report(SaveCommitted::Failed),
             Reply::Items(done) => done.report(Err(ItemTxnFailure::OutcomeUnknown)),
+            Reply::Social(done, ticket) => {
+                done.report(Err(ItemTxnFailure::OutcomeUnknown));
+                ticket.end(PaymentOutcome::Unknown);
+            }
             Reply::Quest(done) => done.report(Err(QuestJobFailure::Lost)),
             Reply::Barrier(done) => {
                 let _ = done.send(());
@@ -232,8 +273,21 @@ impl Queued {
             Reply::Barrier(done) => {
                 let _ = done.send(());
             }
-            // A save or a quest job is never refused this way; dropping the reply reports its failure.
-            Reply::None | Reply::Committed(_) | Reply::Save(_) | Reply::Quest(_) => {}
+            // A save or a quest job is never refused this way; dropping the reply reports its
+            // failure. A payment is refused with its own reason ([`Self::report_social_refused`]).
+            Reply::None
+            | Reply::Committed(_)
+            | Reply::Save(_)
+            | Reply::Quest(_)
+            | Reply::Social(..) => {}
+        }
+    }
+
+    /// The database refused a payment; nothing of it was written.
+    pub(super) fn report_social_refused(self, reason: SocialRefusal) {
+        if let Reply::Social(done, ticket) = self.reply {
+            done.report(Err(ItemTxnFailure::Conflict));
+            ticket.refuse(reason);
         }
     }
 }
@@ -260,6 +314,19 @@ impl From<PersistJob> for Queued {
                 work: Work::Items(Box::new(record)),
                 reply: Reply::Items(ItemsDone(Some(done))),
             },
+            PersistJob::Social(SocialJob {
+                character,
+                record,
+                done,
+                mut ticket,
+            }) => {
+                // The writer has it: from here on a drop no longer means that nothing was written.
+                ticket.sent();
+                Self {
+                    work: Work::Social { character, record },
+                    reply: Reply::Social(ItemsDone(Some(done)), ticket),
+                }
+            }
             PersistJob::Quest(QuestJob { record, done }) => Self {
                 work: Work::Quest(record),
                 reply: Reply::Quest(QuestDone(Some(done))),
@@ -283,12 +350,16 @@ impl From<PersistJob> for Queued {
     }
 }
 
-/// A snapshot the newer save `newer` replaces hands its item decrements on (K173 (1)): they are the
-/// uses kept in memory that the snapshot took from the player, so dropping them would lose them.
-/// Summed per stack and place, the older first: one decrement per stack, none written twice.
-fn hand_on_decrements(replaced: Queued, newer: &mut Queued) {
+/// A snapshot the newer save `newer` replaces hands on what it took from the player and only a save
+/// writes, or it would be lost: the item decrements (K173 (1)), summed per stack and place, the older
+/// first, one decrement per stack and none written twice; and the points earned (Phase 6 Task 12).
+fn hand_on_differences(replaced: Queued, newer: &mut Queued) {
     let (Work::Save(replaced), Work::Save(newer)) = (replaced.work, &mut newer.work) else {
         return;
+    };
+    newer.points = match (replaced.points, newer.points) {
+        (Some(older), Some(newer)) => Some(older.then(newer)),
+        (older, newer) => newer.or(older),
     };
     if replaced.item_decrements.is_empty() {
         return;
@@ -352,7 +423,7 @@ impl Queues {
     /// Queues `job` behind the jobs of its character, coalescing as the module documentation says.
     pub(super) fn push(&mut self, job: PersistJob) -> Pushed {
         if let PersistJob::Trade(trade) = job {
-            self.push_trade(*trade);
+            self.push_trade(trade);
             return Pushed::Appended;
         }
         let mut job = Queued::from(job);
@@ -375,7 +446,7 @@ impl Queues {
                 pushed = Pushed::Coalesced;
             }
             if let Some(replaced) = queue.jobs.pop_back() {
-                hand_on_decrements(replaced, &mut job);
+                hand_on_differences(replaced, &mut job);
             }
             self.len = self.len.saturating_sub(1);
         }
@@ -423,9 +494,9 @@ impl Queues {
     }
 
     /// The head job of `id` is a save whose commit failed, so it may have committed (K173 (1)): its
-    /// item decrements are dropped, so its retry does not take the pieces twice. Whether it had
-    /// any.
-    pub(super) fn strip_head_decrements(&mut self, id: CharacterId) -> bool {
+    /// item decrements and its points are dropped, so its retry does not write them twice. Whether it
+    /// had any.
+    pub(super) fn strip_head_differences(&mut self, id: CharacterId) -> bool {
         let Some(Queued {
             work: Work::Save(snapshot),
             ..
@@ -436,8 +507,9 @@ impl Queues {
         else {
             return false;
         };
-        let had = !snapshot.item_decrements.is_empty();
+        let had = !snapshot.item_decrements.is_empty() || snapshot.points.is_some();
         snapshot.item_decrements.clear();
+        snapshot.points = None;
         had
     }
 

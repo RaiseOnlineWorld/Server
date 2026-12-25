@@ -50,6 +50,7 @@ mod flow;
 mod helper;
 mod magic;
 mod one_reward;
+mod party;
 mod pet;
 mod pickups;
 mod ports;

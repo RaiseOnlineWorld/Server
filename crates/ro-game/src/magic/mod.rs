@@ -32,6 +32,7 @@ pub mod flow;
 pub mod gates;
 pub mod landing;
 pub mod monster;
+pub mod party;
 pub mod passive;
 pub mod potion;
 pub mod reach;

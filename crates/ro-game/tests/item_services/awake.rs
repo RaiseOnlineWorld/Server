@@ -12,7 +12,7 @@ use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_util::{Exp, Gold, ItemId};
 
-use crate::{PURSE, Services, flagged, held, inv, rows, services};
+use crate::{PURSE, Services, flagged, held, inv, rows_and_points, services};
 
 /// Test item: the skill book the levels ask for.
 pub const SKILL_BOOK: ItemId = ItemId(389_044_000);
@@ -117,14 +117,18 @@ async fn an_awakening_pays_its_row_in_one_exchange_and_raises_the_level() {
             action_points: POINTS_COST,
         })
     );
+    let (rows, points) = rows_and_points(&record);
     assert_eq!(
-        rows(&record),
+        rows,
         (
             vec![(SKILL_BOOK.0, -2, REMOVAL), (SKILL_BOOK.0, -1, REMOVAL)],
             vec![(-GOLD_COST, FEE)]
         ),
         "the first stacks in slot order"
     );
+    // Phase 6 Task 18 (audit A-1): the action points it takes are an economy log row of kind 4, with the
+    // fee's reason.
+    assert_eq!(points, [(-i64::from(POINTS_COST), FEE)]);
     let player = s.player();
     assert_eq!(player.awake_level, 1);
     assert_eq!(
@@ -143,6 +147,54 @@ async fn an_awakening_pays_its_row_in_one_exchange_and_raises_the_level() {
     );
     assert_eq!(s.told(mark).1, 1, "the gold record");
     assert!(matches!(&s.lines().await[..], [(_, true)]));
+}
+
+/// G-P4-96 (P4-C14): a committed awakening that took action points tells the client its new number after
+/// the level records (`guessed` order); a refused one, and one whose row asks no points, tell nothing.
+#[tokio::test]
+async fn a_paid_awakening_tells_the_new_action_points() {
+    let mut s = ready().await;
+    let mark = s.mark();
+    s.controller_rpc(&pc::ServerUpgradeAwakeLevelParams {});
+    s.answer(Ok(()));
+    assert_eq!(
+        s.pawn_calls::<pawn::SendClientActionPointsChangeParams>(mark),
+        [pawn::SendClientActionPointsChangeParams {
+            newi_action_points: Some(300 - POINTS_COST),
+        }]
+    );
+    // A refused exchange: the points stay and nothing is told.
+    let mut s = ready().await;
+    let mark = s.mark();
+    s.controller_rpc(&pc::ServerUpgradeAwakeLevelParams {});
+    s.answer(Err(ItemTxnFailure::Conflict));
+    assert_eq!(s.player().action_points, 300);
+    assert!(
+        s.pawn_calls::<pawn::SendClientActionPointsChangeParams>(mark)
+            .is_empty()
+    );
+    // A refused check (the points one short): no exchange, nothing told.
+    let mut s = ready().await;
+    s.player_mut().action_points = POINTS_COST - 1;
+    let mark = s.mark();
+    s.controller_rpc(&pc::ServerUpgradeAwakeLevelParams {});
+    s.no_job();
+    assert!(
+        s.pawn_calls::<pawn::SendClientActionPointsChangeParams>(mark)
+            .is_empty()
+    );
+    // Awake level 2 asks no points: the awakening is served and tells none.
+    let mut s = ready().await;
+    s.player_mut().awake_level = 1;
+    s.player_mut().exp = Exp(AWAKE_1_MAXIMUM);
+    let mark = s.mark();
+    s.controller_rpc(&pc::ServerUpgradeAwakeLevelParams {});
+    s.answer(Ok(()));
+    assert_eq!(s.player().awake_level, 2, "vacuum guard: it was served");
+    assert!(
+        s.pawn_calls::<pawn::SendClientActionPointsChangeParams>(mark)
+            .is_empty()
+    );
 }
 
 #[tokio::test]
@@ -217,7 +269,7 @@ async fn a_protected_stack_is_passed_over() {
     s.set_items(&[(inv(0), sealed), (inv(1), books(2, 3))]);
     s.controller_rpc(&pc::ServerUpgradeAwakeLevelParams {});
     let record = s.answer(Ok(()));
-    assert_eq!(rows(&record).0, [(SKILL_BOOK.0, -3, REMOVAL)]);
+    assert_eq!(rows_and_points(&record).0.0, [(SKILL_BOOK.0, -3, REMOVAL)]);
     assert_eq!(s.items(), [(inv(0), sealed)]);
     assert_eq!(s.player().awake_level, 1);
 }

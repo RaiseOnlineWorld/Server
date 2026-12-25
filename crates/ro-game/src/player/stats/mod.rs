@@ -27,6 +27,7 @@
 
 pub(crate) mod arith;
 mod awake;
+pub(crate) mod clan;
 mod defence;
 mod gear;
 mod items;
@@ -38,9 +39,10 @@ mod titles;
 mod usable;
 mod vitals;
 
+pub use clan::{ClanBonuses, RunningBonus};
 pub use gear::{GearBonuses, MAGIC_SLOTS, RuneBonuses, SetBonuses, SlotBonus};
 pub use items::{LEFT_HAND, RIGHT_HAND};
-pub use terms::{ClanBonuses, DebuffBlock, NO_RANK, NO_TITLE, RecalcInput, RecalcTerms, WornItem};
+pub use terms::{DebuffBlock, NO_RANK, NO_TITLE, RecalcInput, RecalcTerms, WornItem};
 pub use titles::title_bonuses;
 pub use usable::{Requirement, SHIELD_KIND, Wearer, is_shield, race_fits, usable, usable_refusal};
 

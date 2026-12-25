@@ -242,6 +242,13 @@ value = "The character's zone is not available."
 source = "our text (user decision 2026-12-09): no official refusal of a selection was recorded"
 status = "guessed"
 
+# Refusal of /login for a banned account and of /select-character for a banned account or character.
+[[fact]]
+key = "http.refusal.punished"
+value = "This account or character is banned."
+source = "our text (Phase 6 Task 19): the client shows what the server sends; no official refusal of a banned account was recorded"
+status = "guessed"
+
 # Refusal of /select-character: every channel of the character's zone is full.
 [[fact]]
 key = "http.refusal.zone_full"

@@ -45,6 +45,8 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
 
+#[path = "item_txn/aimed.rs"]
+mod aimed;
 #[path = "item_txn/become_item.rs"]
 mod become_item;
 #[path = "item_txn/fix_round_1.rs"]

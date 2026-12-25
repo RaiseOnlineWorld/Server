@@ -132,6 +132,9 @@ impl TxnNotice {
             | Self::Quest(_)
             | Self::Gathered(_)
             | Self::Changed
+            | Self::Payment { .. }
+            | Self::StallBought { .. }
+            | Self::StallSold { .. }
             | Self::Give { .. }
             | Self::Rob
             | Self::Clear
@@ -145,7 +148,8 @@ impl TxnNotice {
             | Self::Bank(_)
             | Self::Expired { .. }
             | Self::Registered(_)
-            | Self::Looted { .. } => {}
+            | Self::Looted { .. }
+            | Self::PartyGold { .. } => {}
         }
         Ok(out)
     }

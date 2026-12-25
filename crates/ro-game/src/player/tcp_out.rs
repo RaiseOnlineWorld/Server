@@ -75,8 +75,8 @@ const DEATH_MATCH_PRESET_EVENT_ID: i32 = fact_i32(facts::TCP_ZONE_INFO_DEATH_MAT
 const DEATH_MATCH_CLASS_RESTRICTION: i32 =
     fact_i32(facts::TCP_ZONE_INFO_DEATH_MATCH_CLASS_RESTRICTION);
 const ANIM_BREAK_PERCENT: u8 = fact_u8(facts::TCP_ZONE_INFO_ANIM_BREAK_MIN_MONTAGE_PERCENT);
-const CLAN_GRADE_NONE: u8 = fact_u8(facts::TCP_PLAYER_CLAN_GRADE_NONE);
-pub(super) const CAPE_SKIN_NONE: u8 = fact_u8(facts::TCP_PLAYER_CAPE_SKIN_NONE);
+pub(crate) const CLAN_GRADE_NONE: u8 = fact_u8(facts::TCP_PLAYER_CLAN_GRADE_NONE);
+pub(crate) const CAPE_SKIN_NONE: u8 = fact_u8(facts::TCP_PLAYER_CAPE_SKIN_NONE);
 pub(crate) const PREMIUM_TYPE_NONE: u8 = fact_u8(facts::TCP_PLAYER_PREMIUM_TYPE_NONE);
 pub(crate) const PREMIUM_TIME_NONE: i32 = fact_i32(facts::TCP_PLAYER_PREMIUM_TIME_NONE);
 /// Event team of a player outside team events (`tcp.player.team_none`).
@@ -229,6 +229,8 @@ const FRAMING_RUNE_FAILURE: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE);
 const FRAMING_RUNE_SUCCESS: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS);
+const FRAMING_MERCHANT_STATE: Framing =
+    Framing::from_fact(constants::TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE);
 
 /// The catalog frame kind (K94 P3) of a message the player writes; `None` for any other message.
 pub fn framing(msg: &TcpMessage) -> Option<Framing> {
@@ -262,6 +264,7 @@ pub fn framing(msg: &TcpMessage) -> Option<Framing> {
         TcpMessage::ChatItemLink(_) => Some(FRAMING_CHAT_ITEM_LINK),
         TcpMessage::RuneSocketResultFailure(_) => Some(FRAMING_RUNE_FAILURE),
         TcpMessage::RuneSocketResultSuccess(_) => Some(FRAMING_RUNE_SUCCESS),
+        TcpMessage::ActorMerchantStateUpdate(_) => Some(FRAMING_MERCHANT_STATE),
         _ => None,
     }
 }

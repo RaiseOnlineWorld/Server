@@ -278,7 +278,7 @@ fn element_label(ty: &RepTy) -> &'static str {
         RepTy::FString => "StrProperty",
         RepTy::FName => "NameProperty",
         RepTy::Object => "ObjectProperty",
-        RepTy::FTextEmpty | RepTy::FTextSource => "TextProperty",
+        RepTy::FTextSource => "TextProperty",
         RepTy::SoftObjectPath => "SoftObjectProperty",
         RepTy::Struct(_)
         | RepTy::Vector

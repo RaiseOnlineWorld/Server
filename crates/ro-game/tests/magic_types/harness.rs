@@ -190,6 +190,37 @@ impl Types {
         id
     }
 
+    /// World tells the instance that `members` are one party (77), the first its leader (Phase 6 Task 7b);
+    /// the instance knows it after one tick.
+    pub fn party(&mut self, members: &[PlayerId]) {
+        use ro_game::party::{
+            PartyCause, PartyId, PartyInput, PartyMember, PartyUpdate, PartyView,
+        };
+        let members: Vec<PartyMember> = members
+            .iter()
+            .map(|id| PartyMember::of(self.player(*id)).unwrap())
+            .collect();
+        let who = members.last().unwrap().character;
+        let view = PartyView {
+            id: PartyId(77),
+            leader: members[0].character,
+            members,
+            version: 1,
+        };
+        let update = PartyUpdate::Changed {
+            view,
+            cause: PartyCause::Joined,
+            who,
+        };
+        self.w
+            .inbound
+            .try_send(ro_game::instance::InstanceInput::Party(PartyInput::Update(
+                update,
+            )))
+            .unwrap();
+        self.w.step();
+    }
+
     /// A player `c` of El Morad (the other nation) at `east_cm` east of the monster.
     pub fn enemy(&mut self, c: i64, east_cm: f32) -> PlayerId {
         let id = self.friend(c, east_cm);

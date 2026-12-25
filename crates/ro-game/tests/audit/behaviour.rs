@@ -91,6 +91,46 @@ fn a_slow_changes_a_monsters_step_exactly_when_the_audit_says_so() {
     assert_eq!(slowed < free * 0.9, built, "{slowed} cm against {free} cm");
 }
 
+/// K318: a slow on a monster takes its percent of the monster's step (`ai::step_speed`, the speed slot of
+/// its buffs; that a slow takes its whole percent from a monster is `guessed`, `ai::chase`). `Freezing Ray`
+/// (30154890: `BuffType` 40, `Speed` 46, 12 s) and `Maim` (30149871: 40, `Speed` 65, 10 s): a behaviour of
+/// 700 cm/s steps at 322 and 455 cm/s.
+// covers-skill: buff-40
+#[test]
+fn a_slow_on_a_monster_takes_its_percent_of_the_step() {
+    for (speed, step) in [(46, 322), (65, 455)] {
+        let slow = row(40, |r| r.movement_speed_percent = speed);
+        let c = monster_with(Some(&slow));
+        let modifiers = c.w.monster().unit.speed;
+        assert_eq!(
+            ro_game::ai::step_speed(700, &modifiers),
+            step,
+            "Speed {speed}"
+        );
+    }
+    let free = monster_with(None);
+    let modifiers = free.w.monster().unit.speed;
+    assert_eq!(
+        ro_game::ai::step_speed(700, &modifiers),
+        700,
+        "vacuum guard"
+    );
+}
+
+/// K318: a speed row of type 6 below 100 slows a monster the same way: `Freezing Bolt` (29960746:
+/// `BuffType` 6, `Speed` 60, 3 s), "Freezes the target for 3 seconds", steps at 60 % (420 of 700 cm/s).
+// covers-skill: buff-6
+#[test]
+fn a_type_6_slow_on_a_monster_takes_its_percent_of_the_step() {
+    let bolt = row(6, |r| {
+        r.movement_speed_percent = 60;
+        r.duration_seconds = 3;
+    });
+    let c = monster_with(Some(&bolt));
+    let modifiers = c.w.monster().unit.speed;
+    assert_eq!(ro_game::ai::step_speed(700, &modifiers), 420);
+}
+
 #[test]
 fn a_stun_holds_a_monster_as_the_audit_says() {
     let stun = row(47, |_| {});

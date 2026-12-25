@@ -355,142 +355,215 @@ status = "verified"
 [[struct.fields]]
 name = "XPBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of experience of a kill, as a value"
 
 [[struct.fields]]
 name = "XPBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of experience of a kill, in percent"
 
 [[struct.fields]]
 name = "GoldBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of gold of a kill, as a value"
 
 [[struct.fields]]
 name = "GoldBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of gold of a kill, in percent"
 
 [[struct.fields]]
 name = "PhysicalDefBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of defence, as a value"
 
 [[struct.fields]]
 name = "PhysicalDefBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of defence, in percent"
 
 [[struct.fields]]
 name = "ResistBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of resistance, as a value"
 
 [[struct.fields]]
 name = "ResistBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of resistance, in percent"
 
 [[struct.fields]]
 name = "BattlePointBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of battle points of a rewarded kill, as a value"
 
 [[struct.fields]]
 name = "BattlePointBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of battle points of a rewarded kill, in percent"
 
 [[struct.fields]]
 name = "MonsterAPBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of attack against monsters, as a value"
 
 [[struct.fields]]
 name = "MonsterAPBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of attack against monsters, in percent"
 
 [[struct.fields]]
 name = "MonsterDefBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of defence against monsters, as a value"
 
 [[struct.fields]]
 name = "MonsterDefBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of defence against monsters, in percent"
 
 [[struct.fields]]
 name = "DEXStatBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of dexterity, as a value"
 
 [[struct.fields]]
 name = "DEXStatBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of dexterity, in percent"
 
 [[struct.fields]]
 name = "STRStatBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of strength, as a value"
 
 [[struct.fields]]
 name = "STRStatBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of strength, in percent"
 
 [[struct.fields]]
 name = "MPStatBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of the stat the client calls Magic, as a value"
 
 [[struct.fields]]
 name = "MPStatBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of the stat the client calls Magic, in percent"
 
 [[struct.fields]]
 name = "MaxManaBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of maximum MP, as a value"
 
 [[struct.fields]]
 name = "MaxManaBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of maximum MP, in percent"
 
 [[struct.fields]]
 name = "MaxHPBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of maximum HP, as a value"
 
 [[struct.fields]]
 name = "MaxHPBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of maximum HP, in percent"
 
 [[struct.fields]]
 name = "MarketDiscountBonusValue"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of discount on repair, upgrade, travel and craft costs, as a value"
 
 [[struct.fields]]
 name = "MarketDiscountBonusPercent"
 type = "i32"
-meaning = ""
+meaning = "the clan's bonus of discount on repair, upgrade, travel and craft costs, in percent"
 
 [[struct.fields]]
 name = "LastUpdateTime"
 type = "date_time"
-meaning = ""
+meaning = "when the bonuses were told (the server's local time)"
 
 [[struct.fields]]
 name = "NextUpdateTime"
 type = "date_time"
-meaning = ""
+meaning = "when the next of them ends (the server's local time); 0 without an end"
+
+[[struct]]
+name = "ClanMembersStructClinetInfo"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ClanMembersStructClinetInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetGetGuildMemberInfo.GuildMembers"
+status = "verified"
+
+[[struct.fields]]
+name = "PlayerID"
+type = "i32"
+meaning = "character id of the member"
+
+[[struct.fields]]
+name = "PlayerName"
+type = "fstring"
+meaning = "the member's name"
+
+[[struct.fields]]
+name = "PlayerClass"
+type = "u8"
+meaning = "class of the member"
+status = "guessed"
+note = "the dump leaves out the enum of a ByteProperty member; EPlayerClass reaches 256, so the width is 8 bits either way"
+
+[[struct.fields]]
+name = "PlayerLevel"
+type = "u8"
+meaning = "level of the member"
+
+[[struct.fields]]
+name = "PlayerAwakeLevel"
+type = "u8"
+meaning = "awake level of the member"
+
+[[struct.fields]]
+name = "PlayerYetki"
+type = "enum:ECLANYETKI"
+bits = 3
+meaning = "rank of the member in the clan"
+
+[[struct.fields]]
+name = "IsOnline"
+type = "bool"
+meaning = "whether the member is in the game"
+
+[[struct.fields]]
+name = "nClanID"
+type = "i32"
+meaning = "number of the clan"
+
+[[struct.fields]]
+name = "CreatedAt"
+type = "fstring"
+meaning = "when the member joined, as text"
+
+[[struct.fields]]
+name = "LastLogin"
+type = "fstring"
+meaning = "the last login of the member, as text"
+
+[[struct.fields]]
+name = "DonatedBP"
+type = "i32"
+meaning = "battle points the member donated"
+
+[[struct.fields]]
+name = "DonatedCashPoint"
+type = "i32"
+meaning = "Rise Cash the member donated"
+
+[[struct.fields]]
+name = "DonatedGold"
+type = "i32"
+meaning = "gold the member donated; the server keeps i64 and must cap it"
 
 [[struct]]
 name = "ClientEventsStatus"
@@ -1110,6 +1183,71 @@ type = "u8"
 meaning = ""
 
 [[struct]]
+name = "DamageMeterStat"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/DamageMeterStat (12 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_SyncDPSMeter.UserDPSMetrics"
+status = "verified"
+
+[[struct.fields]]
+name = "ID"
+type = "i32"
+meaning = "character id of the party member"
+
+[[struct.fields]]
+name = "LastDamageTime"
+type = "date_time"
+meaning = "when the member did damage last"
+
+[[struct.fields]]
+name = "PartyRegisterTime"
+type = "date_time"
+meaning = "when the member joined the party"
+
+[[struct.fields]]
+name = "TotalDamage"
+type = "i64"
+meaning = "damage the member did"
+
+[[struct.fields]]
+name = "MinuteDamage"
+type = "i32"
+meaning = "damage of the member per minute"
+
+[[struct.fields]]
+name = "ContributionPercentage"
+type = "f32"
+meaning = "the member's percent of the party's damage"
+
+[[struct.fields]]
+name = "RatioByHigger"
+type = "f32"
+meaning = "the member's damage as a ratio of the highest member's"
+
+[[struct.fields]]
+name = "TotalKillMonsterCount"
+type = "i32"
+meaning = "monsters the member killed"
+
+[[struct.fields]]
+name = "TotalKillPlayerCount"
+type = "i32"
+meaning = "players the member killed"
+
+[[struct.fields]]
+name = "TotalDeathPlayerCount"
+type = "i32"
+meaning = "deaths of the member by players"
+
+[[struct.fields]]
+name = "TotalDeathMonsterCount"
+type = "i32"
+meaning = "deaths of the member by monsters"
+
+[[struct.fields]]
+name = "IsDirty"
+type = "bool"
+meaning = "set when the stat changed and the window must show it again (docs/phase-9/re-p9-phase6-sweep-batch15.md (5))"
+
+[[struct]]
 name = "EXCHANGE_ITEM_GROUP"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/EXCHANGE_ITEM_GROUP (15 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
@@ -1583,6 +1721,79 @@ type = "bool"
 meaning = ""
 
 [[struct]]
+name = "FindPartyInfo"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FindPartyInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetSendSeekingPartyStatusUpdate.PartyInfo"
+status = "verified"
+
+[[struct.fields]]
+name = "UserId"
+type = "i32"
+meaning = "character id of the player who looks for a party"
+
+[[struct.fields]]
+name = "fdtRegisterDate"
+type = "date_time"
+meaning = "when the entry was made"
+
+[[struct.fields]]
+name = "iUserZone"
+type = "i32"
+meaning = "zone the player is in"
+
+[[struct.fields]]
+name = "epcUserClass"
+type = "enum:EPlayerClass"
+bits = 8
+meaning = "class of the player"
+
+[[struct.fields]]
+name = "iUserLevel"
+type = "i32"
+meaning = "level of the player"
+
+[[struct.fields]]
+name = "fstrUserName"
+type = "fstring"
+meaning = "name of the player"
+
+[[struct.fields]]
+name = "fstrUserMessage"
+type = "fstring"
+meaning = "the title of the entry, at most 40 characters (docs/phase-6/client-texts.md C4)"
+
+[[struct.fields]]
+name = "iFindType"
+type = "i32"
+meaning = ""
+
+[[struct.fields]]
+name = "enNation"
+type = "enum:Nation"
+bits = 3
+meaning = "nation of the player"
+
+[[struct.fields]]
+name = "ClassIndex"
+type = "i32"
+meaning = ""
+
+[[struct.fields]]
+name = "MinLevel"
+type = "i32"
+meaning = "lowest level wanted"
+
+[[struct.fields]]
+name = "MaxLevel"
+type = "i32"
+meaning = "highest level wanted"
+
+[[struct.fields]]
+name = "ePartyType"
+type = "enum:EFindPartyType"
+bits = 3
+meaning = "what the party is for"
+
+[[struct]]
 name = "ForceFeedbackParameters"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/ForceFeedbackParameters (4 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
@@ -1606,6 +1817,52 @@ meaning = ""
 name = "bPlayWhilePaused"
 type = "bool"
 meaning = ""
+
+[[struct]]
+name = "FriendInfo"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FriendInfo (8 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_UpdateFriendList.friendArray"
+status = "verified"
+
+[[struct.fields]]
+name = "iFriendID"
+type = "i32"
+meaning = "character id of the friend"
+
+[[struct.fields]]
+name = "fstrFriendName"
+type = "fstring"
+meaning = "name of the friend"
+
+[[struct.fields]]
+name = "iFriendLevel"
+type = "i32"
+meaning = "level of the friend"
+
+[[struct.fields]]
+name = "bIsOnline"
+type = "bool"
+meaning = "whether the friend is in the game"
+
+[[struct.fields]]
+name = "iFriendZone"
+type = "i32"
+meaning = "zone the friend is in"
+
+[[struct.fields]]
+name = "iFriendZoneName"
+type = "fstring"
+meaning = "display name of that zone"
+
+[[struct.fields]]
+name = "bIsInParty"
+type = "bool"
+meaning = "whether the friend is in a party"
+
+[[struct.fields]]
+name = "PlayerClass"
+type = "enum:EPlayerClass"
+bits = 8
+meaning = "class of the friend"
 
 [[struct]]
 name = "GameNftInfo"
@@ -3580,6 +3837,34 @@ type = "bool"
 meaning = "no script read uses it; false in every capture"
 
 [[struct]]
+name = "OfflineInventorySlot"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/OfflineInventorySlot (4 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClientNativeOfflineShopInventorty.InventoryList"
+status = "verified"
+
+[[struct.fields]]
+name = "IvnItem"
+type = "struct:InventorySlotInfo"
+meaning = "the item that waits"
+
+[[struct.fields]]
+name = "ShopType"
+type = "u8"
+meaning = "what the entry is: 1 = something sold, 3 = a plain name in Info, other = the item waits"
+status = "guessed"
+note = "the dump leaves out the enum of a ByteProperty member: with an enum the wire width is smaller than 8 bits. The values: bytecode of the widgets OfflineStore and OflineStoreItemDetails, Phase 6 Task 16"
+
+[[struct.fields]]
+name = "UnixTime"
+type = "i32"
+meaning = "the date shown beside the entry, Unix seconds; 0 = none"
+note = "that it is when the entry arrived is guessed"
+
+[[struct.fields]]
+name = "Info"
+type = "fstring"
+meaning = "ShopType 1: ?PRC=price?CNT=pieces?ITN=item name?BUY=name of the buyer (ParseOption); 3: a name; else unused"
+
+[[struct]]
 name = "PREMIUM_INFOEX"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/PREMIUM_INFOEX (6 members); array elements and byte enums from SDK-Ingame.h"
 status = "verified"
@@ -4907,6 +5192,27 @@ meaning = ""
 name = "ObtainableTime"
 type = "i64"
 meaning = ""
+
+[[struct]]
+name = "ServerListInfo"
+source = "RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ServerListInfo (3 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_GetServerList.serverList"
+status = "verified"
+
+[[struct.fields]]
+name = "ID"
+type = "i32"
+meaning = "number of the server"
+
+[[struct.fields]]
+name = "Name"
+type = "fstring"
+meaning = "display name of the server"
+
+[[struct.fields]]
+name = "IP"
+type = "fstring"
+meaning = "address of the server"
+sensitive = true
 
 [[struct]]
 name = "SpecificColorInfo"

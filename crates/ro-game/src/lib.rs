@@ -22,6 +22,7 @@
 //! [`progression`] is experience, levels and the point formulas (Phase 3 Task 27).
 //!
 //! [`pace`] is how fast one client may ask (Phase 4 Task 20).
+//!
 //! [`quest`] is the quest rules, the quest log of a player, the skill quests and the border to the quest
 //! scripts (Phase 5).
 //!
@@ -32,6 +33,7 @@
 //!
 //! [`party`] is the parties: World owns them, every instance holds a copy of its players' (Phase 5
 //! Task 7).
+//! [`social`] is the services that outlive an instance: clans, friends, the market (Phase 6 Task 4).
 //!
 //! [`audit`] names what this server does with a skill, from the engine's own functions (Phase 4 Task
 //! 38a, K224): the source of the skill matrix. No tick calls it.
@@ -62,6 +64,7 @@ pub mod interest;
 pub mod item;
 pub mod loot;
 pub mod magic;
+pub mod moderation;
 pub mod movement;
 pub mod nav;
 pub mod npc;
@@ -80,6 +83,8 @@ pub mod random_stream;
 pub mod regen;
 pub mod server_zone;
 pub mod shop;
+pub mod social;
+pub mod stall;
 pub mod teleport;
 pub mod trade;
 pub mod unit;

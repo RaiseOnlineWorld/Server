@@ -344,3 +344,18 @@ async fn check_and_pre_login_answer_the_cataloged_shapes() {
     assert!(body["ticket"].as_str().is_some_and(|t| !t.is_empty()));
     assert_eq!(body.as_object().unwrap().len(), 2);
 }
+
+/// Phase 6 Task 19: a banned account reads why, and only who knows its password.
+#[tokio::test]
+async fn a_banned_account_is_refused_with_its_own_text() {
+    let f = fixture(auto_register(true));
+    f.token("Ali", "right-pw").await;
+    f.world.punished.store(true, Ordering::SeqCst);
+    f.login("Ali", "right-pw")
+        .await
+        .assert_refusal(StatusCode::OK, facts::HTTP_REFUSAL_PUNISHED);
+    f.login("Ali", "wrong-pw")
+        .await
+        .assert_refusal(StatusCode::OK, facts::HTTP_REFUSAL_CREDENTIALS);
+    assert_eq!(f.world.opened.lock().unwrap().len(), 1, "no new session");
+}

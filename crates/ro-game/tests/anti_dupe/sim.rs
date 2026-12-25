@@ -226,12 +226,16 @@ mod commit;
 mod fixture;
 #[path = "sim/invariant.rs"]
 mod invariant;
+#[path = "sim/market.rs"]
+mod market;
 #[path = "sim/packs.rs"]
 mod packs;
 #[path = "sim/quests.rs"]
 mod quests;
 #[path = "sim/requests.rs"]
 mod requests;
+#[path = "sim/stall.rs"]
+mod stall;
 #[path = "sim/steps.rs"]
 mod steps;
 #[path = "sim/trade.rs"]
@@ -241,6 +245,7 @@ pub use bank::BankStats;
 use bank::{is_bank_transfer, logged};
 use fixture::no_runes;
 pub use fixture::{content, inv, ready};
+pub use market::{MarketSide, MarketStats, entries};
 pub use packs::PackStats;
 pub use quests::{QuestStats, skill_path};
 
@@ -313,6 +318,8 @@ pub struct Job {
     partner: Option<usize>,
     /// The whole trade, on the job of its first side (which also holds the answer).
     trade: Option<ro_db::TradeRecord>,
+    /// The market's half of a payment (Phase 6 Task 15), until it is written.
+    social: Option<market::Payment>,
 }
 
 /// One character save the stub took (K173 (1)): it carries the pieces used in memory, so it is
@@ -710,6 +717,8 @@ pub struct AntiDupeSim {
     memory_uses: BTreeMap<i64, i32>,
     /// The web shop orders made so far.
     orders: Vec<(i64, AccountId)>,
+    /// The market, in the runs that have one (Phase 6 Task 15).
+    pub market: Option<MarketSide>,
 }
 
 fn channel(

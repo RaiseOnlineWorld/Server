@@ -15,13 +15,15 @@
 //! A quest or skill quest that moves neither item nor gold writes no row and carries no reason
 //! ([`EconomyReason::fits`] refuses it).
 
+use std::num::NonZeroI64;
+
 use ro_content::CashShopProductId;
 use ro_db::LogCounterpart;
 use ro_protocol::enums::{
     EGiveItemType, EGoldLossType, EItemDeleteOperationType, EconomyCounterpartKind,
     ServerEconomyReason,
 };
-use ro_util::{CharacterId, NpcId};
+use ro_util::{CharacterId, ClanId, NpcId};
 
 /// The other side of an exchange.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +42,12 @@ pub enum Counterpart {
     Player(CharacterId),
     /// The web shop, by the product bought (Phase 4 Task 28).
     CashShop(CashShopProductId),
+    /// A clan; a new one has no number yet (Phase 6 Task 4).
+    Clan(Option<ClanId>),
+    /// A listing of the market, by its number; an entry of the box may not know it (Phase 6 Task 15).
+    Market(Option<i64>),
+    /// The other side of a sale at a stall its owner stands behind (Phase 6 Task 16a).
+    Merchant(CharacterId),
 }
 
 impl Counterpart {
@@ -57,6 +65,12 @@ impl Counterpart {
             Self::CashShop(product) => {
                 (EconomyCounterpartKind::CashShop, Some(i64::from(product.0)))
             }
+            Self::Clan(clan) => (
+                EconomyCounterpartKind::Clan,
+                clan.map(|clan| i64::from(clan.0)),
+            ),
+            Self::Market(listing) => (EconomyCounterpartKind::Market, listing),
+            Self::Merchant(character) => (EconomyCounterpartKind::Merchant, Some(character.0)),
         };
         Some(LogCounterpart {
             kind: u8::from(kind),
@@ -132,6 +146,15 @@ pub enum EconomyReason {
     /// A skill opened by its quest (Phase 5 Task 16): its items are removed (`DeleteOperationQuest`) and
     /// its gold is paid (`EGoldLossType::Skill`), both `guessed`; nothing is received.
     SkillQuest,
+    /// Goods bought at a hired merchant (Phase 6 Task 15, [`crate::social::market`]): they are
+    /// `EGiveItemType::AuctionHouse`, the price is `EGoldLossType::Pazar`.
+    MarketPurchase,
+    /// The gold of sold goods, taken out of the box (Phase 6 Task 15): two rows, the whole price as
+    /// `EGoldLossType::Pazar` and what was taken of it as `ServerEconomyReason::MarketTax`.
+    MarketSold {
+        /// The tax, not negative.
+        tax: i64,
+    },
 }
 
 /// Which way gold may move under a gold reason.
@@ -195,6 +218,7 @@ impl EconomyReason {
             Self::Awakening => Some(EGoldLossType::AwakeningLevelChange),
             Self::Quest => Some(EGoldLossType::Guest),
             Self::SkillQuest => Some(EGoldLossType::Skill),
+            Self::MarketPurchase | Self::MarketSold { .. } => Some(EGoldLossType::Pazar),
             _ => None,
         }
     }
@@ -237,6 +261,24 @@ impl EconomyReason {
                 !gained && gold_delta <= 0 && (removed || gold_delta < 0)
             }
             Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
+            Self::Server(
+                ServerEconomyReason::MarketListed | ServerEconomyReason::ClanMaterialDonated,
+            ) => removed && !gained && gold_delta == 0,
+            // Items or coins, never both.
+            Self::Server(ServerEconomyReason::ClanBankDeposit) => {
+                !gained && ((removed && gold_delta == 0) || (!removed && gold_delta < 0))
+            }
+            Self::Server(ServerEconomyReason::ClanBankWithdrawal) => {
+                !removed && ((gained && gold_delta == 0) || (!gained && gold_delta > 0))
+            }
+            // Goods or the gold of a deposit, never both: an entry of the box holds one of them.
+            Self::Server(ServerEconomyReason::MarketReturned) => {
+                !removed && ((gained && gold_delta == 0) || (!gained && gold_delta > 0))
+            }
+            // Only a row of a sale carries it ([`Self::MarketSold`]).
+            Self::Server(ServerEconomyReason::MarketTax) => false,
+            Self::MarketPurchase => gained && !removed && gold_delta < 0,
+            Self::MarketSold { tax } => !gained && !removed && gold_delta > 0 && tax >= 0,
             Self::Server(ServerEconomyReason::CharacterService) => {
                 // Its item, or the gold of battle points (K220 (1)), never both.
                 !gained && ((removed && gold_delta == 0) || (!removed && gold_delta < 0))
@@ -297,6 +339,8 @@ impl EconomyReason {
             Self::SkillQuest => Some(u16::from(u8::from(
                 EItemDeleteOperationType::DeleteOperationQuest,
             ))),
+            Self::MarketPurchase => Some(u16::from(u8::from(EGiveItemType::AuctionHouse))),
+            Self::MarketSold { .. } => None,
         }
     }
 
@@ -309,7 +353,31 @@ impl EconomyReason {
         if self == Self::Server(ServerEconomyReason::CharacterService) {
             return Some(u16::from(ServerEconomyReason::CharacterService));
         }
+        // No member names the coins of the Clan Bank either.
+        if let Self::Server(
+            reason @ (ServerEconomyReason::ClanBankDeposit
+            | ServerEconomyReason::ClanBankWithdrawal),
+        ) = self
+        {
+            return Some(u16::from(reason));
+        }
+        // The deposit of a buy order that came back.
+        if self == Self::Server(ServerEconomyReason::MarketReturned) {
+            return Some(u16::from(ServerEconomyReason::MarketReturned));
+        }
         self.gold_reason().map(|reason| u16::from(u8::from(reason)))
+    }
+
+    /// What was taken of the gold before it reached the character, with the code of its row: the tax of a
+    /// sale. The row of [`Self::gold_code`] then names the gold with it.
+    pub(super) fn withheld(self) -> Option<(NonZeroI64, u16)> {
+        let Self::MarketSold { tax } = self else {
+            return None;
+        };
+        Some((
+            NonZeroI64::new(tax)?,
+            u16::from(ServerEconomyReason::MarketTax),
+        ))
     }
 }
 
@@ -361,6 +429,59 @@ mod tests {
                 "{gained} {removed} {gold}"
             );
         }
+    }
+
+    #[test]
+    fn the_market_names_its_goods_and_its_gold() {
+        let server = |reason| EconomyReason::Server(reason);
+        let listed = server(ServerEconomyReason::MarketListed);
+        let returned = server(ServerEconomyReason::MarketReturned);
+        let sold = EconomyReason::MarketSold { tax: 3 };
+        for (reason, gained, removed, gold, fits) in [
+            (listed, false, true, 0, true),
+            (listed, false, true, 5, false),
+            (listed, true, false, 0, false),
+            (returned, true, false, 0, true),
+            (returned, false, false, 5, true),
+            (returned, true, false, 5, false),
+            (returned, false, false, -5, false),
+            (returned, false, true, 0, false),
+            (
+                server(ServerEconomyReason::MarketTax),
+                false,
+                false,
+                -3,
+                false,
+            ),
+            (EconomyReason::MarketPurchase, true, false, -5, true),
+            (EconomyReason::MarketPurchase, true, false, 0, false),
+            (EconomyReason::MarketPurchase, false, false, -5, false),
+            (sold, false, false, 97, true),
+            (sold, false, false, -97, false),
+            (sold, true, false, 97, false),
+            (
+                EconomyReason::MarketSold { tax: -1 },
+                false,
+                false,
+                97,
+                false,
+            ),
+        ] {
+            assert_eq!(
+                reason.fits(gained, removed, gold),
+                fits,
+                "{reason:?} {gained} {removed} {gold}"
+            );
+        }
+        assert_eq!(returned.gold_code(), Some(1021));
+        assert_eq!(sold.gold_code(), Some(4));
+        assert_eq!(
+            sold.withheld().map(|(tax, code)| (tax.get(), code)),
+            Some((3, 1022))
+        );
+        assert_eq!(EconomyReason::MarketSold { tax: 0 }.withheld(), None);
+        assert_eq!(EconomyReason::MarketPurchase.withheld(), None);
+        assert_eq!(EconomyReason::MarketPurchase.item_code(2), Some(20));
     }
 
     #[test]

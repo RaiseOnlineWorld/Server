@@ -1,0 +1,584 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, account_id, slot, name, nation, race, class, level, experience,\n               health, mana, strength, stamina, dexterity, intelligence, charisma, stat_points,\n               ARRAY[skill_point0, skill_point1, skill_point2, skill_point3, skill_point4,\n                     skill_point5, skill_point6, skill_point7, skill_point8, skill_point9,\n                     skill_point10] AS \"skill_points!\",\n               awake_level, action_points,\n               action_points_reset_day::text AS action_points_reset_day,\n               gold, loyalty, loyalty_monthly, verify_rank,\n               zone_id, channel, resurrection_gate_name, position_x, position_y, position_z, rotation_yaw,\n               skin_color_index, eye_index, hair_index, hair_color, eye_color, lip_edge_color,\n               lip_center_color, eye_shadow_color, eyelash_color, head_tattoo_image_index,\n               tattoo_color, mask_scalar, fade_distance, morph_array, game_total_seconds,\n               (extract(epoch FROM logged_out_at) * 1000000)::bigint AS logged_out_micros,\n               (extract(epoch FROM created_at) * 1000000)::bigint AS \"created_micros!\"\n           FROM game.character\n           WHERE deleted_at IS NULL AND character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "slot"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "nation",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "race",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "class",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "class"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "experience"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "health",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "health"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "mana",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "mana"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "strength",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "strength"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "stamina",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "dexterity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "intelligence",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "intelligence"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "charisma",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "stat_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "stat_points"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "skill_points!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "awake_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "awake_level"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "action_points_reset_day",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "loyalty",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "loyalty"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "loyalty_monthly",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "loyalty_monthly"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "verify_rank",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "verify_rank"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "channel",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "channel"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "resurrection_gate_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "resurrection_gate_name"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "position_x",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "position_y",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "position_z",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "rotation_yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "skin_color_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "skin_color_index"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "eye_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "eye_index"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "hair_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "hair_index"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "hair_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "hair_color"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "eye_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "eye_color"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "lip_edge_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "lip_edge_color"
+          }
+        }
+      },
+      {
+        "ordinal": 38,
+        "name": "lip_center_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "lip_center_color"
+          }
+        }
+      },
+      {
+        "ordinal": 39,
+        "name": "eye_shadow_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "eye_shadow_color"
+          }
+        }
+      },
+      {
+        "ordinal": 40,
+        "name": "eyelash_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "eyelash_color"
+          }
+        }
+      },
+      {
+        "ordinal": 41,
+        "name": "head_tattoo_image_index",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "head_tattoo_image_index"
+          }
+        }
+      },
+      {
+        "ordinal": 42,
+        "name": "tattoo_color",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "tattoo_color"
+          }
+        }
+      },
+      {
+        "ordinal": 43,
+        "name": "mask_scalar",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "mask_scalar"
+          }
+        }
+      },
+      {
+        "ordinal": 44,
+        "name": "fade_distance",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "fade_distance"
+          }
+        }
+      },
+      {
+        "ordinal": 45,
+        "name": "morph_array",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "morph_array"
+          }
+        }
+      },
+      {
+        "ordinal": 46,
+        "name": "game_total_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "game_total_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 47,
+        "name": "logged_out_micros",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 48,
+        "name": "created_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "725fde83e0aa52283ce98122cef25a49960ef2ff216cc9835178015db584198e"
+}

@@ -31,12 +31,19 @@
 //! `MemAccountRepo` do not serialise against each other; there is no transaction, so nothing can
 //! fail halfway. Time comes from the injected clock (R-ARCH-8).
 
+mod clan;
+mod friend;
 mod item_ops;
 mod items;
+mod market;
+mod pieces;
 mod quests;
 mod trade;
 
+pub use clan::MemClanRepo;
+pub use friend::MemFriendRepo;
 pub use items::TxnFault;
+pub use market::MemMarketRepo;
 
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
@@ -70,6 +77,8 @@ struct Accounts {
     rows: Vec<AccountRow>,
     /// `seal_password_hash` by account.
     seal_passwords: HashMap<AccountId, PasswordHash>,
+    /// `cash` by account (a column of its own in Postgres; no row = 0).
+    cash: HashMap<AccountId, i64>,
 }
 
 /// The current time of the injected clock.
@@ -144,6 +153,21 @@ impl MemAccountRepo {
 
     fn set_seal_password(&self, id: AccountId, password: PasswordHash) {
         locked(&self.state).seal_passwords.insert(id, password);
+    }
+
+    /// The Rise Cash of an account; `None` for an unknown one.
+    pub fn cash(&self, id: AccountId) -> Option<i64> {
+        let state = locked(&self.state);
+        state
+            .rows
+            .iter()
+            .any(|r| r.id == id)
+            .then(|| state.cash.get(&id).copied().unwrap_or(0))
+    }
+
+    /// Writes the Rise Cash of an account (a clan's record, a test).
+    pub fn set_cash(&self, id: AccountId, cash: i64) {
+        locked(&self.state).cash.insert(id, cash);
     }
 
     /// Sets the nation of an account (a GM's nation change, Phase 3 Task 32); `false` for an unknown
@@ -289,7 +313,7 @@ fn leave_skill_tree(
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct Characters {
     next_id: i64,
     /// Deleted characters stay in the list with `deleted` set; they are invisible and free their name.
@@ -301,12 +325,17 @@ struct Characters {
     held: Vec<(CharacterId, Vec<CharacterItem>)>,
     /// The items of each account's bank (`game.inventory_slot` container 5).
     banked: Vec<(AccountId, Vec<CharacterItem>)>,
+    /// The goods each character has on sale and in its My Orders box (`game.inventory_slot` containers
+    /// from 100 on, Phase 6 Task 3). Only the market's records write them; a load never sees them.
+    escrowed: Vec<(CharacterId, Vec<CharacterItem>)>,
     /// The saved buffs of each character (Phase 3 Task 28), replaced by a save that carries them.
     saved: Vec<(CharacterId, Vec<SavedSkill>)>,
     /// The professions of each character (Phase 4 Task 32), replaced by a save that carries them.
     professions: Vec<(CharacterId, Vec<CharacterProfession>)>,
     /// The premiums of each account (Phase 4 Task 14), written by a save that carries them.
     premiums: Vec<(AccountId, Vec<AccountPremium>)>,
+    /// The punishments (Phase 6 Task 19); tests write them.
+    punishments: Vec<crate::repo::moderation::PunishmentRow>,
     /// The registered mounts and pets of each character (Phase 4 Task 13), written by the item
     /// transactions that register them.
     pub(super) animals: Vec<(CharacterId, Vec<crate::repo::animal::CharacterAnimal>)>,
@@ -414,6 +443,7 @@ impl MemCharacterRepo {
                     nation,
                     race: *race,
                     class: *class,
+                    left_clan: None,
                 }])
             }
             IdentityChange::Nation {
@@ -428,11 +458,14 @@ impl MemCharacterRepo {
                         .iter()
                         .find(|m| m.from == row.race)
                         .ok_or(IdentityError::NoCounterpart(row.id))?;
+                    // The character repository in memory knows no clans ([`super::MemClanRepo`] keeps
+                    // its own): nobody leaves one here.
                     changed.push(CharacterIdentity {
                         character: row.id,
                         nation: *nation,
                         race: to.race,
                         class: to.class,
+                        left_clan: None,
                     });
                 }
                 if !accounts.set_nation(*account, *nation) {
@@ -502,6 +535,30 @@ impl MemCharacterRepo {
             .find(|(a, _)| *a == account)
             .map(|(_, rows)| rows.clone())
             .unwrap_or_default()
+    }
+
+    /// Stores a punishment as a GM's order would (for tests).
+    pub fn punish(&self, row: crate::repo::moderation::PunishmentRow) {
+        locked(&self.state).punishments.push(row);
+    }
+
+    /// Takes every punishment away (for tests).
+    pub fn pardon(&self) {
+        locked(&self.state).punishments.clear();
+    }
+
+    fn punishments_of(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> Vec<crate::repo::moderation::PunishmentRow> {
+        use crate::repo::moderation::PunishmentOwner;
+        let state = locked(&self.state);
+        let rows = state.punishments.iter().filter(|row| match row.owner {
+            PunishmentOwner::Account(owner) => owner == account,
+            PunishmentOwner::Character(owner) => Some(owner) == character,
+        });
+        rows.copied().collect()
     }
 
     /// Places the waiting web shop order `order` of `account` for `product` (Phase 4 Task 28).
@@ -726,7 +783,10 @@ impl CharacterRepo for MemCharacterRepo {
             if new.start.items.iter().any(|item| {
                 let held = state.held.iter().flat_map(|(_, items)| items);
                 let banked = state.banked.iter().flat_map(|(_, items)| items);
-                held.chain(banked).any(|i| i.serial == item.serial)
+                let escrowed = state.escrowed.iter().flat_map(|(_, items)| items);
+                held.chain(banked)
+                    .chain(escrowed)
+                    .any(|i| i.serial == item.serial)
             }) {
                 return Err(CreateCharacterError::InvalidValue("item_serial"));
             }
@@ -769,6 +829,15 @@ impl CharacterRepo for MemCharacterRepo {
         async move { Ok(found) }
     }
 
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<crate::repo::moderation::PunishmentRow>, DbError>> + Send
+    {
+        std::future::ready(Ok(self.punishments_of(account, character)))
+    }
+
     fn load_entry(
         &self,
         id: CharacterId,
@@ -797,6 +866,7 @@ impl CharacterRepo for MemCharacterRepo {
                     .collect();
                 shortcuts.sort_by_key(|s| (s.bar, s.slot));
                 let premiums = self.premiums(row.account);
+                let punishments = self.punishments_of(row.account, Some(row.id));
                 let mut saved_skills = self.saved_skills(row.id);
                 saved_skills.sort_by_key(|s| s.magic_id);
                 let mut professions = self.professions(row.id);
@@ -816,6 +886,7 @@ impl CharacterRepo for MemCharacterRepo {
                     bank_money,
                     seal_password,
                     premiums,
+                    punishments,
                     items,
                     shortcuts,
                     saved_skills,
@@ -888,9 +959,18 @@ impl CharacterRepo for MemCharacterRepo {
                     row.stat_points = p.stat_points;
                     row.skill_points = p.skill_points;
                 }
-                if let Some(p) = &s.progress {
-                    row.loyalty = p.loyalty.unwrap_or(row.loyalty);
-                    row.loyalty_monthly = p.loyalty_monthly;
+                // The points as a difference, like Postgres.
+                if let Some(points) = &s.points {
+                    let sum = |stored: i64, delta: i64| stored.saturating_add(delta).max(0);
+                    row.loyalty = sum(row.loyalty, points.battle_points);
+                    row.loyalty_monthly = sum(row.loyalty_monthly, points.battle_points_monthly);
+                    if points.in_month() {
+                        let day = row.action_points_reset_day;
+                        let (action_points, day) =
+                            points.action_points_after(row.action_points, day);
+                        row.action_points = action_points;
+                        row.action_points_reset_day = Some(day);
+                    }
                 }
                 Ok(())
             }
@@ -1120,6 +1200,7 @@ fn row_from_new(
         skill_points: new.skill_points,
         awake_level: 0,
         action_points: new.start.action_points,
+        action_points_reset_day: None,
         gold: new.start.gold,
         loyalty: new.start.loyalty,
         loyalty_monthly: new.start.loyalty_monthly,

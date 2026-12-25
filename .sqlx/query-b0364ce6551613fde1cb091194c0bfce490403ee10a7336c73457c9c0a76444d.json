@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan\n         SET alliance_left_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n         WHERE clan_id IN ($1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b0364ce6551613fde1cb091194c0bfce490403ee10a7336c73457c9c0a76444d"
+}

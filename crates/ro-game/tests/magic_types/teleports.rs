@@ -298,7 +298,7 @@ fn block(t: &mut Types, unit: UnitRef) {
 
 /// P9-308: under `TP Block` a dash and a portal are refused before anything is charged (gate 3, as a
 /// type-8 warp); once the block ends both go.
-// covers-skill: dash
+// covers-skill: dash buff-218
 #[test]
 fn a_teleport_block_refuses_a_dash_and_a_portal_before_any_charge() {
     let mut t = world(vec![slide(), portal(PORTAL)], false);
@@ -331,6 +331,7 @@ fn a_teleport_block_refuses_a_dash_and_a_portal_before_any_charge() {
 
 /// P9-308: a portal does not move an owner under `TP Block` that steps onto its entrance; once the block
 /// ends a step back onto it does.
+// covers-skill: buff-218
 #[test]
 fn a_teleport_block_keeps_a_portal_from_moving_its_owner() {
     let mut t = world(vec![portal(PORTAL)], false);

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_friend (character_id, friend_character_id, created_at)\n                 SELECT p.x, p.y, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n                 FROM (VALUES ($1::int8, $2::int8), ($2::int8, $1::int8)) AS p(x, y)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44c8029248490a9f340f06a2a9becf8444581826451f3f2ad5c94f146fb62bce"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.clan_application WHERE clan_id = $1 AND character_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b644f9d766ade78d27dd28d570d4310562d80b61c2db4f10a6714e8e6b09de13"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.nation = c.nation\n                  AND (SELECT count(*) FROM game.clan_member m WHERE m.clan_id = k.clan_id) < $3\n                  AS \"fits!\"\n           FROM game.clan k, game.character c WHERE k.clan_id = $1 AND c.character_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fits!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d8610341661e1a54391b2eeb2c782a058a22af9486e67a1239ede9df33a6c20b"
+}

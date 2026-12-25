@@ -462,10 +462,11 @@ impl Instance {
             gold = notice.gold.0,
             "quest turned in"
         );
-        // A quest gives total and monthly battle points alike.
-        let loyalty = player
-            .change_loyalty(done.owed.battle_points, true)
-            .then(|| DeathCall::LoyaltyChange(player.loyalty_change()));
+        // A quest gives total and monthly battle points alike. The save that names the mark pays them out of
+        // the quest's row: they are no difference of ours (`crate::player::points`).
+        let points = done.owed.battle_points;
+        player.credit_battle_points(points, points);
+        let loyalty = (points != 0).then(|| DeathCall::LoyaltyChange(player.loyalty_change()));
         // The order of the official answer (docs/phase-5/re-turn-in-answers.md); the items came before.
         let finished = index.map(|index| player.quest_accept_completed(index));
         let gold = (notice.gold.0 > 0)

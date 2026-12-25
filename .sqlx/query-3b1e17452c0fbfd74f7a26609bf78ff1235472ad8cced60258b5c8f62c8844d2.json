@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET\n                       zone_id = $2, position_x = $3, position_y = $4, position_z = $5,\n                       rotation_yaw = $6, level = $7,\n                       experience = CASE WHEN $28::int4 IS NULL OR awake_level = $28\n                                         THEN $8 ELSE experience END,\n                       health = $9, mana = $10,\n                       game_total_seconds = $11,\n                       logged_out_at = TIMESTAMPTZ 'epoch' + $12::bigint * INTERVAL '1 microsecond',\n                       skin_color_index = $13, eye_index = $14, hair_index = $15, hair_color = $16,\n                       eye_color = $17, lip_edge_color = $18, lip_center_color = $19,\n                       eye_shadow_color = $20, eyelash_color = $21, head_tattoo_image_index = $22,\n                       tattoo_color = $23, mask_scalar = $24, fade_distance = $25, morph_array = $26,\n                       channel = $27\n                   WHERE character_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Float4",
+        "Int4",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int2",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int2",
+        "Int2",
+        "Bytea",
+        "Int2",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b1e17452c0fbfd74f7a26609bf78ff1235472ad8cced60258b5c8f62c8844d2"
+}

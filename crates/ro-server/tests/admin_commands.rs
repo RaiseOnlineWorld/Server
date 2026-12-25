@@ -800,10 +800,10 @@ async fn the_chat_directory_finds_admissions_by_address_and_asks_the_instance_fo
     let second: std::net::IpAddr = "10.0.0.2".parse().unwrap();
     let ali = f.playing_from("Ali", DORION, Some(first)).await;
     let kaan = f.playing_from("Kaan", DORION, Some(second)).await;
-    let directory = ro_server::wiring::PeerChatDirectory::new(f.gm.world.clone());
+    let directory = ro_server::chat_directory::PeerChatDirectory::new(f.gm.world.clone(), None);
     let handshake =
         ro_social::ChatHandshake::new(std::net::SocketAddr::new(first, 5000), None, None, None);
-    let found = directory.candidates(&handshake).await;
+    let found = directory.candidates(&handshake).await.unwrap();
     assert_eq!(
         found
             .iter()
@@ -1331,6 +1331,7 @@ async fn a_zone_change_is_no_end_of_the_shops_session() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            points: None,
             quests: ro_db::QuestSave::default(),
         })
         .await

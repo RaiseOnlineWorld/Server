@@ -12,12 +12,19 @@
 //!
 //! With the class goes what belongs to it (K208, Phase 4 Task 20): the skill bar in every case, the points
 //! when the nation stays.
+//!
+//! A clan holds one nation: a GM's nation change ends the clan memberships of the account's characters in its
+//! transaction, as a leave does, and is refused while one of them leads a clan (K306 (4), which supersedes
+//! K257 (2)). The player's own nation change by a scroll is refused while one of them is in a clan
+//! ([`super::service`]).
 
 use std::future::Future;
 
-use ro_util::{AccountId, CharacterId};
+use jiff::Timestamp;
+use ro_util::{AccountId, CharacterId, ClanId};
 use sqlx::PgPool;
 
+use super::clan::{ClanAuthority, ClanError};
 use super::violated_constraint;
 use crate::DbError;
 
@@ -115,6 +122,8 @@ pub struct CharacterIdentity {
     pub race: i32,
     /// Its class.
     pub class: i32,
+    /// The clan it left with a GM's nation change (K306 (4)); its owner in memory is told after the commit.
+    pub left_clan: Option<ClanId>,
 }
 
 /// Why an identity change was refused; nothing changed.
@@ -127,6 +136,10 @@ pub enum IdentityError {
     /// account's nation (the foreign keys refused it).
     #[error("the race, nation and class do not form a creatable combination")]
     NotCreatable,
+    /// This character of the account leads a clan: it hands the leadership over before a GM changes the
+    /// account's nation (K306 (4)).
+    #[error("character {} leads a clan: the leadership is handed over first", .0.0)]
+    LeadsAClan(CharacterId),
     /// The database failed, or the character or account does not exist.
     #[error(transparent)]
     Db(#[from] DbError),
@@ -141,16 +154,28 @@ impl From<sqlx::Error> for IdentityError {
     }
 }
 
-/// [`IdentityChange`] in Postgres, one transaction.
+/// [`IdentityChange`] of a GM in Postgres, one transaction; `at` is the time of its clan diary rows.
 pub(super) fn change_pg(
     pool: &PgPool,
     change: &IdentityChange,
+    at: Timestamp,
 ) -> impl Future<Output = Result<Vec<CharacterIdentity>, IdentityError>> + Send {
     let pool = pool.clone();
     let change = change.clone();
     async move {
         let mut tx = pool.begin().await?;
-        let changed = change_in(&mut tx, &change).await?;
+        let mut left = Vec::new();
+        if let IdentityChange::Nation { account, .. } = &change {
+            lock_account(&mut tx, *account).await?;
+            left = leave_clans(&mut tx, *account, at).await?;
+        }
+        let mut changed = change_in(&mut tx, &change).await?;
+        for identity in &mut changed {
+            identity.left_clan = left
+                .iter()
+                .find(|(who, _)| *who == identity.character)
+                .map(|(_, clan)| *clan);
+        }
         tx.commit().await?;
         Ok(changed)
     }
@@ -170,6 +195,115 @@ pub(super) async fn lock_account(
     .await?
     .ok_or(DbError::NoSuchRow("account"))?;
     Ok(())
+}
+
+/// Locks the living characters of `account` until the caller's transaction ends. The caller holds the account's
+/// row.
+async fn lock_characters(
+    tx: &mut sqlx::PgConnection,
+    account: AccountId,
+) -> Result<(), IdentityError> {
+    sqlx::query_scalar!(
+        "SELECT character_id FROM game.character
+         WHERE account_id = $1 AND deleted_at IS NULL
+         ORDER BY character_id FOR UPDATE",
+        account.0,
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    Ok(())
+}
+
+/// Locks the living characters of `account` until the caller's transaction ends; the first one that is in a clan.
+/// The caller holds the account's row.
+///
+/// A join holds the character's row, so the locks wait for it. The clans are looked at in a statement of its own:
+/// one that waited for a lock still sees the memberships of its own beginning, and would miss the join it waited
+/// for.
+pub(super) async fn lock_out_of_clans(
+    tx: &mut sqlx::PgConnection,
+    account: AccountId,
+) -> Result<Option<CharacterId>, IdentityError> {
+    lock_characters(tx, account).await?;
+    let member = sqlx::query_scalar!(
+        "SELECT m.character_id FROM game.clan_member AS m
+         JOIN game.character AS c ON c.character_id = m.character_id
+         WHERE c.account_id = $1 AND c.deleted_at IS NULL
+         ORDER BY m.character_id LIMIT 1",
+        account.0,
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    Ok(member.map(CharacterId))
+}
+
+/// Ends the clan memberships of the living characters of `account` for a GM's nation change, each as a leave
+/// ends it (K306 (4)): its row and its donated totals go, the clan keeps what was given (F 17977: who leaves by
+/// itself gets nothing back; guessed for this removal) and its diary has a `Left` row. Who left which clan;
+/// [`IdentityError::LeadsAClan`] for a leader, and then nothing changed. The caller holds the account's row.
+///
+/// The lock order of a clan's record: the account, the characters, then the clans. The memberships are read
+/// once more after the clans' locks, so that a leave, a kick or a new leader that committed meanwhile counts.
+async fn leave_clans(
+    tx: &mut sqlx::PgConnection,
+    account: AccountId,
+    at: Timestamp,
+) -> Result<Vec<(CharacterId, ClanId)>, IdentityError> {
+    lock_characters(tx, account).await?;
+    let clans = sqlx::query_scalar!(
+        r#"SELECT DISTINCT m.clan_id AS "clan_id!" FROM game.clan_member AS m
+         JOIN game.character AS c ON c.character_id = m.character_id
+         WHERE c.account_id = $1 AND c.deleted_at IS NULL
+         ORDER BY 1"#,
+        account.0,
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    if clans.is_empty() {
+        return Ok(Vec::new());
+    }
+    sqlx::query_scalar!(
+        "SELECT clan_id FROM game.clan WHERE clan_id = ANY($1::int4[])
+         ORDER BY clan_id FOR NO KEY UPDATE",
+        &clans[..],
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    let members = sqlx::query!(
+        "SELECT m.character_id, m.clan_id, m.authority FROM game.clan_member AS m
+         JOIN game.character AS c ON c.character_id = m.character_id
+         WHERE c.account_id = $1 AND c.deleted_at IS NULL
+         ORDER BY m.character_id",
+        account.0,
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    if let Some(leader) = members
+        .iter()
+        .find(|m| m.authority == ClanAuthority::Leader.code())
+    {
+        return Err(IdentityError::LeadsAClan(CharacterId(leader.character_id)));
+    }
+    let mut left = Vec::with_capacity(members.len());
+    for member in members {
+        let (who, clan) = (CharacterId(member.character_id), ClanId(member.clan_id));
+        super::clan::leave(tx, clan, who, at)
+            .await
+            .map_err(clan_refused)?;
+        left.push((who, clan));
+    }
+    Ok(left)
+}
+
+/// A clan's refusal inside an identity change: the clans are locked, so it is the database's failure.
+fn clan_refused(error: ClanError) -> IdentityError {
+    match error {
+        ClanError::Db(error) | ClanError::OutcomeUnknown(error) => IdentityError::Db(error),
+        ClanError::Conflict(what) => IdentityError::Db(DbError::NoSuchRow(what)),
+        ClanError::NameTaken | ClanError::SerialTaken(_) => {
+            IdentityError::Db(DbError::NoSuchRow("clan member"))
+        }
+    }
 }
 
 /// Writes the stats and points a class change leaves `character`.
@@ -263,6 +397,7 @@ pub(super) async fn change_in(
                 nation,
                 race: *race,
                 class: *class,
+                left_clan: None,
             }]
         }
         IdentityChange::Nation {
@@ -306,6 +441,7 @@ pub(super) async fn change_in(
                     nation: *nation,
                     race: to.race,
                     class: to.class,
+                    left_clan: None,
                 });
             }
             sqlx::query!(

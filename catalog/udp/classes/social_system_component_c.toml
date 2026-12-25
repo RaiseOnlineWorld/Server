@@ -22,5 +22,5 @@ value_source = "cdo"
 [[class.fields]]
 name = "IsAway"
 type = "bool"
-meaning = ""
-note = "meaning unresolved (R-PROTO-1): a Blueprint bool of SocialSystemComponent_C (SDK header line 134601); lead: the c2s RPC Server_SetStatus(IsAway) (prototype docs/c2s-rpc-registry.md:391, a stub there). Not written in Phase 1: the official server sent no RepLayout block for this component in the capture (G-P1-02 in docs/phase-1/blockers.md)"
+meaning = "the player shows itself as away (chat command Away)"
+note = "a Blueprint bool of SocialSystemComponent_C (SDK header line 134601); the client reads it back to send the opposite with Server_SetStatus (docs/phase-6/re-friends.md). Sent after such a call only. Not written in Phase 1: the official server sent no RepLayout block for this component in the capture (G-P1-02 in docs/phase-1/blockers.md)"

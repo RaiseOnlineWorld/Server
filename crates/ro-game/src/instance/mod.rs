@@ -11,6 +11,7 @@
 //! task with `MissedTickBehavior::Skip` (spec 6.4), so a late tick is never followed by a burst
 //! of catch-up ticks.
 
+mod action_points;
 mod actor_id;
 mod ai;
 mod animals;
@@ -23,7 +24,10 @@ mod buffs;
 mod cast_landing;
 mod channel_change;
 mod character_service;
+mod clan;
+mod clan_bank;
 mod combat;
+mod companions;
 pub(crate) mod craft;
 mod death;
 mod dynamic;
@@ -46,6 +50,7 @@ mod items;
 mod loot;
 mod magic;
 mod magic_types;
+mod market_desk;
 mod metrics;
 mod monster_skills;
 mod npcs;
@@ -53,11 +58,13 @@ mod observers;
 mod options;
 mod outbound;
 mod party;
+mod party_share;
 mod pets;
 mod player_record;
 mod points;
 mod premium;
 mod progression;
+mod punished;
 mod quest;
 mod quest_gm;
 mod quest_jobs;
@@ -73,6 +80,8 @@ mod session_slot;
 mod shop;
 mod skill_quest;
 mod skill_revive;
+mod social;
+mod stall;
 mod stealth;
 mod stored;
 mod supervisor;
@@ -98,6 +107,7 @@ pub use loot::{DropLimitPort, LootRpc};
 pub use observers::Observers;
 pub use outbound::{Delivery, Outbound};
 pub use session_slot::{FIRST_SESSION_SLOT, SessionSlots, SessionSlotsExhausted};
+pub use social::PlayerSocial;
 pub use supervisor::{InstanceClosed, WorldNotifier, supervise};
 pub use view::InstanceView;
 pub use visibility::{
@@ -348,6 +358,13 @@ pub struct Instance {
     pets: crate::pet::Pets,
     /// The trades (Phase 4 Task 10, `trade/`).
     trades: trade::Trades,
+    /// The stalls players stand behind (Phase 6 Task 16a, `stall.rs`).
+    stalls: stall::Stalls,
+    /// The merchants that stand here and what the players ask of the market (Phase 6 Task 16b,
+    /// `market_desk/`).
+    market: market_desk::MarketDesks,
+    /// Who may not do what, and the reports about chat (Phase 6 Task 19).
+    moderation: punished::Moderation,
     /// The live placed actors of type-18 skills (Phase 3 Task 31, `magic_types.rs`).
     skill_actors: crate::magic::type18::SkillActors,
     /// The parties of the players here (Phase 5 Task 7, `party.rs`).

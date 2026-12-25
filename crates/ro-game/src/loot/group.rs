@@ -34,7 +34,7 @@ pub struct LooterTraits {
     pub gear_score: u32,
     /// `m_iActionPoints`.
     pub action_points: u32,
-    /// Entries of the looter's party member list; 0 without a party (Phase 6).
+    /// Entries of the looter's party member list: its members here; 0 without a party (Phase 6 Task 6).
     pub party_size: usize,
 }
 

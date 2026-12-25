@@ -95,6 +95,7 @@ pub(super) fn max_health(
         base,
         ext(input, kind::MAX_HP, base),
         terms.max_health_flat,
+        terms.clan.max_health,
         sums.max_health,
     ]
     .into_iter()
@@ -150,6 +151,7 @@ pub(super) fn max_mana(
         base,
         ext(input, kind::MAX_MP, base),
         terms.max_mana_flat,
+        terms.clan.max_mana,
         sums.max_mana,
     ]
     .into_iter()

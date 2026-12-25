@@ -196,7 +196,7 @@ pub fn plan_take(
 
 /// The gold an entry credits `player` (0 for an item): its pieces raised by the percent of the
 /// player's active premium, by the coin bonus of its worn runes and sets (`m_bItemNoahGainAmount`,
-/// `+0x14B7`) and by a running gold food (Phase 4 Task 38c), each a percent of the pieces (`0x1457CAC60`, called by the pick-up `0x1455CCC30`; Phase 4
+/// `+0x14B7`) by its clan's (`+0x1E3C`) and by a running gold food (Phase 4 Task 38c), each a percent of the pieces (`0x1457CAC60`, called by the pick-up `0x1455CCC30`; Phase 4
 /// Task 14). The box shows its pieces.
 pub fn gold_of(player: &Player, entry: &DropEntry, content: &Content) -> Gold {
     if entry.is_gold() {
@@ -204,7 +204,12 @@ pub fn gold_of(player: &Player, entry: &DropEntry, content: &Content) -> Gold {
         let worn = u16::from(player.derived.gear.coin_gain);
         Gold(crate::premium::raised_by(
             i64::from(entry.count.max(0)),
-            [percent, worn, player.boosted_gold_percent(content)],
+            [
+                percent,
+                worn,
+                player.boosted_gold_percent(content),
+                player.clan_bonuses.gold_percent,
+            ],
         ))
     } else {
         Gold(0)

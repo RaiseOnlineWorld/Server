@@ -26,6 +26,7 @@ use super::economy_log::EconomyLogEntry;
 use super::item::{ItemOpRecord, ItemRepoError, ItemTxnRecord, NO_CHARACTER};
 use super::item_owner::Owners;
 use super::item_pg;
+use super::market::moves_pieces_and_gold;
 
 /// The conflict of a trade whose record is none: the sides do not cancel out, it names one character
 /// twice, or it holds something no trade does.
@@ -89,16 +90,15 @@ impl TradeRecord {
         a != b
             && self.is_balanced()
             && self.sides.iter().all(|side| {
-                side.bank_gold.is_none()
-                    && side.seal_password.is_none()
-                    && side.ops.iter().all(allowed)
+                // Nothing the apply would leave out without a word.
+                moves_pieces_and_gold(side) && side.ops.iter().all(allowed)
             })
     }
 }
 
 /// Whether `side` writes exactly what its log rows name: per serial, the pieces its ops make or take equal
 /// its item rows, and its gold change equals its gold rows.
-fn writes_what_it_logs(side: &ItemTxnRecord) -> bool {
+pub(super) fn writes_what_it_logs(side: &ItemTxnRecord) -> bool {
     let mut written: BTreeMap<i64, i64> = BTreeMap::new();
     for op in &side.ops {
         let (serial, pieces) = match op {
@@ -139,12 +139,13 @@ pub(super) fn takes(op: &ItemOpRecord) -> bool {
     }
 }
 
-/// Locks the rows of the two living characters, the lower id first.
-async fn lock_characters(
+/// Locks the rows of the living `characters` (each named once), the lower id first; a conflict when one
+/// is not there or deleted.
+pub(super) async fn lock_characters(
     tx: &mut sqlx::PgConnection,
-    characters: [CharacterId; 2],
+    characters: &[CharacterId],
 ) -> Result<(), ItemRepoError> {
-    let ids = characters.map(|character| character.0);
+    let ids: Vec<i64> = characters.iter().map(|character| character.0).collect();
     let locked = sqlx::query_scalar!(
         "SELECT character_id FROM game.character
          WHERE character_id = ANY($1) AND deleted_at IS NULL
@@ -170,7 +171,7 @@ pub(super) async fn apply(
         return Err(ItemRepoError::Conflict(NO_TRADE));
     }
     let mut tx = pool.begin().await?;
-    lock_characters(&mut tx, trade.characters()).await?;
+    lock_characters(&mut tx, &trade.characters()).await?;
     item_pg::defer_slot_keys(&mut tx).await?;
     for side in &trade.sides {
         let owners = Owners::of_character(side.character.0);
@@ -205,6 +206,7 @@ mod tests {
 
     use super::super::economy_log::ReasonCode;
     use super::super::item::{GoldChange, NewItemRow, Place};
+    use super::super::skill_unlock::SkillUnlockChange;
     use super::*;
 
     fn side(character: i64, pieces: i32, gold: i64) -> ItemTxnRecord {
@@ -298,6 +300,15 @@ mod tests {
         let mut unwritten = trade(side(1, 5, 0), side(2, -5, 0));
         unwritten.sides[1].ops.clear();
         assert!(!unwritten.is_valid(), "a row without its op");
+    }
+
+    /// `apply` writes pieces, gold and their rows. A record with more is refused, not half done.
+    #[test]
+    fn a_trade_carries_nothing_beside_pieces_and_gold() {
+        let mut more = trade(side(1, 5, 0), side(2, -5, 0));
+        assert!(more.is_valid(), "vacuum guard");
+        more.sides[0].skill_unlock = Some(SkillUnlockChange::Give(vec![7]));
+        assert!(!more.is_valid());
     }
 
     #[test]

@@ -5,8 +5,10 @@
 use std::sync::PoisonError;
 
 use ro_content::{CashShopProduct, CashShopProductId};
+use ro_db::CharacterRepo;
 use ro_db::{GiftRecipient, OrderGiftError, OrderGiftRecord, valid_character_name};
 use ro_game::cash_shop::{PurchaseRefusal, check_buyer, check_giftable, check_sale};
+use ro_game::moderation::punishment::{Forbidden, Punishments};
 use ro_login::webshop::cart::CartLine;
 use ro_login::webshop::{ShopFailure, ShopSession};
 use ro_protocol::enums::{CashShopCurrency, EconomyCounterpartKind, ServerEconomyReason};
@@ -27,10 +29,12 @@ const FREE_PIECE: &str = "A free piece of a premium cannot be given alone. Give 
 const PARTLY_SENT: &str =
     "A piece of this premium was sent into the game already, so it cannot be given away.";
 const NOT_WAITING: &str = "This order does not wait in your orders box any more.";
+/// Phase 6 Task 19 (ours).
+const PUNISHED: &str = "You may not trade while you are punished.";
 
 /// The texts of this module (for the check of their translations).
 #[cfg(test)]
-pub(super) const TEXTS: [&str; 7] = [
+pub(super) const TEXTS: [&str; 8] = [
     TOO_MANY_GIFTS,
     OWN_ACCOUNT,
     OWN_ACCOUNT_ORDER,
@@ -38,6 +42,7 @@ pub(super) const TEXTS: [&str; 7] = [
     FREE_PIECE,
     PARTLY_SENT,
     NOT_WAITING,
+    PUNISHED,
 ];
 
 impl<W: ShopWorld> ShopBridge<W> {
@@ -54,6 +59,7 @@ impl<W: ShopWorld> ShopBridge<W> {
         check_giftable(product)
             .and_then(|()| check_sale(product, &self.content))
             .map_err(refused)?;
+        self.refuse_punished(session).await?;
         self.count_gift_try(session)?;
         // The Cash first (review M-1): an account that cannot pay learns nothing about the recipient,
         // not even whether it exists. The payment checks the balance again when it spends it.
@@ -82,6 +88,7 @@ impl<W: ShopWorld> ShopBridge<W> {
         name: &str,
         message: Option<&str>,
     ) -> Result<(), ShopFailure> {
+        self.refuse_punished(session).await?;
         self.count_gift_try(session)?;
         // The order first, like the Cash above: without one nothing is told about a recipient.
         let waiting = self
@@ -125,6 +132,20 @@ impl<W: ShopWorld> ShopBridge<W> {
                     ShopFailure::OutcomeUnknown
                 }
             })
+    }
+
+    /// A gift is a way to hand something over (Phase 6 Task 19): who may not trade gives nothing. The rows are
+    /// read here because the giver may have left the game; a gift writes to the database anyway.
+    async fn refuse_punished(&self, session: &ShopSession) -> Result<(), ShopFailure> {
+        let rows = self
+            .characters
+            .punishments(session.account, Some(session.character))
+            .await
+            .map_err(|error| unavailable(session.account, "the punishments", &error))?;
+        if Punishments::from_rows(&rows).forbids(Forbidden::Trade, self.now(session.account)?) {
+            return Err(ShopFailure::Refused(PUNISHED));
+        }
+        Ok(())
     }
 
     fn count_gift_try(&self, session: &ShopSession) -> Result<(), ShopFailure> {

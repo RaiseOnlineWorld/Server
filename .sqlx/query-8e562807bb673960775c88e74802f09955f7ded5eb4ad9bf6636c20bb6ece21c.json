@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan_material SET amount = amount - $3 WHERE clan_id = $1 AND item_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8e562807bb673960775c88e74802f09955f7ded5eb4ad9bf6636c20bb6ece21c"
+}

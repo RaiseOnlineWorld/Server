@@ -491,6 +491,89 @@ async fn the_login_gateway_and_the_clan_directory_reach_world() {
     server.running.shutdown(StopCause::Requested).await;
 }
 
+/// Phase 6 Task 19: the one way of a punishment on a booted server. The caller is verified from the row of its
+/// account at every call; a ban of a player that is online ends its connection and its session, and its next
+/// login is refused until the ban is lifted.
+#[tokio::test]
+async fn a_player_cannot_punish_and_a_gm_bans_one_that_is_online() {
+    let db = TestDb::pooled().await;
+    let server = start(&db).await;
+    let (account, character, key, mut client) = join(&server, &db, "Ali").await;
+    let (gm, _) = account_with_character(&db, "Judge").await;
+    let http = reqwest::Client::new();
+    let command = async |name: &str, line: &str| {
+        let args: Vec<&str> = line.split_whitespace().collect();
+        let answer = http
+            .post(admin_url(&server, &format!("/cmd/{name}")))
+            .json(&json!({ "args": args }))
+            .send()
+            .await
+            .unwrap();
+        (
+            answer.status().is_success(),
+            answer.json::<Value>().await.unwrap(),
+        )
+    };
+    let count = async || -> i64 {
+        sqlx::query_scalar("SELECT count(*) FROM game.character_punishment")
+            .fetch_one(db.pool())
+            .await
+            .unwrap()
+    };
+    let rank = async |authority: i32| {
+        sqlx::query("UPDATE game.account SET authority = $2 WHERE account_id = $1")
+            .bind(gm.id.0)
+            .bind(authority)
+            .execute(db.pool())
+            .await
+            .unwrap();
+    };
+    let ban = format!("Judge account {} 1 60", account.id.0);
+    // A player, a limited GM and a name nobody has.
+    for authority in [1, 250] {
+        rank(authority).await;
+        assert!(!command("punish", &ban).await.0, "{authority}");
+    }
+    let nobody = ban.replace("Judge", "Nobody");
+    assert!(!command("punish", &nobody).await.0);
+    assert_eq!(count().await, 0);
+    assert!(server.running.world().session_account(&key).await.is_ok());
+
+    rank(0).await;
+    let (is_done, answer) = command("punish", &ban).await;
+    assert!(is_done, "{answer}");
+    assert_eq!(answer["account_id"], json!(account.id.0));
+    assert_eq!(count().await, 1);
+    // The zone connection ends: everything on its way is read first.
+    let closed = async { while client.recv().await.is_some() {} };
+    tokio::time::timeout(std::time::Duration::from_secs(10), closed)
+        .await
+        .expect("the banned player is disconnected");
+    let world = server.running.world();
+    assert!(world.session_account(&key).await.is_err());
+    let open = || world.open_session(SessionAccount::from(&account));
+    assert!(matches!(
+        open().await,
+        Err(ro_game::world::WorldError::Punished)
+    ));
+
+    // A GM that is none any more lifts nothing.
+    let pardon = format!("Judge {}", answer["punishment_id"]);
+    rank(1).await;
+    assert!(!command("pardon", &pardon).await.0);
+    rank(0).await;
+    assert!(command("pardon", &pardon).await.0);
+    let key = open().await.unwrap();
+    world.select(account.id, &key, character).await.unwrap();
+    // Every order is in the audit log, the refused ones too.
+    let about = |line: &&String| line.contains(&format!("gm_account_id={} ", gm.id.0));
+    let given = common::ring_lines("punishment changed");
+    assert_eq!(given.iter().filter(about).count(), 2);
+    let refused = common::ring_lines("punishment not changed");
+    assert_eq!(refused.iter().filter(about).count(), 3);
+    server.running.shutdown(StopCause::Requested).await;
+}
+
 #[tokio::test]
 async fn shutdown_drains_persistence_before_exit() {
     let db = TestDb::pooled().await;

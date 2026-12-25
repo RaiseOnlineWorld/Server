@@ -1750,7 +1750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.Server_UpdateDPSMeterRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1774,7 +1774,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.autoParty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Stub,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1870,7 +1870,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.Client_SyncAllPartySkillDepot",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1878,7 +1878,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.Client_SyncDPSMeter",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1886,7 +1886,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.Client_SyncPartySkillDepot",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -1970,7 +1970,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         phase: 6,
         redacted: false,
         unvetted: false,
-        others: false,
+        others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.ClinetSendUserStatusUpdate",
@@ -2046,7 +2046,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.ServerChangeSeekParty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2070,7 +2070,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerState_C.ServerStatePartyInviteClan",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2150,7 +2150,15 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:MerchantProxyLite_C.UpdatePazarPreview",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "rpc:MerchantProxy_C.MultiCastPazarPreview",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2214,7 +2222,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.AskServerIfPazarCreationAllowed",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2222,7 +2230,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.AuctionHouse_Buy_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2230,7 +2238,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.AuctionHouse_Give_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2238,7 +2246,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_BuyPazar_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2246,7 +2254,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_Items",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2470,7 +2478,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientNativeNewOfflineShopItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2478,7 +2486,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientNativeOfflineShopInventorty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2494,7 +2502,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientPazarCreationNotAllowed",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2510,7 +2518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientReceiveAuctionMyOrders",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2542,7 +2550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClientRefreshAuctionHouse",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2574,15 +2582,15 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_AtanPlayerNotify",
-        impl_state: crate::matrix::Impl::None,
-        phase: 7,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
         redacted: false,
         unvetted: false,
         others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanBankaChanged",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2590,7 +2598,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanBankaClosedByServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2598,7 +2606,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanBankaInUse",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2606,7 +2614,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanBankaIslemResult",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2614,7 +2622,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanCapeSkinUpdate",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2622,7 +2630,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanGradeUpdate",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2630,7 +2638,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ClanInvite",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2670,7 +2678,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_ResetPointCallback",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2686,7 +2694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_SendClanBankaGoldIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2694,7 +2702,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_SendClanBankaIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2702,7 +2710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_SendClanBankaList",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2726,8 +2734,8 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep",
-        impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2742,7 +2750,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_UpdateClanBonusses",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2750,8 +2758,8 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Client_UpdatePunishment",
-        impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
         redacted: false,
         unvetted: false,
         others: false,
@@ -2830,7 +2838,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClinetPazarItemRecv",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2838,7 +2846,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeFailed",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2846,7 +2854,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeSuccesItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2854,7 +2862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ClinetPlayerClanDoneteNP",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2950,7 +2958,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.CloseMerhantBakan",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -2958,7 +2966,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.CloseMerhantKuran",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3046,7 +3054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.GetPazarOflineServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3054,7 +3062,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.GetPazarPlayerServer",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3214,7 +3222,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.MultiCastPazarPreview",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3318,7 +3326,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazarItemCekilldi",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3326,7 +3334,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazarItemlerBitti",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3334,7 +3342,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazarItemlerBittiSatinAlan",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3342,7 +3350,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazarKurmaFailed",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3350,7 +3358,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazaraBakiyor",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3358,7 +3366,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.PazatKurmaInvYenileme",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3638,7 +3646,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerBuyPazarKurNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3670,7 +3678,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerGetAuctionMyOrders",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3686,7 +3694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerGetOfflineInventorySlotItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3694,7 +3702,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerGetPazarItem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3702,7 +3710,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerGetofflineinventory",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3806,7 +3814,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerPazarKurNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3814,7 +3822,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerPazarKurNativeV2",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3822,7 +3830,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.ServerPazarSatinAlNative",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3934,7 +3942,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanBankaClose",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3942,7 +3950,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanBankaGoldIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3950,7 +3958,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanBankaIslem",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3958,7 +3966,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanBankaOpen",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3966,7 +3974,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanInviteAccepted",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3974,7 +3982,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanInviteRejected",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -3982,7 +3990,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ClanMemberRemoved",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -4006,7 +4014,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_GetPartyDPSMetrics",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -4014,7 +4022,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_InviteClanMember",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -4046,7 +4054,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.Server_ResetPartyDPSMetrics",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -4110,7 +4118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:ModularPlayerCharacter_C.SetPazarPlayerClinet",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -5582,7 +5590,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_ClanNameChangeInfo",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -5630,8 +5638,8 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_CommandPm",
-        impl_state: crate::matrix::Impl::None,
-        phase: 8,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
         redacted: false,
         unvetted: false,
         others: true,
@@ -5818,7 +5826,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         phase: 6,
         redacted: false,
         unvetted: false,
-        others: false,
+        others: true,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_GetServerTime",
@@ -5982,7 +5990,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6014,7 +6022,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Client_UpdateClanNotice",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6166,7 +6174,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ClinetGetGuildMemberInfo",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6270,7 +6278,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ReportPMChat",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6278,7 +6286,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ServerGetGuildMemberInfo",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6294,7 +6302,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.ServerOflinePazarClose",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6366,7 +6374,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_ClanNameChangeRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6462,7 +6470,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_FriendAddRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6510,7 +6518,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_GetServerList",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6750,7 +6758,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_InsertFriendVerification",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6758,7 +6766,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_JoinChannelID",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6846,7 +6854,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_RefreshFriendListRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6854,7 +6862,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6878,7 +6886,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_RemoveFriend",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6886,7 +6894,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_RemoveSeekingParty",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6918,7 +6926,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6950,7 +6958,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_SetStatus",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -6998,7 +7006,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_UpdateClanNotice",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7126,7 +7134,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "rpc:SocialSystemComponent_C.Server_isOnline",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7190,7 +7198,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:chat_auction.c2s.pazar_items",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: true,
         unvetted: true,
@@ -7198,7 +7206,15 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:chat_auction.c2s.pazar_message",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:chat_auction.c2s.pazar_search",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7222,15 +7238,151 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:chat_auction.s2c.pazar_message_reply",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: true,
         others: true,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.alliance",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.buffs",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.building",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.building_upgrade",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.buy_market_blacklist",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.character_shortcuts",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_capes",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_invite",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_logs",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_name_change",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_tickets",
+        impl_state: crate::matrix::Impl::None,
+        phase: 8,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.create_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.deposit",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.friends_request",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_building_levels",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: true,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_clan_balances",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_clans",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7238,7 +7390,15 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.get_members",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_requests",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -7253,8 +7413,256 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: false,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.get_warehouse",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.guild_boss",
+        impl_state: crate::matrix::Impl::None,
+        phase: 7,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.item_failed_pool",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.join_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.kingdom",
+        impl_state: crate::matrix::Impl::None,
+        phase: 7,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.nation_change",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.party_seek",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.quit_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.store",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.teleport_event",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.update_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.update_member",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.alliance_request",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.applications_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.buffs_reply",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.building_levels_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.building_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.building_upgrade_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.buy_market_blacklist_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.capes_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_balances_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_described",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_invitation",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_list_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_logs_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.deposit_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.friend_invitation",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: true,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.friends_changed",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.friends_invite_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.friends_list_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.global_server_reply",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: true,
@@ -7262,7 +7670,31 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.handshake_login",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.joined_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.kicked_from_clan",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.left_clan",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: true,
@@ -7270,7 +7702,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.members_reply",
-        impl_state: crate::matrix::Impl::Stub,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: true,
@@ -7285,12 +7717,100 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: false,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.own_applications_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.party_seek_list",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.party_seek_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.party_seek_state",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.role_changed",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.server_info",
         impl_state: crate::matrix::Impl::Stub,
         phase: 6,
         redacted: false,
         unvetted: false,
         others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.shout_item",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.shout_monster",
+        impl_state: crate::matrix::Impl::None,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.store_shop_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.store_speed_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.update_member_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.warehouse_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
     },
     crate::matrix::MatrixEntry {
         id: "socketio:subevent.c2s.lucky_draw_clean_session",
@@ -7598,7 +8118,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x08:party_member_remove_skill",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8006,7 +8526,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_change_leader",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8014,7 +8534,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_create",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8022,7 +8542,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_disband",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8030,7 +8550,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_donate_np",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8038,7 +8558,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_invite",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8046,7 +8566,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_invite_accept",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8054,7 +8574,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_invite_decline",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8062,7 +8582,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_kick_member",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8070,7 +8590,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_leave",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8078,7 +8598,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_membership_set",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8086,7 +8606,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:clan_set_assistant",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8158,7 +8678,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:party_seeking_set",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8166,7 +8686,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:party_set_target",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8174,7 +8694,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x27:party_target_set",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -8542,7 +9062,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x84:actor_merchant_state_update",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
         redacted: false,
         unvetted: false,
@@ -9790,6 +10310,11 @@ pub const RPC_RECORDS: &[(&str, &str, &str)] = &[
         "MerchantProxyLite_C",
         "UpdatePazarPreview",
         "rpc:MerchantProxyLite_C.UpdatePazarPreview",
+    ),
+    (
+        "MerchantProxy_C",
+        "MultiCastPazarPreview",
+        "rpc:MerchantProxy_C.MultiCastPazarPreview",
     ),
     (
         "ModularPlayerCharacter_C",
@@ -12804,6 +13329,12 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
     (
         "chat_auction",
         "c2s",
+        "hcr@es2",
+        "socketio:chat_auction.c2s.pazar_search",
+    ),
+    (
+        "chat_auction",
+        "c2s",
         "pazarItems",
         "socketio:chat_auction.c2s.pazar_items",
     ),
@@ -12831,28 +13362,296 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "pazarMessage",
         "socketio:chat_auction.s2c.pazar_message_reply",
     ),
+    ("clan", "c2s", "alliance", "socketio:clan.c2s.alliance"),
     ("clan", "c2s", "buffs", "socketio:clan.c2s.buffs"),
+    ("clan", "c2s", "building", "socketio:clan.c2s.building"),
+    (
+        "clan",
+        "c2s",
+        "building-upgrade",
+        "socketio:clan.c2s.building_upgrade",
+    ),
+    (
+        "clan",
+        "c2s",
+        "buy-market-blacklist",
+        "socketio:clan.c2s.buy_market_blacklist",
+    ),
+    (
+        "clan",
+        "c2s",
+        "character-shortcuts",
+        "socketio:clan.c2s.character_shortcuts",
+    ),
+    ("clan", "c2s", "clan-capes", "socketio:clan.c2s.clan_capes"),
+    ("clan", "c2s", "clan-logs", "socketio:clan.c2s.clan_logs"),
+    (
+        "clan",
+        "c2s",
+        "clan-name-change",
+        "socketio:clan.c2s.clan_name_change",
+    ),
+    (
+        "clan",
+        "c2s",
+        "clan-tickets",
+        "socketio:clan.c2s.clan_tickets",
+    ),
+    (
+        "clan",
+        "c2s",
+        "create-clan",
+        "socketio:clan.c2s.create_clan",
+    ),
+    ("clan", "c2s", "deposit", "socketio:clan.c2s.deposit"),
+    (
+        "clan",
+        "c2s",
+        "friends",
+        "socketio:clan.c2s.friends_request",
+    ),
+    (
+        "clan",
+        "c2s",
+        "get-building-levels",
+        "socketio:clan.c2s.get_building_levels",
+    ),
+    ("clan", "c2s", "get-clan", "socketio:clan.c2s.get_clan"),
+    (
+        "clan",
+        "c2s",
+        "get-clan-balances",
+        "socketio:clan.c2s.get_clan_balances",
+    ),
+    ("clan", "c2s", "get-clans", "socketio:clan.c2s.get_clans"),
     (
         "clan",
         "c2s",
         "get-members",
         "socketio:clan.c2s.get_members",
     ),
+    (
+        "clan",
+        "c2s",
+        "get-requests",
+        "socketio:clan.c2s.get_requests",
+    ),
     ("clan", "c2s", "get-server", "socketio:clan.c2s.get_server"),
+    (
+        "clan",
+        "c2s",
+        "get-warehouse",
+        "socketio:clan.c2s.get_warehouse",
+    ),
+    ("clan", "c2s", "guild-boss", "socketio:clan.c2s.guild_boss"),
+    ("clan", "c2s", "invite", "socketio:clan.c2s.clan_invite"),
+    (
+        "clan",
+        "c2s",
+        "item-failed-pool",
+        "socketio:clan.c2s.item_failed_pool",
+    ),
+    ("clan", "c2s", "join-clan", "socketio:clan.c2s.join_clan"),
+    ("clan", "c2s", "kingdom", "socketio:clan.c2s.kingdom"),
+    (
+        "clan",
+        "c2s",
+        "nation-change",
+        "socketio:clan.c2s.nation_change",
+    ),
+    ("clan", "c2s", "party-seek", "socketio:clan.c2s.party_seek"),
+    ("clan", "c2s", "quit-clan", "socketio:clan.c2s.quit_clan"),
+    ("clan", "c2s", "store", "socketio:clan.c2s.store"),
+    (
+        "clan",
+        "c2s",
+        "teleport-event",
+        "socketio:clan.c2s.teleport_event",
+    ),
+    (
+        "clan",
+        "c2s",
+        "update-clan",
+        "socketio:clan.c2s.update_clan",
+    ),
+    (
+        "clan",
+        "c2s",
+        "update-member",
+        "socketio:clan.c2s.update_member",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.alliance_request",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.applications_reply",
+    ),
     ("clan", "s2c", "message", "socketio:clan.s2c.buffs_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.building_levels_reply",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.building_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.building_upgrade_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.buy_market_blacklist_reply",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.capes_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_balances_reply",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.clan_described"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_invitation",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_list_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_logs_reply",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.clan_reply"),
+    ("clan", "s2c", "message", "socketio:clan.s2c.deposit_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.friend_invitation",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.friends_changed",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.friends_invite_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.friends_list_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.global_server_reply",
+    ),
     (
         "clan",
         "s2c",
         "message",
         "socketio:clan.s2c.handshake_login",
     ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.joined_clan"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.kicked_from_clan",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.left_clan"),
     ("clan", "s2c", "message", "socketio:clan.s2c.members_reply"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.own_applications_reply",
+    ),
+    ("clan", "s2c", "message", "socketio:clan.s2c.role_changed"),
     ("clan", "s2c", "message", "socketio:clan.s2c.server_info"),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.store_shop_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.store_speed_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.update_member_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.warehouse_reply",
+    ),
     (
         "clan",
         "s2c",
         "notice-message",
         "socketio:clan.s2c.notice_message",
+    ),
+    (
+        "clan",
+        "s2c",
+        "party-message",
+        "socketio:clan.s2c.party_seek_list",
+    ),
+    (
+        "clan",
+        "s2c",
+        "party-message",
+        "socketio:clan.s2c.party_seek_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "party-message",
+        "socketio:clan.s2c.party_seek_state",
+    ),
+    (
+        "clan",
+        "s2c",
+        "shout-iteminfo",
+        "socketio:clan.s2c.shout_item",
+    ),
+    (
+        "clan",
+        "s2c",
+        "shout-monsterinfo",
+        "socketio:clan.s2c.shout_monster",
     ),
     (
         "subevent",
@@ -13593,11 +14392,77 @@ pub fn tcp_record(msg: &crate::TcpMessage) -> &'static str {
 /// The record id of the Socket.IO payload type `T`; `None` for any other type.
 pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     let t = ::std::any::TypeId::of::<T>();
+    if t == ::std::any::TypeId::of::<crate::socketio::AllianceRequest>() {
+        return Some("socketio:clan.s2c.alliance_request");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ApplicationsReply>() {
+        return Some("socketio:clan.s2c.applications_reply");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::BuffsReply>() {
         return Some("socketio:clan.s2c.buffs_reply");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuildingLevelsReply>() {
+        return Some("socketio:clan.s2c.building_levels_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuildingReply>() {
+        return Some("socketio:clan.s2c.building_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuildingUpgradeReply>() {
+        return Some("socketio:clan.s2c.building_upgrade_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuyMarketBlacklistReply>() {
+        return Some("socketio:clan.s2c.buy_market_blacklist_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CapesReply>() {
+        return Some("socketio:clan.s2c.capes_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanBalancesReply>() {
+        return Some("socketio:clan.s2c.clan_balances_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanDescribed>() {
+        return Some("socketio:clan.s2c.clan_described");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanInvitation>() {
+        return Some("socketio:clan.s2c.clan_invitation");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanListReply>() {
+        return Some("socketio:clan.s2c.clan_list_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanLogsReply>() {
+        return Some("socketio:clan.s2c.clan_logs_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanReply>() {
+        return Some("socketio:clan.s2c.clan_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::DepositReply>() {
+        return Some("socketio:clan.s2c.deposit_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::FriendInvitation>() {
+        return Some("socketio:clan.s2c.friend_invitation");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::FriendsChanged>() {
+        return Some("socketio:clan.s2c.friends_changed");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::FriendsInviteReply>() {
+        return Some("socketio:clan.s2c.friends_invite_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::FriendsListReply>() {
+        return Some("socketio:clan.s2c.friends_list_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GlobalServerReply>() {
+        return Some("socketio:clan.s2c.global_server_reply");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::HandshakeLogin>() {
         return Some("socketio:clan.s2c.handshake_login");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::JoinedClan>() {
+        return Some("socketio:clan.s2c.joined_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::KickedFromClan>() {
+        return Some("socketio:clan.s2c.kicked_from_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::LeftClan>() {
+        return Some("socketio:clan.s2c.left_clan");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::MembersReply>() {
         return Some("socketio:clan.s2c.members_reply");
@@ -13605,17 +14470,140 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     if t == ::std::any::TypeId::of::<crate::socketio::NoticeMessage>() {
         return Some("socketio:clan.s2c.notice_message");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::OwnApplicationsReply>() {
+        return Some("socketio:clan.s2c.own_applications_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::PartySeekList>() {
+        return Some("socketio:clan.s2c.party_seek_list");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::PartySeekReply>() {
+        return Some("socketio:clan.s2c.party_seek_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::PartySeekState>() {
+        return Some("socketio:clan.s2c.party_seek_state");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::RoleChanged>() {
+        return Some("socketio:clan.s2c.role_changed");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::ServerInfo>() {
         return Some("socketio:clan.s2c.server_info");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ShoutItem>() {
+        return Some("socketio:clan.s2c.shout_item");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ShoutMonster>() {
+        return Some("socketio:clan.s2c.shout_monster");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::StoreShopReply>() {
+        return Some("socketio:clan.s2c.store_shop_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::StoreSpeedReply>() {
+        return Some("socketio:clan.s2c.store_speed_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::UpdateMemberReply>() {
+        return Some("socketio:clan.s2c.update_member_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::WarehouseReply>() {
+        return Some("socketio:clan.s2c.warehouse_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::Alliance>() {
+        return Some("socketio:clan.c2s.alliance");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::Buffs>() {
         return Some("socketio:clan.c2s.buffs");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::Building>() {
+        return Some("socketio:clan.c2s.building");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuildingUpgrade>() {
+        return Some("socketio:clan.c2s.building_upgrade");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::BuyMarketBlacklist>() {
+        return Some("socketio:clan.c2s.buy_market_blacklist");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcuts>() {
+        return Some("socketio:clan.c2s.character_shortcuts");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanCapes>() {
+        return Some("socketio:clan.c2s.clan_capes");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanInvite>() {
+        return Some("socketio:clan.c2s.clan_invite");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanLogs>() {
+        return Some("socketio:clan.c2s.clan_logs");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanNameChange>() {
+        return Some("socketio:clan.c2s.clan_name_change");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanTickets>() {
+        return Some("socketio:clan.c2s.clan_tickets");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CreateClan>() {
+        return Some("socketio:clan.c2s.create_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::Deposit>() {
+        return Some("socketio:clan.c2s.deposit");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::FriendsRequest>() {
+        return Some("socketio:clan.c2s.friends_request");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetBuildingLevels>() {
+        return Some("socketio:clan.c2s.get_building_levels");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetClan>() {
+        return Some("socketio:clan.c2s.get_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetClanBalances>() {
+        return Some("socketio:clan.c2s.get_clan_balances");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetClans>() {
+        return Some("socketio:clan.c2s.get_clans");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::GetMembers>() {
         return Some("socketio:clan.c2s.get_members");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetRequests>() {
+        return Some("socketio:clan.c2s.get_requests");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::GetServer>() {
         return Some("socketio:clan.c2s.get_server");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GetWarehouse>() {
+        return Some("socketio:clan.c2s.get_warehouse");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::GuildBoss>() {
+        return Some("socketio:clan.c2s.guild_boss");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ItemFailedPool>() {
+        return Some("socketio:clan.c2s.item_failed_pool");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::JoinClan>() {
+        return Some("socketio:clan.c2s.join_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::Kingdom>() {
+        return Some("socketio:clan.c2s.kingdom");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::NationChange>() {
+        return Some("socketio:clan.c2s.nation_change");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::PartySeek>() {
+        return Some("socketio:clan.c2s.party_seek");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::QuitClan>() {
+        return Some("socketio:clan.c2s.quit_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::Store>() {
+        return Some("socketio:clan.c2s.store");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::TeleportEvent>() {
+        return Some("socketio:clan.c2s.teleport_event");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::UpdateClan>() {
+        return Some("socketio:clan.c2s.update_clan");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::UpdateMember>() {
+        return Some("socketio:clan.c2s.update_member");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::ChatMessageOut>() {
         return Some("socketio:chat_auction.s2c.chat_message_out");
@@ -13634,6 +14622,9 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     }
     if t == ::std::any::TypeId::of::<crate::socketio::PazarMessage>() {
         return Some("socketio:chat_auction.c2s.pazar_message");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::PazarSearch>() {
+        return Some("socketio:chat_auction.c2s.pazar_search");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::PmBlock>() {
         return Some("socketio:chat_auction.c2s.pm_block");
@@ -15949,6 +16940,45 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("MMOPlayerState_C", "Client_SyncAllPartySkillDepot") => {
+            Some(
+                crate::rpcs::mmo_player_state_c::ClientSyncAllPartySkillDepotParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("syncPlayerId", & p
+                            .sync_player_id), crate
+                            ::matrix::ParamView::array("syncSkillIds", "IntProperty", p
+                            .sync_skill_ids.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
+        ("MMOPlayerState_C", "Client_SyncDPSMeter") => {
+            Some(
+                crate::rpcs::mmo_player_state_c::ClientSyncDpsMeterParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("UserDPSMetrics",
+                            "StructProperty", p.user_dps_metrics.as_ref().map(Vec::len)),
+                            crate ::matrix::ParamView::value("PartyCreationTime", & p
+                            .party_creation_time), crate
+                            ::matrix::ParamView::value("ReCalculationTime", & p
+                            .re_calculation_time), crate
+                            ::matrix::ParamView::value("TotalAllPlayerKillCount", & p
+                            .total_all_player_kill_count), crate
+                            ::matrix::ParamView::value("TotalAllMonsterKillCount", & p
+                            .total_all_monster_kill_count), crate
+                            ::matrix::ParamView::value("TotalAllPlayerDeathCount", & p
+                            .total_all_player_death_count), crate
+                            ::matrix::ParamView::value("TotalAllMonsterDeathCount", & p
+                            .total_all_monster_death_count), crate
+                            ::matrix::ParamView::value("TotalDamage", & p.total_damage)
+                        ],
+                    )),
+            )
+        }
         ("MMOPlayerState_C", "Client_SyncPartySkillDepot") => {
             Some(
                 crate::rpcs::mmo_player_state_c::ClientSyncPartySkillDepotParams::decode(
@@ -16021,6 +17051,21 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("MMOPlayerState_C", "ClinetSendGameMasterParty") => {
+            Some(
+                crate::rpcs::mmo_player_state_c::ClinetSendGameMasterPartyParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("TeamID", & p.team_id),
+                            crate ::matrix::ParamView::value("TeamName", & p.team_name),
+                            crate ::matrix::ParamView::array("PartyFrame",
+                            "StructProperty", p.party_frame.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
         ("MMOPlayerState_C", "ClinetSendInsertPartFrame") => {
             Some(
                 crate::rpcs::mmo_player_state_c::ClinetSendInsertPartFrameParams::decode(
@@ -16058,6 +17103,21 @@ pub fn rpc_view(
                             .new_player_lvel), crate
                             ::matrix::ParamView::value("NewPlayerAwakeLvel", & p
                             .new_player_awake_lvel)
+                        ],
+                    )),
+            )
+        }
+        ("MMOPlayerState_C", "ClinetSendSeekingPartyStatusUpdate") => {
+            Some(
+                crate::rpcs::mmo_player_state_c::ClinetSendSeekingPartyStatusUpdateParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("PartyInfo",
+                            "StructProperty", p.party_info.as_ref().map(Vec::len)), crate
+                            ::matrix::ParamView::array("ZoneArrayAll", "StructProperty",
+                            p.zone_array_all.as_ref().map(Vec::len))
                         ],
                     )),
             )
@@ -16260,6 +17320,29 @@ pub fn rpc_view(
                         r,
                     )
                     .map(|_p| crate::matrix::ParamsView::new(Vec::new())),
+            )
+        }
+        ("MerchantProxyLite_C", "UpdatePazarPreview") => {
+            Some(
+                crate::rpcs::merchant_proxy_lite_c::UpdatePazarPreviewParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("NewPazarPreview",
+                            "StructProperty", p.new_pazar_preview.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
+        ("MerchantProxy_C", "MultiCastPazarPreview") => {
+            Some(
+                crate::rpcs::merchant_proxy_c::MultiCastPazarPreviewParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("PazarPreviewItem",
+                            "StructProperty", p.pazar_preview_item.as_ref()
+                            .map(Vec::len))
+                        ],
+                    )),
             )
         }
         ("ModularPlayerCharacter_C", "AcceptQuest") => {
@@ -16822,6 +17905,21 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("ModularPlayerCharacter_C", "ClientNativeOfflineShopInventorty") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ClientNativeOfflineShopInventortyParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("InventoryList",
+                            "StructProperty", p.inventory_list.as_ref().map(Vec::len)),
+                            crate ::matrix::ParamView::value("OfflineZoneId", & p
+                            .offline_zone_id)
+                        ],
+                    )),
+            )
+        }
         ("ModularPlayerCharacter_C", "ClientPazarCreationNotAllowed") => {
             Some(
                 crate::rpcs::modular_player_character_c::ClientPazarCreationNotAllowedParams::decode(
@@ -17220,6 +18318,24 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("ModularPlayerCharacter_C", "Client_UpdateAcceptedListTarget") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ClientUpdateAcceptedListTargetParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("PlayerName", & p
+                            .player_name), crate ::matrix::ParamView::value("PlayerJob",
+                            & p.player_job), crate
+                            ::matrix::ParamView::value("PlayerLvl", & p.player_lvl),
+                            crate ::matrix::ParamView::value("PlayerID", & p.player_id),
+                            crate ::matrix::ParamView::value("IsRemoved?", & p
+                            .is_removed)
+                        ],
+                    )),
+            )
+        }
         ("ModularPlayerCharacter_C", "Client_UpdateClanBonusses") => {
             Some(
                 crate::rpcs::modular_player_character_c::ClientUpdateClanBonussesParams::decode(
@@ -17381,6 +18497,19 @@ pub fn rpc_view(
                         vec![
                             crate ::matrix::ParamView::value("NewQuestDurum", & p
                             .new_quest_durum)
+                        ],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "ClinetPazarItemRecv") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ClinetPazarItemRecvParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("PazarItemler",
+                            "StructProperty", p.pazar_itemler.as_ref().map(Vec::len))
                         ],
                     )),
             )
@@ -17875,6 +19004,19 @@ pub fn rpc_view(
                     .map(|_p| crate::matrix::ParamsView::new(Vec::new())),
             )
         }
+        ("ModularPlayerCharacter_C", "MultiCastAHPazar") => {
+            Some(
+                crate::rpcs::modular_player_character_c::MultiCastAhPazarParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("IsClose", & p.is_close),
+                            crate ::matrix::ParamView::value("PazarType", & p.pazar_type)
+                        ],
+                    )),
+            )
+        }
         ("ModularPlayerCharacter_C", "MultiCastHideArmor") => {
             Some(
                 crate::rpcs::modular_player_character_c::MultiCastHideArmorParams::decode(
@@ -17908,6 +19050,19 @@ pub fn rpc_view(
                     )
                     .map(|p| crate::matrix::ParamsView::new(
                         vec![crate ::matrix::ParamView::value("ItemId", & p.item_id)],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "MultiCastPazarPreview") => {
+            Some(
+                crate::rpcs::modular_player_character_c::MultiCastPazarPreviewParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("NewPazarPreview",
+                            "StructProperty", p.new_pazar_preview.as_ref().map(Vec::len))
+                        ],
                     )),
             )
         }
@@ -18094,6 +19249,19 @@ pub fn rpc_view(
                             crate ::matrix::ParamView::value("BakanKisi", & p
                             .bakan_kisi), crate ::matrix::ParamView::value("IsBakiyor", &
                             p.is_bakiyor)
+                        ],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "PazatKurmaInvYenileme") => {
+            Some(
+                crate::rpcs::modular_player_character_c::PazatKurmaInvYenilemeParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("NewInv", "StructProperty",
+                            p.new_inv.as_ref().map(Vec::len))
                         ],
                     )),
             )
@@ -18514,6 +19682,19 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("ModularPlayerCharacter_C", "ServerBuyPazarKurNative") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ServerBuyPazarKurNativeParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
         ("ModularPlayerCharacter_C", "ServerChangeItem") => {
             Some(
                 crate::rpcs::modular_player_character_c::ServerChangeItemParams::decode(
@@ -18794,6 +19975,36 @@ pub fn rpc_view(
                         vec![
                             crate ::matrix::ParamView::value("PackedBits", & p
                             .packed_bits)
+                        ],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "ServerPazarKurNative") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ServerPazarKurNativeParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("IsOffline", & p
+                            .is_offline), crate
+                            ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "ServerPazarKurNativeV2") => {
+            Some(
+                crate::rpcs::modular_player_character_c::ServerPazarKurNativeV2Params::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("IsOffline", & p
+                            .is_offline), crate
+                            ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
                         ],
                     )),
             )
@@ -19200,6 +20411,22 @@ pub fn rpc_view(
                         vec![
                             crate ::matrix::ParamView::value("CrystalClass", & p
                             .crystal_class)
+                        ],
+                    )),
+            )
+        }
+        ("ModularPlayerCharacter_C", "SetPazarPlayerClinet") => {
+            Some(
+                crate::rpcs::modular_player_character_c::SetPazarPlayerClinetParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("TargetPazarItemler",
+                            "StructProperty", p.target_pazar_itemler.as_ref()
+                            .map(Vec::len)), crate
+                            ::matrix::ParamView::value("IsOfflinePazar", & p
+                            .is_offline_pazar)
                         ],
                     )),
             )
@@ -19996,6 +21223,19 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("NPC_C", "ClientNativeOfflineShopInventorty") => {
+            Some(
+                crate::rpcs::npc_c::ClientNativeOfflineShopInventortyParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("InventoryList",
+                            "StructProperty", p.inventory_list.as_ref().map(Vec::len)),
+                            crate ::matrix::ParamView::value("OfflineZoneId", & p
+                            .offline_zone_id)
+                        ],
+                    )),
+            )
+        }
         ("NPC_C", "ClientReceiveAuctionMyOrders") => {
             Some(
                 crate::rpcs::npc_c::ClientReceiveAuctionMyOrdersParams::decode(r)
@@ -20774,6 +22014,17 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("NPC_C", "ServerBuyPazarKurNative") => {
+            Some(
+                crate::rpcs::npc_c::ServerBuyPazarKurNativeParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
         ("NPC_C", "ServerChangeItem") => {
             Some(
                 crate::rpcs::npc_c::ServerChangeItemParams::decode(r)
@@ -20973,6 +22224,32 @@ pub fn rpc_view(
                         vec![
                             crate ::matrix::ParamView::value("PackedBits", & p
                             .packed_bits)
+                        ],
+                    )),
+            )
+        }
+        ("NPC_C", "ServerPazarKurNative") => {
+            Some(
+                crate::rpcs::npc_c::ServerPazarKurNativeParams::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("IsOffline", & p
+                            .is_offline), crate
+                            ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
+        ("NPC_C", "ServerPazarKurNativeV2") => {
+            Some(
+                crate::rpcs::npc_c::ServerPazarKurNativeV2Params::decode(r)
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::value("IsOffline", & p
+                            .is_offline), crate
+                            ::matrix::ParamView::array("newPazarItemler",
+                            "StructProperty", p.new_pazar_itemler.as_ref().map(Vec::len))
                         ],
                     )),
             )
@@ -21736,6 +23013,19 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("SocialSystemComponent_C", "Client_GetServerList") => {
+            Some(
+                crate::rpcs::social_system_component_c::ClientGetServerListParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("serverList",
+                            "StructProperty", p.server_list.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
         ("SocialSystemComponent_C", "Client_GetServerTime") => {
             Some(
                 crate::rpcs::social_system_component_c::ClientGetServerTimeParams::decode(
@@ -22130,6 +23420,19 @@ pub fn rpc_view(
                     )),
             )
         }
+        ("SocialSystemComponent_C", "Client_UpdateFriendList") => {
+            Some(
+                crate::rpcs::social_system_component_c::ClientUpdateFriendListParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("friendArray",
+                            "StructProperty", p.friend_array.as_ref().map(Vec::len))
+                        ],
+                    )),
+            )
+        }
         ("SocialSystemComponent_C", "Client_UpdateMagicTrigger") => {
             Some(
                 crate::rpcs::social_system_component_c::ClientUpdateMagicTriggerParams::decode(
@@ -22320,6 +23623,23 @@ pub fn rpc_view(
                             crate ::matrix::ParamView::value("FishState", & p
                             .fish_state), crate ::matrix::ParamView::value("FishWacth", &
                             p.fish_wacth)
+                        ],
+                    )),
+            )
+        }
+        ("SocialSystemComponent_C", "ClinetGetGuildMemberInfo") => {
+            Some(
+                crate::rpcs::social_system_component_c::ClinetGetGuildMemberInfoParams::decode(
+                        r,
+                    )
+                    .map(|p| crate::matrix::ParamsView::new(
+                        vec![
+                            crate ::matrix::ParamView::array("GuildMembers",
+                            "StructProperty", p.guild_members.as_ref().map(Vec::len)),
+                            crate ::matrix::ParamView::value("Points", & p.points), crate
+                            ::matrix::ParamView::value("ClanPointFund", & p
+                            .clan_point_fund), crate ::matrix::ParamView::value("Flag", &
+                            p.guild_info_flag)
                         ],
                     )),
             )

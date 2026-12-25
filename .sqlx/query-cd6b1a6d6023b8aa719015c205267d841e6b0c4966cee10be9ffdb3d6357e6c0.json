@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan SET leader_character_id = $3\n         WHERE clan_id = $1 AND leader_character_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cd6b1a6d6023b8aa719015c205267d841e6b0c4966cee10be9ffdb3d6357e6c0"
+}

@@ -53,7 +53,9 @@ impl Instance {
         let interval = match unit {
             UnitRef::Player(_) => settings.interval,
             UnitRef::Npc(_) => settings.monster_interval,
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => return,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                return;
+            }
         };
         if let Some(u) = self.unit_mut(unit) {
             u.next_regen_at = now.checked_add(interval);

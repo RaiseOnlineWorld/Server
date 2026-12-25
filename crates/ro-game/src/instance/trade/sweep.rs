@@ -6,6 +6,7 @@ use std::time::Instant;
 use super::{Stage, may_trade, request_timeout};
 use crate::effect::Effect;
 use crate::instance::Instance;
+use crate::moderation::punishment::Forbidden;
 use crate::unit::PlayerId;
 
 /// Why a trade ends before its Exchange.
@@ -34,7 +35,8 @@ impl Instance {
                     let [a, b] = trade.sides;
                     match (self.players.get(a), self.players.get(b)) {
                         (Some(pa), Some(pb)) => {
-                            !may_trade(pa)
+                            [a, b].iter().any(|id| self.forbids(*id, Forbidden::Trade))
+                                || !may_trade(pa)
                                 || !may_trade(pb)
                                 || !self.may_trade_together(&pa.player, &pb.player)
                         }
@@ -70,6 +72,17 @@ impl Instance {
     pub(super) fn end_removed_trade(&mut self, trade: &super::Trade, why: TradeEnd) {
         if matches!(trade.stage, Stage::Asked(_)) {
             self.request_ended(trade);
+            return;
+        }
+        if let Some(sale) = trade.sale {
+            for (side, player) in trade.sides.into_iter().enumerate() {
+                if let Some(placed) = self.players.get_mut(player) {
+                    let offer = &trade.offers[side];
+                    let slots = offer.sources().map(|(at, _)| at);
+                    placed.player.inventory.release_offered(slots, offer.gold());
+                }
+            }
+            self.sale_failed(trade.sides, sale);
             return;
         }
         for (side, player) in trade.sides.into_iter().enumerate() {

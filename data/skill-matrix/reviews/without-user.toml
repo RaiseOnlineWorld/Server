@@ -233,3 +233,9 @@ where = "crates/ro-game/src/magic/cast.rs"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, items"
+
+# K318: kind 236 shortens a debuff of another caster to SpecialAmount percent of its time (guessed).
+[[fixed]]
+ids = [30028206, 30028207]
+date = "2026-12-25"
+evidence = "Instance::shortened, buff::entry::debuff_time_percent; ro-game buffs combat_buffs::a_debuff_reduce_shortens_a_landing_debuff"

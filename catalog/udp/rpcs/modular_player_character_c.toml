@@ -336,7 +336,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "AskServerIfPazarCreationAllowed"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -348,7 +348,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "AuctionHouse_Buy_Items"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -358,23 +358,26 @@ status = "verified"
 [[rpc.params]]
 name = "SellerId"
 type = "i32"
-meaning = ""
+meaning = "ownerPlayerId of the entry in the list"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Adet"
 type = "i32"
-meaning = ""
+meaning = "pieces"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "ItemToBuy"
 type = "struct:PazarSlotInfo"
-meaning = ""
+meaning = "the entry as the list had it; SerialNum is the number of the listing"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "AuctionHouse_Give_Items"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -384,23 +387,26 @@ status = "verified"
 [[rpc.params]]
 name = "RequesterId"
 type = "i32"
-meaning = ""
+meaning = "ownerPlayerId of the buy order in the list"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Adet"
 type = "i32"
-meaning = ""
+meaning = "pieces"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "ItemToSell"
 type = "struct:PazarSlotInfo"
-meaning = ""
+meaning = "the entry as the list had it; it names no stack of the giver"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "AuctionHouse_Remove_BuyPazar_Items"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -410,13 +416,14 @@ status = "verified"
 [[rpc.params]]
 name = "RemovedItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the entry of the own buy order as ClientReceiveAuctionMyOrders had it"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "AuctionHouse_Remove_Items"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -426,7 +433,8 @@ status = "verified"
 [[rpc.params]]
 name = "RemovedItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the entry of the own sale as ClientReceiveAuctionMyOrders had it"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1240,7 +1248,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClientNativeNewOfflineShopItem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1250,18 +1258,20 @@ status = "verified"
 [[rpc.params]]
 name = "NewItem"
 type = "struct:InventorySlotInfo"
-meaning = ""
+meaning = "the entry that was taken"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "SlotNumber"
 type = "i32"
-meaning = ""
+meaning = "its place in the list last sent: the window drops it"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClientNativeOfflineShopInventorty"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -1270,15 +1280,16 @@ status = "verified"
 
 [[rpc.params]]
 name = "InventoryList"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:OfflineInventorySlot"
+meaning = "the entries of the My Orders box"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the only list struct of the offline shop in the SDK"
 
 [[rpc.params]]
 name = "OfflineZoneId"
 type = "i32"
-meaning = ""
+meaning = "the zone of the hired merchant that stands for the player; 0 = none (above 0 the window offers to send it away)"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1312,7 +1323,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClientPazarCreationNotAllowed"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1334,7 +1345,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "ClientReceiveAuctionMyOrders"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1344,13 +1355,15 @@ status = "verified"
 [[rpc.params]]
 name = "MyOrders"
 type = "struct:PazarAIinfo"
-meaning = ""
+meaning = "the own open orders; the window shows this list alone"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "AuctionHouseType"
 type = "enum:EPazarOpType"
 bits = 3
-meaning = ""
+meaning = "2 sales, 3 buy orders: the type a removal is sent with"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1417,7 +1430,7 @@ value_source = "character:craftInfo"
 class = "ModularPlayerCharacter_C"
 name = "ClientRefreshAuctionHouse"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1501,8 +1514,8 @@ status = "verified"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_AtanPlayerNotify"
-phase = 7
-impl = "none"
+phase = 6
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1512,18 +1525,18 @@ status = "verified"
 [[rpc.params]]
 name = "targetPlayerID"
 type = "i32"
-meaning = ""
+meaning = "character id of the invited player who answered"
 
 [[rpc.params]]
 name = "IsAccepted?"
 type = "bool"
-meaning = ""
+meaning = "whether it accepted the invitation"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanCapeSkinUpdate"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1533,15 +1546,15 @@ status = "verified"
 [[rpc.params]]
 name = "nCapeSkinID"
 type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+meaning = "the cape of the clan (content.clan_cape), 0 without one"
+status = "observed"
+note = "8 bits: the event OnClanCapeSkinUpdate it raises has the same ByteProperty without an enum in both builds (docs/phase-4/enum-widths-report.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanGradeUpdate"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1551,15 +1564,15 @@ status = "verified"
 [[rpc.params]]
 name = "nClanGrade"
 type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+meaning = "the grade of the clan, 0 to 6"
+status = "observed"
+note = "8 bits: the event OnClanGradeUpdate it raises has the same ByteProperty without an enum in both builds (docs/phase-4/enum-widths-report.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanInvite"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1569,12 +1582,12 @@ status = "verified"
 [[rpc.params]]
 name = "ClanAtanPlayerId"
 type = "i32"
-meaning = ""
+meaning = "character id of who invites; it comes back with the answer"
 
 [[rpc.params]]
 name = "ClanAtanPlayerName"
 type = "fstring"
-meaning = ""
+meaning = "name of who invites"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1701,7 +1714,7 @@ note = "0x14577E5D0 writes it into the slot"
 class = "ModularPlayerCharacter_C"
 name = "Client_ResetPointCallback"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1867,21 +1880,21 @@ note = "8 bits on the wire: a ByteProperty quantity; the live-read batch (docs/p
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_TeleportBlockStatusRep"
-phase = 8
-impl = "none"
+phase = 6
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md), although the 2026-12-12 session holds combat, a death, a town revive and five refused and seven accepted town returns; no trigger of the block is known (R3-08, G-P3-96). Taken back by the task whose capture shows the block set (a blocked area, a war zone)."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 6 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): taken back from phase 8 by Phase 6 (P9-152, 2026-12-25) with the RE docs/phase-9/re-p9-152-teleport-block.md: bStatus is written to m_bBlockTeleportSkillsUsage, the flag IsBlockedTeleportUsage reads and the client's end of buff kind 218 (TP Block) clears; Phase 6 sends it at the landing (true) and the end (false) of TP Block on a player (guessed: no call in the 15 sessions, the official session 2026-12-12 with combat, a death and refused town returns, D6A or D6B)."
 status = "verified"
 
 [[rpc.params]]
 name = "bStatus"
 type = "bool"
-meaning = "whether teleporting is blocked for the player now (in combat or a blocked area; the client's IsBlockedTeleportUsage reads it)"
-value_source = "server: the teleport block state (combat)"
+meaning = "whether the player's teleport skills are blocked now (m_bBlockTeleportSkillsUsage, which the client's IsBlockedTeleportUsage reads)"
+value_source = "server: whether TP Block (buff kind 218) holds the player"
 status = "guessed"
-note = "Phase 2 Task 16: meaning from the peer live reflection of MMO_Native_Player (Phase 2 RE Task 5, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-05-12-zone-change.md); what sets it is not observed: 0 calls in the 15 sessions (R3-08)"
+note = "Phase 2 Task 16: meaning from the peer live reflection of MMO_Native_Player (Phase 2 RE Task 5, .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-05-12-zone-change.md); what sets it is not observed: 0 calls in the 15 sessions (R3-08). P9-152 RE: the flag is m_bBlockTeleportSkillsUsage, also cleared by the client at the end of buff kind 218"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1901,10 +1914,11 @@ meaning = ""
 
 [[rpc.params]]
 name = "PlayerJob"
-type = "unresolved:EnumProperty"
-meaning = ""
+type = "enum:EPlayerClass"
+bits = 8
+meaning = "class of the player"
 status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+note = "Phase 6 Task 2: the server body calls it with 101 for a removed member (docs/phase-4/re-blueprint-server-bodies.md): the first class value, not an operation code; the parameters beside it are the name and the level"
 
 [[rpc.params]]
 name = "PlayerLvl"
@@ -1927,7 +1941,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "Client_UpdateClanBonusses"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1937,13 +1951,15 @@ status = "verified"
 [[rpc.params]]
 name = "Bonuses"
 type = "struct:ClanBuffBonuses"
-meaning = ""
+meaning = "what the player's clan gives it now: the bonuses of its buildings and of its Clan Premium, and the times the client compares"
+status = "verified"
+note = "docs/phase-9/re-p9-phase6-sweep-batch15.md (7), P9-047; the field of each bonus: crate ro-game player::stats::clan"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_UpdatePunishment"
-phase = 8
-impl = "none"
+phase = 6
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1954,12 +1970,12 @@ status = "verified"
 name = "PunishmentType"
 type = "enum:EPunishmentTypes"
 bits = 6
-meaning = ""
+meaning = "what is forbidden; the client writes its own line for it"
 
 [[rpc.params]]
 name = "PunishmentDetails"
 type = "struct:PunishmentDetails"
-meaning = ""
+meaning = "the punishment; the line names its end"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2307,7 +2323,7 @@ value_source = "server: the character's quest state"
 class = "ModularPlayerCharacter_C"
 name = "ClinetPazarItemRecv"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2316,16 +2332,16 @@ status = "verified"
 
 [[rpc.params]]
 name = "PazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods of the own stall"
+status = "verified"
+note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with PazarItemler and assigned to it, TArray<PazarSlotInfo> (SDK)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ClinetPazarSatinAlNativeFailed"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2344,7 +2360,7 @@ note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): 
 class = "ModularPlayerCharacter_C"
 name = "ClinetPazarSatinAlNativeSuccesItem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -2360,8 +2376,9 @@ value_source = "arg:SatinaAlinanItem"
 [[rpc.params]]
 name = "slot"
 type = "i32"
-meaning = "buyer inventory slot the bought item landed in (store writeback)"
+meaning = "the place of the line in the list the client looks at (TargetPazarItemler): the client takes Adet pieces off it"
 value_source = "arg:slot"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Adet"
@@ -2373,7 +2390,7 @@ value_source = "arg:Adet"
 class = "ModularPlayerCharacter_C"
 name = "ClinetPlayerClanDoneteNP"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -2383,17 +2400,17 @@ status = "verified"
 [[rpc.params]]
 name = "Donete"
 type = "bool"
-meaning = ""
+meaning = "whether the battle points were given"
 
 [[rpc.params]]
 name = "NewLoyaltyTotal"
 type = "i32"
-meaning = ""
+meaning = "battle points the giver has afterwards"
 
 [[rpc.params]]
 name = "ValueDoneteNP"
 type = "i32"
-meaning = ""
+meaning = "battle points of the gift"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2686,7 +2703,7 @@ note = "the sender passes Type_2 or the literal 0. 8 bits on the wire: the regis
 class = "ModularPlayerCharacter_C"
 name = "CloseMerhantBakan"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2697,7 +2714,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "CloseMerhantKuran"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3077,7 +3094,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "GetPazarOflineServer"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -3088,13 +3105,14 @@ status = "verified"
 [[rpc.params]]
 name = "TargetPazarPlayer"
 type = "object"
-meaning = ""
+meaning = "the actor of the hired merchant"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "GetPazarPlayerServer"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3105,7 +3123,8 @@ status = "verified"
 [[rpc.params]]
 name = "TargetPazarPlayer"
 type = "object"
-meaning = ""
+meaning = "the pawn of the owner of the stall"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3449,10 +3468,11 @@ meaning = ""
 
 [[rpc.params]]
 name = "PazarType"
-type = "unresolved:EnumProperty"
-meaning = ""
+type = "enum:EPazarOpType"
+bits = 3
+meaning = "the kind of listing that changed"
 status = "guessed"
-note = "the sources do not name the enum of this EnumProperty"
+note = "Phase 6 Task 2: every member named PazarType in the SDK is EPazarOpType"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3523,7 +3543,7 @@ value_source = "event:ServerhideWing.ItemId"
 class = "ModularPlayerCharacter_C"
 name = "MultiCastPazarPreview"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = true
@@ -3532,10 +3552,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "NewPazarPreview"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:PazarPreview"
+meaning = "the goods shown above the stall"
+status = "verified"
+note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with PazarPreviewItem, TArray<PazarPreview>"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3726,11 +3746,11 @@ status = "verified"
 
 [[rpc.params]]
 name = "Name"
-type = "ftext_empty"
+type = "ftext_source"
 meaning = "the box's title text (an FText); the server sends the empty text only"
 value_source = "none: always the empty text, never sent (send bit 0)"
 status = "observed"
-note = "FText (R3-04, G-X-01). Not sent in any of the 39 calls Task 17 walked (38 of the official session 2026-12-12, 1 of the capture of 2026-12-06; the other earlier sessions' calls were not walked again): every call is 196 bits for an empty box, 784 for one entry and 1356 for two (1 + 16 + 572 bits per entry of ItemsArray), so the text is always the empty one, whose send bit is 0. Phase 3 Task 30 ruling on G-P3-35: the type ftext_empty catalogues exactly that form (the codec writes the empty text, the send bit 0, and refuses a sent FText), so OpenLootContainer has a codec while the net form of a sent FText is not resolved (G-X-01); LootError.Failed, never captured, keeps its unresolved type"
+note = "FText (R3-04, G-X-01). Not sent in any of the 39 calls Task 17 walked (every call is 196 bits for an empty box, 784 for one entry and 1356 for two), so the text is always the empty one, whose send bit is 0. Typed ftext_source since P9-278 (Phase 6): the one FText form of the catalog; its empty value is the zero value, never sent, so the wire is the same as under the former ftext_empty (Phase 3 Task 30 ruling on G-P3-35)"
 
 [[rpc.params]]
 name = "ItemsArray"
@@ -3793,7 +3813,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "PazarItemCekilldi"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -3803,23 +3823,26 @@ status = "verified"
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "the item that was sold"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "pieces"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "CekenKisi"
 type = "fstring"
-meaning = ""
+meaning = "the name of the buyer"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "PazarItemlerBitti"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3830,7 +3853,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "PazarItemlerBittiSatinAlan"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3841,7 +3864,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "PazarKurmaFailed"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3852,7 +3875,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "PazaraBakiyor"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3862,18 +3885,20 @@ status = "verified"
 [[rpc.params]]
 name = "BakanKisi"
 type = "fstring"
-meaning = ""
+meaning = "the name of the player who looks at the own stall"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "IsBakiyor"
 type = "bool"
-meaning = ""
+meaning = "looks, or no longer"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "PazatKurmaInvYenileme"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -3882,10 +3907,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "NewInv"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:InventorySlotInfo"
+meaning = "the whole inventory after the stall changed"
+status = "verified"
+note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with the output of MakeInventoryYenileme, the list the trade sends under the same name (P4-RE-2)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4840,7 +4865,7 @@ note = "ServerBankaIslem_Impl 0x1457B6A70 (pawn vtable +0xA38) param_6: an amoun
 class = "ModularPlayerCharacter_C"
 name = "ServerBuyPazarKurNative"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4849,10 +4874,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods the stall buys and their prices"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: as ServerPazarKurNative"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4953,7 +4978,7 @@ note = "the cooked ByteProperty names /Game/MMO/Struct/LocamatifEnum (export of 
 class = "ModularPlayerCharacter_C"
 name = "ServerGetAuctionMyOrders"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4963,7 +4988,8 @@ status = "verified"
 [[rpc.params]]
 name = "CheckForAutoRemove"
 type = "bool"
-meaning = ""
+meaning = "orders whose time is over are ended first"
+note = "Phase 6 Task 17: client bytecode of the window AuctionHouse (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4985,7 +5011,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ServerGetOfflineInventorySlotItem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4995,33 +5021,38 @@ status = "verified"
 [[rpc.params]]
 name = "NPC"
 type = "object"
-meaning = ""
+meaning = "the NPC whose window it is"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "itemslot"
 type = "i32"
-meaning = ""
+meaning = "IvnItem.SlotNumber of the entry in the list last sent"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "ItemId"
 type = "i32"
-meaning = ""
+meaning = "IvnItem.ItemNum of the entry"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Amount"
 type = "i32"
-meaning = ""
+meaning = "IvnItem.Amount of the entry"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "isActionHouse"
 type = "bool"
-meaning = ""
+meaning = "taken out of the marketplace window, not of the NPC one"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ServerGetPazarItem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5032,7 +5063,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "ServerGetofflineinventory"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5547,7 +5578,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ServerPazarKurNative"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5558,20 +5589,20 @@ status = "verified"
 [[rpc.params]]
 name = "IsOffline"
 type = "bool"
-meaning = ""
+meaning = "a hired merchant is asked for"
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods and prices of the stall"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the parameter is named after PazarItemler, TArray<PazarSlotInfo>; AuctionHouse_Give_Items takes one PazarSlotInfo"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ServerPazarKurNativeV2"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5582,20 +5613,20 @@ status = "verified"
 [[rpc.params]]
 name = "IsOffline"
 type = "bool"
-meaning = ""
+meaning = "a hired merchant is asked for"
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods and prices of the stall"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: as ServerPazarKurNative, whose wire form is the same (docs/phase-6/re-market.md P6-R7)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "ServerPazarSatinAlNative"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5606,12 +5637,14 @@ status = "verified"
 [[rpc.params]]
 name = "slot"
 type = "i32"
-meaning = ""
+meaning = "the place of the line in the list last sent"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc.params]]
 name = "Adet"
 type = "i32"
-meaning = ""
+meaning = "pieces"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5919,7 +5952,7 @@ note = "ubergraph 0x3C91: the shown percent mapped back to 0..1. The server does
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanInviteAccepted"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5929,13 +5962,13 @@ status = "verified"
 [[rpc.params]]
 name = "ClanAtanPlayerId"
 type = "i32"
-meaning = ""
+meaning = "character id of who invited"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanInviteRejected"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5945,13 +5978,13 @@ status = "verified"
 [[rpc.params]]
 name = "ClanAtanPlayerId"
 type = "i32"
-meaning = ""
+meaning = "character id of who invited"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanMemberRemoved"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5961,7 +5994,7 @@ status = "verified"
 [[rpc.params]]
 name = "RemovedPlayerId"
 type = "i32"
-meaning = ""
+meaning = "character id of the member that is removed"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5994,7 +6027,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "Server_GetPartyDPSMetrics"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6005,7 +6038,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "Server_InviteClanMember"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6015,7 +6048,7 @@ status = "verified"
 [[rpc.params]]
 name = "TargetId"
 type = "i32"
-meaning = ""
+meaning = "character id of the player who is invited"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6128,7 +6161,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "Server_ResetPartyDPSMetrics"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6326,7 +6359,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "SetPazarPlayerClinet"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -6335,15 +6368,16 @@ status = "verified"
 
 [[rpc.params]]
 name = "TargetPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods of the stall"
+status = "verified"
+note = "Phase 6 Task 2: bytecode of ModularPlayerCharacter_C: called with PazarItemler and assigned to TargetPazarItemler, both TArray<PazarSlotInfo> (SDK)"
 
 [[rpc.params]]
 name = "IsOfflinePazar"
 type = "bool"
-meaning = ""
+meaning = "the goods of a hired merchant, not of a stall its owner stands behind"
+note = "Phase 6 Task 16: client bytecode (docs/phase-6/re-market.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -7130,7 +7164,7 @@ note = "the parameter names EMovementMode in the cooked ModularPlayerCharacter (
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanBankaChanged"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7152,8 +7186,8 @@ name = "Slots"
 type = "array:struct:InventorySlotInfo"
 meaning = "what stands in them now, in the same order"
 value_source = "clan bank"
-status = "guessed"
-note = "element type from ClanBankaPortalChange.ChangedSlots"
+status = "observed"
+note = "element type from ClanBankaPortalChange.ChangedSlots; the SDK header of client 17.0.0 has it as TArray<InventorySlotInfo>, the normal item record"
 
 [[rpc.params]]
 name = "NewClanBankaGold"
@@ -7168,7 +7202,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanBankaClosedByServer"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7188,7 +7222,7 @@ note = "the type is EnumProperty of EClanBankaCloseReason, 8 values, highest 7: 
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanBankaInUse"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7206,7 +7240,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Client_ClanBankaIslemResult"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7220,8 +7254,8 @@ type = "enum:EBankaServer"
 bits = 2
 meaning = "the operation answered"
 value_source = "clan bank"
-status = "guessed"
-note = "the type is EnumProperty; the dump names no enum for a parameter: EBankaServer is that of the player's own bank call ServerBankaIslem. The RE peer infers EClanBankaPortalOp instead (10 values, 4 bits; the op of the servers' portal structs ClanBankaPortalRequest and ClanBankaPortalResponse, docs/phase-4/re-c3-new-call-enums.md): the width is open until one live read_class names the enum; phase 6 settles it before it codes the call"
+status = "verified"
+note = "EBankaServer, 2 bits (BankaToInventory 0, BankaToBanka 1, InventoryToBanka 2): live read of client 17.0.0 (docs/phase-4/re-live-batch-20261223.md, RE C5); the earlier EClanBankaPortalOp inference was wrong"
 
 [[rpc.params]]
 name = "bSuccess"
@@ -7236,14 +7270,14 @@ type = "enum:EClanBankaPortalResult"
 bits = 5
 meaning = "the reason when it was not"
 value_source = "clan bank"
-status = "guessed"
-note = "the type is EnumProperty; the dump names no enum for a parameter: the one enum of results, 20 values, highest 19, so 5 bits; the RE peer infers the same and asks for one live read_class to confirm it (docs/phase-4/re-c3-new-call-enums.md)"
+status = "verified"
+note = "EClanBankaPortalResult, 5 bits (0..18): live read of client 17.0.0 (docs/phase-4/re-live-batch-20261223.md, RE C5)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_SendClanBankaGoldIslem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7281,7 +7315,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Client_SendClanBankaIslem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7295,8 +7329,8 @@ type = "enum:EBankaServer"
 bits = 2
 meaning = "the operation done"
 value_source = "clan bank"
-status = "guessed"
-note = "the type is EnumProperty; the dump names no enum for a parameter: EBankaServer is that of the player's own bank call ServerBankaIslem. The RE peer infers EClanBankaPortalOp instead (10 values, 4 bits; the op of the servers' portal structs ClanBankaPortalRequest and ClanBankaPortalResponse, docs/phase-4/re-c3-new-call-enums.md): the width is open until one live read_class names the enum; phase 6 settles it before it codes the call"
+status = "verified"
+note = "EBankaServer, 2 bits (BankaToInventory 0, BankaToBanka 1, InventoryToBanka 2): live read of client 17.0.0 (docs/phase-4/re-live-batch-20261223.md, RE C5); the earlier EClanBankaPortalOp inference was wrong"
 
 [[rpc.params]]
 name = "BankSlotIndex"
@@ -7334,7 +7368,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Client_SendClanBankaList"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -7346,8 +7380,8 @@ name = "NewClanBankaArray"
 type = "array:struct:InventorySlotInfo"
 meaning = "every slot of the bank"
 value_source = "clan bank"
-status = "guessed"
-note = "element type from the pawn member ClanBankaArrayClient"
+status = "observed"
+note = "element type from the pawn member ClanBankaArrayClient; the SDK header of client 17.0.0 has it as TArray<InventorySlotInfo>, the normal item record"
 
 [[rpc.params]]
 name = "NewClanBankaGold"
@@ -7385,7 +7419,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanBankaClose"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -7396,7 +7430,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanBankaGoldIslem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -7425,7 +7459,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanBankaIslem"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -7439,8 +7473,8 @@ type = "enum:EBankaServer"
 bits = 2
 meaning = "the operation asked for"
 value_source = "client"
-status = "guessed"
-note = "the type is EnumProperty; the dump names no enum for a parameter: EBankaServer is that of the player's own bank call ServerBankaIslem. The RE peer infers EClanBankaPortalOp instead (10 values, 4 bits; the op of the servers' portal structs ClanBankaPortalRequest and ClanBankaPortalResponse, docs/phase-4/re-c3-new-call-enums.md): the width is open until one live read_class names the enum; phase 6 settles it before it codes the call"
+status = "verified"
+note = "EBankaServer, 2 bits (BankaToInventory 0, BankaToBanka 1, InventoryToBanka 2): live read of client 17.0.0 (docs/phase-4/re-live-batch-20261223.md, RE C5); the earlier EClanBankaPortalOp inference was wrong"
 
 [[rpc.params]]
 name = "BankSlotIndex"
@@ -7473,7 +7507,7 @@ status = "guessed"
 class = "ModularPlayerCharacter_C"
 name = "Server_ClanBankaOpen"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true

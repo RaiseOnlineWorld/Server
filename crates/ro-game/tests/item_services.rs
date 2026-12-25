@@ -20,6 +20,8 @@
 mod awake;
 #[path = "item_services/character.rs"]
 mod character;
+#[path = "item_services/clan.rs"]
+mod clan;
 #[path = "item_services/combine.rs"]
 mod combine;
 mod common;
@@ -82,13 +84,14 @@ use ro_content::{
     ChannelRule, Content, CostumeRune, CrossExchangeGroup, Item, ItemBase, ItemChange,
     ItemRecovery, LevelActor,
 };
-use ro_db::{EconomyLogEntry, ItemOpRecord, ItemTxnRecord};
+use ro_db::{EconomyLogEntry, ItemOpRecord, ItemTxnRecord, LoggedCurrency};
 use ro_game::buff::{AppliedAmounts, Buff, BuffType};
 use ro_game::instance::{InstanceInput, LeaveReason};
 use ro_game::item::service::{SealCheck, SealDesk, SealVerdict};
 use ro_game::item::{Container, CountingSerials, Inventory, ItemInstance, ItemTxnFailure, SlotRef};
 use ro_game::persist::{ItemTxnJob, PersistHandle, PersistJob};
 use ro_game::player::Player;
+use ro_game::social::ActorPorts;
 use ro_game::unit::{LevelActorIndex, UnitRef};
 use ro_game::world::{PlayerChanged, TransferPort, TransferRequest};
 use ro_game::zone::world_actors::ZoneSetup;
@@ -377,6 +380,10 @@ pub struct Services {
 #[derive(Debug, Default)]
 pub struct ToWorld {
     pub changes: std::sync::Mutex<Vec<PlayerChanged>>,
+    /// The ways to the social services, when a test sets them.
+    pub social: std::sync::OnceLock<ActorPorts>,
+    /// Where the reports about chat go, when a test sets it.
+    pub reports: std::sync::OnceLock<ro_game::moderation::report::ReportPort>,
 }
 
 impl TransferPort for ToWorld {
@@ -390,6 +397,14 @@ impl TransferPort for ToWorld {
 
     fn player_changed(&self, changed: PlayerChanged) {
         self.changes.lock().unwrap().push(changed);
+    }
+
+    fn social(&self) -> Option<&ActorPorts> {
+        self.social.get()
+    }
+
+    fn reports(&self) -> Option<&ro_game::moderation::report::ReportPort> {
+        self.reports.get()
     }
 }
 
@@ -712,6 +727,27 @@ pub fn rows(record: &ItemTxnRecord) -> (Vec<ItemRow>, Vec<GoldRow>) {
         }
     }
     (items, gold)
+}
+
+/// An Action Point row of the economy log (kind 4): the change, reason.
+type PointRow = (i64, i16);
+
+/// The economy rows of `record` ([`rows`]) and, apart, its Action Point rows (kind 4).
+pub fn rows_and_points(record: &ItemTxnRecord) -> ((Vec<ItemRow>, Vec<GoldRow>), Vec<PointRow>) {
+    let mut rest = record.clone();
+    let mut points = Vec::new();
+    rest.log.retain(|entry| match entry {
+        EconomyLogEntry::Currency {
+            currency: LoggedCurrency::ActionPoints,
+            delta,
+            reason,
+        } => {
+            points.push((delta.get(), reason.get()));
+            false
+        }
+        _ => true,
+    });
+    (rows(&rest), points)
 }
 
 /// The one flag change of `record`: (serial, from, to).

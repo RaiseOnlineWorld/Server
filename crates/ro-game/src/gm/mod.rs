@@ -369,6 +369,12 @@ pub enum GmRefusal {
     /// A character of the account has no counterpart in the new nation (K163).
     #[error("character {0} has no counterpart in the new nation")]
     NoCounterpart(i64),
+    /// A character of the account leads a clan (K306 (4)): it hands the leadership over first. An ordinary
+    /// member leaves its clan with the nation change.
+    #[error(
+        "character {0} leads a clan: it must hand over the leadership before the nation can change"
+    )]
+    LeadsAClan(i64),
     /// The reset has nothing to reset (no skill point is held and free points are left).
     #[error("nothing to reset")]
     NothingToReset,

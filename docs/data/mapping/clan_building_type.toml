@@ -1,0 +1,28 @@
+target = "content.clan_building_type"
+kind = "server_owned"
+status = "verified"
+basis = "client DataTable DT_ClanBuildingInfo (row struct ClanBuildingInfoDT): number and names; written by migration content/0260"
+origin = "DT_ClanBuildingInfo"
+
+[[column]]
+target = "building_id"
+original = "BuildType"
+ty = "integer"
+note = "1 to 15"
+
+[[column]]
+target = "name_protean"
+original = "BuildNameProtean"
+ty = "text"
+
+[[column]]
+target = "name_lunaskar"
+original = "BuildNameLunaskar"
+ty = "text"
+
+[[column]]
+target = "maximum_level"
+ty = "integer"
+status = "observed"
+basis = "official forum thread 31129 (docs/research/web/tables/01-clan-buildings.csv), written by migration content/0260"
+note = "the highest level with a price: 12, the Mercenary Camp 5"

@@ -57,6 +57,8 @@ mod bank;
 #[path = "anti_dupe/chests.rs"]
 mod chests;
 mod common;
+#[path = "anti_dupe/market.rs"]
+mod market;
 #[path = "anti_dupe/mixed.rs"]
 mod mixed;
 #[path = "anti_dupe/professions.rs"]
@@ -67,6 +69,8 @@ mod quests;
 mod services;
 #[path = "anti_dupe/sim.rs"]
 mod sim;
+#[path = "anti_dupe/stall.rs"]
+mod stall;
 #[path = "anti_dupe/trade.rs"]
 mod trade;
 #[path = "anti_dupe/upgrades.rs"]

@@ -71,6 +71,17 @@ pub enum ItemRpc {
     /// `Server_UserItemShowWithRegion(…)` on the controller's `SocialSystemComponent` (Phase 4 Task 35,
     /// [`super::link`]).
     ShowItem(Box<social::ServerUserItemShowWithRegionParams>),
+    /// `ReportPMChat(TargetUserName, LogTitle, LogBody)` on the same component (Phase 6 Task 19,
+    /// [`crate::moderation::report`]).
+    ReportChat(Box<social::ReportPmChatParams>),
+    /// `Server_JoinChannelID(ChannelType, ChannelId)` on the same component (Phase 6 Task 5): a chat
+    /// channel, not a zone channel. An absent parameter is 0.
+    JoinChannel {
+        /// The channel type as sent.
+        kind: u8,
+        /// The channel as sent.
+        channel: i32,
+    },
     /// `RobBagExpansionSlots(iBagIndex)`.
     BagExpansion {
         /// The bag expansion slot as sent.
@@ -173,6 +184,12 @@ pub(crate) fn rpc_name(class: &str, name: &str) -> Option<ItemRpcName> {
             social::ServerUserItemShowWithRegionParams::CLASS,
             social::ServerUserItemShowWithRegionParams::NAME,
         ) => ItemRpcName::ShowItem,
+        (social::ReportPmChatParams::CLASS, social::ReportPmChatParams::NAME) => {
+            ItemRpcName::ReportChat
+        }
+        (social::ServerJoinChannelIdParams::CLASS, social::ServerJoinChannelIdParams::NAME) => {
+            ItemRpcName::JoinChannel
+        }
         (pc::ServerCanAwakeLevelChangeParams::CLASS, pc::ServerCanAwakeLevelChangeParams::NAME) => {
             ItemRpcName::AwakeWindow
         }
@@ -259,7 +276,9 @@ pub(crate) enum ItemRpcName {
     CrossExchange,
     Combine,
     CostumeRune,
+    ReportChat,
     ShowItem,
+    JoinChannel,
     AwakeWindow,
     AwakeUpgrade,
     OpenSkill,

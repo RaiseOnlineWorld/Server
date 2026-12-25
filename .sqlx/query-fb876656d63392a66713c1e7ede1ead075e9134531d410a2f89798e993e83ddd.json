@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT loyalty, action_points FROM game.character WHERE character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "loyalty",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "loyalty"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "action_points"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "fb876656d63392a66713c1e7ede1ead075e9134531d410a2f89798e993e83ddd"
+}

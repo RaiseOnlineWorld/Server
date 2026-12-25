@@ -467,13 +467,14 @@ pub fn repair(
         );
         return out;
     }
-    // `ItemRepair`'s price body takes the premium's percent off (`0x1457CA7F0`, G-P3-61).
+    // `ItemRepair`'s price body takes the percent of the premium and the clan off (`0x1457CA7F0`, G-P3-61).
     let price = Gold(crate::premium::discounted(
         repair_price(def.buy_price, item.duration, maximum).0,
         player
             .premiums
             .modifiers(&content.premiums)
-            .repair_discount_percent(),
+            .repair_discount_percent()
+            .saturating_add(player.clan_bonuses.discount_percent),
     ));
     if let Err(error) = money::has_gold(player, price, money::POLICY) {
         tracing::debug!(

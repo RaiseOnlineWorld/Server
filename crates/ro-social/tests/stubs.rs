@@ -69,7 +69,7 @@ async fn clan_connect_receives_handshake_login() {
     assert_eq!(character["name"], "Tester");
     // Captured as a decimal string (prototype docs/auxiliary-sockets.md 6.2).
     assert_eq!(character["loyalty"], "345");
-    // Meaning unresolved; sent as captured (user decision, guessed fact).
+    // No entry on the party board; one that stands is told in a message of its own (`companions.rs`).
     assert_eq!(
         character["seek_open"],
         facts::SOCKETIO_CLAN_HANDSHAKE_LOGIN_SEEK_OPEN
@@ -117,8 +117,17 @@ async fn get_server_is_answered_with_the_catalog_shape() {
     let results = json!({"buffs": [], "passives": [], "active_buffs": []});
     assert_eq!(
         data,
-        serde_json::to_value(BuffsReply::new(results, None)).unwrap()
+        serde_json::to_value(BuffsReply::new(results, None, String::new())).unwrap()
     );
+}
+
+/// What binds an auction socket to the character of the test directory.
+fn session() -> Value {
+    json!({
+        "character_id": KNOWN_CHARACTER.to_string(),
+        "session_key": KNOWN_SESSION,
+        "hash": "h",
+    })
 }
 
 // covers: socketio:chat_auction.c2s.pazar_message socketio:chat_auction.s2c.pazar_message_reply
@@ -129,7 +138,9 @@ async fn chat_and_auction_share_a_port_by_host() {
 
     let mut auction =
         SioClient::connect(server.chat_auction, AUCTION, Some(&server.cert), "").await;
+    auction.emit("pazarItems", session()).await;
     auction.emit("pazarMessage", open_list.clone()).await;
+    // Nobody sells anything while the server has no market.
     let expected = serde_json::to_value(PazarMessageReply::new(Vec::new(), 1)).unwrap();
     assert_eq!(
         auction.next_event().await,
@@ -161,7 +172,7 @@ async fn unknown_event_is_logged_not_fatal() {
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
     client.emit("noSuchEventForTest", json!({"a": 1})).await;
     client
-        .emit("teleport-event", json!({"action": "servers", "self": ""}))
+        .emit("kingdom", json!({"action": "servers", "self": ""}))
         .await;
     client.emit("get-server", json!({})).await;
     let (event, data) = client.next_event().await;
@@ -175,12 +186,7 @@ async fn unknown_event_is_logged_not_fatal() {
         "event ignored",
     ])
     .await;
-    wait_for_log(&[
-        "event=teleport-event",
-        "kind=\"not modeled\"",
-        "event ignored",
-    ])
-    .await;
+    wait_for_log(&["event=kingdom", "kind=\"not modeled\"", "event ignored"]).await;
 
     let mut events = SioClient::connect(server.game_events, GAME_EVENTS, None, "").await;
     events.emit("Server_AnythingForTest", json!({})).await;
@@ -188,6 +194,24 @@ async fn unknown_event_is_logged_not_fatal() {
     wait_for_log(&[
         "service=\"game events\"",
         "event=Server_AnythingForTest",
+        "event ignored",
+    ])
+    .await;
+}
+
+/// The client sends `item-recovery` on the clan socket too (the claim of its Item-recovery window,
+/// `docs/phase-9/re-u8-u12-u14-clan-party-socketio.md` U14): a known event, not yet modeled, never an
+/// unknown one.
+#[tokio::test]
+async fn the_item_recovery_claim_is_a_known_event() {
+    let server = start().await;
+    let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
+    // Its keys are not known yet: an empty object stands for the payload.
+    client.emit("item-recovery", json!({})).await;
+    client.expect_quiet().await;
+    wait_for_log(&[
+        "event=item-recovery",
+        "kind=\"not modeled\"",
         "event ignored",
     ])
     .await;
@@ -221,6 +245,7 @@ async fn malformed_payload_does_not_disconnect_the_service() {
     ])
     .await;
     // The same socket still works.
+    auction.emit("pazarItems", session()).await;
     auction
         .emit(
             "pazarMessage",
@@ -252,6 +277,7 @@ async fn malformed_payload_does_not_disconnect_the_service() {
     // A frame that is not a Socket.IO packet at all may cost that socket, never the service.
     auction.send_raw("42[\"pazarMessage\",{broken").await;
     let mut again = SioClient::connect(server.chat_auction, AUCTION, Some(&server.cert), "").await;
+    again.emit("pazarItems", session()).await;
     again
         .emit("pazarMessage", json!({"MessageType": 1, "PazarType": 1}))
         .await;
@@ -510,27 +536,6 @@ async fn stub_events_and_rejected_payloads_are_written_to_the_wire_log() {
     let server = start_wired(wire).await;
     let mut seen = Vec::new();
 
-    // A rejected stub payload (the auction is Phase 6): its JSON text, outcome refused.
-    let mut auction =
-        SioClient::connect(server.chat_auction, AUCTION, Some(&server.cert), "").await;
-    auction
-        .emit("pazarMessage", json!({"MessageType": "x"}))
-        .await;
-    wire_until(&rx, &mut seen, "socketio:chat_auction.c2s.pazar_message").await;
-    let line = line_of(&seen, "socketio:chat_auction.c2s.pazar_message");
-    assert!(
-        line.starts_with(
-            "[SIO-IN rec=socketio:chat_auction.c2s.pazar_message impl=stub phase=6 peer=sid:"
-        ),
-        "{line}"
-    );
-    assert!(
-        line.ends_with(
-            " outcome=refused service=chat_auction event=pazarMessage len=19 json={\"MessageType\":\"x\"}]"
-        ),
-        "{line}"
-    );
-
     // A clan request and its stub reply, known by its payload type (every clan reply is `message`).
     let mut clan = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
     clan.emit("get-server", json!({})).await;
@@ -552,11 +557,20 @@ async fn stub_events_and_rejected_payloads_are_written_to_the_wire_log() {
     let request = line_of(&seen, "socketio:clan.c2s.get_server");
     assert!(request.contains(" outcome=handled "), "{request}");
 
-    // A record with a secret key: no JSON text, the key redacted.
     const SECRET: &str = "WireSecretKey77";
     let mut subevent = SioClient::connect(server.subevent, SUBEVENT, Some(&server.cert), "").await;
     assert_eq!(subevent.next_event().await.0, "Client_SubEventAuthResult");
     assert_eq!(subevent.next_event().await.0, "Client_SubEventList");
+    // A rejected stub payload: its JSON text, outcome refused.
+    subevent.emit("Server_LuckyDrawSession", json!([5])).await;
+    let record = "socketio:subevent.c2s.lucky_draw_session";
+    wire_until(&rx, &mut seen, record).await;
+    let line = line_of(&seen, record);
+    let start = format!("[SIO-IN rec={record} impl=stub phase=7 peer=sid:");
+    assert!(line.starts_with(&start), "{line}");
+    let end = " outcome=refused service=subevent event=Server_LuckyDrawSession len=3 json=[5]]";
+    assert!(line.ends_with(end), "{line}");
+
     subevent
         .emit(
             "Server_SubEventAuth",

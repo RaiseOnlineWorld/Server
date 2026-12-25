@@ -81,11 +81,13 @@ pub(super) fn parts(content: &Content, def: &MagicDef, caster: Caster) -> Vec<Pa
             format!("after {} hits{why}", row.required_charge_count),
         ));
     }
+    // Phase 6 Task 7b: a party moral lands on the members of the caster's party in its instance (one
+    // member, or every member within the row's reach: `magic::party`).
     if reaches_party(def) {
         out.push(Part::new(
             PartKind::PartyMembers,
-            Support::Inert,
-            "only the caster until parties exist",
+            Support::Built,
+            "the members of the caster's party here",
         ));
     }
     out
@@ -152,6 +154,14 @@ fn row_parts(
                 Ok(type8::Warp::StepBack) => format!("{} m back", row.distance.0),
                 Ok(type8::Warp::ToFriend) => "to a friend".to_owned(),
                 Ok(type8::Warp::Swap) => "swaps places with the target".to_owned(),
+                // The party warps of Phase 6 Task 7b.
+                Ok(type8::Warp::BringMember) => "a party member to the caster".to_owned(),
+                Ok(type8::Warp::ToMember) => "to a party member nearby".to_owned(),
+                Ok(type8::Warp::SwapMember) => "swaps places with a party member nearby".to_owned(),
+                Ok(type8::Warp::RecallParty) => {
+                    "the other party members to the caster's town".to_owned()
+                }
+                Ok(type8::Warp::BringParty) => "the other party members to the caster".to_owned(),
                 Err(why) => why.as_str().to_owned(),
             },
         )),

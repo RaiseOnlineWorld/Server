@@ -124,17 +124,18 @@ fn minor_sacrifice_heals_its_first_damage_for_its_mp() {
     assert_eq!(c.unit().mana, 3336 - 185);
 }
 
-/// `Blood Sacrifice` with the friend moral: its own party moral has no target before Phase 6.
+/// `Blood Sacrifice` with the friend moral, so that the caster may be its target here (its own party moral
+/// heals a member only: `magic_types/party.rs`).
 fn blood_sacrifice_for_a_friend() -> (ro_content::MagicBase, Vec<ro_content::MagicEffect>) {
     let (mut base, rows) = rows::blood_sacrifice();
     base.target = SkillMoral::MoralFriendWithme;
     (base, rows)
 }
 
-/// Its party moral is refused before any charge: the caster would be its target and give 3323 HP for
-/// 1661.
+/// With its party moral it is refused at the caster itself before any charge (Phase 6 Task 7b): it heals the
+/// selected party member, and the caster would give 3323 HP for 1661.
 #[test]
-fn blood_sacrifice_is_refused_until_there_are_parties() {
+fn blood_sacrifice_at_the_caster_itself_is_refused() {
     let mut c = Cast::new(vec![rows::blood_sacrifice()], 20_000);
     let request = on_self(CASTING, BLOOD_SACRIFICE);
     assert_eq!(

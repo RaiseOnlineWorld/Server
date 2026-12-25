@@ -25,7 +25,7 @@ fn repo_config(name: &str) -> PathBuf {
 
 /// Runs `f` with the three secret-carrying variables removed from the process environment.
 fn without_env<R>(f: impl FnOnce() -> R) -> R {
-    temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN"], f)
+    temp_env::with_vars_unset(["RO_DB_URL", "RO_ADMIN_TOKEN", "RO_CHAT_IDENTITY_KEY"], f)
 }
 
 /// Writes `body` to a temporary config file and loads it.
@@ -187,6 +187,24 @@ fn env_provides_admin_token() {
         c.admin.token.as_ref().map(|t| t.expose()),
         Some("tok-from-env")
     );
+}
+
+/// Unset and empty both leave the chat to the rule by address (K128); a set key is never printed.
+#[test]
+fn env_provides_the_chat_identity_key() {
+    let load = |value: Option<&str>| {
+        temp_env::with_var("RO_CHAT_IDENTITY_KEY", value, || load_str(VALID)).unwrap()
+    };
+    assert_eq!(load(None).chat.identity_key(), None);
+    assert_eq!(load(Some("")).chat.identity_key(), None);
+    let set = load(Some("made-up-key"));
+    assert_eq!(
+        set.chat.identity_key(),
+        ro_social::IdentityKey::new("made-up-key")
+    );
+    assert!(set.chat.identity_key().is_some(), "vacuum guard");
+    let shown = format!("{set:?} {:?}", set.chat.identity_key());
+    assert!(!shown.contains("made-up-key"), "{shown}");
 }
 
 #[test]
@@ -787,6 +805,7 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         for key in [
             "zones_dir",
             "quest_scripts_dir",
+            "market_not_ordered_file",
             "web_shop_dir",
             "web_shop_host",
         ] {
@@ -798,6 +817,11 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         assert_eq!(
             c.quest_scripts_dir,
             Path::new("scripts/lua/quests"),
+            "{name}"
+        );
+        assert_eq!(
+            c.market_not_ordered_file,
+            Path::new("config/market-not-ordered.txt"),
             "{name}"
         );
         assert_eq!(c.web_shop_dir, Path::new(shop_dir), "{name}");

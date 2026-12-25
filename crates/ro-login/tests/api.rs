@@ -79,12 +79,17 @@ struct FakeWorld {
     opened: Mutex<Vec<SessionKey>>,
     /// World answers nothing (shut down, database failure behind it).
     unavailable: AtomicBool,
+    /// The accounts are banned.
+    punished: AtomicBool,
 }
 
 impl WorldGateway for FakeWorld {
     async fn open_session(&self, account: &AccountRow) -> Result<SessionKey, GatewayError> {
         if self.unavailable.load(Ordering::SeqCst) {
             return Err(GatewayError::Unavailable);
+        }
+        if self.punished.load(Ordering::SeqCst) {
+            return Err(GatewayError::Punished);
         }
         let mut opened = self.opened.lock().unwrap();
         let key = SessionKey::new(format!("{:020x}", opened.len() + 0xabc));

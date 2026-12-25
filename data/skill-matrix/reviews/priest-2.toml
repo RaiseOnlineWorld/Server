@@ -264,3 +264,28 @@ where = "crates/ro-game/src/magic/unbuilt.rs:84"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
+
+[[fixed]]
+ids = [30155552, 30155561, 30155982, 30155990, 30155991, 30156025, 30156545, 30156582, 30156590, 30156591, 30156600, 30156993, 30157006, 30157009, 30321177, 30321216, 30321225, 30321262, 30321270, 30321271, 30322246, 30322254, 30322255, 30322264, 30322273, 30322286, 30322289, 30322337]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+[[fixed]]
+ids = [30155975, 30155983, 30155992, 30155997, 30156023, 30156026, 30156027, 30156583, 30156592, 30156597, 30157007, 30157010, 30157011, 30157023, 30157055, 30321175, 30321178, 30321179, 30321255, 30321263, 30321272, 30321277, 30322207, 30322247, 30322256, 30322261, 30322287, 30322290, 30322291, 30322303]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+[[fixed]]
+ids = [30156992, 30322272]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+[[fixed]]
+ids = [30157046, 30157053, 30157054, 30322198, 30322205, 30322206]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+[[fixed]]
+ids = [30157052, 30322204]
+date = "2026-12-25"
+evidence = "Phase 6, K290 (3): the placed actor (SK-1) takes the members of the owner's party (commit a59eed31c; tests crates/ro-game/tests/magic_types/skill_actors.rs)"

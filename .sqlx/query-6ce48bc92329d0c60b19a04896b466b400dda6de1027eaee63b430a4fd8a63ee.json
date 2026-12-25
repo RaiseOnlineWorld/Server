@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT character_id, kind, item_id, unit_price, amount_left, escrow_gold, item_serial,\n                  (extract(epoch FROM expires_at) * 1000000)::bigint AS expires_us\n           FROM game.market_listing WHERE market_listing_id = $1\n           FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "unit_price"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "amount_left",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "amount_left"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "escrow_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "escrow_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "item_serial"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "expires_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "6ce48bc92329d0c60b19a04896b466b400dda6de1027eaee63b430a4fd8a63ee"
+}

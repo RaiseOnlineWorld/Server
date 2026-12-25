@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan\n         SET gold = gold + $2, battle_points = battle_points + $3, cash = cash + $4,\n             action_points = action_points + $5, bank_gold = bank_gold + $6\n         WHERE clan_id = $1 AND disbanded_at IS NULL\n           AND gold + $2 >= 0 AND battle_points + $3 >= 0 AND cash + $4 >= 0\n           AND action_points + $5 >= 0 AND bank_gold + $6 >= 0\n         RETURNING gold, battle_points, cash, action_points, bank_gold",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "cash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "action_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bank_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "bank_gold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fa05abc34d1b66bd7db8680d2870119c42bd49f7904549bd97c25185943e5bbc"
+}

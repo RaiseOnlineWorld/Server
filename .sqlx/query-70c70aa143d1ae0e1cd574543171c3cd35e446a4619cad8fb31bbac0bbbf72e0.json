@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"same!\" FROM game.item_instance a\n           JOIN game.item_instance b ON b.item_id = a.item_id\n           WHERE a.item_serial = $1 AND b.item_serial = $2 AND a.amount = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "same!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "70c70aa143d1ae0e1cd574543171c3cd35e446a4619cad8fb31bbac0bbbf72e0"
+}

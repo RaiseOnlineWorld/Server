@@ -1179,6 +1179,24 @@ source = "cooked ChatInput (ubergraph 0xDC7): the iChatType of EChatChannel::Yel
 status = "verified"
 
 [[fact]]
+key = "tcp.chat_item_link.channel_party"
+value = 18
+source = "cooked ChatInput: the switch over EChatChannel that gives the iChatType of Server_UserItemShowWithRegion (docs/protocol/rpcs.md, G-P4-172)"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.channel_clan"
+value = 19
+source = "cooked ChatInput: the same switch, EChatChannel::Guild"
+status = "verified"
+
+[[fact]]
+key = "tcp.chat_item_link.channel_alliance"
+value = 9
+source = "cooked ChatInput: the same switch, the alliance channel"
+status = "verified"
+
+[[fact]]
 key = "tcp.chat_item_link.longest_text"
 value = 100
 source = "Server_UserItemShowWithRegion_Implementation 0x1456D6580: a Message of more than 100 characters returns at once"

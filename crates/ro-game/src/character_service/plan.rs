@@ -174,6 +174,10 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
     if !is_playable(to) {
         return Err(NationCode::Failed);
     }
+    // Another character of the account in a clan is found by the transaction, which knows them all.
+    if player.clan.is_some() {
+        return Err(NationCode::InClan);
+    }
     let at = scroll(player, NATION_SCROLL).ok_or(NationCode::NoScroll)?;
     if wears_anything(player) {
         return Err(NationCode::Worn);

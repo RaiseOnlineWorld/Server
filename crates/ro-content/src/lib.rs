@@ -19,6 +19,8 @@ mod channel_rule;
 mod character;
 mod character_new;
 mod chest;
+pub mod clan_building;
+mod clan_cape;
 pub mod creation;
 mod drop;
 mod drop_bounds;
@@ -87,6 +89,8 @@ pub use character_new::{
     StartTemplateTable,
 };
 pub use chest::{ChestChance, ChestLot, ChestTable, EQUAL_OUTCOME_WEIGHT, reward_pieces};
+pub use clan_building::{ClanBuildingTable, ClanCostVersion};
+pub use clan_cape::{ClanCape, ClanCapeTable};
 pub use drop::{
     BoxMode, DropCoverage, DropGroupId, DropLimit, DropMember, DropRate, DropReward, DropSlotDef,
     DropTableDef, DropTables, Expiration, ItemDropLimits, MemberConditions, MonsterGroupMember,
@@ -274,6 +278,10 @@ pub struct Content {
     pub quests: QuestCatalog,
     /// The areas a player must stand in for the kills of some quests (`content.map_region`, Phase 5 Task 10).
     pub quest_areas: QuestAreaTable,
+    /// What a clan can build (`content.clan_building_*`, Phase 6 Task 12b).
+    pub clan_buildings: ClanBuildingTable,
+    /// The capes of the clans (`content.clan_cape`, Phase 6 Task 13).
+    pub clan_capes: ClanCapeTable,
     /// `content.build_info.client_build`: the build the content was imported for.
     pub build: ClientBuild,
     /// The ground height of the levels (Phase 4 Task 4b, K178): not a database table but the

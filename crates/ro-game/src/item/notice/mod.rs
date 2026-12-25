@@ -15,11 +15,15 @@
 //! | [`TxnNotice::Sold`] (Task 23: a sale) | `UpdateInventoryNativeRobItemClinet` per stack that lost pieces, then `ChangeGoldClinetSend(Type 2, gain, balance)` | `SellingError(112)` | carried out: observed (the three sales of the official session); refused: `guessed` |
 //! | [`TxnNotice::GateCost`] (Task 23: a gate's cost) | `ChangeGoldClinetSend(Type 1, cost, balance)` | `Client_GateTeleportCostError(cost)` | carried out: observed (every gate and zone change of the official session); refused: the client's refusal RPC, `guessed` |
 //! | [`TxnNotice::Changed`] (any other change) | `UpdateInventoryNativeRobItemClinet` with `IsRemove` per inventory slot the change emptied, then `UpdateInventory`, the whole inventory | nothing | `guessed (client handler)`, R3-01 "give / refresh / loot / consume". `UpdateInventory` writes the filled slots only and clears none (`MMOMakeInverntoryPlayer`, Blueprint bytecode); the record with `IsRemove` clears its slot and redraws the inventory (body `0x1457C4900`, Ghidra) |
+//! | [`TxnNotice::StallBought`] (goods bought at a stall, Phase 6 Task 16a) | `ChangeGoldClinetSend`, `ClinetPazarSatinAlNativeSuccesItem`, then the records of [`TxnNotice::Changed`] | nothing (the instance answers `ClinetPazarSatinAlNativeFailed`) | `guessed` |
+//! | [`TxnNotice::StallSold`] (goods sold at the own stall) | `ChangeGoldClinetSend`; the instance shows what is left | nothing | `guessed` |
+//! | [`TxnNotice::Payment`] (a payment to a social service, Phase 6 Task 4) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`] for items | nothing (the service answers) | `guessed`, as [`TxnNotice::Changed`] |
 //! | [`TxnNotice::Equip`] (c2s 0x29/0x01, Task 22) | s2c 0x29/0x01 for each item the equip took off the other hand (the bag slot it went to and the freed hand, `ItemNum` 0; E2E-A m-1), then s2c 0x29/0x01: the inventory slot the item left and the equipment slot; the instance adds 0x12, the visuals and the stat pushes around them ([`crate::equipment`]) | nothing | observed: official session 2026-12-12 and D4-D (R3-02); the take-off's records: client RE (E2E-A Q3), their order `guessed` |
 //! | [`TxnNotice::Unequip`] (c2s 0x29/0x00, Task 22) | s2c 0x29/0x03: the inventory slot the item went to; as above | nothing | observed, as above |
 //! | [`TxnNotice::Durability`] (wear, restore; Task 22) | s2c 0x34/0x00 per changed slot | nothing | wear observed (193 of 193, `fsd` §8) |
 //! | [`TxnNotice::PointReset`] (a reset's gold, Task 27) | `ChangeGoldClinetSend(Type 1, cost, balance)` | nothing (the reset answers with its own code) | `guessed`: no reset was captured |
 //! | [`TxnNotice::Looted`] (a box entry picked up; Task 30) | an item: `ClientReceiveLoot(slot, true)` per inventory slot it filled; the gold: `ChangeGoldClinetSend(Type 3, amount, balance)`; then `DropItemSucces(box slot)` | nothing (`LootError`'s text is open, G-P3-35) | carried out: observed (the 21 pick-ups of the official session, `udp-loot.jsonl`); refused: `guessed` |
+//! | [`TxnNotice::PartyGold`] (a member's share of a party's gold entry; Phase 6 Task 6) | `ChangeGoldClinetSend(Type 3, amount, balance)` | nothing: the share is lost | `guessed`: the record of a solo pick-up's gold; no party pick-up was captured |
 //! | [`TxnNotice::Bag`] (`ServerBagProcess` operations 0..3, Phase 4 Task 7) | `ClinetBagProcess(Opr, SourceBagTab, SourceSlotIndex, TargetSlotIndex, SourceSlotInfo, TargetSlotInfo)`, the two slots as they are now | nothing (no refusal is answered with the record) | `ServerBagProcess_Impl` `0x1457B52A0` and `ClinetBagProcess_Implementation` `0x145780110` (Ghidra, `docs/phase-4/re-bags.md`); operations 2 and 3 observed (2026-12-22) |
 //! | [`TxnNotice::Bank`] (`ServerBankaIslem`, Phase 4 Task 8) | `SendClinetBankaIslem(Type, BankSlotIndex, TargetSlot, BankItem, TargetItem)`, the two slots as they are now | nothing (no refusal is answered with the record) | `ServerBankaIslem_Impl` `0x1457B6A70` and `SendClinetBankaIslem_Implementation` `0x1457B1760` (Ghidra, `docs/phase-4/re-bank.md`); operations 0 and 2 observed (2026-12-22) |
 //! | [`TxnNotice::BankGold`] (`BankaGoldIslemServer`, Phase 4 Task 8) | `BankaGoldIslemClinet(Type, NewBankaGold, NewInvGold)` | the same with `Type` 0 | `BankaGoldIslemServer_Impl` `0x14577B930` and `BankaGoldIslemClinet_Implementation` `0x14577B4B0`; not captured |
@@ -32,7 +36,7 @@
 //! | [`TxnNotice::Combined`] (`ServerChangeItem_v2`), [`TxnNotice::Recovered`] (`Server_RecoverItem`; both Phase 4 Task 11c) | `ChangeGoldClinetSend` for a cost, the records of [`TxnNotice::Changed`], and a chat line | a chat line | `guessed`: no record of the client answers either request |
 //! | [`TxnNotice::Gathered`] (Phase 5 Task 15b) | the records of [`TxnNotice::Give`]; then the experience | nothing: the node gets its turn back | as [`TxnNotice::Give`] |
 //! | [`TxnNotice::Crafted`], [`TxnNotice::Dismantled`] (Phase 4 Task 32) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`]; then the craft's own records ([`crate::craft`]) or `Client_DismantleResult` | the same result with a code | the give and remove records are `guessed`: the give body is stripped |
-//! | [`TxnNotice::Awakened`] (`Server_UpgradeAwakeLevel`, Phase 4 Task 27) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`], a chat line; then the instance's level records ([`crate::awake`]) | a chat line | `guessed`: no awakening was captured (G-P4-70) |
+//! | [`TxnNotice::Awakened`] (`Server_UpgradeAwakeLevel`, Phase 4 Task 27) | `ChangeGoldClinetSend` for the gold, the records of [`TxnNotice::Changed`], a chat line; then the instance's level records ([`crate::awake`]) and, when it took action points, `SendClientActionPointsChange` (G-P4-96) | a chat line | `guessed`: no awakening was captured (G-P4-70) |
 //! | [`TxnNotice::Quest`] (`AcceptQuest` with items, `TurnInQuest`; Phase 5 Tasks 9b and 11) | `UpdateInventoryNativeRobItemClinet` per stack that lost pieces, `ClientReceiveLoot(slot, true)` per slot a reward filled (`false` for the item of an accept); then the instance's quest records, the gold among them | the instance's text | observed (11 quests of the official session of 2026-12-22, `docs/phase-5/re-turn-in-answers.md`) |
 //! | [`TxnNotice::Expired`] (items whose time passed, K191) | per worn item s2c 0x29/0x01 with `skip_inventory_write` set and the emptied equipment slot (`ItemNum` 0), then the slot's empty visual 0x29/0x02 (owner and observers) and the stat pushes; per inventory slot `UpdateInventoryNativeRobItemClinet` with `IsRemove`; per bag slot `ClinetBagProcess` with operation 4 `BagItemRemove` and target -1; per bank slot `SendClinetBankaIslem(BankaToBanka, slot, slot, empty, empty)` | nothing (tried again a second later) | `guessed`: no expiry was captured. The bag record is the client's own case: `ClinetBagProcess_Implementation` `0x145780110` clears `BagsArray[SourceSlotIndex]` for operation 4 when the target is -1. The bank has no such case: a swap of the slot with itself is the one record that writes an empty slot into the client's bank (`docs/phase-4/re-bank.md`) |
 //! | [`TxnNotice::Upgraded`] (an upgrade attempt; Phase 4 Task 11b) | the records of [`crate::upgrade::wire`] | the window's result with `UpgradeSteady` ("Blacksmith is not ready") | the shipped server half of `ServerUprageItemBp`, the native result handlers and the executor `0x1457BA9D0` (`docs/phase-4/re-upgrade.md`); `ShowAnvilFx` captured |
@@ -68,6 +72,14 @@ use records::{changed, delivered, gold_moved, line, paid, robbed};
 pub enum TxnNotice {
     /// A change no request names (a system's transaction): the whole inventory.
     Changed,
+    /// The character's side of a payment to a social service ([`crate::social`], Phase 6 Task 4); the
+    /// service itself tells a refusal.
+    Payment {
+        /// The signed change of gold.
+        delta: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+    },
     /// c2s 0x30 `server_move_inventory_stack` from `old` to `new` (a move, a swap or a merge).
     Move {
         /// The target slot (`NewSlotIndex`).
@@ -211,6 +223,8 @@ pub enum TxnNotice {
         cost: Gold,
         /// `GoldCarryCap`.
         cap: Gold,
+        /// Whether it took action points: the instance then tells the new number (G-P4-96).
+        took_points: bool,
     },
     /// A quest skill was opened ([`crate::quest::skill`], Phase 5 Task 16): its price, then the whole list.
     SkillOpened {
@@ -256,6 +270,24 @@ pub enum TxnNotice {
         /// `GoldCarryCap`.
         cap: Gold,
     },
+    /// Goods bought at a stall (Phase 6 Task 16a); the instance tells a refusal.
+    StallBought {
+        /// The price, below 0.
+        delta: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+        /// The line in the list the buyer looks at.
+        line: usize,
+        /// Pieces.
+        count: u32,
+    },
+    /// Goods sold at the own stall; the instance shows what is left.
+    StallSold {
+        /// The price.
+        delta: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+    },
     /// A chest opened (`Server_ExchangeItemRun`, [`crate::loot::chest`]; K294): the records of
     /// [`TxnNotice::Changed`], then `Client_ExchangeItemRunResult` with the won lot; refused, the result
     /// with [`crate::loot::chest::ChestResult::BusyOrDead`] (the database refused it), so the client's
@@ -272,6 +304,15 @@ pub enum TxnNotice {
         /// The pick-up.
         claim: crate::loot::LootClaim,
         /// The gold credited (0 for an item).
+        gold: Gold,
+        /// `GoldCarryCap`.
+        cap: Gold,
+    },
+    /// A party member's share of a gold entry that a member picked up (Phase 6 Task 6,
+    /// [`crate::party::share`]): the gold record only. The entry was taken at the pick-up, so neither a
+    /// commit nor a refusal settles it; a refused share is lost (`guessed`).
+    PartyGold {
+        /// The gold credited: the member's share raised by its own bonuses.
         gold: Gold,
         /// `GoldCarryCap`.
         cap: Gold,
@@ -320,6 +361,12 @@ impl TxnNotice {
         let mut out = Outgoing::default();
         match self {
             Self::Changed => changed(player, changes, &mut out)?,
+            Self::Payment { delta, cap } => {
+                gold_moved(player, *delta, *cap, &mut out)?;
+                if !changes.is_empty() {
+                    changed(player, changes, &mut out)?;
+                }
+            }
             Self::ChestOpened { chest, won } => {
                 changed(player, changes, &mut out)?;
                 out.calls.push(ItemCall::ChestResult(Box::new(
@@ -423,11 +470,34 @@ impl TxnNotice {
                 out.calls
                     .push(ItemCall::LootTaken(player.loot_taken(claim.slot)?));
             }
+            Self::PartyGold { gold, cap } => {
+                if gold.0 > 0 {
+                    out.calls.push(ItemCall::ChangeGold(player.gold_change(
+                        GoldChangeKind::Loot,
+                        *gold,
+                        *cap,
+                    )?));
+                }
+            }
             Self::Traded { delta, cap } => {
                 gold_moved(player, *delta, *cap, &mut out)?;
                 out.calls
                     .push(ItemCall::Trade(Box::new(player.trade_ended(false)?)));
             }
+            Self::StallBought {
+                delta,
+                cap,
+                line,
+                count,
+            } => {
+                gold_moved(player, *delta, *cap, &mut out)?;
+                if let Some(call) = player.stall_bought(changes, *line, *count)? {
+                    out.calls.push(ItemCall::Stall(Box::new(call)));
+                }
+                // What the client's native half does with a stack it had is not known: the bag as it is.
+                changed(player, changes, &mut out)?;
+            }
+            Self::StallSold { delta, cap } => gold_moved(player, *delta, *cap, &mut out)?,
             Self::GmGold { delta, cap } => {
                 let (kind, amount) = if delta.0 >= 0 {
                     (GoldChangeKind::Loot, *delta)
@@ -513,7 +583,7 @@ impl TxnNotice {
                         .push(ItemCall::ReceiveLoot(player.received_loot(rune.at)?));
                 }
             }
-            Self::Awakened { cost, cap } => {
+            Self::Awakened { cost, cap, .. } => {
                 paid(player, *cost, *cap, &mut out)?;
                 changed(player, changes, &mut out)?;
                 out.tcp.push(line(player, crate::awake::DONE_TEXT, true));

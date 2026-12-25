@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character SET\n             loyalty = GREATEST(loyalty + $2::int8, 0),\n             loyalty_monthly = GREATEST(loyalty_monthly + $3::int8, 0),\n             action_points = CASE\n                 WHEN NOT $8::bool THEN action_points\n                 WHEN action_points_reset_day >= $7::text::date THEN action_points\n                 WHEN action_points_reset_day < $6::text::date THEN GREATEST($4::int4, 0)\n                 ELSE LEAST(GREATEST(action_points::int8 + $4::int4, 0), 2147483647)::int4 END,\n             action_points_reset_day = CASE\n                 WHEN NOT $8::bool THEN action_points_reset_day\n                 ELSE GREATEST(COALESCE(action_points_reset_day, $5::text::date), $5::text::date) END\n         WHERE character_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "52cc7054f5b259e65abd667e706b59513ac15dadc0e8b7898d263df2e694450a"
+}

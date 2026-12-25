@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.clan_log\n             (clan_id, character_id, event_kind, item_id, delta, balance_after, happened_at)\n         VALUES ($1, $2, $3, $4, $5, $6, TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "47dc6def534b5d4028ad27ae054bd3bc8215bb65235e237700f657f182a4866f"
+}

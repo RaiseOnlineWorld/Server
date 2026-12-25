@@ -47,6 +47,7 @@ use crate::effect::Effect;
 use crate::instance::{InboundTcp, Instance, InstanceDef, dispatch_tcp};
 use crate::movement::{MovementConfig, SpeedCheckConfig};
 use crate::party::PartyRequest;
+use crate::player::points::PointCalendar;
 use crate::player::tcp_out::{
     BurstContext, ServerEvents, SocialPorts, framing as player_framing, login_burst,
 };
@@ -189,6 +190,12 @@ pub(crate) fn enter(
         crate::quest::unlocks::SkillUnlocks::from_stored(&admission.unlocked_skills);
     player.refresh_unlocked_skills(&deps.content);
     player.quests.set_next_spin(admission.next_wheel_spin);
+    player.punishments = Arc::clone(&admission.punishments);
+    // Before the burst, which carries the action points (Phase 6 Task 18).
+    let entered_at = jiff::Timestamp::from_second(ids.now_unix_s).ok();
+    if let Some(period) = entered_at.and_then(|at| PointCalendar::default().period(at)) {
+        player.load_point_month(period, admission.row.action_points_reset_day);
+    }
     // Before the recalc and the burst: a level may come of it (Phase 5 Task 8).
     player.add_owed_quest_points(&deps.content)?;
     // The recalc with the clock: gear that expired while the character was away gives nothing.
@@ -219,6 +226,7 @@ pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
             .or_else(|| crate::buff::records::framing(other))
             .or_else(|| crate::npc::tcp_out::framing(other))
             .or_else(|| crate::party::wire::framing(other))
+            .or_else(|| crate::social::clan::wire::framing(other))
             .or_else(|| player_framing(other)),
     }
 }
@@ -340,6 +348,8 @@ pub fn inbound(msg: &TcpMessage) -> Option<InboundTcp<'_>> {
         TcpMessage::PartyChangeLeader(r) => {
             InboundTcp::Party(PartyRequest::Promote(r.new_leader_id))
         }
+        TcpMessage::PartySetTarget(r) => InboundTcp::PartyTarget(r.target_id),
+        other if crate::social::clan::wire::ClanRequest::is_one(other) => InboundTcp::Clan(other),
         _ => return None,
     })
 }

@@ -30,7 +30,7 @@ use ro_protocol::ue::ObjectRef;
 use ro_protocol::{DecodeError, EncodeError, FString, facts, matrix};
 
 /// The Phase 3 RPCs whose parameter type stays unresolved (an `FText`, G-X-01, G-P3-35): no
-/// codec. `OpenLootContainer` has one since Task 30 (its title is `ftext_empty`); `LootError`, the
+/// codec. `OpenLootContainer` has one since Task 30 (its title is an `ftext_source` that is never sent, P9-278); `LootError`, the
 /// last one, moved to phase 8 pending evidence at the final review (K171 (5), G-P3-120).
 const WITHOUT_CODEC: [&str; 0] = [];
 

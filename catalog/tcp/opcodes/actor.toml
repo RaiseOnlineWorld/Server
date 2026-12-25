@@ -2447,7 +2447,7 @@ sub_id = 0x06
 direction = "s2c"
 name = "actor_merchant_state_update"
 phase = 6
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: ACTOR_MERCHANT_STATE_UPDATE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x1457AA380. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 6 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the merchant state of a player's stall belongs to the player market (Phase 6); Phase 3 has no merchant state (enum-review 1a: MerchantState, 0 in Phase 3); never captured."
 status = "guessed"
 

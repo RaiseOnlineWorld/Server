@@ -66,6 +66,8 @@ pub enum NpcFunction {
     Bank,
     /// Accepting or turning in a quest (`AcceptQuest`, `TurnInQuest`; Phase 5 Task 9a).
     Quest,
+    /// Taking an entry out of the My Orders box (`ServerGetOfflineInventorySlotItem`, Phase 6 Task 16b).
+    MyOrders,
 }
 
 impl NpcFunction {
@@ -77,7 +79,8 @@ impl NpcFunction {
     pub fn allows(self, npc_type: u8) -> bool {
         match self {
             // Which NPC opens a chest was not read: every NPC type serves it (guessed, Task 30).
-            Self::Chest => true,
+            // Neither was it read which NPC opens the box (`guessed`): the client sends its shop NPC.
+            Self::Chest | Self::MyOrders => true,
             // Which NPC starts or ends which quest is in the registrations, not in its type.
             Self::Quest => true,
             Self::Bank => i64::from(npc_type) == NPC_TYPE_BANKER,
@@ -95,7 +98,9 @@ impl NpcFunction {
         match self {
             Self::Chest => settings.cm(CmKey::LootRangeCm),
             Self::Bank => BANK_RANGE_CM,
-            Self::Shop | Self::Repair | Self::Quest => settings.cm(CmKey::NpcInteractionRangeCm),
+            Self::Shop | Self::Repair | Self::Quest | Self::MyOrders => {
+                settings.cm(CmKey::NpcInteractionRangeCm)
+            }
         }
     }
 }

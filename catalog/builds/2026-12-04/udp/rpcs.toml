@@ -1619,6 +1619,13 @@ source = "class-net-field-tables.json: field index of MMOPlayerState_C.removeAll
 status = "verified"
 
 [[rpc]]
+class = "MerchantProxy_C"
+name = "MultiCastPazarPreview"
+index = 187
+source = "derived: the class net cache of MerchantProxy_C is that of BP_NPC_Base_C (0 to 186) and its own two fields in name order, MultiCastPazarPreview before PazarPreviewItem, as in every captured class"
+status = "verified"
+
+[[rpc]]
 class = "MerchantProxyLite_C"
 name = "UpdatePazarPreview"
 index = 15

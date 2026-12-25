@@ -29,6 +29,7 @@ mod harness;
 mod invariant;
 mod load;
 mod options;
+mod party;
 mod payment;
 mod ports;
 mod skill_points;

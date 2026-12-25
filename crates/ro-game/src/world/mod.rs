@@ -45,6 +45,8 @@
 //!   announced on a broadcast channel ([`WorldHandle::subscribe_presence`]) without waiting.
 //! - **Parties** (`party.rs`, Phase 5 Task 7): World owns every party of the server and tells each
 //!   change to the instances that hold a member ([`crate::party`]).
+//! - **Placement** (`placement.rs`, K298 (3)): a login or a zone transfer goes beside a party member,
+//!   then a clan member, when that channel has a free seat; then the stored channel and fill-first.
 
 mod admission;
 pub mod channel_change;
@@ -56,11 +58,14 @@ mod join;
 mod lifecycle;
 mod overview;
 mod party;
+mod placement;
 mod presence;
+mod punished;
 mod requests;
 mod routing;
 mod select;
 mod session;
+mod social;
 mod transfer;
 mod zone_moves;
 
@@ -83,11 +88,13 @@ use self::credential::{CredentialStore, Ticket};
 use self::routing::Registry;
 use self::session::{InGame, Sessions};
 use crate::instance::{InstanceClosed, InstanceId};
+use crate::moderation::punishment::Punishments;
 use crate::party::{PartyBook, PartyRules, PartyUpdate};
 use rand::CryptoRng;
+use ro_db::moderation::PunishmentRow;
 use ro_db::{CharacterEntry, CharacterRepo, CharacterRow, DbError};
 use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
-use ro_util::{AccountId, CharacterId, Clock, ZoneId};
+use ro_util::{AccountId, CharacterId, ClanId, Clock, ZoneId};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::IpAddr;
@@ -144,6 +151,9 @@ pub enum WorldError {
         /// Which credential.
         kind: CredentialKind,
     },
+    /// The account or the character is banned (Phase 6 Task 19).
+    #[error("banned")]
+    Punished,
     /// The character does not exist or belongs to another account.
     #[error("character {} is not a character of this account", .0.0)]
     CharacterNotOwned(CharacterId),
@@ -268,6 +278,7 @@ where
         registry: Registry::default(),
         in_game: HashMap::new(),
         joining: HashMap::new(),
+        punishment_readings: HashMap::new(),
         player_facts: HashMap::new(),
         identities: identity::IdentityWrites::default(),
         zone_peers: HashMap::new(),
@@ -279,6 +290,7 @@ where
         parties: PartyBook::new(party_rules),
         party_behind: BTreeMap::new(),
         party_updates: party_updates.clone(),
+        clan_hints: HashMap::new(),
     };
     let task = tokio::spawn(world.run(requests, closed, loads, leaves));
     SpawnedWorld {
@@ -295,12 +307,20 @@ const DRAW_ATTEMPTS: usize = 4;
 
 /// A database load World started, coming back as a message.
 enum Loaded {
+    /// The punishments of an account that logs in (Phase 6 Task 19).
+    Session {
+        account: SessionAccount,
+        punishments: Result<Vec<PunishmentRow>, DbError>,
+        reply: oneshot::Sender<Result<SessionKey, WorldError>>,
+    },
     /// The load of a selection.
     Select {
         account: AccountId,
         key: SessionKey,
         character: CharacterId,
         row: Box<Result<Option<CharacterRow>, DbError>>,
+        /// What the account and the character are punished with.
+        punishments: Result<Vec<PunishmentRow>, DbError>,
         reply: oneshot::Sender<Result<Selection, WorldError>>,
     },
     /// The load of a zone TCP admission: the character with its account's bank money.
@@ -308,6 +328,14 @@ enum Loaded {
         account: AccountId,
         admission: AdmissionId,
         entry: Box<Result<Option<CharacterEntry>, DbError>>,
+    },
+    /// The punishments of an account after a GM's change (Phase 6 Task 19).
+    Punishments {
+        account: AccountId,
+        /// Which reading it is; only the last one started counts.
+        reading: u64,
+        rows: Result<Vec<PunishmentRow>, DbError>,
+        reply: oneshot::Sender<Result<(), WorldError>>,
     },
     /// A GM's identity change, written (Phase 3 Task 32 fix round 1).
     Identity {
@@ -350,6 +378,8 @@ struct PlayerFacts {
     character: CharacterId,
     name: String,
     nation: i32,
+    /// What it is punished with; replaced after a GM's change (`punished.rs`).
+    punishments: Arc<Punishments>,
 }
 
 /// A zone TCP admission in progress. It holds the seat its ticket reserved.
@@ -382,6 +412,8 @@ struct World<C> {
     registry: Registry,
     in_game: HashMap<AccountId, InGame>,
     joining: HashMap<AccountId, Joining>,
+    /// The last reading of an account's punishments that was started, by account.
+    punishment_readings: HashMap<AccountId, u64>,
     /// The identity of each admitted player, until its leave (the chat binding, Phase 2 Task 18).
     player_facts: HashMap<AccountId, PlayerFacts>,
     /// The admissions from each peer address that are still in the game, one per account (the
@@ -404,6 +436,9 @@ struct World<C> {
     party_behind: BTreeMap<InstanceId, BTreeSet<CharacterId>>,
     /// Where party changes are announced to the services; sending never waits.
     party_updates: broadcast::Sender<PartyUpdate>,
+    /// Who is in which clan, for the channel placement (K298 (3), `placement.rs`): the clans' owner's
+    /// roster, then the clan projections that pass World.
+    clan_hints: HashMap<CharacterId, ClanId>,
 }
 
 impl<C: CharacterRepo + 'static> World<C> {

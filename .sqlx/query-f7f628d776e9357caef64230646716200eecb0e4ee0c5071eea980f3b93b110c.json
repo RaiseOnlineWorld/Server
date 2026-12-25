@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_id, clan_application_id, character_id,\n                  (extract(epoch FROM created_at) * 1000000)::bigint AS \"created_us!\"\n           FROM game.clan_application WHERE $1::int4 IS NULL OR clan_id = $1\n           ORDER BY clan_application_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_application",
+            "name": "clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "clan_application_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_application",
+            "name": "clan_application_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_application",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "f7f628d776e9357caef64230646716200eecb0e4ee0c5071eea980f3b93b110c"
+}

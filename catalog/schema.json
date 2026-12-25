@@ -1378,7 +1378,7 @@
       ]
     },
     "RepTy": {
-      "description": "u8 i8 u16 i16 u32 i32 u64 i64 bool f32 f64 fstring fname object vector vector2d vector_q vector_q10 vector_q100 vector_qnormal rotator quat date_time unique_net_id rep_movement root_motion_source_group server_move_packed_bits move_response_packed_bits level_visibility_transaction_id ftext_empty ftext_source soft_object_path, enum:<Name> (with `bits`), struct:<Name>, array:<element type>, unresolved:<source type>.",
+      "description": "u8 i8 u16 i16 u32 i32 u64 i64 bool f32 f64 fstring fname object vector vector2d vector_q vector_q10 vector_q100 vector_qnormal rotator quat date_time unique_net_id rep_movement root_motion_source_group server_move_packed_bits move_response_packed_bits level_visibility_transaction_id ftext_source soft_object_path, enum:<Name> (with `bits`), struct:<Name>, array:<element type>, unresolved:<source type>.",
       "type": "string"
     },
     "RotatorQuantization": {

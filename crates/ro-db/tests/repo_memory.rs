@@ -239,6 +239,7 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snap).await.unwrap();
@@ -1083,6 +1084,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
             take(14, 2, 2),
             take(999, 3, 1),
         ],
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snapshot).await.unwrap();
@@ -1326,6 +1328,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snapshot).await.unwrap();
@@ -1374,8 +1377,6 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
             skill_points: [0; 11],
             awake_level,
             class: row.class,
-            loyalty: Some(0),
-            loyalty_monthly: 0,
         }),
         saved_skills: None,
         professions: None,
@@ -1385,6 +1386,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     let stored = || async {
@@ -1761,6 +1763,7 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         auto_loot: None,
         professions: None,
         helper: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     let txn = ItemTxnRecord {

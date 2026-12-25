@@ -259,9 +259,14 @@ impl<C: CharacterRepo + 'static> World<C> {
         // One transfer per account: a newer one withdraws an unused older hash and its seat, before
         // the pick, so the account's own stale seat never fills a channel (review M-4).
         self.teleport_hashes.remove_account(account);
+        // The asked channel first (a channel change, a GM's move: never overruled), then K298 (3): beside a
+        // party member, then a clan member; each only with a seat, then fill-first.
+        let wanted = channel
+            .into_iter()
+            .chain(self.companion_channels(character, zone));
         let (instance, key, wire_zone, address) = self
             .registry
-            .pick(zone, channel, |id| self.taken_for(account, id, now))
+            .pick(zone, wanted, |id| self.taken_for(account, id, now))
             .map(|r| (r.handle.id, r.key(), r.entry.wire_zone, r.address))
             .ok_or(TransferRefusal::ChannelsFull)?;
         let Some(SocketAddr::V4(address)) = address else {

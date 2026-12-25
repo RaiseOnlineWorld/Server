@@ -319,6 +319,35 @@ fn the_dropped_list_names_dropped_asserted_child_and_other_tables() {
     );
 }
 
+/// `skip_rows`: a placeholder row gives no output row, whatever it holds, and is on the dropped list.
+#[test]
+fn a_skipped_row_is_dropped_with_its_reason() {
+    let params = format!(r#"{GATE_PARAMS}, skip_rows = "B=empty row""#);
+    // Nothing in the skipped row is decoded: a value no other row may have does not matter.
+    let broken = |r: &str| r.replace("ClassRace::Human_Warrior_Female", "NoEnum::X");
+    let records: Vec<String> = records().iter().map(|r| broken(r)).collect();
+    assert!(read(&records, GATE_PARAMS, GATE_COLUMNS).is_err());
+    let (rows, facts) = read(&records, &params, GATE_COLUMNS).unwrap();
+    assert_eq!(
+        rows.iter().map(|row| row[0].as_str()).collect::<Vec<_>>(),
+        ["A"]
+    );
+    assert!(
+        facts
+            .dropped
+            .iter()
+            .any(|d| d.path.starts_with("exports[*].Rows.B") && d.reason == "empty row"),
+        "{:#?}",
+        facts.dropped.iter().map(|d| &d.path).collect::<Vec<_>>()
+    );
+    // A row that is gone, and a group without a reason.
+    let same = |r: &str| r.to_owned();
+    let gone = refusal(&params.replace("\"B=", "\"C="), same);
+    assert!(gone.contains("skip_rows `C`"), "{gone}");
+    let bare = refusal(&params.replace("\"B=empty row", "\"B"), same);
+    assert!(bare.contains("skip_rows group without reason"), "{bare}");
+}
+
 #[test]
 fn values_and_parameters_the_extractor_cannot_handle_are_refused() {
     let same = |r: &str| r.to_owned();

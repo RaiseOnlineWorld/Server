@@ -141,7 +141,7 @@ fn walk_zone_prints_gold_and_loot_parameters() {
         assert!(line.ends_with("nValue=false (0 bits left)"), "{line}");
     }
     // The loot container decodes since Phase 3 Task 30 (its FText title is the empty text, never
-    // sent: `ftext_empty`, G-P3-35): its parameters, the title absent.
+    // sent: the empty text, G-P3-35, P9-278): its parameters, the title absent.
     for line in lines(&format!("{class}.OpenLootContainer (")) {
         assert!(
             line.contains("Name=<not sent>")

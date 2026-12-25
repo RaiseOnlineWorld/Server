@@ -30,6 +30,7 @@ const LOOPBACK: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
 
 fn identity(character: i64, name: &str, instance: u32, zone_number: i32) -> ChatIdentity {
     ChatIdentity {
+        account: character,
         character,
         name: name.to_owned(),
         nation: 1,
@@ -524,4 +525,56 @@ async fn resync_looks_every_registered_socket_up_again() {
     wait_for_n_logs(&["no character found for the chat socket"], 2).await;
     socket.emit("chatMessage", line(8, "kimse yok", None)).await;
     wait_for_log(&["kind=\"unbound\"", "chat line of an unbound socket"]).await;
+}
+
+/// P9-293 (4): a lookup that gets no whole answer decides nothing, so a bound socket keeps its binding.
+/// Before, it was unbound until its next registration.
+#[tokio::test]
+async fn a_lookup_without_an_answer_keeps_the_binding() {
+    let chat = TestChat::of(&[("w", identity(4101, "Nur", 1, DORION_1))]);
+    let server = start_chat(chat.clone(), ChatLimits::DEVELOPMENT).await;
+    let mut socket = bound(&server, "w", 4101, DORION_1).await;
+    chat.answer_nothing(true);
+    server.presence.resync().await;
+    wait_for_log(&[
+        "chat binding kept without a whole answer",
+        "character_id=4101",
+    ])
+    .await;
+    socket
+        .emit("chatMessage", line(8, "still here", None))
+        .await;
+    assert_eq!(received(&mut socket).await.2, "still here");
+}
+
+/// P9-293 (5): a presence update makes stale only the lookups it concerns. An admission from another address
+/// and the leave of a player who is no candidate leave the lookup in flight standing: its answer binds the
+/// socket, without a second lookup.
+#[tokio::test]
+async fn an_update_that_does_not_concern_a_lookup_leaves_it_standing() {
+    let chat = TestChat::of(&[("s", identity(4201, "Selin", 1, DORION_1))]);
+    let server = start_chat(chat.clone(), ChatLimits::DEVELOPMENT).await;
+    chat.hold();
+    let mut socket = connect(&server, "s").await;
+    register(&mut socket, DORION_1).await;
+    wait_for_log(&["chat binding lookup started"]).await;
+    // A documentation address (RFC 5737), not the test sockets' one.
+    let elsewhere = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 7));
+    server
+        .presence
+        .update(online_from(4202, LUNASKAR, 3, Some(elsewhere)))
+        .await;
+    server.presence.update(offline(4203)).await;
+    chat.release();
+    wait_for_log(&["chat socket bound", "character_id=4201"]).await;
+    assert_eq!(
+        count(&["chat binding lookup started"]),
+        1,
+        "the first answer decided"
+    );
+    assert_eq!(count(&["stale chat binding answer dropped"]), 0);
+    socket
+        .emit("chatMessage", line(8, "first answer", None))
+        .await;
+    assert_eq!(received(&mut socket).await.2, "first answer");
 }

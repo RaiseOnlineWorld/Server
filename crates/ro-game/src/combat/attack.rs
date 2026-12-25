@@ -90,7 +90,7 @@ pub fn fields_of(view: &InstanceView<'_>, unit: UnitRef) -> Option<CombatFields>
             }
             Some(fields)
         }
-        UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+        UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => None,
     }
 }
 

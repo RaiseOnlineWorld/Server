@@ -191,6 +191,7 @@ fn monster_casts(c: &Cast) -> Vec<Effect> {
 
 /// `Zealot`: "Protects the selected party member from having debuffs"; `Reflective Shield`: "reflects debuff
 /// to the attacker". The damage of the skill lands either way.
+// covers-skill: buff-29 buff-30
 #[test]
 fn a_debuff_is_kept_off_or_sent_back() {
     let me = |c: &Cast| UnitRef::Player(c.p);
@@ -218,6 +219,7 @@ fn a_debuff_is_kept_off_or_sent_back() {
 }
 
 /// `Kaleb's Silence`: "not let him to use any melee skill for 5 seconds. Doesn't affect spells."
+// covers-skill: buff-32
 #[test]
 fn a_silenced_player_uses_no_weapon_skill_but_its_spells() {
     let mut c = Cast::new(every_skill(), 20_000);
@@ -248,6 +250,7 @@ fn a_silenced_player_uses_no_weapon_skill_but_its_spells() {
 
 /// `Blinding`: "makes the enemies blind for 2 sec and interrupt their skills"; patch 14.0.0: not again for
 /// 15 s.
+// covers-skill: buff-20
 #[test]
 fn a_blind_interrupts_the_cast_and_does_not_come_again_for_15_s() {
     let mut c = Cast::new(every_skill(), 20_000);
@@ -278,6 +281,7 @@ fn a_blind_interrupts_the_cast_and_does_not_come_again_for_15_s() {
 
 /// K281: a blinded player casts nothing until the blind ends, refused as a stunned caster is (no violation,
 /// nothing taken); once it is over the same cast opens. K282: a potion is still drunk while blinded.
+// covers-skill: buff-20
 #[test]
 fn a_blinded_player_casts_nothing_until_the_blind_ends() {
     let mut c = Cast::new(every_skill(), 20_000);
@@ -338,6 +342,7 @@ fn a_damage_over_time_steps_first_after_half_a_second() {
 
 /// `Havoc` of the second job holds direct type 2 with the text and the amount of its twin of type 1: HP.
 /// `Squid` restores "200 MP every 2s for 10s".
+// covers-skill: mana-over-time
 #[test]
 fn the_over_time_part_of_a_direct_type_2_row() {
     const HP: i32 = 1_000_000;

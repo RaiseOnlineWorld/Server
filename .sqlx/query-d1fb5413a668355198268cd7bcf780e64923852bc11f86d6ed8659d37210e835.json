@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n AS \"slot!\" FROM generate_series(0, $3::int4 - 1) AS n\n           WHERE NOT EXISTS (SELECT 1 FROM game.inventory_slot\n                             WHERE character_id = $1 AND container = $2 AND slot_number = n)\n           ORDER BY n LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slot!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d1fb5413a668355198268cd7bcf780e64923852bc11f86d6ed8659d37210e835"
+}

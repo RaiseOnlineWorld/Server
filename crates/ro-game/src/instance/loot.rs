@@ -3,7 +3,8 @@
 //!
 //! - [`Instance::drop_loot`]: the loot part of the kill credit, once per corpse (Task 26's latch):
 //!   the box mode, the families without a box, the generator for the owner (or for every player
-//!   around the corpse), the box at the monster moved toward the owner, filed as a dynamic actor.
+//!   around the corpse) with its party, the box at the monster moved toward the owner and open at
+//!   once to the owner's party (Phase 6 Task 6), filed as a dynamic actor.
 //! - [`Instance::on_loot_rpc`]: `TryToLootBox` answers `OpenLootContainer`; `LootItem(slot)` claims
 //!   the entry and starts the pick-up's Exchange ([`crate::loot::pickup`]); the chest request.
 //! - [`Instance::loot_settled`]: the Exchange's end takes the entry or offers it again; the
@@ -48,8 +49,6 @@ const BOX_OFFSET_CM: f32 = 50.0;
 /// The radius of a per-player box's roll around the corpse (the body's argument `60000.0f` of
 /// `0x14578D330`; its unit is not read: taken as cm, registered).
 const PER_PLAYER_RADIUS_CM: f32 = 60_000.0;
-/// `OwnerParty` of an owner in no party (the catalog's range: -1 = no party).
-const NO_PARTY: i32 = -1;
 /// `CurrentRomType` of a monster in no room (`None`, 5): a spawned field monster (gate 3).
 const ROOM_TYPE_NONE: u8 = 5;
 /// Milliseconds per second.
@@ -265,6 +264,9 @@ impl Instance {
         };
         let mut lists: BTreeMap<PlayerId, Vec<LootEntry>> = BTreeMap::new();
         for looter in looters {
+            // The looter's party here, itself among it (Phase 6 Task 6): the gold's party factor and the
+            // party-only lottery members read it.
+            let party = self.loot_party(looter, npc_pos);
             let reseed = self.rng.next_u32();
             let drops = content_drop(&content);
             let (Some(npc), Some(placed)) = (self.npcs.get_mut(key), self.players.get_mut(looter))
@@ -285,12 +287,12 @@ impl Instance {
                 nation: p.nation,
                 gear_score: u32::try_from(p.combat.gear_score).unwrap_or(0),
                 action_points: u32::try_from(p.action_points).unwrap_or(0),
-                party_size: 0,
+                party_size: party.len(),
             };
             let looter_input = DropLooter {
                 traits,
                 premium,
-                party: &[],
+                party: &party,
                 increase_drop_rate: p.derived.gear.set.drop_rate,
                 rune_drop_bonus: p.derived.gear.rune.drop_rate,
                 counter_gate_flag: u8::from(placed.helper_run.is_some()),
@@ -343,6 +345,8 @@ impl Instance {
         settings: &LootSettings,
         now: Instant,
     ) {
+        // The owner's party at the death (`fpl` §5.5, Phase 6 Task 6).
+        let (owner_party, loot_list) = self.loot_rights(owner);
         let Some(npc) = self.npcs.get(key) else {
             return;
         };
@@ -368,6 +372,7 @@ impl Instance {
             .and_then(|t| template_life(t.box_life.0, template))
             .unwrap_or(settings.box_life);
         let instigator = npc.net.net_guid;
+        let victim_at = npc.unit.position;
         let owner_name = placed.player.name.clone();
         self.loot.next_id = self.loot.next_id.saturating_add(1);
         let id = LootBoxId(self.loot.next_id);
@@ -375,13 +380,14 @@ impl Instance {
         let bx = LootBox {
             id,
             position,
+            victim_at,
             monster: key,
             instigator,
             template,
             owner: Some(owner),
             owner_name,
-            owner_party: NO_PARTY,
-            loot_list: vec![owner],
+            owner_party,
+            loot_list,
             contents,
             created_at: now,
             owner_until: deadline(now, settings.ownership, now),

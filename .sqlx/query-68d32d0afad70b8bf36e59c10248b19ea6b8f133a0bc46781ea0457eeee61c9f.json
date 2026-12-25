@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character\n             SET deleted_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'\n             WHERE character_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68d32d0afad70b8bf36e59c10248b19ea6b8f133a0bc46781ea0457eeee61c9f"
+}

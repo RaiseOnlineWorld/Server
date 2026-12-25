@@ -198,7 +198,8 @@ async fn an_unknown_outcome_leaves_the_carried_uses_to_the_database_and_the_fina
             | PersistJob::NoticedSnapshot { .. }
             | PersistJob::Barrier { .. }
             | PersistJob::Quest(_)
-            | PersistJob::Trade(_) => {}
+            | PersistJob::Trade(_)
+            | PersistJob::Social(_) => {}
         }
     };
     assert_eq!(

@@ -191,9 +191,9 @@ impl Instance {
         let Some(loyalty) = loyalty else {
             return true;
         };
-        // "Battle Points per Kill" of the killer's premium and the battle points of its worn runes and
-        // sets and of a running buff (`Scroll of Valor`, K222), a number of points each and no percent, on
-        // a kill the zone rewards (guessed, Phase 4 Tasks 14 and 37).
+        // "Battle Points per Kill" of the killer's premium, the battle points of its clan and those of its
+        // worn runes and sets and of a running buff (`Scroll of Valor`, K222), a number of points each and no
+        // percent, on a kill the zone rewards (guessed, Phase 4 Tasks 14 and 37, Phase 6 Task 12b).
         let bonus = if loyalty.killer > 0 {
             let player = &placed.player;
             player
@@ -202,6 +202,7 @@ impl Instance {
                 .kill_loyalty()
                 .saturating_add(i64::from(player.derived.gear.battle_points))
                 .saturating_add(player.boosted_battle_points(&self.session.content))
+                .saturating_add(i64::from(player.clan_bonuses.battle_points))
         } else {
             0
         };
@@ -214,6 +215,11 @@ impl Instance {
                 let call = DeathCall::LoyaltyChange(placed.player.loyalty_change());
                 self.queue_death_call(id, call);
             }
+        }
+        if loyalty.killer > 0
+            && let Some(at) = self.players.get(victim).map(|p| p.player.unit.position)
+        {
+            self.action_points_of_player(attacker, at);
         }
         true
     }
@@ -257,6 +263,8 @@ impl Instance {
         // Loot (Task 30, [`crate::loot`]): the loot of the body life, rolled once at the death,
         // after the experience.
         self.drop_loot(key, template, owner);
+        // The action points of a listed boss (Phase 6 Task 18, K324); an ordinary monster gives none.
+        self.action_points_of_monster(key, template, owner);
         // The quests (Phase 5 Task 10, `quest_kill.rs`): the owner's or every damager's, and their parties'.
         self.quest_credit_of_monster(key, template, owner);
         // The general hook of spec 8 belongs to Phase 7's EventModule (Task 6); the quest kills above are

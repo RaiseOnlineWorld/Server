@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan SET alliance_parent_clan_id = NULL\n         WHERE clan_id = $2 AND alliance_parent_clan_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e50eb4dcf87c11f8eacd8119a674b24b2b564469b81ead333d93f789792285c"
+}

@@ -12,6 +12,7 @@ use ro_protocol::enums::{
 
 use crate::class_buffs::{PAGE, STRIKE, cast_at, strike};
 use crate::harness::Types;
+use crate::mage_priest::{buff_row, holds};
 use crate::rows::{self, Skill};
 
 /// The skill a trigger of these tests executes.
@@ -141,6 +142,7 @@ fn a_trigger_without_a_chance_does_nothing() {
 
 /// `Shatter` "Resets the opponent's skill charges": the charges of the player it hits go; a hit on a
 /// monster neither counts nor clears.
+// covers-skill: charge-trigger
 #[test]
 fn a_clearing_trigger_takes_the_charges_of_a_player() {
     let clear = trigger(
@@ -168,4 +170,56 @@ fn a_clearing_trigger_takes_the_charges_of_a_player() {
     cast_at(&mut t, STRIKE, enemy);
     assert!(t.unit(unit).combat.charges.is_empty(), "cleared");
     assert!(t.me().combat.charges.is_empty(), "and spent");
+}
+
+/// The stun of `Battle Rage` (30159199): "If you achieve to hit 2 times in 10s intervals within 25s, stuns the
+/// target for 2s." Its trigger row of build 2026-12-04: `BaseType` 1, `NeedChargeCount` 2, `ChargeCooldown`
+/// 10, `ChargeType` 2 (the target), `TriggerSuccessRate` 10000, `ExecuteType` 4 (a buff or debuff),
+/// `ExecuteMagicNum` 30159198 (`Battle Rage 2`: `BuffType` 47, `Duration` 3; the row counts over the
+/// text's 2 s, K241 (2)), `ChargeLifeTime` 25. [`STRIKE`] stands in for the hit of `Battle Rage`.
+// covers-skill: charge-trigger
+#[test]
+fn battle_rage_stuns_the_target_after_two_hits_ten_seconds_apart() {
+    const STUN: i32 = 30_159_198;
+    let rage = MagicTrigger {
+        base_id: MagicTriggerId(STRIKE),
+        base_type: EMagicTriggerBaseType::WarriorSkills,
+        required_charge_count: 2,
+        charge_cooldown: Duration::from_secs(10),
+        resets_on_death: true,
+        charge_type: EMagicTriggerChargeType::TriggerTarget,
+        trigger_success_rate: 10_000,
+        execution_type: EMagicTriggerExecutionTypes::ExecutionBuffDebuff,
+        executed_magic: Some(MagicId(STUN)),
+        charge_lifetime: Duration::from_secs(25),
+    };
+    let stun: Skill = (
+        rows::base(
+            STUN,
+            PAGE,
+            1,
+            0,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            SkillMoral::MoralEnemy,
+            (4, 0),
+            100,
+        ),
+        vec![buff_row(STUN, 47, |r| r.duration_seconds = 3)],
+    );
+    let mut t = with(vec![strike(STRIKE, 100, 0), stun], rage);
+    let monster = t.monster();
+    let (first, _) = strike_and_wait(&mut t);
+    assert!(first > 0, "vacuum guard: the first hit lands");
+    assert!(!holds(&t, monster, 47), "one hit of two");
+    t.w.run(Duration::from_secs(5));
+    strike_and_wait(&mut t);
+    assert!(!holds(&t, monster, 47), "inside the 10 s: not counted");
+    t.w.run(Duration::from_secs(5));
+    strike_and_wait(&mut t);
+    assert!(holds(&t, monster, 47), "the second counted hit stuns");
+    t.w.run(Duration::from_millis(3100));
+    assert!(!holds(&t, monster, 47), "for the row's 3 s");
 }

@@ -262,6 +262,11 @@ impl ZoneTable {
         self.definitions.get(&zone_id)
     }
 
+    /// Every definition, in zone order.
+    pub fn definitions(&self) -> impl Iterator<Item = &ZoneDefinition> {
+        self.definitions.values()
+    }
+
     /// The level the zone loads when nothing else selects one (`zone_map.is_default`).
     pub fn default_level(&self, zone_id: ZoneId) -> Option<&ZoneLevel> {
         self.default_levels

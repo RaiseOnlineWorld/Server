@@ -50,6 +50,8 @@ pub const HTTP_REFUSAL_NOT_FOUND: &str =
     "İstek yaptığınız adres bulunamadı veya taşınmış olabilir.";
 /// `http.refusal.not_logged_in`. Source: prototype server/components/login-http-api.js:690-691,868 (the prototype states the official server answers so); no official response was recorded (guessed).
 pub const HTTP_REFUSAL_NOT_LOGGED_IN: &str = "Lütfen giriş yapınız.";
+/// `http.refusal.punished`. Source: our text (Phase 6 Task 19): the client shows what the server sends; no official refusal of a banned account was recorded (guessed).
+pub const HTTP_REFUSAL_PUNISHED: &str = "This account or character is banned.";
 /// `http.refusal.select_too_soon`. Source: our text (user decision 2026-12-09): the selection limit is ours (ro-login config::SELECT_MIN_INTERVAL) (guessed).
 pub const HTTP_REFUSAL_SELECT_TOO_SOON: &str = "Please wait a moment and try again.";
 /// `http.refusal.server_error`. Source: our text (user decision 2026-12-09): no official response to a server-side failure was recorded (guessed).
@@ -250,6 +252,12 @@ pub const TCP_BASIC_ATTACK_REQUEST_FLAG_CAPTURED: i64 = 1;
 pub const TCP_BP_UPDATE_SLOT_FLAG_BUFF_END: i64 = 4;
 /// `tcp.bp_update.slot_flag_over_time_end`. Source: 7 of 7 s2c 0x11 with a type-3 skill (Curse I, Curse II) of phase3-official-20261212-173003, each 0.1 to 1.9 s after the death of the cursing monster; the same for the two skills of the Snowman in the official recording of 2026-12-22 (docs/phase-4/monster-skills.md section 2) (observed).
 pub const TCP_BP_UPDATE_SLOT_FLAG_OVER_TIME_END: i64 = 3;
+/// `tcp.chat_item_link.channel_alliance`. Source: cooked ChatInput: the same switch, the alliance channel (verified).
+pub const TCP_CHAT_ITEM_LINK_CHANNEL_ALLIANCE: i64 = 9;
+/// `tcp.chat_item_link.channel_clan`. Source: cooked ChatInput: the same switch, EChatChannel::Guild (verified).
+pub const TCP_CHAT_ITEM_LINK_CHANNEL_CLAN: i64 = 19;
+/// `tcp.chat_item_link.channel_party`. Source: cooked ChatInput: the switch over EChatChannel that gives the iChatType of Server_UserItemShowWithRegion (docs/protocol/rpcs.md, G-P4-172) (verified).
+pub const TCP_CHAT_ITEM_LINK_CHANNEL_PARTY: i64 = 18;
 /// `tcp.chat_item_link.channel_say`. Source: cooked ChatInput (ubergraph 0xDB3): the iChatType of EChatChannel::Say (verified).
 pub const TCP_CHAT_ITEM_LINK_CHANNEL_SAY: i64 = 16;
 /// `tcp.chat_item_link.channel_yell`. Source: cooked ChatInput (ubergraph 0xDC7): the iChatType of EChatChannel::Yell (verified).
@@ -817,6 +825,20 @@ pub const UDP_RELEVANCY_DROP_BOX_C_NET_CULL_DISTANCE_SQ: i64 = 225000000;
 pub const UDP_RELEVANCY_DROP_BOX_C_NET_UPDATE_FREQUENCY: f64 = 100.0;
 /// `udp.relevancy.drop_box_c.only_relevant_to_owner`. Source: the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Task 17): the 117 box opens of the official session 2026-12-12 include boxes of other players (OwnerParty 299, 305, 389), so the class is not relevant to its owner only (observed). Build layer: the captures of client build 2026-12-04 (ro-pcap walk-zone, Phase 3 Task 17): the 117 box opens of the official session 2026-12-12 include boxes of other players (OwnerParty 299, 305, 389), so the class is not relevant to its owner only (observed).
 pub const UDP_RELEVANCY_DROP_BOX_C_ONLY_RELEVANT_TO_OWNER: bool = false;
+/// `udp.relevancy.merchant_proxy_c.always_relevant`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_ALWAYS_RELEVANT: bool = false;
+/// `udp.relevancy.merchant_proxy_c.min_net_update_frequency`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_MIN_NET_UPDATE_FREQUENCY: f64 = 2.0;
+/// `udp.relevancy.merchant_proxy_c.net_cull_distance_sq`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_NET_CULL_DISTANCE_SQ: i64 = 64000000;
+/// `udp.relevancy.merchant_proxy_c.net_load_on_client`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_NET_LOAD_ON_CLIENT: bool = false;
+/// `udp.relevancy.merchant_proxy_c.net_priority`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_NET_PRIORITY: f64 = 3.0;
+/// `udp.relevancy.merchant_proxy_c.net_update_frequency`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
+/// `udp.relevancy.merchant_proxy_c.only_relevant_to_owner`. Source: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified). Build layer: class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is (verified).
+pub const UDP_RELEVANCY_MERCHANT_PROXY_C_ONLY_RELEVANT_TO_OWNER: bool = false;
 /// `udp.relevancy.merchant_proxy_lite_c.always_relevant`. Source: class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes) (verified). Build layer: class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes) (verified).
 pub const UDP_RELEVANCY_MERCHANT_PROXY_LITE_C_ALWAYS_RELEVANT: bool = false;
 /// `udp.relevancy.merchant_proxy_lite_c.net_cull_distance_sq`. Source: class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes) (verified). Build layer: class default object of MerchantProxyLite_C in client build 2026-12-04, read live (Phase 2 RE Task 3, the R-01 CDO table of .superpowers/sdd/phase-2-re/phase2-tasks-3-8.md; docs/phase-2/re/R-01-15-relevancy.md covers the other classes) (verified).
@@ -964,6 +986,8 @@ pub const UDP_WEB_SHOP_SEND_RESULT_NOT_IN_GAME: i64 = 11;
 pub const UDP_WEB_SHOP_SEND_RESULT_SENT: i64 = 0;
 /// `udp.web_shop.send_result.too_heavy`. Source: the official shop page's own handler of the call, ue.interface.withdrawStatus("{ID}|{WebShop}|{code}") (page saved 2026-12-20): 13 = "your inventory weight is at its maximum" (verified).
 pub const UDP_WEB_SHOP_SEND_RESULT_TOO_HEAVY: i64 = 13;
+/// `udp.whisper.text.not_online`. Source: server body of Server_CreatePrivateMessage in the client (docs/phase-4/re-blueprint-server-bodies.md): Client_ReceiveSystemMessage(6, 'Player is not online') when the target is offline (verified).
+pub const UDP_WHISPER_TEXT_NOT_ONLINE: &str = "Player is not online";
 /// `udp.world_settings.world_gravity_z`. Source: pcap zone-20261204-141121-multi frame 1486: WorldSettings_1 open WorldGravityZ -980.0 (prototype data/pcap-actor-opens-walk.jsonl); UE 5.8.2 PhysicsSettings DefaultGravityZ default -980 (observed).
 pub const UDP_WORLD_SETTINGS_WORLD_GRAVITY_Z: f64 = -980.0;
 /// `udp.zone_entry_message_prefix`. Source: official session capture zone-20261204-141121-multi frame 1547: Client_ReceiveSystemMessage(Alert, "You have entered Dorion 1") in the reply to AuthorizeEnterGame, between ClientSetViewTarget and Client_LoadPlayer (246 parameter bits, golden ro-protocol::phase2_udp_golden); the zone name and channel are the SetZoneName text of the same reply (K136, G-P3-24) (verified).

@@ -25,12 +25,20 @@ mod ends;
 mod flood;
 #[path = "trade/flow.rs"]
 mod flow;
+#[path = "trade/marketplace.rs"]
+mod marketplace;
+#[path = "trade/merchant.rs"]
+mod merchant;
 #[path = "trade/no_room.rs"]
 mod no_room;
+#[path = "trade/punished.rs"]
+mod punished;
 #[path = "trade/refusals.rs"]
 mod refusals;
 #[path = "common/remote.rs"]
 mod remote;
+#[path = "trade/stall.rs"]
+mod stall;
 #[path = "trade/three.rs"]
 mod three;
 #[path = "common/ue_client.rs"]
@@ -47,7 +55,7 @@ use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 use remote::{Harness, VIEWER, placed, tuning};
 use ro_content::{Content, Item, ItemBase, LevelActor};
 use ro_db::ItemOpRecord;
-use ro_game::instance::InstanceInput;
+use ro_game::instance::{InstanceDeps, InstanceInput};
 use ro_game::item::{Container, CountingSerials, Inventory, ItemInstance, ItemTxnFailure, SlotRef};
 use ro_game::persist::{PersistHandle, PersistJob, TradeJob};
 use ro_game::trade::TradeRpc;
@@ -173,6 +181,11 @@ struct Trade {
 }
 
 async fn beside_a_partner() -> Trade {
+    beside_a_partner_with(|_| {}).await
+}
+
+/// [`beside_a_partner`] in an instance with other dependencies.
+async fn beside_a_partner_with(edit: impl FnOnce(&mut InstanceDeps) + 'static) -> Trade {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
@@ -182,6 +195,7 @@ async fn beside_a_partner() -> Trade {
         deps.items.serials = Some(Box::new(CountingSerials::starting_at(5_000)));
         deps.items.gold_carry_cap = CAP;
         deps.items.pending_deadline = PENDING_DEADLINE;
+        edit(deps);
     })
     .await;
     let pawn = h.pawn_channel();

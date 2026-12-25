@@ -56,7 +56,9 @@ impl Instance {
                 .npcs
                 .get(key)
                 .map(|n| (n.actor_id, ReplicationType::AiRep)),
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                None
+            }
         }
     }
 
@@ -72,7 +74,9 @@ impl Instance {
                     .template(npc.template)
                     .map(|t| t.name.clone())
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                None
+            }
         }
     }
 
@@ -236,7 +240,9 @@ impl Instance {
                     && placed.player.unit.health > 0
             }),
             UnitRef::Npc(key) => self.npcs.get(key).is_some_and(crate::npc::Npc::is_alive),
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => false,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                false
+            }
         }
     }
 
@@ -273,7 +279,9 @@ impl Instance {
                 }
                 false
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => return false,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                return false;
+            }
         };
         if protected || self.swallows(to, from, amount, kind) {
             tracing::debug!(?from, ?to, "damage on a protected unit: nothing applied");
@@ -377,6 +385,11 @@ impl Instance {
         {
             self.apply_effect(Effect::SendOwnMana { player });
         }
+        // The damage meter of a party (Phase 6 Task 9): what was applied, and the kill.
+        if change < 0 {
+            let applied = crate::party::meter::applied(fields.hp, outcome.hp_after);
+            self.meter_hit(from, to, applied, outcome.dies);
+        }
         if outcome.dies {
             self.apply_effect(Effect::Kill {
                 unit: to,
@@ -433,7 +446,7 @@ impl Instance {
                     });
                 }
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => {}
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {}
         }
     }
 

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_id FROM game.clan_member WHERE character_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "clan_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "68368b773d1ccb8a367a70c1b56ffd3b2713b666eca787860750eeb2b855ed57"
+}

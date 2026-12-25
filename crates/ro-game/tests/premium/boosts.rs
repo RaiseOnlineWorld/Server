@@ -4,6 +4,7 @@
 
 use glam::Vec3;
 use ro_content::{MagicEffect, NpcStat, PremiumKind, Stat, ValueStatus};
+use ro_game::buff::BuffType;
 use ro_game::combat::DamageKind;
 use ro_game::effect::Effect;
 use ro_game::item::{Container, ItemInstance, SlotRef};
@@ -180,6 +181,7 @@ fn kill(w: &mut World, p: PlayerId) -> i64 {
     w.instance.player(p).unwrap().player.exp.0 - before
 }
 
+// covers-skill: buff-11
 #[test]
 fn every_boost_adds_its_percent_up_to_its_level_and_is_refused_above_it() {
     for boost in EXPERIENCE {
@@ -227,6 +229,7 @@ fn the_level_cut_is_rounded_before_the_bonuses() {
 }
 
 /// `Beef Bourguignon` (213): a kind of its own, so it runs beside the scroll (11), and both add up.
+// covers-skill: buff-213 buff-11
 #[test]
 fn the_experience_food_runs_beside_the_scroll() {
     const FOOD: Boost = Boost {
@@ -252,6 +255,7 @@ fn the_experience_food_runs_beside_the_scroll() {
 }
 
 /// `Napoleon Fish` (16): 10 % of the entry, added beside the premium's 25 %.
+// covers-skill: buff-16
 #[test]
 fn the_gold_food_raises_what_is_picked_up() {
     const FISH: Boost = Boost {
@@ -307,6 +311,7 @@ fn duel(w: &mut World, p: PlayerId) -> (i64, i64) {
     (loyalty(p), loyalty(victim))
 }
 
+// covers-skill: buff-55
 #[test]
 fn the_scroll_of_valor_adds_ten_battle_points_to_a_kill() {
     let (mut w, p) = holding(VALOR, 60, 1000.0);
@@ -321,6 +326,27 @@ fn the_scroll_of_valor_adds_ten_battle_points_to_a_kill() {
     // Below its level: refused, kept.
     let (mut w, p) = holding(VALOR, 59, 1000.0);
     assert_eq!(press(&mut w, p, VALOR), 10);
+    assert_eq!(duel(&mut w, p), (50, 50));
+}
+
+/// Phase 6 Task 7b (P4-C13): a running `BuffType` 55 adds its `special_amount` to the battle points of a
+/// rewarded player kill (`Player::boosted_battle_points`). Vacuum guard: the same world without the buff
+/// gives Dorion's 50 alone.
+// covers-skill: buff-55
+#[test]
+fn buff_55_raises_battle_points() {
+    let (mut w, p) = holding(VALOR, 60, 1000.0);
+    press(&mut w, p, VALOR);
+    let buffs = &w.instance.player(p).unwrap().player.unit.buffs;
+    assert!(buffs.get(BuffType::BATTLE_POINTS).is_some(), "it runs");
+    assert_eq!(
+        duel(&mut w, p),
+        (50 + i64::from(VALOR.amount), 50),
+        "the killer gains 50 and the buff's 10, the victim loses 50"
+    );
+    let (mut w, p) = holding(VALOR, 60, 1000.0);
+    let buffs = &w.instance.player(p).unwrap().player.unit.buffs;
+    assert!(buffs.get(BuffType::BATTLE_POINTS).is_none(), "no buff");
     assert_eq!(duel(&mut w, p), (50, 50));
 }
 

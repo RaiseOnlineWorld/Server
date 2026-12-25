@@ -117,6 +117,10 @@ impl Instance {
                 InstanceInput::ShopPurchase(_) => out.push(Effect::ShopPurchase {
                     input: InputIndex::new(index),
                 }),
+                // Taken by the social pass at the end of apply (`instance::social`).
+                InstanceInput::Social(_) => {}
+                // Taken at the end of apply (`instance::punished`).
+                InstanceInput::Punished { .. } => {}
                 InstanceInput::Transfer(_) => out.push(Effect::TransferAnswered {
                     input: InputIndex::new(index),
                 }),

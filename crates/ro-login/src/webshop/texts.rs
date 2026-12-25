@@ -319,7 +319,7 @@ const SCRIPT_TEXTS: [(&str, &str, &str); 37] = [
 ];
 
 /// The answers of the shop: English (as the code names them), Turkish.
-const ANSWERS: [(&str, &str); 44] = [
+const ANSWERS: [(&str, &str); 45] = [
     (
         "Open the shop from the game while your character is in the game.",
         "Mağazayı karakteriniz oyundayken oyun içinden açın.",
@@ -471,6 +471,10 @@ const ANSWERS: [(&str, &str); 44] = [
     (
         "This order does not wait in your orders box any more.",
         "Bu sipariş artık bekleyenlerinizde değil.",
+    ),
+    (
+        "You may not trade while you are punished.",
+        "Cezalıyken ticaret yapamazsınız.",
     ),
 ];
 

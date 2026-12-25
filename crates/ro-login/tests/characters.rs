@@ -71,6 +71,7 @@ enum SelectOutcome {
     Admit,
     ZoneNotServed,
     ChannelsFull,
+    Punished,
     ZoneIpv6,
 }
 
@@ -151,6 +152,7 @@ impl WorldGateway for FakeWorld {
             SelectOutcome::ZoneIpv6 => IpAddr::V6(Ipv6Addr::LOCALHOST),
             SelectOutcome::ZoneNotServed => return Err(GatewayError::ZoneNotServed),
             SelectOutcome::ChannelsFull => return Err(GatewayError::ChannelsFull),
+            SelectOutcome::Punished => return Err(GatewayError::Punished),
         };
         let (zone_port, channel) = *self.endpoint.lock().unwrap();
         Ok(ZoneTicket {
@@ -1090,6 +1092,8 @@ async fn select_without_a_running_zone_is_refused() {
             facts::HTTP_REFUSAL_ZONE_UNAVAILABLE,
         ),
         (SelectOutcome::ChannelsFull, facts::HTTP_REFUSAL_ZONE_FULL),
+        // Phase 6 Task 19.
+        (SelectOutcome::Punished, facts::HTTP_REFUSAL_PUNISHED),
         // The client takes an IPv4 address only: a misconfigured endpoint is a server error.
         (SelectOutcome::ZoneIpv6, facts::HTTP_REFUSAL_SERVER_ERROR),
     ] {
@@ -1103,7 +1107,7 @@ async fn select_without_a_running_zone_is_refused() {
         answer.assert_refusal(status, message);
         f.after_select_interval();
     }
-    assert_eq!(f.world.select_count(), 3);
+    assert_eq!(f.world.select_count(), 4);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1214,6 +1218,7 @@ async fn the_list_names_the_stored_channel_while_it_is_open() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            points: None,
             quests: ro_db::QuestSave::default(),
         })
         .await

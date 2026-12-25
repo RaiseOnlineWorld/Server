@@ -130,7 +130,8 @@ fn refusal(content: &Content, def: &MagicDef, caster: Caster) -> Option<&'static
     }
 }
 
-/// Whether the caster of `def` is all it reaches of a party until parties exist (Phase 6).
+/// Whether `def` reaches the members of the caster's party (a party moral that is not offensive; Phase 6
+/// Task 7b lands it on them, `magic::party`).
 fn reaches_party(def: &MagicDef) -> bool {
     single_rule(def.base.target) == Some(SingleRule::Party) && !is_offensive(def.base.target)
 }

@@ -331,7 +331,9 @@ impl Instance {
                     .map_or(0, i32::from);
                 (level, template)
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => (0, None),
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                (0, None)
+            }
         };
         GmReply::Inspected(Box::new(UnitReport {
             name: self.name_of(unit).unwrap_or_default(),

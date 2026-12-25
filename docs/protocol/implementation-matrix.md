@@ -21,10 +21,10 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | 3 (closed) | 110 | 0 | 0 | 110 | 110 | 110 | 64 | 2 | 44 | 0 |
 | 4 (closed) | 122 | 0 | 0 | 122 | 122 | 122 | 39 | 0 | 81 | 2 |
 | 5 | 48 | 3 | 0 | 45 | 48 | 45 | 14 | 0 | 34 | 0 |
-| 6 | 141 | 131 | 10 | 0 | 12 | 0 | 28 | 0 | 113 | 0 |
-| 7 | 134 | 119 | 15 | 0 | 11 | 0 | 29 | 1 | 104 | 0 |
-| 8 | 432 | 420 | 11 | 1 | 56 | 1 | 49 | 0 | 379 | 4 |
-| all | 1073 | 673 | 36 | 364 | 445 | 364 | 277 | 4 | 786 | 6 |
+| 6 | 207 | 37 | 3 | 167 | 171 | 166 | 30 | 0 | 177 | 0 |
+| 7 | 135 | 120 | 15 | 0 | 11 | 0 | 28 | 1 | 106 | 0 |
+| 8 | 430 | 418 | 11 | 1 | 55 | 1 | 48 | 0 | 378 | 4 |
+| all | 1138 | 578 | 29 | 531 | 603 | 530 | 277 | 4 | 851 | 6 |
 
 ## TCP messages (151)
 
@@ -56,7 +56,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `tcp:0x08:party_member_hp_update` | s2c | 1 | implemented | verified (17.0.0) | recording | ro-game::combat, ro-game::regen, ro-game::tcp_session |
 | `tcp:0x08:party_member_mp_update` | s2c | 1 | implemented | verified (17.0.0) | recording | ro-game::regen, ro-game::tcp_session |
 | `tcp:0x08:party_member_status_update` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::buffs_golden |
-| `tcp:0x08:party_member_remove_skill` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `tcp:0x08:party_member_remove_skill` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::party_wire |
 | `tcp:0x08:party_member_equip_duration` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x08:party_member_weapon_durations` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x08:character_helper_set_target` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
@@ -113,24 +113,24 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `tcp:0x27:chat_private_receive` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x27:chat_private_send` | c2s | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x27:write_log_from_server` | s2c | 2 | implemented | verified (17.0.0) | recording | ro-game::gate_text_golden |
-| `tcp:0x27:clan_create` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_membership_set` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_disband` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_leave` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_change_leader` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_invite_accept` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_invite` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_invite_decline` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_kick_member` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_set_assistant` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:clan_donate_np` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
+| `tcp:0x27:clan_create` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_membership_set` | s2c | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_disband` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_leave` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_change_leader` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_invite_accept` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_invite` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_invite_decline` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_kick_member` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_set_assistant` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
+| `tcp:0x27:clan_donate_np` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
 | `tcp:0x27:chat_gm_message_27` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x27:chat_gm_message_28` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x27:chat_gm_notice` | c2s | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x27:chat_item_link` | s2c | 4 | implemented | to check again (17.0.0), guessed | - | ro-game::item_services |
-| `tcp:0x27:party_seeking_set` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `tcp:0x27:party_target_set` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x27:party_set_target` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
+| `tcp:0x27:party_seeking_set` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
+| `tcp:0x27:party_target_set` | s2c | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::npc_wire |
+| `tcp:0x27:party_set_target` | c2s | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::npc_wire |
 | `tcp:0x29:send_unequip_item` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::bags, ro-game::equipment, ro-game::item_records_golden |
 | `tcp:0x29:equip_item_result` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::bags, ro-game::equipment, ro-game::item_records_golden |
 | `tcp:0x29:send_equip_item` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::equipment, ro-game::item_records_golden, ro-game::item_services, ro-game::loot, ro-game::magic |
@@ -177,12 +177,12 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `tcp:0x84:actor_mp_update` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x84:actor_mp_update_alt` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x84:actor_invisibility_update` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
-| `tcp:0x84:actor_merchant_state_update` | s2c | 6 | none | to check again (17.0.0), guessed | - | no |
+| `tcp:0x84:actor_merchant_state_update` | s2c | 6 | implemented | to check again (17.0.0), guessed | - | ro-game::trade |
 | `tcp:0x84:actor_player_helper_flag_update` | s2c | 8 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x84:actor_team_id_update` | s2c | 7 | none | to check again (17.0.0), guessed | - | no |
 | `tcp:0x84:actor_ai_hp_turn_update` | s2c | 7 | none | to check again (17.0.0), guessed | - | no |
 
-## UDP RPCs (867)
+## UDP RPCs (868)
 
 | Record | Direction | Phase | impl | status | checked by | tested |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -375,10 +375,10 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:MMOPlayerController_C.Server_StartSurrenderVote` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.Server_StatusChangePlayerEquipmentEnabled` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.Server_SwitchPremiumType` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::premium |
-| `rpc:MMOPlayerController_C.Server_UpdateDPSMeterRequest` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:MMOPlayerController_C.Server_UpdateDPSMeterRequest` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::npc_wire |
 | `rpc:MMOPlayerController_C.Server_UpgradeAwakeLevel` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:MMOPlayerController_C.SetClientType` | c2s | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerController_C.autoParty` | c2s | 6 | none | verified (17.0.0) | recording | no |
+| `rpc:MMOPlayerController_C.autoParty` | c2s | 6 | stub | verified (17.0.0) | recording | ro-game::party_wire |
 | `rpc:MMOPlayerController_C.reducePlayerHak` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerController_C.sendDeathMatchReset` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.ClientEventStartNotify` | s2c | 7 | none | to check again (17.0.0) | - | no |
@@ -390,9 +390,9 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:MMOPlayerState_C.ClientUpdateRaceRank` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.ClientZehirNotify` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:MMOPlayerState_C.Client_KingTitleChange` | s2c | 7 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerState_C.Client_SyncAllPartySkillDepot` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerState_C.Client_SyncDPSMeter` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerState_C.Client_SyncPartySkillDepot` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:MMOPlayerState_C.Client_SyncAllPartySkillDepot` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::party_wire |
+| `rpc:MMOPlayerState_C.Client_SyncDPSMeter` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::npc_wire |
+| `rpc:MMOPlayerState_C.Client_SyncPartySkillDepot` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::party_wire |
 | `rpc:MMOPlayerState_C.ClinetClanInvite` | s2c | 6 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.ClinetClanMessagePM` | s2c | 6 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.ClinetEventPause` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
@@ -412,10 +412,10 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:MMOPlayerState_C.OnClientScoreUpdate` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:MMOPlayerState_C.Player_PauseScore` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.Receive_Team_AFK_Vote` | c2s | 7 | none | to check again (17.0.0) | - | no |
-| `rpc:MMOPlayerState_C.ServerChangeSeekParty` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:MMOPlayerState_C.ServerChangeSeekParty` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:MMOPlayerState_C.ServerForceResetAndRefundPVP` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:MMOPlayerState_C.ServerGetEventStatusMap` | c2s | 7 | stub | verified (17.0.0) | recording | ro-game::udp_join |
-| `rpc:MMOPlayerState_C.ServerStatePartyInviteClan` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:MMOPlayerState_C.ServerStatePartyInviteClan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:MMOPlayerState_C.SetZoneName` | s2c | 1 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::udp_join |
 | `rpc:MMOPlayerState_C.TeamNotifierWithWidget` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.Team_AFK_Vote` | s2c | 7 | none | to check again (17.0.0) | - | no |
@@ -425,7 +425,8 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:MMOPlayerState_C.kalebWidget` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:MMOPlayerState_C.kalebWidgetRemove` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:MMOPlayerState_C.removeAllPartyTournement` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:MerchantProxyLite_C.UpdatePazarPreview` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:MerchantProxyLite_C.UpdatePazarPreview` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:MerchantProxy_C.MultiCastPazarPreview` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.AcceptQuest` | c2s | 5 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::anti_dupe, ro-game::quest_accept, ro-protocol::build17_golden |
 | `rpc:ModularPlayerCharacter_C.AddDeleteItemLogCPP` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::inventory_wire |
 | `rpc:ModularPlayerCharacter_C.AddInfoLogWindow` | s2c | 5 | implemented | to check again (17.0.0) | - | ro-game::quest_accept |
@@ -433,11 +434,11 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.AllSkillPointChangeClinet` | s2c | 3 | implemented | to check again (17.0.0) | - | ro-game::progression |
 | `rpc:ModularPlayerCharacter_C.AllSkillPointPreset` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::progression |
 | `rpc:ModularPlayerCharacter_C.AllStatPointPreset` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::progression |
-| `rpc:ModularPlayerCharacter_C.AskServerIfPazarCreationAllowed` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.AuctionHouse_Buy_Items` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.AuctionHouse_Give_Items` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_BuyPazar_Items` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_Items` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.AskServerIfPazarCreationAllowed` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.AuctionHouse_Buy_Items` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.AuctionHouse_Give_Items` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_BuyPazar_Items` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.AuctionHouse_Remove_Items` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.BankaGoldIslemClinet` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::bank, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.BankaGoldIslemServer` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::bank, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.BankaToBankaMoveClinet` | s2c | 8 | none | to check again (17.0.0) | - | no |
@@ -465,42 +466,42 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ClientGetDungoenRemainingEntrance` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.ClientMoveResponsePacked` | s2c | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClientNativeNewOfflineShopItem` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClientNativeOfflineShopInventorty` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ClientNativeNewOfflineShopItem` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ClientNativeOfflineShopInventorty` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ClientPartyListTarget` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClientPazarCreationNotAllowed` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.ClientPazarCreationNotAllowed` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ClientRandomMacroCaptcha` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.ClientReceiveAuctionMyOrders` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ClientReceiveAuctionMyOrders` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ClientReceiveLoot` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::gm_phase3, ro-game::shop |
 | `rpc:ModularPlayerCharacter_C.ClientReciveAnimalsInfo` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::animals, ro-game::udp_join |
 | `rpc:ModularPlayerCharacter_C.ClientReciveCraftInfo` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::udp_join |
-| `rpc:ModularPlayerCharacter_C.ClientRefreshAuctionHouse` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ClientRefreshAuctionHouse` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ClientSpyMod` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ClientVeryShortAdjustPosition` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ClientZblock` | s2c | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_AtanPlayerNotify` | s2c | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanBankaChanged` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanBankaClosedByServer` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanBankaInUse` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanBankaIslemResult` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanCapeSkinUpdate` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanGradeUpdate` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_ClanInvite` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.Client_AtanPlayerNotify` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
+| `rpc:ModularPlayerCharacter_C.Client_ClanBankaChanged` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_ClanBankaClosedByServer` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_ClanBankaInUse` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_ClanBankaIslemResult` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_ClanCapeSkinUpdate` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
+| `rpc:ModularPlayerCharacter_C.Client_ClanGradeUpdate` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
+| `rpc:ModularPlayerCharacter_C.Client_ClanInvite` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
 | `rpc:ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange` | s2c | 5 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:ModularPlayerCharacter_C.Client_GateTeleportCostError` | s2c | 3 | implemented | to check again (17.0.0) | - | ro-game::shop |
 | `rpc:ModularPlayerCharacter_C.Client_GiveResultEventCompeteMatchReward` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.Client_JewelryUpgradeResult` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
-| `rpc:ModularPlayerCharacter_C.Client_ResetPointCallback` | s2c | 6 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
+| `rpc:ModularPlayerCharacter_C.Client_ResetPointCallback` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.Client_RewindableUpgradeResult` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
-| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaGoldIslem` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaIslem` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaList` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaGoldIslem` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaIslem` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Client_SendClanBankaList` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
 | `rpc:ModularPlayerCharacter_C.Client_SetAreaMaxHPBonusResult` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.Client_SkillPointPresetResult` | s2c | 3 | implemented | to check again (17.0.0) | - | ro-game::progression |
-| `rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep` | s2c | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
+| `rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::death |
 | `rpc:ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_UpdateClanBonusses` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Client_UpdatePunishment` | s2c | 8 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.Client_UpdateClanBonusses` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game |
+| `rpc:ModularPlayerCharacter_C.Client_UpdatePunishment` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::bank, ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.Client_UpdateSkillCooldownReduceOrAdd` | s2c | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.Client_UpgradeResultCallback` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.ClinetBagProcess` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::bags |
@@ -510,10 +511,10 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ClinetMonsterLocation` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:ModularPlayerCharacter_C.ClinetNativeDeatNotice` | s2c | 3 | implemented | to check again (17.0.0) | - | ro-game::death, ro-game::death_golden |
 | `rpc:ModularPlayerCharacter_C.ClinetNewAcceptQuest` | s2c | 5 | implemented | verified (17.0.0) | recording | ro-game::quest_accept, ro-protocol::build17_golden |
-| `rpc:ModularPlayerCharacter_C.ClinetPazarItemRecv` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeFailed` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeSuccesItem` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ClinetPlayerClanDoneteNP` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ClinetPazarItemRecv` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeFailed` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ClinetPazarSatinAlNativeSuccesItem` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ClinetPlayerClanDoneteNP` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game |
 | `rpc:ModularPlayerCharacter_C.ClinetRecvSkillOpen` | s2c | 5 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services, ro-game::udp_join |
 | `rpc:ModularPlayerCharacter_C.ClinetRegenePlayerWait` | s2c | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::death |
 | `rpc:ModularPlayerCharacter_C.ClinetTradeBaslatilmadi` | s2c | 4 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade, ro-protocol::udp_phase3 |
@@ -525,8 +526,8 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ClinetUprageError` | s2c | 4 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.ClinetUprageItemPreview` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.ClinetUprageItemSonuc` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
-| `rpc:ModularPlayerCharacter_C.CloseMerhantBakan` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.CloseMerhantKuran` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.CloseMerhantBakan` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.CloseMerhantKuran` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.DeathNotify` | s2c | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::death, ro-game::death_golden |
 | `rpc:ModularPlayerCharacter_C.DebugDrawCinet` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.DestroyInventoryStack` | c2s | 3 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::inventory_wire, ro-protocol::build17_golden |
@@ -537,8 +538,8 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ExchangeCancelClinetSend` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::trade, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.ExchangeDecideClinetSend` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::trade, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.GMMonsterSpawn` | c2s | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::gm_phase3 |
-| `rpc:ModularPlayerCharacter_C.GetPazarOflineServer` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.GetPazarPlayerServer` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.GetPazarOflineServer` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.GetPazarPlayerServer` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.GetServerQuest` | c2s | 5 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::quest_accept, ro-game::udp_join |
 | `rpc:ModularPlayerCharacter_C.GlobalMessageClinet` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.HelmetHidingEquip_Multicast` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::equipment |
@@ -558,7 +559,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.MultiCastHideArmor` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::equipment |
 | `rpc:ModularPlayerCharacter_C.MultiCastHideHelmet` | s2c | 4 | implemented | verified (17.0.0) | recording | ro-game::equipment |
 | `rpc:ModularPlayerCharacter_C.MultiCastHideWing` | s2c | 4 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::equipment |
-| `rpc:ModularPlayerCharacter_C.MultiCastPazarPreview` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.MultiCastPazarPreview` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.MultiCastWeponDisable` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:ModularPlayerCharacter_C.MultiChangeLocamatif` | s2c | 4 | implemented | not in 17.0.0 | removed | ro-game::progression |
 | `rpc:ModularPlayerCharacter_C.Multi_PlayMontage` | s2c | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
@@ -571,12 +572,12 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.NpcMesafeError` | s2c | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::shop |
 | `rpc:ModularPlayerCharacter_C.OpenLootContainer` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::loot, ro-protocol::build17_golden |
 | `rpc:ModularPlayerCharacter_C.PartyLootNotification` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazarItemCekilldi` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazarItemlerBitti` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazarItemlerBittiSatinAlan` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazarKurmaFailed` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazaraBakiyor` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.PazatKurmaInvYenileme` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.PazarItemCekilldi` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.PazarItemlerBitti` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.PazarItemlerBittiSatinAlan` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.PazarKurmaFailed` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.PazaraBakiyor` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.PazatKurmaInvYenileme` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.PlayerMultiSetRotation` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.PlayerServerSetRotation` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.PointChangeClinet` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::progression |
@@ -611,15 +612,15 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.SendSkillPoint` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.ServerBagProcess` | c2s | 4 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::bags, ro-protocol::build17_golden |
 | `rpc:ModularPlayerCharacter_C.ServerBankaIslem` | c2s | 4 | implemented | verified (17.0.0) | recording | ro-game::anti_dupe, ro-game::bank, ro-protocol::udp_phase3 |
-| `rpc:ModularPlayerCharacter_C.ServerBuyPazarKurNative` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ServerBuyPazarKurNative` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ServerChangeItem` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::bank |
 | `rpc:ModularPlayerCharacter_C.ServerChangeItem_v2` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::item_services, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.ServerChangeLocamatif` | c2s | 4 | implemented | not in 17.0.0 | removed | ro-game::progression |
-| `rpc:ModularPlayerCharacter_C.ServerGetAuctionMyOrders` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ServerGetAuctionMyOrders` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ServerGetDungoenRemainingEntrance` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.ServerGetOfflineInventorySlotItem` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ServerGetPazarItem` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.ServerGetofflineinventory` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ServerGetOfflineInventorySlotItem` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ServerGetPazarItem` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ServerGetofflineinventory` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ServerGiveQuest` | c2s | 5 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::anti_dupe, ro-game::quest_accept |
 | `rpc:ModularPlayerCharacter_C.ServerGroupDungeonPoolReg` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ServerHideArmor` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::equipment |
@@ -632,9 +633,9 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ServerMoveOld` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ServerMovePacked` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ServerPartyListTarget` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ServerPazarKurNative` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ServerPazarKurNativeV2` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.ServerPazarSatinAlNative` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.ServerPazarKurNative` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ServerPazarKurNativeV2` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
+| `rpc:ModularPlayerCharacter_C.ServerPazarSatinAlNative` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ServerRegeneSkillIsOkey` | c2s | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::death |
 | `rpc:ModularPlayerCharacter_C.ServerResetGroupDungeon` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:ModularPlayerCharacter_C.ServerSaveShortCut` | c2s | 2 | implemented | verified (17.0.0) | recording | ro-db::skillbar_save, ro-game::shortcuts |
@@ -648,21 +649,21 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.ServerTradeItemFailedClinet` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::trade, ro-protocol::udp_phase3 |
 | `rpc:ModularPlayerCharacter_C.ServerTradeReady` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.ServerUprageItemBp` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::upgrade |
-| `rpc:ModularPlayerCharacter_C.Server_ClanBankaClose` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanBankaGoldIslem` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanBankaIslem` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanBankaOpen` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanInviteAccepted` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanInviteRejected` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:ModularPlayerCharacter_C.Server_ClanMemberRemoved` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.Server_ClanBankaClose` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Server_ClanBankaGoldIslem` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Server_ClanBankaIslem` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Server_ClanBankaOpen` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::social |
+| `rpc:ModularPlayerCharacter_C.Server_ClanInviteAccepted` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
+| `rpc:ModularPlayerCharacter_C.Server_ClanInviteRejected` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
+| `rpc:ModularPlayerCharacter_C.Server_ClanMemberRemoved` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
 | `rpc:ModularPlayerCharacter_C.Server_ClientReviveReady` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::death |
 | `rpc:ModularPlayerCharacter_C.Server_Dungeon_Reset_Item` | c2s | 7 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_GetPartyDPSMetrics` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_InviteClanMember` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:ModularPlayerCharacter_C.Server_GetPartyDPSMetrics` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::npc_wire |
+| `rpc:ModularPlayerCharacter_C.Server_InviteClanMember` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
 | `rpc:ModularPlayerCharacter_C.Server_JewelryUpgradeRequest` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.Server_PvpEscape` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:ModularPlayerCharacter_C.Server_RegisterIntoDungeonMap` | c2s | 7 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.Server_ResetPartyDPSMetrics` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.Server_ResetPartyDPSMetrics` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::npc_wire |
 | `rpc:ModularPlayerCharacter_C.Server_RewindableUpgradeRequest` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.Server_SetAreaMaxHPBonus` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:ModularPlayerCharacter_C.Server_SetDisableXPGain` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::progression |
@@ -670,7 +671,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:ModularPlayerCharacter_C.Server_TeleportQuestSlot` | c2s | 5 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::anti_dupe, ro-game::quest_accept, ro-protocol::build17_golden |
 | `rpc:ModularPlayerCharacter_C.ServerhideWing` | c2s | 4 | implemented | verified (17.0.0) | recording, unchanged since 2026-12-04 | ro-game::equipment |
 | `rpc:ModularPlayerCharacter_C.SetFiveClanCrystalClass` | s2c | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:ModularPlayerCharacter_C.SetPazarPlayerClinet` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:ModularPlayerCharacter_C.SetPazarPlayerClinet` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:ModularPlayerCharacter_C.ShowAnvilFx` | s2c | 4 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::upgrade |
 | `rpc:ModularPlayerCharacter_C.SkillPointChangeClinet` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::progression |
 | `rpc:ModularPlayerCharacter_C.SkillPointChangeServer` | c2s | 3 | implemented | verified (17.0.0) | recording | ro-game::progression |
@@ -854,13 +855,13 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Client_CharacterNationChangeResult` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Client_CharacterRaceChangeResult` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Client_CharacterSkillTransferRequestResult` | s2c | 5 | implemented | to check again (17.0.0) | - | ro-game::item_services |
-| `rpc:SocialSystemComponent_C.Client_ClanNameChangeInfo` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Client_ClanNameChangeInfo` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Client_ClanNameChangeResult` | s2c | 6 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_ClearInventoryUser` | s2c | 3 | implemented | to check again (17.0.0) | - | ro-game::inventory_wire |
 | `rpc:SocialSystemComponent_C.Client_Client_GetActiveZoneList` | s2c | 8 | none | to check again (17.0.0) | - | ro-protocol::phase2_udp |
 | `rpc:SocialSystemComponent_C.Client_CommandBan` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Client_CommandNpcKill` | s2c | 3 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::gm_phase3 |
-| `rpc:SocialSystemComponent_C.Client_CommandPm` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:SocialSystemComponent_C.Client_CommandPm` | s2c | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Client_CommandUnBan` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Client_CraftExchangeResult` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Client_CraftSytemXp` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services, ro-protocol::udp_phase3 |
@@ -904,11 +905,11 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Client_ReceivePMMessage` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_ReceiveSystemMessage` | s2c | 3 | implemented | verified (17.0.0) | recording | ro-game::udp_join |
 | `rpc:SocialSystemComponent_C.Client_ResultUpgradeRequiredDatas` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
-| `rpc:SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Client_SetLuckyDrawDetails` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_SpinBoardFailResult` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_SpinBoardSuccessResult` | s2c | 7 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Client_UpdateClanNotice` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Client_UpdateClanNotice` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Client_UpdateClanNoticeError` | s2c | 6 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_UpdateClientTicketCount` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_UpdateFriendList` | s2c | 6 | none | to check again (17.0.0) | - | no |
@@ -927,7 +928,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Client_UpdateSkillType8` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_UpdateSkillType9` | s2c | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Client_WacthFish` | s2c | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
-| `rpc:SocialSystemComponent_C.ClinetGetGuildMemberInfo` | s2c | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.ClinetGetGuildMemberInfo` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-game |
 | `rpc:SocialSystemComponent_C.ClinetGetPlayerRank` | s2c | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.ClinetGuiInviteUI` | s2c | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.ClinetPartyInviteUI` | s2c | 5 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::party_wire |
@@ -940,10 +941,10 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.GetUpgradeRequiredDatas_Server` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::upgrade |
 | `rpc:SocialSystemComponent_C.JobChangeRequest` | c2s | 4 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.ReloadMagicClinet` | s2c | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | ro-protocol::udp_phase3 |
-| `rpc:SocialSystemComponent_C.ReportPMChat` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.ServerGetGuildMemberInfo` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:SocialSystemComponent_C.ReportPMChat` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
+| `rpc:SocialSystemComponent_C.ServerGetGuildMemberInfo` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.ServerGetPlayerRank` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:SocialSystemComponent_C.ServerOflinePazarClose` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.ServerOflinePazarClose` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::trade |
 | `rpc:SocialSystemComponent_C.ServerPing` | c2s | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Server_BuyBattlePoints` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_ChangeDamageOverrideByClassToClass` | c2s | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
@@ -952,7 +953,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Server_CharacterNationChangeRequest` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_CharacterRaceChangeRequest` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_CharacterSkillTransferRequest` | c2s | 5 | implemented | to check again (17.0.0) | - | ro-game::item_services |
-| `rpc:SocialSystemComponent_C.Server_ClanNameChangeRequest` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_ClanNameChangeRequest` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_ClearMyInventoryRequest` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::inventory_wire |
 | `rpc:SocialSystemComponent_C.Server_CraftingCancel` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services, ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.Server_CraftingStart` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services, ro-protocol::udp_phase3 |
@@ -964,13 +965,13 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Server_ExchangeItemRun` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::item_services, ro-game::loot |
 | `rpc:SocialSystemComponent_C.Server_ExecutePartyCommand` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Server_ExecuteServerCommand` | c2s | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
-| `rpc:SocialSystemComponent_C.Server_FriendAddRequest` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_FriendAddRequest` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_GetDailySignInRewardData` | c2s | 7 | none | verified (17.0.0) | recording | no |
 | `rpc:SocialSystemComponent_C.Server_GetDailySignInRewardItem` | c2s | 7 | none | verified (17.0.0) | recording | no |
 | `rpc:SocialSystemComponent_C.Server_GetFreeShop` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::shop |
 | `rpc:SocialSystemComponent_C.Server_GetItemDataOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_GetItemDropInfoOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_GetServerList` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_GetServerList` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_GetServerTimes` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_GetSetItemDataOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_GetSpecificCommandStatus` | c2s | 8 | none | to check again (17.0.0) | - | no |
@@ -1000,8 +1001,8 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Server_GmTeleport` | c2s | 2 | implemented | to check again (17.0.0) | - | ro-game::gm |
 | `rpc:SocialSystemComponent_C.Server_GmUpdatePlayerAuthority` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_GmUpdateUserPositionByValue` | c2s | 2 | implemented | to check again (17.0.0) | - | ro-game::gm |
-| `rpc:SocialSystemComponent_C.Server_InsertFriendVerification` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_JoinChannelID` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_InsertFriendVerification` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
+| `rpc:SocialSystemComponent_C.Server_JoinChannelID` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_LuckyDrawCleanSession` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_LuckyDrawClose` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_LuckyDrawOpen` | c2s | 7 | none | to check again (17.0.0) | - | no |
@@ -1012,26 +1013,26 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Server_RaceTestCallback` | c2s | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Server_RankReset` | c2s | 7 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Server_RecastSavedMagic` | c2s | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
-| `rpc:SocialSystemComponent_C.Server_RefreshFriendListRequest` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_RefreshFriendListRequest` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
+| `rpc:SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_RegisterLuckyDrawEvent` | c2s | 7 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_ReloadPremiumFromDB` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
-| `rpc:SocialSystemComponent_C.Server_RemoveFriend` | c2s | 6 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_RemoveSeekingParty` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:SocialSystemComponent_C.Server_RemoveFriend` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
+| `rpc:SocialSystemComponent_C.Server_RemoveSeekingParty` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_RunCraftingExchange` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::item_services, ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.Server_RunDismantle` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::anti_dupe, ro-game::item_services, ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.Server_ScanRuneRates` | c2s | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_SetItemDataOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_SetItemDropInfoOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_SetSetItemDataOnServer` | c2s | 8 | none | to check again (17.0.0) | - | no |
-| `rpc:SocialSystemComponent_C.Server_SetStatus` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:SocialSystemComponent_C.Server_SetStatus` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.Server_SocialCommand_GetMapCount` | c2s | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
 | `rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic` | c2s | 8 | none | verified (17.0.0) | unchanged since 2026-12-04 | ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.Server_SocialCommand_ResetPoints` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::progression |
 | `rpc:SocialSystemComponent_C.Server_TestCraftingBonusSkill` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_TestShopGiveRewardItem` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::shop |
-| `rpc:SocialSystemComponent_C.Server_UpdateClanNotice` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `rpc:SocialSystemComponent_C.Server_UpdateClanNotice` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-game::item_services |
 | `rpc:SocialSystemComponent_C.Server_UpdateForceAttackDamageGMEvent` | c2s | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.Server_UpdateForceDamageGMEvent` | c2s | 3 | implemented | to check again (17.0.0) | - | ro-game::gm_phase3 |
 | `rpc:SocialSystemComponent_C.Server_UpdateMagicTrigger` | c2s | 8 | none | to check again (17.0.0) | - | no |
@@ -1047,7 +1048,7 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `rpc:SocialSystemComponent_C.Server_UpdateSkillType8` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_UpdateSkillType9` | c2s | 8 | none | to check again (17.0.0) | - | no |
 | `rpc:SocialSystemComponent_C.Server_UserItemShowWithRegion` | c2s | 4 | implemented | to check again (17.0.0) | - | ro-game::item_services |
-| `rpc:SocialSystemComponent_C.Server_isOnline` | c2s | 6 | none | verified (17.0.0) | unchanged since 2026-12-04 | no |
+| `rpc:SocialSystemComponent_C.Server_isOnline` | c2s | 6 | implemented | verified (17.0.0) | unchanged since 2026-12-04 | ro-game::companions_wire |
 | `rpc:SocialSystemComponent_C.SetTargetAttackRateDeffence` | c2s | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.SetTargetResistances` | c2s | 8 | none | to check again (17.0.0) | - | ro-protocol::udp_phase3 |
 | `rpc:SocialSystemComponent_C.TestOTPLambdaMethod` | c2s | 8 | none | to check again (17.0.0) | - | no |
@@ -1093,24 +1094,88 @@ Client version: 17.0.0 (build 2026-12-17). `verified (17.0.0)`: tried on this ve
 | `http:select_character` | - | 1 | implemented | to check again (17.0.0), observed | - | ro-login::characters |
 | `http:servers` | - | 1 | implemented | to check again (17.0.0), observed | - | ro-login::api |
 
-## Socket.IO events (26)
+## Socket.IO events (90)
 
 | Record | Direction | Phase | impl | status | checked by | tested |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketio:clan.s2c.buffs_reply` | s2c | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
-| `socketio:clan.s2c.handshake_login` | s2c | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
-| `socketio:clan.s2c.members_reply` | s2c | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
+| `socketio:clan.s2c.alliance_request` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.applications_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.buffs_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service, ro-social::stubs |
+| `socketio:clan.s2c.building_levels_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.building_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.building_upgrade_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.buy_market_blacklist_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::auction |
+| `socketio:clan.s2c.capes_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_balances_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_described` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_invitation` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_list_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_logs_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.clan_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.deposit_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.friend_invitation` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.s2c.friends_changed` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.s2c.friends_invite_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::companions |
+| `socketio:clan.s2c.friends_list_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::companions |
+| `socketio:clan.s2c.global_server_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service |
+| `socketio:clan.s2c.handshake_login` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service, ro-social::stubs |
+| `socketio:clan.s2c.joined_clan` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.kicked_from_clan` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service |
+| `socketio:clan.s2c.left_clan` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.members_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service, ro-social::stubs |
 | `socketio:clan.s2c.notice_message` | s2c | 2 | implemented | to check again (17.0.0), observed | - | ro-social::chat |
+| `socketio:clan.s2c.own_applications_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.party_seek_list` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.s2c.party_seek_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.s2c.party_seek_state` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.s2c.role_changed` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service |
 | `socketio:clan.s2c.server_info` | s2c | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
-| `socketio:clan.c2s.buffs` | c2s | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
-| `socketio:clan.c2s.get_members` | c2s | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
+| `socketio:clan.s2c.shout_item` | s2c | 6 | none | to check again (17.0.0), observed | - | no |
+| `socketio:clan.s2c.shout_monster` | s2c | 6 | none | to check again (17.0.0), observed | - | no |
+| `socketio:clan.s2c.store_shop_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.store_speed_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.s2c.update_member_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service |
+| `socketio:clan.s2c.warehouse_reply` | s2c | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.alliance` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.buffs` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service, ro-social::stubs |
+| `socketio:clan.c2s.building` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.building_upgrade` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.buy_market_blacklist` | c2s | 6 | implemented | to check again (17.0.0), observed | - | ro-social::auction |
+| `socketio:clan.c2s.character_shortcuts` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
+| `socketio:clan.c2s.clan_capes` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.clan_invite` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.clan_logs` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.clan_name_change` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `socketio:clan.c2s.clan_tickets` | c2s | 8 | none | to check again (17.0.0), guessed | - | no |
+| `socketio:clan.c2s.create_clan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.deposit` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.friends_request` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.c2s.get_building_levels` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.get_clan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.get_clan_balances` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.get_clans` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.get_members` | c2s | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service, ro-social::stubs |
+| `socketio:clan.c2s.get_requests` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
 | `socketio:clan.c2s.get_server` | c2s | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
+| `socketio:clan.c2s.get_warehouse` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.guild_boss` | c2s | 7 | none | to check again (17.0.0), guessed | - | no |
+| `socketio:clan.c2s.item_failed_pool` | c2s | 6 | none | to check again (17.0.0), guessed | - | no |
+| `socketio:clan.c2s.join_clan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.kingdom` | c2s | 7 | none | to check again (17.0.0), guessed | - | no |
+| `socketio:clan.c2s.nation_change` | c2s | 6 | none | to check again (17.0.0) | - | no |
+| `socketio:clan.c2s.party_seek` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::companions |
+| `socketio:clan.c2s.quit_clan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.store` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.teleport_event` | c2s | 6 | implemented | to check again (17.0.0), observed | - | ro-social::clan_service |
+| `socketio:clan.c2s.update_clan` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
+| `socketio:clan.c2s.update_member` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::clan_service |
 | `socketio:chat_auction.s2c.chat_message_out` | s2c | 2 | implemented | to check again (17.0.0) | - | ro-protocol::phase2_chat_golden, ro-social::chat |
-| `socketio:chat_auction.s2c.pazar_message_reply` | s2c | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
+| `socketio:chat_auction.s2c.pazar_message_reply` | s2c | 6 | implemented | to check again (17.0.0), observed | - | ro-social::auction, ro-social::stubs |
 | `socketio:chat_auction.c2s.chat_message` | c2s | 2 | implemented | to check again (17.0.0) | - | ro-protocol::phase2_chat_golden, ro-social::chat |
 | `socketio:chat_auction.c2s.client_registration` | c2s | 2 | implemented | to check again (17.0.0) | - | ro-protocol::phase2_chat_golden, ro-social::chat |
-| `socketio:chat_auction.c2s.pazar_items` | c2s | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
-| `socketio:chat_auction.c2s.pazar_message` | c2s | 6 | stub | to check again (17.0.0), observed | - | ro-social::stubs |
+| `socketio:chat_auction.c2s.pazar_items` | c2s | 6 | implemented | to check again (17.0.0), observed | - | ro-social::auction, ro-social::stubs |
+| `socketio:chat_auction.c2s.pazar_message` | c2s | 6 | implemented | to check again (17.0.0), observed | - | ro-social::auction, ro-social::stubs |
+| `socketio:chat_auction.c2s.pazar_search` | c2s | 6 | implemented | to check again (17.0.0) | - | ro-social::auction |
 | `socketio:chat_auction.c2s.pm_block` | c2s | 2 | implemented | to check again (17.0.0), observed | - | ro-protocol::phase2_chat_golden, ro-social::chat |
 | `socketio:subevent.s2c.lucky_draw_clean_reply` | s2c | 7 | stub | to check again (17.0.0), guessed | - | no |
 | `socketio:subevent.s2c.lucky_draw_close_reply` | s2c | 7 | stub | to check again (17.0.0), guessed | - | ro-social::stubs |

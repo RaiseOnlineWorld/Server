@@ -122,8 +122,7 @@ impl Instance {
 
     /// `Server_BuyBattlePoints` (K220 (1)). The transaction takes the gold and writes the points only
     /// where the database holds 0 of them, so the save before it brings what memory lost since the last
-    /// one. While it waits, no save writes the points (`Player::battle_point_write_pending`): one built
-    /// before the commit and written after it would take them away again.
+    /// one. A save beside it adds a difference and takes nothing away ([`crate::player::points`]).
     fn buy_battle_points(
         &mut self,
         id: PlayerId,
@@ -252,8 +251,7 @@ impl Instance {
                         "battle points bought"
                     );
                     // A kill while the purchase waited has moved them already.
-                    placed.player.change_loyalty(*points, false);
-                    placed.player.trust_battle_points();
+                    placed.player.credit_battle_points(*points, 0);
                     let shown = DeathCall::LoyaltyChange(placed.player.loyalty_change());
                     self.queue_death_call(id, shown);
                 }
@@ -288,6 +286,7 @@ impl Instance {
                 nation: i32::from(u8::from(player.nation)),
             };
             self.session.transfers.player_changed(changed);
+            self.clan_member_changed(id);
         }
         self.queue_item_call(id, ItemCall::CharacterService(Box::new(result)));
     }

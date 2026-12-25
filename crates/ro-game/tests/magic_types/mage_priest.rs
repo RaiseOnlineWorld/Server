@@ -1,5 +1,5 @@
 //! Skills of the Mage and the Priest against their texts (Phase 4 Task 38c, K224, K241): a party skill
-//! at somebody else and `Escape` in combat cost nothing, the drains, the MP regeneration, the
+//! at a player outside the party and `Escape` in combat cost nothing, the drains, the MP regeneration, the
 //! reflecting shields, the passives of low HP and of a kill, `Fresh Mind`, `Missing Recovery`,
 //! `Empathy` and the stun of `Seal of Magic`. The rows are those of build 2026-12-04; the gates that are
 //! not the point (class, cast time) are taken off where the test says nothing of them.
@@ -109,10 +109,10 @@ fn cast_at_player(t: &mut Types, skill: i32, at: PlayerId) {
     t.send(targeted(CASTING, skill, actor, ReplicationType::PlayerRep));
 }
 
-/// `Faith` ("a party member's HP by 1000"): at somebody else it is refused and costs nothing; it does
-/// not land on the caster in the target's place.
+/// `Faith` ("a party member's HP by 1000"): at a player outside the caster's party it is refused and costs
+/// nothing; it does not land on the caster in the target's place (a member: `party.rs`).
 #[test]
-fn a_party_buff_at_another_player_is_refused_before_any_charge() {
+fn a_party_buff_at_a_player_outside_the_party_is_refused_before_any_charge() {
     let skill: Skill = (
         free(FAITH, 145, SkillMoral::MoralParty, (4, 0), 50),
         vec![buff_row(FAITH, 1, |r| r.maximum_health = 1000)],
@@ -205,6 +205,7 @@ fn fire_release_drains_hp_from_players_only() {
 }
 
 /// "Increases 100% mana regeneration" (`Awe`): twice the MP of a tick.
+// covers-skill: buff-172
 #[test]
 fn awe_doubles_the_mana_of_a_tick() {
     let skill: Skill = (
@@ -226,6 +227,7 @@ fn awe_doubles_the_mana_of_a_tick() {
 
 /// "reflecting the first physical damage taken back to the enemy as 1200 damage. Doesn't work on
 /// monsters."
+// covers-skill: buff-25
 #[test]
 fn a_reflecting_shield_sends_the_first_hit_of_a_player_back() {
     let mut base = free(REFLECTING_BLAZE, 0, SkillMoral::MoralSelf, (4, 0), 100);
@@ -300,6 +302,7 @@ fn undying_starts_at_thirty_percent() {
 }
 
 /// "After a kill, you're immortal for 5 seconds. Doesn't work on monsters."
+// covers-skill: buff-180
 #[test]
 fn invincible_starts_with_a_kill_and_holds_players_off() {
     let base = rows::base(
@@ -337,6 +340,7 @@ fn invincible_starts_with_a_kill_and_holds_players_off() {
 }
 
 /// "Enables to use a skill twice" (`Fresh Mind`): the next skill gets no cooldown, the one after it does.
+// covers-skill: buff-23
 #[test]
 fn fresh_mind_lets_one_skill_be_used_twice() {
     let fresh: Skill = (
@@ -375,6 +379,7 @@ fn fresh_mind_lets_one_skill_be_used_twice() {
 
 /// "Reduces the healing and energy gain" (`Missing Recovery`): 70 % of the HP and, by its row, 90 % of the
 /// MP (K241: the row counts, the text says 30 % less for both).
+// covers-skill: buff-217
 #[test]
 fn missing_recovery_takes_a_share_of_a_heal() {
     let curse: Skill = (

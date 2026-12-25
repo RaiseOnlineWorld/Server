@@ -131,11 +131,10 @@ phase = 4
 proposal = "Task 37 builds it (branch p4-effects); the repair food (7 dishes, \"Fully repairs an item\") belongs to the same task"
 ask_re = "Which items does direct type 35 repair, and what do `first_damage` 10 to 100 and `end_damage` 255 mean: a percent of the durability, all worn items, or one the player picks?"
 
-[kinds."direct-type-115"]
-what = "`Blood Sacrifice` for a party member: the caster gives up HP for a friend"
-source = "re"
-phase = 6
-proposal = "Refused until there are parties (Phase 6); the caster's own sacrifice is built"
+[kinds."sacrifice"]
+what = "the caster's own HP given up (`Blood Sacrifice`: for a party member since Phase 6 Task 7b)"
+source = "guessed"
+phase = 3
 
 [kinds."direct-type-51"]
 what = "damage as a percent of the maximum HP near a dying player (set proc)"
@@ -476,7 +475,7 @@ proposal = "Build now: the maximum MP input exists"
 what = "shuffles the skill bar (`Confuse`)"
 source = "guessed"
 phase = 4
-proposal = "After RE"
+proposal = "Built (K318): the entry lands; the client shuffles its own bar on the s2c 0x23 (RE SK-4)"
 ask_re = "`BuffType` 215: does the client shuffle its bar by itself on the s2c 0x23?"
 
 [kinds."buff-217"]
@@ -589,7 +588,7 @@ proposal = "Build now: the weapon-kind defences have their inputs"
 what = "shorter debuffs"
 source = "guessed"
 phase = 7
-proposal = "With the set procs"
+proposal = "Built (K318): a debuff of another caster keeps `special_amount` percent of its time"
 
 [kinds."buff-237"]
 what = "a random weapon defence"
@@ -682,6 +681,11 @@ what = "weapon defences halved (`Fragility`)"
 source = "guessed"
 phase = 4
 proposal = "Build now"
+
+[kinds."buff-215-monster"]
+what = "`Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle"
+source = "guessed"
+phase = 4
 
 [kinds."buff-252-monster"]
 what = "weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields"
@@ -885,7 +889,7 @@ ask_re = "G-P3-85: the scale of `trigger_success_rate` (3000, 10000) and what ex
 what = "the caster's party beside the caster"
 source = "guessed"
 phase = 6
-proposal = "Phase 6 Task 7 (party casts)"
+proposal = "Built in Phase 6 Task 7b: a party moral lands on the members of the caster's party in its instance (`magic::party`); the placed actors take the owner's party (K290 (3))"
 
 [kinds."passive-damage-taken"]
 what = "a passive that lowers the damage taken"
@@ -920,7 +924,7 @@ proposal = "Transformations have no working row either: leave refused"
 what = "a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns"
 source = "guessed"
 phase = 4
-proposal = "Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table"
+proposal = "Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table; the beginner `Dash` since K318 (content/0186)"
 ask_re = "`Dash` 30154405 and 30311877 name `MAGIC_TYPE4`, which has no row for them: is it there in the running client, and what happens when a beginner Rogue casts it?"
 
 [kinds."missing-row-type-18"]

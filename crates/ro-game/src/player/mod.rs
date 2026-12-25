@@ -22,6 +22,7 @@ mod load;
 pub mod money;
 mod owed;
 mod parts;
+pub mod points;
 pub mod remote_tcp;
 pub mod replicated;
 pub mod rpc_out;
@@ -248,7 +249,7 @@ pub struct Player {
     pub titles: Vec<(ro_protocol::enums::EPlayerRankingGroups, i32)>,
     /// The bonuses of [`Self::titles`] the last recalc took; the damage body reads them too.
     pub external: crate::combat::stats::ExternalBonuses,
-    /// When the next worn item or rune expires, in Unix seconds ([`Self::gear_expired`]).
+    /// When the next worn item, rune or clan bonus ends, in Unix seconds ([`Self::gear_expired`]).
     gear_expires_at: Option<i64>,
     /// Weights.
     pub weight: Weight,
@@ -297,6 +298,9 @@ pub struct Player {
     pub seal_password: Option<ro_db::PasswordHash>,
     /// The account's premiums and the active one (Phase 4 Task 14, [`crate::premium`]).
     pub premiums: crate::premium::Premiums,
+    /// What the player is punished with (Phase 6 Task 19, [`crate::moderation`]); World replaces it after a
+    /// GM's change.
+    pub punishments: std::sync::Arc<crate::moderation::punishment::Punishments>,
     /// The skill bar.
     pub skill_bar: Vec<SkillShortcut>,
     /// The auto-loot filter (Phase 4 Task 35, [`crate::options`]).
@@ -341,13 +345,22 @@ pub struct Player {
     /// answered, and memory has not followed it (Phase 4 Task 28). No save writes the premiums then
     /// ([`Self::doubt_premiums`]).
     premiums_in_doubt: bool,
-    /// The database may hold other battle points than memory: a purchase of them was answered, and
-    /// memory has not followed it (Phase 4 Task 34, [`Self::doubt_battle_points`]).
-    battle_points_in_doubt: bool,
+    /// What the database holds of the battle points (Phase 6 Task 12).
+    points: points::PointLedger,
     /// The player's trade window is open, or its Exchange waits (Phase 4 Task 10, [`crate::trade`]).
     trading: bool,
     /// The party the player is in, as World last told its instance (Phase 5 Task 7, [`crate::party`]).
     pub party: Option<crate::party::PartyTag>,
+    /// The clan the player is in, as the clans' owner last told its instance (Phase 6 Task 4,
+    /// [`crate::social::clan`]): none until it answered the entry.
+    pub clan: Option<std::sync::Arc<crate::social::ClanTag>>,
+    /// What the clan gave at the last recalc ([`Self::refresh_stats`] follows its ends).
+    pub clan_bonuses: stats::ClanBonuses,
+    /// What stands above the player's stall ([`crate::stall`], Phase 6 Task 16a); empty without one.
+    pub(crate) stall_preview: Vec<ro_protocol::structs::PazarPreview>,
+    /// The player's entry on the party board, as the board last told its instance (Phase 6 Task 8,
+    /// [`crate::social::finder`]).
+    pub seeking: crate::social::finder::SeekState,
     guessed: Vec<&'static str>,
 }
 

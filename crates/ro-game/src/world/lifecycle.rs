@@ -7,7 +7,7 @@ use super::routing::Registered;
 use super::{LeaveReport, SaveCommitted, Stage, World, WorldError};
 use crate::instance::{InstanceClosed, InstanceInput};
 use ro_db::CharacterRepo;
-use ro_util::{AccountId, ZoneId};
+use ro_util::{AccountId, CharacterId, ZoneId};
 use std::time::Instant;
 
 impl<C: CharacterRepo + 'static> World<C> {
@@ -200,6 +200,35 @@ impl<C: CharacterRepo + 'static> World<C> {
             receivers,
             "presence announced"
         );
+    }
+
+    /// Announces where `character` plays once more: its name or nation changed, and who keeps them (the
+    /// chat bindings) asks for them again. Nothing for a character that is not in the game.
+    pub(super) fn announce_again(&self, character: CharacterId) {
+        let Some((account, player)) = self
+            .in_game
+            .iter()
+            .find(|(_, player)| player.character == character)
+        else {
+            return;
+        };
+        let Some(registered) = self.registry.get(player.instance) else {
+            return;
+        };
+        let peer = self
+            .zone_peers
+            .iter()
+            .find(|(_, admissions)| admissions.contains(&(*account, player.admission)))
+            .map(|(peer, _)| *peer);
+        self.announce(PresenceUpdate {
+            character,
+            presence: Presence::Online {
+                channel: registered.entry.key,
+                zone_number: registered.entry.wire_zone,
+                instance: player.instance,
+                peer,
+            },
+        });
     }
 
     /// Starts the load of an admission that waited for the account's previous player.

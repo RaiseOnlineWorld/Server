@@ -5,6 +5,7 @@ use super::ZoneSetupError;
 use crate::instance::ActorIdRange;
 use crate::nav::GroundHeight;
 use crate::npc::half_height_cm;
+use crate::social::market::MarketRules;
 use crate::world::ChannelRules;
 use crate::zone::level_actors::LevelActorSetup;
 use ro_content::{Content, LevelActor, Placement};
@@ -47,7 +48,7 @@ pub struct ZoneSetup {
     /// (configuration, K148): one allocator of its own, disjoint from the placed NPCs' range and
     /// from the players' ([`ZoneNet::spawned_npc_actor_ids`]).
     pub spawned_actor_ids: ActorIdRange,
-    /// Values of the game state's world systems; Phase 1 has none (`SocialGameStateCRep::default`).
+    /// Values of the game state's world systems: the rates of the market (Phase 6 Task 16).
     /// Production fills it only from the server's own world systems; only tests may fill it from
     /// a fixture (R-PROTO-9: no capture value reaches production through this seam).
     pub game_state: SocialGameStateCRep,
@@ -162,6 +163,7 @@ impl ZoneSetup {
             .and_then(|n| content.channel_rules.rule(zone, n))
             .copied()
             .unwrap_or_default();
+        let (game_state, game_state_fields) = market_taxes(&MarketRules::default());
         Ok(Self {
             zone,
             zone_name: definition.zone_name.clone(),
@@ -173,13 +175,48 @@ impl ZoneSetup {
             level_actors,
             npc_actor_ids,
             spawned_actor_ids,
-            game_state: SocialGameStateCRep::default(),
-            game_state_fields: FieldMask::empty(),
+            game_state,
+            game_state_fields,
             world_time_at_start_s: 0.0,
             elapsed_at_start_s: 0,
             netguids: NetGuidCache::new(),
         })
     }
+}
+
+/// The premium kinds `GameAHTax` has a rate for (10 in the recording of 2026-12-22): the client's window
+/// shows no rate at all with fewer than 8.
+const TAXED_KINDS: usize = 10;
+
+/// The place of the rate the window of the own orders shows for taking all of them back (client bytecode);
+/// that is free, officially too (0.0 in the recording).
+const TAKE_BACK_KIND: usize = 5;
+
+/// The game state with the rates the market takes, which the setup window of a stall and of a marketplace
+/// order shows (`SellingPazar.PazarTax`), and the fields it sets. Every premium pays the same here.
+fn market_taxes(rules: &MarketRules) -> (SocialGameStateCRep, FieldMask) {
+    // Whole percents far below 2^16.
+    let rate = |percent: u32| f32::from(u16::try_from(percent).unwrap_or(u16::MAX));
+    let mut state = SocialGameStateCRep::default();
+    state.game_shop_tax.set(rate(rules.merchant_tax_percent));
+    let rate_of = |kind| {
+        if kind == TAKE_BACK_KIND {
+            0.0
+        } else {
+            rate(rules.tax_percent)
+        }
+    };
+    state
+        .game_ah_tax
+        .set((0..TAXED_KINDS).map(rate_of).collect());
+    let mut fields = FieldMask::empty();
+    let class = &ro_protocol::udp::SOCIAL_GAME_STATE_C;
+    for (index, field) in class.fields.iter().enumerate() {
+        if matches!(field.name, "GameShopTax" | "GameAHTax") {
+            fields.insert(index);
+        }
+    }
+    (state, fields)
 }
 
 /// The event NPCs that are switched on in `level_path`, each on the ground of its point (Phase 5 Task 15a).

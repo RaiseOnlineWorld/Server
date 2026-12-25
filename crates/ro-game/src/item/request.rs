@@ -257,6 +257,13 @@ pub enum Receive {
     /// merging into a stack, so the primary key of its serial refuses a second pick-up; a taken
     /// serial is a dupe attempt, refused and never drawn again.
     Existing(ItemInstance),
+    /// [`Self::New`] aimed at the inventory slot `at` (the `TargetSlot` of a Clan Bank withdrawal): it goes
+    /// there when the slot is free, or onto the stack there when that takes all of it; otherwise as
+    /// [`Self::New`]. An aim that does not fit is no refusal.
+    NewAt(NewItem, SlotRef),
+    /// [`Self::Existing`] aimed at the inventory slot `at`: it goes there when the slot is free, otherwise as
+    /// [`Self::Existing`] (whole into a free slot, never onto a stack).
+    ExistingAt(ItemInstance, SlotRef),
 }
 
 /// Pieces of one slot to give away.

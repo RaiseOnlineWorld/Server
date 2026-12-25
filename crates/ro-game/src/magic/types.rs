@@ -48,7 +48,23 @@ pub(super) fn effects(
             type7::effects(view, caster, magic, row, &targets, single, inputs.now)
         }
         MagicEffect::Warp(row) => type8::effects(inputs, def.base.target, row, plan),
-        MagicEffect::Stealth(row) => Ok(type9::effects(caster, magic, row, inputs.now)),
+        // A party stealth (`Invisible Curtain`, Phase 6 Task 7b): each member near the caster; its `Radius`
+        // read as centimetres like the party buffs' (`guessed`).
+        MagicEffect::Stealth(row) => match plan.target {
+            Resolved::Party => {
+                let radius = u32::try_from(row.radius.0).unwrap_or(0);
+                let members = super::party::targets(
+                    inputs.caster,
+                    Some(super::party::radius_of(radius)),
+                    view,
+                );
+                Ok(members
+                    .into_iter()
+                    .flat_map(|unit| type9::effects(unit, magic, row, inputs.now))
+                    .collect())
+            }
+            _ => Ok(type9::effects(caster, magic, row, inputs.now)),
+        },
         MagicEffect::Actor(row) => type18::effects(inputs, def, row, plan),
         MagicEffect::Melee(_)
         | MagicEffect::Arrow(_)
@@ -70,6 +86,15 @@ fn victims(
         Resolved::Area(_) if radius_cm == 0 => (vec![inputs.caster.who], true),
         Resolved::Area(center) => (
             area::targets(inputs.caster, def, center, radius_cm, inputs.view),
+            false,
+        ),
+        // The whole party (Phase 6 Task 7b): the members near the caster.
+        Resolved::Party => (
+            super::party::targets(
+                inputs.caster,
+                Some(super::party::radius_of(radius_cm)),
+                inputs.view,
+            ),
             false,
         ),
         // Only an arrow release resolves to no target (Task 25b): nothing for these rows.

@@ -71,7 +71,22 @@ impl ItemTxn {
                     .and_then(EconomyReason::gold_code)
                     .and_then(ReasonCode::new)
                     .ok_or(ItemTxnFailure::Stale)?;
-                log.push(EconomyLogEntry::Gold { delta, reason });
+                let withheld = self.reason().and_then(EconomyReason::withheld);
+                // A gain that lost its tax: the row names the whole price.
+                let before_tax = match withheld {
+                    Some((tax, _)) => delta.get().checked_add(tax.get()).and_then(NonZeroI64::new),
+                    None => Some(delta),
+                };
+                log.push(EconomyLogEntry::Gold {
+                    delta: before_tax.ok_or(ItemTxnFailure::Stale)?,
+                    reason,
+                });
+                if let Some((tax, code)) = withheld {
+                    log.push(EconomyLogEntry::Gold {
+                        delta: tax.checked_neg().ok_or(ItemTxnFailure::Stale)?,
+                        reason: ReasonCode::new(code).ok_or(ItemTxnFailure::Stale)?,
+                    });
+                }
                 Some(GoldChange {
                     delta,
                     cap: cap.ok_or(ItemTxnFailure::Unavailable)?.0,
@@ -81,6 +96,24 @@ impl ItemTxn {
         // The Action Points a web shop purchase pays (economy_log kind 4, Phase 4 Task 28).
         if let Some(crate::cash_shop::ShopWrite::Purchase(purchase)) = self.shop_order()
             && let Some(delta) = purchase.action_point_delta().and_then(NonZeroI64::new)
+        {
+            let reason = self
+                .reason()
+                .and_then(EconomyReason::gold_code)
+                .and_then(ReasonCode::new)
+                .ok_or(ItemTxnFailure::Stale)?;
+            log.push(EconomyLogEntry::Currency {
+                currency: ro_db::LoggedCurrency::ActionPoints,
+                delta,
+                reason,
+            });
+        }
+        // The Action Points an awakening takes (economy_log kind 4 with the fee's reason,
+        // `EGoldLossType::AwakeningLevelChange`; Phase 6 Task 18, audit A-1).
+        if let Some(awakening) = self.awake()
+            && let Some(delta) = i64::from(awakening.change.action_points)
+                .checked_neg()
+                .and_then(NonZeroI64::new)
         {
             let reason = self
                 .reason()

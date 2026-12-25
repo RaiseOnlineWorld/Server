@@ -66,6 +66,8 @@ mod buffs;
 mod durability;
 #[path = "save/packs.rs"]
 mod packs;
+#[path = "save/points.rs"]
+mod points;
 #[path = "save/premium.rs"]
 mod premium;
 #[path = "save/quest_days.rs"]
@@ -182,6 +184,14 @@ impl CharacterRepo for Gated {
             gate.wait_for(|open| *open).await.unwrap();
             inner.save_snapshot(&snapshot).await
         }
+    }
+
+    fn punishments(
+        &self,
+        account: AccountId,
+        character: Option<CharacterId>,
+    ) -> impl Future<Output = Result<Vec<ro_db::moderation::PunishmentRow>, DbError>> + Send {
+        self.inner.punishments(account, character)
     }
 
     fn load_entry(
@@ -478,6 +488,7 @@ impl Fixture {
             premiums: None,
             helper: None,
             auto_loot: None,
+            points: None,
             quests: ro_db::QuestSave::default(),
         })
     }

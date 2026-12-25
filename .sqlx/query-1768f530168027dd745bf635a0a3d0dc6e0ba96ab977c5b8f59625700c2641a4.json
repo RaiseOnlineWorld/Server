@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_id FROM game.clan WHERE clan_id = ANY($1::int4[])\n         ORDER BY clan_id FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "clan_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1768f530168027dd745bf635a0a3d0dc6e0ba96ab977c5b8f59625700c2641a4"
+}

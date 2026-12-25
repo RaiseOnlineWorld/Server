@@ -297,7 +297,11 @@ async fn official_join_opens_the_seven_nearby_npcs() {
         .iter()
         .filter_map(|unit| match unit {
             UnitRef::Level(index) => zone.level_actor_name(index).map(str::to_owned),
-            UnitRef::Player(_) | UnitRef::Npc(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Player(_)
+            | UnitRef::Npc(_)
+            | UnitRef::LootBox(_)
+            | UnitRef::Merchant(_)
+            | UnitRef::Pet(_) => None,
         })
         .collect();
     seen.sort();

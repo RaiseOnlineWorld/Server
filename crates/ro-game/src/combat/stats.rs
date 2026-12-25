@@ -162,6 +162,8 @@ pub struct CombatFields {
     pub clan_monster_ap_value: i32,
     /// `ClanBonuses.MonsterAPBonusPercent`.
     pub clan_monster_ap_percent: i32,
+    /// `ClanBonuses.MonsterDefBonusPercent`.
+    pub clan_monster_ac_percent: i32,
     /// The 3 × 7 weapon-kind block.
     pub weapon_defence: WeaponDefence,
     /// The defence against a staff: no client field (the block has no staff column), written by the staff
@@ -265,6 +267,7 @@ impl Default for CombatFields {
             external: ExternalBonuses::default(),
             clan_monster_ap_value: 0,
             clan_monster_ap_percent: 0,
+            clan_monster_ac_percent: 0,
             weapon_defence: WeaponDefence::default(),
             staff_defence: 0,
             dagger_r_amount: NEUTRAL_PERCENT,
@@ -462,6 +465,8 @@ pub fn player_fields(player: &Player, items: &ItemTable) -> CombatFields {
         attack_bonus_by_type: gear.attack_by_type,
         defence_bonus_by_type: gear.defence_by_type,
         external: player.external.clone(),
+        clan_monster_ap_percent: player.clan_bonuses.monster_attack_percent,
+        clan_monster_ac_percent: player.clan_bonuses.monster_defence_percent,
         bonus_totals: gear.totals,
         extra_drains: gear.set_drains,
         dungeon_monster_damage_rate: gear.set.dungeon_monster_damage_rate,

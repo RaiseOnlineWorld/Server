@@ -1,18 +1,22 @@
 //! The settings requests of a player ([`crate::options`]) and the items it shows in the chat
 //! ([`crate::item::link`]), served in apply (Phase 4 Task 35).
 
+use std::sync::Arc;
 use std::time::Instant;
 
 use ro_protocol::TcpMessage;
-use ro_protocol::enums::LocamatifEnum;
+use ro_protocol::enums::{LocamatifEnum, MmoEChannelTypes};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
+use ro_protocol::tcp::ChatItemLink;
 
 use super::Instance;
 use crate::effect::Effect;
 use crate::item::link::{self, Audience};
+use crate::moderation::punishment::Forbidden;
 use crate::options::{AutoLootFilter, OptionCall, OptionRpc};
 use crate::progression::PawnTarget;
+use crate::social::{GroupScope, ShownItem, SocialRefusal};
 use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
 
@@ -104,6 +108,9 @@ impl Instance {
         id: PlayerId,
         asked: &social::ServerUserItemShowWithRegionParams,
     ) {
+        if self.is_refused(id, Forbidden::Speech) {
+            return;
+        }
         let now = self.tick_at;
         let Some(placed) = self.players.get_mut(id) else {
             return;
@@ -130,9 +137,60 @@ impl Instance {
                 .chain(self.observers_of(UnitRef::Player(id)))
                 .collect(),
             Audience::Instance => self.players.iter().map(|(viewer, _)| viewer).collect(),
+            Audience::Group(scope) => {
+                self.show_to_group(id, scope, record);
+                return;
+            }
         };
         for viewer in viewers {
             self.queue_tcp(viewer, TcpMessage::ChatItemLink(record.clone()));
         }
+    }
+
+    /// Hands a shown item to the groups' task, which knows the members. When it cannot take it the player
+    /// is told and may try again at once.
+    fn show_to_group(&mut self, id: PlayerId, scope: GroupScope, record: ChatItemLink) {
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
+        let shown = ShownItem {
+            by: placed.player.character,
+            scope,
+            record: Arc::new(record),
+        };
+        let ports = self.session.transfers.social();
+        if !ports.is_some_and(|ports| ports.shows.show(shown)) {
+            placed.last_item_link_at = None;
+            self.service_line(id, SocialRefusal::Busy.text(), false);
+        }
+    }
+
+    /// `Server_JoinChannelID` (Phase 6 Task 5): the client joins one of its global channels, General or
+    /// Trade; the server body takes no other type. Nothing follows from it here: every chat line goes over
+    /// the chat socket and names no such channel, so there is no list to put the player on.
+    pub(super) fn on_join_channel(&mut self, id: PlayerId, kind: u8, channel: i32) {
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let character = placed.player.character;
+        let is_global = matches!(
+            MmoEChannelTypes::try_from(kind),
+            Ok(MmoEChannelTypes::General | MmoEChannelTypes::Trade)
+        );
+        if is_global {
+            tracing::debug!(
+                character_id = character.0,
+                kind,
+                channel,
+                "chat channel joined"
+            );
+            return;
+        }
+        self.record_client_violation(
+            id,
+            ViolationKind::UnexpectedMessage,
+            Severity::Low,
+            "join of a chat channel that is not global",
+        );
     }
 }

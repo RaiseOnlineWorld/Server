@@ -88,6 +88,42 @@ async fn a_relog_right_after_the_turn_in_keeps_it_finished() {
     assert_eq!(wealth(&mut s), PAID, "not a second time");
 }
 
+/// The battle points of a quest come out of the quest's row; those of a kill are a difference of the save.
+/// Both meet in one save here, and each is paid once: as many in the database as in memory, in total and in
+/// the month, after that save, after one more and after two entries.
+#[tokio::test(start_paused = true)]
+async fn quest_battle_points_are_paid_once_over_a_save_and_a_relog() {
+    const KILL: i64 = 50;
+    const BOTH: (i64, i64) = (KILL + POINTS, KILL + POINTS);
+    async fn stored(s: &Stay) -> (i64, i64) {
+        let row = s.f.characters.load(s.character).await.unwrap().unwrap();
+        (row.loyalty, row.loyalty_monthly)
+    }
+    fn held(s: &mut Stay) -> (i64, i64) {
+        let player = s.player();
+        (player.loyalty, player.loyalty_monthly)
+    }
+    let mut s = stay(&[]).await;
+    ready(&mut s, ONCE, 1);
+    let id = s.id();
+    let player = s.instance.player_mut(id).unwrap();
+    assert!(player.change_loyalty(KILL, true));
+    s.f.characters.set_open(false);
+    turn_in(&mut s, ONCE);
+    settled(&mut s).await;
+    assert_eq!((held(&mut s), stored(&s).await), (BOTH, (0, 0)));
+    assert_eq!(s.rows()[0].owed.battle_points, POINTS, "still owed");
+    s.f.characters.set_open(true);
+    s.until(|s| s.rows()[0].owed.is_empty()).await;
+    assert_eq!(stored(&s).await, BOTH, "the save paid both once");
+    assert_eq!(s.player().unsaved_points(), (0, 0));
+    s.save();
+    for _ in 0..2 {
+        s.relog().await;
+        assert_eq!((held(&mut s), stored(&s).await), (BOTH, BOTH));
+    }
+}
+
 /// The accept was never saved, or was saved by a save that comes after the commit.
 #[tokio::test(start_paused = true)]
 async fn a_turn_in_before_the_first_save_of_the_accept_works_once() {

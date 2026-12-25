@@ -89,6 +89,7 @@ impl Instance {
             return;
         }
         let unix_millis = self.clock.unix_millis();
+        let period = self.point_period();
         let logged_out_at = match Timestamp::from_millisecond(unix_millis) {
             Ok(at) => Some(at),
             Err(_) => {
@@ -120,6 +121,8 @@ impl Instance {
                 .iter()
                 .map(crate::item::Consumed::record)
                 .collect();
+            // The points earned since the last write go the same way (Phase 6 Task 12).
+            snapshot.points = period.map(|period| player.take_points(period));
             // The buffs the final save keeps (Task 28, K158, `crate::buff::saved`): the item buffs
             // and the ones still waiting for their replay (review I-2), each ending its time left
             // after the logout instant; a save without a wall clock leaves the stored ones.
@@ -177,6 +180,7 @@ impl Instance {
     /// (`Instance::save_progression`); the latter leaves the periodic deadline as it is.
     fn queue_periodic_saves(&mut self, now: Instant) {
         let interval = self.save_interval;
+        let period = self.point_period();
         for player in self.players.values_mut() {
             let Some(conn) = player.conn.as_mut() else {
                 continue;
@@ -189,7 +193,7 @@ impl Instance {
                 conn.next_save_at = next_save_after(conn.next_save_at, now, interval);
             }
             player.save_due = true;
-            queue_due_save(&self.persist, player, now);
+            queue_due_save(&self.persist, player, now, period);
         }
     }
 }
@@ -199,6 +203,7 @@ pub(in crate::instance) fn queue_due_save(
     persist: &crate::persist::PersistHandle,
     placed: &mut InstancePlayer,
     now: Instant,
+    period: Option<ro_db::PointPeriod>,
 ) {
     if !std::mem::take(&mut placed.save_due) {
         return;
@@ -208,20 +213,24 @@ pub(in crate::instance) fn queue_due_save(
     };
     let in_game = now.saturating_duration_since(conn.joined_at);
     let snapshot = placed.player.snapshot_after(in_game, None);
-    queue_snapshot(persist, placed, snapshot);
+    queue_snapshot(persist, placed, snapshot, period);
 }
 
-/// Queues `snapshot` of `player` with the uses it kept in memory and has not written yet (K173 (1)).
-/// A snapshot the queue refuses is logged and counted by the queue and gives the uses back: the
-/// next save, or the next item transaction on their stack, carries them. One that deletes removed
+/// Queues `snapshot` of `player` with the uses it kept in memory and has not written yet (K173 (1)) and
+/// the points it earned, in the month `period` (Phase 6 Task 12; without one they wait).
+/// A snapshot the queue refuses is logged and counted by the queue and gives both back: the
+/// next save, or the next transaction that touches them, carries them. One that deletes removed
 /// premiums or has a quest part comes back with the writer's word once it committed (`confirm_saves`).
 pub(in crate::instance) fn queue_snapshot(
     persist: &crate::persist::PersistHandle,
     placed: &mut InstancePlayer,
     mut snapshot: ro_db::CharacterSnapshot,
+    period: Option<ro_db::PointPeriod>,
 ) {
     let taken = placed.player.consumed_mut().take_all();
     snapshot.item_decrements = taken.iter().map(crate::item::Consumed::record).collect();
+    let points = period.map(|period| placed.player.take_points(period));
+    snapshot.points = points;
     // Only a snapshot that carries the premiums deletes their removed rows: one queued while a web shop
     // delivery of premiums waits carries none (`Player::premium_write_pending`, Phase 4 Task 28).
     let deletes = if snapshot.premiums.is_some() {
@@ -247,6 +256,9 @@ pub(in crate::instance) fn queue_snapshot(
     // A refused job is dropped here, so its word closes and the lists keep what it carried.
     if persist.try_enqueue(job).is_err() {
         placed.player.consumed_mut().give_back(taken);
+        if let Some(points) = &points {
+            placed.player.give_points_back(points);
+        }
     }
 }
 

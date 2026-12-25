@@ -52,6 +52,53 @@ So the reasons live in the gold/exp log (these enums), with AuctionHouse as just
 ## P6-R7 auction-tax CLARIFICATION (2026-12-22, peer check vs patch 9.5.0)
 Public sources (patch note 9.5.0 + a player's numbers) say the auction tax is **3% taken out of the SELLER's income**. Re-checking the client: the AuctionHouse BuyingPazar flow only **DISPLAYS** the rate — `"You will pay a ({2}%) tax price. Are you sure?"` formatted from `GameAHTax[5]` / `GetCalculatedAHTax(PremiumType)` right before the confirm `SetVisibility(1)`. **There is NO client body that computes a buyer-side tax deduction** — the client neither subtracts nor adds the tax to the price it sends; it just shows the percent. So my earlier "the buyer pays it" was over-read from the confirm-prompt wording: the client only RENDERS the GameAHTax%, and the **actual 3% deduction (from the seller's income) is server-enforced** (consistent with the patch note). `Tax_Get_Err(28)` guards the server tax lookup. Net: the GameAHTax value is a display input; the deduction side/amount is server-side (seller-income 3%), not computed in any client body.
 
+## Task 16: the stall, the hired merchant and the box, from the client's Blueprints (2026-12-22)
+
+Read out of the Kismet bytecode of `ModularPlayerCharacter_C`, `MMOPlayerController_C`, `MerchantProxy_C`, `MerchantProxyLite_C` and of the widgets `SellingPazar`, `OfflineStore`, `OflineStoreItemDetails` (build 2026-12-04). The server halves of the Blueprints ship with the client.
+
+### Opening (`ServerPazarKurNative`, server body)
+| Case | What it does |
+|---|---|
+| attended stall | takes the goods out of the bag, sends `PazatKurmaInvYenileme` with what is left, then merchant state 1, then the preview |
+| hired merchant (`isoffline`) | takes the goods out, spawns `MerchantProxy_C` (`PlayerID`, `OwnerPlayerName`, `MerchantItem`, a life span of `GetOflineStoreLifeCreate`), sends `PazatKurmaInvYenileme`, sets the owner's `OflineZoneID`; **no** merchant state |
+| `EPazarOpType` 2 and 3 | `Create or Update AHProxy`: spawns, updates or removes a **`MerchantProxyLite_C`** (`PlayerID`, `PlayerRace`, `PlayerName`, `PazarPreviewItem`, `PazarType`), found again by player and type; an update is also sent as `UpdatePazarPreview` |
+
+- `newPazarItemler[].Items.SlotNumber` is the slot of the bag; item 0 is an empty cell. A zone with `ZF_TradePlayerMercant` 0 opens none.
+- **Two actors.** `MerchantProxyLite_C` stands for the *marketplace* orders of a player (type 2 sells, 3 buys): 592 captured opens, of the 174 decoded ones 167 have type 2 and 7 type 3. The hired merchant is `MerchantProxy_C`, a child of `BP_NPC_Base_C`; no capture has one and its replicated fields and handles are not in our tables. The click on an actor sends `GetPazarOflineServer` only after a cast to `MerchantProxy_C`.
+
+### Buying
+- `ServerPazarSatinAlNative(slot, Adet)`: `slot` is the place in the list. In `ClinetPazarSatinAlNativeSuccesItem` it is that place again: the client takes `Adet` pieces off `TargetPazarItemler[slot]` by itself, and a sold-out line becomes an empty record.
+- `PazarItemCekilldi(ItemId, Count, CekenKisi)` goes to the owner at every sale.
+
+### The box (`OfflineInventorySlot`)
+| `ShopType` | The window shows |
+|---|---|
+| 1 | something sold: `Info` is read with `ParseOption`: `?PRC=` price, `?CNT=` pieces, `?ITN=` item name, `?BUY=` name of the buyer |
+| 3 | `Info` as a plain name |
+| other | the item `IvnItem` with its amount |
+
+- `UnixTime` 0 shows no date. `OfflineZoneId` above 0 shows the button that sends the hired merchant away (`ServerOflinePazarClose`).
+- Taking: `ServerGetOfflineInventorySlotItem(NPC, IvnItem.SlotNumber, IvnItem.ItemNum, IvnItem.Amount, isActionHouse)`, "take all" one call per entry in a burst. `ClientNativeNewOfflineShopItem(NewItem, SlotNumber)` is the answer to a take: the window drops that entry.
+
+### Recorded on the official server (2026-12-22, build 2026-12-17)
+Read with the recording readers of `phase-8/t28a-evidence`; no name, id or address was kept.
+
+- **`MerchantProxyLite_C`:** 387 merchants in 459 opens (357 of type 2, 30 of type 3). The layout of our catalog reads every open to the last bit. Each carries exactly `RemoteRole` 1, `Role` 3, `Instigator`, `PlayerID`, `PlayerRace`, `PlayerName`, `PazarPreviewItem` with every member of every entry, and `PazarType`: 2 or 3, never 0 or 1. Only `PlayerRace` is missing in 5 opens: race 0 is the class default, which the engine does not send. `MerchantProxy_C`: none.
+- `Instigator` is a pawn for 50 of them and null for the rest; one merchant was opened once with and once without: the owner's pawn while it is in the world.
+- The preview has one entry per order with the price of one piece, 1 to 16 entries, the same item several times when there are several orders. 50 of 459 have exactly 16 and none has more, although Craft allows 20 orders: the list is probably cut at 16. It stands at the height of a pawn's own location.
+- Every close is `Relevancy`. 2,370 updates repeat only the two roles; we do not know why and send none. The goods of no merchant changed while it was in view, so `UpdatePazarPreview` was not seen.
+- **`SocialGameState_C`:** `GameShopTax` 2.0; `GameAHTax` ten numbers, all 3.0 except the sixth, 0.0. The setup window (`SellingPazar.PazarTax`) shows `GetCalculatedAHTax(own premium)` for type 2 and `GameShopTax` for every other type, and nothing while `GameAHTax` has fewer than 8 numbers. So the marketplace takes 3 % and a merchant 2 %. "Tax (0%)" is only the label's text before a rate is set, so it is no evidence for a stall without tax.
+- **Marketplace window:** opened once, for 2.4 s. The client opened a connection of its own to `auction.` on the chat listener's port for just that time, separate from the chat connection, and closed it with the window. About 1.3 KB went up and 8.9 KB came down, encrypted, so its records cannot be read from a recording. No zone call went with it.
+- **Not in the recording (20:11 to 21:56):** any call of a stall, a hired merchant, a purchase or the box, and any player in view behind a stall.
+
+### Still open
+1. ~~The replicated fields, handles and checksum of `MerchantProxy_C`~~: resolved, see the last section.
+2. ~~What a player sends to fill a buy stall (R7)~~: there is no buy stall, see the last section.
+3. Whether `PRC` is the price before or after the tax, what `UnixTime` counts, and when `ShopType` 3 is sent.
+4. Which NPC opens the box window.
+5. ~~What the sixth number of `GameAHTax` stands for~~: the window shows it when all own orders are taken back, which is free. We send 0.0 there.
+6. Whether a stall its owner stands behind pays the 2 % too: the window shows it for that one as well, client text C8 names only the hired merchant. We take none.
+
 ## MerchantProxy_C (hired player merchant) — client files, 2026-12-22
 Asset `Content/MMO/AI/MerchantProxy/MercHantProxy` (class MerchantProxy_C).
 - **Parents:** BP_NPC (`/Game/MMO/AI/AIBehaviorToolkit/Blueprints/BP_NPC`) → BP_NPC_Base_C → MMOCharacter_C (same lineage as Pet_C). So its net layout = MMOCharacter_C base + the pazar fields below; handle-by-handle net order/types are on the decoder side (not in a local reflection table), like Pet_C.
@@ -59,6 +106,85 @@ Asset `Content/MMO/AI/MerchantProxy/MercHantProxy` (class MerchantProxy_C).
 - **RPCs / events:** `MultiCastPazarPreview` (Multicast — server broadcasts the stall preview to viewers), `PazarGuncelle` (fills/updates the stall item list), `PazarWidgetUpdate`, `RecvPazarPreview`, `ServerPazarItemCekmeCallback` (server callback for an item withdraw). Props: IsPazarBosaldi/IsPazarEmtpy (stall-empty flag), ItemID/ItemNum/Items/MerchantItem, LocalTempPazrSlot, m_unitType.
 - **Fill a BUY stall by hand (R7):** the buy request is `ServerPazarSatinAlNative` → `ClinetPazarSatinAlNativeSuccesItem` (prior RE); the stall contents the buyer sees come from PazarPreviewItem/PazarGuncelle, not a per-open request.
 - Live bytes (replicated prop net order, the open NetGUID) to be grabbed in part 2 if a MerchantProxy_C channel opens. No names/addresses/keys.
+
+### Compared with the bytecode and the recording above (2026-12-22)
+- **The parents are confirmed**, and the layout since (last section).
+- **The window is not opened by the replicated preview.** `OnRep_PazarPreviewItem` fills the board that floats above the merchant. A click casts the actor to `MerchantProxy_C` and sends `GetPazarOflineServer`; the goods come with its answer. So the request stays necessary, and the server answers it.
+- **R7:** `ServerPazarSatinAlNative` buys *from* a stall. Goods go to a buy order with `AuctionHouse_Give_Items` (below).
+
+## The marketplace window (static, 2026-12-22, for Task 17)
+Bytecode of `AuctionHouse` (widget), `ModularPlayerCharacter.receivePazarMessageBP` and `MMOPlayerController` (build 2026-12-04). Nothing of it was seen on the wire: the recorded connection is encrypted.
+
+**On the socket `auction.`, client to server**
+
+| Event | Payload | When |
+|---|---|---|
+| `pazarMessage` | `{MessageType: 1, ZoneId, PazarType: 1}` | as soon as the socket is connected |
+| `pazarMessage` | `{MessageType: 1, ZoneId, PazarType, RightClickedPlayerId}` | the window asks for a list; `RightClickedPlayerId` above 0 after a click on a merchant, else 0 or below |
+| `pazarMessage` | `{MessageType: 0}` | the window closes |
+| `hcr@es2` | `{PazarType, ItemName, IsSearchFullName}` | a search |
+
+`PazarType` is `EPazarOpType`: **1 the merchants, 2 the sell orders of the marketplace, 3 the buy orders.** The catalog's names `own_stall` and `player_stall` for 1 and 2 are wrong.
+
+**Server to client:** `pazarMessage` `{opType: "GetAllItems", PazarType, data: [...]}`. Another `opType` is ignored. Each entry of `data` is one seller:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `PlayerID` | number | the seller; compared with the clicked one |
+| `ZoneID` | number | zone number with the channel; type 1 finds the name in the game state's channel list |
+| `UnixTime` | number | the column of the time |
+| `MerchantInfo` | text | a JSON object as text, below |
+
+`MerchantInfo`: `fPlayerName` (text), `ownerPlayerId` (number: the `SellerId` of a purchase), `spawnLocation.translation` `{x, y, z}` (numbers), and `pazarItemler[]`: `price` (text) and `items`:
+`itemNum`, `amount`, `slotNumber`, `duration`, `remainingRentalTime`, `expirationTime`, `bFlag` (numbers), `serialNum` (text), `ruin` with `slot1` to `slot4`: `isSlotEmpty`, `isSlotOpen` (true or false), `slotType` (text), `slotValue` (number), `limitedSlot` (text: `None`, `LeftEarring`, `RightEarring`, `LeftHand`, `RightHand`, `LeftRing`, `RightRing`), `ruinFlag` (text: `None`, `Expirated`), `ruinExpirationTime` (number). An entry with `itemNum` 0 is skipped.
+
+**Calls in the zone**
+
+| Call | Sent by | Parameters |
+|---|---|---|
+| `AuctionHouse_Buy_Items` | "Purchase" on an entry of another type than 3 | `SellerId` = `ownerPlayerId`; `Adet` pieces; the whole entry as it was in the list, `SerialNum` and `Price` included |
+| `AuctionHouse_Give_Items` | "Sell" on an entry of type 3 | the same; it names no stack of the giver's bag |
+| `ServerGetAuctionMyOrders(false or true)` | the tab of the own orders; true at another place of the window | |
+| `AuctionHouse_Remove_Items_Client(entry, PazarType)` | taking an own order back | a client function; which server call it makes is not read |
+| `ServerGetofflineinventory`, `ServerGetOfflineInventorySlotItem(null, slot, item, amount, true)` | the box, inside this window | as in the box window |
+
+- **`SerialNum` comes back as it was listed**, as a text of up to 64 bits: a listing's own number can travel there, so that a purchase names the listing.
+- Before a purchase the client itself asks for a free slot and for the weight.
+- "First, you need to get the products from the My Orders section." is shown by the client.
+
+## Task 17: orders, own orders, `MerchantProxy_C` (client bytecode, build 2026-12-04; read 2026-12-22)
+
+### There is no buy stall
+The widget `BuyingPazar` belongs to the marketplace's window. It calls `ServerPazarKurNativeBluprint(false, 3)`, which sends `ServerBuyPazarKurNative`: **buy orders of the marketplace.** They stand as a figure of their own (`MerchantProxyLite_C`, `PazarType` 3) and the player walks on, without a merchant state. `MultiCastAHPazar` and the state `MerchantStateBuying` are left over from an older build; we send neither. The buy stall of Task 16b is removed.
+
+### Making orders
+- Sales (type 2) go through the same native function. **Which of `ServerPazarKurNative` and `ServerPazarKurNativeV2` it sends for them is open** (question at the RE peer). Both have the same fields. Until then `StallRpc::set_up` takes V2, which was seen for a stall, for stalls and hired merchants, and the other one for the marketplace (`guessed`).
+- The window makes orders only while none is open: one kind, one set at a time, 16 places. It also asks for 3 m to every other character.
+- On success the own orders and the bag are sent again; a refusal is `PazarKurmaFailed`.
+
+### Own orders
+- `ClientReceiveAuctionMyOrders(MyOrders, AuctionHouseType)`: every message takes the place of the list shown. `bFlag` in it is only the flag of the item, no state of the order. `SlotNumber` is the place.
+- Taking one back sends the entry as it came, `SerialNum` included: that is why it carries the number of the order. `AuctionHouse_Remove_Items_Client(entry, type)` presumably sends `AuctionHouse_Remove_Items` for type 2 and `AuctionHouse_Remove_BuyPazar_Items` for 3 (asked too); we take both for any own order.
+- **After a purchase** the server half of `NotifyAuctionHouseUser` runs on the server; the client never sends it: the own orders, then `ClinetWriteLogFromServer(16, "Buying item operation completed successfully.", 6, false, 0)`. We add `ClientRefreshAuctionHouse`. A failure is `ClinetPazarSatinAlNativeFailed(code)`.
+
+### The socket
+- `pazarItems` is sent as soon as the socket is connected, together with the first `pazarMessage`. Its `hash` is an MD5 the client makes of a fixed text, the character id and the session key: it proves nothing the key does not.
+- The window empties itself before it asks and adds every answer; without a search it shows 50 to 200 rows. A search is sent from 3 letters on.
+- `slotType` is the client's name of the `ERuinType`, `LOCK` to `RUINTYPEMAX`. `UnixTime` is shown as a date in UTC; that it is the time the order was made is `guessed`.
+- Entries of type 1 only offer the way there, so they carry no number of a listing.
+- **Items nobody may order:** the window asks on the *clan* socket, `buy-market-blacklist {}`, and gets `message {type: "success", event: "buy-market-blacklist", item_ids: [{item_id: "<number as text>"}]}`. The official answer was recorded on 2026-12-10: 1204 items, kept in `config/market-not-ordered.txt` (setting `market_not_ordered_file`). They may still be sold.
+
+### `MerchantProxy_C`
+- Child of `BP_NPC_Base_C`; one replicated property of its own, `PazarPreviewItem` (handle 72, `COND_InitialOnly`; the bytecode marks it dirty with index 46, the first after the 46 of its parent), and one call of its own, `MultiCastPazarPreview` (field 187).
+- **Checksum `0x013e581f`, computed** the way the engine computes it from the checksum of `AActor`; the same computation gives the captured value of `MerchantProxyLite_C`.
+- The server half gives it the NPC number 8032 and the name `[Offline]-<owner>`, but on its own side only: neither the name nor `PlayerID` is replicated.
+- `guessed`: that it carries what every captured actor of its parent class carries (roles, controller, movement mode), its health from the table of NPC 8032, that it has no actor id, that it closes with `Destroyed`.
+
+### Still open
+1. Which call the client sends for sales in the marketplace (above).
+2. Whether a hired merchant has an actor id of the zone's TCP records, and what its name plate shows without one.
+3. What the client sends as `ItemToSell` when several stacks would be needed; we take one stack that has all pieces and refuse otherwise.
+4. The limits of buy orders without a premium, with Royal and with Complete, and whether orders may be made outside of Dorion.
 
 ## Batch 2 — market windows string-scan (17.0.0, 2026-12-23)
 Method: CUE4Parse save (combined .uasset) + string-scan. No names/addresses/keys (K125).

@@ -20,7 +20,9 @@ mod zone_join;
 mod channels;
 mod entry;
 mod life;
+mod meter;
 mod movement;
+mod party_target;
 
 use std::num::NonZeroU32;
 use std::time::Duration;

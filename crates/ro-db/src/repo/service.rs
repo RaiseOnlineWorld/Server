@@ -47,6 +47,8 @@ pub enum ServiceChange {
 
 /// The conflict of a service whose character is another by now.
 pub(crate) const SERVICE_STALE: &str = "the character's name or identity is another by now";
+/// The conflict of a nation change while a character of the account is in a clan.
+pub(crate) const IN_A_CLAN: &str = "a character of the account is in a clan";
 /// The conflict of an identity `content.class_start` does not allow.
 pub(crate) const IDENTITY_REFUSED: &str =
     "the race, nation and class do not form a creatable combination";
@@ -63,6 +65,7 @@ impl From<IdentityError> for ItemRepoError {
             IdentityError::NoCounterpart(_) | IdentityError::NotCreatable => {
                 Self::Conflict(IDENTITY_REFUSED)
             }
+            IdentityError::LeadsAClan(_) => Self::Conflict(IN_A_CLAN),
             IdentityError::Db(error) => Self::Db(error),
         }
     }
@@ -101,6 +104,10 @@ pub(super) async fn apply(
         ServiceChange::Identity { from, change } => {
             if let IdentityChange::Nation { account, .. } = change {
                 identity::lock_account(tx, *account).await?;
+                // A clan holds one nation (Phase 6 Task 10).
+                if identity::lock_out_of_clans(tx, *account).await?.is_some() {
+                    return Err(ItemRepoError::Conflict(IN_A_CLAN));
+                }
             }
             let stored = sqlx::query!(
                 "SELECT nation, race, class FROM game.character

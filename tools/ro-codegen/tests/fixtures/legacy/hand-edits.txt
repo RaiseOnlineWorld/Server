@@ -1917,7 +1917,6 @@ udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Report
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_CreateEmoteMessage" "c2s"] | source | e35ca39
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_CreatePrivateMessage" "c2s"] | source | e35ca39
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_ExecuteServerCommand" "c2s"] | source | e35ca39
-udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetServerList" "c2s"] | source | e35ca39
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetServerTimes" "c2s"] | source | e35ca39
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetSpecificCommandStatus" "c2s"] | source | e35ca39
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GmChangeNation" "c2s"] | source | e35ca39
@@ -3596,9 +3595,7 @@ udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Open
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Location"] | unit | a11fff3
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Location"] | value_source | a11fff3
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | meaning | 42b39e7
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | note | 4a6e24f
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | status | 42b39e7
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | type | 42b39e7
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | value_source | 42b39e7
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PointChangeClinet" "s2c"]/params["NewPoint"] | meaning | a11fff3
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PointChangeClinet" "s2c"]/params["NewPoint"] | note | a11fff3
@@ -6568,7 +6565,6 @@ udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlay
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["itemslot"] | note | c4b54347
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["itemslot"] | status | c4b54347
 udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ServerChangeSeekParty" "c2s"]/params["seekPartyState"] | note | c4b54347
-udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ServerChangeSeekParty" "c2s"]/params["seekPartyState"] | status | c4b54347
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAngerGauge" "s2c"]/params["byAngerGauge"] | note | c4b54347
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAngerGauge" "s2c"]/params["byAngerGauge"] | status | c4b54347
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PointChangeClinet" "s2c"]/params["TypeValue"] | status | c4b54347
@@ -6661,3 +6657,392 @@ udp/structs.toml | /struct["MMOPartyFrame"]/fields["hp"] | value_source | 7df7f5
 udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | range | 7df7f51e
 udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | unit | 7df7f51e
 udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | value_source | 7df7f51e
+
+# The catalog edits of Phase 6 (merged with the hand-edit list of Phase 5, 2026-12-24):
+# commit fe800077c: P9-278 (Phase 6), one FText type: OpenLootContainer.Name typed ftext_source, its note
+# commit a89bf89c: Phase 6 Tasks 8 and 14, the friend and party board records (meanings, the RPCs no client sends, ZoneArrayAll)
+# commit a7a6b3ef: Phase 6 Task 8, the rest of the question to a party leader
+# commit 849219c9: Phase 6 Task 5, the parameters of the chat channel join from the server body in the client
+# commit 2f979327: Phase 6 Task 10, the clan calls: meanings from the server bodies in the client (docs/phase-6/re-clan.md) and the parameter names
+# commit ea9d816b: Phase 6 Task 5, the window of a whisper: meanings from the client Blueprints (docs/phase-6/re-friends.md)
+# commit 1fb31cbc: Phase 6 Task 18, no window of the client asks for the server list over the RPC (docs/phase-6/re-clan.md)
+# commit e111f276: Phase 6 Task 5, the type of a chat channel is an enum of 3 bits (docs/phase-4/enum-widths.md)
+# commit 0de4adf3: Phase 6 Task 13, the cape and the grade of a clan: 8 bits, no enum behind them
+# commit 613fdef08: Phase 6 Task 16b, the stalls, the hired merchant and the My Orders box: meanings from the client Blueprints (docs/phase-6/re-market.md)
+# commit ea87eb0ee: Phase 6 Task 17, the marketplace: meanings from the client Blueprints; MerchantProxy_C, in no capture
+# commit 2191d625e: Phase 6 Task 19, what a punishment forbids and the report about chat (parameter meanings)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | note | fe800077c
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "OpenLootContainer" "s2c"]/params["Name"] | type | fe800077c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelId"] | meaning | 849219c9
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ServerStatePartyInviteClan" "c2s"]/params["UserId"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_AtanPlayerNotify" "s2c"]/params["IsAccepted?"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_AtanPlayerNotify" "s2c"]/params["targetPlayerID"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanInvite" "s2c"]/params["ClanAtanPlayerId"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanInvite" "s2c"]/params["ClanAtanPlayerName"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPlayerClanDoneteNP" "s2c"]/params["Donete"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPlayerClanDoneteNP" "s2c"]/params["NewLoyaltyTotal"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPlayerClanDoneteNP" "s2c"]/params["ValueDoneteNP"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanInviteAccepted" "c2s"]/params["ClanAtanPlayerId"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanInviteRejected" "c2s"]/params["ClanAtanPlayerId"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_ClanMemberRemoved" "c2s"]/params["RemovedPlayerId"] | meaning | 2f979327
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_InviteClanMember" "c2s"]/params["TargetId"] | meaning | 2f979327
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ClanNameChangeInfo" "s2c"]/params["NewClanName"] | meaning | 2f979327
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateClanNotice" "s2c"]/params["NewNotice"] | meaning | 2f979327
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_ClanNameChangeRequest" "c2s"]/params["NewClanName"] | meaning | 2f979327
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_UpdateClanNotice" "c2s"]/params["NewNotice"] | meaning | 2f979327
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendAddRequest" "s2c"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendAddRequest" "s2c"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendAddRequestCall" "s2c"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendAddRequestCall" "s2c"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendRequestSendStatus" "s2c"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendRequestSendStatus" "s2c"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_FriendRequestSendStatus" "s2c"]/params["bStatus"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerID"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerClanName"] | meaning | a7a6b3ef
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerLevel"] | meaning | a7a6b3ef
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerClass"] | meaning | a7a6b3ef
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_SeekPartyCanYouAddMeRequest" "s2c"]/params["PlayerNation"] | meaning | a7a6b3ef
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateFriendList" "s2c"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_FriendAddRequest" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_FriendAddRequest" "c2s"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_InsertFriendVerification" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_InsertFriendVerification" "c2s"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RefreshFriendListRequest" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RefreshFriendListRequest" "c2s"]/params["isLoadDatabase"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RefreshSeekingPartyByFilter" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RemoveFriend" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RemoveFriend" "c2s"]/params["PlayerID"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RemoveFriend" "c2s"]/params["TargetName"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_RemoveSeekingParty" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SeekPartyCanYouAddMeRequest" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SeekPartyCanYouAddMeRequest" "c2s"]/params["PartyLeaderID"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetStatus" "c2s"] | source | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_SetStatus" "c2s"]/params["IsAway"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_isOnline" "c2s"]/params["Name"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_isOnline" "c2s"]/params["Message"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_isOnline" "c2s"]/params["PlayerID"] | meaning | a89bf89c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["ZoneArrayAll"] | meaning | a89bf89c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["ZoneArrayAll"] | note | a89bf89c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["ZoneArrayAll"] | status | a89bf89c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["ZoneArrayAll"] | type | a89bf89c
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ServerChangeSeekParty" "c2s"]/params["seekPartyState"] | meaning | a89bf89c
+tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["party_seeking_set" 0x30 "s2c"]/fields["is_party_seeking"] | meaning | a89bf89c
+udp/classes/social_system_component_c.toml | /class["SocialSystemComponent_C"]/fields["IsAway"] | meaning | a89bf89c
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandPm" "s2c"]/params["ID"] | meaning | ea9d816b
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandPm" "s2c"]/params["PlayerName"] | meaning | ea9d816b
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandPm" "s2c"]/params["isNation"] | meaning | ea9d816b
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandPm" "s2c"]/params["Message"] | meaning | ea9d816b
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_CommandPm" "s2c"]/params["VerifyRank"] | meaning | ea9d816b
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GetServerList" "c2s"] | source | 1fb31cbc
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelType"] | bits | e111f276
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelType"] | meaning | e111f276
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelType"] | note | e111f276
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelType"] | status | e111f276
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_JoinChannelID" "c2s"]/params["ChannelType"] | type | e111f276
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | meaning | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | note | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | status | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanGradeUpdate" "s2c"]/params["nClanGrade"] | meaning | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanGradeUpdate" "s2c"]/params["nClanGrade"] | note | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_ClanGradeUpdate" "s2c"]/params["nClanGrade"] | status | 0de4adf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | meaning | 0de4adf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | note | 0de4adf3
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "Client_ClanCapeSkinUpdate" "s2c"]/params["nCapeSkinID"] | status | 0de4adf3
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeNewOfflineShopItem" "s2c"]/params["NewItem"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeNewOfflineShopItem" "s2c"]/params["NewItem"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeNewOfflineShopItem" "s2c"]/params["SlotNumber"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeNewOfflineShopItem" "s2c"]/params["SlotNumber"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["OfflineZoneId"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["OfflineZoneId"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarItemRecv" "s2c"]/params["PazarItemler"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarSatinAlNativeSuccesItem" "s2c"]/params["slot"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarSatinAlNativeSuccesItem" "s2c"]/params["slot"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GetPazarOflineServer" "c2s"]/params["TargetPazarPlayer"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GetPazarOflineServer" "c2s"]/params["TargetPazarPlayer"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GetPazarPlayerServer" "c2s"]/params["TargetPazarPlayer"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "GetPazarPlayerServer" "c2s"]/params["TargetPazarPlayer"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["ItemId"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["ItemId"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["Count"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["Count"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["CekenKisi"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazarItemCekilldi" "s2c"]/params["CekenKisi"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazaraBakiyor" "s2c"]/params["BakanKisi"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazaraBakiyor" "s2c"]/params["BakanKisi"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazaraBakiyor" "s2c"]/params["IsBakiyor"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazaraBakiyor" "s2c"]/params["IsBakiyor"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["NPC"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["NPC"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["itemslot"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["itemslot"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["ItemId"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["ItemId"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["Amount"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["Amount"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["isActionHouse"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetOfflineInventorySlotItem" "c2s"]/params["isActionHouse"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNative" "c2s"]/params["IsOffline"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNativeV2" "c2s"]/params["IsOffline"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarSatinAlNative" "c2s"]/params["slot"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarSatinAlNative" "c2s"]/params["slot"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarSatinAlNative" "c2s"]/params["Adet"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarSatinAlNative" "c2s"]/params["Adet"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["IsOfflinePazar"] | meaning | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["IsOfflinePazar"] | note | 613fdef08
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["SellerId"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["SellerId"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["Adet"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["Adet"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["ItemToBuy"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Buy_Items" "c2s"]/params["ItemToBuy"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["RequesterId"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["RequesterId"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["Adet"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["Adet"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["ItemToSell"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Give_Items" "c2s"]/params["ItemToSell"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Remove_BuyPazar_Items" "c2s"]/params["RemovedItem"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Remove_BuyPazar_Items" "c2s"]/params["RemovedItem"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Remove_Items" "c2s"]/params["RemovedItem"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AuctionHouse_Remove_Items" "c2s"]/params["RemovedItem"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientReceiveAuctionMyOrders" "s2c"]/params["MyOrders"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientReceiveAuctionMyOrders" "s2c"]/params["MyOrders"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientReceiveAuctionMyOrders" "s2c"]/params["AuctionHouseType"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientReceiveAuctionMyOrders" "s2c"]/params["AuctionHouseType"] | note | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetAuctionMyOrders" "c2s"]/params["CheckForAutoRemove"] | meaning | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGetAuctionMyOrders" "c2s"]/params["CheckForAutoRemove"] | note | ea87eb0ee
+udp-build/classes.toml | /class["MerchantProxy_C"] | <record> | ea87eb0ee
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentType"] | meaning | 2191d625e
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdatePunishment" "s2c"]/params["PunishmentDetails"] | meaning | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["TargetUserName"] | meaning | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["TargetUserName"] | status | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["LogTitle"] | meaning | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["LogTitle"] | status | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["LogBody"] | meaning | 2191d625e
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ReportPMChat" "c2s"]/params["LogBody"] | status | 2191d625e
+
+# The catalog edits of Phase 6, from the rerun of p6-batch3 (2026-12-24):
+# commit ce86364fa: wip(unbuilt): merge the chat (P6 T5): party, clan and alliance lines, token check
+# commit 56349f543: feat(phase-6): the party target, c2s and s2c 0x27/0x31 (Task 7; RE batch 17)
+# commit 3a8d36b93: wip(unbuilt): catalog types and socket vocabulary of Phase 6
+# commit 5d2f49447: feat(phase-6): the damage meter answer and the party skill depot (Tasks 7, 9; RE batch 15)
+# commit 68b3fda3d: wip(unbuilt): the clan service on the clan socket, the social services in the boot and the shutdown (P6 T11); the plan follows the socket for friends and party board
+# commit 93b9f3a17: feat(phase-6): Client_UpdateClanBonusses (Task 12c; P9-047, RE batch 15 (7))
+# commit 202e15683: docs(catalog): the meanings of ClinetGetGuildMemberInfo's Points, ClanPointFund and Flag from RE P6-R6; its Flag width stays open
+# commit 14c4abf82: docs: K292 for ClinetGetGuildMemberInfo (ranking points, the donated pool); its Flag width is open as P9-296, the call stays unwritten; P9-280 answered
+# commit 0b3917cde: Merge phase-5-ahead (946362302) into phase-6-ahead: Phase 5's green batch with the pushed Phase 4 (K306, K297, K294)
+# commit a175ec770: feat(phase-6): the clan window's member list (ServerGetGuildMemberInfo -> ClinetGetGuildMemberInfo)
+# commit 05952fe02: fix: reds of p6-fix2b (Phase 6): column comments as mapped, the 17.0.0 layer's frame kinds, fact rules, secret and sensitive marks, wire dump and enum tests after the Phase 6 records, the warehouse block judged by the Clan Bank desk; Clan Bank types verified (RE C5)
+tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["chat_party_message" 0x02 "s2c"] | source | ce86364fa
+tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["party_set_target" 0x31 "c2s"]/fields["target_id"] | meaning | 56349f543
+tcp/opcodes/other.toml | /opcode["party_chat_clan" 0x27]/sub_opcodes["party_target_set" 0x31 "s2c"]/fields["target_id"] | meaning | 56349f543
+udp-build/rpcs.toml | /rpc["MerchantProxy_C" "MultiCastPazarPreview"] | <record> | ea87eb0ee
+udp/rpcs/merchant_proxy_lite_c.toml | /rpc["MerchantProxyLite_C" "UpdatePazarPreview" "s2c"]/params["NewPazarPreview"] | meaning | 3a8d36b93
+udp/rpcs/merchant_proxy_lite_c.toml | /rpc["MerchantProxyLite_C" "UpdatePazarPreview" "s2c"]/params["NewPazarPreview"] | note | 3a8d36b93
+udp/rpcs/merchant_proxy_lite_c.toml | /rpc["MerchantProxyLite_C" "UpdatePazarPreview" "s2c"]/params["NewPazarPreview"] | type | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncPlayerId"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncPlayerId"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncPlayerId"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncSkillIds"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncSkillIds"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncAllPartySkillDepot" "s2c"]/params["syncSkillIds"] | type | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["PartyCreationTime"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["PartyCreationTime"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["PartyCreationTime"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["ReCalculationTime"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["ReCalculationTime"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["ReCalculationTime"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterDeathCount"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterDeathCount"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterDeathCount"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterKillCount"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterKillCount"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllMonsterKillCount"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerDeathCount"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerDeathCount"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerDeathCount"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerKillCount"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerKillCount"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalAllPlayerKillCount"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalDamage"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalDamage"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["TotalDamage"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["UserDPSMetrics"] | meaning | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["UserDPSMetrics"] | note | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["UserDPSMetrics"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncDPSMeter" "s2c"]/params["UserDPSMetrics"] | type | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncIsRemoved"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncIsRemoved"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncIsRemoved"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncPlayerId"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncPlayerId"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncPlayerId"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncSkillId"] | meaning | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncSkillId"] | note | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "Client_SyncPartySkillDepot" "s2c"]/params["syncSkillId"] | status | 5d2f49447
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetClanMessagePM" "s2c"] | source | ce86364fa
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["PartyFrame"] | meaning | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["PartyFrame"] | note | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["PartyFrame"] | status | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendGameMasterParty" "s2c"]/params["PartyFrame"] | type | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"] | source | 68b3fda3d
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["PartyInfo"] | meaning | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["PartyInfo"] | note | 3a8d36b93
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendSeekingPartyStatusUpdate" "s2c"]/params["PartyInfo"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerJob"] | bits | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerJob"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerJob"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateAcceptedListTarget" "s2c"]/params["PlayerJob"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateClanBonusses" "s2c"]/params["Bonuses"] | meaning | 93b9f3a17
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateClanBonusses" "s2c"]/params["Bonuses"] | note | 93b9f3a17
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Client_UpdateClanBonusses" "s2c"]/params["Bonuses"] | status | 93b9f3a17
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarItemRecv" "s2c"]/params["PazarItemler"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarItemRecv" "s2c"]/params["PazarItemler"] | status | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetPazarItemRecv" "s2c"]/params["PazarItemler"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastAHPazar" "s2c"]/params["PazarType"] | bits | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastAHPazar" "s2c"]/params["PazarType"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastAHPazar" "s2c"]/params["PazarType"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastAHPazar" "s2c"]/params["PazarType"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastPazarPreview" "s2c"]/params["NewPazarPreview"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastPazarPreview" "s2c"]/params["NewPazarPreview"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastPazarPreview" "s2c"]/params["NewPazarPreview"] | status | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastPazarPreview" "s2c"]/params["NewPazarPreview"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazatKurmaInvYenileme" "s2c"]/params["NewInv"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazatKurmaInvYenileme" "s2c"]/params["NewInv"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazatKurmaInvYenileme" "s2c"]/params["NewInv"] | status | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "PazatKurmaInvYenileme" "s2c"]/params["NewInv"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["TargetPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["TargetPazarItemler"] | note | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["TargetPazarItemler"] | status | 3a8d36b93
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SetPazarPlayerClinet" "s2c"]/params["TargetPazarItemler"] | type | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | meaning | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | note | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ClientNativeOfflineShopInventorty" "s2c"]/params["InventoryList"] | type | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerBuyPazarKurNative" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNative" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | meaning | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | note | 3a8d36b93
+udp/rpcs/npc_c.toml | /rpc["NPC_C" "ServerPazarKurNativeV2" "c2s"]/params["newPazarItemler"] | type | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerList" "s2c"]/params["serverList"] | meaning | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerList" "s2c"]/params["serverList"] | note | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_GetServerList" "s2c"]/params["serverList"] | type | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateFriendList" "s2c"]/params["friendArray"] | meaning | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateFriendList" "s2c"]/params["friendArray"] | note | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_UpdateFriendList" "s2c"]/params["friendArray"] | type | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["ClanPointFund"] | meaning | 202e15683
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["ClanPointFund"] | note | 14c4abf82
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["ClanPointFund"] | status | 202e15683
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildInfoFlag"] | meaning | 202e15683
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildInfoFlag"] | note | 0b3917cde
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildInfoFlag"] | status | a175ec770
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildMembers"] | meaning | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildMembers"] | note | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["GuildMembers"] | type | 3a8d36b93
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["Points"] | meaning | 202e15683
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["Points"] | note | a175ec770
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetGetGuildMemberInfo" "s2c"]/params["Points"] | status | 202e15683
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["BattlePointBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["BattlePointBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["DEXStatBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["DEXStatBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["GoldBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["GoldBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["LastUpdateTime"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MPStatBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MPStatBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MarketDiscountBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MarketDiscountBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MaxHPBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MaxHPBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MaxManaBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MaxManaBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MonsterAPBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MonsterAPBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MonsterDefBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["MonsterDefBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["NextUpdateTime"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["PhysicalDefBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["PhysicalDefBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["ResistBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["ResistBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["STRStatBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["STRStatBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["XPBonusPercent"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanBuffBonuses"]/fields["XPBonusValue"] | meaning | 93b9f3a17
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["CreatedAt"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["DonatedBP"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["DonatedCashPoint"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["DonatedGold"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["IsOnline"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["LastLogin"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerAwakeLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerClass"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerID"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerName"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["PlayerYetki"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ClanMembersStructClinetInfo"]/fields["nClanID"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"] | <record> | 5d2f49447
+udp/structs.toml | /struct["DamageMeterStat"]/fields["ContributionPercentage"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["ID"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["IsDirty"] | <record> | 5d2f49447
+udp/structs.toml | /struct["DamageMeterStat"]/fields["LastDamageTime"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["MinuteDamage"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["PartyRegisterTime"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["RatioByHigger"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["TotalDamage"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["TotalDeathMonsterCount"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["TotalDeathPlayerCount"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["TotalKillMonsterCount"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["DamageMeterStat"]/fields["TotalKillPlayerCount"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["ClassIndex"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["MaxLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["MinLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["UserId"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["ePartyType"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["enNation"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["epcUserClass"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["fdtRegisterDate"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["fstrUserMessage"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["fstrUserName"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["iFindType"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["iUserLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FindPartyInfo"]/fields["iUserZone"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["PlayerClass"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["bIsInParty"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["bIsOnline"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["fstrFriendName"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["iFriendID"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["iFriendLevel"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["iFriendZone"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["FriendInfo"]/fields["iFriendZoneName"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["OfflineInventorySlot"] | <record> | 613fdef08
+udp/structs.toml | /struct["OfflineInventorySlot"]/fields["Info"] | <record> | 613fdef08
+udp/structs.toml | /struct["OfflineInventorySlot"]/fields["IvnItem"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["OfflineInventorySlot"]/fields["ShopType"] | <record> | 613fdef08
+udp/structs.toml | /struct["OfflineInventorySlot"]/fields["UnixTime"] | <record> | 613fdef08
+udp/structs.toml | /struct["ServerListInfo"] | <record> | 05952fe02
+udp/structs.toml | /struct["ServerListInfo"]/fields["ID"] | <record> | 3a8d36b93
+udp/structs.toml | /struct["ServerListInfo"]/fields["IP"] | <record> | 05952fe02
+udp/structs.toml | /struct["ServerListInfo"]/fields["Name"] | <record> | 3a8d36b93

@@ -311,6 +311,15 @@ impl ItemTxn {
         )
     }
 
+    /// The transaction with `counterpart` as its other side (a sale at a stall is planned as a trade,
+    /// Phase 6 Task 16a).
+    pub(crate) fn with_counterpart(self, counterpart: Counterpart) -> Self {
+        Self {
+            counterpart,
+            ..self
+        }
+    }
+
     /// The transaction with the change `delta` of the gold in the account's bank.
     pub(super) fn with_bank_gold(self, delta: i64) -> Self {
         Self {

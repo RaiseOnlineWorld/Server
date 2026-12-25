@@ -40,7 +40,15 @@ impl Instance {
             Ok((txn, cost)) => {
                 self.service_started(id);
                 let cap = self.item_deps.gold_carry_cap;
-                self.start_noticed_txn(id, txn, TxnNotice::Awakened { cost, cap });
+                let took_points = txn
+                    .awake()
+                    .is_some_and(|awakening| awakening.change.action_points != 0);
+                let notice = TxnNotice::Awakened {
+                    cost,
+                    cap,
+                    took_points,
+                };
+                self.start_noticed_txn(id, txn, notice);
             }
             Err(refusal) => {
                 let level = placed.player.awake_level;
@@ -62,8 +70,10 @@ impl Instance {
     /// After the commit of an awakening: a save of the new level and counter, queued first and by itself
     /// (review I1: [`Self::level_up`] returns before its own save when a record cannot be built), then the
     /// level records with the new awake level, the recalc with its bonuses and the stat pushes
-    /// ([`Self::level_up`]; no refill, `guessed`).
-    pub(super) fn awakened(&mut self, id: PlayerId) {
+    /// ([`Self::level_up`]; no refill, `guessed`), and last, when it took action points, their new number
+    /// (`SendClientActionPointsChange` through [`Self::show_points`]; the place after the level records is
+    /// `guessed`, G-P4-96).
+    pub(super) fn awakened(&mut self, id: PlayerId, took_points: bool) {
         if let Some(placed) = self.players.get(id) {
             tracing::info!(
                 character_id = placed.player.character.0,
@@ -73,5 +83,6 @@ impl Instance {
         }
         self.save_progression(id);
         self.level_up(id, None);
+        self.show_points(id, false, took_points);
     }
 }

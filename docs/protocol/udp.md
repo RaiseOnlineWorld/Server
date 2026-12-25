@@ -372,6 +372,91 @@
 | PazarPreviewItem |  | 19 | array:struct:PazarPreview |  |  |  |  | Stall preview items (FPazarPreview array) | world:PazarPreviewItem | verified | base + build layer | yes |
 | PazarType |  | 20 | enum:EPazarOpType | 3 |  |  |  | EPazarOpType (SellPazar=2 / BuyPazar=3) | world:PazarType | verified | base + build layer | yes |
 
+## MerchantProxy\_C
+
+- Path: /Game/MMO/AI/MerchantProxy/MercHantProxy.MerchantProxy\_C
+- Checksum: 0x013e581f
+- Net field count: 189
+- Source: client file Content/MMO/AI/MerchantProxy/MercHantProxy.uasset: super BP\_NPC\_Base\_C, NumReplicatedProperties 1 (PazarPreviewItem, COND\_InitialOnly, RepNotify) and one net function (MultiCastPazarPreview); its bytecode marks PazarPreviewItem dirty with rep index 46, which is the first after the 46 properties (0 to 45) of BP\_NPC\_Base\_C. Never captured (status `verified`)
+- Build layer: client file MercHantProxy.uasset: BP\_NPC\_Base\_C with one more replicated property and one more net function. checksum: 0x3d06ca97 of BP\_NPC\_Base\_C folded with PazarPreviewItem by the UE 5.8.2 algorithm (CoreNet.cpp:76-125, 168-256; G-P1-06); the same script folds the AActor checksum 0x295e1466 with the five properties of MerchantProxyLite\_C, PazarPreviewItem among them, to its captured 0x19cb6a25. net\_field\_count: 187 + 2. handle: the next one, FRepLayout::InitFromClass numbers in ClassReps order. Derived, never captured (status `verified`), changes: checksum, fields/bReplicateMovement/handle, fields/bHidden/handle, fields/bTearOff/handle, fields/bCanBeDamaged/handle, fields/RemoteRole/handle, fields/AttachmentReplication.AttachParent/handle, fields/AttachmentReplication.LocationOffset/handle, fields/AttachmentReplication.RelativeScale3D/handle, fields/AttachmentReplication.RotationOffset/handle, fields/AttachmentReplication.AttachSocket/handle, fields/AttachmentReplication.AttachComponent/handle, fields/ReplicatedMovement/handle, fields/Owner/handle, fields/Role/handle, fields/Instigator/handle, fields/RemoteViewPitch16/handle, fields/RemoteViewPitch/handle, fields/PlayerState/handle, fields/Controller/handle, fields/ReplicatedBasedMovement.BaseID/handle, fields/ReplicatedBasedMovement.bRelativeRotation/handle, fields/ReplicatedBasedMovement.bServerHasBaseComponent/handle, fields/ReplicatedBasedMovement.bServerHasVelocity/handle, fields/ReplicatedBasedMovement.BoneName/handle, fields/ReplicatedBasedMovement.MovementBase/handle, fields/ReplicatedBasedMovement.Location/handle, fields/ReplicatedBasedMovement.Rotation/handle, fields/ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner/handle, fields/ReplicatedServerLastTransformUpdateTimeStamp/handle, fields/ReplayLastTransformUpdateTimeStamp/handle, fields/ReplicatedGravityDirection/handle, fields/AnimRootMotionTranslationScale/handle, fields/bIsCrouched/handle, fields/bProxyIsJumpForceApplied/handle, fields/bProxyIsCharacterMovementActive/handle, fields/ReplicatedMovementMode/handle, fields/JumpMaxHoldTime/handle, fields/JumpMaxCount/handle, fields/RepRootMotion.Animation/handle, fields/RepRootMotion.bIsActive/handle, fields/RepRootMotion.bRelativePosition/handle, fields/RepRootMotion.bRelativeRotation/handle, fields/RepRootMotion.position/handle, fields/RepRootMotion.Location/handle, fields/RepRootMotion.Rotation/handle, fields/RepRootMotion.MovementBase/handle, fields/RepRootMotion.PhysicsObjectOwner/handle, fields/RepRootMotion.MovementBaseBoneName/handle, fields/RepRootMotion.AuthoritativeRootMotion/handle, fields/RepRootMotion.Acceleration/handle, fields/RepRootMotion.LinearVelocity/handle, fields/m\_bInvisibilityType/handle, fields/m\_bResHpType/handle, fields/m\_BoxDropType/handle, fields/ArenaIs/handle, fields/IRep/handle, fields/TeamID/handle, fields/AIHpTurn/handle, fields/SpawnerPlayerID/handle, fields/SpawnerPartyID/handle, fields/SpawnerClanID/handle, fields/IsPlayerHelper/handle, fields/hp/handle, fields/MaxHp/handle, fields/mana/handle, fields/MaxMana/handle, fields/m\_TotalGearScore/handle, fields/m\_bMerchantState/handle, fields/FiveClanCrystalVisability/handle, fields/SpawnSSid/handle, fields/IsNpcSleep/handle, fields/PazarPreviewItem/handle, net\_field\_count
+- Phase: 6
+- Codec: `ro_protocol::udp::MerchantProxyCRep`
+
+| Field | Client name | Handle | Type | Bits | Condition | Unit | Range | Meaning | Value source | Status | Provenance | Codec |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bReplicateMovement |  | 1 | bool |  |  |  |  | Actor replicates ReplicatedMovement | cdo | verified | base + build layer | yes |
+| bHidden |  | 2 | bool |  |  |  |  | Actor hidden in game | cdo | verified | base + build layer | yes |
+| bTearOff |  | 3 | bool |  |  |  |  | Actor torn off (no further replication) | cdo | verified | base + build layer | yes |
+| bCanBeDamaged |  | 4 | bool |  |  |  |  | Actor can take damage | cdo | verified | base + build layer | yes |
+| RemoteRole |  | 5 | enum:ENetRole | 3 |  |  |  | ENetRole the receiving client holds after role swap | role:remote | verified | base + build layer | yes |
+| AttachmentReplication.AttachParent |  | 6 | object |  | custom |  |  | Attach parent actor | cdo | verified | base + build layer | yes |
+| AttachmentReplication.LocationOffset |  | 7 | vector\_q100 |  | custom | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach location offset | cdo | verified | base + build layer | yes |
+| AttachmentReplication.RelativeScale3D |  | 8 | vector\_q100 |  | custom | ratio | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Attach relative scale | cdo | verified | base + build layer | yes |
+| AttachmentReplication.RotationOffset |  | 9 | rotator |  | custom | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Attach rotation offset | cdo | verified | base + build layer | yes |
+| AttachmentReplication.AttachSocket |  | 10 | fname |  | custom |  |  | Attach socket name | cdo | verified | base + build layer | yes |
+| AttachmentReplication.AttachComponent |  | 11 | object |  | custom |  |  | Attach component | cdo | verified | base + build layer | yes |
+| ReplicatedMovement |  | 12 | rep\_movement |  | simulated_or_physics |  |  | Location/rotation/velocity snapshot (FRepMovement) | world:ReplicatedMovement | verified | base + build layer | yes |
+| Owner |  | 13 | object |  |  |  |  | The NPC's AIController | ref:Owner | verified | base + build layer | yes |
+| Role |  | 14 | enum:ENetRole | 3 |  |  |  | Server-side ENetRole (Authority); client swaps with RemoteRole | role:authority | verified | base + build layer | yes |
+| Instigator |  | 15 | object |  |  |  |  | The NPC itself | ref:Instigator | verified | base + build layer | yes |
+| RemoteViewPitch16 |  | 16 | u16 |  | skip_owner | 1/65536 turn | 0..=65535 | Remote view pitch (uint16) | cdo | verified | base + build layer | yes |
+| RemoteViewPitch |  | 17 | u8 |  | replay_only | 1/256 turn | 0..=255 | Remote view pitch (byte) | cdo | verified | base + build layer | yes |
+| PlayerState |  | 18 | object |  |  |  |  | Player state (none for NPCs) | cdo | verified | base + build layer | yes |
+| Controller |  | 19 | object |  |  |  |  | Possessing AIController (same NetGUID as Owner) | ref:Controller | verified | base + build layer | yes |
+| ReplicatedBasedMovement.BaseID |  | 20 | u16 |  | simulated_only | id | 0..=65535 | Based-movement BaseID | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.bRelativeRotation |  | 21 | bool |  | simulated_only |  |  | Based-movement bRelativeRotation | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.bServerHasBaseComponent |  | 22 | bool |  | simulated_only |  |  | Based-movement bServerHasBaseComponent | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.bServerHasVelocity |  | 23 | bool |  | simulated_only |  |  | Based-movement bServerHasVelocity | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.BoneName |  | 24 | fname |  | simulated_only |  |  | Based-movement BoneName | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.MovementBase |  | 25 | object |  | simulated_only |  |  | Based-movement MovementBase | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.Location |  | 26 | vector\_q100 |  | simulated_only | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Based-movement Location | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.Rotation |  | 27 | rotator |  | simulated_only | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Based-movement Rotation | cdo | verified | base + build layer | yes |
+| ReplicatedBasedMovement.MovementBaseInterfaceData.PhysicsObjectOwner |  | 28 | object |  | simulated_only |  |  | Based-movement MovementBaseInterfaceData.PhysicsObjectOwner | cdo | verified | base + build layer | yes |
+| ReplicatedServerLastTransformUpdateTimeStamp |  | 29 | f32 |  | simulated_only_no_replay | s | any finite f32 | Server movement timestamp | cdo | verified | base + build layer | yes |
+| ReplayLastTransformUpdateTimeStamp |  | 30 | f32 |  | replay_only | s | any finite f32 | Replay movement timestamp | cdo | verified | base + build layer | yes |
+| ReplicatedGravityDirection |  | 31 | vector\_qnormal |  | simulated_only | unit vector | each component -1..=1 (FVector\_NetQuantizeNormal) | Gravity direction | cdo | verified | base + build layer | yes |
+| AnimRootMotionTranslationScale |  | 32 | f32 |  | simulated_only | ratio | any finite f32 | Root motion translation scale | cdo | verified | base + build layer | yes |
+| bIsCrouched |  | 33 | bool |  | simulated_only |  |  | Crouched | cdo | verified | base + build layer | yes |
+| bProxyIsJumpForceApplied |  | 34 | bool |  | simulated_only |  |  | Jump force applied | cdo | verified | base + build layer | yes |
+| bProxyIsCharacterMovementActive |  | 35 | bool |  | simulated_only |  |  | CharacterMovement component active | world:bProxyIsCharacterMovementActive | verified | base + build layer | yes |
+| ReplicatedMovementMode |  | 36 | u8 |  | simulated_only | packed code (EMovementMode in the low bits, custom mode in the high bits) | 0..=255 | EMovementMode packed byte (1 = MOVE\_Walking) | world:ReplicatedMovementMode | verified | base + build layer | yes |
+| JumpMaxHoldTime |  | 37 | f32 |  | never | s | any finite f32 | Jump max hold time | cdo | verified | base + build layer | yes |
+| JumpMaxCount |  | 38 | i32 |  | never | count | 0..=i32::MAX | Jump max count | cdo | verified | base + build layer | yes |
+| RepRootMotion.Animation |  | 39 | object |  | simulated_only |  |  | Root-motion montage Animation | cdo | verified | base + build layer | yes |
+| RepRootMotion.bIsActive |  | 40 | bool |  | simulated_only |  |  | Root-motion montage bIsActive | cdo | verified | base + build layer | yes |
+| RepRootMotion.bRelativePosition |  | 41 | bool |  | simulated_only |  |  | Root-motion montage bRelativePosition | cdo | verified | base + build layer | yes |
+| RepRootMotion.bRelativeRotation |  | 42 | bool |  | simulated_only |  |  | Root-motion montage bRelativeRotation | cdo | verified | base + build layer | yes |
+| RepRootMotion.position |  | 43 | f32 |  | simulated_only | s | any finite f32 | Root-motion montage position | cdo | verified | base + build layer | yes |
+| RepRootMotion.Location |  | 44 | vector\_q100 |  | simulated_only | uu | any finite f64 per component; quantized to 2 decimals (FVector\_NetQuantize100, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage Location | cdo | verified | base + build layer | yes |
+| RepRootMotion.Rotation |  | 45 | rotator |  | simulated_only | deg | 0..360 per axis (FRotator::SerializeCompressedShort: 65536 steps) | Root-motion montage Rotation | cdo | verified | base + build layer | yes |
+| RepRootMotion.MovementBase |  | 46 | object |  | simulated_only |  |  | Root-motion montage MovementBase | cdo | verified | base + build layer | yes |
+| RepRootMotion.PhysicsObjectOwner |  | 47 | object |  | simulated_only |  |  | Root-motion montage PhysicsObjectOwner | cdo | verified | base + build layer | yes |
+| RepRootMotion.MovementBaseBoneName |  | 48 | fname |  | simulated_only |  |  | Root-motion montage MovementBaseBoneName | cdo | verified | base + build layer | yes |
+| RepRootMotion.AuthoritativeRootMotion |  | 49 | root\_motion\_source\_group |  | simulated_only |  |  | Root-motion montage AuthoritativeRootMotion | cdo | verified | base + build layer | yes |
+| RepRootMotion.Acceleration |  | 50 | vector\_q10 |  | simulated_only | uu/s² | any finite f64 per component; quantized to 1 decimal (FVector\_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage Acceleration | cdo | verified | base + build layer | yes |
+| RepRootMotion.LinearVelocity |  | 51 | vector\_q10 |  | simulated_only | uu/s | any finite f64 per component; quantized to 1 decimal (FVector\_NetQuantize10, UE 5.8 WriteQuantizedVector in QuantizedVectorSerialization.cpp; ro\_protocol::ue::quantize NetQuantize::from\_vector) | Root-motion montage LinearVelocity | cdo | verified | base + build layer | yes |
+| m\_bInvisibilityType |  | 52 | u8 |  |  | code | 0..=255 | Invisibility type | cdo | verified | base + build layer | yes |
+| m\_bResHpType |  | 53 | enum:PlayerResHpType | 4 |  |  |  | PlayerResHpType (standing/sitting/dead/gathering) | world:m\_bResHpType | verified | base + build layer | yes |
+| m\_BoxDropType |  | 54 | u8 |  |  | code | 0..=255 | Box drop type | cdo | verified | base + build layer | yes |
+| ArenaIs |  | 55 | enum:ArenaType | 4 |  |  |  | ArenaType the pawn stands in | cdo | verified | base + build layer | yes |
+| IRep |  | 56 | i64 |  |  | id | type range; 0 = none | Replication id of the NPC | world:IRep | verified | base + build layer | yes |
+| TeamID |  | 57 | u8 |  |  | id | 0..=255 | Team id | cdo | verified | base + build layer | yes |
+| AIHpTurn |  | 58 | u8 |  |  | opaque (stored by the client, not computed by the server) | 0..=255 | AI hp turn | cdo | verified | base + build layer | yes |
+| SpawnerPlayerID |  | 59 | i32 |  |  | id | type range; 0 = none | Spawner player id | cdo | verified | base + build layer | yes |
+| SpawnerPartyID |  | 60 | i32 |  |  | id | type range; 0 = none | Spawner party id | cdo | verified | base + build layer | yes |
+| SpawnerClanID |  | 61 | i32 |  |  | id | type range; 0 = none | Spawner clan id | cdo | verified | base + build layer | yes |
+| IsPlayerHelper |  | 62 | bool |  |  |  |  | Player-helper NPC flag | cdo | verified | base + build layer | yes |
+| hp |  | 63 | i32 |  |  | points | 0..=i32::MAX | Current HP of the NPC | world:hp | verified | base + build layer | yes |
+| MaxHp |  | 64 | i32 |  |  | points | 0..=i32::MAX | Max HP of the NPC | world:MaxHp | verified | base + build layer | yes |
+| mana |  | 65 | i32 |  | owner_only | points | 0..=i32::MAX | Current mana (owner only on open) | world:mana | guessed | base + build layer | yes |
+| MaxMana |  | 66 | i32 |  | owner_only | points | 0..=i32::MAX | Max mana (owner only on open) | world:MaxMana | guessed | base + build layer | yes |
+| m\_TotalGearScore |  | 67 | i32 |  |  | points (gear score) | 0..=i32::MAX | Total gear score (sum over equipped items) | world:m\_TotalGearScore | verified | base + build layer | yes |
+| m\_bMerchantState |  | 68 | enum:MerchantState | 2 |  |  |  | MerchantState | cdo | verified | base + build layer | yes |
+| FiveClanCrystalVisability |  | 69 | i32 |  |  | code | i32::MIN..=i32::MAX | Five-clan crystal visibility | cdo | verified | base + build layer | yes |
+| SpawnSSid |  | 70 | i32 |  |  | id | type range; 0 = none | NpcTable m\_sSid of the spawned NPC | world:SpawnSSid | verified | base + build layer | yes |
+| IsNpcSleep |  | 71 | bool |  |  |  |  | NPC AI sleeping (no player nearby) flag | cdo | verified | base + build layer | yes |
+| PazarPreviewItem |  | 72 | array:struct:PazarPreview |  | initial_only |  |  | The goods on the board above the merchant, one entry per line with the price of one piece; later changes are told by MultiCastPazarPreview | world:PazarPreviewItem | verified | base + build layer | yes |
+
 ## ModularPlayerCharacter\_C
 
 - Path: /Game/MMO/Blueprints/ModularPlayerCharacter.ModularPlayerCharacter\_C
@@ -696,7 +781,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | bReplicates |  | 1 | bool |  |  |  |  | Component replicates (UActorComponent::bReplicates) | cdo | verified | base + build layer | yes |
 | bIsActive |  | 2 | bool |  |  |  |  | Component is active (UActorComponent::bIsActive, RepNotify OnRep\_IsActive) | cdo | verified | base + build layer | yes |
-| IsAway |  | 3 | bool |  |  |  |  |  |  | verified | base + build layer | yes |
+| IsAway |  | 3 | bool |  |  |  |  | the player shows itself as away (chat command Away) |  | verified | base + build layer | yes |
 
 ## SpectatorPawn
 
@@ -869,34 +954,54 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| XPBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| XPBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| GoldBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| GoldBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| PhysicalDefBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| PhysicalDefBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| ResistBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| ResistBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| BattlePointBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| BattlePointBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MonsterAPBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MonsterAPBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MonsterDefBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MonsterDefBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| DEXStatBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| DEXStatBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| STRStatBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| STRStatBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MPStatBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MPStatBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MaxManaBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MaxManaBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MaxHPBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MaxHPBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| MarketDiscountBonusValue |  | i32 |  |  |  |  |  | verified | base |
-| MarketDiscountBonusPercent |  | i32 |  |  |  |  |  | verified | base |
-| LastUpdateTime |  | date\_time |  |  |  |  |  | verified | base |
-| NextUpdateTime |  | date\_time |  |  |  |  |  | verified | base |
+| XPBonusValue |  | i32 |  |  |  | the clan's bonus of experience of a kill, as a value |  | verified | base |
+| XPBonusPercent |  | i32 |  |  |  | the clan's bonus of experience of a kill, in percent |  | verified | base |
+| GoldBonusValue |  | i32 |  |  |  | the clan's bonus of gold of a kill, as a value |  | verified | base |
+| GoldBonusPercent |  | i32 |  |  |  | the clan's bonus of gold of a kill, in percent |  | verified | base |
+| PhysicalDefBonusValue |  | i32 |  |  |  | the clan's bonus of defence, as a value |  | verified | base |
+| PhysicalDefBonusPercent |  | i32 |  |  |  | the clan's bonus of defence, in percent |  | verified | base |
+| ResistBonusValue |  | i32 |  |  |  | the clan's bonus of resistance, as a value |  | verified | base |
+| ResistBonusPercent |  | i32 |  |  |  | the clan's bonus of resistance, in percent |  | verified | base |
+| BattlePointBonusValue |  | i32 |  |  |  | the clan's bonus of battle points of a rewarded kill, as a value |  | verified | base |
+| BattlePointBonusPercent |  | i32 |  |  |  | the clan's bonus of battle points of a rewarded kill, in percent |  | verified | base |
+| MonsterAPBonusValue |  | i32 |  |  |  | the clan's bonus of attack against monsters, as a value |  | verified | base |
+| MonsterAPBonusPercent |  | i32 |  |  |  | the clan's bonus of attack against monsters, in percent |  | verified | base |
+| MonsterDefBonusValue |  | i32 |  |  |  | the clan's bonus of defence against monsters, as a value |  | verified | base |
+| MonsterDefBonusPercent |  | i32 |  |  |  | the clan's bonus of defence against monsters, in percent |  | verified | base |
+| DEXStatBonusValue |  | i32 |  |  |  | the clan's bonus of dexterity, as a value |  | verified | base |
+| DEXStatBonusPercent |  | i32 |  |  |  | the clan's bonus of dexterity, in percent |  | verified | base |
+| STRStatBonusValue |  | i32 |  |  |  | the clan's bonus of strength, as a value |  | verified | base |
+| STRStatBonusPercent |  | i32 |  |  |  | the clan's bonus of strength, in percent |  | verified | base |
+| MPStatBonusValue |  | i32 |  |  |  | the clan's bonus of the stat the client calls Magic, as a value |  | verified | base |
+| MPStatBonusPercent |  | i32 |  |  |  | the clan's bonus of the stat the client calls Magic, in percent |  | verified | base |
+| MaxManaBonusValue |  | i32 |  |  |  | the clan's bonus of maximum MP, as a value |  | verified | base |
+| MaxManaBonusPercent |  | i32 |  |  |  | the clan's bonus of maximum MP, in percent |  | verified | base |
+| MaxHPBonusValue |  | i32 |  |  |  | the clan's bonus of maximum HP, as a value |  | verified | base |
+| MaxHPBonusPercent |  | i32 |  |  |  | the clan's bonus of maximum HP, in percent |  | verified | base |
+| MarketDiscountBonusValue |  | i32 |  |  |  | the clan's bonus of discount on repair, upgrade, travel and craft costs, as a value |  | verified | base |
+| MarketDiscountBonusPercent |  | i32 |  |  |  | the clan's bonus of discount on repair, upgrade, travel and craft costs, in percent |  | verified | base |
+| LastUpdateTime |  | date\_time |  |  |  | when the bonuses were told (the server's local time) |  | verified | base |
+| NextUpdateTime |  | date\_time |  |  |  | when the next of them ends (the server's local time); 0 without an end |  | verified | base |
+
+## ClanMembersStructClinetInfo
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ClanMembersStructClinetInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetGetGuildMemberInfo.GuildMembers (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PlayerID |  | i32 |  |  |  | character id of the member |  | verified | base |
+| PlayerName |  | fstring |  |  |  | the member's name |  | verified | base |
+| PlayerClass |  | u8 |  |  |  | class of the member |  | guessed | base |
+| PlayerLevel |  | u8 |  |  |  | level of the member |  | verified | base |
+| PlayerAwakeLevel |  | u8 |  |  |  | awake level of the member |  | verified | base |
+| PlayerYetki |  | enum:ECLANYETKI | 3 |  |  | rank of the member in the clan |  | verified | base |
+| IsOnline |  | bool |  |  |  | whether the member is in the game |  | verified | base |
+| nClanID |  | i32 |  |  |  | number of the clan |  | verified | base |
+| CreatedAt |  | fstring |  |  |  | when the member joined, as text |  | verified | base |
+| LastLogin |  | fstring |  |  |  | the last login of the member, as text |  | verified | base |
+| DonatedBP |  | i32 |  |  |  | battle points the member donated |  | verified | base |
+| DonatedCashPoint |  | i32 |  |  |  | Rise Cash the member donated |  | verified | base |
+| DonatedGold |  | i32 |  |  |  | gold the member donated; the server keeps i64 and must cap it |  | verified | base |
 
 ## ClientEventsStatus
 
@@ -1128,6 +1233,25 @@
 | R |  | u8 |  |  |  |  |  | verified | base |
 | A |  | u8 |  |  |  |  |  | verified | base |
 
+## DamageMeterStat
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/DamageMeterStat (12 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client\_SyncDPSMeter.UserDPSMetrics (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ID |  | i32 |  |  |  | character id of the party member |  | verified | base |
+| LastDamageTime |  | date\_time |  |  |  | when the member did damage last |  | verified | base |
+| PartyRegisterTime |  | date\_time |  |  |  | when the member joined the party |  | verified | base |
+| TotalDamage |  | i64 |  |  |  | damage the member did |  | verified | base |
+| MinuteDamage |  | i32 |  |  |  | damage of the member per minute |  | verified | base |
+| ContributionPercentage |  | f32 |  |  |  | the member's percent of the party's damage |  | verified | base |
+| RatioByHigger |  | f32 |  |  |  | the member's damage as a ratio of the highest member's |  | verified | base |
+| TotalKillMonsterCount |  | i32 |  |  |  | monsters the member killed |  | verified | base |
+| TotalKillPlayerCount |  | i32 |  |  |  | players the member killed |  | verified | base |
+| TotalDeathPlayerCount |  | i32 |  |  |  | deaths of the member by players |  | verified | base |
+| TotalDeathMonsterCount |  | i32 |  |  |  | deaths of the member by monsters |  | verified | base |
+| IsDirty |  | bool |  |  |  | set when the stat changed and the window must show it again (docs/phase-9/re-p9-phase6-sweep-batch15.md (5)) |  | verified | base |
+
 ## EXCHANGE\_ITEM\_GROUP
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/EXCHANGE\_ITEM\_GROUP (15 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
@@ -1230,6 +1354,26 @@
 | Value |  | i32 |  |  |  |  |  | verified | base |
 | IsPercent |  | bool |  |  |  |  |  | verified | base |
 
+## FindPartyInfo
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FindPartyInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetSendSeekingPartyStatusUpdate.PartyInfo (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UserId |  | i32 |  |  |  | character id of the player who looks for a party |  | verified | base |
+| fdtRegisterDate |  | date\_time |  |  |  | when the entry was made |  | verified | base |
+| iUserZone |  | i32 |  |  |  | zone the player is in |  | verified | base |
+| epcUserClass |  | enum:EPlayerClass | 8 |  |  | class of the player |  | verified | base |
+| iUserLevel |  | i32 |  |  |  | level of the player |  | verified | base |
+| fstrUserName |  | fstring |  |  |  | name of the player |  | verified | base |
+| fstrUserMessage |  | fstring |  |  |  | the title of the entry, at most 40 characters (docs/phase-6/client-texts.md C4) |  | verified | base |
+| iFindType |  | i32 |  |  |  |  |  | verified | base |
+| enNation |  | enum:Nation | 3 |  |  | nation of the player |  | verified | base |
+| ClassIndex |  | i32 |  |  |  |  |  | verified | base |
+| MinLevel |  | i32 |  |  |  | lowest level wanted |  | verified | base |
+| MaxLevel |  | i32 |  |  |  | highest level wanted |  | verified | base |
+| ePartyType |  | enum:EFindPartyType | 3 |  |  | what the party is for |  | verified | base |
+
 ## ForceFeedbackParameters
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/ForceFeedbackParameters (4 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
@@ -1240,6 +1384,21 @@
 | bLooping |  | bool |  |  |  |  |  | verified | base |
 | bIgnoreTimeDilation |  | bool |  |  |  |  |  | verified | base |
 | bPlayWhilePaused |  | bool |  |  |  |  |  | verified | base |
+
+## FriendInfo
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FriendInfo (8 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client\_UpdateFriendList.friendArray (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iFriendID |  | i32 |  |  |  | character id of the friend |  | verified | base |
+| fstrFriendName |  | fstring |  |  |  | name of the friend |  | verified | base |
+| iFriendLevel |  | i32 |  |  |  | level of the friend |  | verified | base |
+| bIsOnline |  | bool |  |  |  | whether the friend is in the game |  | verified | base |
+| iFriendZone |  | i32 |  |  |  | zone the friend is in |  | verified | base |
+| iFriendZoneName |  | fstring |  |  |  | display name of that zone |  | verified | base |
+| bIsInParty |  | bool |  |  |  | whether the friend is in a party |  | verified | base |
+| PlayerClass |  | enum:EPlayerClass | 8 |  |  | class of the friend |  | verified | base |
 
 ## GameNftInfo
 
@@ -1760,6 +1919,17 @@
 | IsUpdate |  | bool |  |  |  | no script read uses it; false in every capture |  | verified | base |
 | IsActive |  | bool |  |  |  | no script read uses it; false in every capture |  | verified | base |
 
+## OfflineInventorySlot
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/OfflineInventorySlot (4 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClientNativeOfflineShopInventorty.InventoryList (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IvnItem |  | struct:InventorySlotInfo |  |  |  | the item that waits |  | verified | base |
+| ShopType |  | u8 |  |  |  | what the entry is: 1 = something sold, 3 = a plain name in Info, other = the item waits |  | guessed | base |
+| UnixTime |  | i32 |  |  |  | the date shown beside the entry, Unix seconds; 0 = none |  | verified | base |
+| Info |  | fstring |  |  |  | ShopType 1: ?PRC=price?CNT=pieces?ITN=item name?BUY=name of the buyer (ParseOption); 3: a name; else unused |  | verified | base |
+
 ## PREMIUM\_INFOEX
 
 - Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/PREMIUM\_INFOEX (6 members); array elements and byte enums from SDK-Ingame.h (status `verified`)
@@ -2130,6 +2300,16 @@
 | StatusFlag |  | enum:SequentialFlag | 2 |  |  |  |  | verified | base |
 | ObtainTime |  | i64 |  |  |  |  |  | verified | base |
 | ObtainableTime |  | i64 |  |  |  |  |  | verified | base |
+
+## ServerListInfo
+
+- Source: RiseOnline-Win64-Shipping\_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ServerListInfo (3 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client\_GetServerList.serverList (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ID |  | i32 |  |  |  | number of the server |  | verified | base |
+| Name |  | fstring |  |  |  | display name of the server |  | verified | base |
+| IP |  | fstring |  |  |  | address of the server |  | verified | base |
 
 ## SpecificColorInfo
 

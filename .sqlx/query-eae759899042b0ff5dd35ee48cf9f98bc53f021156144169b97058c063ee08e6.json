@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT gold, battle_points, cash, action_points, bank_gold FROM game.clan\n         WHERE clan_id = $1 AND disbanded_at IS NULL\n         FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "cash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "action_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bank_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "bank_gold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eae759899042b0ff5dd35ee48cf9f98bc53f021156144169b97058c063ee08e6"
+}

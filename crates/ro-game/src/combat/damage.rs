@@ -363,6 +363,10 @@ pub fn terms(a: &CombatFields, t: &CombatFields) -> Result<Terms, CombatError> {
         if index <= 3 {
             ac = add(ac, t.external.ext(EXT_DEFENCE_AGAINST_CLASS + index, ac))?;
         }
+        // No read body has it: beside the other percents of the defence (guessed, Phase 6 Task 12b).
+        if matches!(a.unit_type, UnitType::UnitNpc | UnitType::UnitMonster) {
+            ac = mul_div(t.clan_monster_ac_percent + 100, ac, 100)?;
+        }
         return Ok(Terms::Computed { ac, ap });
     }
     let ac = add(mul_div(t.total_ac, t.ac_percent, 100)?, t.ac_amount)?.max(0);

@@ -3334,14 +3334,14 @@ No parameters.
 - Index: 22
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::mmo_player_state_c::ClientSyncAllPartySkillDepotParams`
 - Source: class-net-field-tables.json: NativePlayerState.Client\_SyncAllPartySkillDepot, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.Client\_SyncAllPartySkillDepot in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| syncPlayerId |  | i32 |  |  |  |  |  | verified | base |
-| syncSkillIds |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| syncPlayerId |  | i32 |  |  |  | the character id of the party member whose skill depot is synced (the party frame's PlayerID) |  | verified | base |
+| syncSkillIds |  | array:i32 |  |  |  | the skills of the buffs running on the member |  | guessed | base |
 
 ## MMOPlayerState\_C.Client\_SyncDPSMeter
 
@@ -3351,20 +3351,20 @@ No parameters.
 - Index: 23
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::mmo_player_state_c::ClientSyncDpsMeterParams`
 - Source: class-net-field-tables.json: NativePlayerState.Client\_SyncDPSMeter, flags 0x1820CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.Client\_SyncDPSMeter in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UserDPSMetrics |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| PartyCreationTime |  | date\_time |  |  |  |  |  | verified | base |
-| ReCalculationTime |  | date\_time |  |  |  |  |  | verified | base |
-| TotalAllPlayerKillCount |  | i32 |  |  |  |  |  | verified | base |
-| TotalAllMonsterKillCount |  | i32 |  |  |  |  |  | verified | base |
-| TotalAllPlayerDeathCount |  | i32 |  |  |  |  |  | verified | base |
-| TotalAllMonsterDeathCount |  | i32 |  |  |  |  |  | verified | base |
-| TotalDamage |  | i64 |  |  |  |  |  | verified | base |
+| UserDPSMetrics |  | array:struct:DamageMeterStat |  |  |  | one entry per party member |  | verified | base |
+| PartyCreationTime |  | date\_time |  |  |  | when the party was formed (the meter's start) |  | guessed | base |
+| ReCalculationTime |  | date\_time |  |  |  | when the meter was computed |  | verified | base |
+| TotalAllPlayerKillCount |  | i32 |  |  |  | players the party's members killed |  | verified | base |
+| TotalAllMonsterKillCount |  | i32 |  |  |  | monsters the party's members killed |  | verified | base |
+| TotalAllPlayerDeathCount |  | i32 |  |  |  | deaths of the party's members by players |  | verified | base |
+| TotalAllMonsterDeathCount |  | i32 |  |  |  | deaths of the party's members by monsters |  | verified | base |
+| TotalDamage |  | i64 |  |  |  | the damage of the whole party, raw (no scaling) |  | verified | base |
 
 ## MMOPlayerState\_C.Client\_SyncPartySkillDepot
 
@@ -3380,9 +3380,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| syncPlayerId |  | i32 |  |  |  |  |  | verified | base |
-| syncSkillId |  | i32 |  |  |  |  |  | verified | base |
-| syncIsRemoved |  | bool |  |  |  |  |  | verified | base |
+| syncPlayerId |  | i32 |  |  |  | the character id of the party member whose skill depot changes |  | verified | base |
+| syncSkillId |  | i32 |  |  |  | the skill of the buff that is added to or removed from the member's depot icons |  | guessed | base |
+| syncIsRemoved |  | bool |  |  |  | false: the entry is added or updated; true: it is removed |  | verified | base |
 
 ## MMOPlayerState\_C.ClinetClanInvite
 
@@ -3410,7 +3410,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetClanMessagePmParams`
-- Source: class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable\|NetClient Phase 6 (Phase 6 Task 5, not sent on purpose): the clan chat of the client runs over the chat socket (chatMessage, type 5; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetClanMessagePM in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -3475,7 +3475,7 @@ No parameters.
 - Index: 33
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendGameMasterPartyParams`
 - Source: class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendGameMasterParty in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
@@ -3483,7 +3483,7 @@ No parameters.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TeamID |  | u8 |  |  |  |  |  | guessed | base |
 | TeamName |  | fstring |  |  |  |  |  | verified | base |
-| PartyFrame |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| PartyFrame |  | array:struct:MMOPartyFrame |  |  |  | the members of the team |  | verified | base |
 
 ## MMOPlayerState\_C.ClinetSendInsertPartFrame
 
@@ -3546,14 +3546,14 @@ No parameters.
 - Index: 37
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendSeekingPartyStatusUpdateParams`
+- Source: class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable\|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose, pending the user's word): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendSeekingPartyStatusUpdate in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PartyInfo |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| ZoneArrayAll |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| PartyInfo |  | array:struct:FindPartyInfo |  |  |  | the entries of the party board |  | guessed | base |
+| ZoneArrayAll |  | array:struct:ZoneNetWorkOnlineServer |  |  |  | the zones of the board's zone box |  | verified | base |
 
 ## MMOPlayerState\_C.ClinetSendUserStatusUpdate
 
@@ -3723,7 +3723,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| seekPartyState |  | u8 |  |  |  |  |  | verified | base |
+| seekPartyState |  | u8 |  |  |  | 0 the player has no entry on the party board, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md) |  | guessed | base |
 
 ## MMOPlayerState\_C.ServerForceResetAndRefundPVP
 
@@ -3767,7 +3767,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UserId |  | i32 |  |  |  |  |  | verified | base |
+| UserId |  | i32 |  |  |  | character id of the player who is invited |  | verified | base |
 
 ## MMOPlayerState\_C.SetZoneName
 
@@ -3927,13 +3927,29 @@ No parameters.
 - Index: 15
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::merchant_proxy_lite_c::UpdatePazarPreviewParams`
 - Source: class-net-field-tables.json: MerchantProxyLite\_C.UpdatePazarPreview, flags 0xC4040C0, net NetReliable\|NetMulticast (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MerchantProxyLite\_C.UpdatePazarPreview in the class net cache of MerchantProxyLite\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewPazarPreview |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| NewPazarPreview |  | array:struct:PazarPreview |  |  |  | the goods shown above the hired merchant |  | guessed | base |
+
+## MerchantProxy\_C.MultiCastPazarPreview
+
+- Direction: s2c
+- Kind: multicast
+- Reliable: true
+- Index: 187
+- Implemented in Node: false
+- Phase: 6
+- Codec: `ro_protocol::rpcs::merchant_proxy_c::MultiCastPazarPreviewParams`
+- Source: client file MercHantProxy.uasset: FUNC\_Net \| FUNC\_NetMulticast, one parameter PazarPreviewItem (array of PazarPreview). The flag list of the export shows no FUNC\_NetReliable; reliable is ours, because a lost change would leave old goods on the board (status `verified`)
+- Build layer: derived: the class net cache of MerchantProxy\_C is that of BP\_NPC\_Base\_C (0 to 186) and its own two fields in name order, MultiCastPazarPreview before PazarPreviewItem, as in every captured class (status `verified`), changes: index
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PazarPreviewItem |  | array:struct:PazarPreview |  |  |  | the goods on the board from now on |  | verified | base |
 
 ## ModularPlayerCharacter\_C.AcceptQuest
 
@@ -4095,9 +4111,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SellerId |  | i32 |  |  |  |  |  | verified | base |
-| Adet |  | i32 |  |  |  |  |  | verified | base |
-| ItemToBuy |  | struct:PazarSlotInfo |  |  |  |  |  | verified | base |
+| SellerId |  | i32 |  |  |  | ownerPlayerId of the entry in the list |  | verified | base |
+| Adet |  | i32 |  |  |  | pieces |  | verified | base |
+| ItemToBuy |  | struct:PazarSlotInfo |  |  |  | the entry as the list had it; SerialNum is the number of the listing |  | verified | base |
 
 ## ModularPlayerCharacter\_C.AuctionHouse\_Give\_Items
 
@@ -4113,9 +4129,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RequesterId |  | i32 |  |  |  |  |  | verified | base |
-| Adet |  | i32 |  |  |  |  |  | verified | base |
-| ItemToSell |  | struct:PazarSlotInfo |  |  |  |  |  | verified | base |
+| RequesterId |  | i32 |  |  |  | ownerPlayerId of the buy order in the list |  | verified | base |
+| Adet |  | i32 |  |  |  | pieces |  | verified | base |
+| ItemToSell |  | struct:PazarSlotInfo |  |  |  | the entry as the list had it; it names no stack of the giver |  | verified | base |
 
 ## ModularPlayerCharacter\_C.AuctionHouse\_Remove\_BuyPazar\_Items
 
@@ -4131,7 +4147,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RemovedItem |  | struct:InventorySlotInfo |  |  |  |  |  | verified | base |
+| RemovedItem |  | struct:InventorySlotInfo |  |  |  | the entry of the own buy order as ClientReceiveAuctionMyOrders had it |  | verified | base |
 
 ## ModularPlayerCharacter\_C.AuctionHouse\_Remove\_Items
 
@@ -4147,7 +4163,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RemovedItem |  | struct:InventorySlotInfo |  |  |  |  |  | verified | base |
+| RemovedItem |  | struct:InventorySlotInfo |  |  |  | the entry of the own sale as ClientReceiveAuctionMyOrders had it |  | verified | base |
 
 ## ModularPlayerCharacter\_C.BankaGoldIslemClinet
 
@@ -4637,8 +4653,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewItem |  | struct:InventorySlotInfo |  |  |  |  |  | verified | base |
-| SlotNumber |  | i32 |  |  |  |  |  | verified | base |
+| NewItem |  | struct:InventorySlotInfo |  |  |  | the entry that was taken |  | verified | base |
+| SlotNumber |  | i32 |  |  |  | its place in the list last sent: the window drops it |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ClientNativeOfflineShopInventorty
 
@@ -4648,14 +4664,14 @@ No parameters.
 - Index: 100
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ClientNativeOfflineShopInventortyParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ClientNativeOfflineShopInventorty, flags 0x1020C40, net NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ClientNativeOfflineShopInventorty in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| InventoryList |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| OfflineZoneId |  | i32 |  |  |  |  |  | verified | base |
+| InventoryList |  | array:struct:OfflineInventorySlot |  |  |  | the entries of the My Orders box |  | guessed | base |
+| OfflineZoneId |  | i32 |  |  |  | the zone of the hired merchant that stands for the player; 0 = none (above 0 the window offers to send it away) |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ClientPartyListTarget
 
@@ -4717,8 +4733,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MyOrders |  | struct:PazarAIinfo |  |  |  |  |  | verified | base |
-| AuctionHouseType |  | enum:EPazarOpType | 3 |  |  |  |  | verified | base |
+| MyOrders |  | struct:PazarAIinfo |  |  |  | the own open orders; the window shows this list alone |  | verified | base |
+| AuctionHouseType |  | enum:EPazarOpType | 3 |  |  | 2 sales, 3 buy orders: the type a removal is sent with |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ClientReceiveLoot
 
@@ -4842,15 +4858,15 @@ No parameters.
 - Reliable: true
 - Index: 184
 - Implemented in Node: false
-- Phase: 7
+- Phase: 6
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientAtanPlayerNotifyParams`
 - Source: class-net-field-tables.json: MMOPlayerCharacter\_C.Client\_AtanPlayerNotify, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter\_C.Client\_AtanPlayerNotify in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| targetPlayerID |  | i32 |  |  |  |  |  | verified | base |
-| IsAccepted? |  | bool |  |  |  |  |  | verified | base |
+| targetPlayerID |  | i32 |  |  |  | character id of the invited player who answered |  | verified | base |
+| IsAccepted? |  | bool |  |  |  | whether it accepted the invitation |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_ClanBankaChanged
 
@@ -4866,7 +4882,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SlotIndexes |  | array:i32 |  | slot | type range | the bank slots that changed | clan bank | guessed | base |
-| Slots |  | array:struct:InventorySlotInfo |  |  |  | what stands in them now, in the same order | clan bank | guessed | base |
+| Slots |  | array:struct:InventorySlotInfo |  |  |  | what stands in them now, in the same order | clan bank | observed | base |
 | NewClanBankaGold |  | i64 |  | gold | 0..=i64::MAX | the coins in the clan's bank | clan bank | guessed | base |
 
 ## ModularPlayerCharacter\_C.Client\_ClanBankaClosedByServer
@@ -4912,9 +4928,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation answered | clan bank | guessed | base |
+| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation answered | clan bank | verified | base |
 | bSuccess |  | bool |  |  |  | whether it was done | clan bank | guessed | base |
-| Result |  | enum:EClanBankaPortalResult | 5 |  |  | the reason when it was not | clan bank | guessed | base |
+| Result |  | enum:EClanBankaPortalResult | 5 |  |  | the reason when it was not | clan bank | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_ClanCapeSkinUpdate
 
@@ -4930,7 +4946,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nCapeSkinID |  | u8 |  |  |  |  |  | guessed | base |
+| nCapeSkinID |  | u8 |  |  |  | the cape of the clan (content.clan\_cape), 0 without one |  | observed | base |
 
 ## ModularPlayerCharacter\_C.Client\_ClanGradeUpdate
 
@@ -4946,7 +4962,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nClanGrade |  | u8 |  |  |  |  |  | guessed | base |
+| nClanGrade |  | u8 |  |  |  | the grade of the clan, 0 to 6 |  | observed | base |
 
 ## ModularPlayerCharacter\_C.Client\_ClanInvite
 
@@ -4962,8 +4978,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ClanAtanPlayerId |  | i32 |  |  |  |  |  | verified | base |
-| ClanAtanPlayerName |  | fstring |  |  |  |  |  | verified | base |
+| ClanAtanPlayerId |  | i32 |  |  |  | character id of who invites; it comes back with the answer |  | verified | base |
+| ClanAtanPlayerName |  | fstring |  |  |  | name of who invites |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_CraftingProcessSpeedChange
 
@@ -5099,7 +5115,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation done | clan bank | guessed | base |
+| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation done | clan bank | verified | base |
 | BankSlotIndex |  | i32 |  | slot | type range | the bank slot | clan bank | guessed | base |
 | TargetSlot |  | i32 |  | slot | type range | the other slot | clan bank | guessed | base |
 | BankItem |  | struct:InventorySlotInfo |  |  |  | what the bank slot holds now | clan bank | guessed | base |
@@ -5118,7 +5134,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewClanBankaArray |  | array:struct:InventorySlotInfo |  |  |  | every slot of the bank | clan bank | guessed | base |
+| NewClanBankaArray |  | array:struct:InventorySlotInfo |  |  |  | every slot of the bank | clan bank | observed | base |
 | NewClanBankaGold |  | i64 |  | gold | 0..=i64::MAX | the coins in it | clan bank | guessed | base |
 | bCanWithdraw |  | bool |  |  |  | whether the member may take out (leader and assistants) | clan bank | guessed | base |
 | bClanPremium |  | bool |  |  |  | whether the clan has Clan Premium | clan bank | guessed | base |
@@ -5168,14 +5184,14 @@ No parameters.
 - Reliable: true
 - Index: 94
 - Implemented in Node: false
-- Phase: 8
+- Phase: 6
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientTeleportBlockStatusRepParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md), although the 2026-12-12 session holds combat, a death, a town revive and five refused and seven accepted town returns; no trigger of the block is known (R3-08, G-P3-96). Taken back by the task whose capture shows the block set (a blocked area, a war zone). (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 6 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): taken back from phase 8 by Phase 6 (P9-152, 2026-12-25) with the RE docs/phase-9/re-p9-152-teleport-block.md: bStatus is written to m\_bBlockTeleportSkillsUsage, the flag IsBlockedTeleportUsage reads and the client's end of buff kind 218 (TP Block) clears; Phase 6 sends it at the landing (true) and the end (false) of TP Block on a player (guessed: no call in the 15 sessions, the official session 2026-12-12 with combat, a death and refused town returns, D6A or D6B). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.Client\_TeleportBlockStatusRep in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bStatus |  | bool |  |  |  | whether teleporting is blocked for the player now (in combat or a blocked area; the client's IsBlockedTeleportUsage reads it) | server: the teleport block state (combat) | guessed | base |
+| bStatus |  | bool |  |  |  | whether the player's teleport skills are blocked now (m\_bBlockTeleportSkillsUsage, which the client's IsBlockedTeleportUsage reads) | server: whether TP Block (buff kind 218) holds the player | guessed | base |
 
 ## ModularPlayerCharacter\_C.Client\_UpdateAcceptedListTarget
 
@@ -5185,14 +5201,14 @@ No parameters.
 - Index: 186
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ClientUpdateAcceptedListTargetParams`
 - Source: class-net-field-tables.json: MMOPlayerCharacter\_C.Client\_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter\_C.Client\_UpdateAcceptedListTarget in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PlayerName |  | fstring |  |  |  |  |  | verified | base |
-| PlayerJob |  | unresolved:EnumProperty |  |  |  |  |  | guessed | base |
+| PlayerJob |  | enum:EPlayerClass | 8 |  |  | class of the player |  | guessed | base |
 | PlayerLvl |  | u8 |  |  |  |  |  | guessed | base |
 | PlayerID |  | i32 |  |  |  |  |  | verified | base |
 | IsRemoved? |  | bool |  |  |  |  |  | verified | base |
@@ -5211,7 +5227,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bonuses |  | struct:ClanBuffBonuses |  |  |  |  |  | verified | base |
+| Bonuses |  | struct:ClanBuffBonuses |  |  |  | what the player's clan gives it now: the bonuses of its buildings and of its Clan Premium, and the times the client compares |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_UpdatePunishment
 
@@ -5220,15 +5236,15 @@ No parameters.
 - Reliable: true
 - Index: 96
 - Implemented in Node: false
-- Phase: 8
+- Phase: 6
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientUpdatePunishmentParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_UpdatePunishment, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.Client\_UpdatePunishment in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  |  |  | verified | base |
-| PunishmentDetails |  | struct:PunishmentDetails |  |  |  |  |  | verified | base |
+| PunishmentType |  | enum:EPunishmentTypes | 6 |  |  | what is forbidden; the client writes its own line for it |  | verified | base |
+| PunishmentDetails |  | struct:PunishmentDetails |  |  |  | the punishment; the line names its end |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Client\_UpdateSkillCooldownReduceOrAdd
 
@@ -5401,13 +5417,13 @@ No parameters.
 - Index: 265
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ClinetPazarItemRecvParams`
 - Source: class-net-field-tables.json: ModularPlayerCharacter\_C.ClinetPazarItemRecv, flags 0xD4000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter\_C.ClinetPazarItemRecv in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| PazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods of the own stall |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetPazarSatinAlNativeFailed
 
@@ -5440,7 +5456,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SatinaAlinanItem |  | struct:InventorySlotInfo |  |  |  | the bought item as an InventorySlotInfo (reply to c2s ServerPazarSatinAlNative); rpc-interaction-handlers.js onServerPazarSatinAlNative | arg:SatinaAlinanItem | verified | base |
-| slot |  | i32 |  |  |  | buyer inventory slot the bought item landed in (store writeback) | arg:slot | verified | base |
+| slot |  | i32 |  |  |  | the place of the line in the list the client looks at (TargetPazarItemler): the client takes Adet pieces off it | arg:slot | verified | base |
 | Adet |  | i32 |  |  |  | quantity bought, echoed from the request | arg:Adet | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetPlayerClanDoneteNP
@@ -5457,9 +5473,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Donete |  | bool |  |  |  |  |  | verified | base |
-| NewLoyaltyTotal |  | i32 |  |  |  |  |  | verified | base |
-| ValueDoneteNP |  | i32 |  |  |  |  |  | verified | base |
+| Donete |  | bool |  |  |  | whether the battle points were given |  | verified | base |
+| NewLoyaltyTotal |  | i32 |  |  |  | battle points the giver has afterwards |  | verified | base |
+| ValueDoneteNP |  | i32 |  |  |  | battle points of the gift |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetRecvSkillOpen
 
@@ -5867,7 +5883,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetPazarPlayer |  | object |  |  |  |  |  | verified | base |
+| TargetPazarPlayer |  | object |  |  |  | the actor of the hired merchant |  | verified | base |
 
 ## ModularPlayerCharacter\_C.GetPazarPlayerServer
 
@@ -5883,7 +5899,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetPazarPlayer |  | object |  |  |  |  |  | verified | base |
+| TargetPazarPlayer |  | object |  |  |  | the pawn of the owner of the stall |  | verified | base |
 
 ## ModularPlayerCharacter\_C.GetServerQuest
 
@@ -6132,14 +6148,14 @@ No parameters.
 - Index: 279
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::MultiCastAhPazarParams`
 - Source: class-net-field-tables.json: ModularPlayerCharacter\_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable\|NetMulticast (status `verified`)
 - Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter\_C.MultiCastAHPazar in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IsClose |  | bool |  |  |  |  |  | verified | base |
-| PazarType |  | unresolved:EnumProperty |  |  |  |  |  | guessed | base |
+| PazarType |  | enum:EPazarOpType | 3 |  |  | the kind of listing that changed |  | guessed | base |
 
 ## ModularPlayerCharacter\_C.MultiCastHideArmor
 
@@ -6199,13 +6215,13 @@ No parameters.
 - Index: 283
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::MultiCastPazarPreviewParams`
 - Source: class-net-field-tables.json: ModularPlayerCharacter\_C.MultiCastPazarPreview, flags 0xC4040C0, net NetReliable\|NetMulticast (status `verified`)
 - Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter\_C.MultiCastPazarPreview in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewPazarPreview |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| NewPazarPreview |  | array:struct:PazarPreview |  |  |  | the goods shown above the stall |  | verified | base |
 
 ## ModularPlayerCharacter\_C.MultiCastWeponDisable
 
@@ -6379,7 +6395,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Name |  | ftext\_empty |  |  |  | the box's title text (an FText); the server sends the empty text only | none: always the empty text, never sent (send bit 0) | observed | base |
+| Name |  | ftext\_source |  |  |  | the box's title text (an FText); the server sends the empty text only | none: always the empty text, never sent (send bit 0) | observed | base |
 | ItemsArray |  | array:struct:InventorySlotInfo |  |  |  | the box's contents, one element per entry the player may take | the box's item list | observed | base |
 | Location |  | vector |  | uu | any finite f64 per component | the box's location | the box actor's location | verified | base |
 | IsSpecial |  | bool |  |  |  | whether the box is a special box | the box's kind | verified | base |
@@ -6417,9 +6433,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ItemId |  | i32 |  |  |  |  |  | verified | base |
-| Count |  | i32 |  |  |  |  |  | verified | base |
-| CekenKisi |  | fstring |  |  |  |  |  | verified | base |
+| ItemId |  | i32 |  |  |  | the item that was sold |  | verified | base |
+| Count |  | i32 |  |  |  | pieces |  | verified | base |
+| CekenKisi |  | fstring |  |  |  | the name of the buyer |  | verified | base |
 
 ## ModularPlayerCharacter\_C.PazarItemlerBitti
 
@@ -6477,8 +6493,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BakanKisi |  | fstring |  |  |  |  |  | verified | base |
-| IsBakiyor |  | bool |  |  |  |  |  | verified | base |
+| BakanKisi |  | fstring |  |  |  | the name of the player who looks at the own stall |  | verified | base |
+| IsBakiyor |  | bool |  |  |  | looks, or no longer |  | verified | base |
 
 ## ModularPlayerCharacter\_C.PazatKurmaInvYenileme
 
@@ -6488,13 +6504,13 @@ No parameters.
 - Index: 295
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::PazatKurmaInvYenilemeParams`
 - Source: class-net-field-tables.json: ModularPlayerCharacter\_C.PazatKurmaInvYenileme, flags 0xD4000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter\_C.PazatKurmaInvYenileme in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewInv |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| NewInv |  | array:struct:InventorySlotInfo |  |  |  | the whole inventory after the stall changed |  | verified | base |
 
 ## ModularPlayerCharacter\_C.PlayerMultiSetRotation
 
@@ -7085,13 +7101,13 @@ No parameters.
 - Index: 148
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ServerBuyPazarKurNativeParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerBuyPazarKurNative, flags 0x220CC0, net NetReliable\|NetServer (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerBuyPazarKurNative in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods the stall buys and their prices |  | guessed | base |
 
 ## ModularPlayerCharacter\_C.ServerChangeItem
 
@@ -7159,7 +7175,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CheckForAutoRemove |  | bool |  |  |  |  |  | verified | base |
+| CheckForAutoRemove |  | bool |  |  |  | orders whose time is over are ended first |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ServerGetDungoenRemainingEntrance
 
@@ -7191,11 +7207,11 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NPC |  | object |  |  |  |  |  | verified | base |
-| itemslot |  | i32 |  |  |  |  |  | verified | base |
-| ItemId |  | i32 |  |  |  |  |  | verified | base |
-| Amount |  | i32 |  |  |  |  |  | verified | base |
-| isActionHouse |  | bool |  |  |  |  |  | verified | base |
+| NPC |  | object |  |  |  | the NPC whose window it is |  | verified | base |
+| itemslot |  | i32 |  |  |  | IvnItem.SlotNumber of the entry in the list last sent |  | verified | base |
+| ItemId |  | i32 |  |  |  | IvnItem.ItemNum of the entry |  | verified | base |
+| Amount |  | i32 |  |  |  | IvnItem.Amount of the entry |  | verified | base |
+| isActionHouse |  | bool |  |  |  | taken out of the marketplace window, not of the NPC one |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ServerGetPazarItem
 
@@ -7481,14 +7497,14 @@ No parameters.
 - Index: 154
 - Implemented in Node: true
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ServerPazarKurNativeParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerPazarKurNative, flags 0x80220CC0, net NetReliable\|NetServer\|NetValidate (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerPazarKurNative in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsOffline |  | bool |  |  |  |  |  | verified | base |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| IsOffline |  | bool |  |  |  | a hired merchant is asked for |  | verified | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods and prices of the stall |  | guessed | base |
 
 ## ModularPlayerCharacter\_C.ServerPazarKurNativeV2
 
@@ -7498,14 +7514,14 @@ No parameters.
 - Index: 155
 - Implemented in Node: true
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::ServerPazarKurNativeV2Params`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerPazarKurNativeV2, flags 0x80220CC0, net NetReliable\|NetServer\|NetValidate (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerPazarKurNativeV2 in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsOffline |  | bool |  |  |  |  |  | verified | base |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| IsOffline |  | bool |  |  |  | a hired merchant is asked for |  | verified | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods and prices of the stall |  | guessed | base |
 
 ## ModularPlayerCharacter\_C.ServerPazarSatinAlNative
 
@@ -7521,8 +7537,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| slot |  | i32 |  |  |  |  |  | verified | base |
-| Adet |  | i32 |  |  |  |  |  | verified | base |
+| slot |  | i32 |  |  |  | the place of the line in the list last sent |  | verified | base |
+| Adet |  | i32 |  |  |  | pieces |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ServerRegeneSkillIsOkey
 
@@ -7774,7 +7790,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation asked for | client | guessed | base |
+| TypeValue | Type | enum:EBankaServer | 2 |  |  | the operation asked for | client | verified | base |
 | BankSlotIndex |  | i32 |  | slot | type range | the bank slot | client | guessed | base |
 | TargetSlot |  | i32 |  | slot | type range | the other slot | client | guessed | base |
 | Amount |  | i32 |  | count | type range | how many pieces | client | guessed | base |
@@ -7806,7 +7822,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ClanAtanPlayerId |  | i32 |  |  |  |  |  | verified | base |
+| ClanAtanPlayerId |  | i32 |  |  |  | character id of who invited |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Server\_ClanInviteRejected
 
@@ -7822,7 +7838,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ClanAtanPlayerId |  | i32 |  |  |  |  |  | verified | base |
+| ClanAtanPlayerId |  | i32 |  |  |  | character id of who invited |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Server\_ClanMemberRemoved
 
@@ -7838,7 +7854,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| RemovedPlayerId |  | i32 |  |  |  |  |  | verified | base |
+| RemovedPlayerId |  | i32 |  |  |  | character id of the member that is removed |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Server\_ClientReviveReady
 
@@ -7898,7 +7914,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetId |  | i32 |  |  |  |  |  | verified | base |
+| TargetId |  | i32 |  |  |  | character id of the player who is invited |  | verified | base |
 
 ## ModularPlayerCharacter\_C.Server\_JewelryUpgradeRequest
 
@@ -8094,14 +8110,14 @@ No parameters.
 - Index: 307
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::SetPazarPlayerClinetParams`
 - Source: class-net-field-tables.json: ModularPlayerCharacter\_C.SetPazarPlayerClinet, flags 0xD4000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter\_C.SetPazarPlayerClinet in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| IsOfflinePazar |  | bool |  |  |  |  |  | verified | base |
+| TargetPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods of the stall |  | verified | base |
+| IsOfflinePazar |  | bool |  |  |  | the goods of a hired merchant, not of a stall its owner stands behind |  | verified | base |
 
 ## ModularPlayerCharacter\_C.ShowAnvilFx
 
@@ -9243,13 +9259,13 @@ No parameters.
 - Index: 100
 - Implemented in Node: false
 - Phase: 8
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::npc_c::ClientNativeOfflineShopInventortyParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ClientNativeOfflineShopInventorty, flags 0x1020C40, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC\_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ClientNativeOfflineShopInventorty in the class net cache of NPC\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| InventoryList |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| InventoryList |  | array:struct:OfflineInventorySlot |  |  |  | the entries of the My Orders box |  | guessed | base |
 | OfflineZoneId |  | i32 |  |  |  |  |  | verified | base |
 
 ## NPC\_C.ClientReceiveAuctionMyOrders
@@ -9361,12 +9377,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::npc_c::ClientClanCapeSkinUpdateParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO\_Native\_Player.OnClanCapeSkinUpdate) goes with the clan. (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO\_Native\_Player.OnClanCapeSkinUpdate) goes with the clan. Phase 6 Task 13, not sent on purpose: an owner-only call of an NPC, which has no owning client; no NPC wears a clan's cape. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.Client\_ClanCapeSkinUpdate in the class net cache of NPC\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nCapeSkinID |  | u8 |  |  |  |  |  | guessed | base |
+| nCapeSkinID |  | u8 |  |  |  | the cape of the clan (content.clan\_cape), 0 without one |  | observed | base |
 
 ## NPC\_C.Client\_ClanGradeUpdate
 
@@ -10421,13 +10437,13 @@ No parameters.
 - Index: 148
 - Implemented in Node: false
 - Phase: 8
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::npc_c::ServerBuyPazarKurNativeParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerBuyPazarKurNative, flags 0x220CC0, net NetReliable\|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC\_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerBuyPazarKurNative in the class net cache of NPC\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods the stall buys and their prices |  | guessed | base |
 
 ## NPC\_C.ServerChangeItem
 
@@ -10685,14 +10701,14 @@ No parameters.
 - Index: 154
 - Implemented in Node: false
 - Phase: 8
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::npc_c::ServerPazarKurNativeParams`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerPazarKurNative, flags 0x80220CC0, net NetReliable\|NetServer\|NetValidate Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC\_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerPazarKurNative in the class net cache of NPC\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IsOffline |  | bool |  |  |  |  |  | verified | base |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods and prices of the stall |  | guessed | base |
 
 ## NPC\_C.ServerPazarKurNativeV2
 
@@ -10702,14 +10718,14 @@ No parameters.
 - Index: 155
 - Implemented in Node: false
 - Phase: 8
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::npc_c::ServerPazarKurNativeV2Params`
 - Source: class-net-field-tables.json: MMO\_Native\_Player.ServerPazarKurNativeV2, flags 0x80220CC0, net NetReliable\|NetServer\|NetValidate Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC\_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.ServerPazarKurNativeV2 in the class net cache of NPC\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IsOffline |  | bool |  |  |  |  |  | verified | base |
-| newPazarItemler |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| newPazarItemler |  | array:struct:PazarSlotInfo |  |  |  | the goods and prices of the stall |  | guessed | base |
 
 ## NPC\_C.ServerPazarSatinAlNative
 
@@ -11291,7 +11307,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewClanName |  | fstring |  |  |  |  |  | verified | base |
+| NewClanName |  | fstring |  |  |  | the new name of the own clan |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_ClanNameChangeResult
 
@@ -11383,18 +11399,18 @@ No parameters.
 - Reliable: false
 - Index: 176
 - Implemented in Node: false
-- Phase: 8
+- Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientCommandPmParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Client\_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Client\_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 5: the answer to Server\_isOnline, read from the Blueprints SocialSystemComponent (Server Command Pm) and ChatHUDLayout (NewPmWindow), docs/phase-6/re-friends.md. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.Client\_CommandPm in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ID |  | i32 |  |  |  |  |  | verified | base |
-| PlayerName |  | fstring |  |  |  |  |  | verified | base |
-| isNation |  | bool |  |  |  |  |  | verified | base |
-| Message |  | fstring |  |  |  |  |  | verified | base |
-| VerifyRank |  | i32 |  |  |  |  |  | verified | base |
+| ID |  | i32 |  |  |  | character id of the other player; not above -1: the client writes that it is not online |  | verified | base |
+| PlayerName |  | fstring |  |  |  | name of the other player, the title of the whisper window |  | verified | base |
+| isNation |  | bool |  |  |  | flag of the whisper window beside isMyParty, isMyFriend and isMyClan: the other player is of the own nation; the official body always sends false |  | verified | base |
+| Message |  | fstring |  |  |  | the text the player typed after the name, put into the window |  | verified | base |
+| VerifyRank |  | i32 |  |  |  | verification rank badge of the other player in the window; the official body always sends 0 |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_CommandUnBan
 
@@ -11579,12 +11595,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendAddRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequest, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequest, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_FriendAddRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the player who asks |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_FriendAddRequestCall
 
@@ -11595,12 +11611,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendAddRequestCallParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequestCall, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendAddRequestCall, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_FriendAddRequestCall in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the player who asks |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_FriendRequestSendStatus
 
@@ -11611,13 +11627,13 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientFriendRequestSendStatusParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_FriendRequestSendStatus in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
-| bStatus |  | bool |  |  |  |  |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the player who is asked |  | verified | base |
+| bStatus |  | bool |  |  |  | whether the request reached the player |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_GMAddAttackDamageEvent
 
@@ -11779,13 +11795,13 @@ No parameters.
 - Index: 30
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::social_system_component_c::ClientGetServerListParams`
 - Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_GetServerList, flags 0x1020CC0, net NetReliable\|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_GetServerList in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| serverList |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| serverList |  | array:struct:ServerListInfo |  |  |  | the servers the player can go to |  | guessed | base |
 
 ## SocialSystemComponent\_C.Client\_GetServerTime
 
@@ -12156,17 +12172,17 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientSeekPartyCanYouAddMeRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 8. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PlayerID |  | i32 |  |  |  |  |  | verified | base |
-| PlayerName |  | fstring |  |  |  |  |  | verified | base |
-| PlayerClanName |  | fstring |  |  |  |  |  | verified | base |
-| PlayerLevel |  | i32 |  |  |  |  |  | verified | base |
-| PlayerClass |  | enum:EPlayerClass | 8 |  |  |  |  | verified | base |
-| PlayerNation |  | enum:Nation | 3 |  |  |  |  | verified | base |
+| PlayerID |  | i32 |  |  |  | character id of the player who wants to join |  | verified | base |
+| PlayerName |  | fstring |  |  |  | its name |  | verified | base |
+| PlayerClanName |  | fstring |  |  |  | name of its clan, empty without one |  | verified | base |
+| PlayerLevel |  | i32 |  |  |  | its level |  | verified | base |
+| PlayerClass |  | enum:EPlayerClass | 8 |  |  | its class |  | verified | base |
+| PlayerNation |  | enum:Nation | 3 |  |  | its nation |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_SetLuckyDrawDetails
 
@@ -12231,7 +12247,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewNotice |  | fstring |  |  |  |  |  | verified | base |
+| NewNotice |  | fstring |  |  |  | the notice of the day of the own clan |  | verified | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateClanNoticeError
 
@@ -12273,13 +12289,13 @@ No parameters.
 - Index: 56
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateFriendList, flags 0x5020CC0, net NetReliable\|NetClient (status `verified`)
+- Codec: `ro_protocol::rpcs::social_system_component_c::ClientUpdateFriendListParams`
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_UpdateFriendList, flags 0x5020CC0, net NetReliable\|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_UpdateFriendList in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| friendArray |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| friendArray |  | array:struct:FriendInfo |  |  |  | the friend list |  | guessed | base |
 
 ## SocialSystemComponent\_C.Client\_UpdateMagicTrigger
 
@@ -12530,16 +12546,16 @@ No parameters.
 - Index: 184
 - Implemented in Node: false
 - Phase: 6
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::social_system_component_c::ClinetGetGuildMemberInfoParams`
 - Source: class-net-field-tables.json: SocialSystemComponent\_C.ClinetGetGuildMemberInfo, flags 0xD4000C0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.ClinetGetGuildMemberInfo in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GuildMembers |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
-| Points |  | i32 |  |  |  |  |  | verified | base |
-| ClanPointFund |  | i32 |  |  |  |  |  | verified | base |
-| GuildInfoFlag | Flag | u8 |  |  |  |  |  | guessed | base |
+| GuildMembers |  | array:struct:ClanMembersStructClinetInfo |  |  |  | the members of the clan |  | guessed | base |
+| Points |  | i32 |  |  |  | the clan's points (ClansDataStruct.Points, int32 at 0x3C) |  | verified | base |
+| ClanPointFund |  | i32 |  |  |  | the clan's point fund, a pool apart from Points (ClansDataStruct.ClanPointFund, int32 at 0x40) |  | verified | base |
+| GuildInfoFlag | Flag | u8 |  |  |  | the clan's grade, EClanTypeFlag: None 0, Training 1, Promoted 2, Accredited5..1 3..7, Royal5..1 8..12 (ClansInfoStruct.Flag) |  | verified | base |
 
 ## SocialSystemComponent\_C.ClinetGetPlayerRank
 
@@ -12747,9 +12763,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetUserName |  | fstring |  |  |  |  |  | verified | base |
-| LogTitle |  | fstring |  |  |  |  |  | verified | base |
-| LogBody |  | fstring |  |  |  |  |  | verified | base |
+| TargetUserName |  | fstring |  |  |  | the name of the reported player |  | guessed | base |
+| LogTitle |  | fstring |  |  |  | the title of the report |  | guessed | base |
+| LogBody |  | fstring |  |  |  | the reported lines |  | guessed | base |
 
 ## SocialSystemComponent\_C.ServerGetGuildMemberInfo
 
@@ -12932,7 +12948,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewClanName |  | fstring |  |  |  |  |  | verified | base |
+| NewClanName |  | fstring |  |  |  | the name the leader wants |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_ClearMyInventoryRequest
 
@@ -13126,12 +13142,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerFriendAddRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_FriendAddRequest, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_FriendAddRequest, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_FriendAddRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the player who is asked |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GetDailySignInRewardData
 
@@ -13218,7 +13234,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerGetServerListParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GetServerList, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_GetServerList, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 18: no Blueprint of the client calls it, and none shows its answer Client\_GetServerList; the gate asks over the clan socket (teleport-event, docs/phase-6/re-clan.md). The server refuses it as a violation. Owning phase 6 (K121 U-1, K121 U-6; Phase 2 Task 35, docs/phase-2/row-triage.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_GetServerList in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 No parameters.
@@ -13723,12 +13739,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerInsertFriendVerificationParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_InsertFriendVerification, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_InsertFriendVerification, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_InsertFriendVerification in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the player who asked |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_JoinChannelID
 
@@ -13744,8 +13760,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ChannelType |  | u8 |  |  |  |  |  | guessed | base |
-| ChannelId |  | i32 |  |  |  |  |  | verified | base |
+| ChannelType |  | enum:MMO\_EChannelTypes | 3 |  |  | the kind of the chat channel: 0 General, 1 Trade; the server body joins these two and does nothing for another (docs/phase-4/re-blueprint-server-bodies.md) |  | verified | base |
+| ChannelId |  | i32 |  |  |  | the global chat channel to join (ChatChannelInfoDT.ID) |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_LuckyDrawCleanSession
 
@@ -13913,12 +13929,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerRefreshFriendListRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_RefreshFriendListRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| isLoadDatabase |  | bool |  |  |  |  |  | verified | base |
+| isLoadDatabase |  | bool |  |  |  | whether the list is to be read from the database again |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_RefreshSeekingPartyByFilter
 
@@ -13929,7 +13945,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerRefreshSeekingPartyByFilterParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable\|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.Server\_RefreshSeekingPartyByFilter in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -13980,13 +13996,13 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerRemoveFriendParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_RemoveFriend, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_RemoveFriend, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_RemoveFriend in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PlayerID |  | i32 |  |  |  |  |  | verified | base |
-| TargetName |  | fstring |  |  |  |  |  | verified | base |
+| PlayerID |  | i32 |  |  |  | character id of the friend |  | verified | base |
+| TargetName |  | fstring |  |  |  | name of the friend |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_RemoveSeekingParty
 
@@ -13997,7 +14013,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerRemoveSeekingPartyParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_RemoveSeekingParty, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_RemoveSeekingParty, flags 0xC2000C0, net NetReliable\|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.Server\_RemoveSeekingParty in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 No parameters.
@@ -14059,12 +14075,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerSeekPartyCanYouAddMeRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable\|NetServer Phase 6 Task 8: the request button of the party board. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PartyLeaderID |  | i32 |  |  |  |  |  | verified | base |
+| PartyLeaderID |  | i32 |  |  |  | character id of the leader whose entry the player answers |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_SetItemDataOnServer
 
@@ -14127,12 +14143,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerSetStatusParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SetStatus, flags 0xC2000C0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_SetStatus, flags 0xC2000C0, net NetReliable\|NetServer Phase 6 Task 14: the chat command Away sends the opposite of the replicated IsAway. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.Server\_SetStatus in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IsAway |  | bool |  |  |  |  |  | verified | base |
+| IsAway |  | bool |  |  |  | whether the player shows itself as away |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_SocialCommand\_GetMapCount
 
@@ -14230,7 +14246,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewNotice |  | fstring |  |  |  |  |  | verified | base |
+| NewNotice |  | fstring |  |  |  | the notice the leader wrote |  | verified | base |
 
 ## SocialSystemComponent\_C.Server\_UpdateForceAttackDamageGMEvent
 
@@ -14492,14 +14508,14 @@ No parameters.
 - Implemented in Node: false
 - Phase: 6
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerIsOnlineParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.Server\_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 14: the chat command that opens a whisper window sends it, not the friend list; answered by Client\_CommandPm (docs/phase-6/re-friends.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.Server\_isOnline in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Name |  | fstring |  |  |  |  |  | verified | base |
-| Message |  | fstring |  |  |  |  |  | verified | base |
-| PlayerID |  | i32 |  |  |  |  |  | verified | base |
+| Name |  | fstring |  |  |  | name of the player to whisper to |  | verified | base |
+| Message |  | fstring |  |  |  | the text typed after the name |  | verified | base |
+| PlayerID |  | i32 |  |  |  | character id of that player |  | verified | base |
 
 ## SocialSystemComponent\_C.SetTargetAttackRateDeffence
 

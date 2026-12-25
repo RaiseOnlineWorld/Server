@@ -376,6 +376,14 @@ status = "guessed"
 basis = "new (K242 (4), game migration 0092): the resurrection point the character chose, by content.map_start_point.gate_name; Escape goes there, to the town without one"
 note = "NULL = none chosen; nothing writes it until the request that sets it is known; never empty (character_resurrection_gate_name_check)"
 
+[[column]]
+target = "action_points_reset_day"
+ty = "date"
+nullable = true
+status = "guessed"
+basis = "new (K231, game migration 0235, Phase 6 Task 3): the game day the stored action points belong to; the monthly reset compares it"
+note = "NULL = never written with a day: the first write of the points sets it and takes nothing"
+
 [[reference]]
 from = "awake_level"
 to = "content.awake_level(awake_level)"

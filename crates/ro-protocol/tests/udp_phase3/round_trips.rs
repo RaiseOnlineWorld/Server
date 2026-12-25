@@ -41,7 +41,7 @@ fn every_phase_three_rpc_parameter_block_round_trips() {
 // covers: rpc:SocialSystemComponent_C.Server_GmGiveRewardEx rpc:SocialSystemComponent_C.Server_UpdateForceAttackDamageGMEvent
 // covers: rpc:SocialSystemComponent_C.SetTargetAttackRateDeffence rpc:SocialSystemComponent_C.SetTargetResistances
 // covers: rpc:CharacterHelperComponent_C.TownForce rpc:ModularPlayerCharacter_C.MoveItemFailed
-// covers: rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep rpc:ModularPlayerCharacter_C.ClinetDeatNotice
+// covers: rpc:ModularPlayerCharacter_C.ClinetDeatNotice
 // covers: rpc:MMOPlayerController_C.ServerPlayerAnFx rpc:ModularPlayerCharacter_C.ClientGetTargetPlayer
 // covers: rpc:ModularPlayerCharacter_C.Multi_PlayMontage rpc:ModularPlayerCharacter_C.multiCastRunMontage
 // covers: rpc:ModularPlayerCharacter_C.serverRunMontage rpc:SocialSystemComponent_C.Client_GetTargetAttackRateDeffence
@@ -74,8 +74,9 @@ fn the_rpcs_moved_to_phase_eight_keep_their_codec() {
     }
     // Vacuum guard: the nine rows of Task 24, the four of Task 26, the three of Task 27, the six
     // of Task 32 and the fourteen of the final review (K171 (5)), less `AIFlyAtack` (Phase 4 Task 38c), `TyLooatMagic` (Phase 4
-    // Task 31 took it back to phase 4) and `Client_ExchangeItemRunResult` (the play-test fix of 2026-12-23 took it back).
-    assert_eq!(checked, 33);
+    // Task 31 took it back to phase 4), `Client_ExchangeItemRunResult` (the play-test fix of 2026-12-23 took it back)
+    // and `Client_TeleportBlockStatusRep` (Phase 6 took it back with `TP Block`, P9-152).
+    assert_eq!(checked, 32);
 }
 
 /// The bag rows the final review moved to their owning phase 4 keep their codec (K171 (5),

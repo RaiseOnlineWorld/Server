@@ -64,6 +64,11 @@ impl IdentityWrites {
             .any(|subject| subject.touches(account, character))
     }
 
+    /// The load of `admission` that runs now may have read rows another change replaced.
+    pub(super) fn mark_stale(&mut self, account: AccountId, admission: AdmissionId) {
+        self.stale.insert((account, admission));
+    }
+
     /// Whether the answer of `account`'s load for `admission` is stale; it is forgotten either way.
     pub(super) fn take_stale(&mut self, account: AccountId, admission: AdmissionId) -> bool {
         self.stale.remove(&(account, admission))
@@ -127,6 +132,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 let now = self.clock.now();
                 self.party_nation_changed(character, now);
             }
+            self.announce_again(character);
         }
         let _ = reply.send(Ok(result));
         let subject = Subject::of(change);

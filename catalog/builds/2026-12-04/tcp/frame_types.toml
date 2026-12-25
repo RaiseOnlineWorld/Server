@@ -272,6 +272,18 @@ source = "Phase 5 Task 7: the two records of frame 22146 of the capture full-pro
 status = "observed"
 
 [[constant]]
+name = "TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "Phase 6 Task 10: no clan record was captured; the kind of its sibling 0x27/0x06 party_membership_set"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_SEEKING_SET"
+value = { str = "plain" }
+source = "Phase 6 Task 8: not read from the three captured records of proxy-26000 yet; plain like 0x27/0x06, the other mark of a party beside a player's actor; the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
 name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
 value = { str = "cipher" }
 source = "Phase 4 Task 33: the frame kind of all four captured s2c 0x83 records (`frame_kind` in tests/golden/2026-12-04/phase3/official/player-helper.jsonl)"
@@ -294,4 +306,22 @@ status = "guessed"
 name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
 value = { str = "cipher" }
 source = "never captured (Phase 5 Task 3): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"
+value = { str = "plain" }
+source = "Phase 6 Task 14: no record of opcode 0x84 was captured; plain like the other state record of an actor its observers hear, 0x09 actor_state_delta; the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL"
+value = { str = "plain" }
+source = "Phase 6 Task 7: one frame in proxy-26000, its kind not read; plain like the observed records of the same opcode, 0x08/0x00, 0x08/0x01 and 0x08/0x03; the client accepts either kind for any opcode (0x1456C6920)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
+value = { str = "plain" }
+source = "Phase 6 Task 7: never captured; plain like 0x27/0x06 party_membership_set, the observed party record of the same opcode; the client accepts either kind for any opcode (0x1456C6920)"
 status = "guessed"

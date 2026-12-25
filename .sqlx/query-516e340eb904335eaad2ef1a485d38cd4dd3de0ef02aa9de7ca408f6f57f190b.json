@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT clan_log_id, character_id, event_kind, currency_kind, item_id, delta,\n                  balance_after,\n                  (extract(epoch FROM happened_at) * 1000000)::bigint AS \"happened_us!\"\n           FROM game.clan_log\n           WHERE clan_id = $1 AND ($2::int8 IS NULL OR clan_log_id < $2)\n           ORDER BY clan_log_id DESC LIMIT GREATEST($3::int8, 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_log_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "clan_log_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "event_kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "event_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "currency_kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "currency_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "delta",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "delta"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "balance_after",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_log",
+            "name": "balance_after"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "happened_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "516e340eb904335eaad2ef1a485d38cd4dd3de0ef02aa9de7ca408f6f57f190b"
+}

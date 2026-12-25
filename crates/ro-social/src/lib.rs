@@ -1,5 +1,5 @@
-//! Side services (K22): minimal Socket.IO stubs so the client connects to chat, auction, clan,
-//! subevent and game events without an error. Real chat, clan and auction behaviour is Phase 2/6.
+//! Side services (K22): minimal Socket.IO stubs so the client connects to subevent and game
+//! events without an error, and the real chat (Phase 2), clan and auction (Phase 6).
 //!
 //! Every listener speaks HTTP/1.1 with the Socket.IO WebSocket transport (socketioxide, the Phase 0
 //! spike decision). Chat, auction, clan and subevent run over TLS (K31, rustls); game events is
@@ -13,6 +13,7 @@ mod actor;
 mod auction;
 mod chat;
 mod clan;
+mod companions;
 mod config;
 mod game_events;
 mod listener;
@@ -33,10 +34,25 @@ use tokio::sync::watch;
 use tokio_rustls::TlsAcceptor;
 
 pub use actor::{ActorDirectory, ClanCharacter, NoActors, SessionKey};
-pub use chat::binding::{ChatDirectory, ChatHandshake, ChatIdentity, NoChatDirectory};
+pub use auction::{MarketGood, MarketList, MarketSeller, MarketService, MarketSlot};
+pub use chat::binding::{
+    ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatScope, NoChatDirectory,
+};
+pub use chat::identity::IdentityKey;
 pub use chat::limit::ChatLimits;
+pub use chat::mute::{Mute, MuteSink, MutedLines};
 pub use chat::notice::{NoticeScope, NoticeSink, POSITION_OTHER, POSITION_TOP, ServerNotice};
 pub use chat::presence::{Presence, PresenceSink, PresenceUpdate};
+pub use clan::ClanSockets;
+pub use clan::service::{
+    ApplicationView, Asked, BuildingBonus, BuildingEffect, BuildingView, CapePay, CapeShelf,
+    CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood, ClanMemberView, ClanMoney, ClanRole,
+    ClanSearch, ClanService, ClanTerms, ClanView, ClanYard, Construction, Need,
+};
+pub use companions::{
+    BoardAnswer, BoardAsk, BoardDraft, BoardEntry, BoardFilter, CompanionDesk, CompanionSockets,
+    FriendEntry, FriendsAnswer, FriendsAsk,
+};
 pub use config::{DEVELOPMENT_MAX_CONNECTIONS, SocialConfig};
 pub use tls::{TlsConfig, TlsError};
 pub use violation::{SocialViolation, VIOLATIONS_TOTAL};
@@ -114,6 +130,10 @@ pub struct SocialServer {
     ios: Vec<SocketIo>,
     presence: PresenceSink,
     notices: NoticeSink,
+    mutes: MuteSink,
+    companions: CompanionSockets,
+    clans: ClanSockets,
+    market: MarketSlot,
 }
 
 impl std::fmt::Debug for SocialServer {
@@ -156,6 +176,7 @@ impl SocialServer {
             None
         };
 
+        let market = MarketSlot::default();
         let (chat_layer, chat_io) = sio::socket_io();
         let links = chat::attach(
             &chat_io,
@@ -163,9 +184,17 @@ impl SocialServer {
                 directory: chat,
                 limits: cfg.chat_limits,
                 wire: wire.clone(),
+                auction: auction::AuctionState {
+                    market: market.clone(),
+                    directory: Arc::clone(&directory),
+                },
             },
         );
         let (clan_layer, clan_io) = sio::socket_io();
+        let clan_slot = clan::ClanSlot::default();
+        let clans = ClanSockets::new(clan_io.clone(), clan_slot.clone());
+        let desk = companions::DeskSlot::default();
+        let companions = CompanionSockets::new(clan_io.clone(), desk.clone());
         clan::attach(
             &clan_io,
             Arc::new(clan::ClanState {
@@ -173,6 +202,9 @@ impl SocialServer {
                 directory,
                 wire: wire.clone(),
                 chat: links.clan,
+                companions: desk,
+                clans: clan_slot,
+                market: market.clone(),
             }),
         );
         let (subevent_layer, subevent_io) = sio::socket_io();
@@ -219,6 +251,10 @@ impl SocialServer {
             ios: vec![chat_io, clan_io, subevent_io, events_io],
             presence: links.presence,
             notices: links.notices,
+            mutes: links.mutes,
+            companions,
+            clans,
+            market,
         };
         for (kind, service, addrs, app, with_tls) in services {
             for &addr in addrs {
@@ -251,6 +287,27 @@ impl SocialServer {
     /// Where the GM notices for the clan sockets go: the clan-socket `notice-message` banner.
     pub fn notices(&self) -> NoticeSink {
         self.notices.clone()
+    }
+
+    /// Where the mutes of the players go: the chat task drops the lines of a muted player.
+    pub fn mutes(&self) -> MuteSink {
+        self.mutes.clone()
+    }
+
+    /// The clan sockets as the friends reach them (Phase 6 Task 14), and the place where the server puts
+    /// who answers for the friends and the party board ([`CompanionSockets::open`]).
+    pub fn companions(&self) -> CompanionSockets {
+        self.companions.clone()
+    }
+
+    /// The clan sockets for the clans' owner, and the place of the clan service.
+    pub fn clans(&self) -> ClanSockets {
+        self.clans.clone()
+    }
+
+    /// The place of the market, whose lists the auction sockets show (Phase 6 Task 17).
+    pub fn market(&self) -> MarketSlot {
+        self.market.clone()
     }
 
     /// The bound addresses of `service`, in configuration order.

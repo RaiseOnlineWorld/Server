@@ -35,6 +35,33 @@ impl From<Beam2SourceTargetTangentMethod> for u8 {
         }
     }
 }
+/// `ClanBuildingEffect`. Source: docs/data/tables/clan_building_type.md, content.clan_building_effect.effect_kind: the two effects of the Main Hall. Every other effect is a value of the client's EExternalBonusTypes, which the official clan socket sends as `type` (recorded: building 10, Altar of Courage, type 2 StrStat; building 13, Warehouse, type 47 ClanBuildingItemSlot); the Main Hall's entry has `member` and `grade` instead of a type (guessed).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u16)]
+pub enum ClanBuildingEffect {
+    /// `ClanBuildingEffect::MemberPlaces`
+    MemberPlaces = 1000,
+    /// `ClanBuildingEffect::ClanGrade`
+    ClanGrade = 1001,
+}
+impl TryFrom<u16> for ClanBuildingEffect {
+    type Error = u16;
+    fn try_from(value: u16) -> Result<Self, u16> {
+        match value {
+            1000 => Ok(Self::MemberPlaces),
+            1001 => Ok(Self::ClanGrade),
+            other => Err(other),
+        }
+    }
+}
+impl From<ClanBuildingEffect> for u16 {
+    fn from(value: ClanBuildingEffect) -> Self {
+        match value {
+            ClanBuildingEffect::MemberPlaces => 1000,
+            ClanBuildingEffect::ClanGrade => 1001,
+        }
+    }
+}
 /// `EAnimCurveType`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

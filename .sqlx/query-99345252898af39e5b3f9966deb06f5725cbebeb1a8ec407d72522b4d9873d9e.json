@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan_building SET bonus_uses = 0\n                 WHERE clan_id = $1 AND building_id = $2 AND bonus_uses = $3 AND bonus_uses > 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99345252898af39e5b3f9966deb06f5725cbebeb1a8ec407d72522b4d9873d9e"
+}

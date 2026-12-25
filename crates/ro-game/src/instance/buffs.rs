@@ -28,10 +28,16 @@
 //!   them like the running buffs (review m-A).
 //! - **Observers** that start to see a buffed unit get its entries' s2c 0x23 with the time left
 //!   ([`BuffObservers`]).
+//! - **`TP Block`** (kind 218) on a player: its landing pushes `Client_TeleportBlockStatusRep(true)` on the
+//!   player's pawn and its end `(false)` (`Instance::push_teleport_block`, P9-152). The client's buff path
+//!   clears the same flag (`m_bBlockTeleportSkillsUsage`) at the kind's end; the RPC is the server's direct
+//!   write of it (RE `docs/phase-9/re-p9-152-teleport-block.md`). That the official server sends it with the
+//!   buff is `guessed`: no capture holds a call.
 
 use std::time::Instant;
 
 use ro_content::{MagicEffect, MagicId};
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 
 use super::Instance;
 use super::visibility::AppearSink;
@@ -39,6 +45,7 @@ use crate::buff::plan::{self, Source, Victim};
 use crate::buff::speed::FreezeClamp;
 use crate::buff::{Buff, BuffChange, BuffEnd, BuffType, records};
 use crate::effect::Effect;
+use crate::item::wire::ItemCall;
 use crate::magic::debuff::BLIND_IMMUNITY;
 use crate::unit::{PlayerId, UnitRef};
 
@@ -191,14 +198,41 @@ impl Instance {
         self.land_buff(to, buff, true);
     }
 
+    /// `buff` as it lands on `to` at `now`: a debuff of another caster on a holder of kind 236 keeps the
+    /// entry's percent of the time it has left ([`crate::buff::entry::debuff_time_percent`]; K318, guessed).
+    /// A replayed saved buff keeps its end (it was shortened when it landed).
+    fn shortened(&self, to: UnitRef, mut buff: Buff, now: Instant) -> Buff {
+        if !buff.debuff || buff.caster == to {
+            return buff;
+        }
+        let Some(percent) = self.unit(to).and_then(|unit| {
+            crate::buff::entry::debuff_time_percent(&unit.buffs, &self.session.content.magic)
+        }) else {
+            return buff;
+        };
+        let left = buff.ends_at.saturating_duration_since(now);
+        if let Some(ends_at) = crate::deadline::scaled(left, percent)
+            .and_then(|shorter| crate::deadline::deadline(now, shorter))
+        {
+            buff.ends_at = ends_at;
+        }
+        buff
+    }
+
     /// The landing of `buff` on `to` (module documentation); `heal`: a maximum-HP buff raises the
-    /// current HP by its amount (a cast; a replay of a saved buff does not, review I-3).
+    /// current HP by its amount and a debuff is shortened by kind 236 ([`Self::shortened`]) (a cast; a replay
+    /// of a saved buff does neither, review I-3).
     pub(super) fn land_buff(&mut self, to: UnitRef, buff: Buff, heal: bool) {
         let now = self.tick_at;
         if !self.alive(to) {
             tracing::debug!(?to, magic_id = buff.magic.0, "buff on a dead unit: nothing");
             return;
         }
+        let buff = if heal {
+            self.shortened(to, buff, now)
+        } else {
+            buff
+        };
         let clamp = FreezeClamp::of(&self.session.content.mechanics);
         let Some(u) = self.unit_mut(to) else {
             return;
@@ -258,6 +292,12 @@ impl Instance {
             self.apply_heal(buff.caster, to, raise, 0, buff.magic);
         }
         self.announce_buff(to, &buff, now);
+        if let UnitRef::Player(id) = to {
+            self.party_icon_on(id, buff.magic);
+            if buff.kind == BuffType::NO_TELEPORT && replaced.is_none() {
+                self.push_teleport_block(id, true);
+            }
+        }
         self.tell_process_speed(to, buff.kind);
         if buff.kind == BuffType::STUN {
             self.stun_landed(to, buff.magic);
@@ -340,6 +380,10 @@ impl Instance {
         if let Some(msg) = records::ended(ended.magic, kind) {
             self.queue_tcp(id, msg);
         }
+        if kind == BuffType::NO_TELEPORT {
+            self.push_teleport_block(id, false);
+        }
+        self.party_icon_off(id, ended.magic);
         if kind.is_speed()
             && let Some(placed) = self.players.get(id)
             && let Ok(character) = u32::try_from(placed.player.character.0)
@@ -348,6 +392,30 @@ impl Instance {
             self.tell_party_members(id, &cured);
             self.queue_tcp(id, cured);
         }
+    }
+
+    /// `Client_TeleportBlockStatusRep(blocked)` on the pawn of the player `id` (module documentation, P9-152).
+    fn push_teleport_block(&mut self, id: PlayerId, blocked: bool) {
+        let params = pawn::ClientTeleportBlockStatusRepParams { b_status: blocked };
+        self.queue_item_call(id, ItemCall::TeleportBlock(params));
+    }
+
+    /// The buff of `magic` ended on the player `id`: in a party, its icon leaves the party list of the
+    /// player and of the members here (s2c 0x08/0x04, Phase 6 Task 7; the members elsewhere are not told,
+    /// `guessed`).
+    fn party_icon_off(&mut self, id: PlayerId, magic: MagicId) {
+        let Some(character) = self.players.get(id).map(|placed| placed.player.character) else {
+            return;
+        };
+        if self.party_of(character).is_none() {
+            return;
+        }
+        let Ok(player_id) = u32::try_from(character.0) else {
+            return;
+        };
+        let removed = records::party_member_removed(player_id, magic);
+        self.tell_party_members(id, &removed);
+        self.queue_tcp(id, removed);
     }
 
     /// Apply phase: the player `id` mounts, and its run speed buff leaves the set for the ride with s2c
@@ -465,7 +533,7 @@ impl Instance {
                     u.health = u.health.min(u.max_health);
                 }
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => {}
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {}
         }
     }
 

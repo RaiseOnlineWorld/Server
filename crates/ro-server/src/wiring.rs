@@ -24,20 +24,22 @@ use rand::rngs::{StdRng, SysRng};
 use rand::{CryptoRng, SeedableRng};
 use ro_admin::{AdminError, AdminEvent, AdminHandle, CommandRegistry, LogTail, View, spawn_admin};
 use ro_content::{Content, ContentHandle};
+use ro_db::moderation::PgModeration;
 use ro_db::{
     CharacterRepo, CharacterRow, PasswordHasher, PgAccountRepo, PgCharacterRepo, PgItemRepo,
     PgPool, PgServerSettings, ServerSettingsRepo,
 };
 use ro_game::gm::GmContext;
 use ro_game::instance::{
-    InstanceDef, InstanceDeps, InstanceHandle, InstanceId, InstanceInput, ItemDeps, ObserversOf,
-    WorldNotifier, spawn_zone_instance,
+    InstanceDef, InstanceDeps, InstanceHandle, InstanceId, InstanceInput, ItemDeps, WorldNotifier,
+    spawn_zone_instance,
 };
 use ro_game::item::CsprngSerials;
 use ro_game::item::service::spawn_seal_desk;
+use ro_game::moderation::report::{PgReportStore, spawn_reports};
 use ro_game::movement::{MovementConfig, SpeedCheckConfig};
 use ro_game::nav::AlwaysWalkable;
-use ro_game::persist::{PersistHandle, spawn_writer};
+use ro_game::persist::{PersistHandle, spawn_writer_with};
 use ro_game::player::tcp_out::{ServerEvents, SocialPorts};
 use ro_game::server_zone::ServerZone;
 use ro_game::world::{
@@ -58,22 +60,23 @@ use ro_net_tcp::{CipherKey, TcpConn};
 use ro_protocol::facts;
 use ro_protocol::socketio::Service;
 use ro_protocol::wire_dump::WireDump;
-use ro_social::{
-    ActorDirectory, ChatDirectory, ChatHandshake, ChatIdentity, ClanCharacter, PresenceSink,
-    SocialError, SocialServer,
-};
+use ro_social::{ActorDirectory, ClanCharacter, PresenceSink, SocialError, SocialServer};
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId, Clock, SystemClock, ZoneId};
 use serde_json::json;
-use tokio::sync::{broadcast, oneshot, watch};
+use tokio::sync::{broadcast, watch};
 
 use crate::boot::{BootError, BootStep, Pools};
+use crate::chat_directory::PeerChatDirectory;
 use crate::config::{Config, Mode};
 use crate::game_server_admin::register_game_server_admin;
 use crate::logging::subsystem;
 use crate::logging::wire::start_wire_log;
+use crate::marketplace;
+use crate::moderation::{self, ChatPresence, Moderation};
 use crate::network::{Network, channel_capacities, check_channel_wire_numbers};
 use crate::shutdown::{ShutdownLatch, StopCause};
+use crate::social_services::{self, SocialServices};
 use crate::tasks::{GameTask, WatchedTask};
 
 /// The admin command that requests the shutdown (K94 P8: the same path as the signals).
@@ -106,6 +109,7 @@ pub fn gateway_error(error: WorldError) -> GatewayError {
     match error {
         WorldError::CredentialRejected { .. } => GatewayError::SessionRejected,
         WorldError::CharacterNotOwned(_) => GatewayError::CharacterNotOwned,
+        WorldError::Punished => GatewayError::Punished,
         WorldError::ZoneNotServed { .. } => GatewayError::ZoneNotServed,
         WorldError::ChannelsFull { .. } => GatewayError::ChannelsFull,
         other => {
@@ -201,9 +205,9 @@ impl<R> SessionDirectory<R> {
     }
 }
 
-/// The clan socket's `handshake_login` character of a stored character. Clans come in Phase 6:
-/// every character is clanless, `nclan_id` = -1 (`tcp.player.id_none`, the "none" id of the
-/// clan id fields; the prototype writes -1 too, `server/components/social-model.js:92`).
+/// The clan socket's `handshake_login` character of a stored character. `nclan_id` = -1
+/// (`tcp.player.id_none`; the prototype writes -1 too, `server/components/social-model.js:92`) holds
+/// without a clan; with one the clan service names it (Phase 6 Task 11).
 pub fn clan_character(row: &CharacterRow) -> ClanCharacter {
     ClanCharacter {
         id: row.id.0,
@@ -251,43 +255,6 @@ impl<R: CharacterRepo + 'static> ActorDirectory for SessionDirectory<R> {
                 }
             }
         })
-    }
-}
-
-/// The chat socket's candidates over World (Phase 2 Task 18). The chat handshake names nobody (its
-/// query keys are per-connect nonces; `generateToken` is not in the handshake), so ro-social takes
-/// as candidates the characters of the session-verified clan sockets from the same address
-/// ([`ChatDirectory::character_identity`]) and the players admitted from that address
-/// ([`ChatDirectory::candidates`]), and binds only when exactly one of them confirms the client's
-/// `ClientRegistration` (controller ruling, K128; interim and guessed,
-/// `docs/phase-2/guessed-values.md`). A rule that finds the character by the handshake itself
-/// replaces [`ChatDirectory::candidates`].
-#[derive(Debug, Clone)]
-pub struct PeerChatDirectory {
-    world: WorldHandle,
-}
-
-impl PeerChatDirectory {
-    /// A directory over `world`.
-    pub fn new(world: WorldHandle) -> Self {
-        Self { world }
-    }
-}
-
-/// The chat identity of a player World found: clans come in Phase 6 (clan id `tcp.player.id_none`),
-/// `isGM` is the full GM authority (`tcp.authority.client_gm_value`, R-08).
-pub fn chat_identity(player: &ro_game::world::PeerCharacter) -> ChatIdentity {
-    ChatIdentity {
-        character: player.character.0,
-        name: player.name.clone(),
-        nation: player.nation,
-        is_gm: i64::from(player.authority) == facts::TCP_AUTHORITY_CLIENT_GM_VALUE,
-        zone_number: player.zone_number,
-        instance: player.instance.0,
-        clan_id: facts::TCP_PLAYER_ID_NONE,
-        // Plan Task 27 fills it from World's transfer record (a zone or channel change started,
-        // not completed); World has none before it, so no player is in transfer.
-        transfer_to: None,
     }
 }
 
@@ -392,60 +359,6 @@ pub async fn forward_presence<T: PresenceTarget>(
                 Err(broadcast::error::RecvError::Closed) => return,
             },
         }
-    }
-}
-
-impl ChatDirectory for PeerChatDirectory {
-    fn candidates(&self, handshake: &ChatHandshake) -> BoxFuture<'static, Vec<ChatIdentity>> {
-        let world = self.world.clone();
-        let peer = handshake.peer().ip();
-        Box::pin(async move {
-            match world.peer_characters(peer).await {
-                Ok(players) => players.iter().map(chat_identity).collect(),
-                Err(error) => {
-                    tracing::warn!(target: subsystem::SOCIAL, %error, "chat identity lookup failed");
-                    Vec::new()
-                }
-            }
-        })
-    }
-
-    fn character_identity(&self, character: i64) -> BoxFuture<'static, Option<ChatIdentity>> {
-        let world = self.world.clone();
-        Box::pin(async move {
-            match world.playing_character(CharacterId(character)).await {
-                Ok(player) => player.as_ref().map(chat_identity),
-                Err(error) => {
-                    tracing::warn!(target: subsystem::SOCIAL, %error, "chat identity lookup failed");
-                    None
-                }
-            }
-        })
-    }
-
-    fn in_range(&self, character: i64) -> BoxFuture<'static, Option<Vec<i64>>> {
-        let world = self.world.clone();
-        Box::pin(async move {
-            // The character's instance answers from its observer index in its apply phase; the
-            // chat task bounds the whole ask with its timeout.
-            let handle = world
-                .instance_of(CharacterId(character))
-                .await
-                .ok()
-                .flatten()?;
-            let (reply, answer) = oneshot::channel();
-            let ask = ObserversOf {
-                character: CharacterId(character),
-                reply,
-            };
-            handle
-                .tx
-                .send(InstanceInput::ObserversOf(Box::new(ask)))
-                .await
-                .ok()?;
-            let seen_by = answer.await.ok()??;
-            Some(seen_by.into_iter().map(|c| c.0).collect())
-        })
     }
 }
 
@@ -616,6 +529,8 @@ pub(crate) struct Game {
     pub persist: PersistHandle,
     pub instances: Vec<InstanceHandle>,
     pub endpoint_tasks: Vec<WatchedTask>,
+    /// The owners of clans, market and friends.
+    pub services: SocialServices,
     pub social_task: WatchedTask,
     pub login_task: WatchedTask,
     /// `true` stops login and the side services from accepting.
@@ -895,12 +810,15 @@ pub(crate) async fn start_game(
     // Character saves and item transactions share the writer and its per-character order
     // (spec 11.4).
     // Its connections are its own, so no other caller makes a save wait (area review I-2).
-    let (persist, writer_task) = spawn_writer(
+    // So do the payments to clans and market (Phase 6 Task 4).
+    let social_repositories = social_services::repositories(&pools.writer);
+    let (persist, writer_task) = spawn_writer_with(
         Arc::new(PgCharacterRepo::with_clock(
             pools.writer.clone(),
             Arc::clone(&clock),
         )),
         Arc::new(PgItemRepo::new(pools.writer.clone())),
+        social_repositories.commits(),
         cfg.persistence,
         Arc::clone(&clock),
     );
@@ -918,6 +836,21 @@ pub(crate) async fn start_game(
     );
     let world = spawned.handle;
     step(steps, BootStep::World);
+
+    let server_zone = cfg
+        .server_zone()
+        .map_err(|e| BootError::Config(e.to_string()))?;
+    let mut services = social_services::start(social_services::Parts {
+        repositories: social_repositories,
+        world: &world,
+        content: Arc::clone(&snapshot),
+        serials: Box::new(CsprngSerials::new(csprng()?)),
+        bank_serials: Box::new(CsprngSerials::new(csprng()?)),
+        clock: Arc::clone(&clock),
+        not_ordered: marketplace::not_ordered(&cfg.market_not_ordered_file),
+        server_zone,
+    })
+    .await?;
 
     let plans = plan_instances(cfg, network, &snapshot)?;
 
@@ -948,7 +881,14 @@ pub(crate) async fn start_game(
         world.clone(),
         Arc::clone(&characters),
     ));
-    let chat = Arc::new(PeerChatDirectory::new(world.clone()));
+    let identity_key = cfg.chat.identity_key();
+    if identity_key.is_some() {
+        tracing::info!(target: subsystem::SOCIAL, "chat sockets are bound by the client's identity token");
+    } else {
+        tracing::info!(target: subsystem::SOCIAL, "no RO_CHAT_IDENTITY_KEY: chat sockets are bound by address, and two players of one address, zone and clan cannot chat (K128)");
+    }
+    let chat = PeerChatDirectory::new(world.clone(), identity_key);
+    let chat = Arc::new(chat.with_groups(services.groups.clone()));
     let social = SocialServer::bind_with_wire(
         &network.social,
         &cfg.social_tls,
@@ -964,6 +904,15 @@ pub(crate) async fn start_game(
         }
     }
     let social_ports = social_ports(&social, &network.clan_host)?;
+    let companions = services.connect(social_services::Sockets {
+        world: &world,
+        social: &social,
+        characters: Arc::clone(&characters),
+        pool,
+        content: &snapshot,
+        clock: Arc::clone(&clock),
+        rng: csprng()?,
+    });
     let login_config = LoginConfig {
         bind: network.login_bind,
         dev_bind: network.login_dev_bind,
@@ -988,10 +937,13 @@ pub(crate) async fn start_game(
 
     // A gate into another zone and a GM teleport into another zone ask World (Phase 2 Tasks 27 and
     // 29); the zones this server opens channels of are the ones it serves (K122 G4).
-    let world_transfers = Arc::new(WorldTransfers::new(
-        world.clone(),
-        plans.iter().map(|plan| plan.def.zone),
-    ));
+    let world_transfers = Arc::new(
+        WorldTransfers::new(world.clone(), plans.iter().map(|plan| plan.def.zone))
+            .with_social(services.ports.clone())
+            .with_companions(companions)
+            // Phase 6 Task 19: the players' reports about chat; the task ends with the instances.
+            .with_reports(spawn_reports(PgReportStore::new(pool.clone())).0),
+    );
     // The GM commands of both carriers (Phase 2 Task 29): the admin API's and the GM panel's go
     // through one context.
     let gm_notices = spawn_gm_notices(social.notices());
@@ -1020,6 +972,16 @@ pub(crate) async fn start_game(
         admin.config.bind,
     )? {
         // Phase 4 Task 28: Cash of an account, online or not (Cash is not kept in memory).
+        // Phase 6 Task 19: a GM punishes and pardons.
+        let desk = Moderation::new(
+            PgModeration::new(pool.clone()),
+            world.clone(),
+            Arc::clone(&clock),
+        );
+        for name in [moderation::PUNISH_COMMAND, moderation::PARDON_COMMAND] {
+            let accounts = Arc::new(PgAccountRepo::new(pool.clone()));
+            registry.register(name, moderation::handler(name, desk.clone(), accounts))?;
+        }
         registry.register(
             "cash_give",
             crate::web_shop::cash_give_handler(Arc::clone(&cash_shop), Arc::clone(&clock)),
@@ -1072,9 +1034,6 @@ pub(crate) async fn start_game(
     let movement = cfg
         .movement
         .config()
-        .map_err(|e| BootError::Config(e.to_string()))?;
-    let server_zone = cfg
-        .server_zone()
         .map_err(|e| BootError::Config(e.to_string()))?;
     let transfers: Arc<dyn TransferPort> = world_transfers;
     let session = tcp_session_deps(
@@ -1192,7 +1151,12 @@ pub(crate) async fn start_game(
     };
     tokio::spawn(forward_presence(
         world.subscribe_presence(),
-        social.presence(),
+        ChatPresence::new(
+            world.clone(),
+            social.presence(),
+            social.mutes(),
+            Arc::clone(&clock),
+        ),
         stopped(stop_rx.clone()),
     ));
     let social_task = WatchedTask::with_result(
@@ -1254,6 +1218,7 @@ pub(crate) async fn start_game(
         persist,
         instances,
         endpoint_tasks,
+        services,
         social_task,
         login_task,
         stop_accepting,
@@ -1288,40 +1253,6 @@ mod tests {
             notice(ro_game::gm::GmNoticeScope::Characters(vec![CharacterId(7)])),
             ro_social::NoticeScope::Characters(vec![7])
         );
-    }
-
-    #[test]
-    fn the_chat_identity_takes_worlds_view_of_the_player() {
-        // Phase 2 Task 18: isGM is the full GM authority 0, the clan id is the "none" id -1 until
-        // Phase 6, the zone number is the channel's wire zone number.
-        let player = ro_game::world::PeerCharacter {
-            account: AccountId(3),
-            authority: 0,
-            character: CharacterId(7),
-            name: "Dabrin".to_owned(),
-            nation: 2,
-            instance: InstanceId(4),
-            zone: ZoneId(7000),
-            zone_number: 7001,
-        };
-        assert_eq!(
-            chat_identity(&player),
-            ChatIdentity {
-                character: 7,
-                name: "Dabrin".to_owned(),
-                nation: 2,
-                is_gm: true,
-                zone_number: 7001,
-                instance: 4,
-                clan_id: -1,
-                transfer_to: None,
-            }
-        );
-        let player = ro_game::world::PeerCharacter {
-            authority: 1,
-            ..player
-        };
-        assert!(!chat_identity(&player).is_gm);
     }
 
     /// Records what [`forward_presence`] hands on (`None`: a resync).

@@ -121,6 +121,9 @@ pub enum InstanceInput {
     /// A web shop purchase paid with the character's Action Points or gold (Phase 4 Task 28, K203):
     /// answered once its transaction committed or was refused.
     ShopPurchase(Box<crate::cash_shop::ShopPurchaseOrder>),
+    /// A social service has something for one of the players (Phase 6 Task 4, [`crate::social`]): its side
+    /// of a payment, its new state, or a refusal.
+    Social(Box<crate::social::SocialDelivery>),
     /// World's counts of a capped item after an instance reported a drop of it (Phase 3 Task 30,
     /// R-ARCH-3, [`crate::instance::DropLimitPort`]): sent to every instance, and to a channel when
     /// it opens (the counts so far).
@@ -132,6 +135,18 @@ pub enum InstanceInput {
         /// The answer to this instance's own report (fix round 1 of the task review, I-2: another
         /// instance's answer must not clear its pending item).
         own: bool,
+    },
+    /// A GM changed what a player here is punished with (Phase 6 Task 19): all its punishments, with their
+    /// times. Never dropped: World delivers it with `send().await`.
+    Punished {
+        /// The player's character.
+        character: CharacterId,
+        /// Its admission; another one was loaded with the new rows itself.
+        admission: AdmissionId,
+        /// Counts the changes of the account; an older one comes too late.
+        version: u64,
+        /// Everything it is punished with.
+        punishments: std::sync::Arc<crate::moderation::punishment::Punishments>,
     },
     /// What World tells the instance about the parties of its players (Phase 5 Task 7,
     /// [`crate::party`]). World queues it without waiting and in order.
@@ -275,10 +290,12 @@ impl InstanceInput {
             | Self::PlayerLeave { character, .. }
             | Self::Tcp { character, .. }
             | Self::Udp { character, .. }
-            | Self::ItemTxnDone { character, .. } => Some(*character),
+            | Self::ItemTxnDone { character, .. }
+            | Self::Punished { character, .. } => Some(*character),
             Self::DevSendPosition(dev) => Some(dev.character),
             Self::ObserversOf(ask) => Some(ask.character),
             Self::ShopPurchase(order) => Some(order.character),
+            Self::Social(delivery) => Some(delivery.to.character),
             Self::Transfer(answer) => Some(answer.character),
             Self::Shutdown
             | Self::ChannelList(_)

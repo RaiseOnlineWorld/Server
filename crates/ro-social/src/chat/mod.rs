@@ -10,7 +10,8 @@
 //! [`binding`] (the directory finds the identity, the client's `ClientRegistration` must agree);
 //! an unbound socket's chat is refused. Lines are routed by [`route`] (K126) within the
 //! [`limit`]s, and every delivered line is the s2c `chatMessage` built from the sender's identity,
-//! never from the client's claims. Chat text is never logged (R-SEC-1, R-LOG-7/8); the shape and the
+//! never from the client's claims. A line whose hearers only the game knows (Say, party, clan,
+//! alliance) asks for them first ([`hearers`]). Chat text is never logged (R-SEC-1, R-LOG-7/8); the shape and the
 //! type are logged at `debug`. World's [`presence`] updates keep the bindings with the players
 //! (Phase 2 Task 30): a logout ends a binding, an admission checks the waiting registrations again.
 //!
@@ -21,7 +22,10 @@
 //! player is not in the game it stays unbound until the player's admission (a presence update).
 
 pub mod binding;
+mod hearers;
+pub mod identity;
 pub mod limit;
+pub mod mute;
 pub mod notice;
 pub mod presence;
 mod route;
@@ -44,10 +48,13 @@ use socketioxide::socket::Sid;
 use tokio::sync::mpsc;
 
 use self::binding::{BindRule, ChatDirectory, ChatHandshake, ChatIdentity, Choice, choose};
+use self::hearers::Hearers;
 use self::limit::{ChatLimits, Limiter, REGISTRATION_RATE, check_text};
+use self::mute::{Mute, MuteSink};
 use self::notice::{NoticeSink, ServerNotice};
-use self::presence::{PresenceSink, PresenceUpdate};
-use self::route::{Online, Route, irp_too_long, route};
+use self::presence::{Lookup, News, PresenceSink, PresenceUpdate};
+use self::route::{Online, Route, route};
+use crate::auction::{AuctionSeat, AuctionState};
 use crate::listener::PeerAddr;
 use crate::sio::SioTap;
 use crate::violation::SocialViolation;
@@ -65,10 +72,6 @@ const DIRECTORY_TIMEOUT: Duration = Duration::from_secs(5);
 /// How often a flooding socket gets a `warn` line; repeats are counted at `debug`. Ours.
 const FLOOD_WARN_INTERVAL: Duration = Duration::from_secs(60);
 
-/// Say lines of one socket that may wait for their in-range set (one ask runs at a time). Ours;
-/// the chat limits already bound how fast they come.
-const MAX_PENDING_SAYS: usize = 8;
-
 /// Client lines the full chat queue dropped.
 pub const CHAT_DROPPED_TOTAL: &str = "ro_social_chat_dropped_total";
 
@@ -80,6 +83,8 @@ pub(crate) struct ChatSettings {
     pub limits: ChatLimits,
     /// The development wire log (Task 41; off unless `log.wire_dump`).
     pub wire: WireDump,
+    /// What the sockets of the auction host get.
+    pub auction: AuctionState,
 }
 
 /// The chat+auction router: the Socket.IO layer only.
@@ -132,6 +137,8 @@ pub(crate) struct ChatLinks {
     pub presence: PresenceSink,
     /// The server wiring hands the GM notices for the clan sockets through it.
     pub notices: NoticeSink,
+    /// The server wiring hands the mutes of the players through it.
+    pub mutes: MuteSink,
 }
 
 /// Starts the chat task and registers the shared namespace on `io`; each socket is routed by its
@@ -139,27 +146,32 @@ pub(crate) struct ChatLinks {
 pub(crate) fn attach(io: &SocketIo, settings: ChatSettings) -> ChatLinks {
     let (tx, rx) = mpsc::channel(CHAT_QUEUE);
     let wire = settings.wire.clone();
+    let auction_state = settings.auction.clone();
     let link = ChatLinks {
         clan: ClanLink { tx: tx.clone() },
         presence: PresenceSink { tx: tx.downgrade() },
         notices: NoticeSink { tx: tx.downgrade() },
+        mutes: MuteSink { tx: tx.downgrade() },
     };
     // The task keeps only a weak sender for its own asks, so it ends once the handlers are gone.
     tokio::spawn(ChatTask::new(settings, tx.downgrade()).run(rx));
     io.ns("/", move |socket: SocketRef| {
         let tap = SioTap::new(&wire, Service::ChatAuction, &socket);
         let tx = tx.clone();
+        let auction_state = auction_state.clone();
         async move {
             let query = sio::query(&socket);
             let presence = sio::query_presence(Service::ChatAuction, &query);
             if is_auction_host(&socket) {
                 tracing::debug!(service = auction::SERVICE, sid = %socket.id, query = %presence, "connected");
+                let seat = Arc::new(AuctionSeat::new(auction_state));
                 socket.on_fallback(
                     move |socket: SocketRef, Event(event): Event, TryData(data): TryData<Value>| {
                         let tap = tap.clone();
+                        let seat = Arc::clone(&seat);
                         async move {
                             let payload = sio::payload(auction::SERVICE, &event, data);
-                            auction::on_event(&tap, &socket, &event, payload);
+                            seat.on_event(&tap, &socket, &event, payload).await;
                         }
                     },
                 );
@@ -318,6 +330,11 @@ enum Command {
     Resync,
     /// A server notice for the verified clan sockets ([`notice`]).
     Notice(ServerNotice),
+    /// All mutes of a character ([`mute`]).
+    Mutes {
+        character: i64,
+        mutes: Vec<Mute>,
+    },
     Connected {
         sid: Sid,
         socket: SocketRef,
@@ -328,21 +345,23 @@ enum Command {
         sid: Sid,
         registration: ClientRegistration,
     },
-    /// The candidates of the registration of `generation`, each with the rule that found it;
-    /// `recheck` when the server asked again for a registration already judged.
+    /// The candidates of the registration of `generation`, each with the rule that found it; `None` when the
+    /// directory gave no whole answer. `recheck` when the server asked again for a registration already judged.
     Resolved {
         sid: Sid,
         generation: u64,
         registration: ClientRegistration,
-        candidates: Vec<(ChatIdentity, BindRule)>,
+        candidates: Option<Vec<(ChatIdentity, BindRule)>>,
         recheck: bool,
     },
-    /// The in-range set of a Say line of the socket.
-    SayReady {
+    /// Who hears a line of the socket that had to ask ([`hearers`]).
+    LineReady {
         sid: Sid,
-        say: ChatMessage,
-        in_range: Option<Vec<i64>>,
+        line: ChatMessage,
+        hearers: Hearers,
     },
+    /// What the directory says now of a character whose bound socket was announced again.
+    Refreshed(ChatIdentity),
     /// A clan socket got its `handshake_login` (see [`ClanLink`]); taken only while it is still
     /// connected.
     ClanVerified {
@@ -402,13 +421,12 @@ struct Entry {
     /// A `pmBlock` that came before the socket was bound (the client sends it at login, before its
     /// `ClientRegistration`); kept for the character the socket binds to.
     pending_pm_block: Option<PmBlockNote>,
-    limiter: Limiter,
     registration_limiter: Limiter,
     /// When the socket's last flood `warn` was written.
     flood_warned: Option<Instant>,
     /// When the socket's last `ambiguous` `info` line was written (K128).
     ambiguous_logged: Option<Instant>,
-    /// One ask (binding or Say range) runs at a time per socket.
+    /// One ask (binding or hearers) runs at a time per socket.
     asking: bool,
     /// The generation of the socket's latest registration: an answer of an older one is stale.
     generation: u64,
@@ -417,14 +435,15 @@ struct Entry {
     /// The pending registration is a server-side re-check of one already judged: a mismatch it
     /// finds is not recorded again (Task 30 review M-1).
     pending_is_recheck: bool,
-    /// A binding lookup is in flight, with whether it is a re-check: a presence update makes its
-    /// answer stale (Task 30 review I-1).
-    lookup: Option<bool>,
+    /// A binding lookup is in flight: a presence update that concerns it makes its answer stale (Task 30
+    /// review I-1, P9-293).
+    lookup: Option<Lookup>,
     /// The socket's latest registration, kept after its lookup: a presence update checks it again
     /// (Task 30; Task 18 review M-2).
     last_registration: Option<ClientRegistration>,
-    /// Say lines waiting for their in-range set.
-    pending_says: VecDeque<ChatMessage>,
+    /// Lines waiting to ask for their hearers. They belong to the character the socket is bound to
+    /// and end with the binding.
+    pending_lines: VecDeque<ChatMessage>,
 }
 
 /// The chat task: owns every chat socket and the indexes (R-ARCH-3). Socket ids and names are
@@ -436,6 +455,9 @@ struct ChatTask {
     sockets: HashMap<Sid, Entry>,
     /// The bound socket of each character.
     by_character: HashMap<i64, Sid>,
+    /// The message rate of each character that wrote since it came into the game: of the character,
+    /// not of the socket, so a new connection does not fill it again.
+    limiters: HashMap<i64, Limiter>,
     /// The last `pmBlock` of each character: the whisper block list is the client's own (official
     /// session S3.8); the server only keeps the notification across reconnects.
     pm_blocks: HashMap<i64, PmBlockNote>,
@@ -443,6 +465,10 @@ struct ChatTask {
     clan_peers: HashMap<IpAddr, Vec<(Sid, i64)>>,
     /// The session-verified clan sockets themselves: the server notices go to them.
     clan_sockets: HashMap<Sid, ClanSocket>,
+    /// The mutes of each muted character ([`mute`]).
+    mutes: HashMap<i64, Vec<Mute>>,
+    /// The presence updates the binding lookups in flight may not have seen ([`presence`]).
+    news: News,
 }
 
 /// A session-verified clan socket.
@@ -459,9 +485,12 @@ impl ChatTask {
             tx,
             sockets: HashMap::new(),
             by_character: HashMap::new(),
+            limiters: HashMap::new(),
             pm_blocks: HashMap::new(),
             clan_peers: HashMap::new(),
             clan_sockets: HashMap::new(),
+            mutes: HashMap::new(),
+            news: News::default(),
         }
     }
 
@@ -491,7 +520,6 @@ impl ChatTask {
                         handshake,
                         identity: None,
                         pending_pm_block: None,
-                        limiter: Limiter::new(&self.settings.limits, now),
                         registration_limiter: Limiter::new(&REGISTRATION_RATE, now),
                         flood_warned: None,
                         ambiguous_logged: None,
@@ -501,7 +529,7 @@ impl ChatTask {
                         pending_is_recheck: false,
                         lookup: None,
                         last_registration: None,
-                        pending_says: VecDeque::new(),
+                        pending_lines: VecDeque::new(),
                     },
                 );
             }
@@ -512,8 +540,15 @@ impl ChatTask {
                 registration,
                 candidates,
                 recheck,
-            } => self.resolved(sid, generation, &registration, &candidates, recheck),
-            Command::SayReady { sid, say, in_range } => self.say_ready(sid, &say, in_range),
+            } => self.resolved(
+                sid,
+                generation,
+                &registration,
+                candidates.as_deref(),
+                recheck,
+            ),
+            Command::LineReady { sid, line, hearers } => self.line_ready(sid, &line, hearers),
+            Command::Refreshed(identity) => self.refreshed(identity),
             Command::ClanVerified {
                 clan: socket,
                 tap,
@@ -558,6 +593,7 @@ impl ChatTask {
             Command::Presence(update) => self.presence(update),
             Command::Resync => self.resync(),
             Command::Notice(notice) => self.notice(&notice),
+            Command::Mutes { character, mutes } => self.set_mutes(character, mutes),
         }
     }
 
@@ -587,7 +623,7 @@ impl ChatTask {
     }
 
     /// Starts the socket's next ask when none runs: the pending registration first, then the
-    /// oldest waiting Say. The answer comes back as a lifecycle command.
+    /// oldest waiting line. The answer comes back as a lifecycle command.
     fn pump(&mut self, sid: Sid) {
         let Some(tx) = self.tx.upgrade() else {
             return;
@@ -602,7 +638,9 @@ impl ChatTask {
         if let Some(registration) = entry.pending_registration.take() {
             entry.asking = true;
             let recheck = std::mem::take(&mut entry.pending_is_recheck);
-            entry.lookup = Some(recheck);
+            entry.lookup = Some(Lookup {
+                since: self.news.now(),
+            });
             let generation = entry.generation;
             // The candidates: the characters of the session-verified clan sockets from the same
             // address, then the players admitted from it (controller ruling, K128, guessed).
@@ -616,14 +654,13 @@ impl ChatTask {
             let by_admission = directory.candidates(&entry.handshake);
             tracing::debug!(service = SERVICE, %sid, generation, "chat binding lookup started");
             tokio::spawn(async move {
-                // A lookup that times out decides nothing: its partial candidates are dropped and
-                // the socket is handled as one with no character found (review N-1).
-                let candidates = lookup_candidates(by_clan, by_admission, DIRECTORY_TIMEOUT)
-                    .await
-                    .unwrap_or_else(|| {
-                        tracing::debug!(service = SERVICE, %sid, "chat binding lookup timed out, no character found");
-                        Vec::new()
-                    });
+                // A lookup that times out, or that does not know every player of the address, decides
+                // nothing: its partial candidates are dropped (review N-1), and a binding stays as it is
+                // (P9-293).
+                let candidates = lookup_candidates(by_clan, by_admission, DIRECTORY_TIMEOUT).await;
+                if candidates.is_none() {
+                    tracing::debug!(service = SERVICE, %sid, "chat binding lookup without a whole answer");
+                }
                 let answer = Command::Resolved {
                     sid,
                     generation,
@@ -636,16 +673,16 @@ impl ChatTask {
             return;
         }
         let Some(character) = entry.identity.as_ref().map(|i| i.character) else {
-            // Unbound now: its waiting Say lines go nowhere.
-            entry.pending_says.clear();
+            // Unbound now: its waiting lines go nowhere.
+            entry.pending_lines.clear();
             return;
         };
-        if let Some(say) = entry.pending_says.pop_front() {
+        if let Some(line) = entry.pending_lines.pop_front() {
             entry.asking = true;
-            let ask = directory.in_range(character);
+            let ask = hearers::ask(directory.as_ref(), character, &line, DIRECTORY_TIMEOUT);
             tokio::spawn(async move {
-                let in_range = ask_in_range(ask, DIRECTORY_TIMEOUT).await;
-                deliver(&tx, Command::SayReady { sid, say, in_range }).await;
+                let hearers = ask.await;
+                deliver(&tx, Command::LineReady { sid, line, hearers }).await;
             });
         }
     }
@@ -655,20 +692,49 @@ impl ChatTask {
         sid: Sid,
         generation: u64,
         registration: &ClientRegistration,
-        candidates: &[(ChatIdentity, BindRule)],
+        candidates: Option<&[(ChatIdentity, BindRule)]>,
         recheck: bool,
     ) {
         let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };
         entry.asking = false;
-        entry.lookup = None;
-        if generation == entry.generation {
-            self.bind(sid, registration, candidates, recheck);
-        } else {
-            // A newer registration or a presence update came while this one was asked for: the
-            // newer lookup decides.
+        let lookup = entry.lookup.take();
+        let is_current = generation == entry.generation;
+        let bound = entry.identity.as_ref().map(|i| i.character);
+        let peer = entry.handshake.peer().ip();
+        let is_concerned = |lookup: Lookup| {
+            let named = candidates
+                .into_iter()
+                .flatten()
+                .map(|(who, _)| who.character);
+            let clan = self.clan_peers.get(&peer).into_iter().flatten();
+            let clan = clan.map(|&(_, character)| character);
+            let characters = bound.into_iter().chain(named).chain(clan);
+            self.news.concerns(lookup.since, peer, characters)
+        };
+        if !is_current {
+            // A newer registration came while this one was asked for, or the socket was superseded:
+            // the newer lookup decides.
             tracing::debug!(service = SERVICE, %sid, "stale chat binding answer dropped");
+        } else if lookup.is_some_and(is_concerned) {
+            // A presence update that concerns the answer came while it was asked for (review I-1): the
+            // registration is asked for again.
+            tracing::debug!(service = SERVICE, %sid, "stale chat binding answer dropped");
+            if let Some(entry) = self.sockets.get_mut(&sid) {
+                entry.generation = entry.generation.wrapping_add(1);
+                entry.pending_registration = Some(registration.clone());
+                entry.pending_is_recheck = recheck;
+            }
+        } else if let Some(candidates) = candidates {
+            self.bind(sid, registration, candidates, recheck);
+        } else if let Some(character) = bound {
+            // No whole answer decides nothing (P9-293): the binding stays until World says the player left
+            // (a presence update) or an answer finds another character.
+            tracing::debug!(service = SERVICE, %sid, character_id = character, "chat binding kept without a whole answer");
+        } else {
+            // Unbound, it stays so: the same as an answer that finds nobody.
+            self.bind(sid, registration, &[], recheck);
         }
         self.pump(sid);
     }
@@ -680,7 +746,14 @@ impl ChatTask {
         candidates: &[(ChatIdentity, BindRule)],
         recheck: bool,
     ) {
-        let (identity, rule) = match choose(candidates, registration) {
+        let Some(entry) = self.sockets.get(&sid) else {
+            return;
+        };
+        let choice = match self.settings.directory.identity_key() {
+            Some(key) => identity::choose_by_token(key, &entry.handshake, candidates, registration),
+            None => choose(candidates, registration),
+        };
+        let (identity, rule) = match choice {
             Choice::Bind(identity, rule) => (identity, rule),
             Choice::Nobody => {
                 self.unbind(sid);
@@ -734,8 +807,11 @@ impl ChatTask {
                 return;
             }
         };
-        // A socket that was bound to another character drops that binding first.
-        self.unbind(sid);
+        // A socket that was bound to another character drops that binding first, with the lines that
+        // still wait: they must not be spoken as the new one.
+        if self.bound_character(sid) != Some(identity.character) {
+            self.unbind(sid);
+        }
         // A newer socket of the character takes over (reconnect: a fresh handshake, S3.5). The
         // superseded socket forgets its registrations and its lookup in flight, so no presence
         // re-check can bind it back (Task 30 review I-2); a registration of its own would.
@@ -768,11 +844,17 @@ impl ChatTask {
         }
     }
 
+    /// The character the socket speaks for now.
+    fn bound_character(&self, sid: Sid) -> Option<i64> {
+        Some(self.sockets.get(&sid)?.identity.as_ref()?.character)
+    }
+
     /// Drops the socket's binding (its character keeps no socket).
     fn unbind(&mut self, sid: Sid) {
         let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };
+        entry.pending_lines.clear();
         if let Some(identity) = entry.identity.take()
             && self.by_character.get(&identity.character) == Some(&sid)
         {
@@ -825,7 +907,11 @@ impl ChatTask {
             SocialViolation::Unbound.record(SERVICE, &sid, "chat line of an unbound socket");
             return;
         };
-        if !entry.limiter.take(&limits, at) {
+        let limiter = self
+            .limiters
+            .entry(identity.character)
+            .or_insert_with(|| Limiter::new(&limits, at));
+        if !limiter.take(&limits, at) {
             let warn = entry
                 .flood_warned
                 .is_none_or(|last| at.saturating_duration_since(last) >= FLOOD_WARN_INTERVAL);
@@ -840,35 +926,11 @@ impl ChatTask {
             SocialViolation::Malformed.record(SERVICE, &sid, problem.as_str());
             return;
         }
-        if message.message_type.get() == ChatMessage::MESSAGE_TYPE_SAY {
-            // A Say needs the sender's real in-range set: asked per line, one ask at a time.
-            if irp_too_long(&message) {
-                SocialViolation::Malformed.record(SERVICE, &sid, "too many IRP entries");
-                return;
-            }
-            if entry.pending_says.len() >= MAX_PENDING_SAYS {
-                SocialViolation::Flood.record(SERVICE, &sid, "Say lines waiting for their range");
-                return;
-            }
-            entry.pending_says.push_back(message);
-            self.pump(sid);
+        if hearers::must_ask(message.message_type.get()) {
+            self.queue_line(sid, message);
             return;
         }
         self.deliver_line(sid, &identity, &message, None);
-    }
-
-    fn say_ready(&mut self, sid: Sid, say: &ChatMessage, in_range: Option<Vec<i64>>) {
-        let Some(entry) = self.sockets.get_mut(&sid) else {
-            return;
-        };
-        entry.asking = false;
-        if let Some(identity) = entry.identity.clone() {
-            if in_range.is_none() {
-                tracing::debug!(service = SERVICE, %sid, "in-range set unknown, the Say line reaches the sender only");
-            }
-            self.deliver_line(sid, &identity, say, in_range.as_deref());
-        }
-        self.pump(sid);
     }
 
     fn deliver_line(
@@ -876,10 +938,24 @@ impl ChatTask {
         sid: Sid,
         identity: &ChatIdentity,
         message: &ChatMessage,
-        in_range: Option<&[i64]>,
+        hearers: Option<&[i64]>,
     ) {
-        let online = self.online();
         let message_type = message.message_type.get();
+        if self.is_muted(identity.character, message_type, Instant::now()) {
+            tracing::debug!(
+                service = SERVICE,
+                %sid,
+                character_id = identity.character,
+                message_type,
+                "chat line of a muted player dropped"
+            );
+            let is_whisper = message_type == ChatMessage::MESSAGE_TYPE_WHISPER;
+            self.settings
+                .directory
+                .tell_muted(identity.character, is_whisper);
+            return;
+        }
+        let online = self.online();
         let Some(sender) = online.iter().find(|o| o.character == identity.character) else {
             tracing::debug!(
                 service = SERVICE,
@@ -890,16 +966,19 @@ impl ChatTask {
             );
             return;
         };
-        match route(sender, message, &online, in_range) {
+        match route(sender, message, &online, hearers) {
             Route::Deliver(targets) => {
                 let out = outgoing(identity, message_type, &message.message);
-                // Say and Whisper keep their recipient ids in the log; Yell and Global reach many
+                // Say, Whisper and Party keep their recipient ids in the log; the others reach many
                 // sockets and log counts only (rate-safe), and nothing is collected unless debug
                 // logging is on.
                 let debug = tracing::enabled!(tracing::Level::DEBUG);
                 let counts_only = matches!(
                     message_type,
-                    ChatMessage::MESSAGE_TYPE_YELL | ChatMessage::MESSAGE_TYPE_GLOBAL
+                    ChatMessage::MESSAGE_TYPE_YELL
+                        | ChatMessage::MESSAGE_TYPE_GLOBAL
+                        | ChatMessage::MESSAGE_TYPE_GUILD
+                        | ChatMessage::MESSAGE_TYPE_ALLIANCE
                 );
                 let mut sockets = 0_usize;
                 let mut sent = Vec::new();
@@ -949,8 +1028,11 @@ impl ChatTask {
             Route::Undelivered(reason) => {
                 tracing::debug!(service = SERVICE, %sid, message_type, reason, "chat line not delivered");
             }
-            Route::Logged => {
-                tracing::debug!(service = SERVICE, %sid, character_id = identity.character, message_type, "chat line logged, delivered from Phase 6");
+            Route::NotOnline => {
+                // The client shows its own whisper itself, so without a word the sender would think
+                // that it arrived (official: `Player is not online`).
+                tracing::debug!(service = SERVICE, %sid, message_type, reason = "unknown or offline player id", "chat line not delivered");
+                self.settings.directory.tell_not_online(identity.character);
             }
             Route::Malformed(reason) => SocialViolation::Malformed.record(SERVICE, &sid, reason),
             Route::Unexpected => {
@@ -975,12 +1057,12 @@ impl ChatTask {
     }
 }
 
-/// Collects a socket's candidates: the clan-socket identities, then the admissions. `None` when
-/// `timeout` runs out first: the candidates collected so far are dropped, never decided on (an
+/// Collects a socket's candidates: the clan-socket identities, then the admissions. `None` when the
+/// directory does not know every admission, or `timeout` runs out first: the candidates collected so far are dropped, never decided on (an
 /// incomplete list could bind the only answer of two players, review N-1).
 async fn lookup_candidates(
     by_clan: Vec<BoxFuture<'static, Option<ChatIdentity>>>,
-    by_admission: BoxFuture<'static, Vec<ChatIdentity>>,
+    by_admission: BoxFuture<'static, Option<Vec<ChatIdentity>>>,
     timeout: Duration,
 ) -> Option<Vec<(ChatIdentity, BindRule)>> {
     let lookup = async move {
@@ -990,21 +1072,12 @@ async fn lookup_candidates(
                 candidates.push((identity, BindRule::ClanSocket));
             }
         }
-        for identity in by_admission.await {
+        for identity in by_admission.await? {
             candidates.push((identity, BindRule::ZoneAdmission));
         }
-        candidates
+        Some(candidates)
     };
-    tokio::time::timeout(timeout, lookup).await.ok()
-}
-
-/// The in-range set of a Say; `None` when the ask fails or `timeout` runs out (the line then
-/// reaches the sender only).
-async fn ask_in_range(
-    ask: BoxFuture<'static, Option<Vec<i64>>>,
-    timeout: Duration,
-) -> Option<Vec<i64>> {
-    tokio::time::timeout(timeout, ask).await.ok().flatten()
+    tokio::time::timeout(timeout, lookup).await.ok().flatten()
 }
 
 /// The s2c `chatMessage` of a line of `sender` (identity from World, R-08; `address` 127.0.0.1,
@@ -1069,6 +1142,7 @@ mod tests {
 
     fn identity(character: i64, zone_number: i32) -> ChatIdentity {
         ChatIdentity {
+            account: character,
             character,
             name: "Ali".to_owned(),
             nation: 1,
@@ -1085,7 +1159,7 @@ mod tests {
         // Review N-1: one clan candidate answers, the admission ask is held past the timeout.
         let by_clan: Vec<BoxFuture<'static, Option<ChatIdentity>>> =
             vec![Box::pin(std::future::ready(Some(identity(7, 7000))))];
-        let held: BoxFuture<'static, Vec<ChatIdentity>> = Box::pin(std::future::pending());
+        let held: BoxFuture<'static, Option<Vec<ChatIdentity>>> = Box::pin(std::future::pending());
         assert_eq!(
             lookup_candidates(by_clan, held, DIRECTORY_TIMEOUT).await,
             None
@@ -1093,9 +1167,9 @@ mod tests {
         // Within the timeout every candidate counts.
         let by_clan: Vec<BoxFuture<'static, Option<ChatIdentity>>> =
             vec![Box::pin(std::future::ready(Some(identity(7, 7000))))];
-        let answered: BoxFuture<'static, Vec<ChatIdentity>> = Box::pin(async {
+        let answered: BoxFuture<'static, Option<Vec<ChatIdentity>>> = Box::pin(async {
             tokio::time::sleep(DIRECTORY_TIMEOUT / 2).await;
-            vec![identity(8, 7000)]
+            Some(vec![identity(8, 7000)])
         });
         let found = lookup_candidates(by_clan, answered, DIRECTORY_TIMEOUT)
             .await
@@ -1109,16 +1183,21 @@ mod tests {
         );
     }
 
-    #[tokio::test(start_paused = true)]
-    async fn a_timed_out_range_ask_reaches_the_sender_only() {
-        let held: BoxFuture<'static, Option<Vec<i64>>> = Box::pin(std::future::pending());
-        assert_eq!(ask_in_range(held, DIRECTORY_TIMEOUT).await, None);
-        let answered: BoxFuture<'static, Option<Vec<i64>>> =
-            Box::pin(std::future::ready(Some(vec![2, 3])));
-        assert_eq!(
-            ask_in_range(answered, DIRECTORY_TIMEOUT).await,
-            Some(vec![2, 3])
-        );
+    /// Two players of one house: one's clan is not known now. The other one must not become the only answer.
+    #[tokio::test]
+    async fn an_admission_that_is_not_known_leaves_the_question_open() {
+        let by_clan = |character| -> BoxFuture<'static, Option<ChatIdentity>> {
+            Box::pin(std::future::ready(Some(identity(character, 7000))))
+        };
+        let unknown: BoxFuture<'static, Option<Vec<ChatIdentity>>> =
+            Box::pin(std::future::ready(None));
+        let found = lookup_candidates(vec![by_clan(8)], unknown, DIRECTORY_TIMEOUT).await;
+        assert_eq!(found, None);
+        // Vacuum guard: with an answer, also an empty one, it counts.
+        let nobody: BoxFuture<'static, Option<Vec<ChatIdentity>>> =
+            Box::pin(std::future::ready(Some(Vec::new())));
+        let found = lookup_candidates(vec![by_clan(8)], nobody, DIRECTORY_TIMEOUT).await;
+        assert_eq!(found, Some(vec![(identity(8, 7000), BindRule::ClanSocket)]));
     }
 
     #[test]
@@ -1136,6 +1215,7 @@ mod tests {
     #[test]
     fn the_outgoing_line_takes_the_senders_identity() {
         let sender = ChatIdentity {
+            account: 5,
             character: 42,
             name: "Dabrin".to_owned(),
             nation: 2,

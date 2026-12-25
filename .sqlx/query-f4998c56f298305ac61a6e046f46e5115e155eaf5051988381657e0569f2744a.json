@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.clan_application (clan_id, character_id, created_at)\n                 SELECT $1::int4, $2::int8, TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n                 WHERE NOT EXISTS (SELECT 1 FROM game.clan_member WHERE character_id = $2)\n                 RETURNING clan_application_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clan_application_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_application",
+            "name": "clan_application_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f4998c56f298305ac61a6e046f46e5115e155eaf5051988381657e0569f2744a"
+}

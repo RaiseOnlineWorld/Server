@@ -39,9 +39,10 @@
 //!    ([`ro_content::ZoneTable::town_points`]). If there is none, s2c 0x38 carries
 //!    [`RejectReason::NoTownPoint`].
 //!
-//! The teleport block (`Client_TeleportBlockStatusRep`) is never set: the
-//! official server sent it in none of the sessions, the 2026-12-12 one with combat, a death and five
-//! refused town returns included (guessed: its trigger is not observed).
+//! The teleport block (`Client_TeleportBlockStatusRep`) is pushed only with `TP Block` (kind 218,
+//! `crate::instance::buffs`, P9-152): the official server sent it in none of the sessions, the 2026-12-12
+//! one with combat, a death and five refused town returns included, so combat does not set it (guessed:
+//! no other trigger is observed).
 //!
 //! **Windows per entry.** The re-use window and the damage clocks live with the player's entry in
 //! the instance: a zone transfer or a channel change starts them again (guessed, G-Q-71; whether the

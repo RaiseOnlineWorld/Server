@@ -8,8 +8,7 @@
 
 use ro_content::{MagicDef, MagicEffect, MagicTable};
 
-use super::type8::is_party;
-use super::{type3, type5, type7, type8, type9, type18};
+use super::{type5, type7, type8, type9, type18};
 use crate::buff::{BuffType, columns};
 
 /// Why a row is not executed.
@@ -28,14 +27,8 @@ pub enum Unbuilt {
     Transform,
     /// A type-7 `target_change` outside 1 (taunt) and 2 (sleep).
     ControlKind,
-    /// A type-8 warp that needs a party (12, 15, 35, and 1, 25 and 26 with a party moral): parties
-    /// are Phase 6.
-    PartyWarp,
-    /// `Blood Sacrifice` (type-3 direct type 115 with a party moral): "heals the selected party member".
-    /// Without parties its target would be the caster, who would give 80 % of its HP for half of it.
-    PartySacrifice,
-    /// A class skill whose buff does nothing here (`Warrior's Surge` 220, `Confuse` 215): it would take MP
-    /// and the cooldown for an icon (Phase 4 Task 38c).
+    /// A class skill whose buff does nothing here (`Warrior's Surge` 220): it would take MP and the cooldown
+    /// for an icon (Phase 4 Task 38c; `Confuse` 215 lands since K318).
     BuffKind,
     /// The event jump (`warp_type` 59): with its event.
     EventWarp,
@@ -64,8 +57,6 @@ impl Unbuilt {
             Self::PlacedActor => "placed_actor_without_its_numbers",
             Self::Transform => "transform_not_built",
             Self::ControlKind => "control_kind_not_built",
-            Self::PartyWarp => "party_warp_until_phase_6",
-            Self::PartySacrifice => "party_sacrifice_until_phase_6",
             Self::BuffKind => "buff_kind_not_built",
             Self::EventWarp => "event_warp_not_built",
             Self::WarpKind => "warp_kind_not_built",
@@ -77,7 +68,8 @@ impl Unbuilt {
 }
 
 /// Why `row` of the skill `def` is not executed; `None` for a row this server executes (and for
-/// the types 1 to 4, which Task 25 judges, but for the sacrifice for a party member). `magic` holds
+/// the types 1 to 4, which Task 25 judges; the party warps and the sacrifice are built since Phase 6
+/// Task 7b). `magic` holds
 /// what a placed actor does.
 pub fn of_row(row: &MagicEffect, def: &MagicDef, magic: &MagicTable) -> Option<Unbuilt> {
     let moral = def.base.target;
@@ -96,10 +88,10 @@ pub fn of_row(row: &MagicEffect, def: &MagicDef, magic: &MagicTable) -> Option<U
             Ok(_) => None,
             Err(unbuilt) => Some(unbuilt),
         },
-        MagicEffect::Vital(row) => {
-            (type3::is_health_sacrifice(row) && is_party(moral)).then_some(Unbuilt::PartySacrifice)
-        }
-        MagicEffect::Melee(_) | MagicEffect::Arrow(_) | MagicEffect::Buff(_) => None,
+        MagicEffect::Vital(_)
+        | MagicEffect::Melee(_)
+        | MagicEffect::Arrow(_)
+        | MagicEffect::Buff(_) => None,
     }
 }
 

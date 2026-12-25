@@ -45,10 +45,18 @@ pub const NOT_SEEN: i64 = 0;
 const FRAMING_MEMBERSHIP: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET);
 
-/// The catalog frame kind (K94 P3) of the party record no other writer sends.
+/// Frame kind of s2c 0x27/0x30 (`guessed`: like 0x27/0x06).
+const FRAMING_SEEKING: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_SEEKING_SET);
+
+/// Frame kind of s2c 0x27/0x31 (`guessed`: like 0x27/0x06).
+const FRAMING_TARGET: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_TARGET_SET);
+
+/// The catalog frame kind (K94 P3) of the party records no other writer sends.
 pub(crate) fn framing(msg: &TcpMessage) -> Option<Framing> {
     match msg {
         TcpMessage::PartyMembershipSet(_) => Some(FRAMING_MEMBERSHIP),
+        TcpMessage::PartySeekingSet(_) => Some(FRAMING_SEEKING),
+        TcpMessage::PartyTargetSet(_) => Some(FRAMING_TARGET),
         _ => None,
     }
 }
@@ -66,6 +74,31 @@ pub enum PartyCall {
     Remove(ps::ClinetRemovePartFrameParams),
     /// A member's level and awakening level.
     Level(ps::ClinetSendPlayerLevelParams),
+    /// The buffs running on a member, for its icons on the party list (Phase 6 Task 7).
+    DepotAll(ps::ClientSyncAllPartySkillDepotParams),
+    /// One buff more on a member's icons.
+    Depot(ps::ClientSyncPartySkillDepotParams),
+    /// The damage meter (Phase 6 Task 9, [`super::meter::sync`]).
+    Meter(Box<ps::ClientSyncDpsMeterParams>),
+}
+
+/// `Client_SyncAllPartySkillDepot`: the skills of the buffs running on the member `player_id` (its character
+/// id, RE batch 15).
+pub fn depot_all(player_id: i32, skills: Vec<i32>) -> PartyCall {
+    PartyCall::DepotAll(ps::ClientSyncAllPartySkillDepotParams {
+        sync_player_id: Some(player_id),
+        sync_skill_ids: Some(skills),
+    })
+}
+
+/// `Client_SyncPartySkillDepot`: the buff of `skill` on the member `player_id` is shown (`removed` false) or
+/// gone (true; RE batch 15).
+pub fn depot(player_id: i32, skill: i32, removed: bool) -> PartyCall {
+    PartyCall::Depot(ps::ClientSyncPartySkillDepotParams {
+        sync_player_id: Some(player_id),
+        sync_skill_id: Some(skill),
+        sync_is_removed: removed,
+    })
 }
 
 /// The popup of `invite`. The integer the client calls `UserId` is the party id: it is kept as

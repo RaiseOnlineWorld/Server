@@ -109,6 +109,129 @@ impl From<ChangeIdleType> for u8 {
         }
     }
 }
+/// `ClanLogEvent`. Source: docs/data/tables/clan_log.md, column event_kind (guessed).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ClanLogEvent {
+    /// `ClanLogEvent::Founded`
+    Founded = 1,
+    /// `ClanLogEvent::Joined`
+    Joined = 2,
+    /// `ClanLogEvent::Left`
+    Left = 3,
+    /// `ClanLogEvent::Kicked`
+    Kicked = 4,
+    /// `ClanLogEvent::AssistantAppointed`
+    AssistantAppointed = 5,
+    /// `ClanLogEvent::AssistantDismissed`
+    AssistantDismissed = 6,
+    /// `ClanLogEvent::LeaderChanged`
+    LeaderChanged = 7,
+    /// `ClanLogEvent::Renamed`
+    Renamed = 8,
+    /// `ClanLogEvent::Donated`
+    Donated = 9,
+    /// `ClanLogEvent::MaterialDonated`
+    MaterialDonated = 10,
+    /// `ClanLogEvent::Refunded`
+    Refunded = 11,
+    /// `ClanLogEvent::CapeBought`
+    CapeBought = 12,
+    /// `ClanLogEvent::UpgradeStarted`
+    UpgradeStarted = 13,
+    /// `ClanLogEvent::UpgradeFinished`
+    UpgradeFinished = 14,
+    /// `ClanLogEvent::PremiumBought`
+    PremiumBought = 15,
+    /// `ClanLogEvent::AllianceFormed`
+    AllianceFormed = 16,
+    /// `ClanLogEvent::AllianceEnded`
+    AllianceEnded = 17,
+    /// `ClanLogEvent::Disbanded`
+    Disbanded = 18,
+    /// `ClanLogEvent::BonusActivated`
+    BonusActivated = 19,
+    /// `ClanLogEvent::Repaired`
+    Repaired = 20,
+    /// `ClanLogEvent::ItemDeposited`
+    ItemDeposited = 21,
+    /// `ClanLogEvent::ItemWithdrawn`
+    ItemWithdrawn = 22,
+    /// `ClanLogEvent::MaterialBought`
+    MaterialBought = 23,
+    /// `ClanLogEvent::CoinsDeposited`
+    CoinsDeposited = 24,
+    /// `ClanLogEvent::CoinsWithdrawn`
+    CoinsWithdrawn = 25,
+    /// `ClanLogEvent::SpedUp`
+    SpedUp = 26,
+}
+impl TryFrom<u8> for ClanLogEvent {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            1 => Ok(Self::Founded),
+            2 => Ok(Self::Joined),
+            3 => Ok(Self::Left),
+            4 => Ok(Self::Kicked),
+            5 => Ok(Self::AssistantAppointed),
+            6 => Ok(Self::AssistantDismissed),
+            7 => Ok(Self::LeaderChanged),
+            8 => Ok(Self::Renamed),
+            9 => Ok(Self::Donated),
+            10 => Ok(Self::MaterialDonated),
+            11 => Ok(Self::Refunded),
+            12 => Ok(Self::CapeBought),
+            13 => Ok(Self::UpgradeStarted),
+            14 => Ok(Self::UpgradeFinished),
+            15 => Ok(Self::PremiumBought),
+            16 => Ok(Self::AllianceFormed),
+            17 => Ok(Self::AllianceEnded),
+            18 => Ok(Self::Disbanded),
+            19 => Ok(Self::BonusActivated),
+            20 => Ok(Self::Repaired),
+            21 => Ok(Self::ItemDeposited),
+            22 => Ok(Self::ItemWithdrawn),
+            23 => Ok(Self::MaterialBought),
+            24 => Ok(Self::CoinsDeposited),
+            25 => Ok(Self::CoinsWithdrawn),
+            26 => Ok(Self::SpedUp),
+            other => Err(other),
+        }
+    }
+}
+impl From<ClanLogEvent> for u8 {
+    fn from(value: ClanLogEvent) -> Self {
+        match value {
+            ClanLogEvent::Founded => 1,
+            ClanLogEvent::Joined => 2,
+            ClanLogEvent::Left => 3,
+            ClanLogEvent::Kicked => 4,
+            ClanLogEvent::AssistantAppointed => 5,
+            ClanLogEvent::AssistantDismissed => 6,
+            ClanLogEvent::LeaderChanged => 7,
+            ClanLogEvent::Renamed => 8,
+            ClanLogEvent::Donated => 9,
+            ClanLogEvent::MaterialDonated => 10,
+            ClanLogEvent::Refunded => 11,
+            ClanLogEvent::CapeBought => 12,
+            ClanLogEvent::UpgradeStarted => 13,
+            ClanLogEvent::UpgradeFinished => 14,
+            ClanLogEvent::PremiumBought => 15,
+            ClanLogEvent::AllianceFormed => 16,
+            ClanLogEvent::AllianceEnded => 17,
+            ClanLogEvent::Disbanded => 18,
+            ClanLogEvent::BonusActivated => 19,
+            ClanLogEvent::Repaired => 20,
+            ClanLogEvent::ItemDeposited => 21,
+            ClanLogEvent::ItemWithdrawn => 22,
+            ClanLogEvent::MaterialBought => 23,
+            ClanLogEvent::CoinsDeposited => 24,
+            ClanLogEvent::CoinsWithdrawn => 25,
+            ClanLogEvent::SpedUp => 26,
+        }
+    }
+}
 /// `EAIScanType`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"is_open!\"\n           FROM game.clan c JOIN game.clan_member m USING (clan_id)\n           WHERE c.clan_id = $1 AND m.character_id = $2 AND c.grade >= $3\n             AND c.premium_ends_at > TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "856d1e50ae1aad3794fda4369576717f23159f67478a8e17da8a067e96a90588"
+}

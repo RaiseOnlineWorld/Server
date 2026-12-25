@@ -99,6 +99,7 @@ The HTTP `/characters` entry needs `id`, `user_id`, `name`, `class`, `nation`, `
 | `skill_point1` … `skill_point10` | `Skill_Po1` … `Skill_Po10` | integer | points in skill tree 1 … 10 | — | — | no | verified | only 5–8 are non-zero in captures and Deathmatch templates; default 0. Column k is the client's `GetSkillPoint(k)` (`pawn[0x30DC + k]`, 0-based; 5–8 = `SkillPointCategory`, 8 the master tree; G-P3-73) |
 | `awake_level` | `AwakeLevel` | integer | awakening level | — | — | no | verified | 0–10 seen; default 0 |
 | `action_points` | `ActionPoints` | integer | action points | — | — | no | verified | default 0 |
+| `action_points_reset_day` | — | date | the game day the stored action points belong to; NULL = never written with a day (migration game/0235, Phase 6 Task 3; approved, K231 (2)) | — | — | yes | guessed | ours: the monthly reset (PN 11.0.3). A write of a later month replaces the points, one of the same month adds, one of an earlier month is dropped (`ro-db::repo::points`); NULL takes nothing away |
 | `gold` | `Gold` | bigint | carried money | — | — | no | verified | FString; default 0 |
 | `loyalty` | `Loyalty` | bigint | battle points | — | — | no | verified | FString; default 0 |
 | `loyalty_monthly` | `LoyaltyMonthly` | bigint | battle points of the season | — | — | no | verified | int32, `bigint` by N-16; default 0 |

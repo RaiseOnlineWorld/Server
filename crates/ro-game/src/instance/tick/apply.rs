@@ -51,6 +51,9 @@ impl Instance {
         // The same for the turns at the gathering nodes (Phase 5 Task 15b): a leave, a commit or a move of
         // this tick comes first, so no turn starts a transaction beside a leave.
         self.gathering_pass();
+        self.social_pass();
+        // After the joins: who is banned leaves at once (Phase 6 Task 19).
+        self.punishment_pass();
         self.tell_sits();
         self.dispatch_visibility();
         self.party_pass();
@@ -382,6 +385,7 @@ impl Instance {
                 }
             }
             Effect::Party(effect) => self.apply_party(effect),
+            Effect::Clan { player, request } => self.on_clan_request(player, *request),
             Effect::Quest { player, effect } => self.apply_quest(player, effect),
             Effect::RuneRequest { player, request } => self.on_rune_request(player, request),
             Effect::ChannelList(update) => {

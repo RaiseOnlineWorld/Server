@@ -20,9 +20,9 @@ Handshake query keys:
 | lang | false |  | the stub sends no localized text and never reads it; no source says which values occur | observed |
 | zone\_number | false |  | the wire zone number of the client's current zone, one of the clan socket's authenticating keys on the official server (peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)); this server binds the clan socket by session\_key and character\_id and does not read it | observed |
 
-Client events: get-server, get-members, buffs, teleport-event, lucky, message
+Client events: get-server, get-members, buffs, teleport-event, lucky, message, create-clan, update-clan, get-clan, get-clans, join-clan, get-requests, quit-clan, update-member, invite, store, get-clan-balances, deposit, building, building-upgrade, get-building-levels, get-warehouse, clan-logs, clan-capes, alliance, guild-boss, kingdom, party-seek, friends, clan-name-change, clan-name-change-item, clan-tickets, buy-market-blacklist, item-failed-pool, character-shortcuts, nation-change, item-recovery
 
-Server events: message, lucky-message, shout-iteminfo, notice-message
+Server events: message, lucky-message, spin-message, party-message, item-recovery, shout-iteminfo, shout-monsterinfo, notice-message
 
 ## Service chat\_auction
 
@@ -38,7 +38,7 @@ Handshake query keys:
 | RND | false |  | a per-connect client random (ProtectionHashRand, a plain integer; peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)), not verified | observed |
 | TKN | false |  | a per-connect client nonce (GenerateHash of the time and a random, 32 hex digits; peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)), not verified; generateToken is not in the socket handshake | observed |
 
-Client events: ClientRegistration, chatMessage, pmBlock, pazarItems, pazarMessage
+Client events: ClientRegistration, chatMessage, pmBlock, pazarItems, pazarMessage, hcr@es2
 
 Server events: chatMessage, pazarMessage
 
@@ -72,17 +72,241 @@ Client events:
 
 Server events: 
 
+## clan s2c alliance\_request (`message`)
+
+A clan asks the leader of another for an alliance; everything but the text comes back with the answer.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`alliance\_request\` | The request or part of the clan state this message is about. |  | verified |
+| message | message | string | required | The question the client shows. |  | verified |
+| sender | sender | string | required | The leader who asks. |  | verified |
+| accept\_hash | accept\_hash | string | required, secret | Names the question. |  | verified |
+| parent\_id | parent\_id | string | required | The clan that asks and would lead. |  | verified |
+| child\_id | child\_id | string | required | The clan that is asked. |  | verified |
+
+## clan s2c applications\_reply (`message`)
+
+Reply to get-requests about the applications to the own clan.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-requests\` | The request or part of the clan state this message is about. |  | verified |
+| result | result | json\_list | required | id, name, class, level, is\_online, loyalty (text), loyaltymonthly, updated\_at, status (0 open, 1 approved, 2 rejected). |  | verified |
+
 ## clan s2c buffs\_reply (`message`)
 
-Reply to buffs. The stub has no clans, so every list in results is empty.
+Reply to buffs. Every list in results is empty without a clan.
 - Source: prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:318-329 (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| results | results | json | required | Object with the lists buffs, passives and active\_buffs. |  | observed |
+| results | results | json | required | Object with the lists buffs, passives and active\_buffs. Recorded: buffs {building\_id, level, type (EExternalBonusTypes), value, time (seconds a bonus lasts, 10800), couldown (seconds until the next, 86400), max\_buff\_use (3), used\_buff\_count, repair\_required}; passives {building\_id, building\_level, level, type, value}, for the Main Hall {building\_id, building\_level, level, grade, member}. The client reads \`percent\` instead of \`value\` for a bonus that is a percent; active\_buffs {type, end\_time}: it only marks the bonus with this type. |  | observed |
 | event | event | string | always \`buffs\` | The request this message answers. |  | observed |
 | request\_params | params | json | nullable | The parameters of the request; null, as the request payload was. |  | observed |
-| self\_marker | self | string | always \`\` | Echo of the self key of the request; the request had none, so it is empty. |  | observed |
+| self\_marker | self | string | required | The self key of the request, empty without one: \`buffactive\` lets the client mark the running bonuses, everything else builds the list anew. |  | observed |
+
+## clan s2c building\_levels\_reply (`message`)
+
+Reply to get-building-levels.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-building-levels\` | The request this message answers. |  | verified |
+| building\_name | name | string | required | Name of the building. |  | verified |
+| building\_id | building\_id | i32 | required | Number of the building. |  | verified |
+| current\_level | current\_level | i32 | required | Its finished level. |  | verified |
+| results | results | json\_list | required | One entry per level: level, buffs \[{type, value or percent}\], passives {value or percent, or member and grade}. |  | verified |
+
+## clan s2c building\_reply (`message`)
+
+Reply to building: the window of the buildings.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`building\` | The request this message answers. |  | verified |
+| results | results | json\_list | required | One entry per building: id, name, clan\_nation, current\_level, next\_level, max\_level, is\_upgradable, repair\_required, total\_time, remaining\_time and upgrade\_time (seconds), next\_upgrade\_time, max\_speed\_up and current\_speed\_up (percent), requirements and repair\_items \[{type (\`GOLD\`, \`BP\`, anything else is an item), item\_id, name, requirement}\], current\_buffs and next\_buffs \[{type, value or percent}\], current\_passives and next\_passives {value or percent, or for the Main Hall member and grade}. |  | verified |
+
+## clan s2c building\_upgrade\_reply (`message`)
+
+Reply to building-upgrade: the construction began.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`building-upgrade\` | The request this message answers. |  | verified |
+| action\_type | action\_type | string | always \`upgrade\` | \`upgrade\`: the building shows its progress. The client also knows \`refund\`, for a stopped construction. |  | verified |
+| building\_id | building\_id | i32 | required | Number of the building. |  | verified |
+| remaining\_time | remaining\_time | i32 | required | Seconds until the level is finished; the client counts them down. |  | verified |
+| total\_time | total\_time | i32 | required | Seconds the level takes. |  | verified |
+
+## clan s2c buy\_market\_blacklist\_reply (`message`)
+
+Reply to buy-market-blacklist.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | observed |
+| event | event | string | always \`buy-market-blacklist\` | The request or part of the clan state this message is about. |  | observed |
+| item\_ids | item\_ids | json\_list | required | One object {item\_id}, the number as text, per item a buy order may not name. |  | observed |
+
+## clan s2c capes\_reply (`message`)
+
+Reply to clan-capes.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`capes\` | The request or part of the clan state this message is about. |  | verified |
+| clan | clan | json | required | grade of the clan. |  | verified |
+| results | results | json\_list | required | cape\_id, type (\`gold\`, \`experience\`, \`bp\`, \`cash\`), price (text), status (0 hides the cape). |  | verified |
+
+## clan s2c clan\_balances\_reply (`message`)
+
+Reply to get-clan-balances.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-clan-balances\` | The request this message answers. |  | verified |
+| balances\_for | type | string | required | The type of the request. |  | verified |
+| total\_cash | total\_cash | string | required | Rise Cash of the clan. |  | verified |
+| total\_price | total\_price | string | required | Gold of the clan. |  | verified |
+| total\_bp | total\_bp | string | required | Battle points of the clan. |  | verified |
+| total\_action\_point | total\_action\_point | string | required | Action points of the clan. |  | verified |
+| total\_blueprint | total\_blueprint | string | required | Blueprints in the Warehouse. |  | verified |
+| results | results | json\_list | required | The materials of the Warehouse, read with \`all\`: resource\_id, resource\_quantity (text). |  | verified |
+
+## clan s2c clan\_described (`message`)
+
+The clan says something else about itself.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`update\_clan\` | Names the message; it has no event. |  | verified |
+| application\_type | application\_type | i32 | required | The join rule. |  | verified |
+| minimum\_level | min\_level | i32 | required | Lowest level that may ask to join. |  | verified |
+| minimum\_points | min\_point | i64 | required | Fewest battle points that may ask to join. |  | verified |
+| description | description | string | required | What the clan says about itself. |  | verified |
+
+## clan s2c clan\_invitation (`message`)
+
+A player is invited to a clan.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`invite\` | Names the message. |  | verified |
+| clan\_name | clan\_name | string | required | Name of the clan. |  | verified |
+| invite\_name | invite\_name | string | required | Who invites. |  | verified |
+| hash | hash | string | required, secret | Sent back with join-clan. |  | verified |
+
+## clan s2c clan\_list\_reply (`message`)
+
+Reply to get-clans.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-clans\` | The request or part of the clan state this message is about. |  | verified |
+| sub\_type | SubType | string | required | The type of the request, empty for a search. |  | verified |
+| results | results | json\_list | required | One entry per clan: id, name, flag, grade, ranking, min\_level, min\_point, application\_type, total\_member, max\_member, total\_bp (text); for an ally id, name, leadername, grade, total\_bp. The client also reads points of an ally, whose meaning is not known. |  | verified |
+
+## clan s2c clan\_logs\_reply (`message`)
+
+Reply to clan-logs.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-logs\` | The request or part of the clan state this message is about. |  | verified |
+| results | results | json\_list | required | text and created\_at of each entry. |  | verified |
+
+## clan s2c clan\_reply (`message`)
+
+Reply to get-clan.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-clan\` | The request or part of the clan state this message is about. |  | verified |
+| clan | clan | json | required | id, nation, leader, leader\_name, grade, application\_type, min\_level, min\_point, total\_member, max\_member. The client also reads points and requirements, whose meaning is not known. |  | verified |
+| members | members | json\_list | required | character\_id, name, class, level, awakelevel, role, is\_online. |  | verified |
+
+## clan s2c deposit\_reply (`message`)
+
+Reply to deposit.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`deposit\` | The request this message answers. |  | verified |
+| action\_type | action\_type | string | required | \`item\` for a material. With anything else the donation window asks for the balances again. |  | verified |
+
+## clan s2c friend\_invitation (`message`)
+
+A player asks to be friends: the client opens a dialog.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent and dialog read (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | verified |
+| event | event | string | always \`friend\` | The request or part of the clan state this message is about. |  | verified |
+| name | name | string | required | Name of the player who asks. |  | verified |
+| invitation | hash | string | required, secret | Names the invitation; the client sends it back when it accepts. |  | verified |
+
+## clan s2c friends\_changed (`message`)
+
+The friend list is another one now: the client asks for it again.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | verified |
+| event | event | string | always \`friends\` | The request or part of the clan state this message is about. |  | verified |
+| sub\_type | sub\_type | string | always \`friendlist\_changed\` | The kind of message within the event. |  | verified |
+
+## clan s2c friends\_invite\_reply (`message`)
+
+Reply to a friend request: a text the client shows.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | observed |
+| event | event | string | always \`friends\` | The request or part of the clan state this message is about. |  | observed |
+| action | action | string | required | Echo of the action of the request; recorded for \`invite\`. |  | observed |
+| message | message | string | required | The text the client shows. |  | observed |
+
+## clan s2c friends\_list\_reply (`message`)
+
+The friend list.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | observed |
+| event | event | string | always \`friends\` | The request or part of the clan state this message is about. |  | observed |
+| action | action | string | always \`list\` | Echo of the action of the request. |  | observed |
+| results | results | json\_list | required | One entry per friend: id (the number a removal names; here the character id of the friend), target\_character\_id, name, class, level, is\_online (0 or 1), created\_at (ISO 8601 text). |  | observed |
+
+## clan s2c global\_server\_reply (`message`)
+
+Reply to teleport-event: the zones of the shared PvP server. The gate adds them to its own places.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | observed |
+| event | event | string | always \`global-server\` | The request or part of the clan state this message is about. |  | observed |
+| self\_marker | self | string | required | Echo of the \`self\` key of the request. |  | observed |
+| results | results | json\_list | required | One object per zone, all texts: ZoneName, ZonePort (sent back with the choice), ZonePort2 (the zone number with its channel: the client takes the picture and the texts of the gate whose level number it is without the last two digits), gold (the cost). Empty when there is none. |  | observed |
 
 ## clan s2c handshake\_login (`message`)
 
@@ -96,17 +320,52 @@ Pushed once after the connection: the acting character and its clan.
 | sub\_type | sub\_type | string | always \`handshake\_login\` | The kind of message within the event. |  | observed |
 | message | message | string | always \`\` | Text of the message; always empty in the capture. |  | observed |
 | character | character | json | required | The acting character: id, user\_id, name, level, loyalty, loyaltymonthly, nclan\_id, nation, class, race, awakelevel, seek\_open. |  | observed |
-| clan | clan | json | nullable | The clan of the character; null when the character has none. |  | observed |
+| clan | clan | json | nullable | The clan of the character; null when the character has none. Recorded keys: id, name, nation, flag, symbol (text), symbol\_version, description, created\_at, updated\_at, dungeon\_at, leader, leader\_name, parent\_id (0 = none), status, grade, cape\_skin\_id, ranking, points, requirements, application\_type, min\_level, min\_point, max\_member (30), member\_slot and imax\_member (31 with a Main Hall of level 1), total\_member, total\_bp, total\_cash, total\_price, total\_action\_point (texts), attack, shield, guild\_boss, guild\_status, guild\_activity, is\_premium, premium\_type, premium\_time, premium\_end\_at, premium\_bonuses (the Clan Premium), active\_buffs, passives, features {buffs, passives}. |  | observed |
+
+## clan s2c joined\_clan (`message`)
+
+The player is in this clan from now on: the client takes it as its own.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`join-clan\` | The request or part of the clan state this message is about. |  | verified |
+| text | text | string | required | A line of the clan chat. |  | verified |
+| clan | clan | json | required | The clan, the same object as in handshake\_login. |  | verified |
+
+## clan s2c kicked\_from\_clan (`message`)
+
+Tells a member that it was removed from the clan.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`kick\_clan\` | Result marker of the message. |  | observed |
+| event | event | string | always \`quit-clan\` | The request or part of the clan state this message is about. |  | observed |
+| text | text | string | required | The text the client shows. |  | observed |
+| clan | clan | json | required | The clan it was in, the same object as in handshake\_login. |  | observed |
+
+## clan s2c left\_clan (`message`)
+
+The player is in no clan any more.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`quit-clan\` | The request or part of the clan state this message is about. |  | verified |
+| message | message | string | required | A line of the clan chat. |  | verified |
+| sub\_type | subType | string | always \`information\` | The client forgets its clan. |  | verified |
+| clan | clan | json | required | The clan it was in. |  | verified |
 
 ## clan s2c members\_reply (`message`)
 
-Reply to get-members. The stub has no clans, so members is empty.
+Reply to get-members; members is empty without a clan.
 - Source: prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:313-316 (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | kind | type | string | always \`success\` | Result marker of the message. |  | observed |
-| members | members | json\_list | required | One row per clan member. |  | observed |
+| members | members | json\_list | required | One row per clan member: id, character\_id, name, class, level, awakelevel, nation, loyalty (text), nclan\_id, role (50 leader, 5 assistant, 0 member), is\_online, is\_free, attack, created\_at, last\_login (ISO 8601 texts), last\_login\_str, donated\_bp, donated\_gold, donated\_cash, donated\_action\_point (texts). |  | observed |
 | event | event | string | always \`get-members\` | The request this message answers. |  | observed |
 | request\_params | params | string | always \`{}\` | The parameters of the request as text; the request had none. |  | observed |
 | self\_marker | self | string | always \`\` | Echo of the self key of the request; the request had none, so it is empty. |  | observed |
@@ -123,6 +382,59 @@ A server notice the client shows as a banner: a GM notice (Server\_GmNotice to t
 | event | event | string | always \`notice\` | Which part of the clan socket's events the message is about. |  | observed |
 | position | position | i32 | required | Where the client shows it: 1 the top banner (observed); 0 another placement (seen once), sent for a GM notice without ShowTopNotice (guessed, docs/phase-2/guessed-values.md). |  | observed |
 
+## clan s2c own\_applications\_reply (`message`)
+
+Reply to get-requests about the own applications.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-requests\` | The request or part of the clan state this message is about. |  | verified |
+| self\_marker | self | string | always \`self\` | \`self\`: the own ones. |  | verified |
+| result | result | json\_list | required | id, clan\_name, status (0 open, 1 approved, 2 rejected). |  | verified |
+
+## clan s2c party\_seek\_list (`party-message`)
+
+A page of the party board.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`list\` | What the message is about. |  | verified |
+| page\_count | page\_count | i32 | required | Number of pages. |  | verified |
+| results | results | json\_list | required | One object per entry: character\_id, character\_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min\_level, max\_level, level, awakelevel, class (EPlayerClass), nation, zone\_id, zone (its name), current (members as n/8). The own entry is shown apart. |  | verified |
+
+## clan s2c party\_seek\_reply (`party-message`)
+
+The answer to an entry or its removal, with a text when there is one to show.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): SeekingGenericEvent: \`new\` and \`delete\` change the state of the window, any other action shows the text only (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`new\` or \`delete\` when it was done, \`refused\` when not (our own word: the client does nothing for it but show the text). |  | verified |
+| kind | type | string | required | Title of the text: \`success\` or \`error\`. |  | verified |
+| message | message | string | required | The text the client shows; none when empty. |  | verified |
+
+## clan s2c party\_seek\_state (`party-message`)
+
+Whether the player has an entry on the party board.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | always \`my\_list\` | What the message is about. |  | verified |
+| seek\_open | seek\_open | i32 | required | 0 no entry, 1 the player leads a party and looks for members, 2 it looks for a party. |  | verified |
+
+## clan s2c role\_changed (`message`)
+
+Tells a member that its rank changed.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`role\_change\` | Result marker of the message. |  | observed |
+| message | message | string | required | The text the client shows. |  | observed |
+
 ## clan s2c server\_info (`message`)
 
 Reply to get-server: the name of the shard.
@@ -133,12 +445,263 @@ Reply to get-server: the name of the shard.
 | event | event | string | always \`server\` | Which part of the clan state the message is about. |  | observed |
 | server | server | string | required | Name of the shard. The value is ours (K22), see docs/phase-1/guessed-values.md. |  | guessed |
 
+## clan s2c shout\_item (`shout-iteminfo`)
+
+Tells every player that somebody got a rare item.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| player\_name | player\_name | string | required | Name of the player. |  | observed |
+| target\_name | target\_name | string | required | What the item came from. |  | guessed |
+| item\_id | item\_num | string | required | The item. |  | observed |
+| shout\_type | shout\_type | string | required | Why it is told; 2, 4 and 5 were seen. |  | guessed |
+| base\_zone\_id | base\_zoneid | string | required | The main zone it happened in. |  | observed |
+| zone\_id | zone\_id | string | required | The zone it happened in, with the channel. |  | observed |
+| zone\_name | zone\_name | string | required | Display name of the zone. |  | observed |
+| room\_type | room\_type | string | required | The kind of room; 5 in every record. |  | guessed |
+| proc\_index | proc\_idx | string | required | A number of the server that sent it. |  | guessed |
+
+## clan s2c shout\_monster (`shout-monsterinfo`)
+
+Tells every player that a special monster appeared or was killed.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| player\_name | player\_name | string | required | Name of the player who killed it. |  | guessed |
+| target\_name | target\_name | string | required | Name of the monster. |  | guessed |
+| base\_zone\_id | base\_zoneid | string | required | The main zone it happened in. |  | observed |
+| zone\_id | zone\_id | string | required | The zone it happened in, with the channel. |  | observed |
+| zone\_name | zone\_name | string | required | Display name of the zone. |  | observed |
+| health\_turn | ai\_hpturn | string | required | Which health bar the monster is on. |  | guessed |
+| health\_turn\_maximum | ai\_hpturnmax | string | required | How many health bars it has. |  | guessed |
+| respawn\_type | respawn\_type | string | required | The kind of appearance; 1 in the record. |  | guessed |
+| room\_type | room\_type | string | required | The kind of room; 5 in the record. |  | guessed |
+| proc\_index | proc\_idx | string | required | A number of the server that sent it. |  | guessed |
+
+## clan s2c store\_shop\_reply (`message`)
+
+Reply to store with the type shop.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`store\` | The request this message answers. |  | verified |
+| sub\_type | SubType | string | always \`shop\` | What of the store. |  | verified |
+| results | results | json\_list | required | One entry per good: id, name, price, status. |  | verified |
+
+## clan s2c store\_speed\_reply (`message`)
+
+A speed-up was used: what is left of the construction.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`store\` | The request this message answers. |  | verified |
+| what | name | string | always \`UseSpeed\` | What was done. |  | verified |
+| building\_id | building\_id | i32 | required | The building. |  | verified |
+| new\_time | new\_time | i32 | required | Seconds until it is finished. |  | verified |
+
+## clan s2c update\_member\_reply (`message`)
+
+Reply to update-member.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | always \`success\` | Result marker of the message. |  | observed |
+| event | event | string | always \`update-member\` | The request or part of the clan state this message is about. |  | observed |
+| message | message | string | required | The text the client shows. |  | observed |
+| request\_params | params | json | required | The parameters of the request. |  | observed |
+
+## clan s2c warehouse\_reply (`message`)
+
+Reply to get-warehouse.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`get-warehouse\` | The request this message answers. |  | verified |
+| action | action | string | required | \`list\` or \`speed\`, as asked. |  | verified |
+| warehouse\_slot | warehouse\_slot | i32 | required | How many kinds the Warehouse holds. |  | verified |
+| results | results | json\_list | required | One entry per kind: type (\`item\`, or \`speed\` for a speed-up), id, resource\_id, resource\_quantity (text). |  | verified |
+
+## clan c2s alliance (`alliance`)
+
+A leader asks for an ally, answers, or ends the alliance.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`invite\`, \`accept\`, \`denied\`, \`quit\` (the clan that joined) or \`remove\` (the clan that leads). |  | verified |
+| character\_id | character\_id | string\_or\_number | optional | The leader who is asked. |  | verified |
+| sender | sender | string\_or\_number | optional | As in alliance\_request. |  | verified |
+| accept\_hash | accept\_hash | string\_or\_number | optional, secret | As in alliance\_request. |  | verified |
+| parent\_id | parent\_id | string\_or\_number | optional | As in alliance\_request. |  | verified |
+| child\_id | child\_id | string\_or\_number | optional | As in alliance\_request. |  | verified |
+| clan\_id | clan\_id | string\_or\_number | optional | The clan that is removed. |  | verified |
+
 ## clan c2s buffs (`buffs`)
 
-The client asks for the buffs of its clan; the payload is null.
-- Source: prototype docs/auxiliary-sockets.md 6.2 (captured) (status `observed`)
+The client asks for the buffs of its clan (the payload is null), or activates one.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads; the request without a payload: prototype docs/auxiliary-sockets.md 6.2 (captured) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | optional | \`active\`: activates the bonus; absent when the list is asked for. |  | verified |
+| buff | buff | string\_or\_number | optional | EExternalBonusTypes of the bonus, the \`type\` of its entry in the list. |  | verified |
+| self\_marker | self | string | optional | \`buffactive\` with an activation; the answer carries it back. |  | verified |
+
+## clan c2s building (`building`)
+
+The client asks for the buildings of its clan; the payload is an empty object.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
 
 No payload keys.
+
+## clan c2s building\_upgrade (`building-upgrade`)
+
+A building is upgraded, or its construction stopped or its bonus repaired.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| building\_id | id | string\_or\_number | required | Number of the building (1 to 15). |  | verified |
+| kind | type | string | optional | \`cancel\` or \`repair\`; absent: the next level. |  | verified |
+
+## clan c2s buy\_market\_blacklist (`buy-market-blacklist`)
+
+The client asks which items a buy order may not name; the payload is an empty object.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+No payload keys.
+
+## clan c2s character\_shortcuts (`character-shortcuts`)
+
+Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+
+No payload keys.
+
+## clan c2s clan\_capes (`clan-capes`)
+
+The client asks for the capes, or buys one.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`list\` or \`buy\`. |  | verified |
+| cape\_id | id | string\_or\_number | optional | The cape that is bought. |  | verified |
+| sub\_type | sub\_type | string | optional | \`buy\` with a purchase. |  | verified |
+
+## clan c2s clan\_invite (`invite`)
+
+A player is invited over the menu on its character.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| character\_id | id | string\_or\_number | required | The player. |  | verified |
+
+## clan c2s clan\_logs (`clan-logs`)
+
+The client asks for the diary of its clan; the payload is not read.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+No payload keys.
+
+## clan c2s clan\_name\_change (`clan-name-change`)
+
+The clan gets another name. Keys: name, or action (\`price\`) with self (\`clanname\`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows) (status `verified`)
+
+No payload keys.
+
+## clan c2s clan\_tickets (`clan-tickets`)
+
+The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused.
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+
+No payload keys.
+
+## clan c2s create\_clan (`create-clan`)
+
+The player founds a clan. The server checks every value; the clan costs 1,000,000 gold (docs/phase-6/client-texts.md C1).
+- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| clan\_name | name | string | required | Name of the clan, 3 to 21 letters. |  | verified |
+| symbol | symbol | string\_or\_number | required | Number of the emblem. |  | verified |
+| description | description | string | required | What the clan says about itself. |  | verified |
+| application\_type | application\_type | string\_or\_number | required | The join rule chosen in the combo box of the window; which value names which rule is not known. |  | verified |
+| minimum\_points | min\_point | string\_or\_number | required | Fewest battle points a character needs to apply. |  | verified |
+| minimum\_level | min\_level | string\_or\_number | required | Lowest level a character needs to apply. |  | verified |
+
+## clan c2s deposit (`deposit`)
+
+A member gives something to the clan; there is no way back.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | required | What is given: \`GOLD\`, \`BP\`, \`CASH\`, \`ACP\` (action points), or \`ITEM\` for a building material. |  | verified |
+| value | value | string\_or\_number | optional | The item number of a material; absent for the others. |  | verified |
+| quantity | quantity | string\_or\_number | required | How much. |  | verified |
+
+## clan c2s friends\_request (`friends`)
+
+The friend list: read it, ask a player, accept an invitation, remove a friend.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys KarakterMenusuUI, Clan\_ToolTip and dialog write; list and invite also in recorded clan sockets of the official client (shapes only) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`list\`, \`invite\`, \`accept\` or \`delete\`. |  | verified |
+| player\_name | name | string | optional | \`invite\`: name of the player who is asked. |  | verified |
+| invitation | hash | string | optional, secret | \`accept\`: the \`hash\` of the invitation. |  | verified |
+| entry\_id | id | string\_or\_number | optional | \`delete\`: the \`id\` of the entry in the list. |  | verified |
+
+## clan c2s get\_building\_levels (`get-building-levels`)
+
+The client asks what the levels of a building give.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| building\_id | id | string\_or\_number | required | Number of the building (1 to 15). |  | verified |
+
+## clan c2s get\_clan (`get-clan`)
+
+The client asks for one clan with its members.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| clan\_id | id | string\_or\_number | required | Number of the clan. |  | verified |
+| hash | hash | json | optional, secret | An MD5 text over the number with a constant of the client. Not judged: what it asks for is no secret. |  | verified |
+
+## clan c2s get\_clan\_balances (`get-clan-balances`)
+
+The client asks for the balances of its clan.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | optional | \`building\`: for the window of the buildings, \`donate\`: for the donation window, \`all\`: with the materials; absent: the donation window refreshes. |  | verified |
+
+## clan c2s get\_clans (`get-clans`)
+
+The client asks for a list of clans.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | optional | \`ranking\`, \`alliance\_parent\` or \`alliance\_child\`; absent for a search. |  | verified |
+| search | search | string | optional | Text in the name. |  | verified |
+| minimum\_grade | min\_grade | string\_or\_number | optional | Lowest grade of the clan. |  | verified |
+| minimum\_level | min\_level | string\_or\_number | optional | Level of the clan's join rule. |  | verified |
+| minimum\_points | min\_point | string\_or\_number | optional | Battle points of the clan's join rule. |  | verified |
 
 ## clan c2s get\_members (`get-members`)
 
@@ -147,12 +710,158 @@ The client asks for the members of its clan; the payload is an empty object.
 
 No payload keys.
 
+## clan c2s get\_requests (`get-requests`)
+
+The client asks for the own applications, for those to its clan, or takes one of its own back.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| sender | sender | string | optional | \`me\`: the own ones. |  | verified |
+| self\_marker | self | string | optional | \`self\` with the own ones. |  | verified |
+| page | page | string | optional | Always empty. |  | verified |
+| limit | limit | string | optional | Always empty. |  | verified |
+| action | action | string | optional | \`cancel\`: takes one back. |  | verified |
+| clan\_id | id | string\_or\_number | optional | The application that is taken back: the id of its entry. |  | verified |
+
 ## clan c2s get\_server (`get-server`)
 
 The client asks for the name of the shard; the payload is an empty object.
 - Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 (status `observed`)
 
 No payload keys.
+
+## clan c2s get\_warehouse (`get-warehouse`)
+
+The client asks for the building materials of its clan.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | optional | Absent or \`list\`: the materials; \`speed\`: the speed-ups; \`delete\`: destroys an entry. |  | verified |
+| entry\_id | id | string\_or\_number | optional | The entry that is destroyed. |  | verified |
+
+## clan c2s guild\_boss (`guild-boss`)
+
+The clan boss. The keys are not known: the payload is not read, the event is logged by name and refused.
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+
+No payload keys.
+
+## clan c2s item\_failed\_pool (`item-failed-pool`)
+
+A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+
+No payload keys.
+
+## clan c2s join\_clan (`join-clan`)
+
+A character asks to join a clan, answers an application, or accepts an invitation.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| clan\_id | id | string\_or\_number | optional | The clan it asks. |  | verified |
+| request\_id | request\_id | string\_or\_number | optional | The application that is answered: the id of its entry in get-requests. |  | verified |
+| kind | type | string | optional | \`accept\` or \`decline\`, with request\_id. |  | verified |
+| hash | hash | string | optional, secret | The hash of the invitation that is accepted. |  | verified |
+
+## clan c2s kingdom (`kingdom`)
+
+The king and the election. The keys are not known: the payload is not read, the event is logged by name and refused.
+- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (status `guessed`)
+
+No payload keys.
+
+## clan c2s nation\_change (`nation-change`)
+
+The client asks for the price of a change of the faction.
+- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`price\`. |  | verified |
+
+## clan c2s party\_seek (`party-seek`)
+
+The party board: read it, enter it or leave it.
+- Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty writes (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`list\`, \`new\` or \`delete\`; \`my\_list\` and \`update\` come only from a test panel for game masters. |  | verified |
+| page | page | string\_or\_number | optional | \`list\`: the page, from 1. |  | verified |
+| search | search | string | optional | \`list\`: text to look for. |  | verified |
+| zone | zone | string | optional | \`list\`: \`All\` or the name of a zone in the zone box. \`new\`: the name the client has for the own zone; the server uses its own. |  | verified |
+| min\_level | min\_level | string\_or\_number | optional | Lowest level; empty or 0 is no limit. |  | verified |
+| max\_level | max\_level | string\_or\_number | optional | Highest level; empty or 0 is no limit. |  | verified |
+| title | title | string | optional | \`new\`: the text of the entry. |  | verified |
+| kind | type | string\_or\_number | optional | \`new\`: what the party is for, a value of EFindPartyType. |  | verified |
+| jobs | jobs | json | optional | \`new\`: the class looked for, an array with one index as text: 0 every class, 1 warrior, 2 rogue, 3 mage, 4 priest. |  | verified |
+| role | role | json | optional | \`new\`: 1 when the player leads a party, else 0; the server knows it itself. |  | verified |
+| zone\_id | zone\_id | json | optional | \`new\`: the own zone; the server knows it itself. |  | verified |
+| current | current | string | optional | \`new\`: members of the own party as n/8; the server knows it itself. |  | verified |
+
+## clan c2s quit\_clan (`quit-clan`)
+
+The character leaves its clan (an empty object), or the leader removes a member.
+- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | optional | \`kick\`: the named member is removed; absent: the sender leaves. |  | verified |
+| character\_id | character\_id | string\_or\_number | optional | Character id of the member that is removed. |  | verified |
+
+## clan c2s store (`store`)
+
+The clan shop and its history: goods (\`type\` \`shop\`), a purchase (\`action\` \`buy\`), the donations (\`action\` \`history\`).
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | optional | \`history\`, \`buy\` or \`use\`; absent when the goods are asked for. |  | verified |
+| kind | type | string | optional | \`shop\`: the goods are asked for. |  | verified |
+| purchase | name | string | optional | What is bought or used: \`ITEM\`, or \`UseSpeed\` for a speed-up of a construction. |  | verified |
+| page | page | string\_or\_number | optional | Page of the history. |  | verified |
+| entry\_id | id | string\_or\_number | optional | The entry of the shop that is bought. |  | verified |
+| quantity | quantity | string\_or\_number | optional | How many are bought. |  | verified |
+| resource\_id | resource\_id | string\_or\_number | optional | The speed-up item that is used. |  | verified |
+| building\_id | building\_id | string\_or\_number | optional | The building it is used on. |  | verified |
+
+## clan c2s teleport\_event (`teleport-event`)
+
+The gate asks for the zones of the shared PvP server (the client calls it the global server), or the player chose one.
+- Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `observed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`servers\`: the list. \`teleport\`: the player goes to the entry \`port\`. |  | observed |
+| self\_marker | self | string | optional | Which window asks: \`gate\` or \`globalmenu\`. The answer repeats it. |  | observed |
+| port | port | string | optional | \`ZonePort\` of the chosen entry. |  | observed |
+
+## clan c2s update\_clan (`update-clan`)
+
+The leader changes what the clan says about itself and asks for.
+- Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| application\_type | application\_type | string\_or\_number | required | The join rule. |  | verified |
+| minimum\_level | min\_level | string\_or\_number | required | Lowest level that may ask to join. |  | verified |
+| minimum\_points | min\_point | string\_or\_number | required | Fewest battle points that may ask to join. |  | verified |
+| requirements | requirements | string | optional | A text of the window; not stored yet, no column holds it. |  | verified |
+| description | description | string | required | What the clan says about itself. |  | verified |
+
+## clan c2s update\_member (`update-member`)
+
+The leader changes the rank of a member.
+- Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| character\_id | character\_id | string\_or\_number | required | Character id of the member. |  | verified |
+| role | role | string\_or\_number | required | The new rank as the socket counts it: 50 leader, 5 assistant, 0 member. |  | verified |
 
 ## chat\_auction s2c chat\_message\_out (`chatMessage`)
 
@@ -176,12 +885,12 @@ Value game\_master = 1: A full game master (guessed).
 
 ## chat\_auction s2c pazar\_message\_reply (`pazarMessage`)
 
-Reply to pazarMessage with MessageType 1: the stalls of the list. The stub has no stalls, so data is empty.
+The entries of a list, for pazarMessage with MessageType 1 and for a search. The window adds them to what it shows, which it empties when it asks.
 - Source: prototype docs/auxiliary-sockets.md 6.3 (captured shape; the empty PazarType 1 reply matches); Node social-model.js:444-450 (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| stalls | data | json\_list | required | One entry per stall. |  | observed |
+| stalls | data | json\_list | required | One entry per seller: PlayerID, ZoneID (the zone number with the channel), UnixTime and MerchantInfo, a JSON object as text (docs/phase-6/re-market.md). |  | observed |
 | op\_type | opType | string | always \`GetAllItems\` | The operation the list answers. |  | observed |
 | pazar\_type | PazarType | i32 | required | The PazarType of the request, repeated. |  | observed |
 
@@ -235,11 +944,11 @@ The client authenticates its pazar (auction) socket. The server sends no reply.
 | --- | --- | --- | --- | --- | --- | --- |
 | character\_id | character\_id | string\_or\_number | required | Id of the character that owns the socket. |  | observed |
 | session\_key | session\_key | string | required, secret | Session key of the login session of the client. |  | guessed |
-| hash | hash | json | required, secret |  | a 32 character value whose meaning no source gives; the stub does not check it (the prototype ignores it too) | observed |
+| hash | hash | json | required, secret |  | an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing | observed |
 
 ## chat\_auction c2s pazar\_message (`pazarMessage`)
 
-The client opens or closes a pazar list. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId.
+The client asks for a list of the marketplace window or closes it. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId.
 - Source: docs/phase-0/socketio-spike.md (three shapes, all numbers); prototype docs/auxiliary-sockets.md 6.3 (status `observed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
@@ -249,13 +958,26 @@ The client opens or closes a pazar list. Three shapes were seen: MessageType alo
 Value close = 0: Close the pazar view; the server sends no reply.
 
 Value open = 1: Open a pazar list; the server replies with a pazarMessage.
-| pazar\_type | PazarType | i32 | optional | Which stall list is wanted. |  | observed |
+| pazar\_type | PazarType | i32 | optional | Which list is wanted (EPazarOpType). |  | observed |
 
-Value own\_stall = 1: The stall of the sending character.
+Value merchants = 1: The merchants that stand in the world, hired or with their owner.
 
-Value player\_stall = 2: The stall of the character in RightClickedPlayerId.
-| right\_clicked\_player\_id | RightClickedPlayerId | string\_or\_number | optional | Id of the character whose stall was clicked, for the player stall type. |  | observed |
+Value sales = 2: The sell orders of the marketplace.
+
+Value buy\_orders = 3: The buy orders of the marketplace.
+| right\_clicked\_player\_id | RightClickedPlayerId | string\_or\_number | optional | Id of the character whose merchant was clicked: the window shows its entries only. 0 or below: everybody's. |  | observed |
 | zone\_id | ZoneId | string\_or\_number | optional | Id of the zone the sending character is in. |  | observed |
+
+## chat\_auction c2s pazar\_search (`hcr@es2`)
+
+A search in the marketplace window; it is answered like a list.
+- Source: client bytecode: AuctionHouse.PazarCrypto, called by NodeServerSearch (docs/phase-6/re-market.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| pazar\_type | PazarType | i32 | required | The list that is searched, as in pazarMessage. |  | verified |
+| item\_name | ItemName | string | required | The text; the window sends it from 3 letters on. |  | verified |
+| is\_search\_full\_name | IsSearchFullName | bool | required | The text is the whole name, not a part of it. |  | verified |
 
 ## chat\_auction c2s pm\_block (`pmBlock`)
 

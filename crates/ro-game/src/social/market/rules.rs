@@ -1,0 +1,176 @@
+//! The numbers of the market and which goods may be sold in it: pure rules.
+//!
+//! **Tax**: 3 % in the marketplace (PN 9.5.0), 2 % at a hired merchant: the rate the official
+//! server replicates for every setup window but the marketplace's (`GameShopTax` 2.0 beside `GameAHTax` 3.0,
+//! recording of 2026-12-22, build 2026-12-17). It comes out of the seller's proceeds, rounded up for every
+//! purchase of its own (`guessed`).
+//! Because each part rounds up, a purchase in parts never pays less tax than the whole, and the buyer
+//! always pays the listed price.
+
+use ro_protocol::enums::ItemFlag;
+
+use crate::item::ItemInstance;
+use crate::trade::may_not_be_traded;
+
+/// The parts of a whole.
+const PERCENT: i64 = 100;
+
+/// The numbers of the market.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MarketRules {
+    /// What the seller does not get in the marketplace, in percent of the price: 3 (PN 9.5.0;
+    /// `GameAHTax`).
+    pub tax_percent: u32,
+    /// The same at a hired merchant: 2 (`GameShopTax`).
+    pub merchant_tax_percent: u32,
+    /// The most gold the open orders of one kind of a character ask for together: 2,100,000,000 (client
+    /// text C9).
+    pub total_max: i64,
+}
+
+impl Default for MarketRules {
+    fn default() -> Self {
+        Self {
+            tax_percent: 3,
+            merchant_tax_percent: 2,
+            total_max: 2_100_000_000,
+        }
+    }
+}
+
+impl MarketRules {
+    /// The rate for a line of a merchant (`in_stall`) or an order of the marketplace.
+    pub fn percent(&self, in_stall: bool) -> u32 {
+        if in_stall {
+            self.merchant_tax_percent
+        } else {
+            self.tax_percent
+        }
+    }
+
+    /// The tax of `percent` for a sale of `total` gold: rounded up, never more than the total. `None` for a total no
+    /// sale has.
+    pub fn tax(total: i64, percent: u32) -> Option<i64> {
+        let product = total
+            .checked_mul(i64::from(percent))
+            .filter(|product| *product >= 0)?;
+        let whole = product / PERCENT;
+        let up = i64::from(product % PERCENT > 0);
+        Some(whole.checked_add(up)?.min(total))
+    }
+
+    /// Price times pieces, both above 0 and the product inside the limit.
+    pub fn total(&self, unit_price: i64, pieces: i32) -> Option<i64> {
+        if unit_price <= 0 || pieces <= 0 {
+            return None;
+        }
+        unit_price
+            .checked_mul(i64::from(pieces))
+            .filter(|total| *total <= self.total_max)
+    }
+}
+
+/// Whether `item` may not be sold to another player at a stall or in the marketplace: everything that may
+/// not be traded (bound, protected, timed, rented, of the test shop: K59, K193, K195), and what its flag
+/// keeps from merchants alone.
+pub fn may_not_be_sold(item: &ItemInstance) -> bool {
+    may_not_be_traded(item).is_some() || item.flag == ItemFlag::ItemFlagNotMerchant
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "test code")]
+mod tests {
+    use super::*;
+    use ro_util::{ItemId, ItemSerial};
+
+    fn tax(total: i64) -> Option<i64> {
+        MarketRules::tax(total, 3)
+    }
+
+    /// The numbers a player wrote down (F 21245).
+    #[test]
+    fn sale_of_38850000_pays_37684500() {
+        assert_eq!(38_850_000 - tax(38_850_000).unwrap(), 37_684_500);
+    }
+
+    #[test]
+    fn the_tax_rounds_up_and_never_passes_the_price() {
+        for (total, taken) in [(0, 0), (1, 1), (33, 1), (34, 2), (100, 3), (101, 4)] {
+            assert_eq!(tax(total), Some(taken), "{total}");
+        }
+        assert_eq!(tax(2_100_000_000), Some(63_000_000));
+        assert_eq!(tax(i64::MAX), None);
+        assert_eq!(tax(-100), None);
+        assert_eq!(MarketRules::tax(10, 250), Some(10));
+        assert_eq!(MarketRules::tax(10, 0), Some(0));
+        // The two rates of the recording of 2026-12-22.
+        let rules = MarketRules::default();
+        assert_eq!((rules.percent(false), rules.percent(true)), (3, 2));
+    }
+
+    /// Nobody pays less by splitting: every way to cut a purchase in two.
+    #[test]
+    fn a_purchase_in_parts_never_pays_less_tax() {
+        let mut dearer = 0;
+        for price in [1, 7, 33, 34, 100, 999] {
+            for pieces in 2..=60 {
+                let whole = tax(price * pieces).unwrap();
+                for first in 1..pieces {
+                    let parts =
+                        tax(price * first).unwrap() + tax(price * (pieces - first)).unwrap();
+                    assert!(parts >= whole, "{price} x {first} of {pieces}");
+                    dearer += i32::from(parts > whole);
+                }
+            }
+        }
+        assert!(dearer > 0, "vacuum guard: rounding was met");
+    }
+
+    #[test]
+    fn a_total_is_above_zero_and_inside_the_limit() {
+        for (price, pieces, total) in [
+            (0, 1, None),
+            (-5, 1, None),
+            (5, 0, None),
+            (5, -1, None),
+            (1, 1, Some(1)),
+            (2_100_000_000, 1, Some(2_100_000_000)),
+            (2_100_000_001, 1, None),
+            (1_050_000_001, 2, None),
+            (i64::MAX, 2, None),
+            (i64::MAX, i32::MAX, None),
+        ] {
+            assert_eq!(
+                MarketRules::default().total(price, pieces),
+                total,
+                "{price} x {pieces}"
+            );
+        }
+    }
+
+    #[test]
+    fn what_no_merchant_may_sell() {
+        let plain = ItemInstance::plain(ItemSerial(1), ItemId(389_010_000), 5, 0);
+        assert!(!may_not_be_sold(&plain));
+        for flag in [
+            ItemFlag::ItemFlagBound,
+            ItemFlag::ItemFlagSoulbound,
+            ItemFlag::ItemFlagNotTrade,
+            ItemFlag::ItemFlagNotMerchant,
+            ItemFlag::ItemFlagNotTrademerchant,
+            ItemFlag::ItemFlagRented,
+            ItemFlag::ItemFlagSealedNone,
+            ItemFlag::ItemFlagSealedNotMerchant,
+        ] {
+            assert!(may_not_be_sold(&ItemInstance { flag, ..plain }), "{flag:?}");
+        }
+        assert!(may_not_be_sold(&ItemInstance {
+            is_test_shop_item: true,
+            ..plain
+        }));
+        assert!(may_not_be_sold(&ItemInstance {
+            expires_at: Some(jiff::Timestamp::UNIX_EPOCH),
+            ..plain
+        }));
+    }
+}

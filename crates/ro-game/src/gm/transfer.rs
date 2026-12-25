@@ -6,9 +6,10 @@
 
 use super::execute::send;
 use super::{GmAction, GmError, GmReply};
+use crate::social::ClanCommand;
 use crate::world::{TransferPort, WorldTransfers};
 use glam::Vec3;
-use ro_util::{CharacterId, ZoneId};
+use ro_util::{CharacterId, ClanId, ZoneId};
 use std::future::Future;
 use std::pin::Pin;
 
@@ -24,6 +25,13 @@ pub trait ZoneTransfer: Send + Sync {
         zone: ZoneId,
         position: Option<Vec3>,
     ) -> Pin<Box<dyn Future<Output = Result<(), GmError>> + Send>>;
+
+    /// The clans' owner hears that `character` left `clan` with a GM's nation change the database already wrote
+    /// (K306 (4)). `false`: it was not told (no clans run here, or their queue is full or closed).
+    fn left_clan(&self, character: CharacterId, clan: ClanId) -> bool {
+        let _ = (character, clan);
+        false
+    }
 }
 
 /// A [`ZoneTransfer`] that refuses every move into another instance (tests and tools without World's
@@ -101,6 +109,14 @@ impl ZoneTransfer for WorldTransfers {
                 | GmReply::Refused(_)
                 | GmReply::IdentityPlan(_) => Err(GmError::Left(character.0)),
             }
+        })
+    }
+
+    fn left_clan(&self, character: CharacterId, clan: ClanId) -> bool {
+        self.social().is_some_and(|ports| {
+            ports
+                .clan
+                .send_unheard(character, ClanCommand::LeftWithNation(clan))
         })
     }
 }

@@ -200,6 +200,8 @@ impl BuffType {
     pub const STAFF_DEFENCE_SCROLL: Self = Self(233);
     /// 234: every weapon defence.
     pub const ALL_WEAPON_DEFENCES: Self = Self(234);
+    /// 236: the debuffs that land on the holder are shorter (`De Buff Reduce %20`, `%10`).
+    pub const SHORTER_DEBUFFS: Self = Self(236);
     /// 242: maximum HP, an accessory's proc.
     pub const PROC_MAX_HEALTH: Self = Self(242);
     /// 243: defence, an accessory's proc.

@@ -1,0 +1,17 @@
+# The one RPC of the hired merchant's own class (Phase 6 Task 17); those of its super classes are under NPC_C.
+
+[[rpc]]
+class = "MerchantProxy_C"
+name = "MultiCastPazarPreview"
+phase = 6
+impl = "implemented"
+direction = "s2c"
+kind = "multicast"
+reliable = true
+source = "client file MercHantProxy.uasset: FUNC_Net | FUNC_NetMulticast, one parameter PazarPreviewItem (array of PazarPreview). The flag list of the export shows no FUNC_NetReliable; reliable is ours, because a lost change would leave old goods on the board"
+status = "verified"
+
+[[rpc.params]]
+name = "PazarPreviewItem"
+type = "array:struct:PazarPreview"
+meaning = "the goods on the board from now on"

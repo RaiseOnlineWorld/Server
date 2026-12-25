@@ -18,7 +18,7 @@ use crate::unit::PlayerId;
 
 /// The changes of both offers that one side's window does not show yet.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(super) struct Unshown {
+pub(in crate::instance) struct Unshown {
     /// The window opens, or opens again: it shows every offer and every confirmation anew.
     window: bool,
     /// The own offer slots, by index, and the inventory slot whose pieces went there.

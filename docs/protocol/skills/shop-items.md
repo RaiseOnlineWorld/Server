@@ -44,7 +44,7 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | 800017000 | 300 Defense Increase | 278, 279, 305, 505 | skill 30028186 300 DEF (tested) | tested |
 | 800023000 | Heroism Scroll | 284, 498 | skill 30028182 Heroism Scroll (tested) | tested |
 | 800026000 | Eternal Heritage | 312, 487 | skill 30028480 Eternal Heritage (tested) | tested |
-| 800027000 | Scroll of Valor | 331, 478 | skill 30028180 Scroll of Valor (implemented) | implemented |
+| 800027000 | Scroll of Valor | 331, 478 | skill 30028180 Scroll of Valor (tested) | tested |
 | 800450010 | Armored beast | 26 | mount or pet 30076907 Armored beast (tested) | tested |
 | 800450040 | Dino | 23 | mount or pet 30076922 Dino (tested) | tested |
 | 800450060 | Ospi | 28 | mount or pet 30076920 Ospi (tested) | tested |
@@ -88,12 +88,12 @@ Part of the [skill matrix](../skill-matrix.md). Every item of a product with its
 | 810410700 | Mega health potion | 305, 306, 326, 480, 505, 506 | skill 30075584 Mega health potion (tested) | tested |
 | 810410800 | Mega mana potion | 305, 306, 325, 481, 505, 506 | skill 30075642 Mega mana potion (implemented) | implemented |
 | 810411000 | Power Up | 306, 334, 477, 506 | assistant time 3 h | implemented |
-| 810411300 | Common XP Boost | 182 | skill 30028688 Common XP Boost (implemented) | implemented |
-| 810411400 | Rare XP Boost | 183 | skill 30028687 Rare XP Boost (implemented) | implemented |
-| 810411500 | Epic XP Boost | 184 | skill 30028686 Epic XP Boost (implemented) | implemented |
+| 810411300 | Common XP Boost | 182 | skill 30028688 Common XP Boost (tested) | tested |
+| 810411400 | Rare XP Boost | 183 | skill 30028687 Rare XP Boost (tested) | tested |
+| 810411500 | Epic XP Boost | 184 | skill 30028686 Epic XP Boost (tested) | tested |
 | 810411700 | Gender Change | 262, 501 | character service | implemented |
-| 810411800 | Unique XP Boost | 275 | skill 30028685 Unique XP Boost (implemented) | implemented |
-| 810411900 | Legendary XP Boost | 290 | skill 30028684 Legendary XP Boost (implemented) | implemented |
+| 810411800 | Unique XP Boost | 275 | skill 30028685 Unique XP Boost (tested) | tested |
+| 810411900 | Legendary XP Boost | 290 | skill 30028684 Legendary XP Boost (tested) | tested |
 | 810413000 | Magic Puppet | 265, 304, 306, 504, 506, 509 | assistant time 7 h | implemented |
 | 810415700 | Mega health potion (Plus) | 309, 490 | skill 30075539 Mega health potion (Plus) (tested) | tested |
 | 810415800 | Mega mana potion (Plus) | 310, 489 | skill 30075538 Mega mana potion (Plus) (implemented) | implemented |

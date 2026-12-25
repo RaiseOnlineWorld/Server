@@ -90,6 +90,8 @@ impl UdpSession {
             self.write_helper_calls(zone)?;
             self.write_option_calls(zone)?;
             self.write_party_calls(zone)?;
+            self.write_clan_calls(zone)?;
+            self.write_companion_calls(zone)?;
             self.write_level_acks(zone)?;
             self.write_gm_calls(zone)?;
         }

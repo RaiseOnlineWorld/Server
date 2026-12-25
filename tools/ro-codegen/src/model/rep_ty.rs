@@ -83,17 +83,14 @@ pub enum RepTy {
     /// no cook package), the package name, the file name and the cook package name where a flag does not
     /// replace them, and the transaction id.
     LevelVisibilityInfo,
-    /// `ftext_empty`: an `FText` whose only catalogued value is the empty text, the engine's zero
-    /// value of an RPC parameter, which is never sent (its send bit is 0). A codec writes only the
-    /// empty text and refuses to read a sent one (Phase 3 Task 30 ruling on G-P3-35, every captured
-    /// `OpenLootContainer.Name`); a parameter that carries text is an [`Self::FTextSource`].
-    FTextEmpty,
     /// `soft_object_path`: a soft object or class pointer (`FNetBitWriter::operator<<(FSoftObjectPtr&)`,
     /// UE 5.8.2 `CoreNet.cpp:454-497`): a bit that says "by path", then the path as an `FString`. The
     /// other form (a NetGUID, for an object without a stable name) has no codec.
     SoftObjectPath,
     /// `ftext_source`: an `FText` that is a source text (history type `Base`): flags `u32`, history
-    /// type `u8` 0, then namespace, key and source as `FString`. Every other history has no codec.
+    /// type `u8` 0, then namespace, key and source as `FString`. Every other history has no codec. The
+    /// one `FText` type of the catalog (P9-278): its empty value is an RPC parameter's zero value, which
+    /// is never sent (its send bit is 0).
     FTextSource,
     /// `unresolved:<what the source says>`: the type is not known. Reported by validation; no code
     /// can be generated for it.
@@ -104,7 +101,7 @@ pub enum RepTy {
 
 /// The types without an argument. The structs in this list have their own net serializer in the
 /// engine (`WithNetSerializer`), so their members do not describe the wire.
-static PLAIN: [(&str, RepTy); 25] = [
+static PLAIN: [(&str, RepTy); 24] = [
     ("bool", RepTy::Bool),
     ("f32", RepTy::F32),
     ("f64", RepTy::F64),
@@ -130,7 +127,6 @@ static PLAIN: [(&str, RepTy); 25] = [
         RepTy::LevelVisibilityTransactionId,
     ),
     ("level_visibility_info", RepTy::LevelVisibilityInfo),
-    ("ftext_empty", RepTy::FTextEmpty),
     ("ftext_source", RepTy::FTextSource),
     ("soft_object_path", RepTy::SoftObjectPath),
 ];
@@ -195,7 +191,7 @@ super::string_schema!(
     "u8 i8 u16 i16 u32 i32 u64 i64 bool f32 f64 fstring fname object vector vector2d vector_q \
      vector_q10 vector_q100 vector_qnormal rotator quat date_time unique_net_id rep_movement \
      root_motion_source_group server_move_packed_bits move_response_packed_bits \
-     level_visibility_transaction_id ftext_empty ftext_source soft_object_path, enum:<Name> (with `bits`), struct:<Name>, \
+     level_visibility_transaction_id ftext_source soft_object_path, enum:<Name> (with `bits`), struct:<Name>, \
      array:<element type>, unresolved:<source type>."
 );
 

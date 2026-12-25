@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.inventory_slot s\n             SET character_id = $5, clan_id = NULL, container = $6, slot_number = $7\n             WHERE s.item_serial = $1 AND s.clan_id = $2 AND s.container = $3\n               AND s.slot_number = $4\n               AND EXISTS (SELECT 1 FROM game.item_instance i\n                           WHERE i.item_serial = s.item_serial AND i.amount = $8 AND i.item_id = $9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c81f67696faf90f0aa1e2bcecfbdef31f25793f4777acdee5db15de0029b0c85"
+}

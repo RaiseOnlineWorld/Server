@@ -83,6 +83,8 @@ pub struct InstancePlayer {
     pub(super) mirrors: crate::appearance::Mirrors,
     /// When the player last showed an item in the chat (Phase 4 Task 35).
     pub(super) last_item_link_at: Option<Instant>,
+    /// Which change of its punishments the player has (Phase 6 Task 19); 0: those it was loaded with.
+    pub(super) punished_version: u64,
     /// The protection whose password is being checked off the tick (Phase 4 Task 11c): one at a time.
     pub(super) seal_check: Option<super::item_service::AwaitedSeal>,
     /// The stamp of the player's last upgrade attempt, in whole seconds of the server's clock: the next
@@ -150,6 +152,8 @@ pub struct InstancePlayer {
     /// The revive offer the dead player holds (Phase 3 Task 31 fix round 2,
     /// [`crate::death::skill_revive`]): one at a time, the latest wins.
     pub(super) revive_offer: Option<crate::death::skill_revive::ReviveOffer>,
+    /// What the social services told of the player (Phase 6 Task 4, [`crate::social`]).
+    pub(super) social: super::social::PlayerSocial,
 }
 
 impl InstancePlayer {
@@ -198,6 +202,7 @@ impl InstancePlayer {
             repeated_flags: crate::pace::REPEATED_FLAGS.bucket(),
             mirrors: crate::appearance::Mirrors::default(),
             last_item_link_at: None,
+            punished_version: 0,
             seal_check: None,
             last_upgrade_s: None,
             last_premium_switch_at: None,
@@ -224,6 +229,7 @@ impl InstancePlayer {
             death,
             kill_streak: None,
             revive_offer: None,
+            social: super::social::PlayerSocial::default(),
         }
     }
 

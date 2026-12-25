@@ -17,6 +17,7 @@ use crate::item::{
     Container, ItemCall, ItemInstance, ItemOp, ItemRpc, ItemTxn, ItemTxnFailure, Outgoing,
     SlotChange, SlotRef, TxnId, TxnNotice, bag, bank,
 };
+use crate::moderation::punishment::Forbidden;
 use crate::npc_interaction::NpcActorRef;
 use crate::unit::PlayerId;
 
@@ -37,6 +38,13 @@ pub(super) struct StartedTxn {
 impl Instance {
     /// Apply phase: one inventory RPC of the player `id` (the inbound seam).
     pub(super) fn on_item_rpc(&mut self, id: PlayerId, rpc: ItemRpc) {
+        // `PunishmentWarehouseBlock`, as in the official handler (`crate::item::bank`): nothing is carried out
+        // or answered but the client's line about the punishment.
+        if matches!(rpc, ItemRpc::Bank(_) | ItemRpc::BankGold(_))
+            && self.is_refused(id, Forbidden::Warehouse)
+        {
+            return;
+        }
         let Some(limits) = self.txn_limits(id) else {
             return;
         };
@@ -87,6 +95,14 @@ impl Instance {
             }
             ItemRpc::ShowItem(asked) => {
                 self.show_item_link(id, &asked);
+                return;
+            }
+            ItemRpc::ReportChat(report) => {
+                self.on_chat_report(id, &report);
+                return;
+            }
+            ItemRpc::JoinChannel { kind, channel } => {
+                self.on_join_channel(id, kind, channel);
                 return;
             }
             ItemRpc::WebShop(request) => {
@@ -374,8 +390,8 @@ impl Instance {
         if let TxnNotice::Upgraded(upgrade) = notice {
             self.show_anvil_effect(player, upgrade);
         }
-        if let TxnNotice::Awakened { .. } = notice {
-            self.awakened(player);
+        if let TxnNotice::Awakened { took_points, .. } = notice {
+            self.awakened(player, *took_points);
         }
         if let TxnNotice::HelperCharged = notice {
             self.helper_status_due(player);

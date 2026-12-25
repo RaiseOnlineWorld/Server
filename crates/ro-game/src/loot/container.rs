@@ -81,6 +81,9 @@ pub struct LootBox {
     pub id: LootBoxId,
     /// Where it stands.
     pub position: Vec3,
+    /// Where the monster died: the party's gold is shared by the members within 50 m of it (Phase 6
+    /// Task 6, [`crate::party::share`]).
+    pub victim_at: Vec3,
     /// The monster whose death left it.
     pub monster: NpcKey,
     /// The monster's actor NetGUID (`Instigator` on the wire).
@@ -91,9 +94,10 @@ pub struct LootBox {
     pub owner: Option<PlayerId>,
     /// The owner's character name (`OwnerID` on the wire).
     pub owner_name: String,
-    /// The owner's party, -1 without one (`OwnerParty`; parties are Phase 6).
+    /// The owner's party at the death, -1 without one (`OwnerParty`).
     pub owner_party: i32,
-    /// `LootPlayerList`: who may take from a shared box at once.
+    /// `LootPlayerList`: who may take from a shared box at once: the owner, or the members of its party
+    /// that played in the instance at the death (`fpl` §5.5).
     pub loot_list: Vec<PlayerId>,
     /// Its contents.
     pub contents: BoxContents,
@@ -232,8 +236,8 @@ impl LootBox {
     }
 }
 
-/// Whether `player` may take from `bx` at `now` (the one eligibility function; Phase 6 adds the
-/// party): a listed player of a shared box at once and anyone after the owner's window; a player
+/// Whether `player` may take from `bx` at `now` (the one eligibility function; the owner's
+/// party is in the list): a listed player of a shared box at once and anyone after the owner's window; a player
 /// with its own list of a per-player box.
 pub fn eligible(bx: &LootBox, player: PlayerId, now: Instant) -> bool {
     match &bx.contents {

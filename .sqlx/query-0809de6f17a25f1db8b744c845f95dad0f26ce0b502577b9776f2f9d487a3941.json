@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.market_claim\n             (character_id, reason, item_serial, gold, tax, market_listing_id, created_at)\n         VALUES ($1, $2, NULL, $3, $4, $5,\n                 TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond')\n         RETURNING market_claim_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "market_claim_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "market_claim_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0809de6f17a25f1db8b744c845f95dad0f26ce0b502577b9776f2f9d487a3941"
+}

@@ -3,8 +3,9 @@
 //!
 //! Each running instance is registered as one channel of its zone ([`ChannelKey`]: the zone's main
 //! number and the channel number of its game-server row), with the endpoint (ZonePort pair) that
-//! serves it and its seats. A selection takes the first channel, in channel-number order, that has
-//! a free seat ("fill first").
+//! serves it and its seats. A selection takes the channel World prefers when it has a free seat
+//! (`placement.rs`), else the first channel, in channel-number order, that has a free seat ("fill
+//! first").
 
 use super::WorldError;
 use super::channels::{ChannelEntry, ChannelKey, ChannelNo};
@@ -130,21 +131,20 @@ impl Registry {
         self.of_zone(zone).find(|r| taken(r.handle.id) < r.capacity)
     }
 
-    /// The channel a selection takes: the character's stored channel (K127) when it is open and
-    /// has a free seat, otherwise [`Self::fill_first`].
+    /// The channel a player enters: the first of `wanted` that is open in `zone` and has a free seat
+    /// (World's order: the asked channel, the companions' channels of K298 (3), the stored channel of
+    /// K127), otherwise [`Self::fill_first`].
     pub fn pick(
         &self,
         zone: ZoneId,
-        stored: Option<ChannelNo>,
+        wanted: impl IntoIterator<Item = ChannelNo>,
         taken: impl Fn(InstanceId) -> u32,
     ) -> Option<&Registered> {
-        if let Some(channel) = stored
-            && let Some(registered) = self.by_key(ChannelKey::new(zone, channel))
-            && taken(registered.handle.id) < registered.capacity
-        {
-            return Some(registered);
-        }
-        self.fill_first(zone, taken)
+        wanted
+            .into_iter()
+            .filter_map(|channel| self.by_key(ChannelKey::new(zone, channel)))
+            .find(|registered| taken(registered.handle.id) < registered.capacity)
+            .or_else(|| self.fill_first(zone, &taken))
     }
 
     /// The zone's channel list (`zoneChannelInfo` rows), in channel-number order.

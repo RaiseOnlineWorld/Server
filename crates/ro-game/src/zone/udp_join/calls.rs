@@ -58,6 +58,8 @@ pub(super) enum Call {
     Upgrade(UpgradeRpc),
     /// A trade request (Phase 4 Task 10), served by the instance.
     Trade(crate::trade::TradeRpc),
+    /// A stall request (Phase 6 Task 16a), served by the instance.
+    Stall(crate::stall::StallRpc),
     /// A revive request (Phase 3 Task 26), served by the instance.
     Revive(ReviveRpc),
     /// A loot request (Phase 3 Task 30), served by the instance.
@@ -75,10 +77,18 @@ pub(super) enum Call {
     Unsent(&'static str),
     /// A GM call on the pawn (`GMMonsterSpawn`, Phase 3 Task 32), gated and served by the instance.
     Gm(crate::gm::GmCall),
+    /// The client's word about its entry on the party board (Phase 6 Task 8), served by the instance.
+    Companion(crate::social::companions::CompanionRpc),
     /// An appearance request (Phase 4 Task 31), served by the instance.
     Appearance(crate::appearance::AppearanceRpc),
     /// A quest request (Phase 5 Task 9a), served by the instance.
     Quest(crate::quest::QuestRpc),
+    /// A clan request (Phase 6 Task 10), served by the instance.
+    Clan(crate::social::clan::wire::ClanRequest),
+    /// A request of the damage meter window (Phase 6 Task 9).
+    Meter(crate::party::meter::MeterRequest),
+    /// `autoParty`: the group search (Phase 6 Task 7; its queue is Phase 7's).
+    AutoParty,
 }
 
 /// [`write_rpc_block`], then the call's line in the development wire log (Task 41) when the log is
@@ -200,14 +210,23 @@ pub(super) fn decode_call(
     if let Some(rpc) = super::trade::decode_trade_rpc(class, name, payload)? {
         return Ok(Some(Call::Trade(rpc)));
     }
+    if let Some(rpc) = super::stall::decode_stall_rpc(class, name, payload)? {
+        return Ok(Some(Call::Stall(rpc)));
+    }
     if let Some(rpc) = super::appearance::decode_appearance_rpc(class, name, payload)? {
         return Ok(Some(Call::Appearance(rpc)));
     }
     if let Some(rpc) = super::quests::decode_quest_rpc(class, name, payload)? {
         return Ok(Some(Call::Quest(rpc)));
     }
+    if let Some(rpc) = super::clan::decode_clan_rpc(class, name, payload)? {
+        return Ok(Some(Call::Clan(rpc)));
+    }
     if let Some(rpc) = super::options::decode_option_rpc(class, name, payload)? {
         return Ok(Some(Call::Options(rpc)));
+    }
+    if let Some(rpc) = super::companions::decode_state_rpc(class, name, payload)? {
+        return Ok(Some(Call::Companion(rpc)));
     }
     if let Some(entries) = super::streaming::decode_level_visibility(class, name, payload)? {
         return Ok(Some(Call::LevelVisibility(entries)));
@@ -273,6 +292,31 @@ pub(super) fn decode_call(
         }
         (pc::ServerPlayerHelperUpdateParams::CLASS, pc::ServerPlayerHelperUpdateParams::NAME) => {
             Call::Helper(super::helper::decode_item(payload)?)
+        }
+        (
+            pawn::ServerGetPartyDpsMetricsParams::CLASS,
+            pawn::ServerGetPartyDpsMetricsParams::NAME,
+        ) => {
+            params::<pawn::ServerGetPartyDpsMetricsParams>(payload)?;
+            Call::Meter(crate::party::meter::MeterRequest::Get)
+        }
+        (pc::AutoPartyParams::CLASS, pc::AutoPartyParams::NAME) => {
+            params::<pc::AutoPartyParams>(payload)?;
+            Call::AutoParty
+        }
+        (
+            pc::ServerUpdateDpsMeterRequestParams::CLASS,
+            pc::ServerUpdateDpsMeterRequestParams::NAME,
+        ) => {
+            params::<pc::ServerUpdateDpsMeterRequestParams>(payload)?;
+            Call::Meter(crate::party::meter::MeterRequest::Get)
+        }
+        (
+            pawn::ServerResetPartyDpsMetricsParams::CLASS,
+            pawn::ServerResetPartyDpsMetricsParams::NAME,
+        ) => {
+            params::<pawn::ServerResetPartyDpsMetricsParams>(payload)?;
+            Call::Meter(crate::party::meter::MeterRequest::Reset)
         }
         ("MMOPlayerController_C", "ServerGetNpcClinet") => {
             let p = params::<pc::ServerGetNpcClinetParams>(payload)?;

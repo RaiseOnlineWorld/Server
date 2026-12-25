@@ -10,11 +10,13 @@
 //!   `RMP` (peer verdict 2026-12-11: `RMP` is the recipient's numeric player id,
 //!   not a name), and nobody else: the sender gets no echo (official session 3 S3.1: no whisper
 //!   came back to the sender), and a whisper to oneself delivers nothing. A non-numeric `RMP` is
-//!   malformed. An id that is not bound gets nothing (guessed: the official answer was not
-//!   captured). The
+//!   malformed. When the id is not bound the sender reads that the player is not online
+//!   (official server body, `Player is not online`). The
 //!   whisper block is the client's own (`pmBlock` is notify-only, official session S3.8): the server
-//!   does not filter.
-//! - Party (4), Guild (5), Alliance (12): logged, delivered from Phase 6.
+//!   does not filter, and the sender is not told.
+//! - Party (4), Guild (5), Alliance (12): the members of the sender's group wherever they play, asked per
+//!   line ([`super::hearers`]), the sender included (guessed: as with Say, Yell and Global). A sender that
+//!   is in no such group reaches nobody.
 //! - Any other type: an unexpected message.
 
 use ro_protocol::socketio::ChatMessage;
@@ -37,10 +39,10 @@ pub(crate) struct Online {
 pub(crate) enum Route {
     /// Send the s2c `chatMessage` to these characters, each once, in this order.
     Deliver(Vec<i64>),
-    /// A whisper that reaches nobody, with the reason (logged).
+    /// A line that reaches nobody, with the reason (logged).
     Undelivered(&'static str),
-    /// A type that waits for Phase 6: logged, not delivered.
-    Logged,
+    /// A whisper to a player that is not online: the sender is told.
+    NotOnline,
     /// The line breaks its type's shape (logged as a malformed message).
     Malformed(&'static str),
     /// A type Phase 2 does not take (logged as an unexpected message).
@@ -48,15 +50,16 @@ pub(crate) enum Route {
 }
 
 /// Where the line `message` of `sender` goes, given every bound socket `online` and, for a Say,
-/// the characters that see the sender now (`None` when unknown).
+/// the characters that see the sender now, for a group line the group's members (`None` when unknown or in
+/// no group).
 pub(crate) fn route(
     sender: &Online,
     message: &ChatMessage,
     online: &[Online],
-    in_range: Option<&[i64]>,
+    hearers: Option<&[i64]>,
 ) -> Route {
     match message.message_type.get() {
-        ChatMessage::MESSAGE_TYPE_SAY => say(sender, message, online, in_range),
+        ChatMessage::MESSAGE_TYPE_SAY => say(sender, message, online, hearers),
         ChatMessage::MESSAGE_TYPE_YELL => Route::Deliver(
             online
                 .iter()
@@ -70,7 +73,7 @@ pub(crate) fn route(
         ChatMessage::MESSAGE_TYPE_WHISPER => whisper(sender, message, online),
         ChatMessage::MESSAGE_TYPE_PARTY
         | ChatMessage::MESSAGE_TYPE_GUILD
-        | ChatMessage::MESSAGE_TYPE_ALLIANCE => Route::Logged,
+        | ChatMessage::MESSAGE_TYPE_ALLIANCE => group(sender, hearers),
         _ => Route::Unexpected,
     }
 }
@@ -108,6 +111,13 @@ fn say(
     Route::Deliver(targets)
 }
 
+fn group(sender: &Online, members: Option<&[i64]>) -> Route {
+    match members {
+        Some(members) if members.contains(&sender.character) => Route::Deliver(members.to_vec()),
+        _ => Route::Undelivered("the sender is in no such group"),
+    }
+}
+
 fn whisper(sender: &Online, message: &ChatMessage, online: &[Online]) -> Route {
     let Some(raw) = message.rmp.as_deref().filter(|n| !n.is_empty()) else {
         return Route::Malformed("whisper without RMP");
@@ -123,7 +133,7 @@ fn whisper(sender: &Online, message: &ChatMessage, online: &[Online]) -> Route {
         return Route::Malformed("RMP is not a player id");
     };
     let Some(target) = online.iter().find(|o| o.character == id) else {
-        return Route::Undelivered("unknown or offline player id");
+        return Route::NotOnline;
     };
     // No echo to the sender: the official server sends none (official session 3 S3.1; the
     // client shows its own whisper locally), and a whisper to oneself delivers nothing.
@@ -215,7 +225,7 @@ mod tests {
         );
         assert_eq!(
             route(&w[0], &line(6, &[], Some("9")), &w, None),
-            Route::Undelivered("unknown or offline player id")
+            Route::NotOnline
         );
         // A name, a signed or spaced number: not a player id.
         for rmp in ["Ayse", "+3", "-3", " 3", "3x"] {
@@ -232,14 +242,25 @@ mod tests {
     }
 
     #[test]
-    fn party_guild_and_alliance_wait_and_other_types_are_unexpected() {
+    fn a_group_line_reaches_the_members_and_other_types_are_unexpected() {
         let w = world();
         for t in [4, 5, 12] {
+            // 3 plays in another instance, 9 has no chat socket (the delivery finds none for it). The
+            // client's own list of recipients is not read.
+            let members = [3, 1, 9];
             assert_eq!(
-                route(&w[0], &line(t, &[], None), &w, None),
-                Route::Logged,
+                route(&w[0], &line(t, &["2"], None), &w, Some(&members)),
+                Route::Deliver(vec![3, 1, 9]),
                 "{t}"
             );
+            let refused = Route::Undelivered("the sender is in no such group");
+            for members in [None, Some(&[2, 3][..]), Some(&[][..])] {
+                assert_eq!(
+                    route(&w[0], &line(t, &[], None), &w, members),
+                    refused,
+                    "{t}"
+                );
+            }
         }
         for t in [0, 3, 7, 9, 10, 11, 13, -1] {
             assert_eq!(

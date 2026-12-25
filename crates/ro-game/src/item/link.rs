@@ -7,8 +7,8 @@
 //! duration, times and flag the client named is shown, else the first. Without one nothing is sent.
 //!
 //! **Who gets it** (`guessed`, rows "P4 T35"): the rules of our chat (K126). Say: the player and those
-//! that see it; Yell: every player of the instance. The lines of a party, a clan and an alliance wait
-//! for phase 6, as in the chat; the other channels name no region (the client sends 0) and get
+//! that see it; Yell: every player of the instance; party, clan and alliance: the members wherever they
+//! play ([`crate::social::ShowPort`]). The other channels name no region (the client sends 0) and get
 //! nothing.
 //!
 //! **The limits** are the official body's (`Server_UserItemShowWithRegion_Implementation` 0x1456D6580):
@@ -31,6 +31,7 @@ use ro_util::ItemId;
 use super::Container;
 use super::wire::runes_of;
 use crate::player::{ItemSlot, Player, PlayerError};
+use crate::social::GroupScope;
 use crate::zone::channel_info::fact_u32;
 
 /// The least time between two shown items of one player (`tcp.chat_item_link.interval_s`).
@@ -53,6 +54,8 @@ pub enum Audience {
     Nearby,
     /// Every player of the instance.
     Instance,
+    /// The members of a group of the player, in every instance.
+    Group(GroupScope),
 }
 
 /// Why an item is not shown. Nothing is sent.
@@ -75,6 +78,9 @@ fn audience(chat_type: u8) -> Option<Audience> {
     match i64::from(chat_type) {
         facts::TCP_CHAT_ITEM_LINK_CHANNEL_SAY => Some(Audience::Nearby),
         facts::TCP_CHAT_ITEM_LINK_CHANNEL_YELL => Some(Audience::Instance),
+        facts::TCP_CHAT_ITEM_LINK_CHANNEL_PARTY => Some(Audience::Group(GroupScope::Party)),
+        facts::TCP_CHAT_ITEM_LINK_CHANNEL_CLAN => Some(Audience::Group(GroupScope::Clan)),
+        facts::TCP_CHAT_ITEM_LINK_CHANNEL_ALLIANCE => Some(Audience::Group(GroupScope::Alliance)),
         _ => None,
     }
 }

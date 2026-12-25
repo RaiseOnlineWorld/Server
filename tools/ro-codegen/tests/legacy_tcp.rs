@@ -589,12 +589,22 @@ fn full_counts() {
     // The refusal codes of the rune window (catalog/enums/server/rune_errors.toml, Phase 5 Task 3,
     // commit 206edcf9): the client has no enum for them.
     let rune_enums = ["RuneErrorCode"];
+    // The server's own enums of the clans and the market (catalog/enums/server/social.toml, Phase 6
+    // Tasks 3, 12, 12b and 15): no client enum names them.
+    let social_enums = [
+        "ServerContainer",
+        "MarketClaimReason",
+        "ClanCurrency",
+        "ClanLogEvent",
+        "ClanBuildingEffect",
+    ];
     // The reasons of the clan bank and of the equipment information (catalog/enums/server/client_17.toml):
     // client build 2026-12-17 brought them, the older dump does not have them.
     let client_17_enums = [
         "EClanBankaCloseReason",
         "EClanBankaPortalResult",
         "EPlayerEquipmentInfoReason",
+        "EClanBankaLogOpType",
     ];
     assert_eq!(
         c.enums.len(),
@@ -604,6 +614,7 @@ fn full_counts() {
             + cash_shop_enums.len()
             + auto_loot_enums.len()
             + rune_enums.len()
+            + social_enums.len()
             + client_17_enums.len()
     );
     for name in packet_enums
@@ -613,6 +624,7 @@ fn full_counts() {
         .chain(cash_shop_enums)
         .chain(auto_loot_enums)
         .chain(rune_enums)
+        .chain(social_enums)
         .chain(client_17_enums)
     {
         assert!(c.enums.iter().any(|e| e.name == name), "{name}");

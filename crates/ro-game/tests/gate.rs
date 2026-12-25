@@ -456,6 +456,36 @@ async fn a_premium_lowers_the_gate_cost() {
     assert_eq!(g.gold(), Gold(0));
 }
 
+/// Phase 6 Tasks 10 and 12 (audit A-4, P9-317): the clan's discount (`MarketDiscountBonusPercent`) is added
+/// to the premium's percent (`getGateCostFinal` `0x14557F040`): 1000 less 10 % alone, less 35 % beside a
+/// Farm premium's 25 %; that price is asked for and charged.
+#[tokio::test]
+async fn the_clan_discount_lowers_the_gate_cost_beside_the_premium() {
+    let mut cases = 0;
+    for (premium, cost) in [
+        (None, common::GATE_COST - common::GATE_COST / 10),
+        (Some(3), common::GATE_COST - common::GATE_COST * 35 / 100),
+    ] {
+        let mut g = Gates::new().await;
+        let player = g.z.instance.player_mut(g.id).unwrap();
+        player.premiums = own(premium);
+        player.clan_bonuses = ro_game::player::stats::ClanBonuses {
+            discount_percent: 10,
+            ..ro_game::player::stats::ClanBonuses::default()
+        };
+        player.gold = Gold(cost - 1);
+        g.request(TO_ORC_CAMP, common::GATE_GUID);
+        assert_eq!(g.gold(), Gold(cost - 1), "one short of the lowered cost");
+        assert!(g.charged().is_empty());
+        g.z.instance.player_mut(g.id).unwrap().gold = Gold(cost);
+        g.request(TO_ORC_CAMP, common::GATE_GUID);
+        assert_eq!(g.charged(), [-cost], "premium {premium:?}");
+        assert_eq!(g.gold(), Gold(0));
+        cases += 1;
+    }
+    assert_eq!(cases, 2, "vacuum guard");
+}
+
 #[tokio::test]
 async fn a_gate_cost_is_charged_once_and_never_for_a_refused_transfer() {
     // A gate into the player's own zone: charged once, on the landing.

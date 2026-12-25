@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character_punishment\n                 SET ends_at = greatest(\n                     TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond', starts_at)\n                 WHERE character_punishment_id = $1\n                   AND (ends_at IS NULL\n                        OR ends_at > greatest(\n                            TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond', starts_at))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "215198ac6eee6591e954e72a3e3d0c7564bf9010212c21743d3154ca2cb355b7"
+}

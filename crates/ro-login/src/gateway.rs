@@ -34,6 +34,9 @@ pub enum GatewayError {
     /// The session key is unknown, ended (logout, a newer login) or expired.
     #[error("the session is not live")]
     SessionRejected,
+    /// The account, or the character that was selected, is banned (Phase 6 Task 19).
+    #[error("banned")]
+    Punished,
     /// The character does not exist or belongs to another account.
     #[error("the character is not a character of this account")]
     CharacterNotOwned,
@@ -51,7 +54,8 @@ pub enum GatewayError {
 /// The login API's view of World.
 pub trait WorldGateway: Send + Sync + 'static {
     /// Opens the login session of an account (`/login`); a session the account already had ends.
-    /// World keeps the login name and the authority of the row (K94 P4, P6).
+    /// World keeps the login name and the authority of the row (K94 P4, P6). A banned account gets no session
+    /// and keeps the one it had until that ends by itself ([`GatewayError::Punished`]).
     fn open_session(
         &self,
         account: &AccountRow,

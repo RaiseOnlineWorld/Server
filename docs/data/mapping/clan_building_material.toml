@@ -1,0 +1,43 @@
+target = "content.clan_building_material"
+kind = "server_owned"
+status = "observed"
+basis = "official forum thread 31129 (docs/research/web/tables/01-clan-building-materials.csv), written by migration content/0260"
+origin = "none"
+
+[[reference]]
+from = "item_id"
+to = "content.item(item_id)"
+kind = "checked"
+expected_violations = 0
+
+[[column]]
+target = "cost_version"
+ty = "smallint"
+note = "1 = Aarvad, 2 = Galantis"
+
+[[column]]
+target = "building_id"
+original = "BuildType"
+ty = "integer"
+note = "content.clan_building_type"
+
+[[column]]
+target = "level"
+original = "BuildLevel"
+ty = "integer"
+
+[[column]]
+target = "is_repair"
+ty = "boolean"
+note = "true: the materials of a repair; false: of the upgrade to the level"
+
+[[column]]
+target = "item_id"
+ty = "integer"
+status = "guessed"
+basis = "the page prints names; data/clan-buildings/materials.json says which item each one is: 34 are the only item of their name, 5 are guessed"
+
+[[column]]
+target = "amount"
+ty = "integer"
+note = "pieces"

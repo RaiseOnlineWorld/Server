@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan SET grade = $2 WHERE clan_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe728a3933182200acf2cdb2aac6f9597deb2ab4edb3ccb80164fce80d004cda"
+}

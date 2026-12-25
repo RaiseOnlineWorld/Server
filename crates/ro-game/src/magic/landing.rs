@@ -199,7 +199,7 @@ pub fn land(inputs: &LandingInputs<'_, '_>, def: &MagicDef, plan: &CastPlan) -> 
     } else if deals_magic_damage(def) || crate::combat::skill_damage::is_arrow_area_skill(magic.0) {
         let location = match plan.target {
             Resolved::Area(point) => point,
-            Resolved::Single(_) | Resolved::Aimless => glam::Vec3::ZERO,
+            Resolved::Single(_) | Resolved::Party | Resolved::Aimless => glam::Vec3::ZERO,
         };
         Some(Effect::AnnounceCast {
             caster: caster.who,

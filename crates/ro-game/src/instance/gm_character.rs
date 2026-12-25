@@ -9,6 +9,7 @@ use ro_protocol::TcpMessage;
 use ro_util::Exp;
 
 use ro_db::IdentityChange;
+use ro_db::clan::ClanAuthority;
 
 use super::Instance;
 use super::points::{ResetPayment, ResetRefusal, worn_requires_stats};
@@ -158,6 +159,15 @@ impl Instance {
             CharacterChange::Class(class) => character::plan_class(&content, current, class),
             CharacterChange::Race(race) => character::plan_race(&content, current, race),
             CharacterChange::Nation(nation) => {
+                // A leader hands its clan over first; a member leaves it with the change (K306 (4)). The other
+                // characters of the account are looked at by the database.
+                if player
+                    .clan
+                    .as_ref()
+                    .is_some_and(|clan| clan.authority == ClanAuthority::Leader)
+                {
+                    return GmReply::Refused(GmRefusal::LeadsAClan(player.character.0));
+                }
                 let change = plan::nation_change(player, &content, nation);
                 let IdentityChange::Nation { races, .. } = &change else {
                     return GmReply::Refused(GmRefusal::NotCreatable);

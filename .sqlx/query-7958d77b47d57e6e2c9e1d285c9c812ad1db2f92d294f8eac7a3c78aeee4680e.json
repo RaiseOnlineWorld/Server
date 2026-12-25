@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.inventory_slot\n                             (item_serial, container, character_id, slot_number)\n                         VALUES ($1, $2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7958d77b47d57e6e2c9e1d285c9c812ad1db2f92d294f8eac7a3c78aeee4680e"
+}

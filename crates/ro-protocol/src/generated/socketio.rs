@@ -137,12 +137,47 @@ pub const CLAN_CLIENT_EVENTS: &[&str] = &[
     "teleport-event",
     "lucky",
     "message",
+    "create-clan",
+    "update-clan",
+    "get-clan",
+    "get-clans",
+    "join-clan",
+    "get-requests",
+    "quit-clan",
+    "update-member",
+    "invite",
+    "store",
+    "get-clan-balances",
+    "deposit",
+    "building",
+    "building-upgrade",
+    "get-building-levels",
+    "get-warehouse",
+    "clan-logs",
+    "clan-capes",
+    "alliance",
+    "guild-boss",
+    "kingdom",
+    "party-seek",
+    "friends",
+    "clan-name-change",
+    "clan-name-change-item",
+    "clan-tickets",
+    "buy-market-blacklist",
+    "item-failed-pool",
+    "character-shortcuts",
+    "nation-change",
+    "item-recovery",
 ];
 /// Event names the server sends on `clan`.
 pub const CLAN_SERVER_EVENTS: &[&str] = &[
     "message",
     "lucky-message",
+    "spin-message",
+    "party-message",
+    "item-recovery",
     "shout-iteminfo",
+    "shout-monsterinfo",
     "notice-message",
 ];
 /// Handshake query keys of `chat_auction`. Chat and auction (pazar) share one listener, the Host header tells them apart (chat. and auction.riseonlineworld.com). Source: docs/phase-0/socketio-spike.md (query keys and event shapes of a real client run on both hosts); prototype docs/auxiliary-sockets.md 6.1 and 6.3 (captured protocol) (observed).
@@ -176,6 +211,7 @@ pub const CHAT_AUCTION_CLIENT_EVENTS: &[&str] = &[
     "pmBlock",
     "pazarItems",
     "pazarMessage",
+    "hcr@es2",
 ];
 /// Event names the server sends on `chat_auction`.
 pub const CHAT_AUCTION_SERVER_EVENTS: &[&str] = &["chatMessage", "pazarMessage"];
@@ -203,19 +239,103 @@ pub const GAME_EVENTS_HANDSHAKE_QUERY: &[QueryKey] = &[];
 pub const GAME_EVENTS_CLIENT_EVENTS: &[&str] = &[];
 /// Event names the server sends on `game_events`.
 pub const GAME_EVENTS_SERVER_EVENTS: &[&str] = &[];
-/// `message` (s2c, service `clan`). Reply to buffs. The stub has no clans, so every list in results is empty.
+/// `message` (s2c, service `clan`). A clan asks the leader of another for an alliance; everything but the text comes back with the answer.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `alliance_request`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct AllianceRequest {
+    /// `event`: The request or part of the clan state this message is about. Always `alliance_request`.
+    pub event: String,
+    /// `message`: The question the client shows.
+    pub message: String,
+    /// `sender`: The leader who asks.
+    pub sender: String,
+    /// `accept_hash`: Names the question. Secret: never logged, Debug prints it redacted.
+    pub accept_hash: String,
+    /// `parent_id`: The clan that asks and would lead.
+    pub parent_id: String,
+    /// `child_id`: The clan that is asked.
+    pub child_id: String,
+}
+impl ::std::fmt::Debug for AllianceRequest {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("AllianceRequest")
+            .field("event", &self.event)
+            .field("message", &self.message)
+            .field("sender", &self.sender)
+            .field("accept_hash", &"<redacted>")
+            .field("parent_id", &self.parent_id)
+            .field("child_id", &self.child_id)
+            .finish()
+    }
+}
+impl AllianceRequest {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        message: String,
+        sender: String,
+        accept_hash: String,
+        parent_id: String,
+        child_id: String,
+    ) -> Self {
+        Self {
+            event: "alliance_request".to_owned(),
+            message,
+            sender,
+            accept_hash,
+            parent_id,
+            child_id,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-requests about the applications to the own clan.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `applications_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ApplicationsReply {
+    /// `event`: The request or part of the clan state this message is about. Always `get-requests`.
+    pub event: String,
+    /// `result`: id, name, class, level, is_online, loyalty (text), loyaltymonthly, updated_at, status (0 open, 1 approved, 2 rejected).
+    pub result: Vec<::serde_json::Value>,
+}
+impl ApplicationsReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(result: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "get-requests".to_owned(),
+            result,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to buffs. Every list in results is empty without a clan.
 /// Source: prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:318-329 (observed).
 /// catalog: socketio_event `buffs_reply`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct BuffsReply {
-    /// `results`: Object with the lists buffs, passives and active_buffs.
+    /// `results`: Object with the lists buffs, passives and active_buffs. Recorded: buffs {building_id, level, type (EExternalBonusTypes), value, time (seconds a bonus lasts, 10800), couldown (seconds until the next, 86400), max_buff_use (3), used_buff_count, repair_required}; passives {building_id, building_level, level, type, value}, for the Main Hall {building_id, building_level, level, grade, member}. The client reads `percent` instead of `value` for a bonus that is a percent; active_buffs {type, end_time}: it only marks the bonus with this type.
     pub results: ::serde_json::Value,
     /// `event`: The request this message answers. Always `buffs`.
     pub event: String,
     /// `params`: The parameters of the request; null, as the request payload was.
     #[serde(rename = "params", default)]
     pub request_params: Option<::serde_json::Value>,
-    /// `self`: Echo of the self key of the request; the request had none, so it is empty. Always ``.
+    /// `self`: The self key of the request, empty without one: `buffactive` lets the client mark the running bonuses, everything else builds the list anew.
     #[serde(rename = "self")]
     pub self_marker: String,
 }
@@ -229,12 +349,623 @@ impl BuffsReply {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
     /// A reply with the fixed keys set.
-    pub fn new(results: ::serde_json::Value, request_params: Option<::serde_json::Value>) -> Self {
+    pub fn new(
+        results: ::serde_json::Value,
+        request_params: Option<::serde_json::Value>,
+        self_marker: String,
+    ) -> Self {
         Self {
             results,
             event: "buffs".to_owned(),
             request_params,
-            self_marker: "".to_owned(),
+            self_marker,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-building-levels.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `building_levels_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct BuildingLevelsReply {
+    /// `event`: The request this message answers. Always `get-building-levels`.
+    pub event: String,
+    /// `name`: Name of the building.
+    #[serde(rename = "name")]
+    pub building_name: String,
+    /// `building_id`: Number of the building.
+    pub building_id: i32,
+    /// `current_level`: Its finished level.
+    pub current_level: i32,
+    /// `results`: One entry per level: level, buffs [{type, value or percent}], passives {value or percent, or member and grade}.
+    pub results: Vec<::serde_json::Value>,
+}
+impl BuildingLevelsReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        building_name: String,
+        building_id: i32,
+        current_level: i32,
+        results: Vec<::serde_json::Value>,
+    ) -> Self {
+        Self {
+            event: "get-building-levels".to_owned(),
+            building_name,
+            building_id,
+            current_level,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to building: the window of the buildings.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `building_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct BuildingReply {
+    /// `event`: The request this message answers. Always `building`.
+    pub event: String,
+    /// `results`: One entry per building: id, name, clan_nation, current_level, next_level, max_level, is_upgradable, repair_required, total_time, remaining_time and upgrade_time (seconds), next_upgrade_time, max_speed_up and current_speed_up (percent), requirements and repair_items [{type (`GOLD`, `BP`, anything else is an item), item_id, name, requirement}], current_buffs and next_buffs [{type, value or percent}], current_passives and next_passives {value or percent, or for the Main Hall member and grade}.
+    pub results: Vec<::serde_json::Value>,
+}
+impl BuildingReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "building".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to building-upgrade: the construction began.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `building_upgrade_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct BuildingUpgradeReply {
+    /// `event`: The request this message answers. Always `building-upgrade`.
+    pub event: String,
+    /// `action_type`: `upgrade`: the building shows its progress. The client also knows `refund`, for a stopped construction. Always `upgrade`.
+    pub action_type: String,
+    /// `building_id`: Number of the building.
+    pub building_id: i32,
+    /// `remaining_time`: Seconds until the level is finished; the client counts them down.
+    pub remaining_time: i32,
+    /// `total_time`: Seconds the level takes.
+    pub total_time: i32,
+}
+impl BuildingUpgradeReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(building_id: i32, remaining_time: i32, total_time: i32) -> Self {
+        Self {
+            event: "building-upgrade".to_owned(),
+            action_type: "upgrade".to_owned(),
+            building_id,
+            remaining_time,
+            total_time,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to buy-market-blacklist.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `buy_market_blacklist_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct BuyMarketBlacklistReply {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `buy-market-blacklist`.
+    pub event: String,
+    /// `item_ids`: One object {item_id}, the number as text, per item a buy order may not name.
+    pub item_ids: Vec<::serde_json::Value>,
+}
+impl BuyMarketBlacklistReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(item_ids: Vec<::serde_json::Value>) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "buy-market-blacklist".to_owned(),
+            item_ids,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to clan-capes.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `capes_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CapesReply {
+    /// `event`: The request or part of the clan state this message is about. Always `capes`.
+    pub event: String,
+    /// `clan`: grade of the clan.
+    pub clan: ::serde_json::Value,
+    /// `results`: cape_id, type (`gold`, `experience`, `bp`, `cash`), price (text), status (0 hides the cape).
+    pub results: Vec<::serde_json::Value>,
+}
+impl CapesReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(clan: ::serde_json::Value, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "capes".to_owned(),
+            clan,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-clan-balances.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_balances_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanBalancesReply {
+    /// `event`: The request this message answers. Always `get-clan-balances`.
+    pub event: String,
+    /// `type`: The type of the request.
+    #[serde(rename = "type")]
+    pub balances_for: String,
+    /// `total_cash`: Rise Cash of the clan.
+    pub total_cash: String,
+    /// `total_price`: Gold of the clan.
+    pub total_price: String,
+    /// `total_bp`: Battle points of the clan.
+    pub total_bp: String,
+    /// `total_action_point`: Action points of the clan.
+    pub total_action_point: String,
+    /// `total_blueprint`: Blueprints in the Warehouse.
+    pub total_blueprint: String,
+    /// `results`: The materials of the Warehouse, read with `all`: resource_id, resource_quantity (text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanBalancesReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        balances_for: String,
+        total_cash: String,
+        total_price: String,
+        total_bp: String,
+        total_action_point: String,
+        total_blueprint: String,
+        results: Vec<::serde_json::Value>,
+    ) -> Self {
+        Self {
+            event: "get-clan-balances".to_owned(),
+            balances_for,
+            total_cash,
+            total_price,
+            total_bp,
+            total_action_point,
+            total_blueprint,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). The clan says something else about itself.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_described`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanDescribed {
+    /// `type`: Names the message; it has no event. Always `update_clan`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `application_type`: The join rule.
+    pub application_type: i32,
+    /// `min_level`: Lowest level that may ask to join.
+    #[serde(rename = "min_level")]
+    pub minimum_level: i32,
+    /// `min_point`: Fewest battle points that may ask to join.
+    #[serde(rename = "min_point")]
+    pub minimum_points: i64,
+    /// `description`: What the clan says about itself.
+    pub description: String,
+}
+impl ClanDescribed {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        application_type: i32,
+        minimum_level: i32,
+        minimum_points: i64,
+        description: String,
+    ) -> Self {
+        Self {
+            kind: "update_clan".to_owned(),
+            application_type,
+            minimum_level,
+            minimum_points,
+            description,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). A player is invited to a clan.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_invitation`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanInvitation {
+    /// `type`: Names the message. Always `invite`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `clan_name`: Name of the clan.
+    pub clan_name: String,
+    /// `invite_name`: Who invites.
+    pub invite_name: String,
+    /// `hash`: Sent back with join-clan. Secret: never logged, Debug prints it redacted.
+    pub hash: String,
+}
+impl ::std::fmt::Debug for ClanInvitation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("ClanInvitation")
+            .field("kind", &self.kind)
+            .field("clan_name", &self.clan_name)
+            .field("invite_name", &self.invite_name)
+            .field("hash", &"<redacted>")
+            .finish()
+    }
+}
+impl ClanInvitation {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(clan_name: String, invite_name: String, hash: String) -> Self {
+        Self {
+            kind: "invite".to_owned(),
+            clan_name,
+            invite_name,
+            hash,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-clans.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_list_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanListReply {
+    /// `event`: The request or part of the clan state this message is about. Always `get-clans`.
+    pub event: String,
+    /// `SubType`: The type of the request, empty for a search.
+    #[serde(rename = "SubType")]
+    pub sub_type: String,
+    /// `results`: One entry per clan: id, name, flag, grade, ranking, min_level, min_point, application_type, total_member, max_member, total_bp (text); for an ally id, name, leadername, grade, total_bp. The client also reads points of an ally, whose meaning is not known.
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanListReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(sub_type: String, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "get-clans".to_owned(),
+            sub_type,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to clan-logs.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_logs_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanLogsReply {
+    /// `event`: The request or part of the clan state this message is about. Always `clan-logs`.
+    pub event: String,
+    /// `results`: text and created_at of each entry.
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanLogsReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "clan-logs".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-clan.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanReply {
+    /// `event`: The request or part of the clan state this message is about. Always `get-clan`.
+    pub event: String,
+    /// `clan`: id, nation, leader, leader_name, grade, application_type, min_level, min_point, total_member, max_member. The client also reads points and requirements, whose meaning is not known.
+    pub clan: ::serde_json::Value,
+    /// `members`: character_id, name, class, level, awakelevel, role, is_online.
+    pub members: Vec<::serde_json::Value>,
+}
+impl ClanReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(clan: ::serde_json::Value, members: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "get-clan".to_owned(),
+            clan,
+            members,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to deposit.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `deposit_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct DepositReply {
+    /// `event`: The request this message answers. Always `deposit`.
+    pub event: String,
+    /// `action_type`: `item` for a material. With anything else the donation window asks for the balances again.
+    pub action_type: String,
+}
+impl DepositReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action_type: String) -> Self {
+        Self {
+            event: "deposit".to_owned(),
+            action_type,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). A player asks to be friends: the client opens a dialog.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent and dialog read (verified).
+/// catalog: socketio_event `friend_invitation`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FriendInvitation {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `friend`.
+    pub event: String,
+    /// `name`: Name of the player who asks.
+    pub name: String,
+    /// `hash`: Names the invitation; the client sends it back when it accepts. Secret: never logged, Debug prints it redacted.
+    #[serde(rename = "hash")]
+    pub invitation: String,
+}
+impl ::std::fmt::Debug for FriendInvitation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("FriendInvitation")
+            .field("kind", &self.kind)
+            .field("event", &self.event)
+            .field("name", &self.name)
+            .field("invitation", &"<redacted>")
+            .finish()
+    }
+}
+impl FriendInvitation {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(name: String, invitation: String) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "friend".to_owned(),
+            name,
+            invitation,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). The friend list is another one now: the client asks for it again.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent reads (verified).
+/// catalog: socketio_event `friends_changed`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FriendsChanged {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `friends`.
+    pub event: String,
+    /// `sub_type`: The kind of message within the event. Always `friendlist_changed`.
+    pub sub_type: String,
+}
+impl Default for FriendsChanged {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl FriendsChanged {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new() -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "friends".to_owned(),
+            sub_type: "friendlist_changed".to_owned(),
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to a friend request: a text the client shows.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `friends_invite_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FriendsInviteReply {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `friends`.
+    pub event: String,
+    /// `action`: Echo of the action of the request; recorded for `invite`.
+    pub action: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+}
+impl FriendsInviteReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, message: String) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "friends".to_owned(),
+            action,
+            message,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). The friend list.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `friends_list_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FriendsListReply {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `friends`.
+    pub event: String,
+    /// `action`: Echo of the action of the request. Always `list`.
+    pub action: String,
+    /// `results`: One entry per friend: id (the number a removal names; here the character id of the friend), target_character_id, name, class, level, is_online (0 or 1), created_at (ISO 8601 text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl FriendsListReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "friends".to_owned(),
+            action: "list".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to teleport-event: the zones of the shared PvP server. The gate adds them to its own places.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `global_server_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GlobalServerReply {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `global-server`.
+    pub event: String,
+    /// `self`: Echo of the `self` key of the request.
+    #[serde(rename = "self")]
+    pub self_marker: String,
+    /// `results`: One object per zone, all texts: ZoneName, ZonePort (sent back with the choice), ZonePort2 (the zone number with its channel: the client takes the picture and the texts of the gate whose level number it is without the last two digits), gold (the cost). Empty when there is none.
+    pub results: Vec<::serde_json::Value>,
+}
+impl GlobalServerReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(self_marker: String, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "global-server".to_owned(),
+            self_marker,
+            results,
         }
     }
 }
@@ -255,7 +986,7 @@ pub struct HandshakeLogin {
     pub message: String,
     /// `character`: The acting character: id, user_id, name, level, loyalty, loyaltymonthly, nclan_id, nation, class, race, awakelevel, seek_open.
     pub character: ::serde_json::Value,
-    /// `clan`: The clan of the character; null when the character has none.
+    /// `clan`: The clan of the character; null when the character has none. Recorded keys: id, name, nation, flag, symbol (text), symbol_version, description, created_at, updated_at, dungeon_at, leader, leader_name, parent_id (0 = none), status, grade, cape_skin_id, ranking, points, requirements, application_type, min_level, min_point, max_member (30), member_slot and imax_member (31 with a Main Hall of level 1), total_member, total_bp, total_cash, total_price, total_action_point (texts), attack, shield, guild_boss, guild_status, guild_activity, is_premium, premium_type, premium_time, premium_end_at, premium_bonuses (the Clan Premium), active_buffs, passives, features {buffs, passives}.
     #[serde(default)]
     pub clan: Option<::serde_json::Value>,
 }
@@ -280,7 +1011,105 @@ impl HandshakeLogin {
         }
     }
 }
-/// `message` (s2c, service `clan`). Reply to get-members. The stub has no clans, so members is empty.
+/// `message` (s2c, service `clan`). The player is in this clan from now on: the client takes it as its own.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `joined_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct JoinedClan {
+    /// `event`: The request or part of the clan state this message is about. Always `join-clan`.
+    pub event: String,
+    /// `text`: A line of the clan chat.
+    pub text: String,
+    /// `clan`: The clan, the same object as in handshake_login.
+    pub clan: ::serde_json::Value,
+}
+impl JoinedClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(text: String, clan: ::serde_json::Value) -> Self {
+        Self {
+            event: "join-clan".to_owned(),
+            text,
+            clan,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Tells a member that it was removed from the clan.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `kicked_from_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct KickedFromClan {
+    /// `type`: Result marker of the message. Always `kick_clan`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `quit-clan`.
+    pub event: String,
+    /// `text`: The text the client shows.
+    pub text: String,
+    /// `clan`: The clan it was in, the same object as in handshake_login.
+    pub clan: ::serde_json::Value,
+}
+impl KickedFromClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(text: String, clan: ::serde_json::Value) -> Self {
+        Self {
+            kind: "kick_clan".to_owned(),
+            event: "quit-clan".to_owned(),
+            text,
+            clan,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). The player is in no clan any more.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `left_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct LeftClan {
+    /// `event`: The request or part of the clan state this message is about. Always `quit-clan`.
+    pub event: String,
+    /// `message`: A line of the clan chat.
+    pub message: String,
+    /// `subType`: The client forgets its clan. Always `information`.
+    #[serde(rename = "subType")]
+    pub sub_type: String,
+    /// `clan`: The clan it was in.
+    pub clan: ::serde_json::Value,
+}
+impl LeftClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(message: String, clan: ::serde_json::Value) -> Self {
+        Self {
+            event: "quit-clan".to_owned(),
+            message,
+            sub_type: "information".to_owned(),
+            clan,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-members; members is empty without a clan.
 /// Source: prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:313-316 (observed).
 /// catalog: socketio_event `members_reply`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
@@ -288,7 +1117,7 @@ pub struct MembersReply {
     /// `type`: Result marker of the message. Always `success`.
     #[serde(rename = "type")]
     pub kind: String,
-    /// `members`: One row per clan member.
+    /// `members`: One row per clan member: id, character_id, name, class, level, awakelevel, nation, loyalty (text), nclan_id, role (50 leader, 5 assistant, 0 member), is_online, is_free, attack, created_at, last_login (ISO 8601 texts), last_login_str, donated_bp, donated_gold, donated_cash, donated_action_point (texts).
     pub members: Vec<::serde_json::Value>,
     /// `event`: The request this message answers. Always `get-members`.
     pub event: String,
@@ -353,6 +1182,153 @@ impl NoticeMessage {
         }
     }
 }
+/// `message` (s2c, service `clan`). Reply to get-requests about the own applications.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `own_applications_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct OwnApplicationsReply {
+    /// `event`: The request or part of the clan state this message is about. Always `get-requests`.
+    pub event: String,
+    /// `self`: `self`: the own ones. Always `self`.
+    #[serde(rename = "self")]
+    pub self_marker: String,
+    /// `result`: id, clan_name, status (0 open, 1 approved, 2 rejected).
+    pub result: Vec<::serde_json::Value>,
+}
+impl OwnApplicationsReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(result: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "get-requests".to_owned(),
+            self_marker: "self".to_owned(),
+            result,
+        }
+    }
+}
+/// `party-message` (s2c, service `clan`). A page of the party board.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads (verified).
+/// catalog: socketio_event `party_seek_list`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PartySeekList {
+    /// `action`: What the message is about. Always `list`.
+    pub action: String,
+    /// `page_count`: Number of pages.
+    pub page_count: i32,
+    /// `results`: One object per entry: character_id, character_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min_level, max_level, level, awakelevel, class (EPlayerClass), nation, zone_id, zone (its name), current (members as n/8). The own entry is shown apart.
+    pub results: Vec<::serde_json::Value>,
+}
+impl PartySeekList {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "party-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(page_count: i32, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            action: "list".to_owned(),
+            page_count,
+            results,
+        }
+    }
+}
+/// `party-message` (s2c, service `clan`). The answer to an entry or its removal, with a text when there is one to show.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): SeekingGenericEvent: `new` and `delete` change the state of the window, any other action shows the text only (verified).
+/// catalog: socketio_event `party_seek_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PartySeekReply {
+    /// `action`: `new` or `delete` when it was done, `refused` when not (our own word: the client does nothing for it but show the text).
+    pub action: String,
+    /// `type`: Title of the text: `success` or `error`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `message`: The text the client shows; none when empty.
+    pub message: String,
+}
+impl PartySeekReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "party-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, kind: String, message: String) -> Self {
+        Self {
+            action,
+            kind,
+            message,
+        }
+    }
+}
+/// `party-message` (s2c, service `clan`). Whether the player has an entry on the party board.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads (verified).
+/// catalog: socketio_event `party_seek_state`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PartySeekState {
+    /// `action`: What the message is about. Always `my_list`.
+    pub action: String,
+    /// `seek_open`: 0 no entry, 1 the player leads a party and looks for members, 2 it looks for a party.
+    pub seek_open: i32,
+}
+impl PartySeekState {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "party-message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(seek_open: i32) -> Self {
+        Self {
+            action: "my_list".to_owned(),
+            seek_open,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Tells a member that its rank changed.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `role_changed`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct RoleChanged {
+    /// `type`: Result marker of the message. Always `role_change`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+}
+impl RoleChanged {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(message: String) -> Self {
+        Self {
+            kind: "role_change".to_owned(),
+            message,
+        }
+    }
+}
 /// `message` (s2c, service `clan`). Reply to get-server: the name of the shard.
 /// Source: prototype docs/auxiliary-sockets.md 6.2 (captured); Node social-model.js:281-283; the spike answered it and the client accepted it (observed).
 /// catalog: socketio_event `server_info`
@@ -380,21 +1356,337 @@ impl ServerInfo {
         }
     }
 }
-/// `buffs` (c2s, service `clan`). The client asks for the buffs of its clan; the payload is null.
-/// Source: prototype docs/auxiliary-sockets.md 6.2 (captured) (observed).
-/// catalog: socketio_event `buffs`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Buffs;
-impl<'de> ::serde::Deserialize<'de> for Buffs {
-    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
+/// `shout-iteminfo` (s2c, service `clan`). Tells every player that somebody got a rare item.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `shout_item`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ShoutItem {
+    /// `player_name`: Name of the player.
+    pub player_name: String,
+    /// `target_name`: What the item came from. Status: guessed.
+    pub target_name: String,
+    /// `item_num`: The item.
+    #[serde(rename = "item_num")]
+    pub item_id: String,
+    /// `shout_type`: Why it is told; 2, 4 and 5 were seen. Status: guessed.
+    pub shout_type: String,
+    /// `base_zoneid`: The main zone it happened in.
+    #[serde(rename = "base_zoneid")]
+    pub base_zone_id: String,
+    /// `zone_id`: The zone it happened in, with the channel.
+    pub zone_id: String,
+    /// `zone_name`: Display name of the zone.
+    pub zone_name: String,
+    /// `room_type`: The kind of room; 5 in every record. Status: guessed.
+    pub room_type: String,
+    /// `proc_idx`: A number of the server that sent it. Status: guessed.
+    #[serde(rename = "proc_idx")]
+    pub proc_index: String,
+}
+impl ShoutItem {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "shout-iteminfo";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one argument per key the client reads"
+    )]
+    pub fn new(
+        player_name: String,
+        target_name: String,
+        item_id: String,
+        shout_type: String,
+        base_zone_id: String,
+        zone_id: String,
+        zone_name: String,
+        room_type: String,
+        proc_index: String,
+    ) -> Self {
+        Self {
+            player_name,
+            target_name,
+            item_id,
+            shout_type,
+            base_zone_id,
+            zone_id,
+            zone_name,
+            room_type,
+            proc_index,
+        }
     }
 }
-impl ::serde::Serialize for Buffs {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+/// `shout-monsterinfo` (s2c, service `clan`). Tells every player that a special monster appeared or was killed.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `shout_monster`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ShoutMonster {
+    /// `player_name`: Name of the player who killed it. Status: guessed.
+    pub player_name: String,
+    /// `target_name`: Name of the monster. Status: guessed.
+    pub target_name: String,
+    /// `base_zoneid`: The main zone it happened in.
+    #[serde(rename = "base_zoneid")]
+    pub base_zone_id: String,
+    /// `zone_id`: The zone it happened in, with the channel.
+    pub zone_id: String,
+    /// `zone_name`: Display name of the zone.
+    pub zone_name: String,
+    /// `ai_hpturn`: Which health bar the monster is on. Status: guessed.
+    #[serde(rename = "ai_hpturn")]
+    pub health_turn: String,
+    /// `ai_hpturnmax`: How many health bars it has. Status: guessed.
+    #[serde(rename = "ai_hpturnmax")]
+    pub health_turn_maximum: String,
+    /// `respawn_type`: The kind of appearance; 1 in the record. Status: guessed.
+    pub respawn_type: String,
+    /// `room_type`: The kind of room; 5 in the record. Status: guessed.
+    pub room_type: String,
+    /// `proc_idx`: A number of the server that sent it. Status: guessed.
+    #[serde(rename = "proc_idx")]
+    pub proc_index: String,
+}
+impl ShoutMonster {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "shout-monsterinfo";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one argument per key the client reads"
+    )]
+    pub fn new(
+        player_name: String,
+        target_name: String,
+        base_zone_id: String,
+        zone_id: String,
+        zone_name: String,
+        health_turn: String,
+        health_turn_maximum: String,
+        respawn_type: String,
+        room_type: String,
+        proc_index: String,
+    ) -> Self {
+        Self {
+            player_name,
+            target_name,
+            base_zone_id,
+            zone_id,
+            zone_name,
+            health_turn,
+            health_turn_maximum,
+            respawn_type,
+            room_type,
+            proc_index,
+        }
     }
+}
+/// `message` (s2c, service `clan`). Reply to store with the type shop.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `store_shop_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct StoreShopReply {
+    /// `event`: The request this message answers. Always `store`.
+    pub event: String,
+    /// `SubType`: What of the store. Always `shop`.
+    #[serde(rename = "SubType")]
+    pub sub_type: String,
+    /// `results`: One entry per good: id, name, price, status.
+    pub results: Vec<::serde_json::Value>,
+}
+impl StoreShopReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "store".to_owned(),
+            sub_type: "shop".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). A speed-up was used: what is left of the construction.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client reads (verified).
+/// catalog: socketio_event `store_speed_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct StoreSpeedReply {
+    /// `event`: The request this message answers. Always `store`.
+    pub event: String,
+    /// `name`: What was done. Always `UseSpeed`.
+    #[serde(rename = "name")]
+    pub what: String,
+    /// `building_id`: The building.
+    pub building_id: i32,
+    /// `new_time`: Seconds until it is finished.
+    pub new_time: i32,
+}
+impl StoreSpeedReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(building_id: i32, new_time: i32) -> Self {
+        Self {
+            event: "store".to_owned(),
+            what: "UseSpeed".to_owned(),
+            building_id,
+            new_time,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to update-member.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `update_member_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct UpdateMemberReply {
+    /// `type`: Result marker of the message. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `event`: The request or part of the clan state this message is about. Always `update-member`.
+    pub event: String,
+    /// `message`: The text the client shows.
+    pub message: String,
+    /// `params`: The parameters of the request.
+    #[serde(rename = "params")]
+    pub request_params: ::serde_json::Value,
+}
+impl UpdateMemberReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(message: String, request_params: ::serde_json::Value) -> Self {
+        Self {
+            kind: "success".to_owned(),
+            event: "update-member".to_owned(),
+            message,
+            request_params,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to get-warehouse.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `warehouse_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct WarehouseReply {
+    /// `event`: The request this message answers. Always `get-warehouse`.
+    pub event: String,
+    /// `action`: `list` or `speed`, as asked.
+    pub action: String,
+    /// `warehouse_slot`: How many kinds the Warehouse holds.
+    pub warehouse_slot: i32,
+    /// `results`: One entry per kind: type (`item`, or `speed` for a speed-up), id, resource_id, resource_quantity (text).
+    pub results: Vec<::serde_json::Value>,
+}
+impl WarehouseReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(action: String, warehouse_slot: i32, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "get-warehouse".to_owned(),
+            action,
+            warehouse_slot,
+            results,
+        }
+    }
+}
+/// `alliance` (c2s, service `clan`). A leader asks for an ally, answers, or ends the alliance.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `alliance`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct Alliance {
+    /// `action`: `invite`, `accept`, `denied`, `quit` (the clan that joined) or `remove` (the clan that leads).
+    pub action: String,
+    /// `character_id`: The leader who is asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub character_id: Option<crate::sio::StringOrNumber>,
+    /// `sender`: As in alliance_request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sender: Option<crate::sio::StringOrNumber>,
+    /// `accept_hash`: As in alliance_request. Secret: never logged, Debug prints it redacted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accept_hash: Option<crate::sio::StringOrNumber>,
+    /// `parent_id`: As in alliance_request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_id: Option<crate::sio::StringOrNumber>,
+    /// `child_id`: As in alliance_request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub child_id: Option<crate::sio::StringOrNumber>,
+    /// `clan_id`: The clan that is removed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clan_id: Option<crate::sio::StringOrNumber>,
+}
+impl ::std::fmt::Debug for Alliance {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("Alliance")
+            .field("action", &self.action)
+            .field("character_id", &self.character_id)
+            .field("sender", &self.sender)
+            .field("accept_hash", &"<redacted>")
+            .field("parent_id", &self.parent_id)
+            .field("child_id", &self.child_id)
+            .field("clan_id", &self.clan_id)
+            .finish()
+    }
+}
+impl Alliance {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "alliance";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `buffs` (c2s, service `clan`). The client asks for the buffs of its clan (the payload is null), or activates one.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads; the request without a payload: prototype docs/auxiliary-sockets.md 6.2 (captured) (verified).
+/// catalog: socketio_event `buffs`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct Buffs {
+    /// `action`: `active`: activates the bonus; absent when the list is asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `buff`: EExternalBonusTypes of the bonus, the `type` of its entry in the list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buff: Option<crate::sio::StringOrNumber>,
+    /// `self`: `buffactive` with an activation; the answer carries it back.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub self_marker: Option<String>,
 }
 impl Buffs {
     /// The service of the event.
@@ -403,6 +1695,419 @@ impl Buffs {
     pub const DIRECTION: EventDirection = EventDirection::C2S;
     /// The Socket.IO event name on the wire.
     pub const EVENT: &str = "buffs";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `building` (c2s, service `clan`). The client asks for the buildings of its clan; the payload is an empty object.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `building`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Building;
+impl<'de> ::serde::Deserialize<'de> for Building {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for Building {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl Building {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "building";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `building-upgrade` (c2s, service `clan`). A building is upgraded, or its construction stopped or its bonus repaired.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `building_upgrade`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct BuildingUpgrade {
+    /// `id`: Number of the building (1 to 15).
+    #[serde(rename = "id")]
+    pub building_id: crate::sio::StringOrNumber,
+    /// `type`: `cancel` or `repair`; absent: the next level.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+}
+impl BuildingUpgrade {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "building-upgrade";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `buy-market-blacklist` (c2s, service `clan`). The client asks which items a buy order may not name; the payload is an empty object.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `buy_market_blacklist`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuyMarketBlacklist;
+impl<'de> ::serde::Deserialize<'de> for BuyMarketBlacklist {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for BuyMarketBlacklist {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl BuyMarketBlacklist {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "buy-market-blacklist";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `character-shortcuts` (c2s, service `clan`). Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// catalog: socketio_event `character_shortcuts`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CharacterShortcuts;
+impl<'de> ::serde::Deserialize<'de> for CharacterShortcuts {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for CharacterShortcuts {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl CharacterShortcuts {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "character-shortcuts";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-capes` (c2s, service `clan`). The client asks for the capes, or buys one.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_capes`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanCapes {
+    /// `action`: `list` or `buy`.
+    pub action: String,
+    /// `id`: The cape that is bought.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub cape_id: Option<crate::sio::StringOrNumber>,
+    /// `sub_type`: `buy` with a purchase.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_type: Option<String>,
+}
+impl ClanCapes {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-capes";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `invite` (c2s, service `clan`). A player is invited over the menu on its character.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_invite`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanInvite {
+    /// `id`: The player.
+    #[serde(rename = "id")]
+    pub character_id: crate::sio::StringOrNumber,
+}
+impl ClanInvite {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "invite";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-logs` (c2s, service `clan`). The client asks for the diary of its clan; the payload is not read.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `clan_logs`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClanLogs;
+impl<'de> ::serde::Deserialize<'de> for ClanLogs {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for ClanLogs {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl ClanLogs {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-logs";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-name-change` (c2s, service `clan`). The clan gets another name. Keys: name, or action (`price`) with self (`clanname`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows) (verified).
+/// catalog: socketio_event `clan_name_change`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClanNameChange;
+impl<'de> ::serde::Deserialize<'de> for ClanNameChange {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for ClanNameChange {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl ClanNameChange {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-name-change";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-tickets` (c2s, service `clan`). The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused.
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// catalog: socketio_event `clan_tickets`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClanTickets;
+impl<'de> ::serde::Deserialize<'de> for ClanTickets {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for ClanTickets {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl ClanTickets {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-tickets";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `create-clan` (c2s, service `clan`). The player founds a clan. The server checks every value; the clan costs 1,000,000 gold (docs/phase-6/client-texts.md C1).
+/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (verified).
+/// Closes G-P6-05. The TCP clan_create {new_clan_name, motd} is older and never sent by the window.
+/// catalog: socketio_event `create_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CreateClan {
+    /// `name`: Name of the clan, 3 to 21 letters.
+    #[serde(rename = "name")]
+    pub clan_name: String,
+    /// `symbol`: Number of the emblem.
+    pub symbol: crate::sio::StringOrNumber,
+    /// `description`: What the clan says about itself.
+    pub description: String,
+    /// `application_type`: The join rule chosen in the combo box of the window; which value names which rule is not known.
+    pub application_type: crate::sio::StringOrNumber,
+    /// `min_point`: Fewest battle points a character needs to apply.
+    #[serde(rename = "min_point")]
+    pub minimum_points: crate::sio::StringOrNumber,
+    /// `min_level`: Lowest level a character needs to apply.
+    #[serde(rename = "min_level")]
+    pub minimum_level: crate::sio::StringOrNumber,
+}
+impl CreateClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "create-clan";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `deposit` (c2s, service `clan`). A member gives something to the clan; there is no way back.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `deposit`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct Deposit {
+    /// `type`: What is given: `GOLD`, `BP`, `CASH`, `ACP` (action points), or `ITEM` for a building material.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `value`: The item number of a material; absent for the others.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<crate::sio::StringOrNumber>,
+    /// `quantity`: How much.
+    pub quantity: crate::sio::StringOrNumber,
+}
+impl Deposit {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "deposit";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `friends` (c2s, service `clan`). The friend list: read it, ask a player, accept an invitation, remove a friend.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys KarakterMenusuUI, Clan_ToolTip and dialog write; list and invite also in recorded clan sockets of the official client (shapes only) (verified).
+/// catalog: socketio_event `friends_request`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct FriendsRequest {
+    /// `action`: `list`, `invite`, `accept` or `delete`.
+    pub action: String,
+    /// `name`: `invite`: name of the player who is asked.
+    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+    pub player_name: Option<String>,
+    /// `hash`: `accept`: the `hash` of the invitation. Secret: never logged, Debug prints it redacted.
+    #[serde(rename = "hash", default, skip_serializing_if = "Option::is_none")]
+    pub invitation: Option<String>,
+    /// `id`: `delete`: the `id` of the entry in the list.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub entry_id: Option<crate::sio::StringOrNumber>,
+}
+impl ::std::fmt::Debug for FriendsRequest {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("FriendsRequest")
+            .field("action", &self.action)
+            .field("player_name", &self.player_name)
+            .field("invitation", &"<redacted>")
+            .field("entry_id", &self.entry_id)
+            .finish()
+    }
+}
+impl FriendsRequest {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "friends";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `get-building-levels` (c2s, service `clan`). The client asks what the levels of a building give.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_building_levels`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetBuildingLevels {
+    /// `id`: Number of the building (1 to 15).
+    #[serde(rename = "id")]
+    pub building_id: crate::sio::StringOrNumber,
+}
+impl GetBuildingLevels {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-building-levels";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `get-clan` (c2s, service `clan`). The client asks for one clan with its members.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_clan`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetClan {
+    /// `id`: Number of the clan.
+    #[serde(rename = "id")]
+    pub clan_id: crate::sio::StringOrNumber,
+    /// `hash`: An MD5 text over the number with a constant of the client. Not judged: what it asks for is no secret. Secret: never logged, Debug prints it redacted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hash: Option<::serde_json::Value>,
+}
+impl ::std::fmt::Debug for GetClan {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("GetClan")
+            .field("clan_id", &self.clan_id)
+            .field("hash", &"<redacted>")
+            .finish()
+    }
+}
+impl GetClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-clan";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `get-clan-balances` (c2s, service `clan`). The client asks for the balances of its clan.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_clan_balances`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetClanBalances {
+    /// `type`: `building`: for the window of the buildings, `donate`: for the donation window, `all`: with the materials; absent: the donation window refreshes.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+}
+impl GetClanBalances {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-clan-balances";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `get-clans` (c2s, service `clan`). The client asks for a list of clans.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_clans`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetClans {
+    /// `type`: `ranking`, `alliance_parent` or `alliance_child`; absent for a search.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// `search`: Text in the name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search: Option<String>,
+    /// `min_grade`: Lowest grade of the clan.
+    #[serde(rename = "min_grade", default, skip_serializing_if = "Option::is_none")]
+    pub minimum_grade: Option<crate::sio::StringOrNumber>,
+    /// `min_level`: Level of the clan's join rule.
+    #[serde(rename = "min_level", default, skip_serializing_if = "Option::is_none")]
+    pub minimum_level: Option<crate::sio::StringOrNumber>,
+    /// `min_point`: Battle points of the clan's join rule.
+    #[serde(rename = "min_point", default, skip_serializing_if = "Option::is_none")]
+    pub minimum_points: Option<crate::sio::StringOrNumber>,
+}
+impl GetClans {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-clans";
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
@@ -432,6 +2137,40 @@ impl GetMembers {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
+/// `get-requests` (c2s, service `clan`). The client asks for the own applications, for those to its clan, or takes one of its own back.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_requests`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetRequests {
+    /// `sender`: `me`: the own ones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sender: Option<String>,
+    /// `self`: `self` with the own ones.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub self_marker: Option<String>,
+    /// `page`: Always empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<String>,
+    /// `limit`: Always empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<String>,
+    /// `action`: `cancel`: takes one back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `id`: The application that is taken back: the id of its entry.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub clan_id: Option<crate::sio::StringOrNumber>,
+}
+impl GetRequests {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-requests";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
 /// `get-server` (c2s, service `clan`). The client asks for the name of the shard; the payload is an empty object.
 /// Source: docs/phase-0/socketio-spike.md (payload {} seen once from a real client); prototype docs/auxiliary-sockets.md 6.2 (observed).
 /// catalog: socketio_event `get_server`
@@ -455,6 +2194,348 @@ impl GetServer {
     pub const DIRECTION: EventDirection = EventDirection::C2S;
     /// The Socket.IO event name on the wire.
     pub const EVENT: &str = "get-server";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `get-warehouse` (c2s, service `clan`). The client asks for the building materials of its clan.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `get_warehouse`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct GetWarehouse {
+    /// `action`: Absent or `list`: the materials; `speed`: the speed-ups; `delete`: destroys an entry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `id`: The entry that is destroyed.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub entry_id: Option<crate::sio::StringOrNumber>,
+}
+impl GetWarehouse {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "get-warehouse";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `guild-boss` (c2s, service `clan`). The clan boss. The keys are not known: the payload is not read, the event is logged by name and refused.
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// catalog: socketio_event `guild_boss`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuildBoss;
+impl<'de> ::serde::Deserialize<'de> for GuildBoss {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for GuildBoss {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl GuildBoss {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "guild-boss";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `item-failed-pool` (c2s, service `clan`). A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// catalog: socketio_event `item_failed_pool`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemFailedPool;
+impl<'de> ::serde::Deserialize<'de> for ItemFailedPool {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for ItemFailedPool {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl ItemFailedPool {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "item-failed-pool";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `join-clan` (c2s, service `clan`). A character asks to join a clan, answers an application, or accepts an invitation.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `join_clan`
+#[derive(Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct JoinClan {
+    /// `id`: The clan it asks.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub clan_id: Option<crate::sio::StringOrNumber>,
+    /// `request_id`: The application that is answered: the id of its entry in get-requests.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<crate::sio::StringOrNumber>,
+    /// `type`: `accept` or `decline`, with request_id.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// `hash`: The hash of the invitation that is accepted. Secret: never logged, Debug prints it redacted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hash: Option<String>,
+}
+impl ::std::fmt::Debug for JoinClan {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("JoinClan")
+            .field("clan_id", &self.clan_id)
+            .field("request_id", &self.request_id)
+            .field("kind", &self.kind)
+            .field("hash", &"<redacted>")
+            .finish()
+    }
+}
+impl JoinClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "join-clan";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `kingdom` (c2s, service `clan`). The king and the election. The keys are not known: the payload is not read, the event is logged by name and refused.
+/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) (guessed).
+/// catalog: socketio_event `kingdom`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Kingdom;
+impl<'de> ::serde::Deserialize<'de> for Kingdom {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        ::serde::de::IgnoredAny::deserialize(d)?;
+        Ok(Self)
+    }
+}
+impl ::serde::Serialize for Kingdom {
+    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+    }
+}
+impl Kingdom {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "kingdom";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `nation-change` (c2s, service `clan`). The client asks for the price of a change of the faction.
+/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes (verified).
+/// catalog: socketio_event `nation_change`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct NationChange {
+    /// `action`: `price`.
+    pub action: String,
+}
+impl NationChange {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "nation-change";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `party-seek` (c2s, service `clan`). The party board: read it, enter it or leave it.
+/// Source: client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty writes (verified).
+/// catalog: socketio_event `party_seek`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PartySeek {
+    /// `action`: `list`, `new` or `delete`; `my_list` and `update` come only from a test panel for game masters.
+    pub action: String,
+    /// `page`: `list`: the page, from 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<crate::sio::StringOrNumber>,
+    /// `search`: `list`: text to look for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search: Option<String>,
+    /// `zone`: `list`: `All` or the name of a zone in the zone box. `new`: the name the client has for the own zone; the server uses its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<String>,
+    /// `min_level`: Lowest level; empty or 0 is no limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_level: Option<crate::sio::StringOrNumber>,
+    /// `max_level`: Highest level; empty or 0 is no limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_level: Option<crate::sio::StringOrNumber>,
+    /// `title`: `new`: the text of the entry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// `type`: `new`: what the party is for, a value of EFindPartyType.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<crate::sio::StringOrNumber>,
+    /// `jobs`: `new`: the class looked for, an array with one index as text: 0 every class, 1 warrior, 2 rogue, 3 mage, 4 priest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jobs: Option<::serde_json::Value>,
+    /// `role`: `new`: 1 when the player leads a party, else 0; the server knows it itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<::serde_json::Value>,
+    /// `zone_id`: `new`: the own zone; the server knows it itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_id: Option<::serde_json::Value>,
+    /// `current`: `new`: members of the own party as n/8; the server knows it itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current: Option<String>,
+}
+impl PartySeek {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "party-seek";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `quit-clan` (c2s, service `clan`). The character leaves its clan (an empty object), or the leader removes a member.
+/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (verified).
+/// catalog: socketio_event `quit_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct QuitClan {
+    /// `type`: `kick`: the named member is removed; absent: the sender leaves.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// `character_id`: Character id of the member that is removed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub character_id: Option<crate::sio::StringOrNumber>,
+}
+impl QuitClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "quit-clan";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `store` (c2s, service `clan`). The clan shop and its history: goods (`type` `shop`), a purchase (`action` `buy`), the donations (`action` `history`).
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
+/// catalog: socketio_event `store`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct Store {
+    /// `action`: `history`, `buy` or `use`; absent when the goods are asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// `type`: `shop`: the goods are asked for.
+    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// `name`: What is bought or used: `ITEM`, or `UseSpeed` for a speed-up of a construction.
+    #[serde(rename = "name", default, skip_serializing_if = "Option::is_none")]
+    pub purchase: Option<String>,
+    /// `page`: Page of the history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<crate::sio::StringOrNumber>,
+    /// `id`: The entry of the shop that is bought.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub entry_id: Option<crate::sio::StringOrNumber>,
+    /// `quantity`: How many are bought.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quantity: Option<crate::sio::StringOrNumber>,
+    /// `resource_id`: The speed-up item that is used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource_id: Option<crate::sio::StringOrNumber>,
+    /// `building_id`: The building it is used on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub building_id: Option<crate::sio::StringOrNumber>,
+}
+impl Store {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "store";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `teleport-event` (c2s, service `clan`). The gate asks for the zones of the shared PvP server (the client calls it the global server), or the player chose one.
+/// Source: recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (observed).
+/// catalog: socketio_event `teleport_event`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct TeleportEvent {
+    /// `action`: `servers`: the list. `teleport`: the player goes to the entry `port`.
+    pub action: String,
+    /// `self`: Which window asks: `gate` or `globalmenu`. The answer repeats it.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub self_marker: Option<String>,
+    /// `port`: `ZonePort` of the chosen entry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<String>,
+}
+impl TeleportEvent {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "teleport-event";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `update-clan` (c2s, service `clan`). The leader changes what the clan says about itself and asks for.
+/// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads (verified).
+/// catalog: socketio_event `update_clan`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct UpdateClan {
+    /// `application_type`: The join rule.
+    pub application_type: crate::sio::StringOrNumber,
+    /// `min_level`: Lowest level that may ask to join.
+    #[serde(rename = "min_level")]
+    pub minimum_level: crate::sio::StringOrNumber,
+    /// `min_point`: Fewest battle points that may ask to join.
+    #[serde(rename = "min_point")]
+    pub minimum_points: crate::sio::StringOrNumber,
+    /// `requirements`: A text of the window; not stored yet, no column holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirements: Option<String>,
+    /// `description`: What the clan says about itself.
+    pub description: String,
+}
+impl UpdateClan {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "update-clan";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `update-member` (c2s, service `clan`). The leader changes the rank of a member.
+/// Source: client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept) (verified).
+/// catalog: socketio_event `update_member`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct UpdateMember {
+    /// `character_id`: Character id of the member.
+    pub character_id: crate::sio::StringOrNumber,
+    /// `role`: The new rank as the socket counts it: 50 leader, 5 assistant, 0 member.
+    pub role: crate::sio::StringOrNumber,
+}
+impl UpdateMember {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "update-member";
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
@@ -523,12 +2604,12 @@ impl ChatMessageOut {
         }
     }
 }
-/// `pazarMessage` (s2c, service `chat_auction`). Reply to pazarMessage with MessageType 1: the stalls of the list. The stub has no stalls, so data is empty.
+/// `pazarMessage` (s2c, service `chat_auction`). The entries of a list, for pazarMessage with MessageType 1 and for a search. The window adds them to what it shows, which it empties when it asks.
 /// Source: prototype docs/auxiliary-sockets.md 6.3 (captured shape; the empty PazarType 1 reply matches); Node social-model.js:444-450 (observed).
 /// catalog: socketio_event `pazar_message_reply`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct PazarMessageReply {
-    /// `data`: One entry per stall.
+    /// `data`: One entry per seller: PlayerID, ZoneID (the zone number with the channel), UnixTime and MerchantInfo, a JSON object as text (docs/phase-6/re-market.md).
     #[serde(rename = "data")]
     pub stalls: Vec<::serde_json::Value>,
     /// `opType`: The operation the list answers. Always `GetAllItems`.
@@ -635,7 +2716,7 @@ pub struct PazarItems {
     pub character_id: crate::sio::StringOrNumber,
     /// `session_key`: Session key of the login session of the client. Secret: never logged, Debug prints it redacted. The key is observed; its meaning follows from its name and Node's use of session keys, the prototype binds by character_id only. Status: guessed.
     pub session_key: String,
-    /// `hash`: not read by the server (a 32 character value whose meaning no source gives; the stub does not check it (the prototype ignores it too)). Secret: never logged, Debug prints it redacted.
+    /// `hash`: not read by the server (an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing). Secret: never logged, Debug prints it redacted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hash: Option<::serde_json::Value>,
 }
@@ -658,7 +2739,7 @@ impl PazarItems {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = true;
 }
-/// `pazarMessage` (c2s, service `chat_auction`). The client opens or closes a pazar list. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId.
+/// `pazarMessage` (c2s, service `chat_auction`). The client asks for a list of the marketplace window or closes it. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId.
 /// Source: docs/phase-0/socketio-spike.md (three shapes, all numbers); prototype docs/auxiliary-sockets.md 6.3 (observed).
 /// catalog: socketio_event `pazar_message`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
@@ -666,10 +2747,10 @@ pub struct PazarMessage {
     /// `MessageType`: What the client wants to do with the pazar list.
     #[serde(rename = "MessageType")]
     pub message_type: i32,
-    /// `PazarType`: Which stall list is wanted.
+    /// `PazarType`: Which list is wanted (EPazarOpType).
     #[serde(rename = "PazarType", default, skip_serializing_if = "Option::is_none")]
     pub pazar_type: Option<i32>,
-    /// `RightClickedPlayerId`: Id of the character whose stall was clicked, for the player stall type.
+    /// `RightClickedPlayerId`: Id of the character whose merchant was clicked: the window shows its entries only. 0 or below: everybody's.
     #[serde(
         rename = "RightClickedPlayerId",
         default,
@@ -693,10 +2774,37 @@ impl PazarMessage {
     pub const MESSAGE_TYPE_CLOSE: i32 = 0;
     /// `MessageType` = 1: Open a pazar list; the server replies with a pazarMessage.
     pub const MESSAGE_TYPE_OPEN: i32 = 1;
-    /// `PazarType` = 1: The stall of the sending character.
-    pub const PAZAR_TYPE_OWN_STALL: i32 = 1;
-    /// `PazarType` = 2: The stall of the character in RightClickedPlayerId.
-    pub const PAZAR_TYPE_PLAYER_STALL: i32 = 2;
+    /// `PazarType` = 1: The merchants that stand in the world, hired or with their owner.
+    pub const PAZAR_TYPE_MERCHANTS: i32 = 1;
+    /// `PazarType` = 2: The sell orders of the marketplace.
+    pub const PAZAR_TYPE_SALES: i32 = 2;
+    /// `PazarType` = 3: The buy orders of the marketplace.
+    pub const PAZAR_TYPE_BUY_ORDERS: i32 = 3;
+}
+/// `hcr@es2` (c2s, service `chat_auction`). A search in the marketplace window; it is answered like a list.
+/// Source: client bytecode: AuctionHouse.PazarCrypto, called by NodeServerSearch (docs/phase-6/re-market.md) (verified).
+/// catalog: socketio_event `pazar_search`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct PazarSearch {
+    /// `PazarType`: The list that is searched, as in pazarMessage.
+    #[serde(rename = "PazarType")]
+    pub pazar_type: i32,
+    /// `ItemName`: The text; the window sends it from 3 letters on.
+    #[serde(rename = "ItemName")]
+    pub item_name: String,
+    /// `IsSearchFullName`: The text is the whole name, not a part of it.
+    #[serde(rename = "IsSearchFullName")]
+    pub is_search_full_name: bool,
+}
+impl PazarSearch {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::ChatAuction;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "hcr@es2";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
 }
 /// `pmBlock` (c2s, service `chat_auction`). The client sets whether whispers to its character are blocked. The server sends no reply.
 /// Source: Phase 2 Task 15: official capture captures/social-records-20261206 (shapes only; R-08, docs/phase-2/re/R-08-09-chat.md) (2 of {action: unblock} and 2 of {} at login); our development wire log logs/wire.log.2026-12-10 (len 2: {}); R-08 (observed).
@@ -1086,13 +3194,145 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "alliance_request",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "applications_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "buffs_reply",
         event: "message",
     },
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "building_levels_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "building_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "building_upgrade_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "buy_market_blacklist_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "capes_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_balances_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_described",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_invitation",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_list_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_logs_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "deposit_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "friend_invitation",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "friends_changed",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "friends_invite_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "friends_list_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "global_server_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "handshake_login",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "joined_clan",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "kicked_from_clan",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "left_clan",
         event: "message",
     },
     EventInfo {
@@ -1110,8 +3350,80 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "own_applications_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "party_seek_list",
+        event: "party-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "party_seek_reply",
+        event: "party-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "party_seek_state",
+        event: "party-message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "role_changed",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "server_info",
         event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "shout_item",
+        event: "shout-iteminfo",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "shout_monster",
+        event: "shout-monsterinfo",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "store_shop_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "store_speed_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "update_member_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "warehouse_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "alliance",
+        event: "alliance",
     },
     EventInfo {
         service: Service::Clan,
@@ -1122,14 +3434,188 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::C2S,
+        name: "building",
+        event: "building",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "building_upgrade",
+        event: "building-upgrade",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "buy_market_blacklist",
+        event: "buy-market-blacklist",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "character_shortcuts",
+        event: "character-shortcuts",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_capes",
+        event: "clan-capes",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_invite",
+        event: "invite",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_logs",
+        event: "clan-logs",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_name_change",
+        event: "clan-name-change",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_tickets",
+        event: "clan-tickets",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "create_clan",
+        event: "create-clan",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "deposit",
+        event: "deposit",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "friends_request",
+        event: "friends",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "get_building_levels",
+        event: "get-building-levels",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "get_clan",
+        event: "get-clan",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "get_clan_balances",
+        event: "get-clan-balances",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "get_clans",
+        event: "get-clans",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
         name: "get_members",
         event: "get-members",
     },
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::C2S,
+        name: "get_requests",
+        event: "get-requests",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
         name: "get_server",
         event: "get-server",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "get_warehouse",
+        event: "get-warehouse",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "guild_boss",
+        event: "guild-boss",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "item_failed_pool",
+        event: "item-failed-pool",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "join_clan",
+        event: "join-clan",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "kingdom",
+        event: "kingdom",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "nation_change",
+        event: "nation-change",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "party_seek",
+        event: "party-seek",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "quit_clan",
+        event: "quit-clan",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "store",
+        event: "store",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "teleport_event",
+        event: "teleport-event",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "update_clan",
+        event: "update-clan",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "update_member",
+        event: "update-member",
     },
     EventInfo {
         service: Service::ChatAuction,
@@ -1166,6 +3652,12 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::C2S,
         name: "pazar_message",
         event: "pazarMessage",
+    },
+    EventInfo {
+        service: Service::ChatAuction,
+        direction: EventDirection::C2S,
+        name: "pazar_search",
+        event: "hcr@es2",
     },
     EventInfo {
         service: Service::ChatAuction,

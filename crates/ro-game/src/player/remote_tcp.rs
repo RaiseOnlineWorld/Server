@@ -43,7 +43,7 @@ use ro_protocol::tcp::{
 };
 use ro_protocol::{TcpMessage, facts};
 
-use super::tcp_out::{CAPE_SKIN_NONE, fact_u8};
+use super::tcp_out::fact_u8;
 use super::{AbnormalType, ItemSlot, Player, PlayerError};
 use crate::instance::{AppearSink, DisappearReason, Instance};
 use crate::item::{Container, SlotRef};
@@ -174,8 +174,8 @@ impl Player {
     }
 
     /// s2c 0x29/0x02 for the equipment slot `slot`: the item and durability of the record of that
-    /// slot, those of an empty record when the slot holds none. The cape skin is the player's (the
-    /// client reads it only for the cape slot; none until clans, Phase 6).
+    /// slot, those of an empty record when the slot holds none. The cape skin is the player's clan's
+    /// (the client reads it only for the cape slot).
     pub fn equipment_visual(&self, slot: EquipmentType) -> EquipItemVisualMulticast {
         let empty = ItemSlot::default();
         let worn = SlotRef::new(Container::Equipment, u16::from(u8::from(slot)))
@@ -188,7 +188,7 @@ impl Player {
             item_id,
             duration,
             equip_slot_type: slot,
-            cape_skin_id: CAPE_SKIN_NONE,
+            cape_skin_id: self.clan_identity().cape,
         }
     }
 

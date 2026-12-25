@@ -43,6 +43,7 @@ impl AntiDupeSim {
                 order,
                 partner: Some(if side == 0 { first + 1 } else { first }),
                 trade: None,
+                social: None,
             });
         }
         self.stub.jobs[first].done = Some(job.done);

@@ -194,7 +194,7 @@ impl Instance {
         id: PlayerId,
         reference: Option<&ObjectRef>,
     ) -> Option<QuestId> {
-        let placed = self.players.get(id)?;
+        let character = self.players.get(id)?.player.character;
         let catalog = &self.session.content.quests;
         let named = reference.and_then(|reference| {
             self.zone
@@ -203,11 +203,9 @@ impl Instance {
                 .named_by(reference, catalog)
         });
         if named.is_none() {
-            let violation = super::tick::client_violation(
-                placed.player.character,
-                "quest request that names no quest",
-            );
-            self.violations.record(&violation, self.tick_at);
+            let violation =
+                super::tick::client_violation(character, "quest request that names no quest");
+            self.record_violation(&violation);
         }
         named
     }

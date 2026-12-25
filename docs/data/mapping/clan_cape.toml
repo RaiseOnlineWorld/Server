@@ -1,0 +1,55 @@
+target = "content.clan_cape"
+kind = "imported"
+status = "verified"
+basis = "pak DataTable /Game/MMO/DataTables/SkinSystem/CloakSkins/DT_CloakSkinBonusTable (row struct ItemSkinBase, SDK)"
+key = ["cape_id"]
+
+[[source]]
+file = "data/database/pak_mmo_datatables.jsonl"
+no_table_reason = "DataTable in the client paks (pak_mmo_datatables.jsonl), not a client schema table"
+extractor = "pak_datatable"
+params = { path = "/Game/MMO/DataTables/SkinSystem/CloakSkins/DT_CloakSkinBonusTable", row_struct = "ItemSkinBase", enum_fields = "SkinInfo.PayType", assert_default = "SkinInfo.SkinDescription|SkinInfo.ProteanWarriorBonus|SkinInfo.ProteanRogueBonus|SkinInfo.ProteanMageBonus|SkinInfo.ProteanPriestBonus|SkinInfo.LunaskarWarriorBonus|SkinInfo.LunaskarRogueBonus|SkinInfo.LunaskarMageBonus|SkinInfo.LunaskarPriestBonus", drop = "MainIcon|PreviewIcon=pictures, client UI only", skip_rows = "100|101|102=empty rows with the number 0, which is no cape on the wire" }
+
+[[source.ignored]]
+source = "_row"
+reason = "row key: the number again"
+
+[[column]]
+target = "cape_id"
+source = "ID"
+ty = "smallint"
+note = "int32 in the SDK; 1 to 42 (Protean pictures) and 150 to 191 (Lunaskar pictures); one byte on the wire"
+
+[[column]]
+target = "required_grade"
+source = "Grade"
+ty = "smallint"
+note = "clan grade, 1 to 6"
+
+[[column]]
+target = "grade_index"
+source = "GradeIndex"
+ty = "smallint"
+
+[[column]]
+target = "grade_color_index"
+source = "GradeColorIndex"
+ty = "smallint"
+
+[[column]]
+target = "name"
+source = "SkinInfo.SkinName"
+ty = "text"
+note = "empty in the 66 colour variants"
+
+[[column]]
+target = "price"
+source = "SkinInfo.Price"
+ty = "bigint"
+note = "int32 in the SDK; bigint by N-16 because it holds gold. Set in 9 rows"
+
+[[column]]
+target = "pay_type"
+source = "SkinInfo.PayType"
+ty = "smallint"
+enum = "SpinBoardPriceType"

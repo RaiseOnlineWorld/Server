@@ -6,6 +6,7 @@ use ro_protocol::enums::ETradeType;
 use super::{Stage, TradeEnd, Unshown};
 use crate::instance::Instance;
 use crate::item::{Container, SlotRef};
+use crate::moderation::punishment::Forbidden;
 use crate::trade::offer::OfferRefusal;
 use crate::trade::wire::{SIDE_OWN, SIDE_PARTNER, SIDE_REFUSED, TradeCall};
 use crate::unit::PlayerId;
@@ -183,7 +184,9 @@ impl Instance {
             }
             _ => false,
         };
-        if !fits {
+        let is_banned =
+            self.is_refused(id, Forbidden::Trade) || self.forbids(partner, Forbidden::Trade);
+        if is_banned || !fits {
             self.end_trade(key, TradeEnd::Cancelled);
             return;
         }

@@ -49,10 +49,11 @@ use ro_game::party::{
 };
 use ro_game::persist::{PersistHandle, PersistJob};
 use ro_game::player::AbnormalType;
+use ro_game::progression::action_points::ListedBoss;
 use ro_game::quest::rules::expires_at;
 use ro_game::unit::{PlayerId, UnitRef};
 use ro_game::zone::world_actors::ZoneSetup;
-use ro_protocol::enums::EQuestTaskUpValueTypes;
+use ro_protocol::enums::{EDungeonDifficulty, EQuestTaskUpValueTypes};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::udp;
 use ro_util::{CharacterId, Clock, NpcId, QuestId, ZoneId};
@@ -622,4 +623,48 @@ async fn the_fifty_first_kill_of_one_victim_does_not_count() {
     assert_eq!(s.count(viewer, MORE_PROTEANS), [0, 0], "the 51st");
     kill(&mut s, other);
     assert_eq!(s.count(viewer, MORE_PROTEANS), [1, 0], "another victim");
+}
+
+/// `the_party_divides_the_points` (Phase 6 Task 18), K324: an ordinary monster gives no action points, whatever
+/// its row says; a group dungeon's boss gives its difficulty's, shared by the party: who is dead or more than
+/// 50 m away has no part, and what the division leaves is dropped.
+#[tokio::test]
+async fn a_party_shares_the_action_points_of_a_listed_boss() {
+    let mut stat = world::stat(HP);
+    stat.action_point = Some(Stat {
+        value: 7,
+        status: ValueStatus::Guessed,
+    });
+    let mut s = hunt_in(content().npc_stat(stat)).await;
+    let viewer = s.viewer();
+    let (near, far, loner) = (s.player(4.0), s.player(60.0), s.player(5.0));
+    let points = |s: &Hunt| {
+        [viewer, near, far, loner].map(|id| s.h.instance.player(id).unwrap().player.action_points)
+    };
+    s.kill(&[(viewer, HP)]);
+    assert_eq!(points(&s), [0, 0, 0, 0], "an ordinary monster");
+    let boss = ListedBoss::GroupDungeon(EDungeonDifficulty::Hard);
+    s.h.instance.npc_mut(s.wolf).unwrap().listed_boss = Some(boss);
+    s.kill(&[(viewer, HP)]);
+    assert_eq!(points(&s), [96, 0, 0, 0], "alone");
+    s.party_of(&[viewer, near, far]);
+    s.kill(&[(viewer, HP)]);
+    assert_eq!(points(&s), [144, 48, 0, 0]);
+    let victim = protean(&mut s, 3.0);
+    s.kill_player(viewer, victim);
+    assert_eq!(points(&s), [148, 52, 0, 0]);
+}
+
+/// K324, PN 14.0.0: Thalgor gives 250 action points to every living player within 50 m, party or not.
+#[tokio::test]
+async fn thalgor_gives_every_player_in_range_its_points() {
+    let mut s = hunt().await;
+    let viewer = s.viewer();
+    let (near, far, loner) = (s.player(4.0), s.player(60.0), s.player(5.0));
+    s.party_of(&[viewer, near, far]);
+    s.h.instance.npc_mut(s.wolf).unwrap().listed_boss = Some(ListedBoss::Thalgor);
+    s.kill(&[(viewer, HP)]);
+    let points =
+        [viewer, near, far, loner].map(|id| s.h.instance.player(id).unwrap().player.action_points);
+    assert_eq!(points, [250, 250, 0, 250]);
 }

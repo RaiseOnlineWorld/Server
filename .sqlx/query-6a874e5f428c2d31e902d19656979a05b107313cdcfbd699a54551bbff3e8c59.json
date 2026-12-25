@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.market_listing\n                 (market_listing_id, character_id, kind, stall_character_id, item_id, unit_price,\n                  amount_left, item_serial, escrow_gold, listed_at, expires_at)\n             SELECT $1::int8, $2::int8, $3::int2, $4::int8, $5::int4, $6::int8, $7::int4, $8::int8,\n                    $9::int8, TIMESTAMPTZ 'epoch' + $10::int8 * INTERVAL '1 microsecond',\n                    TIMESTAMPTZ 'epoch' + $11::int8 * INTERVAL '1 microsecond'\n             WHERE $8::int8 IS NULL\n                OR EXISTS (SELECT 1 FROM game.item_instance\n                           WHERE item_serial = $8 AND item_id = $5 AND amount = $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a874e5f428c2d31e902d19656979a05b107313cdcfbd699a54551bbff3e8c59"
+}

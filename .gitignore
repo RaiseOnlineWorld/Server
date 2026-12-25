@@ -45,6 +45,9 @@ docs/research/local/
 
 # The knowledge graph is built locally and stays out of the repository (user, 2026-12-22)
 graphify-out/
+
+# Python
+__pycache__/
 # Reference screenshots of the official game and shop: local only (they show account data and third-party artwork).
 docs/research/reference/
 

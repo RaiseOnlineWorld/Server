@@ -33,6 +33,10 @@ pub enum UnitRef {
     /// A loot box a monster's death left (Phase 3 Task 30, [`crate::loot`]): an interest subject and
     /// a dynamic actor on the wire (`DropBox_C`); no unit core, no combat.
     LootBox(crate::loot::LootBoxId),
+    /// The merchant a character hired or the figure of its orders in the marketplace (Phase 6 Tasks 16b and
+    /// 17, [`crate::stall::merchant`]): an interest subject and a dynamic actor on the wire; no unit core,
+    /// no combat.
+    Merchant(crate::social::market::MerchantKey),
     /// The pet a player summoned (Phase 4 Task 13, [`crate::pet`]): an interest subject and a dynamic
     /// actor on the wire; no unit core, so nothing attacks it, hits it or gives it a buff.
     Pet(crate::pet::PetId),

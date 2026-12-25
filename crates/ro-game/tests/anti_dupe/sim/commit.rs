@@ -190,6 +190,10 @@ impl AntiDupeSim {
             Some(Fault::CrashBeforeReply) => self.repo.inject_txn_fault(TxnFault::LoseAnswer),
             _ => {}
         }
+        if self.stub.jobs[index].social.is_some() {
+            self.commit_social(index, step);
+            return true;
+        }
         let before = self.db_state(character);
         let rows = self.repo.economy_log(character).len();
         let answer = ready(self.repo.apply_txn(&self.stub.jobs[index].record));

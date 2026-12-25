@@ -10,7 +10,7 @@ One generic `ro-import` extractor (`docs/data/mapping/_format.md` §4) reads eve
 - **Which lines are parsed:** a block parses only the lines whose first 4096 bytes contain one of its quoted pak paths (`"RiseOnline/Content/<p>.uasset"`), or that do not contain the key `"path"` there at all (the exporter writes `path` first). Every other line is skipped whole, without parsing (dropped-list entry `$`, section 5). The checks of the record shape, of a path that occurs twice and of the JSON itself apply to the parsed lines only; a broken line of an unnamed DataTable is not noticed by the block. A selected DataTable that is skipped by mistake cannot pass silently: a named path without a record is an error.
 - The selected record must have exactly one export, of `"Type": "DataTable"`; its `Name` is the last path segment and its `Package` the object path, compared without regard to ASCII letter case (two packages differ from their pak path in case only: `Gameplay/DT_PlayerAwakening` holds `GamePlay/...`, `PET/DT_PetInfoDB` holds `Pet/...`). Its `Properties.RowStruct.ObjectName` has the form `<Kind>'<Name>'`; `<Name>` must equal param `row_struct`. Its `Rows` is a JSON object: row key (FName) -> row.
 
-## 2. Parameters (all strings; lists are separated by `|`; 12 parameters)
+## 2. Parameters (all strings; lists are separated by `|`; 13 parameters)
 
 | Param | Required | Meaning |
 |---|---|---|
@@ -26,6 +26,7 @@ One generic `ro-import` extractor (`docs/data/mapping/_format.md` §4) reads eve
 | `enum_fields` | no | Paths of enum-typed fields (from the SDK row struct: EnumProperty or a ByteProperty with an enum) that are output or used as `key_field`/`parent`; element paths with `[].`, the elements of an exploded scalar array as `[]` |
 | `identical` | no | Object paths of DataTables that must give the same output rows as `identical_to`, in the same order. They are compared on every import and not output; their `Rows` are on the dropped list. A difference stops the import |
 | `identical_to` | with `identical` | The DataTable they repeat; one of `path` |
+| `skip_rows` | no | Groups `row keys=reason`, written like `drop`: rows that are no data of the table (an empty placeholder). They give no output row and go to the dropped list with the reason; nothing in them is decoded. A named row that no longer exists stops the import |
 
 The SDK row struct named by `row_struct` is the authority for which fields are enums; the author copies them into `enum_fields`. In `drop`, `assert_default` and `child`, a path covers itself and everything below it (`Scale` covers `Scale.X`). Element paths are written with the prefix `[].` (`[].Hex` = member `Hex` of every element of the exploded array). Every path given in `drop`, `assert_default`, `child`, `parent` or `enum_fields` must match at least once in the selected tables; otherwise error (a renamed field never disappears silently).
 

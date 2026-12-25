@@ -45,7 +45,7 @@ impl PartyLeave {
         Ok(())
     }
 }
-/// `chat_party_message`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_PARTY_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. (guessed).
+/// `chat_party_message`: opcode 0x27, s2c. Source: tcp-field-matrix.json: CHAT_PARTY_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 6 (Phase 6 Task 5, not sent on purpose): the party chat of the client runs over the chat socket (chatMessage, type 4; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice. (guessed).
 /// catalog: tcp `0x27/0x02 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatPartyMessage {
@@ -3258,7 +3258,7 @@ pub struct ChatItemLinkRuneSlot4 {
 pub struct PartySeekingSet {
     /// actor whose PlayerState is updated Value source: server actor id.
     pub actor_id: u64,
-    /// NativePlayerState.isPartySeeking (0x388) Value source: party-seeking state.
+    /// NativePlayerState.isPartySeeking (0x388): 0 no entry on the party board, 1 the player leads a party and looks for members, 2 it looks for a party Value source: party-seeking state.
     pub is_party_seeking: u8,
 }
 impl PartySeekingSet {
@@ -3319,7 +3319,7 @@ impl PartySeekingSet {
 /// catalog: tcp `0x27/0x31 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct PartyTargetSet {
-    /// OnSetReceivePartyTarget.targetId (echo of c2s 0x27/0x31 SendPartyTargetId) Value source: party leader target id.
+    /// OnSetReceivePartyTarget.targetId: the c2s 0x27/0x31 target_id verbatim, the low 32 bits of the target pawn's IRep (docs/phase-9/re-p9-phase6-sweep-batch17.md (a)) Value source: party leader target id.
     pub target_id: i32,
 }
 impl PartyTargetSet {
@@ -3374,7 +3374,7 @@ impl PartyTargetSet {
 /// catalog: tcp `0x27/0x31 c2s`
 #[derive(Debug, Clone, PartialEq)]
 pub struct PartySetTarget {
-    /// SendPartyTargetId.targetId (party-shared target; echoed back by s2c 0x27/0x31) Value source: client current target id.
+    /// SendPartyTargetId.targetId: the low 32 bits of the selected pawn's IRep (a monster or a player pawn), not a character id; echoed verbatim by s2c 0x27/0x31 (docs/phase-9/re-p9-phase6-sweep-batch17.md (a)). Which registry the frame assumes is not read: the server takes AIRep (guessed) Value source: client current target id.
     pub target_id: i32,
 }
 impl PartySetTarget {

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT market_claim_id FROM game.market_claim\n                 WHERE market_claim_id = $1 AND character_id = $2 AND item_serial = $3\n                 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "market_claim_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_claim",
+            "name": "market_claim_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "122660d1980e49c10f0b0468cbbb218ceee12cf253260e2ca0bdbb5e292f9fe4"
+}

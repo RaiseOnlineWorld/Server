@@ -346,3 +346,8 @@ where = "crates/ro-game/src/magic/unbuilt.rs:84"
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, mage-priest"
+
+[[fixed]]
+ids = [30154858, 30320522]
+date = "2026-12-25"
+evidence = "Phase 6, K290 (3): the placed actor (SK-1) takes the members of the owner's party (commit a59eed31c; tests crates/ro-game/tests/magic_types/skill_actors.rs)"

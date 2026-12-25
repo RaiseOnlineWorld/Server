@@ -12,10 +12,12 @@ use super::{
     AdmissionId, LeaveReport, PresenceUpdate, SaveCommitted, TcpAdmission, UdpAdmission, WorldError,
 };
 use crate::instance::{InstanceHandle, InstanceId};
+use crate::moderation::punishment::Punishments;
 use crate::party::{PartyCommand, PartyMember, PartyRefusal, PartyUpdate, PartyView};
 use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
 use ro_util::{AccountId, CharacterId};
 use std::net::IpAddr;
+use std::sync::Arc;
 use tokio::sync::{broadcast, mpsc, oneshot};
 
 type Reply<T> = oneshot::Sender<Result<T, WorldError>>;
@@ -99,6 +101,16 @@ pub(super) enum Request {
         change: ro_db::IdentityChange,
         reply: Reply<Result<Vec<ro_db::CharacterIdentity>, ro_db::IdentityError>>,
     },
+    /// The punishments of an account changed in the database (Phase 6 Task 19).
+    PunishmentsChanged {
+        account: AccountId,
+        reply: Reply<()>,
+    },
+    /// What a player in the game is punished with.
+    PunishmentsOf {
+        character: CharacterId,
+        reply: Reply<Option<Arc<Punishments>>>,
+    },
     PlayingByName {
         name: String,
         reply: Reply<Option<PeerCharacter>>,
@@ -119,6 +131,13 @@ pub(super) enum Request {
     },
     /// A character service changed what World knows of a player in the game (Phase 4 Task 34).
     PlayerChanged(super::PlayerChanged),
+    /// Something of a social service for the player `to` (Phase 6 Task 4): no reply, what cannot be
+    /// delivered answers by itself.
+    Social {
+        to: CharacterId,
+        admission: Option<AdmissionId>,
+        input: crate::social::SocialInput,
+    },
     /// A party command (Phase 5 Task 7); without `reply` a refusal goes to the sender's instance.
     Party {
         by: PartyMember,
@@ -128,6 +147,10 @@ pub(super) enum Request {
     PartyOf {
         character: CharacterId,
         reply: Reply<Option<PartyView>>,
+    },
+    /// The clans' owner's roster when it has loaded (K298 (3)): no reply.
+    ClanRoster {
+        members: Vec<(CharacterId, ro_util::ClanId)>,
     },
 }
 
@@ -409,6 +432,62 @@ impl WorldHandle {
         self.tx
             .try_send(WorldRequest(Request::DropLimit { from, increment }))
             .is_ok()
+    }
+
+    /// The punishments of `account` changed in the database (Phase 6 Task 19): **the one way** the server
+    /// hears of it, called after the commit. World reads them once and gives them to the player's instance and,
+    /// with a presence update, to whoever follows the players; the session of a banned account ends. Answers when
+    /// that is done.
+    ///
+    /// # Errors
+    /// [`WorldError`]: the rows could not be read. They count from the next entry of the player on.
+    pub async fn punishments_changed(&self, account: AccountId) -> Result<(), WorldError> {
+        self.ask(|reply| Request::PunishmentsChanged { account, reply })
+            .await
+    }
+
+    /// What `character` is punished with while it is in the game; from memory.
+    ///
+    /// # Errors
+    /// [`WorldError::Closed`].
+    pub async fn punishments_of(
+        &self,
+        character: CharacterId,
+    ) -> Result<Option<Arc<Punishments>>, WorldError> {
+        self.ask(|reply| Request::PunishmentsOf { character, reply })
+            .await
+    }
+
+    /// Passes `input` of a social service to the instance that plays `to` (Phase 6 Task 4,
+    /// [`crate::social`]), only to the admission `admission` when it is named. Never waits: what does not
+    /// get through is dropped, and its ticket or receipt tells the service.
+    pub fn try_social(
+        &self,
+        to: CharacterId,
+        admission: Option<AdmissionId>,
+        input: crate::social::SocialInput,
+    ) {
+        let request = Request::Social {
+            to,
+            admission,
+            input,
+        };
+        if self.tx.try_send(WorldRequest(request)).is_err() {
+            tracing::warn!(
+                character_id = to.0,
+                "world queue full: social input dropped"
+            );
+        }
+    }
+
+    /// Who is in which clan, from the clans' owner once it has loaded and before its task starts: World places
+    /// a player beside a member of its clan (K298 (3)). Every later change reaches World with the members'
+    /// clan projections ([`Self::try_social`]), so this is sent once.
+    pub async fn clan_roster(
+        &self,
+        members: Vec<(CharacterId, ro_util::ClanId)>,
+    ) -> Result<(), WorldError> {
+        self.send(Request::ClanRoster { members }).await
     }
 
     /// World's view of a player in the game follows its new name or nation (Phase 4 Task 34).

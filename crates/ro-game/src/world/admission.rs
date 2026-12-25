@@ -3,9 +3,11 @@
 //! the final save's outcome ([`SaveCommitted`]) and the [`UdpAdmission`].
 
 use crate::instance::InstanceHandle;
+use crate::moderation::punishment::Punishments;
 use ro_db::{CharacterItem, CharacterRow, CharacterShortcut, PasswordHash, SavedSkill};
 use ro_util::credential::GuidHash;
 use ro_util::{AccountId, CharacterId, Gold};
+use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::mpsc;
 
@@ -120,6 +122,8 @@ pub struct TcpAdmission {
     pub seal_password: Option<PasswordHash>,
     /// The account's premiums as stored, loaded with the character (Phase 4 Task 14).
     pub premiums: Vec<ro_db::AccountPremium>,
+    /// The punishments of the account and the character (Phase 6 Task 19).
+    pub punishments: Arc<Punishments>,
     /// The character's inventory, equipment and bag items, loaded with the row (K101 start items).
     pub items: Vec<CharacterItem>,
     /// The character's skill bar rows, loaded with the row.
@@ -169,6 +173,7 @@ impl TcpAdmission {
             bank_money,
             seal_password,
             premiums,
+            punishments,
             items,
             shortcuts,
             saved_skills,
@@ -207,6 +212,7 @@ impl TcpAdmission {
             bank_money,
             seal_password,
             premiums,
+            punishments,
             items,
             shortcuts,
             saved_skills,
@@ -252,6 +258,8 @@ pub struct HandedOver {
     pub seal_password: Option<PasswordHash>,
     /// The account's premiums as stored, loaded with the character (Phase 4 Task 14).
     pub premiums: Vec<ro_db::AccountPremium>,
+    /// The punishments of the account and the character (Phase 6 Task 19).
+    pub punishments: Arc<Punishments>,
     /// The character's items, loaded with the row.
     pub items: Vec<CharacterItem>,
     /// The character's skill bar rows, loaded with the row.

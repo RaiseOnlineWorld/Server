@@ -167,7 +167,11 @@ impl<'a> AiView<'a> {
     pub fn unit(&self, unit: UnitRef) -> Option<UnitFacts> {
         match unit {
             UnitRef::Player(id) => self.view.player(id).map(|p| player_facts(id, p)),
-            UnitRef::Level(_) | UnitRef::Npc(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Level(_)
+            | UnitRef::Npc(_)
+            | UnitRef::LootBox(_)
+            | UnitRef::Merchant(_)
+            | UnitRef::Pet(_) => None,
         }
     }
 
@@ -189,9 +193,11 @@ impl<'a> AiView<'a> {
                 .candidates(center, query_radius(radius_cm))
                 .any(|unit| match unit {
                     UnitRef::Player(id) => self.view.player(id).is_some_and(|p| check(id, p)),
-                    UnitRef::Level(_) | UnitRef::Npc(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => {
-                        false
-                    }
+                    UnitRef::Level(_)
+                    | UnitRef::Npc(_)
+                    | UnitRef::LootBox(_)
+                    | UnitRef::Merchant(_)
+                    | UnitRef::Pet(_) => false,
                 }),
             None => self.view.players().any(|(id, placed)| check(id, placed)),
         }

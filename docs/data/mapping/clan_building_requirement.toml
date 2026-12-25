@@ -1,0 +1,28 @@
+target = "content.clan_building_requirement"
+kind = "server_owned"
+status = "verified"
+basis = "official forum thread 31129 (docs/research/web/tables/01-clan-buildings.csv), written by migration content/0260; equal to DT_ClanBuildingInfo, whose row of level n lists what level n + 1 needs"
+origin = "DT_ClanBuildingInfo"
+
+[[column]]
+target = "building_id"
+original = "BuildType"
+ty = "integer"
+note = "content.clan_building_type"
+
+[[column]]
+target = "level"
+original = "BuildLevel + 1"
+ty = "integer"
+note = "the level that is built"
+
+[[column]]
+target = "required_building_id"
+original = "BuildingID_Control"
+ty = "integer"
+note = "content.clan_building_type"
+
+[[column]]
+target = "required_level"
+original = "BuildingLevel_Control"
+ty = "integer"

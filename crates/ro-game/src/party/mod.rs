@@ -16,6 +16,8 @@
 //! (`docs/phase-6/re-party.md`), so every number of [`PartyRules`] but the size is `guessed`.
 
 mod book;
+pub mod meter;
+pub mod share;
 pub mod wire;
 
 pub use book::PartyBook;
@@ -483,5 +485,12 @@ pub enum PartyEffect {
         player: PlayerId,
         /// Its request.
         request: PartyRequest,
+    },
+    /// c2s 0x27/0x31: a player sets the party's target (Phase 6 Task 7).
+    Target {
+        /// The player.
+        player: PlayerId,
+        /// The low 32 bits of the selected pawn's IRep (RE batch 17).
+        target_id: i32,
     },
 }

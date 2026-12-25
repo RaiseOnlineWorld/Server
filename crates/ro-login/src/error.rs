@@ -50,6 +50,8 @@ pub struct Refusal {
 impl Refusal {
     /// Wrong name or password, unknown name without auto-register, closed account (200).
     pub const CREDENTIALS: Self = Self::ok(facts::HTTP_REFUSAL_CREDENTIALS);
+    /// A banned account at `/login`, a banned account or character at `/select-character` (200).
+    pub const PUNISHED: Self = Self::ok(facts::HTTP_REFUSAL_PUNISHED);
     /// Empty, forged or expired pre-login ticket (200).
     pub const TICKET_INVALID: Self = Self::ok(facts::HTTP_REFUSAL_TICKET_INVALID);
     /// No valid login session (200).

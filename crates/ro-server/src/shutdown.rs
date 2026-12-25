@@ -7,14 +7,15 @@
 //!
 //! The sequence itself is [`crate::boot::Running::shutdown`], which consumes the running server and
 //! so can run only once: stop login, the zone endpoints and the side services from accepting →
-//! the instances push their players' final saves → the persistence queue drains until
+//! the owners of clans, market and friends finish what runs → the instances push their players'
+//! final saves → the persistence queue drains until
 //! `persistence.drain_deadline_s`, every character not saved logged at `error` (K94 P9) → World →
 //! the admin API last → the database pool. Every step is a `shutdown:` line (K95).
 //!
 //! Every step is bounded, so the whole shutdown takes at most `drain_deadline_s` +
 //! [`WORST_CASE_FIXED`] (2 × [`ACCEPT_STOP_LIMIT`] for login and the side services,
-//! [`INSTANCE_STOP_LIMIT`], the admin API's 5 s, [`POOL_CLOSE_LIMIT`]): 30 s + 30 s = 60 s with the
-//! committed configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default
+//! [`SOCIAL_STOP_LIMIT`], [`INSTANCE_STOP_LIMIT`], the admin API's 5 s, [`POOL_CLOSE_LIMIT`]):
+//! 30 s + 35 s = 65 s with the committed configuration. A service manager's stop timeout (systemd `TimeoutStopSec`, default
 //! 90 s) must be above it. A healthy shutdown ends as soon as the queue is empty.
 //!
 //! Windows limits the time a process has after a console close or a system shutdown (a few
@@ -40,6 +41,10 @@ use crate::wiring::Game;
 /// `guessed`.
 pub const ACCEPT_STOP_LIMIT: Duration = Duration::from_secs(5);
 
+/// How long the running changes of clans, market and friend lists get to end. They wait for the database;
+/// one that does not end is written or not, and the next start reads which. `guessed`.
+pub const SOCIAL_STOP_LIMIT: Duration = Duration::from_secs(5);
+
 /// How long the instances get to take `Shutdown` and queue their players' final saves. A healthy
 /// instance does it within one tick; the bound only matters for a hung one, whose players are then
 /// logged as not saved. `guessed`.
@@ -56,6 +61,7 @@ pub const ADMIN_STOP_LIMIT: Duration = Duration::from_secs(5);
 /// The bounded steps of the shutdown besides the persistence drain (module documentation).
 pub const WORST_CASE_FIXED: Duration = Duration::from_secs(
     ACCEPT_STOP_LIMIT.as_secs() * 2
+        + SOCIAL_STOP_LIMIT.as_secs()
         + INSTANCE_STOP_LIMIT.as_secs()
         + ADMIN_STOP_LIMIT.as_secs()
         + POOL_CLOSE_LIMIT.as_secs(),
@@ -210,6 +216,7 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         persist,
         instances,
         endpoint_tasks,
+        services,
         social_task,
         login_task,
         stop_accepting,
@@ -241,6 +248,18 @@ pub(crate) async fn stop_game(game: Game) -> GameStopped {
         tracing::error!(target: subsystem::SHUTDOWN, "side services did not stop in time; aborted");
         social_task.abort();
         social_task.stopped().await;
+    }
+
+    // Before the instances and the writer: a running payment needs both (Phase 6 Task 4).
+    if tokio::time::timeout(SOCIAL_STOP_LIMIT, services.stop())
+        .await
+        .is_err()
+    {
+        tracing::error!(
+            target: subsystem::SHUTDOWN,
+            "a change of a clan, the market or a friend list did not end in time; the next start reads what \
+             the database holds"
+        );
     }
 
     let total = instances.len();
@@ -463,8 +482,8 @@ mod tests {
 
     #[test]
     fn the_documented_worst_case_holds() {
-        // shutdown.rs module docs, docs/tools/logging.md and the guessed-values row say 30 s.
-        assert_eq!(WORST_CASE_FIXED, Duration::from_secs(30));
+        // shutdown.rs module docs, docs/tools/logging.md and the guessed-values row say 35 s.
+        assert_eq!(WORST_CASE_FIXED, Duration::from_secs(35));
     }
 
     /// I-1: a stop nobody asked for ends the process with an error even when every save was made.

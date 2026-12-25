@@ -600,3 +600,20 @@ where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-26
 client = "build 2026-12-04"
 date = "2026-12-22"
 by = "Task 38b, warrior-rogue"
+
+[[fixed]]
+ids = [30159561, 30160161, 30324841, 30325825]
+date = "2026-12-25"
+evidence = "Phase 6 Task 7b: the party moral reaches the members of the caster's party (one member, or every member within the row's reach), warps included (commit 158475eba; tests crates/ro-game/tests/magic_types/party.rs); the audit reports the party part built (ec9e184e8)"
+
+# K318: the beginner `Dash` takes the type-4 row of its later copies (content/0186, guessed).
+[[fixed]]
+ids = [30154405, 30311877]
+date = "2026-12-25"
+evidence = "migration content/0186; ro-content phase3_npc_magic_real::the_beginner_dash_takes_the_row_of_its_later_copies"
+
+# K318: `Confuse` lands its entry; the client shuffles its own bar on the s2c 0x23 (RE SK-4; AvoidRate not read, guessed).
+[[fixed]]
+ids = [30161350, 30326630]
+date = "2026-12-25"
+evidence = "buff::kinds row of kind 215; ro-game magic_types confuse::confuse_lands_on_an_enemy_player_for_two_seconds"

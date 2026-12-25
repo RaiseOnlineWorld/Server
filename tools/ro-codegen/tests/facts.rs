@@ -251,6 +251,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("http.refusal.character_not_found", Rule::Name),
         ("http.refusal.zone_unavailable", Rule::Name),
         ("http.refusal.zone_full", Rule::Name),
+        // Phase 6 Task 19: a punished account or character.
+        ("http.refusal.punished", Rule::Name),
         ("http.refusal.select_too_soon", Rule::Name),
         // K123: the official claim values and the size of the stored world route
         ("http.token.is_login", Rule::Bool),
@@ -362,6 +364,10 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("tcp.chat_item_link.item_type", is(17)),
         ("tcp.chat_item_link.channel_say", is(16)),
         ("tcp.chat_item_link.channel_yell", is(17)),
+        // Phase 6 Task 5: the item shown to a party, a clan and an alliance.
+        ("tcp.chat_item_link.channel_party", is(18)),
+        ("tcp.chat_item_link.channel_clan", is(19)),
+        ("tcp.chat_item_link.channel_alliance", is(9)),
         ("tcp.chat_item_link.longest_text", is(100)),
         ("tcp.chat_item_link.interval_s", is(20)),
         (
@@ -497,6 +503,29 @@ fn rules() -> Vec<(&'static str, Rule)> {
             is(100.0),
         ),
         ("udp.relevancy.merchant_proxy_lite_c.net_priority", is(1.0)),
+        // The hired merchant (Phase 6 Task 16): its super class BP_NPC_Base_C's values.
+        (
+            "udp.relevancy.merchant_proxy_c.net_cull_distance_sq",
+            is(64000000),
+        ),
+        (
+            "udp.relevancy.merchant_proxy_c.net_update_frequency",
+            is(5.0),
+        ),
+        (
+            "udp.relevancy.merchant_proxy_c.min_net_update_frequency",
+            is(2.0),
+        ),
+        ("udp.relevancy.merchant_proxy_c.net_priority", is(3.0)),
+        (
+            "udp.relevancy.merchant_proxy_c.net_load_on_client",
+            is(false),
+        ),
+        ("udp.relevancy.merchant_proxy_c.always_relevant", is(false)),
+        (
+            "udp.relevancy.merchant_proxy_c.only_relevant_to_owner",
+            is(false),
+        ),
         (
             "udp.relevancy.social_game_state_c.always_relevant",
             is(true),
@@ -520,6 +549,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.bag.crafted_expansion_item", is(700_013_001)),
         ("udp.bag.expansion_seconds_per_duration", is(3_600)),
         ("udp.bag.remove_target_slot", is(-1)),
+        // Phase 6 Task 5: the answer to a whisper to a player that is not in the game.
+        ("udp.whisper.text.not_online", is("Player is not online")),
         ("udp.bag.text.item_not_found", is("Item number not found!")),
         ("udp.bag.text.amount_not_equal", is("Amount not equal!")),
         ("udp.bag.text.too_heavy", is("Item weight is too much!")),
@@ -922,7 +953,7 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
     // that later phases own (K112 implementation matrix, Task 39b) keep theirs. A later phase adds
     // the kind of a message it sends: guessed when no capture holds it, observed from a later
     // capture otherwise (ADDED_LATER).
-    const ADDED_LATER: [&str; 28] = [
+    const ADDED_LATER: [&str; 33] = [
         // Phase 2 gate level text: s2c 0x27/0x15 write_log_from_server, captured (observed: cipher).
         "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER",
         // Phase 2 Task 25: s2c 0x38 town_teleport_reject, never captured (guessed: cipher).
@@ -977,11 +1008,22 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT",
         // Phase 4 Task 35: s2c 0x27/0x29 chat_item_link (never captured, guessed: cipher).
         "TCP_FRAME_TYPE_CHAT_ITEM_LINK",
+        // Phase 6 Task 10: s2c 0x27/0x17 clan_membership_set (never captured, guessed: plain).
+        "TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET",
+        // Phase 6 Task 8: s2c 0x27/0x30 party_seeking_set (guessed: plain).
+        "TCP_FRAME_TYPE_PARTY_SEEKING_SET",
         // Phase 5 Task 7: s2c 0x08 party_membership_set (observed: plain).
         "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET",
         // Phase 5 Task 3: the two results of a rune socket (never captured, guessed: cipher).
         "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE",
         "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS",
+        // Phase 6 Task 14: s2c 0x84/0x06 actor_merchant_state_update (never captured, guessed: plain).
+        "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE",
+        // Phase 6 Task 7: s2c 0x08/0x04 party_member_remove_skill (captured without its frame type,
+        // guessed: plain).
+        "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL",
+        // Phase 6 Task 7: s2c 0x27/0x31 party_target_set (never captured, guessed: plain).
+        "TCP_FRAME_TYPE_PARTY_TARGET_SET",
     ];
     // Phase 3 Task 16 renamed two of them with their records (skill_damage_hit,
     // skill_use_actor_flag).

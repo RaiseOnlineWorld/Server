@@ -226,13 +226,54 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
     }
 }
 
+/// K318, K241 (4), K244 (2): `Dash` of the beginner Rogue of both nations (30154405 of page 1020, 30311877 of
+/// page 2020) names a type-4 row the build does not hold; it takes the row of its later copies of the same
+/// text, "Increases the target's running speed 50% for 10 minutes" (30159581 of page 1070, 30324861 of page
+/// 2070: `BuffType` 6, `Duration` 600, `Speed` 150), through `content.magic_effect_row_copy`, `guessed`.
+// covers-skill: missing-row-type-4 buff-6
+#[tokio::test]
+async fn the_beginner_dash_takes_the_row_of_its_later_copies() {
+    let (_db, c) = content().await;
+    for (id, twin) in [(30_154_405, 30_159_581), (30_311_877, 30_324_861)] {
+        let twin_row = c.magic.type4_row_of(MagicId(twin)).unwrap();
+        assert_eq!(
+            (
+                twin_row.buff_type,
+                twin_row.duration_seconds,
+                twin_row.movement_speed_percent
+            ),
+            (6, 600, 150),
+            "{twin}: vacuum guard"
+        );
+        let row = c
+            .magic
+            .type4_row_of(MagicId(id))
+            .unwrap_or_else(|| panic!("{id}: the copied row"));
+        assert_eq!(
+            (
+                row.buff_type,
+                row.duration_seconds,
+                row.movement_speed_percent
+            ),
+            (6, 600, 150),
+            "{id}"
+        );
+        let dash = c.magic.get(MagicId(id)).unwrap();
+        assert!(
+            matches!(&dash.first, Some(MagicEffect::Buff(r)) if r.magic_id.0 == id),
+            "{id}: its first effect"
+        );
+    }
+}
+
 #[tokio::test]
 async fn every_magic_type_loads() {
     let (_db, c) = content().await;
     // magic.md: 1891 skills; 4.3: the rows per type and the skills without their row.
     assert_eq!(c.counts().magic, 1891);
-    // 740 rows of the build and 15 copies (`content.magic_effect_row_copy`; 2 of content/0180, SK-1).
-    assert_eq!(c.magic.type4_row_count(), 755);
+    // 740 rows of the build and 17 copies (`content.magic_effect_row_copy`; 2 of content/0180, SK-1; 2 of
+    // content/0186, K318).
+    assert_eq!(c.magic.type4_row_count(), 757);
     let mut first: BTreeMap<u8, usize> = BTreeMap::new();
     let mut second: BTreeMap<u8, usize> = BTreeMap::new();
     for def in c.magic.defs() {
@@ -250,7 +291,7 @@ async fn every_magic_type_loads() {
             (1, 274),
             (2, 82),
             (3, 610),
-            (4, 499),
+            (4, 501),
             (5, 24),
             (7, 18),
             (8, 33),
@@ -261,9 +302,9 @@ async fn every_magic_type_loads() {
     assert_eq!(second, BTreeMap::from([(3, 46), (4, 105), (9, 2)]));
     let missing = c.magic.missing_effect_rows();
     let in_slot = |slot: EffectSlot| missing.iter().filter(|m| m.slot == slot).count();
-    // 38 first rows (44 in the build, 6 copied) and 2 second rows (15 in the build, 13 copied) are missing,
+    // 36 first rows (44 in the build, 8 copied) and 2 second rows (15 in the build, 13 copied) are missing,
     // plus the two skills of type 25.
-    assert_eq!(in_slot(EffectSlot::First), 38);
+    assert_eq!(in_slot(EffectSlot::First), 36);
     // `Thunderbolt` of the second job shoots with the row of the master job.
     for id in [30_160_113, 30_325_265] {
         let bolt = c.magic.get(MagicId(id)).unwrap();

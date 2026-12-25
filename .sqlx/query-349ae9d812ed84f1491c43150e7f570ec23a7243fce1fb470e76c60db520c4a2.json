@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan_member\n         SET donated_gold = donated_gold + $3, donated_battle_points = donated_battle_points + $4,\n             donated_cash = donated_cash + $5, donated_action_points = donated_action_points + $6\n         WHERE character_id = $1 AND clan_id = $2\n           AND CASE $7::int2 WHEN 1 THEN donated_gold WHEN 2 THEN donated_battle_points\n                             WHEN 3 THEN donated_cash WHEN 4 THEN donated_action_points END = $8",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "349ae9d812ed84f1491c43150e7f570ec23a7243fce1fb470e76c60db520c4a2"
+}

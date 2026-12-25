@@ -146,3 +146,34 @@ Capture `full-proxy-20261206-190608`, zone session of Death Valley: the recordin
 - With the roster came `Client_SyncAllPartySkillDepot` and `Client_SyncPartySkillDepot` (2 calls each in the session; Phase 6).
 
 **Not in any capture:** a decline, a kick, a leave, a disband, a change of leader, the invited player's side, a third member (`ClinetSendInsertPartFrame`), a member in another zone.
+
+## The party board: the clan socket (Phase 6 Task 8, 2026-12-22)
+
+Read from the cooked Blueprints of the build of 2026-12-04: `PartySekking/SekkingParty`, `SeekingPartyLineInfo`, `MMOPlayerController.SeekingGenericEvent`, `SocialSystemComponent`, `ClanSubSystem`. This closes the finder half of P6-R5 and **corrects "the seek-entry list payload needs a capture"** above.
+
+**c2s, event `party-seek`.** Values are strings unless noted.
+
+| `action` | Other keys | Sender |
+|---|---|---|
+| `list` | none; or one of `page` (from 1), `search`, `zone` ("All" or a name of the client's zone box), `min_level` with `max_level` | the window; **each filter comes alone** |
+| `new` | `title` (the text with "[Member] " or "[Leader] " in the client's language before it, or the selected quest or dungeon), `type` (index of the purpose box = `EFindPartyType`), `jobs` (array with the index of the class box: 0 every class, 1 warrior, 2 rogue, 3 mage, 4 priest), `min_level`, `max_level`, `role` (number: 1 the player leads a party, else 0), `zone_id` (number), `zone` (the client's name of it), `current` ("n/8") | `SekkingPartyEmit` |
+| `delete` | none | `SekkingPartyDelete` |
+
+`my_list`, `update` and `delete` with an `id` are sent only by buttons of the GM test panel `ClanSubSystem`, with fixed test values.
+
+**s2c, event `party-message`** (not `message`), by `action`:
+
+| `action` | Keys read | Effect |
+|---|---|---|
+| `list` | `page_count`; `results[]`: `character_id`, `character_name`, `title`, `role`, `jobs`, `type`, `min_level`, `max_level`, `level`, `awakelevel`, `class`, `nation`, `zone_id`, `zone`, `current` | the board. The entry with the own name goes into its own line |
+| `new` | none | the player counts as entered, sends `ServerChangeSeekParty(1 or 2)` and asks for the list |
+| `delete` | none | the entry is gone, `ServerChangeSeekParty(0)`, and the list again |
+| `my_list` | `seek_open` | the state itself: 0 none, else entered. **`seek_open` of `handshake_login` is the same value** |
+| anything else | none | nothing |
+| each of them | `message`, when it is not empty, with `type` as its title | a warning line |
+
+- `role` 0: the button invites that player (`ServerStatePartyInvite`). `role` 1: it asks its leader, `Server_SeekPartyCanYouAddMeRequest(character_id)`. The client does either only in the same zone, and the second only without a party.
+- In a war or PK zone the window hides entries of the other nation.
+- `Client_SeekPartyCanYouAddMeRequest(PlayerID, PlayerName)` opens a dialog at the leader; the leader answers with a normal invitation or not at all.
+- **`ServerChangeSeekParty` and `isPartySeeking`:** 0 no, 1 a leader looks for members, 2 a player looks for a party.
+- `ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll` is `TArray<ZoneNetWorkOnlineServer>` (type of the event's parameter in the client's `ChatWidget`). No asset calls `Server_RefreshSeekingPartyByFilter` or `Server_RemoveSeekingParty`: the RPC board is the old one.

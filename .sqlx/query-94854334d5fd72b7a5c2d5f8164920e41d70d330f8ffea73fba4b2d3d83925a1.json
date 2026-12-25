@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.slot_number, i.amount,\n                  (extract(epoch FROM i.expires_at) * 1000000)::bigint AS expires_us\n           FROM game.inventory_slot s JOIN game.item_instance i ON i.item_serial = s.item_serial\n           WHERE s.item_serial = $1 AND s.character_id = $2 AND s.container = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slot_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "slot_number"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.item_instance",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "expires_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "94854334d5fd72b7a5c2d5f8164920e41d70d330f8ffea73fba4b2d3d83925a1"
+}

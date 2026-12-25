@@ -16,6 +16,7 @@ use super::cast::{CastPlan, Resolved, is_offensive};
 use super::critical;
 use super::debuff;
 use super::landing::{EffectRefusal, LandingInputs};
+use super::party;
 use super::state::OverTimeSlot;
 use super::type1;
 use super::type3::{self, VitalChange};
@@ -80,6 +81,9 @@ pub(super) fn row_effects(
             let targets = match plan.target {
                 Resolved::Single(unit) => vec![unit],
                 Resolved::Area(center) => area::targets(caster, def, center, vital.radius_cm, view),
+                Resolved::Party => {
+                    party::targets(caster, Some(party::radius_of(vital.radius_cm)), view)
+                }
                 Resolved::Aimless => Vec::new(),
             };
             if has_type2 && crate::combat::skill_damage::is_arrow_area_skill(magic.0) {
@@ -134,6 +138,10 @@ fn buff_effects(
         Resolved::Single(unit) => (vec![unit], true),
         Resolved::Area(center) => (
             area::targets(caster, def, center, row.radius_cm, view),
+            false,
+        ),
+        Resolved::Party => (
+            party::targets(caster, Some(party::radius_of(row.radius_cm)), view),
             false,
         ),
         Resolved::Aimless => (Vec::new(), false),

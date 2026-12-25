@@ -13,7 +13,10 @@
 //! named in the [`SaveReport`]. A database failure of another kind fails the whole save, as everywhere.
 //!
 //! **Owed values.** What a turn-in gives beside items (experience, battle points) is stored as owed in
-//! the turn-in's transaction and set to 0 in the transaction of the save that holds it ([`OwedMark`]).
+//! the turn-in's transaction and set to 0 in the transaction of the save that names it ([`OwedMark`]). That
+//! save holds the experience in its own counter. The battle points it does not hold: they are paid out of
+//! the row here, in the same transaction (Phase 6 Task 12), so a save that runs twice, is replaced or is
+//! dropped neither pays them twice nor loses them.
 //! `count` names the completion, so a repeated or late save never clears a newer one.
 //!
 //! Every job here may run twice with the same result, so the writer repeats one whose commit answer was
@@ -107,7 +110,7 @@ pub struct OwedMark {
 pub struct QuestSave {
     /// The accepted quests that changed since the last confirmed save.
     pub rows: Vec<OpenQuestRow>,
-    /// The completions whose values the save's experience and loyalty hold.
+    /// The completions whose experience the save holds and whose battle points it pays.
     pub owed: Vec<OwedMark>,
 }
 
@@ -317,8 +320,8 @@ pub(crate) async fn fetch(
 }
 
 /// Writes the quest part `quests` of a save of `character`, in the save's transaction and after its
-/// character row. `progress` is the awake level under which the save wrote the experience and the
-/// loyalty; `None`: a save without progression, which wrote the experience only.
+/// character row. `progress` is the awake level under which the save wrote the experience; `None`: a save
+/// without progression, which always writes it.
 pub(crate) async fn save(
     tx: &mut sqlx::PgConnection,
     character: i64,
@@ -332,14 +335,28 @@ pub(crate) async fn save(
         }
     }
     for mark in &quests.owed {
+        // A turn-in gives both the total and the monthly battle points. The character's row is locked, and
+        // no other writer changes what this row owes.
+        sqlx::query!(
+            "UPDATE game.character AS c SET
+                 loyalty = c.loyalty + q.owed_battle_points,
+                 loyalty_monthly = c.loyalty_monthly + q.owed_battle_points
+             FROM game.quest_progress AS q
+             WHERE c.character_id = $1 AND q.character_id = $1 AND q.quest_id = $2 AND q.count = $3
+               AND q.owed_battle_points > 0",
+            character,
+            mark.quest.0,
+            mark.count,
+        )
+        .execute(&mut *tx)
+        .await?;
         // The experience is owed no more only where the save wrote it: under its own awake level
         // (`CharacterSnapshot::progress`). The save does not change the level, so its row still says.
         let cleared = sqlx::query!(
             r#"UPDATE game.quest_progress AS q SET
                    owed_experience = CASE WHEN $4::int4 IS NULL OR c.awake_level = $4
                                           THEN 0 ELSE q.owed_experience END,
-                   owed_battle_points = CASE WHEN $4::int4 IS NULL
-                                             THEN q.owed_battle_points ELSE 0 END
+                   owed_battle_points = 0
                FROM game.character AS c
                WHERE c.character_id = q.character_id
                  AND q.character_id = $1 AND q.quest_id = $2 AND q.count = $3

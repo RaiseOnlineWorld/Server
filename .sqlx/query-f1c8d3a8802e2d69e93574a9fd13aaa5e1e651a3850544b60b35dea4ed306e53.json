@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan SET cape_id = $3\n                 WHERE clan_id = $1 AND cape_id IS NOT DISTINCT FROM $2::int2\n                   AND $3::int2 IS DISTINCT FROM $2::int2 AND disbanded_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f1c8d3a8802e2d69e93574a9fd13aaa5e1e651a3850544b60b35dea4ed306e53"
+}

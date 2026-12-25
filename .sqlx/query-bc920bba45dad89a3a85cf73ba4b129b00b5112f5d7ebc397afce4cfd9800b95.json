@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"assistants!\" FROM game.clan_member\n           WHERE clan_id = $1 AND authority = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "assistants!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bc920bba45dad89a3a85cf73ba4b129b00b5112f5d7ebc397afce4cfd9800b95"
+}

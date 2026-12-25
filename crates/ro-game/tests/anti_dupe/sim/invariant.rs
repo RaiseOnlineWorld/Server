@@ -2,6 +2,12 @@
 
 use super::*;
 
+/// Whether `record` is a character's side of a step of the market (Phase 6 Task 15).
+fn goes_to_market(record: &ItemTxnRecord) -> bool {
+    let market = u8::from(EconomyCounterpartKind::Market);
+    record.counterpart.is_some_and(|c| c.kind == market)
+}
+
 impl AntiDupeSim {
     // ------------------------------------------------------------ the invariant
 
@@ -44,6 +50,15 @@ impl AntiDupeSim {
             }
         }
 
+        // Goods in the market lie nowhere else (Phase 6 Task 15).
+        let on_the_market: BTreeSet<i64> = self.check_market().into_iter().collect();
+        for serial in &on_the_market {
+            assert!(
+                !db_owner.contains_key(serial),
+                "serial {serial} lies in the market and in a bag"
+            );
+        }
+
         // 2. Memory: a character is in at most one channel, a serial in at most one place, a slot
         // within its stack maximum, and no serial a character holds in memory is stored for
         // another character.
@@ -54,7 +69,10 @@ impl AntiDupeSim {
             .stub
             .jobs
             .iter()
-            .filter(|j| j.partner.is_some() && j.committed && !j.delivered_by(step))
+            .filter(|j| {
+                let changes_hands = j.partner.is_some() || goes_to_market(&j.record);
+                changes_hands && j.committed && !j.delivered_by(step)
+            })
             .flat_map(|j| {
                 j.record.ops.iter().filter_map(move |op| match op {
                     ItemOpRecord::Delete { serial, .. } => Some((j.character, *serial)),
@@ -95,6 +113,10 @@ impl AntiDupeSim {
                         mem_owner.insert(serial, character).is_none(),
                         "serial {serial} is held twice in memory"
                     );
+                    assert!(
+                        !on_the_market.contains(&serial) || handing.contains(&(character, serial)),
+                        "serial {serial} is held by {character:?} and lies in the market"
+                    );
                     if let Some(owner) = db_owner.get(&serial) {
                         assert!(
                             *owner == Owner::Character(character)
@@ -109,6 +131,7 @@ impl AntiDupeSim {
 
         // The instance's registry names exactly the serials its players hold (Phase 4 Task 9).
         for c in &self.channels {
+            c.check_stalls();
             let mut holders = 0;
             for (id, p) in c.instance.players() {
                 for e in p.player.inventory.all() {
@@ -304,6 +327,7 @@ impl AntiDupeSim {
     /// slots and the same gold for every character in a channel.
     pub(super) fn check_quiet(&mut self) {
         self.check();
+        self.check_market_quiet();
         // Every pick-up is settled: no entry of a box still standing is claimed.
         for c in &self.channels {
             for (id, bx) in c.instance.loot_boxes() {
@@ -319,10 +343,16 @@ impl AntiDupeSim {
             for (_, p) in c.instance.players() {
                 let inventory = &p.player.inventory;
                 let mut reserve = inventory.reserve();
+                // So do the goods of an open stall (Phase 6 Task 16a).
+                let has_stall = c
+                    .instance
+                    .players()
+                    .find(|(_, other)| other.player.character == p.player.character)
+                    .is_some_and(|(id, _)| c.instance.stall_lines(id).is_some());
                 if p.player.trading() {
                     reserve.gold_out = 0;
                 }
-                let released = if p.player.trading() {
+                let released = if p.player.trading() || has_stall {
                     inventory
                         .all()
                         .filter(|e| inventory.is_locked(e.at))

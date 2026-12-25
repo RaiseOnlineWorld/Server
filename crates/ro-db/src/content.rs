@@ -29,6 +29,7 @@ pub const IMPORTED_TABLES: &[&str] = &[
     "content.awake_level_required_item",
     "content.bonus_clamp_limit",
     "content.bonus_max_limit",
+    "content.clan_cape",
     "content.class_coefficient",
     "content.class_reduce",
     "content.class_start",

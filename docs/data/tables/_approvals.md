@@ -515,6 +515,24 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | `content.rune_excluded_bonus` | server_owned | 2026-12-22 (K234 (1)) | the rune bonuses the official patch 10.0.4 removed. Migration content/0230 |
 | `content.quest_rule_override` | server_owned | 2026-12-22 (K230 (3)) | the two elite quests repeat once a week (K228 (3)). Migration content/0201 |
 
+## Phase 6 (Task 3, approved)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.clan`, `game.clan_member`, `game.clan_application`, `game.clan_log`, `game.clan_building`, `game.clan_material` | dynamic | 2026-12-22 (K231 (2)) | migrations game/0230, 0231 |
+| `game.character_friend` | dynamic | 2026-12-22 (K231 (2)) | migration game/0232 |
+| `game.market_stall`, `game.market_listing`, `game.market_claim` | dynamic | 2026-12-22 (K231 (2)) | migration game/0233 |
+| `game.market_claim`: `sold_item_id`, `sold_amount`, `partner_name` | dynamic columns | 2026-12-22 (K240 (1)) | what an entry of gold was paid for, for the box window; migration game/0520 (Phase 6 Task 16b) |
+| `game.market_order_place` | dynamic | 2026-12-22 (K246) | where the figure of a character's marketplace orders stands; migration game/0521 (Phase 6 Task 17) |
+| `game.inventory_slot`: the slot check also allows the places 100 and 101 | changed rule | 2026-12-22 (K231 (3)) | migration game/0234 |
+| `game.inventory_slot.clan_id` and the slots 0 to 255 of place 103 | dynamic column, changed rule | 2026-12-22 (K240 (1)) | an item can belong to a clan: the Clan Bank (K227 (2)); migration game/0510 (Phase 6 Task 12c) |
+| `game.clan.bank_gold` | dynamic column | 2026-12-22 (K240 (1)) | the coins of the Clan Bank; migration game/0511 (`clan.md` section 7) |
+| `game.clan_building.sped_up_seconds` | dynamic column | 2026-12-22 (K242 (2)) | how much a construction was shortened; migration game/0512 (`clan_building.md` section 7) |
+| `game.character.action_points_reset_day` | dynamic column | 2026-12-22 (K231 (2)) | migration game/0235 |
+| `game.chat_report` | dynamic | 2026-12-22 (K231 (2)) | migration game/0236 |
+| `content.clan_cape` | imported | 2026-12-22 (K231 (2)) | migration content/0210 |
+| `content.clan_building_type`, `content.clan_building_requirement`, `content.clan_building_level`, `content.clan_building_material`, `content.clan_building_effect` | server_owned | 2026-12-22 (K231 (2)) | migrations content/0211 and 0260; the first is called `content.clan_building` in the decision (rule N-3); no foreign key from the materials to `content.item` ([`clan_building_type.md`](clan_building_type.md)) |
+
 ## Phase 5 (gathering chances, K239)
 
 | Table | Kind | Approved | User's choices |

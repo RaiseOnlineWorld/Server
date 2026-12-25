@@ -285,6 +285,25 @@ async fn a_new_name_takes_its_scroll_and_follows_the_commit() {
     assert_eq!(names(&s, mark), [(0, NAME.to_owned(), 3)]);
 }
 
+/// The merchant and the orders of a character stand under its name: the market reads it again after the commit.
+#[tokio::test]
+async fn the_market_reads_a_new_name() {
+    use crate::link::{Market, ports_to};
+    let mut s = with(NAME_SCROLL).await;
+    let market = std::sync::Arc::new(Market::default());
+    s.told_world.social.set(ports_to(market.clone())).unwrap();
+    let me = s.player().character;
+    let told = || {
+        let asks = market.0.lock().unwrap();
+        let is_mine = |ask: &&ro_game::social::MarketCommand| matches!(ask, ro_game::social::MarketCommand::Reread(who) if *who == me);
+        asks.iter().filter(is_mine).count()
+    };
+    ask_name(&mut s, NAME);
+    assert_eq!(told(), 0, "nothing before the commit");
+    s.answer(Ok(()));
+    assert_eq!(told(), 1);
+}
+
 #[tokio::test]
 async fn a_name_is_refused_with_the_clients_codes() {
     type Change = fn(&mut Services);

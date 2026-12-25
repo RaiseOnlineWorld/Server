@@ -388,6 +388,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     };
     repo.save_snapshot(&snap).await.unwrap();
@@ -488,6 +489,7 @@ async fn deleted_character_frees_its_name() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            points: None,
             quests: ro_db::QuestSave::default(),
         })
         .await,
@@ -1015,6 +1017,7 @@ async fn the_channel_is_stored_and_loaded() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     })
     .await

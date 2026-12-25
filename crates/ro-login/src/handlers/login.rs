@@ -85,11 +85,22 @@ async fn login(
         .gateway
         .open_session(&account)
         .await
-        .map_err(|error| {
-            tracing::error!(account_id = account.id.0, %error, "session not opened");
-            match error {
-                GatewayError::Unavailable => Refusal::SERVER_ERROR,
-                _ => Refusal::CREDENTIALS,
+        .map_err(|error| match error {
+            // Only who knows the password learns of it.
+            GatewayError::Punished => {
+                tracing::info!(
+                    account_id = account.id.0,
+                    reason = "banned",
+                    "login refused"
+                );
+                Refusal::PUNISHED
+            }
+            error => {
+                tracing::error!(account_id = account.id.0, %error, "session not opened");
+                match error {
+                    GatewayError::Unavailable => Refusal::SERVER_ERROR,
+                    _ => Refusal::CREDENTIALS,
+                }
             }
         })?;
     let iat = inner.now_s();

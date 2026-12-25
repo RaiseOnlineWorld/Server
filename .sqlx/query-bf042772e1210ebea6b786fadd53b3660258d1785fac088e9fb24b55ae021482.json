@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.clan_material AS m (clan_id, item_id, amount)\n         SELECT $1::int4, $2::int4, $3::int8\n         WHERE EXISTS (SELECT 1 FROM game.clan_material WHERE clan_id = $1 AND item_id = $2)\n            OR (SELECT count(*) FROM game.clan_material WHERE clan_id = $1) < $4\n         ON CONFLICT (clan_id, item_id) DO UPDATE SET amount = m.amount + excluded.amount\n         RETURNING amount",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_material",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "bf042772e1210ebea6b786fadd53b3660258d1785fac088e9fb24b55ae021482"
+}

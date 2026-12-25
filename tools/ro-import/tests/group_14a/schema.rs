@@ -191,9 +191,9 @@ async fn every_table_and_column_carries_its_rise_name() {
     }
     // vacuum guard: 2 + 16 + 20 + 12 + 61 + 9 + 4 + 3 columns (account and character with the
     // K123 columns of game 0017, the item protection password of game 0047, the K127 channel of
-    // game 0019 and the resurrection point of game 0092 (K242 (4), commit d1f7f8ef0), and the Rise
-    // Cash of game 0051)
-    assert_eq!(columns, 128);
+    // game 0019 and the resurrection point of game 0092 (K242 (4), commit d1f7f8ef0), the Rise
+    // Cash of game 0051, and the action points' reset day of game 0235, Phase 6 Task 3)
+    assert_eq!(columns, 129);
 }
 
 #[tokio::test]
@@ -231,8 +231,8 @@ async fn the_tables_have_the_designed_columns_and_the_game_tables_no_rows() {
         };
         assert_eq!(mapping.kind, expected_kind, "{table}");
     }
-    // the same 128 columns (the vacuum guard above)
-    assert_eq!(compared, 128);
+    // the same 129 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`)
+    assert_eq!(compared, 129);
     for table in GAME {
         assert_eq!(count(db.pool(), table).await, 0, "{table}");
     }

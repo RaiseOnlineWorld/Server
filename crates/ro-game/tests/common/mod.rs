@@ -469,6 +469,7 @@ pub fn row(race: Race, class: PlayerClass, stats: [i32; 5], vitals: (i32, i32)) 
         skill_points: [0; SKILL_POINT_COLUMNS],
         awake_level: 0,
         action_points: 0,
+        action_points_reset_day: None,
         gold: 0,
         loyalty: 0,
         loyalty_monthly: 0,

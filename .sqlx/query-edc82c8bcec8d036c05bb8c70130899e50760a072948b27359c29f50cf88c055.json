@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.item_instance\n             (item_serial, item_id, amount, duration, remaining_rental_time, expires_at,\n              item_flag, is_test_shop_item,\n              is_rune1_slot_empty, is_rune1_slot_open, rune1_type, rune1_value,\n              rune1_limited_slot, rune1_flag, rune1_expires_at,\n              is_rune2_slot_empty, is_rune2_slot_open, rune2_type, rune2_value,\n              rune2_limited_slot, rune2_flag, rune2_expires_at,\n              is_rune3_slot_empty, is_rune3_slot_open, rune3_type, rune3_value,\n              rune3_limited_slot, rune3_flag, rune3_expires_at,\n              is_rune4_slot_empty, is_rune4_slot_open, rune4_type, rune4_value,\n              rune4_limited_slot, rune4_flag, rune4_expires_at)\n         SELECT $2::int8, item_id, $3::int4, duration, remaining_rental_time, expires_at,\n                item_flag, is_test_shop_item,\n                is_rune1_slot_empty, is_rune1_slot_open, rune1_type, rune1_value,\n                rune1_limited_slot, rune1_flag, rune1_expires_at,\n                is_rune2_slot_empty, is_rune2_slot_open, rune2_type, rune2_value,\n                rune2_limited_slot, rune2_flag, rune2_expires_at,\n                is_rune3_slot_empty, is_rune3_slot_open, rune3_type, rune3_value,\n                rune3_limited_slot, rune3_flag, rune3_expires_at,\n                is_rune4_slot_empty, is_rune4_slot_open, rune4_type, rune4_value,\n                rune4_limited_slot, rune4_flag, rune4_expires_at\n         FROM game.item_instance WHERE item_serial = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "edc82c8bcec8d036c05bb8c70130899e50760a072948b27359c29f50cf88c055"
+}

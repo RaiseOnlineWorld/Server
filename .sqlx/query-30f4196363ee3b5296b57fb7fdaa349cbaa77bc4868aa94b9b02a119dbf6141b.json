@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan_building SET level = level + 1, upgrade_ends_at = NULL, sped_up_seconds = 0\n         WHERE clan_id = $1 AND building_id = $2 AND level = $3\n           AND upgrade_ends_at <= TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "30f4196363ee3b5296b57fb7fdaa349cbaa77bc4868aa94b9b02a119dbf6141b"
+}

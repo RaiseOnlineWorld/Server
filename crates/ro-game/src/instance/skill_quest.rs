@@ -46,7 +46,7 @@ impl Instance {
                         character,
                         "skill quest the client never offers",
                     );
-                    self.violations.record(&violation, self.tick_at);
+                    self.record_violation(&violation);
                 }
                 self.service_line(id, refusal_text(refusal), false);
             }

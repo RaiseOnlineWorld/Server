@@ -685,61 +685,61 @@ impl crate::bits::BitCodec for CharacterAnimals {
 /// Struct `ClanBuffBonuses`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/ClanBuffBonuses (28 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ClanBuffBonuses {
-    /// Client name: `XPBonusValue`, type `i32`.
+    /// the clan's bonus of experience of a kill, as a value Client name: `XPBonusValue`, type `i32`.
     pub xp_bonus_value: i32,
-    /// Client name: `XPBonusPercent`, type `i32`.
+    /// the clan's bonus of experience of a kill, in percent Client name: `XPBonusPercent`, type `i32`.
     pub xp_bonus_percent: i32,
-    /// Client name: `GoldBonusValue`, type `i32`.
+    /// the clan's bonus of gold of a kill, as a value Client name: `GoldBonusValue`, type `i32`.
     pub gold_bonus_value: i32,
-    /// Client name: `GoldBonusPercent`, type `i32`.
+    /// the clan's bonus of gold of a kill, in percent Client name: `GoldBonusPercent`, type `i32`.
     pub gold_bonus_percent: i32,
-    /// Client name: `PhysicalDefBonusValue`, type `i32`.
+    /// the clan's bonus of defence, as a value Client name: `PhysicalDefBonusValue`, type `i32`.
     pub physical_def_bonus_value: i32,
-    /// Client name: `PhysicalDefBonusPercent`, type `i32`.
+    /// the clan's bonus of defence, in percent Client name: `PhysicalDefBonusPercent`, type `i32`.
     pub physical_def_bonus_percent: i32,
-    /// Client name: `ResistBonusValue`, type `i32`.
+    /// the clan's bonus of resistance, as a value Client name: `ResistBonusValue`, type `i32`.
     pub resist_bonus_value: i32,
-    /// Client name: `ResistBonusPercent`, type `i32`.
+    /// the clan's bonus of resistance, in percent Client name: `ResistBonusPercent`, type `i32`.
     pub resist_bonus_percent: i32,
-    /// Client name: `BattlePointBonusValue`, type `i32`.
+    /// the clan's bonus of battle points of a rewarded kill, as a value Client name: `BattlePointBonusValue`, type `i32`.
     pub battle_point_bonus_value: i32,
-    /// Client name: `BattlePointBonusPercent`, type `i32`.
+    /// the clan's bonus of battle points of a rewarded kill, in percent Client name: `BattlePointBonusPercent`, type `i32`.
     pub battle_point_bonus_percent: i32,
-    /// Client name: `MonsterAPBonusValue`, type `i32`.
+    /// the clan's bonus of attack against monsters, as a value Client name: `MonsterAPBonusValue`, type `i32`.
     pub monster_ap_bonus_value: i32,
-    /// Client name: `MonsterAPBonusPercent`, type `i32`.
+    /// the clan's bonus of attack against monsters, in percent Client name: `MonsterAPBonusPercent`, type `i32`.
     pub monster_ap_bonus_percent: i32,
-    /// Client name: `MonsterDefBonusValue`, type `i32`.
+    /// the clan's bonus of defence against monsters, as a value Client name: `MonsterDefBonusValue`, type `i32`.
     pub monster_def_bonus_value: i32,
-    /// Client name: `MonsterDefBonusPercent`, type `i32`.
+    /// the clan's bonus of defence against monsters, in percent Client name: `MonsterDefBonusPercent`, type `i32`.
     pub monster_def_bonus_percent: i32,
-    /// Client name: `DEXStatBonusValue`, type `i32`.
+    /// the clan's bonus of dexterity, as a value Client name: `DEXStatBonusValue`, type `i32`.
     pub dex_stat_bonus_value: i32,
-    /// Client name: `DEXStatBonusPercent`, type `i32`.
+    /// the clan's bonus of dexterity, in percent Client name: `DEXStatBonusPercent`, type `i32`.
     pub dex_stat_bonus_percent: i32,
-    /// Client name: `STRStatBonusValue`, type `i32`.
+    /// the clan's bonus of strength, as a value Client name: `STRStatBonusValue`, type `i32`.
     pub str_stat_bonus_value: i32,
-    /// Client name: `STRStatBonusPercent`, type `i32`.
+    /// the clan's bonus of strength, in percent Client name: `STRStatBonusPercent`, type `i32`.
     pub str_stat_bonus_percent: i32,
-    /// Client name: `MPStatBonusValue`, type `i32`.
+    /// the clan's bonus of the stat the client calls Magic, as a value Client name: `MPStatBonusValue`, type `i32`.
     pub mp_stat_bonus_value: i32,
-    /// Client name: `MPStatBonusPercent`, type `i32`.
+    /// the clan's bonus of the stat the client calls Magic, in percent Client name: `MPStatBonusPercent`, type `i32`.
     pub mp_stat_bonus_percent: i32,
-    /// Client name: `MaxManaBonusValue`, type `i32`.
+    /// the clan's bonus of maximum MP, as a value Client name: `MaxManaBonusValue`, type `i32`.
     pub max_mana_bonus_value: i32,
-    /// Client name: `MaxManaBonusPercent`, type `i32`.
+    /// the clan's bonus of maximum MP, in percent Client name: `MaxManaBonusPercent`, type `i32`.
     pub max_mana_bonus_percent: i32,
-    /// Client name: `MaxHPBonusValue`, type `i32`.
+    /// the clan's bonus of maximum HP, as a value Client name: `MaxHPBonusValue`, type `i32`.
     pub max_hp_bonus_value: i32,
-    /// Client name: `MaxHPBonusPercent`, type `i32`.
+    /// the clan's bonus of maximum HP, in percent Client name: `MaxHPBonusPercent`, type `i32`.
     pub max_hp_bonus_percent: i32,
-    /// Client name: `MarketDiscountBonusValue`, type `i32`.
+    /// the clan's bonus of discount on repair, upgrade, travel and craft costs, as a value Client name: `MarketDiscountBonusValue`, type `i32`.
     pub market_discount_bonus_value: i32,
-    /// Client name: `MarketDiscountBonusPercent`, type `i32`.
+    /// the clan's bonus of discount on repair, upgrade, travel and craft costs, in percent Client name: `MarketDiscountBonusPercent`, type `i32`.
     pub market_discount_bonus_percent: i32,
-    /// Client name: `LastUpdateTime`, type `date_time`.
+    /// when the bonuses were told (the server's local time) Client name: `LastUpdateTime`, type `date_time`.
     pub last_update_time: crate::ue::DateTime,
-    /// Client name: `NextUpdateTime`, type `date_time`.
+    /// when the next of them ends (the server's local time); 0 without an end Client name: `NextUpdateTime`, type `date_time`.
     pub next_update_time: crate::ue::DateTime,
 }
 impl crate::bits::BitCodec for ClanBuffBonuses {
@@ -1000,6 +1000,178 @@ impl crate::bits::BitCodec for ClanBuffBonuses {
         {
             let x = &self.next_update_time;
             crate::bits::BitCodec::write(x, w, "ClanBuffBonuses.NextUpdateTime")?;
+        }
+        Ok(())
+    }
+}
+/// Struct `ClanMembersStructClinetInfo`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ClanMembersStructClinetInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetGetGuildMemberInfo.GuildMembers (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClanMembersStructClinetInfo {
+    /// character id of the member Client name: `PlayerID`, type `i32`.
+    pub player_id: i32,
+    /// the member's name Client name: `PlayerName`, type `fstring`.
+    pub player_name: crate::FString,
+    /// class of the member Client name: `PlayerClass`, type `u8`. Status: guessed.
+    pub player_class: u8,
+    /// level of the member Client name: `PlayerLevel`, type `u8`.
+    pub player_level: u8,
+    /// awake level of the member Client name: `PlayerAwakeLevel`, type `u8`.
+    pub player_awake_level: u8,
+    /// rank of the member in the clan Client name: `PlayerYetki`, type `enum:ECLANYETKI`.
+    pub player_yetki: crate::generated::enums::Eclanyetki,
+    /// whether the member is in the game Client name: `IsOnline`, type `bool`.
+    pub is_online: bool,
+    /// number of the clan Client name: `nClanID`, type `i32`.
+    pub n_clan_id: i32,
+    /// when the member joined, as text Client name: `CreatedAt`, type `fstring`.
+    pub created_at: crate::FString,
+    /// the last login of the member, as text Client name: `LastLogin`, type `fstring`.
+    pub last_login: crate::FString,
+    /// battle points the member donated Client name: `DonatedBP`, type `i32`.
+    pub donated_bp: i32,
+    /// Rise Cash the member donated Client name: `DonatedCashPoint`, type `i32`.
+    pub donated_cash_point: i32,
+    /// gold the member donated; the server keeps i64 and must cap it Client name: `DonatedGold`, type `i32`.
+    pub donated_gold: i32,
+}
+impl crate::bits::BitCodec for ClanMembersStructClinetInfo {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            player_id: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.PlayerID",
+            )?,
+            player_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "ClanMembersStructClinetInfo.PlayerName",
+            )?,
+            player_class: crate::bits::read_int::<u8>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.PlayerClass",
+            )?,
+            player_level: crate::bits::read_int::<u8>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.PlayerLevel",
+            )?,
+            player_awake_level: crate::bits::read_int::<u8>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.PlayerAwakeLevel",
+            )?,
+            player_yetki: {
+                let raw = crate::bits::read_int::<u64>(
+                    r,
+                    Some(3),
+                    "ClanMembersStructClinetInfo.PlayerYetki",
+                )?;
+                crate::generated::enums::Eclanyetki::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "ClanMembersStructClinetInfo.PlayerYetki",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            is_online: <bool as crate::bits::BitCodec>::read(
+                r,
+                "ClanMembersStructClinetInfo.IsOnline",
+            )?,
+            n_clan_id: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.nClanID",
+            )?,
+            created_at: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "ClanMembersStructClinetInfo.CreatedAt",
+            )?,
+            last_login: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "ClanMembersStructClinetInfo.LastLogin",
+            )?,
+            donated_bp: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.DonatedBP",
+            )?,
+            donated_cash_point: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.DonatedCashPoint",
+            )?,
+            donated_gold: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "ClanMembersStructClinetInfo.DonatedGold",
+            )?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.player_id;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.PlayerID")?;
+        }
+        {
+            let x = &self.player_name;
+            crate::bits::BitCodec::write(x, w, "ClanMembersStructClinetInfo.PlayerName")?;
+        }
+        {
+            let x = &self.player_class;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.PlayerClass")?;
+        }
+        {
+            let x = &self.player_level;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.PlayerLevel")?;
+        }
+        {
+            let x = &self.player_awake_level;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.PlayerAwakeLevel")?;
+        }
+        {
+            let x = &self.player_yetki;
+            crate::bits::write_int(
+                w,
+                u64::from(*x),
+                Some(3),
+                "ClanMembersStructClinetInfo.PlayerYetki",
+            )?;
+        }
+        {
+            let x = &self.is_online;
+            crate::bits::BitCodec::write(x, w, "ClanMembersStructClinetInfo.IsOnline")?;
+        }
+        {
+            let x = &self.n_clan_id;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.nClanID")?;
+        }
+        {
+            let x = &self.created_at;
+            crate::bits::BitCodec::write(x, w, "ClanMembersStructClinetInfo.CreatedAt")?;
+        }
+        {
+            let x = &self.last_login;
+            crate::bits::BitCodec::write(x, w, "ClanMembersStructClinetInfo.LastLogin")?;
+        }
+        {
+            let x = &self.donated_bp;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.DonatedBP")?;
+        }
+        {
+            let x = &self.donated_cash_point;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.DonatedCashPoint")?;
+        }
+        {
+            let x = &self.donated_gold;
+            crate::bits::write_int(w, *x, None, "ClanMembersStructClinetInfo.DonatedGold")?;
         }
         Ok(())
     }
@@ -2581,6 +2753,138 @@ impl crate::bits::BitCodec for Color {
         Ok(())
     }
 }
+/// Struct `DamageMeterStat`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/DamageMeterStat (12 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_SyncDPSMeter.UserDPSMetrics (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct DamageMeterStat {
+    /// character id of the party member Client name: `ID`, type `i32`.
+    pub id: i32,
+    /// when the member did damage last Client name: `LastDamageTime`, type `date_time`.
+    pub last_damage_time: crate::ue::DateTime,
+    /// when the member joined the party Client name: `PartyRegisterTime`, type `date_time`.
+    pub party_register_time: crate::ue::DateTime,
+    /// damage the member did Client name: `TotalDamage`, type `i64`.
+    pub total_damage: i64,
+    /// damage of the member per minute Client name: `MinuteDamage`, type `i32`.
+    pub minute_damage: i32,
+    /// the member's percent of the party's damage Client name: `ContributionPercentage`, type `f32`.
+    pub contribution_percentage: f32,
+    /// the member's damage as a ratio of the highest member's Client name: `RatioByHigger`, type `f32`.
+    pub ratio_by_higger: f32,
+    /// monsters the member killed Client name: `TotalKillMonsterCount`, type `i32`.
+    pub total_kill_monster_count: i32,
+    /// players the member killed Client name: `TotalKillPlayerCount`, type `i32`.
+    pub total_kill_player_count: i32,
+    /// deaths of the member by players Client name: `TotalDeathPlayerCount`, type `i32`.
+    pub total_death_player_count: i32,
+    /// deaths of the member by monsters Client name: `TotalDeathMonsterCount`, type `i32`.
+    pub total_death_monster_count: i32,
+    /// set when the stat changed and the window must show it again (docs/phase-9/re-p9-phase6-sweep-batch15.md (5)) Client name: `IsDirty`, type `bool`.
+    pub is_dirty: bool,
+}
+impl crate::bits::BitCodec for DamageMeterStat {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            id: crate::bits::read_int::<i32>(r, None, "DamageMeterStat.ID")?,
+            last_damage_time: <crate::ue::DateTime as crate::bits::BitCodec>::read(
+                r,
+                "DamageMeterStat.LastDamageTime",
+            )?,
+            party_register_time: <crate::ue::DateTime as crate::bits::BitCodec>::read(
+                r,
+                "DamageMeterStat.PartyRegisterTime",
+            )?,
+            total_damage: crate::bits::read_int::<i64>(r, None, "DamageMeterStat.TotalDamage")?,
+            minute_damage: crate::bits::read_int::<i32>(r, None, "DamageMeterStat.MinuteDamage")?,
+            contribution_percentage: <f32 as crate::bits::BitCodec>::read(
+                r,
+                "DamageMeterStat.ContributionPercentage",
+            )?,
+            ratio_by_higger: <f32 as crate::bits::BitCodec>::read(
+                r,
+                "DamageMeterStat.RatioByHigger",
+            )?,
+            total_kill_monster_count: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "DamageMeterStat.TotalKillMonsterCount",
+            )?,
+            total_kill_player_count: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "DamageMeterStat.TotalKillPlayerCount",
+            )?,
+            total_death_player_count: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "DamageMeterStat.TotalDeathPlayerCount",
+            )?,
+            total_death_monster_count: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "DamageMeterStat.TotalDeathMonsterCount",
+            )?,
+            is_dirty: <bool as crate::bits::BitCodec>::read(r, "DamageMeterStat.IsDirty")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.id;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.ID")?;
+        }
+        {
+            let x = &self.last_damage_time;
+            crate::bits::BitCodec::write(x, w, "DamageMeterStat.LastDamageTime")?;
+        }
+        {
+            let x = &self.party_register_time;
+            crate::bits::BitCodec::write(x, w, "DamageMeterStat.PartyRegisterTime")?;
+        }
+        {
+            let x = &self.total_damage;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.TotalDamage")?;
+        }
+        {
+            let x = &self.minute_damage;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.MinuteDamage")?;
+        }
+        {
+            let x = &self.contribution_percentage;
+            crate::bits::BitCodec::write(x, w, "DamageMeterStat.ContributionPercentage")?;
+        }
+        {
+            let x = &self.ratio_by_higger;
+            crate::bits::BitCodec::write(x, w, "DamageMeterStat.RatioByHigger")?;
+        }
+        {
+            let x = &self.total_kill_monster_count;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.TotalKillMonsterCount")?;
+        }
+        {
+            let x = &self.total_kill_player_count;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.TotalKillPlayerCount")?;
+        }
+        {
+            let x = &self.total_death_player_count;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.TotalDeathPlayerCount")?;
+        }
+        {
+            let x = &self.total_death_monster_count;
+            crate::bits::write_int(w, *x, None, "DamageMeterStat.TotalDeathMonsterCount")?;
+        }
+        {
+            let x = &self.is_dirty;
+            crate::bits::BitCodec::write(x, w, "DamageMeterStat.IsDirty")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `EXCHANGE_ITEM_GROUP`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/EXCHANGE_ITEM_GROUP (15 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExchangeItemGroup {
@@ -3401,6 +3705,150 @@ impl crate::bits::BitCodec for ExtraBonusInfo {
         Ok(())
     }
 }
+/// Struct `FindPartyInfo`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FindPartyInfo (13 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClinetSendSeekingPartyStatusUpdate.PartyInfo (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct FindPartyInfo {
+    /// character id of the player who looks for a party Client name: `UserId`, type `i32`.
+    pub user_id: i32,
+    /// when the entry was made Client name: `fdtRegisterDate`, type `date_time`.
+    pub fdt_register_date: crate::ue::DateTime,
+    /// zone the player is in Client name: `iUserZone`, type `i32`.
+    pub i_user_zone: i32,
+    /// class of the player Client name: `epcUserClass`, type `enum:EPlayerClass`.
+    pub epc_user_class: crate::generated::enums::EPlayerClass,
+    /// level of the player Client name: `iUserLevel`, type `i32`.
+    pub i_user_level: i32,
+    /// name of the player Client name: `fstrUserName`, type `fstring`.
+    pub fstr_user_name: crate::FString,
+    /// the title of the entry, at most 40 characters (docs/phase-6/client-texts.md C4) Client name: `fstrUserMessage`, type `fstring`.
+    pub fstr_user_message: crate::FString,
+    /// Client name: `iFindType`, type `i32`.
+    pub i_find_type: i32,
+    /// nation of the player Client name: `enNation`, type `enum:Nation`.
+    pub en_nation: crate::generated::enums::Nation,
+    /// Client name: `ClassIndex`, type `i32`.
+    pub class_index: i32,
+    /// lowest level wanted Client name: `MinLevel`, type `i32`.
+    pub min_level: i32,
+    /// highest level wanted Client name: `MaxLevel`, type `i32`.
+    pub max_level: i32,
+    /// what the party is for Client name: `ePartyType`, type `enum:EFindPartyType`.
+    pub e_party_type: crate::generated::enums::EFindPartyType,
+}
+impl crate::bits::BitCodec for FindPartyInfo {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            user_id: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.UserId")?,
+            fdt_register_date: <crate::ue::DateTime as crate::bits::BitCodec>::read(
+                r,
+                "FindPartyInfo.fdtRegisterDate",
+            )?,
+            i_user_zone: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.iUserZone")?,
+            epc_user_class: {
+                let raw = crate::bits::read_int::<u64>(r, Some(8), "FindPartyInfo.epcUserClass")?;
+                crate::generated::enums::EPlayerClass::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "FindPartyInfo.epcUserClass",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            i_user_level: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.iUserLevel")?,
+            fstr_user_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "FindPartyInfo.fstrUserName",
+            )?,
+            fstr_user_message: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "FindPartyInfo.fstrUserMessage",
+            )?,
+            i_find_type: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.iFindType")?,
+            en_nation: {
+                let raw = crate::bits::read_int::<u64>(r, Some(3), "FindPartyInfo.enNation")?;
+                crate::generated::enums::Nation::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "FindPartyInfo.enNation",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+            class_index: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.ClassIndex")?,
+            min_level: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.MinLevel")?,
+            max_level: crate::bits::read_int::<i32>(r, None, "FindPartyInfo.MaxLevel")?,
+            e_party_type: {
+                let raw = crate::bits::read_int::<u64>(r, Some(3), "FindPartyInfo.ePartyType")?;
+                crate::generated::enums::EFindPartyType::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "FindPartyInfo.ePartyType",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.user_id;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.UserId")?;
+        }
+        {
+            let x = &self.fdt_register_date;
+            crate::bits::BitCodec::write(x, w, "FindPartyInfo.fdtRegisterDate")?;
+        }
+        {
+            let x = &self.i_user_zone;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.iUserZone")?;
+        }
+        {
+            let x = &self.epc_user_class;
+            crate::bits::write_int(w, u64::from(*x), Some(8), "FindPartyInfo.epcUserClass")?;
+        }
+        {
+            let x = &self.i_user_level;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.iUserLevel")?;
+        }
+        {
+            let x = &self.fstr_user_name;
+            crate::bits::BitCodec::write(x, w, "FindPartyInfo.fstrUserName")?;
+        }
+        {
+            let x = &self.fstr_user_message;
+            crate::bits::BitCodec::write(x, w, "FindPartyInfo.fstrUserMessage")?;
+        }
+        {
+            let x = &self.i_find_type;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.iFindType")?;
+        }
+        {
+            let x = &self.en_nation;
+            crate::bits::write_int(w, u64::from(*x), Some(3), "FindPartyInfo.enNation")?;
+        }
+        {
+            let x = &self.class_index;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.ClassIndex")?;
+        }
+        {
+            let x = &self.min_level;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.MinLevel")?;
+        }
+        {
+            let x = &self.max_level;
+            crate::bits::write_int(w, *x, None, "FindPartyInfo.MaxLevel")?;
+        }
+        {
+            let x = &self.e_party_type;
+            crate::bits::write_int(w, u64::from(*x), Some(3), "FindPartyInfo.ePartyType")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `ForceFeedbackParameters`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/ForceFeedbackParameters (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ForceFeedbackParameters {
@@ -3457,6 +3905,96 @@ impl crate::bits::BitCodec for ForceFeedbackParameters {
         {
             let x = &self.b_play_while_paused;
             crate::bits::BitCodec::write(x, w, "ForceFeedbackParameters.bPlayWhilePaused")?;
+        }
+        Ok(())
+    }
+}
+/// Struct `FriendInfo`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/FriendInfo (8 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_UpdateFriendList.friendArray (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct FriendInfo {
+    /// character id of the friend Client name: `iFriendID`, type `i32`.
+    pub i_friend_id: i32,
+    /// name of the friend Client name: `fstrFriendName`, type `fstring`.
+    pub fstr_friend_name: crate::FString,
+    /// level of the friend Client name: `iFriendLevel`, type `i32`.
+    pub i_friend_level: i32,
+    /// whether the friend is in the game Client name: `bIsOnline`, type `bool`.
+    pub b_is_online: bool,
+    /// zone the friend is in Client name: `iFriendZone`, type `i32`.
+    pub i_friend_zone: i32,
+    /// display name of that zone Client name: `iFriendZoneName`, type `fstring`.
+    pub i_friend_zone_name: crate::FString,
+    /// whether the friend is in a party Client name: `bIsInParty`, type `bool`.
+    pub b_is_in_party: bool,
+    /// class of the friend Client name: `PlayerClass`, type `enum:EPlayerClass`.
+    pub player_class: crate::generated::enums::EPlayerClass,
+}
+impl crate::bits::BitCodec for FriendInfo {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            i_friend_id: crate::bits::read_int::<i32>(r, None, "FriendInfo.iFriendID")?,
+            fstr_friend_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "FriendInfo.fstrFriendName",
+            )?,
+            i_friend_level: crate::bits::read_int::<i32>(r, None, "FriendInfo.iFriendLevel")?,
+            b_is_online: <bool as crate::bits::BitCodec>::read(r, "FriendInfo.bIsOnline")?,
+            i_friend_zone: crate::bits::read_int::<i32>(r, None, "FriendInfo.iFriendZone")?,
+            i_friend_zone_name: <crate::FString as crate::bits::BitCodec>::read(
+                r,
+                "FriendInfo.iFriendZoneName",
+            )?,
+            b_is_in_party: <bool as crate::bits::BitCodec>::read(r, "FriendInfo.bIsInParty")?,
+            player_class: {
+                let raw = crate::bits::read_int::<u64>(r, Some(8), "FriendInfo.PlayerClass")?;
+                crate::generated::enums::EPlayerClass::try_from(raw).map_err(|value| {
+                    crate::DecodeError::InvalidEnum {
+                        field: "FriendInfo.PlayerClass",
+                        value: i128::from(value),
+                    }
+                })?
+            },
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.i_friend_id;
+            crate::bits::write_int(w, *x, None, "FriendInfo.iFriendID")?;
+        }
+        {
+            let x = &self.fstr_friend_name;
+            crate::bits::BitCodec::write(x, w, "FriendInfo.fstrFriendName")?;
+        }
+        {
+            let x = &self.i_friend_level;
+            crate::bits::write_int(w, *x, None, "FriendInfo.iFriendLevel")?;
+        }
+        {
+            let x = &self.b_is_online;
+            crate::bits::BitCodec::write(x, w, "FriendInfo.bIsOnline")?;
+        }
+        {
+            let x = &self.i_friend_zone;
+            crate::bits::write_int(w, *x, None, "FriendInfo.iFriendZone")?;
+        }
+        {
+            let x = &self.i_friend_zone_name;
+            crate::bits::BitCodec::write(x, w, "FriendInfo.iFriendZoneName")?;
+        }
+        {
+            let x = &self.b_is_in_party;
+            crate::bits::BitCodec::write(x, w, "FriendInfo.bIsInParty")?;
+        }
+        {
+            let x = &self.player_class;
+            crate::bits::write_int(w, u64::from(*x), Some(8), "FriendInfo.PlayerClass")?;
         }
         Ok(())
     }
@@ -6751,6 +7289,58 @@ impl crate::bits::BitCodec for MmoPlayerHelperDb {
         Ok(())
     }
 }
+/// Struct `OfflineInventorySlot`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/OfflineInventorySlot (4 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of ClientNativeOfflineShopInventorty.InventoryList (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct OfflineInventorySlot {
+    /// the item that waits Client name: `IvnItem`, type `struct:InventorySlotInfo`.
+    pub ivn_item: crate::generated::structs::InventorySlotInfo,
+    /// what the entry is: 1 = something sold, 3 = a plain name in Info, other = the item waits Client name: `ShopType`, type `u8`. Status: guessed.
+    pub shop_type: u8,
+    /// the date shown beside the entry, Unix seconds; 0 = none Client name: `UnixTime`, type `i32`.
+    pub unix_time: i32,
+    /// ShopType 1: ?PRC=price?CNT=pieces?ITN=item name?BUY=name of the buyer (ParseOption); 3: a name; else unused Client name: `Info`, type `fstring`.
+    pub info: crate::FString,
+}
+impl crate::bits::BitCodec for OfflineInventorySlot {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            ivn_item:
+                <crate::generated::structs::InventorySlotInfo as crate::bits::BitCodec>::read(
+                    r,
+                    "OfflineInventorySlot.IvnItem",
+                )?,
+            shop_type: crate::bits::read_int::<u8>(r, None, "OfflineInventorySlot.ShopType")?,
+            unix_time: crate::bits::read_int::<i32>(r, None, "OfflineInventorySlot.UnixTime")?,
+            info: <crate::FString as crate::bits::BitCodec>::read(r, "OfflineInventorySlot.Info")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.ivn_item;
+            crate::bits::BitCodec::write(x, w, "OfflineInventorySlot.IvnItem")?;
+        }
+        {
+            let x = &self.shop_type;
+            crate::bits::write_int(w, *x, None, "OfflineInventorySlot.ShopType")?;
+        }
+        {
+            let x = &self.unix_time;
+            crate::bits::write_int(w, *x, None, "OfflineInventorySlot.UnixTime")?;
+        }
+        {
+            let x = &self.info;
+            crate::bits::BitCodec::write(x, w, "OfflineInventorySlot.Info")?;
+        }
+        Ok(())
+    }
+}
 /// Struct `PREMIUM_INFOEX`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/PREMIUM_INFOEX (6 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Clone, PartialEq)]
 pub struct PremiumInfoex {
@@ -9456,6 +10046,56 @@ impl crate::bits::BitCodec for SequentialRewardData {
         {
             let x = &self.obtainable_time;
             crate::bits::write_int(w, *x, None, "SequentialRewardData.ObtainableTime")?;
+        }
+        Ok(())
+    }
+}
+/// Struct `ServerListInfo`. Source: RiseOnline-Win64-Shipping_SDK-Ingame.h (dump of 2026-12-04): struct //Script/RiseOnline/ServerListInfo (3 members); Phase 6 Task 2, written by hand (no replicated class or resolved RPC of the imported tables used it): the element of Client_GetServerList.serverList (verified).
+#[derive(Clone, PartialEq)]
+pub struct ServerListInfo {
+    /// number of the server Client name: `ID`, type `i32`.
+    pub id: i32,
+    /// display name of the server Client name: `Name`, type `fstring`.
+    pub name: crate::FString,
+    /// address of the server Client name: `IP`, type `fstring`. Personal data: never logged, Debug prints it redacted.
+    pub ip: crate::FString,
+}
+impl ::std::fmt::Debug for ServerListInfo {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("ServerListInfo")
+            .field("id", &self.id)
+            .field("name", &self.name)
+            .field("ip", &"<redacted>")
+            .finish()
+    }
+}
+impl crate::bits::BitCodec for ServerListInfo {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            id: crate::bits::read_int::<i32>(r, None, "ServerListInfo.ID")?,
+            name: <crate::FString as crate::bits::BitCodec>::read(r, "ServerListInfo.Name")?,
+            ip: <crate::FString as crate::bits::BitCodec>::read(r, "ServerListInfo.IP")?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.id;
+            crate::bits::write_int(w, *x, None, "ServerListInfo.ID")?;
+        }
+        {
+            let x = &self.name;
+            crate::bits::BitCodec::write(x, w, "ServerListInfo.Name")?;
+        }
+        {
+            let x = &self.ip;
+            crate::bits::BitCodec::write(x, w, "ServerListInfo.IP")?;
         }
         Ok(())
     }

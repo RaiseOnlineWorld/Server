@@ -213,6 +213,55 @@ status = "verified"
 
 # NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
 [[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_update_frequency"
+value = 5.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# MinNetUpdateFrequency of the class default object: the update rate an actor that changes nothing falls back to, per second.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.min_net_update_frequency"
+value = 2.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_priority"
+value = 3.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bNetLoadOnClient of the class default object: false, so a hired merchant is a dynamic actor (opened with spawn information, closed by a plain close bunch, never a destruction info; R3-05, G-P3-21).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_load_on_client"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bAlwaysRelevant of the class: false, a hired merchant is relevant by distance (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.always_relevant"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class: false, every player near a hired merchant sees it (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.only_relevant_to_owner"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
 key = "udp.relevancy.pet_c.net_cull_distance_sq"
 value = 64000000
 source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), which a Blueprint child inherits unless it overrides it in client build 2026-12-04, until a live read of Default__Pet_C (Phase 4 Task 13)"

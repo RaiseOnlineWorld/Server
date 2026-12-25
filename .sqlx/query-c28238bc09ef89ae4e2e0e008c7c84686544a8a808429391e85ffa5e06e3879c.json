@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE(sum(i.amount), 0)::int8 AS \"held!\"\n           FROM game.inventory_slot s JOIN game.item_instance i USING (item_serial)\n           WHERE s.clan_id = $1 AND s.container = $2 AND i.item_id = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "held!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c28238bc09ef89ae4e2e0e008c7c84686544a8a808429391e85ffa5e06e3879c"
+}

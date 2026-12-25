@@ -4,8 +4,8 @@ use super::*;
 
 /// The nine RPCs of Task 24's rows that Task 24 moved to phase 8 pending evidence (G-P3-72: no call
 /// in either direction in the eleven UDP sessions of 2026-12-12), the three of Task 26's fix
-/// round 1 (`TownForce`, `Client_TeleportBlockStatusRep`, and `HizliKalk`, which Phase 4 Task 23 took
-/// back to phase 4: no call in the 2026-12-12
+/// round 1 (`TownForce`; `Client_TeleportBlockStatusRep`, which Phase 6 took back for `TP Block` (P9-152),
+/// and `HizliKalk`, which Phase 4 Task 23 took back to phase 4: no call in the 2026-12-12
 /// session, D6A or D6B), the one of its fix round 2 (`ClinetDeatNotice`, G-P3-97: never sent;
 /// the 14 PvP death notices of D6A all used the native twin) and the three of Task 27's fix round
 /// 1 (`ClinetSendPlayerLevel`, `SendMyInfo`, `SendSkillPoint`: no call in any capture; G-P3-100,
@@ -86,10 +86,6 @@ pub(super) fn moved_cases() -> Vec<Case> {
         ),
         case!(character_helper_component_c::TownForceParams, []),
         case!(modular_player_character_c::MoveItemFailedParams, []),
-        case!(
-            modular_player_character_c::ClientTeleportBlockStatusRepParams,
-            [W::Bool(true)]
-        ),
         case!(
             modular_player_character_c::ClinetDeatNoticeParams,
             [

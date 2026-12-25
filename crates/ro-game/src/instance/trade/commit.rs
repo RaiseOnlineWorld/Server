@@ -21,8 +21,8 @@ use crate::instance::items::settle::outcome_of;
 use crate::instance::{Instance, LeaveReason};
 use crate::item::trade_side::{Handed, TradeSide};
 use crate::item::{
-    Consumed, Give, ItemOp, ItemTxn, ItemTxnFailure, PendingTxn, Settled, TxnAction, TxnId,
-    TxnLimits, TxnNotice, TxnRequest, plan,
+    Consumed, Counterpart, Give, ItemOp, ItemTxn, ItemTxnFailure, PendingTxn, Settled, TxnAction,
+    TxnId, TxnLimits, TxnNotice, TxnRequest, plan,
 };
 use crate::persist::{PersistJob, TradeJob};
 use crate::trade::Offer;
@@ -73,7 +73,7 @@ fn ro_game_item(item: crate::item::ItemInstance, count: u32) -> crate::item::Ite
 impl Instance {
     /// Both confirmed the offers: their Exchange starts (module documentation). `retried`: the first attempt
     /// was refused because a new serial was taken (K58).
-    pub(super) fn commit_trade(&mut self, key: u64, retried: bool) {
+    pub(in crate::instance) fn commit_trade(&mut self, key: u64, retried: bool) {
         let Some(trade) = self.trades.open.get(&key) else {
             return;
         };
@@ -85,8 +85,20 @@ impl Instance {
         }
         let sides = trade.sides;
         let offers = trade.offers.clone();
+        let is_sale = trade.sale.is_some();
         match self.plan_trade(sides, &offers) {
             Ok(txns) => {
+                let txns = if is_sale {
+                    // The log names the stall, not a trade window (`EconomyCounterpartKind::Merchant`).
+                    txns.map(|txn| match txn.counterpart() {
+                        Counterpart::Player(partner) => {
+                            txn.with_counterpart(Counterpart::Merchant(partner))
+                        }
+                        _ => txn,
+                    })
+                } else {
+                    txns
+                };
                 if let Err(failure) = self.start_trade(key, sides, &offers, txns, retried) {
                     tracing::debug!(trade = key, %failure, "trade not started");
                     self.end_trade(key, TradeEnd::Cancelled);
@@ -106,7 +118,7 @@ impl Instance {
     }
 
     /// Plans both sides against the inventories without the offers' holds.
-    fn plan_trade(
+    pub(in crate::instance) fn plan_trade(
         &self,
         sides: [PlayerId; 2],
         offers: &[Offer; 2],
@@ -230,6 +242,7 @@ impl Instance {
             return Err(ItemTxnFailure::Unavailable);
         }
         let [txn_a, txn_b] = txns;
+        let sale = self.trades.open.get(&key).and_then(|trade| trade.sale);
         for (own, txn) in [(0, txn_a), (1, txn_b)] {
             let Some(placed) = self.players.get_mut(sides[own]) else {
                 continue;
@@ -253,7 +266,16 @@ impl Instance {
                 txn,
                 weight_in: weights[own],
                 retried,
-                notice: TxnNotice::Traded { delta, cap },
+                notice: match sale {
+                    None => TxnNotice::Traded { delta, cap },
+                    Some(_) if own == 0 => TxnNotice::StallSold { delta, cap },
+                    Some(sale) => TxnNotice::StallBought {
+                        delta,
+                        cap,
+                        line: sale.line,
+                        count: sale.count,
+                    },
+                },
             });
         }
         if let Some(trade) = self.trades.open.get_mut(&key) {
@@ -348,7 +370,12 @@ impl Instance {
             }
         }
         match result {
-            Ok(()) => self.carry_out_trade(trade.sides, &pendings),
+            Ok(()) => {
+                self.carry_out_trade(trade.sides, &pendings);
+                if let Some(sale) = trade.sale {
+                    self.sale_done(trade.sides, sale);
+                }
+            }
             Err(ItemTxnFailure::SerialTaken(serial))
                 if !retried
                     && !pendings
@@ -364,6 +391,10 @@ impl Instance {
             }
             Err(failure) => {
                 tracing::debug!(trade = key, %failure, "trade refused by the database; nothing changed");
+                if let Some(sale) = trade.sale {
+                    self.sale_failed(trade.sides, sale);
+                    return;
+                }
                 for player in trade.sides {
                     if let Some(placed) = self.players.get(player)
                         && let Ok(call) = placed.player.trade_ended(true)
@@ -379,7 +410,9 @@ impl Instance {
     fn retry_trade(&mut self, mut trade: super::Trade, pendings: &[Option<PendingTxn>; 2]) {
         for (own, player) in trade.sides.into_iter().enumerate() {
             if let Some(placed) = self.players.get_mut(player) {
-                placed.player.set_trading(true);
+                if trade.sale.is_none() {
+                    placed.player.set_trading(true);
+                }
                 let offer = &trade.offers[own];
                 placed
                     .player
@@ -391,6 +424,11 @@ impl Instance {
         if pendings.iter().any(Option::is_none) {
             // A side left meanwhile: the window of the other one ends, as an open one does.
             self.end_removed_trade(&trade, TradeEnd::Cancelled);
+            return;
+        }
+        if trade.sale.is_some() {
+            let key = self.trades.insert_sale(trade);
+            self.commit_trade(key, true);
             return;
         }
         // Back under a new key; one of its players cannot have another trade meanwhile (both stayed busy),

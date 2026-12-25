@@ -54,7 +54,7 @@ impl InstanceView<'_> {
                 .npc(key)
                 .and_then(|npc| self.content().npcs.template(npc.template))
                 .map_or(0.0, crate::npc::half_height_cm),
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => 0.0,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => 0.0,
         }
     }
 }

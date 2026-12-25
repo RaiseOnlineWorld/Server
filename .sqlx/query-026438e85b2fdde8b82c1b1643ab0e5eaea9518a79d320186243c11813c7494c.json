@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cost_version, building_id, level, gold, battle_points, blueprints, upgrade_seconds FROM content.clan_building_level ORDER BY cost_version, building_id, level",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cost_version",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "cost_version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "building_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "building_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "blueprints",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "blueprints"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "upgrade_seconds",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_level",
+            "name": "upgrade_seconds"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "026438e85b2fdde8b82c1b1643ab0e5eaea9518a79d320186243c11813c7494c"
+}

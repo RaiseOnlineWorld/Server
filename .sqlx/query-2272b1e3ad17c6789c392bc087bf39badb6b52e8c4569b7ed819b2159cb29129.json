@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.market_stall\n             (character_id, zone_id, channel, position_x, position_y, position_z, yaw, title,\n              opened_at, closes_at)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8,\n                 TIMESTAMPTZ 'epoch' + $9::int8 * INTERVAL '1 microsecond',\n                 TIMESTAMPTZ 'epoch' + $10::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Float4",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2272b1e3ad17c6789c392bc087bf39badb6b52e8c4569b7ed819b2159cb29129"
+}

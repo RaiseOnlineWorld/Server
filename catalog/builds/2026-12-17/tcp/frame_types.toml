@@ -277,6 +277,18 @@ source = "copied from the layer of 2026-12-04, not checked in this build"
 status = "guessed"
 
 [[constant]]
+name = "TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_SEEKING_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
+status = "guessed"
+
+[[constant]]
 name = "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET"
 value = { str = "plain" }
 source = "copied from the layer of 2026-12-04 (observed there: frame 22146 of full-proxy-20261206-190608), not checked in this build"
@@ -292,4 +304,22 @@ status = "guessed"
 name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
 value = { str = "cipher" }
 source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6; no record of opcode 0x84 in the recordings of docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6; the records 0x08/0x00, 0x08/0x01 and 0x08/0x03 are plain in the recordings of docs/phase-4/re-c3-recordings.md section 4)"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_TARGET_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04, not checked in this build (Phase 6)"
 status = "guessed"

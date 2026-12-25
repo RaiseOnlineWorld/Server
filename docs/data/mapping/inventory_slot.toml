@@ -15,7 +15,7 @@ target = "container"
 original = "ELogTimingProcessSourceType"
 ty = "smallint"
 enum = "ELogTimingProcessSourceType"
-note = "2 Inventory, 3 Equipment, 4 Bag, 5 Bank; 0 None and 1 Animals are not used here"
+note = "2 Inventory, 3 Equipment, 4 Bag, 5 Bank; 0 None and 1 Animals are not used here; from 100 on the server's own (enum ServerContainer, game migration 0234): 100 MarketEscrow, 101 MarketClaim"
 
 [[column]]
 target = "character_id"
@@ -36,3 +36,11 @@ target = "slot_number"
 original = "SlotNumber"
 ty = "integer"
 note = "index inside the container, from 0"
+
+[[column]]
+target = "clan_id"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "Phase 6 Task 12c, K227 (2): the Clan Bank belongs to the clan; ours, the client has no such field"
+note = "owner of the Clan Bank (container 103); NULL otherwise"

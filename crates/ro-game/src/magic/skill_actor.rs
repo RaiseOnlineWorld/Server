@@ -11,8 +11,8 @@
 //!   of its points: a sphere by its radius, a box by its half sizes along the actor's turned axes.
 //! - **Whom it takes**: an effect skill whose rows harm ([`harms`]: damage, a debuff, a control)
 //!   takes the units its owner may attack (Task 24's target rule, as an enemy area); any other takes
-//!   its owner alone, as every party skill does until Phase 6 Task 7b (K281 (2): "party members").
-//!   A gate takes its owner alone, for the same reason.
+//!   its owner and the members of its owner's party here (K290 (3), Phase 6 Task 7b: "party members
+//!   who step on"), never another player of its side. A gate takes the same: its owner and its party.
 //! - **What it does**: a field casts its effect skill's rows ([`ro_content::MagicTable::effect_rows_of`])
 //!   at each unit that stepped in, as its owner, without costs, cooldown or a result, as a charge
 //!   trigger's skill ([`super::trigger::execute`]); a unit is affected once per stay. A gate places
@@ -120,7 +120,7 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
             .filter(|u| gates::enemy(&caster, *u, view).is_ok())
             .collect()
     } else {
-        vec![who]
+        own_side(view, who)
     };
     let inside: Vec<UnitRef> = candidates
         .into_iter()
@@ -199,6 +199,22 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
         after: streams,
     });
     out
+}
+
+/// Whom a placed actor that does not harm takes, and a gate: its owner and, for a player in a party, the
+/// members of that party in this instance (K290 (3)).
+fn own_side(view: &InstanceView<'_>, who: UnitRef) -> Vec<UnitRef> {
+    let UnitRef::Player(player) = who else {
+        return vec![who];
+    };
+    let Some(character) = view.player(player).map(|placed| placed.player.character) else {
+        return vec![who];
+    };
+    let members = view.party_members_here(character);
+    if members.is_empty() {
+        return vec![who];
+    }
+    members.into_iter().map(UnitRef::Player).collect()
 }
 
 #[cfg(test)]

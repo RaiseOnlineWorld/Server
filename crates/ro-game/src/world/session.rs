@@ -95,6 +95,11 @@ impl Sessions {
         }
     }
 
+    /// The key of the account's session.
+    pub fn key_of(&self, account: AccountId) -> Option<&SessionKey> {
+        self.by_account.get(&account)
+    }
+
     /// Opens a session for the account at `now`; returns the key of the session it replaces, if
     /// any.
     pub fn open(

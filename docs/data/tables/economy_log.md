@@ -121,6 +121,7 @@ K203 (1): every change of Rise Cash goes to this log like gold. Rise Cash and Ac
 | `economy_log_payload_check` | adds `(kind in (3,4) and currency_delta is not null and currency_delta <> 0 and item_id is null and amount is null and item_serial is null and gold_delta is null)`, and kinds 1 and 2 require `currency_delta is null` |
 | decoding of `reason` | kinds 3 and 4: `reason` ≥ 1000 is `ServerEconomyReason`, below 1000 an `EGoldLossType` code (the client's money reasons; a GM's give or take is `GMProcess` 12) |
 | new server reason | `ServerEconomyReason::CashShopPurchase` (1006): the Rise Cash, Action Points or gold a web shop purchase pays; no client enum names it (`EGoldLossType` has no shop member). The items a purchase gives are `EGiveItemType::ShopingMall` (8) |
+| an awakening's Action Points | kind 4, `currency_delta` the points taken (negative), `reason` `EGoldLossType::AwakeningLevelChange` (30), the fee's reason; in the awakening's own transaction beside its item and gold rows (Phase 6 Task 18, audit A-1) |
 
 ## 8. The order of a Cash purchase (Phase 4 Task 36, review M-5)
 
@@ -145,3 +146,28 @@ No money and no item moves: a paid order that waits changes its owner. It is log
 | `economy_log_payload_check` | adds kind 5: `counterpart_id` not NULL, no item, amount, serial, gold or currency |
 
 On a Cash row (`kind` 3) the reason 1008 still means "Cash paid for a gift".
+
+## 10. The market and the clans (Phase 6 Task 3; no schema change)
+
+New members of the server enums (`catalog/enums/server/economy.toml`). `amount` and `gold_delta` stay what they are, changes of what a character **carries**: goods on sale and in the My Orders box are not carried, as pieces in the bank are not.
+
+| Step | Rows, all in the name of who acts |
+|---|---|
+| goods go on sale | item `-n`, `ServerEconomyReason::MarketListed` (1020) |
+| gold goes into a buy order | gold `-price × n`, `EGoldLossType::Pazar` (4) |
+| a purchase in the marketplace | gold `-price × n`, `Pazar`; the item's row comes when it is taken out of the box |
+| a purchase at a hired merchant | the same, and item `+n`, `EGiveItemType::AuctionHouse` (20) |
+| goods given to a buy order | item `-n`, `MarketListed` |
+| bought goods taken out of the box | item `+n`, `EGiveItemType::AuctionHouse` |
+| goods or gold that came back | item `+n` or gold `+`, `MarketReturned` (1021) |
+| gold of a sale taken out of the box | two rows: gold `+price × n`, `Pazar`, and gold `-tax`, `MarketTax` (1022) |
+| goods whose time ends in the market | item `+n`, `MarketReturned`, and `-n`, `DeleteOperationExpirationItemTimeOut` (14), by the server |
+| a clan is founded, gold is donated | gold `-`, `EGoldLossType::Clan` (18) |
+| Rise Cash or action points are donated | kind 3 or 4, `Clan`; battle points have no kind, `game.clan_log` names them |
+| material is donated | item `-n`, `ClanMaterialDonated` (1023) |
+| an item goes into the Clan Bank or comes out of it | item `-n`, `ClanBankDeposit` (1024), or `+n`, `ClanBankWithdrawal` (1025) |
+| the refund of a removed member | kinds 3 and 4 at once, gold when it is taken out of the box: `EGoldLossType::ClanRefund` (29) |
+
+The counterpart is `EconomyCounterpartKind::Market` (20) with the listing's number or `Clan` (21) with the clan's; a sale at a stall the player stands behind is a trade between two players and keeps `Merchant` (6).
+
+Over all characters, the sum of the gold rows plus the gold in deposits and boxes changes by the tax alone.

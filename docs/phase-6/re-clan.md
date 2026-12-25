@@ -134,12 +134,146 @@ Mined all 89 clan-socket `message` events. **Captured (event, sub_type) → key 
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 
+## The windows of the buildings (static, 2026-12-22, Phase 6 Task 12b)
+
+Read from the cooked Blueprints of the build of 2026-12-04: `MMOPlayerController.ClanGenericEvent`, `ClanBuildings`, `ClanBuildingsSub`, `ClanBuldingsPage`, `ClanBuldingPopap`, `BluidingInfoWindow`, `ClanWareHouse`, `ClanDonate`, `BludingAllresources`, `ClanBluildingShop`, `ClanUseSpeed`, `ClanUseSpeedBuy`, `KarakterMenusuUI`, `ClanBuffIcon`, `dialog`. Names of functions, keys and texts only. This closes R2 for the buildings and the donations, and most of R9.
+
+**What the client writes**
+
+| Event | Payload |
+|---|---|
+| `building` | an empty object |
+| `building-upgrade` | `{id}`; with `type` `repair` or `cancel` |
+| `get-building-levels` | `{id}` |
+| `get-clan-balances` | `{type}`: `building`, `donate` or `all`; the donation window also sends an empty object |
+| `deposit` | `{type, quantity}` with `type` `BP`, `CASH`, `GOLD` or `ACP`; the number without its dots and commas. A material: `{type: "ITEM", value, quantity}` |
+| `get-warehouse` | an empty object, `{action: "speed"}`, or `{action: "delete", id}` (destroys an entry) |
+| `store` | `{action: "history", page: "1"}`, with `SubType: "Donate"` from the donation window and `self: "clandoante"` from the clan page; `{name: "ITEM", action: "buy", id, quantity}`; `{name: "UseSpeed", action: "use", resource_id, building_id}`; `{type: "shop"}` |
+| `buffs` | nothing at all, or `{action: "active", buff, self: "buffactive"}`; **`buff` is the bonus type** (`EExternalBonusTypes`), not the building |
+
+**What the client reads.** Every answer is a `message` with `event` = the name of the request.
+
+| `event` | Branch | Keys |
+|---|---|---|
+| `building` | | `results[]`: `id`, `name`, `clan_nation`, `current_level`, `next_level`, `max_level`, `is_upgradable`, `repair_required`, `current_status`, `start_time`, `total_time`, `remaining_time`, `upgrade_time`, `next_upgrade_time`, `max_speed_up`, `current_speed_up`, `requirements[]` and `repair_items[]` (`type`, `item_id`, `name`, `requirement`), `current_buffs[]`, `next_buffs[]` (`value` or `percent`), `current_passives`, `next_passives` |
+| `building-upgrade` | `action_type` `upgrade` | `building_id`, `remaining_time`, `total_time` |
+| `building-upgrade` | `action_type` `refund` | `building_id`: the construction stops in the window; nothing says what came back |
+| `upgrade-finished` | | nothing: the client does nothing with it |
+| `get-building-levels` | | `name`, `building_id`, `current_level`, `results[]` (`level`, `buffs[]`, `passives`) |
+| `get-clan-balances` | `type` `donate`, `building`, `all` | `total_cash`, `total_price` (gold), `total_bp`, `total_action_point`, `total_blueprint` (texts); with `all` also `results[]` (`resource_id`, `resource_quantity`) |
+| `deposit` | `action_type` `item`, or anything else | nothing more: the window asks for the balances again |
+| `get-warehouse` | `action` anything, `speed`, `delete` | `warehouse_slot`, `results[]` (`type` `item` or `speed`, `id`, `resource_id`, `resource_quantity`) |
+| `store` | `name` `UseSpeed` | `building_id`, `new_time` |
+| `store` | `SubType` `shop` | `results[]`: `id`, `name`, `price`, `status` |
+| `store` | `SubType` `Donate` or none | `results[]`: `created_at`, `character_name`, `field`, `value` (texts) |
+| `buffs` | `self` anything | `results`: `buffs[]`, `passives[]`, `active_buffs[]` (`type`, `end_time`); the client builds its icons anew |
+| `buffs` | `self` `buffactive` | the same object; the client only marks the running ones |
+
+Notes:
+
+- `remaining_time` and `total_time` are seconds; the client counts `remaining_time` down once a second.
+- `requirements[].type` `GOLD` and `BP` are compared with the balances; everything else is an item and compared with the materials of `get-clan-balances` `all`.
+- `current_passives` and `next_passives` are read as one object first, and as a list with one entry (`percent`) when there is no object. The object serves every building.
+- `current_status` and `start_time` are stored in the widget and read by nothing found; `end_time` is stored in the icon and read by nothing found. The server leaves the three out.
+- A percent bonus is read from `percent`, every other from `value`.
+
+**Still open:** what `refund` gives back; the limit in `max_speed_up` (ours: 50, guessed); the goods of the clan shop with `price` (which currency) and `status`; the texts of `field` in the history; how Clan Premium is bought (no such text in any window of this build); how the Clan Bank is reached.
+
 ## R2 — clan-socket request events (client files, 2026-12-22)
 From `WBP_RAP`/ClanSubSystem (the clan Socket.IO subsystem) + the ClanSystem windows. The clan windows emit these Socket.IO events (kebab-case) on the clan socket:
 - **join-clan** (apply/join), **get-clan** (clan info: answer keys `clan`, `members`, `total_member`, `max_member`), **get-members** (member list), **get-requests** (pending applications), **invite**, **kick** (param `KickPlayerID`/`ClanID`), **quit-clan**, **update-member** (role change; handler `UpdateMember`), **update-clan** (clan fields — name/symbol/cloak rename, message/description, auto-accept), **building** + **building-upgrade** + building-speedup/stop (clan buildings), **get-clan-balances** (gold / action-points / Rise-Cash balances), **get-warehouse** (clan bank/warehouse read; deposit/withdraw ride update-clan/warehouse writes).
 - The same component also carries party-seek, item-recovery, nation-change (shared SocialSystem subsystem), not clan-specific.
 - Window→action map (from ClanManage labels): Change Clan Name/Symbol/Cloak = update-clan; Accept/Reject Requests = get-requests + update-member; Change Member Roles = update-member; Clan Bank Deposit/Withdraw Items = get-warehouse + warehouse write; Disband = quit-clan/update-clan; Rally for Clan Boss = building/pvp.
 - Exact JSON payload keys/types per event + answer shapes are in the captured clan Socket.IO logs (logs/pcap/clan-*.jsonl: {ts,dir,sid,ev,args}); the BP gives the event names + which window sends them. No token constant/salt/names/addresses.
+
+### Compared with the windows' bytecode and the recorded sockets (2026-12-22)
+The event names above are right. Four readings are corrected, each from the function that sends or reads the event:
+- **`kick` is no event.** A kick is `quit-clan {character_id, type: "kick"}` (recorded once, and `FuncUpdateKick`, `AcceptKickClanRightClick`).
+- **`get-warehouse` is the Warehouse of the building materials, not the Clan Bank.** Its entries have only `type`, `id`, `resource_id`, `resource_quantity`: no serial, no durability, no runes. Its only other actions are `speed` and `delete`. No clan window of this build names a bank, puts an item into one or takes one out; `ClanManage` prints the two rights as text and sends nothing. **So the Clan Bank is not in this build (R9):** PN 17.0.0 opens it with a "Storage" tab of the clan page, which this build does not have. Clan Premium has no window of its own, but the clan shop can sell it (section "The clan shop sells what the server lists"). The clan object of `handshake_login` does carry `is_premium`, `premium_type`, `premium_time`, `premium_end_at` and `premium_bonuses`.
+- **Applications are answered with `join-clan {request_id, type}`**, not with `update-member`.
+- **There is no socket event to disband**; it is the TCP record `clan_disband`. The client only reads a message of the type `disband`.
+
+The recorded logs hold no building, Warehouse, balance, application or alliance message.
+
+## The other clan windows (static, 2026-12-22, Phase 6 Tasks 11 and 13)
+Same way and same build as "The windows of the buildings". `ClanCreate`, `ClanRequestList`, `ClanRequestStatus`, `ClanRequestPlayerInfo`, `ClanRequestApplicationsList`, `ClanRequesPlayer`, `ClanOverview`, `ClanRankings`, `ClanSearchFitre`, `ClanDescriptions`, `Clan_Alliance`, `Cape_Wd`, `SagMenu`, `KarakterMenusuUI`, `dialog`.
+
+**What the client writes**
+
+| Event | Payload |
+|---|---|
+| `get-clans` | `{search}`; `{min_grade, min_level, min_point}`; `{type}` with `ranking`, `alliance_parent` or `alliance_child` |
+| `get-clan` | `{id, hash}` |
+| `join-clan` | `{id}`: apply. `{request_id, type}` with `accept` or `decline`: answer an application. `{hash}`: accept an invitation |
+| `get-requests` | `{sender: "me", self: "self"}`: the own applications; `{page, limit}`, both empty: those to the own clan; `{action: "cancel", id}`: take one back |
+| `update-clan` | `{application_type, min_level, min_point, requirements, description}` |
+| `invite` | `{id}`: the character |
+| `alliance` | `{action: "invite", character_id}`; `{action, sender, accept_hash, parent_id, child_id}` with `accept` or `denied`; `{action: "quit"}` from the clan that joined; `{action: "remove", clan_id}` from the one that leads |
+| `clan-capes` | `{action: "list"}`; `{action: "buy", id, sub_type: "buy"}` |
+| `clan-logs` | nothing |
+| `clan-name-change`, `clan-name-change-item` | `{action: "price", self: "clanname"}`; `{name}` |
+
+**What the client reads** (`message`, by `event`)
+
+| `event` | Keys |
+|---|---|
+| `get-clans` | `SubType` `ranking`, `alliance_child`, `alliance_parent` or none; `results[]`: `id`, `name`, `flag`, `grade`, `ranking`, `min_level`, `min_point`, `application_type`, `total_member`, `max_member`, `total_bp` (text); for an ally `id`, `name`, `leadername`, `grade`, `total_bp`, `points` |
+| `get-clan` | `clan`: `id`, `nation`, `leader`, `leader_name`, `points`, `grade`, `requirements`, `application_type`, `min_level`, `min_point`, `total_member`, `max_member`; `members[]`: `character_id`, `name`, `class`, `level`, `awakelevel`, `role`, `is_online` |
+| `get-requests` | `self` `self`: `result[]`: `id`, `clan_name`, `status` (0 open, 1 approved, 2 rejected). Otherwise `result[]`: `id`, `name`, `class`, `level`, `is_online`, `loyalty` (text), `loyaltymonthly`, `updated_at`, `status` |
+| `join-clan` | `text`, a line of the clan chat, and `clan`, the player's clan from then on |
+| `quit-clan` | with the type `kick` or `kick_clan`: `text`, `clan`, and the clan page closes; otherwise `message`, `clan`, and `subType` `information`: the client forgets its clan |
+| `invite` | `clan_name`, `invite_name`, `hash` |
+| `alliance_request` | `message`, the question; `sender`, `accept_hash`, `parent_id`, `child_id` are sent back with the answer |
+| `capes` | `sub_type` `buy`: nothing. Otherwise `clan` `{grade}` and `results[]`: `cape_id`, `type` (`gold`, `experience`, `bp`, `cash`), `price` (text), `status`: **0 hides the cape** |
+| `clan-logs` | `results[]`: `text`, `created_at` |
+
+By `type`, whatever the event: `update_clan` (`application_type`, `min_level`, `min_point`, `requirements`, `description` at the top level), `role_change`, `disband` and `error`, each with a `message` that goes into the clan chat or a dialog.
+
+**A cape's number says its nation:** above 100 it is shown to nation 1, the others to nation 2 (`Cape_Wd`).
+
+**Still open:** the numbers of `code` after `create-clan`; what `points` and `requirements` hold; `hash` of `get-clan`; what the client shows when an alliance has more than one other clan.
+
+## The clan shop sells what the server lists (static, 2026-12-22, Task 12c)
+`ClanBluildingShop`, `ClanBluidingShopItems`, `ClanBluildingBuy` of the build 2026-12-04.
+- The list comes whole from the server: `store {type: "shop"}`, answered with `results[]` of `id`, `name`, `price`, `status`. `status` 0 hides an entry. `name` is shown as it comes, `price` as a bare number without a currency.
+- **`id` only chooses the picture:** 4 is the blueprint, 5 to 12 are the speed-ups from 5 minutes to 1 day; every other number has none. The purchase sends it back: `store {name: "ITEM", action: "buy", id, quantity}`. The client reads no answer to it.
+- PN 17.0.0 sells ten goods there for the clan's Rise Cash (picture 72): Clan Premium 10,000, the blueprint 1,000, the speed-ups 50, 100, 270, 500, 900, 1,600, 2,800 and 7,500. Only the leader buys, and the goods go into the Warehouse. This build can buy what the server lists. The official number of Clan Premium is not known; ours is 13 (guessed).
+- **The speed-ups** are the items 607020000 to 607090000. `new_time` of `store` `UseSpeed` is the remaining time in seconds. `max_speed_up` and `current_speed_up` are percents: "You can decrease the building time {1}% at most. Current {2}%" (`ClanBuldingsPage`). The value of the limit is in no source. Built: entries 5 to 12 of the shop, the list `speed`, and `store` `UseSpeed` with its answer.
+
+## What PN 17.0.0 adds, to be read from that build
+The "Storage" tab (Clan Bank, 5 pages of 32 slots, coins of its own, a log with the filters all, deposited and withdrawn) with its messages; the number of Clan Premium in the shop; what the client reads for the animated name (`is_premium`, `premium_type`, `premium_end_at` of the clan object are likely); the free race change; the upload of a clan symbol (PNG, JPG or BMP, brought to 24x24 by the client).
+
+## `teleport-event`: the shared PvP server (static, 2026-12-22, Task 18)
+`GateWidget` (`isGlobalServer`, `ServerGetRequest_LoginGlobal`), `WBP_GlobalServer`, `MMOPlayerController`.
+- `{action: "servers", self}` with `gate` or `globalmenu`. The answer is `global-server` with `results[]` of `ZoneName`, `ZonePort`, `ZonePort2`, `gold`, all texts.
+- **It is no list of our channels.** The client calls these zones the global server: the PvP zones on a server that several game servers share (`g_bIsGlobalServer` of TCP 0x35). `ZonePort2` is a zone number with its channel: the client takes away the last two digits and shows the picture and the texts of the gate with that level number. `gold` is the cost.
+- The gate **adds** the entries to its own places. With an empty list it shows its own places only.
+- A choice is sent as `{action: "teleport", port}` with the entry's `ZonePort`. What answers it was never seen.
+- `Server_GetServerList` is called by no Blueprint, and `Client_GetServerList` is shown by none.
+- **So with one game server the right answer is an empty list.** An earlier reading (Phase 2, P38) took the RPC pair for the answer.
+
+## 17.0.0: the clan in the new build (class export, 2026-12-22)
+Source: `build17-net-classes.jsonl` (functions, parameters and local variables of the net classes; **no bytecode**), compared with the packages of 2026-12-04. The names of local variables show which JSON functions a body calls and how often. They do not show the keys: a key below is named only when an older reading has it.
+
+**Corrected the same day:** the bank's moves run over the zone: `MMOPlayerCharacter_C` has seven new events of it (`OnClientClanBankaList` and others, `docs/data/official-schema-check.md` 3.1), which this comparison missed because it left that class out. Premium, symbol, and the pushes and the log of the bank run over the clan socket. New in `MMOPlayerController_C`:
+
+| Function | What its body does |
+|---|---|
+| `ClanBankSocketUpdate(Payload)` | reads two texts, compares one, and passes over an event it has seen (`CB_IsDuplicateEvent`): the bank's pushes carry a number of their own |
+| `CB_IsDuplicateEvent(EventId text)` | keeps the last numbers (`CB_SeenEvents`); an empty one is no duplicate |
+| `ClanBankSocketLog(Payload)` | one line for the chat: an object, three texts, two numbers and one number as text that is read as 64 bits (coins). It compares five times (the kinds of moves) and names the item with its level and duration (`ClanBankItemName`) |
+| `CBL_Handle(Payload)`, `LocalClanBankData` | keeps the whole answer with a running number for the window: the list or the log of the bank |
+| `CB_RequestBuildingBalances()` | sends an object without any key: the balances are asked for again after a move |
+| `ClanPremiumSocketUpdate(Payload)`, `ClanPremiumPushHUD` | reads an object, three numbers and a text of it, and shows the premium in the HUD |
+| `CP_RequestOwnClan()`, `CP_HandleOwnClan(Payload)` | asks once for the own clan with the MD5 text of `get-clan`, and takes the object of the answer: where the HUD learns of the premium after the login |
+| `CS_RequestSymbol(ClanId)`, `CS_FlushSymbolQueue()` | collects the clans of the players in view (`CS_ScanCharacters`) and asks for several symbols in one message: a list of objects with two numbers each, the clan and the version it has |
+| `CS_HandleSymbolGet(Payload)` | a list of objects: two numbers (clan, version) and, when there is one, the picture as Base64 text |
+| `ClanSymbolSocketResult(Payload)`, `CS_StoreUploadResult` | the answer to an upload: a state and a line |
+| `ClanSymbolClanUpdate(Payload)` | a clan has another symbol: its number as text; the client asks for it again (`CS_RefreshSymbol`) |
+
+- **The clan shop** needs nothing new here: `store {name: "ITEM", action: "buy"}` as before, if its window is unchanged.
+- **The free race change:** nothing in the net classes. If the build has a request for it, it is in a window.
+- **Asked for (2026-12-22):** the raw packages of `MMOPlayerController`, `UserInterface/ClanSystem/**`, `UserInterface/ClanPanel/**` and of every new clan window. With their bytecode the keys and the events can be read as those of the old build were.
 
 ## R2 addendum — Clan Premium + Clan Bank (official 17.0.0 patch notes, 2026-12-22)
 - **Clan Premium** is bought in the **Clan Shop**, paid from the **clan's Rise Cash** balance (not a personal purchase) — rides get-clan-balances (the Rise-Cash balance) + the clan-shop/update-clan path.
@@ -158,6 +292,26 @@ New-build clan socket events (kebab-case, on the clan socket):
 - Window classes present: ClanOverview_C, ClanCreate_C, ClanRequestList_C, ClanRankings_C, ClanRequestStatus_C, ClanDonate_C, ClanResourcesLog_C, ClanBluildingShop_C, ClanWareHouse_C, ClanUseSpeed_C.
 No names/addresses/keys.
 
+### The two readings of 17.0.0 together (2026-12-22)
+- **New on the clan socket are `clan-bank`, `clan-bank-update` and `clan-symbol`.** `nation-change`, `clan-tickets` and `clan-logs` are in the build of 2026-12-04 already. In the old router `nation-change` is a message to the client; whether the new build also sends it is open.
+- **`get-warehouse` stays the Warehouse** of the building materials: `ClanWareHouse_C` is still there beside `ClanBankasi_C`. The bank has its own event.
+- **Inferred, not proven:** `clan-bank-update` is what `ClanBankSocketUpdate` reads (a push with a number of its own), `clan-bank` what `CBL_Handle` reads (the log for its window). The *moves* of the bank answer over the zone (`OnClientClanBanka…` on `MMO_Native_Player`, `docs/data/official-schema-check.md` 3.1), not over the socket.
+- A string found in a package is a name, not a field of a certain message: nothing is wired from it.
+
+### String scans asked for, in this order (2026-12-22)
+The file lists of the two builds were compared. Four clan windows are new, all others exist in both; a scan of an old one is worth it only for strings that the old package does not have.
+
+| # | Package | What it answers |
+|---|---|---|
+| 1 | `UserInterface/Banka/ClanBankasi` | texts for "in use", the time and "closed by server"; names of the functions it calls to open, close, move and pay; whether the slot count or a price is a literal |
+| 2 | `UserInterface/Banka/WBP_ClanBankLog`, `WBP_ClanBankLogRow` | keys of a row of the log, names of the filters, page or limit of the request; `DT_ClanBankLogTextStyle` is only a style |
+| 3 | `UserInterface/ClanSystem/WBP_ClanSymbolUpload` | keys of the upload and of its result, limits of the file, the texts of its refusals |
+| 4 | `UserInterface/ClanSystem/ClanOverview`, `ClanManage`, `Buildings/ClanBuildings`, `ClanBluildingShop`, `ClanBluidingShopItems` (new strings only) | where the "Storage" tab and the premium stand, new goods of the shop, new rights |
+| 5 | `UserInterface/ClanNation/Nation_ChangingWD`, `NationWD` (new strings only) | the free race change of Clan Premium |
+| 6 | `MMOPlayerCharacter`, `MMO_Native_Player` (strings beside `ClanBanka`) | names of the requests to the zone |
+
+A scan gives names. That a key belongs to a certain event is proven only by the bytecode or a recording: **one recording of the own clan's bank on the official server (open, put in, take out, coins, log, close) would settle questions 1 to 4 of `docs/data/official-schema-check.md` section 5 at once.**
+
 ## Batch 1 — clan windows string-scan per class (17.0.0, 2026-12-22)
 Method: CUE4Parse save (combined .uasset) + string-scan. Socket events kebab-case; keys as found. No names/addresses/keys.
 
@@ -171,6 +325,14 @@ Method: CUE4Parse save (combined .uasset) + string-scan. Socket events kebab-cas
 - **ClanSystem/ClanOverview**: socket events `get-clan`, `join-clan`; keys `character_id`, `nation`.
 - **MMOPlayerCharacter**: bank string "{1} coins were deposited" + class ref `ClanBankasi_C`.
 - WBP_CollectionRaceMain: no clan strings (collection-race; needs a collection-specific scan for the "CollectionRacePlus" set — deferred to the market/collection batch).
+
+### What batch 1 changes for the server (2026-12-22)
+- **Two storages, confirmed:** `ClanManage` names "Clan Bank - Deposit / Withdraw Items" and "Warehouse - Deposit / Withdraw Items" apart, in the build of 2026-12-04 too (C15). Ours are apart as well: `ClanRight::BankWithdraw` is of the bank only, and the Warehouse has no way out.
+- **Who takes out:** the window's strings name the rights, not who has them. The official patch notes do: every member puts in, only the leader and the assistants take out (PN 17.0.0). `rights.rs` follows them; nothing changed.
+- **Items and coins, only with Clan Premium:** as built.
+- **The session:** "Clan bank will close in 1 minute." is a warning before the end, so a session is longer than one minute. Ours is 2 minutes (guessed); that fits, and proves no more. What `CB_OpenTimeout` waits for (probably the answer to the opening) is open.
+- **`clan-bank` with `is_premium` and `amount`:** strings of the log's window. Which message carries them, and in which direction, is not proven: nothing is wired.
+- Rows 1 to 5 of the list above are scanned; the names of the requests to the zone (row 6) were not among the strings. What is left needs a recording.
 
 ## Batch 3 — KarakterMenusuUI / character menu string-scan (17.0.0, 2026-12-23)
 - **KarakterDialogMenu/KarakterMenusuUI** is the character-menu hub that emits clan + character socket events: `get-clans`, `clan-tickets`, `get-clan-balances`, `clan-logs`, **`clan-name-change`** (clan rename), `get-members`, `nation-change`, `quit-clan`, `get-requests`, `update-clan`, `update-member`, and **`character-shortcuts`** (skill-bar/shortcut save — new). Keys: `character_id`, `target_character_id` (inspect another player), `hideDialog`. Labels: "Character Info", "Character Details", "Life Skills", "Request Party". References SaveSkillSaveSystem_C + ClanRequestList_C/ClanRequestStatus_C.

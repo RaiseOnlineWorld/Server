@@ -13,8 +13,8 @@
 //! socket binds to the one candidate whose identity the client's `ClientRegistration {clanID,
 //! zoneID}` confirms ([`confirms`]); when more than one confirms it (players behind one address in
 //! the same zone), nothing is bound (K128). The client's values never choose the character
-//! (R-PROTO-7). A rule that finds the character by the handshake itself (the peer's lead: the
-//! client may pre-register its chat GUID, `RegGuidGate`) replaces [`ChatDirectory::candidates`].
+//! (R-PROTO-7). With the client's identity token this rule is not used ([`super::identity`], Phase 6
+//! Task 5).
 //!
 //! **A player in transfer** (Phase 2 Task 30; Task 18 review M-2 and N-2): the client re-sends its
 //! `ClientRegistration` at every zone or channel change, and it can arrive before World admits the
@@ -29,6 +29,8 @@ use std::net::SocketAddr;
 
 use futures::future::BoxFuture;
 use ro_protocol::socketio::ClientRegistration;
+
+use super::identity::IdentityKey;
 
 /// What a chat socket presented when it connected: the client's address and the handshake query
 /// keys (opaque per-connect nonces). `GUID` and `TKN` are secrets (catalog): `Debug` prints their
@@ -100,6 +102,8 @@ impl fmt::Debug for ChatHandshake {
 /// never as the client claims it. The s2c `chatMessage` is built from it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatIdentity {
+    /// The id of the account that plays the character ([`super::identity`]).
+    pub account: i64,
     /// The character id (`PlayerId`).
     pub character: i64,
     /// The character name (`PlayerName`; whispers find the target by it).
@@ -113,7 +117,8 @@ pub struct ChatIdentity {
     pub zone_number: i32,
     /// The instance the character plays in: the scope of Yell (K126).
     pub instance: u32,
-    /// The clan id, -1 without a clan (`ClientRegistration.clanID`; no clan system before Phase 6).
+    /// The clan id, -1 without a clan (`ClientRegistration.clanID`). For the binding only: who hears a
+    /// clan line, and its `channelId`, are asked with each line ([`ChatDirectory::group`]).
     pub clan_id: i64,
     /// The wire zone number of the channel the character is being transferred into (a zone or
     /// channel change World has started but not completed), `None` otherwise. Filled by the
@@ -121,11 +126,36 @@ pub struct ChatIdentity {
     pub transfer_to: Option<i32>,
 }
 
-/// Finds the character behind a chat socket.
+/// The groups whose members a line goes to, wherever they play (Phase 6 Task 5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChatScope {
+    /// The party.
+    Party,
+    /// The clan.
+    Clan,
+    /// The clan and its ally.
+    Alliance,
+}
+
+/// Who hears a group line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatGroup {
+    /// The id of the party, of the clan, or of the clan that leads the alliance.
+    pub id: i64,
+    /// The members, the speaker among them.
+    pub members: Vec<i64>,
+}
+
+/// Finds the character behind a chat socket and those that hear it.
 pub trait ChatDirectory: Send + Sync + 'static {
     /// The characters the socket of `handshake` may speak for: today the players in the game
-    /// whose zone TCP login was admitted from the socket's address (interim rule, K128).
-    fn candidates(&self, handshake: &ChatHandshake) -> BoxFuture<'static, Vec<ChatIdentity>>;
+    /// whose zone TCP login was admitted from the socket's address (interim rule, K128). `None` when that is
+    /// not known for every one of them: a list with a hole could leave another player of the house as the only
+    /// answer.
+    fn candidates(
+        &self,
+        handshake: &ChatHandshake,
+    ) -> BoxFuture<'static, Option<Vec<ChatIdentity>>>;
 
     /// The identity of `character` while it plays (the character of a session-verified clan
     /// socket), or `None`.
@@ -134,6 +164,19 @@ pub trait ChatDirectory: Send + Sync + 'static {
     /// The characters whose players see `character` now (its instance's observer index: the
     /// in-range recipients of a Say line), or `None` when that is not known.
     fn in_range(&self, character: i64) -> BoxFuture<'static, Option<Vec<i64>>>;
+
+    /// The group of `character` **now**, asked for each of its lines: a member that was removed before
+    /// neither speaks nor hears. `None` when it is in no such group, or that is not known.
+    fn group(&self, character: i64, scope: ChatScope) -> BoxFuture<'static, Option<ChatGroup>>;
+
+    /// Tells `character` that the player it whispered to is not online. Never waits.
+    fn tell_not_online(&self, character: i64);
+
+    /// Tells `character` that a mute keeps its whisper, or its other line, from being sent. Never waits.
+    fn tell_muted(&self, character: i64, is_whisper: bool);
+
+    /// The key of the client's identity token; `None`: the sockets are told apart by address (K128).
+    fn identity_key(&self) -> Option<&IdentityKey>;
 }
 
 /// A directory that finds nobody: no chat socket is ever bound.
@@ -141,8 +184,11 @@ pub trait ChatDirectory: Send + Sync + 'static {
 pub struct NoChatDirectory;
 
 impl ChatDirectory for NoChatDirectory {
-    fn candidates(&self, _handshake: &ChatHandshake) -> BoxFuture<'static, Vec<ChatIdentity>> {
-        Box::pin(std::future::ready(Vec::new()))
+    fn candidates(
+        &self,
+        _handshake: &ChatHandshake,
+    ) -> BoxFuture<'static, Option<Vec<ChatIdentity>>> {
+        Box::pin(std::future::ready(Some(Vec::new())))
     }
 
     fn character_identity(&self, _character: i64) -> BoxFuture<'static, Option<ChatIdentity>> {
@@ -151,6 +197,18 @@ impl ChatDirectory for NoChatDirectory {
 
     fn in_range(&self, _character: i64) -> BoxFuture<'static, Option<Vec<i64>>> {
         Box::pin(std::future::ready(None))
+    }
+
+    fn group(&self, _character: i64, _scope: ChatScope) -> BoxFuture<'static, Option<ChatGroup>> {
+        Box::pin(std::future::ready(None))
+    }
+
+    fn tell_not_online(&self, _character: i64) {}
+
+    fn tell_muted(&self, _character: i64, _is_whisper: bool) {}
+
+    fn identity_key(&self) -> Option<&IdentityKey> {
+        None
     }
 }
 
@@ -161,6 +219,8 @@ pub(crate) enum BindRule {
     ClanSocket,
     /// A zone admission from the same address.
     ZoneAdmission,
+    /// The client's identity token ([`super::identity`]).
+    Token,
 }
 
 /// What the candidates of a socket decide for its registration (K128).
@@ -228,6 +288,7 @@ impl BindRule {
         match self {
             Self::ClanSocket => "clan_socket",
             Self::ZoneAdmission => "zone_admission",
+            Self::Token => "token",
         }
     }
 }
@@ -272,6 +333,7 @@ mod tests {
 
     fn identity() -> ChatIdentity {
         ChatIdentity {
+            account: 3,
             character: 7,
             name: "Dabrin".to_owned(),
             nation: 1,
@@ -345,6 +407,26 @@ mod tests {
             choose(&[(at(7, 7000), BindRule::ZoneAdmission)], &reg),
             Choice::Mismatch(Mismatch::Zone)
         );
+    }
+
+    /// Phase 6 Task 5: from now on the clan is the real one, so it tells two players of one zone apart.
+    #[test]
+    fn two_players_of_one_address_in_other_clans_are_told_apart() {
+        let at = |character: i64, clan_id: i64| {
+            let who = ChatIdentity {
+                character,
+                clan_id,
+                ..identity()
+            };
+            (who, BindRule::ClanSocket)
+        };
+        let reg = registration("12", "7001");
+        assert_eq!(
+            choose(&[at(7, -1), at(8, 12)], &reg),
+            Choice::Bind(at(8, 12).0, BindRule::ClanSocket)
+        );
+        // `same_zone_and_clan_stays_unbound`.
+        assert_eq!(choose(&[at(7, 12), at(8, 12)], &reg), Choice::Ambiguous(2));
     }
 
     /// Task 30 (Task 18 review M-2, N-2): a player transferring into the registered zone confirms

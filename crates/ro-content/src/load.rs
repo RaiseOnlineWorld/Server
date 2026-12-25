@@ -18,6 +18,8 @@ mod anvil;
 mod awake;
 mod cash_shop;
 mod character;
+mod clan_building;
+mod clan_cape;
 mod drops;
 mod fishing;
 mod gathering;
@@ -119,6 +121,8 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         skill_areas: skill_area::read_skill_areas(conn).await?,
         quests,
         quest_areas: quest_area::read_quest_areas(conn).await?,
+        clan_buildings: clan_building::read_clan_buildings(conn).await?,
+        clan_capes: clan_cape::read_clan_capes(conn).await?,
         build,
         // The grids are files, not tables: the server's boot reads them (Phase 4 Task 4b).
         ground: crate::GroundGrids::new(),

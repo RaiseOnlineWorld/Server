@@ -19,10 +19,10 @@ use ro_protocol::rep::ReplicatedClass;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::udp::{
     ActorRep, BpAnvilCRep, BpBehaviorComponentCRep, BpNpcBaseCRep, CharacterHelperComponentCRep,
-    ChatAreaBaseCRep, ChatAreaMaradonCRep, DropBoxCRep, MerchantProxyLiteCRep, MmoGameCRep,
-    MmoHudCRep, MmoPlayerControllerCRep, MmoPlayerStateCRep, ModularPlayerCharacterCRep,
-    NativeObjectBaseActorCRep, NpcCRep, PetCRep, SocialGameStateCRep, SocialSystemComponentCRep,
-    SpectatorPawnRep, WorldSettingsRep,
+    ChatAreaBaseCRep, ChatAreaMaradonCRep, DropBoxCRep, MerchantProxyCRep, MerchantProxyLiteCRep,
+    MmoGameCRep, MmoHudCRep, MmoPlayerControllerCRep, MmoPlayerStateCRep,
+    ModularPlayerCharacterCRep, NativeObjectBaseActorCRep, NpcCRep, PetCRep, SocialGameStateCRep,
+    SocialSystemComponentCRep, SpectatorPawnRep, WorldSettingsRep,
 };
 
 use super::AnyRefs;
@@ -42,7 +42,7 @@ fn fields_of<T: ReplicatedClass>(r: &mut BitReader<'_>) -> Result<Vec<&'static s
 }
 
 /// The property codec of every class of the catalog.
-const READERS: [(&ClassInfo, Reader); 21] = [
+const READERS: [(&ClassInfo, Reader); 22] = [
     (ActorRep::CLASS, fields_of::<ActorRep>),
     (BpAnvilCRep::CLASS, fields_of::<BpAnvilCRep>),
     (
@@ -57,6 +57,7 @@ const READERS: [(&ClassInfo, Reader); 21] = [
     (ChatAreaBaseCRep::CLASS, fields_of::<ChatAreaBaseCRep>),
     (ChatAreaMaradonCRep::CLASS, fields_of::<ChatAreaMaradonCRep>),
     (DropBoxCRep::CLASS, fields_of::<DropBoxCRep>),
+    (MerchantProxyCRep::CLASS, fields_of::<MerchantProxyCRep>),
     (
         MerchantProxyLiteCRep::CLASS,
         fields_of::<MerchantProxyLiteCRep>,

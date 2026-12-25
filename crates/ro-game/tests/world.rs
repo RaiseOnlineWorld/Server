@@ -33,6 +33,13 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 
+#[path = "world/placement.rs"]
+mod placement;
+#[path = "world/punished.rs"]
+mod punished;
+#[path = "world/social.rs"]
+mod social;
+
 /// K91 (5): credentials live 60 s and the reserved slot is freed after 60 s (guessed,
 /// docs/phase-1/guessed-values.md).
 const TTL_MS: u64 = 60_000;
@@ -256,6 +263,7 @@ async fn final_save(f: &Fixture, character: CharacterId, experience: i64) {
             premiums: None,
             helper: None,
             auto_loot: None,
+            points: None,
             quests: ro_db::QuestSave::default(),
         })
         .await

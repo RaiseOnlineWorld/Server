@@ -98,6 +98,10 @@ pub struct Npc {
     /// the stream seed the instance's RNG drew (no extra draw); kept across respawns, as the combat
     /// streams are; advanced in apply only.
     pub montage_stream: crate::random_stream::FRandomStream,
+    /// What its dungeon marked it as on the official list of action points (K324; Phase 7's dungeons set
+    /// it), kept across respawns; Thalgor is known by its template
+    /// ([`crate::progression::action_points::ListedBoss::of`]).
+    pub listed_boss: Option<crate::progression::action_points::ListedBoss>,
 }
 
 impl Npc {
@@ -147,6 +151,7 @@ impl Npc {
             box_drop_type: 0,
             // Seeded by the spawn's apply from the instance's RNG (G-P3-70).
             montage_stream: crate::random_stream::FRandomStream::default(),
+            listed_boss: None,
         }
     }
 

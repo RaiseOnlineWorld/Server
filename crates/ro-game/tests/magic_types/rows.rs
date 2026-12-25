@@ -34,8 +34,6 @@ pub const SWAP_ITEM: i32 = 29_960_747;
 pub const SWAP_ITEM_USE: i32 = 660_001_140;
 pub const FRIEND_TELEPORT: i32 = 30_028_185;
 pub const FRIEND_TELEPORT_USE: i32 = 810_411_100;
-pub const RECALL: i32 = 30_161_204;
-pub const TELEPORT: i32 = 30_147_203;
 pub const STEALTH_POTION: i32 = 30_075_636;
 pub const STEALTH_POTION_USE: i32 = 650_012_705;
 /// `Vanish` of page 1077 (type 9 state 1): the skill of the tests' stealth entries.
@@ -321,42 +319,6 @@ pub fn friend_teleport() -> Skill {
         100,
     );
     (b, vec![warp(FRIEND_TELEPORT, 25, 10_000)])
-}
-
-/// `Recall` of page 1090: type 8 warp 1 with the party, 400 MP, `CastTime` 15.
-pub fn recall() -> Skill {
-    let b = base(
-        RECALL,
-        1090,
-        30,
-        400,
-        0,
-        15.0,
-        60.0,
-        10_000.0,
-        SkillMoral::MoralPartyAll,
-        (8, 0),
-        30,
-    );
-    (b, vec![warp(RECALL, 1, 50_008)])
-}
-
-/// `Teleport` of page 1030: type 8 warp 12 (bring a party member), 5 MP, `CastTime` 15.
-pub fn teleport() -> Skill {
-    let b = base(
-        TELEPORT,
-        1030,
-        5,
-        5,
-        0,
-        15.0,
-        0.0,
-        10_000.0,
-        SkillMoral::MoralParty,
-        (8, 0),
-        100,
-    );
-    (b, vec![warp(TELEPORT, 12, 50_008)])
 }
 
 /// `Stealth Potion`: type 9 state 2 (until attacking), 30 s, self, item 650012705, `CastTime` 5.

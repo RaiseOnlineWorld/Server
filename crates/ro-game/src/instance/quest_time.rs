@@ -41,6 +41,7 @@ impl Instance {
         let players: Vec<PlayerId> = self.players.keys().collect();
         for id in players {
             self.quest_times(id);
+            self.action_point_month(id);
         }
     }
 

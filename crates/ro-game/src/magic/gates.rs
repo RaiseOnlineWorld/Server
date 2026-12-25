@@ -290,7 +290,11 @@ pub(super) fn town_warp(
     let Some(ro_content::MagicEffect::Warp(row)) = &magic.first else {
         return Ok(());
     };
-    if super::type8::Warp::of(row, magic.base.target) != Ok(super::type8::Warp::ResurrectionPoint) {
+    // `Recall` (Phase 6 Task 7b) sends the party to the caster's point under the caster's own rules.
+    if !matches!(
+        super::type8::Warp::of(row, magic.base.target),
+        Ok(super::type8::Warp::ResurrectionPoint | super::type8::Warp::RecallParty)
+    ) {
         return Ok(());
     }
     match super::type8::town_points(caster, view, now) {
@@ -327,7 +331,7 @@ pub(super) fn destination(
                 Resolved::Area(aimed) => {
                     super::type18::portal_exit(view, caster, magic, aimed).map(|_| ())
                 }
-                Resolved::Single(_) | Resolved::Aimless => Ok(()),
+                Resolved::Single(_) | Resolved::Party | Resolved::Aimless => Ok(()),
             }
         }
         _ => Ok(()),
@@ -352,7 +356,7 @@ fn is_portal(magic: &MagicDef, row: &ro_content::MagicType18, view: &InstanceVie
 pub enum SingleRule {
     /// The caster itself.
     Caster,
-    /// The party: only the caster until parties exist (Phase 6).
+    /// The party: one member of the caster's party, or the whole party (Phase 6 Task 7b).
     Party,
     /// A living player of the caster's side, the caster included.
     FriendOrSelf,
@@ -387,8 +391,8 @@ pub fn single_rule(moral: SkillMoral) -> Option<SingleRule> {
     }
 }
 
-/// Gate 10: the relationship router (`magst` §2.2 row 14). Self, party (parties are Phase 6: the
-/// caster) and the friend morals test the side of a player; the enemy moral is Task 24's target rule
+/// Gate 10: the relationship router (`magst` §2.2 row 14). Self and the friend morals test the side of
+/// a player, the party morals the caster's party (Phase 6 Task 7b, [`party_member`]); the enemy moral is Task 24's target rule
 /// (which skips a stealthed unit the caster does not detect, Task 31); the corpse of a friend (Task
 /// 31: `Resurrect`, `Revive`) wants a dead player of the caster's side; the solo moral
 /// (`Concentration`) is the caster; an area moral becomes a ground cast. Morals not built refuse.
@@ -448,13 +452,20 @@ pub(super) fn relationship(
         }
     };
     let rule = single_rule(moral).ok_or(CastRefusal::MoralNotBuilt)?;
-    // A party skill at somebody else is refused before any charge: parties are Phase 6 (Task 7b), and
-    // landing it on the caster would take the MP for the wrong unit (Phase 4 Task 38c).
-    if moral == SkillMoral::MoralParty && unit != caster.who {
-        return Err(CastRefusal::PartyNotBuilt);
-    }
     match rule {
-        SingleRule::Caster | SingleRule::Party => Ok(Resolved::Single(caster.who)),
+        SingleRule::Caster => Ok(Resolved::Single(caster.who)),
+        // The whole party: its members are taken at the landing (Phase 6 Task 7b).
+        SingleRule::Party if moral == SkillMoral::MoralPartyAll => {
+            if super::party::needs_others(magic)
+                && super::party::others(caster, None, view).is_empty()
+            {
+                return Err(CastRefusal::NoPartyMember);
+            }
+            Ok(Resolved::Party)
+        }
+        // Phase 6 Task 7b ([`super::party`]): one member of the caster's party, the caster itself where
+        // the skill is not about another member.
+        SingleRule::Party => party_member(caster, magic, unit, view),
         rule @ (SingleRule::FriendOrSelf | SingleRule::OtherFriend) => {
             if unit == caster.who {
                 return if rule == SingleRule::FriendOrSelf {
@@ -497,6 +508,38 @@ pub(super) fn relationship(
             }
         }
     }
+}
+
+/// `Moral` 4 (Phase 6 Task 7b): the caster itself, unless the skill is about another member; else a living
+/// member of the caster's party in this instance, and one "nearby" for the party warps that say so.
+fn party_member(
+    caster: &Caster<'_>,
+    magic: &MagicDef,
+    unit: UnitRef,
+    view: &InstanceView<'_>,
+) -> Result<Resolved, CastRefusal> {
+    if unit == caster.who {
+        return if super::party::needs_member(magic) {
+            Err(CastRefusal::NoPartyMember)
+        } else {
+            Ok(Resolved::Single(caster.who))
+        };
+    }
+    if !super::party::holds(caster, unit, view) {
+        return Err(CastRefusal::NotInParty);
+    }
+    let Some(other) = view.unit(unit) else {
+        return Err(CastRefusal::WrongTarget(TargetRefusal::Gone));
+    };
+    if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
+        return Err(CastRefusal::WrongTarget(TargetRefusal::Dead));
+    }
+    if super::party::member_reach_cm(magic)
+        .is_some_and(|reach| caster.unit.position.distance(other.position) > reach)
+    {
+        return Err(CastRefusal::OutOfRange);
+    }
+    Ok(Resolved::Single(unit))
 }
 
 /// The corpse of a friend (Task 31, `Moral` 25): a dead player of the caster's side, not the caster;

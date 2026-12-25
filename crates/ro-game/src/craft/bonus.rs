@@ -75,7 +75,8 @@ impl Player {
             .max(0)
     }
 
-    /// The gold a craft of `price` costs (`0x1457CA2C0`; the clan's share waits for the clans, G-P4-111).
+    /// The gold a craft of `price` costs (`0x1457CA2C0`): the premium's, the clan's and the titles'
+    /// shares are taken off the same base.
     pub(super) fn craft_cost(&self, price: Gold, content: &Content) -> Gold {
         let premium = self
             .premiums
@@ -86,6 +87,10 @@ impl Player {
             price
                 .0
                 .saturating_sub(share(price.0, i64::from(premium)))
+                .saturating_sub(share(
+                    price.0,
+                    i64::from(self.clan_bonuses.discount_percent),
+                ))
                 .saturating_sub(title)
                 .max(0),
         )

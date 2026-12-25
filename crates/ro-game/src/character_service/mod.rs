@@ -134,11 +134,6 @@ pub enum CharacterService {
     },
 }
 
-/// Whether `txn` writes the character's battle points: until memory follows it, no save may.
-pub(crate) fn writes_battle_points(txn: &crate::item::ItemTxn) -> bool {
-    matches!(txn.service(), Some(ro_db::ServiceChange::BattlePoints(_)))
-}
-
 impl CharacterService {
     /// The service after its transaction failed with `failure`.
     #[must_use]

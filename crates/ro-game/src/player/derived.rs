@@ -246,6 +246,7 @@ impl Player {
         crate::buff::write(&self.unit.buffs.terms(), &mut inputs);
         write_passives(&self.skill_points, &mut inputs.recalc);
         inputs.recalc.full_gm = crate::gm::is_full_gm(self.authority);
+        inputs.recalc.clan = self.clan_bonuses;
         inputs.recalc.max_weight_percent =
             self.premiums.modifiers(&content.premiums).weight_percent();
         inputs.recalc
@@ -281,7 +282,8 @@ impl Player {
         self.animals.list = crate::animal::list(&self.animals.entries, items, self.server_zone);
     }
 
-    /// Whether a worn item or rune has expired since the last recalc: it has to run again.
+    /// Whether a worn item, a rune or a bonus of the clan has ended since the last recalc: it has to run
+    /// again.
     pub fn gear_expired(&self, now_unix_s: i64) -> bool {
         self.gear_expires_at.is_some_and(|at| at <= now_unix_s)
     }
@@ -307,7 +309,14 @@ impl Player {
             awake_level: self.awake_level,
         };
         // Before the recalc can fail: an expiry is tried once, not every tick.
-        self.gear_expires_at = next_expiry(&self.inventory, now_unix_s);
+        let gear_end = next_expiry(&self.inventory, now_unix_s);
+        let running = self
+            .clan
+            .as_ref()
+            .map_or(&[][..], |clan| clan.bonuses.as_slice());
+        let (clan_bonuses, clan_end) = super::stats::clan::running_at(running, now_unix_s);
+        self.clan_bonuses = clan_bonuses;
+        self.gear_expires_at = gear_end.into_iter().chain(clan_end).min();
         let external = title_bonuses(&content.title_bonuses, &self.titles);
         let derived = derive(
             &shape,

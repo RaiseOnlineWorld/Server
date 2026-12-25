@@ -12,7 +12,7 @@
 //!    sacrifices 113 and 115 are built. A first effect of types 5 to 9 or 18 this server does not
 //!    execute is refused the same way (Task 31, [`super::unbuilt`]: the type-5 kinds outside 3, 4
 //!    and 7 and kind 4's self revive without a carrier, type 6, the type-7 kinds outside 1 and 2,
-//!    the party warps and the event jump, the type-9 states without a Rise row, the placed actors
+//!    the event jump, the type-9 states without a Rise row, the placed actors
 //!    until their record exists, the monster summon and action 255; mounts and pets are built since
 //!    Phase 4 Task 13);
 //! 1. the area skill rule (K140 U-3): a skill on the blocked list of the caster's class inside a
@@ -145,6 +145,9 @@ pub enum Resolved {
     Single(UnitRef),
     /// An area centred on a point, cm.
     Area(Vec3),
+    /// The caster's party (`Moral` 6, Phase 6 Task 7b): the members are taken at the landing
+    /// ([`super::party::targets`]).
+    Party,
     /// An arrow released without a target (c2s 0x21/0x02): it pays and lands nothing.
     Aimless,
 }
@@ -443,7 +446,7 @@ pub fn validate(
                 return Err(CastRefusal::OutOfRange);
             }
         }
-        Resolved::Single(_) | Resolved::Aimless => {}
+        Resolved::Single(_) | Resolved::Party | Resolved::Aimless => {}
         // 14. The ground point.
         Resolved::Area(point) => {
             let bound = match base.cast_range {

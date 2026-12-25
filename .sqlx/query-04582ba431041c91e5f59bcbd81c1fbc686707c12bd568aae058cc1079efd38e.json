@@ -1,0 +1,150 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.character_id, s.zone_id, s.channel, s.position_x, s.position_y, s.position_z,\n                  s.yaw, s.title, c.name, c.race,\n                  (extract(epoch FROM s.opened_at) * 1000000)::bigint AS \"opened_us!\",\n                  (extract(epoch FROM s.closes_at) * 1000000)::bigint AS \"closes_us!\"\n           FROM game.market_stall s JOIN game.character c USING (character_id)\n           WHERE $1::int8 IS NULL OR s.character_id = $1\n           ORDER BY s.character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "channel",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "channel"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "position_x",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "position_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position_y",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "position_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position_z",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "position_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "yaw",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.market_stall",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "race",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "race"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "opened_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "closes_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "04582ba431041c91e5f59bcbd81c1fbc686707c12bd568aae058cc1079efd38e"
+}

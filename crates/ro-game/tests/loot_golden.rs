@@ -88,6 +88,7 @@ fn box_of(entries: Vec<LootEntry>) -> LootBox {
     LootBox {
         id: LootBoxId(1),
         position: Vec3::ZERO,
+        victim_at: Vec3::ZERO,
         monster: keys.insert(()),
         instigator: NetGuid::NULL,
         template: ro_util::NpcId(1),

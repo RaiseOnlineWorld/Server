@@ -16,8 +16,8 @@
 //! own stealth on the HP-change path (peer pass), so the server follows it (guessed which HP change:
 //! a damage of another unit). KO's states 3 and 7 to 13 have no Rise row.
 //!
-//! **Who is stealthed:** the caster, whatever the skill's moral: a party (state 5, `Invisible
-//! Curtain`) is Phase 6, so only the caster; `Leeching Strike` (type 1 then type 9, moral enemy)
+//! **Who is stealthed:** the caster, but for a skill of the whole party (state 5, `Invisible Curtain`,
+//! Phase 6 Task 7b): every member near the caster ([`super::types`], [`super::party`]); `Leeching Strike` (type 1 then type 9, moral enemy)
 //! hides its caster after the strike ("goes into stealth mode"). A detection (state 4) lets its
 //! holder target stealthed units within its radius (25 m, measured between the two units' centres).
 //!

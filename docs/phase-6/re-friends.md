@@ -55,3 +55,38 @@ Requests the leaderboard; the `RankTable*`/`WBP_RAP` widgets render it. No TCP r
 Real persistent friends on `SocialSystemComponent_C` (native `SocialSystemNativeComponet`; UI `ClanPanel/friendPlayerInfo` + `LabelButton_friend`). **c2s:** `Server_FriendAddRequest(TargetName)`, `Server_InsertFriendVerification`, `Server_RefreshFriendListRequest` @0x145567D30, `Server_RemoveFriend`, `Server_SetStatus(IsAway:bool)`, `Server_isOnline(Name, Message)` (unreliable). **s2c:** `Client_FriendAddRequestCall(TargetName)` (incoming request to target), `Client_FriendRequestSendStatus(TargetName, bStatus)` (sender's result), `OnClient_UpdateFriendList`, `OnClient_FriendAddRequest`. **DB/native:** `AddFriendArrayUser @0x14497B650`/`DeleteFriendArrayUser @0x14551CB80`; `GameManeger.friendInsert @0x14557C140`/`friendDelete @0x14550E010`/`friendGetData @0x14557C030`; `NativeGameMode.FriendLoadTask @0x1455211F0` (DB, loaded at login). Flow: `Server_FriendAddRequest` → `Client_FriendAddRequestCall` to target + `Client_FriendRequestSendStatus` to sender → on accept both get `OnClient_UpdateFriendList`.
 **UserStatus disambiguation:** the enum `UserStatus{0 DOT,1 POISON,2 SPEED,3 BLIND,4 BLACK}` (+`UserStatusBehaviour{0 Cure,1 CureAll,2 CureType4,3 Inflict}`) is a **combat status-EFFECT** enum (s2c `ClinetSendUserStatusUpdate`/TCP `OnClinetSendUserStatusUpdate(character_id, type, behaviour)`) — **NOT online/offline/busy presence.** Friend presence = **`Server_SetStatus(IsAway:bool)`** (single away/busy bool) + `Server_isOnline(Name)` + chat-socket presence; no 3-state presence enum (push payload needs a capture).
 **Block:** whisper/ignore = the chat Socket.IO **`pmBlock`** client event (actions `unblock`/`{}`) — **client-owned**, service keeps only last-sent, enforces nothing (engine `APlayerController.ServerBlockPlayer` exists but is UNUSED by Rise). Trade block = c2s `MMOPlayerCharacter.SendServerTradeBLock(isTradeBlock:bool)`.
+
+## What the client really sends: the clan socket (Phase 6 Task 14, 2026-12-22)
+
+Read from the cooked Blueprints of the build of 2026-12-04: `KarakterMenusuUI`, `Clan_ToolTip`, `dialog`, `MMOPlayerController.ClanGenericEvent`, `SocialSystemComponent`. Names of functions, keys and texts only; no recorded value was used. This closes the friend half of P6-R5 and **corrects the RPC flow above**.
+
+**Every friend action is the event `friends` on the clan socket.** All values are strings.
+
+| Sender (function) | Payload | When |
+|---|---|---|
+| `KarakterMenusuUI.FuncListFriendsEmit` | `{action: "list"}` | the friends tab opens, after an invitation, and on `friendlist_changed` |
+| `KarakterMenusuUI.FuncAddFriend` | `{action: "invite", name}` | the name typed or the player targeted |
+| `dialog.friendInviteAcceptButton` | `{action: "accept", hash}` | "Okey" in the invitation; `hash` is copied from the invitation |
+| `KarakterMenusuUI.FundFriendDelete`, `Clan_ToolTip.FuncFriendsDeleteEmit` | `{action: "delete", id}` | `id` is the `id` of the entry in `results` |
+
+"Cancel" in the invitation sends nothing. There is no message for a refusal.
+
+**What the client reads** (`message`, by its key `event`):
+
+| `event` | Keys read | Effect |
+|---|---|---|
+| `friends`, no `sub_type` | `results[]`: `target_character_id`, `name`, `level`, `class`, `is_online` (1 = online), `id` | the list is cleared and built again; a message without `results` leaves it empty |
+| `friends`, `sub_type` = `friendlist_changed` | none | the client asks for the list again: **this is how a friend's coming and going, an acceptance and a removal reach the window** |
+| `friend` | `name`, `hash` (by the dialog) | the dialog "{name} invited you to friend"; not shown when `name` is on the client's own block list or friend requests are switched off (`IsFriendBlock`) |
+| any | `message`, when it is not empty | shown as a line with `type` as its title |
+
+- The window has no place: it writes an empty zone name and "not in a party" into every entry (`iFriendZone` holds `id`).
+- The block list, `IsFriendBlock`, `PartyBlock` and the rest of `SetBlockCommand` stay in the client. Only the trade block is told to the server (`SendServerTradeBLock`).
+
+**The RPCs.** No asset names `Server_FriendAddRequest`, `Server_InsertFriendVerification`, `Server_RefreshFriendListRequest` or `Server_RemoveFriend`: this build never sends them. Their answers (`Client_FriendAddRequest`, `Client_FriendAddRequestCall`, `Client_FriendRequestSendStatus`, `Client_UpdateFriendList`) still have handlers, but the socket carries the same.
+
+**`Server_SetStatus(IsAway)`** is live: the chat command `Away` sends the opposite of the replicated `IsAway`. Without the property coming back the command could never switch it off.
+
+**`Server_isOnline(Name, Message, PlayerID)`** is live too and is **not** about friends: the command that opens a whisper window (`OnCommand Pm`) sends it when it knows a player id. The official body calls `Server Command Pm`, which answers `Client_CommandPm(ID, PlayerName, false, Message, 0)`; the client opens the window for an `ID` above −1 and writes "Player Not Online" for −1. It belongs to the whispers (Task 5).
+
+**The other two parameters of `Client_CommandPm`** (`ChatHUDLayout.NewPmWindow`, same build): `isNation` is a flag of the whisper window beside `isMyParty`, `isMyFriend` and `isMyClan`, `VerifyRank` the verification badge the chat lines have too. The official body (`Server Command Pm`) always sends false and 0. Implemented in Phase 6 Task 5; our server sends the name it knows for the id, not the one the client sent.

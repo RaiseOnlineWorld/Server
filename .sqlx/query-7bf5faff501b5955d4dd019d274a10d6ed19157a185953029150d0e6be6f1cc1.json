@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.item_instance i SET amount = CASE WHEN $6::int4 > 0 THEN $6 ELSE i.amount END\n         WHERE i.item_serial = $1 AND i.item_id = $2 AND i.amount = $5\n           AND EXISTS (SELECT 1 FROM game.inventory_slot s\n                       WHERE s.item_serial = i.item_serial AND s.clan_id = $3\n                         AND s.slot_number = $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7bf5faff501b5955d4dd019d274a10d6ed19157a185953029150d0e6be6f1cc1"
+}

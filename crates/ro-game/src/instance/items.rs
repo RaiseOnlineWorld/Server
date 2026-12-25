@@ -154,6 +154,19 @@ pub(super) struct Leaving {
     pub(super) since: Instant,
 }
 
+/// Whether `record` takes action points from the stored value.
+fn takes_action_points(record: &ro_db::ItemTxnRecord) -> bool {
+    let awakens = record
+        .awake
+        .as_ref()
+        .is_some_and(|awake| awake.action_points != 0);
+    let buys = matches!(
+        record.shop_order.as_deref(),
+        Some(ro_db::ShopOrderWrite::Purchase(purchase)) if purchase.action_points.is_some()
+    );
+    awakens || buys
+}
+
 /// Whether `gold` allows the change `delta` beside what the pending exchanges hold back, inside
 /// 0 ..= `cap`.
 fn gold_allows(gold: Gold, reserve: crate::item::Reserve, delta: i64, cap: Gold) -> bool {
@@ -270,9 +283,28 @@ impl Instance {
     pub(super) fn try_start_item_txn(
         &mut self,
         player: PlayerId,
+        txn: ItemTxn,
+        retried: bool,
+        notice: TxnNotice,
+    ) -> Result<Option<Effect>, ItemTxnFailure> {
+        self.try_start_job(player, txn, retried, notice, |record, done| {
+            PersistJob::ItemTxn(ItemTxnJob { record, done })
+        })
+    }
+
+    /// [`Self::try_start_item_txn`] with the persistence job `job` makes of the record: a payment to a
+    /// social service carries that service's change too (`social.rs`, Phase 6 Task 4). `job` is dropped
+    /// unmade when nothing is started.
+    pub(super) fn try_start_job(
+        &mut self,
+        player: PlayerId,
         mut txn: ItemTxn,
         retried: bool,
         notice: TxnNotice,
+        job: impl FnOnce(
+            ro_db::ItemTxnRecord,
+            oneshot::Sender<Result<(), ItemTxnFailure>>,
+        ) -> PersistJob,
     ) -> Result<Option<Effect>, ItemTxnFailure> {
         let occurred_at = Timestamp::from_millisecond(self.clock.unix_millis())
             .map_err(|_| ItemTxnFailure::Unavailable)?;
@@ -290,6 +322,7 @@ impl Instance {
         if placed.leaving.is_some() {
             return Err(ItemTxnFailure::Unavailable);
         }
+        let period = self.point_period();
         self.assign_serials(player, &mut txn)?;
         let items = &self.session.content.items;
         let Some(placed) = self.players.get_mut(player) else {
@@ -364,9 +397,19 @@ impl Instance {
             return Err(ItemTxnFailure::Unavailable);
         }
         let mut record = txn.to_record(inventory, items, Some(cap), occurred_at)?;
-        if exchange {
+        // It takes action points from the stored value: what the player earned goes there first.
+        if takes_action_points(&record) && placed.player.owes_action_points() {
+            let joined_at = placed.conn.as_ref().map(|conn| conn.joined_at);
+            let in_game = joined_at.map_or(Duration::ZERO, |at| {
+                self.tick_at.saturating_duration_since(at)
+            });
+            let snapshot = placed.player.snapshot_after(in_game, None);
+            // It carries what a save asked for before would.
+            placed.save_due = false;
+            super::tick::queue_snapshot(&self.persist, placed, snapshot, period);
+        } else if exchange {
             // A save asked for before the exchange is written before it (`save_progression`).
-            super::tick::queue_due_save(&self.persist, placed, self.tick_at);
+            super::tick::queue_due_save(&self.persist, placed, self.tick_at, period);
         }
         let (done, reply) = oneshot::channel();
         let id = txn.id();
@@ -380,8 +423,7 @@ impl Instance {
                 .map_err(|_| ItemTxnFailure::Stale)?;
             let carried = placed.player.consumed_mut().take_touched(&txn.touched());
             record.carried = carried.iter().map(Consumed::record).collect();
-            let job = PersistJob::ItemTxn(ItemTxnJob { record, done });
-            if self.persist.try_enqueue(job).is_err() {
+            if self.persist.try_enqueue(job(record, done)).is_err() {
                 placed.player.inventory.unlock(&txn, weight_in);
                 placed.player.consumed_mut().give_back(carried);
                 return Err(ItemTxnFailure::Unavailable);
@@ -410,8 +452,7 @@ impl Instance {
         // K173 (1): the uses kept in memory of the stacks it touches go first.
         let carried = placed.player.consumed_mut().take_touched(&txn.touched());
         record.carried = carried.iter().map(Consumed::record).collect();
-        let job = PersistJob::ItemTxn(ItemTxnJob { record, done });
-        if self.persist.try_enqueue(job).is_err() {
+        if self.persist.try_enqueue(job(record, done)).is_err() {
             placed.player.consumed_mut().give_back(carried);
             return Err(ItemTxnFailure::Unavailable);
         }

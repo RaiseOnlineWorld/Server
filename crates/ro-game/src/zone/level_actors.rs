@@ -187,8 +187,8 @@ impl PlacedForm {
     };
 }
 
-/// The spawn information of an actor the client takes as a spawned one: an event NPC, or with client build
-/// 2026-12-17 every level NPC.
+/// How the client learns of an actor its level file does not have, or that it takes as a spawned actor: an
+/// event NPC (Phase 5), every NPC of client build 2026-12-17.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct LevelSpawn {
     /// The class default object it is made from.

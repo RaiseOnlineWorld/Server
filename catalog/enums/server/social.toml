@@ -1,0 +1,81 @@
+# Server-defined enums of the social tables (Phase 6 Task 3; docs/data/tables/inventory_slot.md section 7,
+# clan_log.md, market_claim.md, clan_building_type.md). They have no client counterpart. Maintained by hand.
+# The codes of ClanCurrency, ClanLogEvent and MarketClaimReason are repeated in ro-db (repo::clan::codes,
+# repo::market::record), which does not depend on ro-protocol.
+
+[[enum]]
+name = "ServerContainer"
+source = "docs/data/tables/inventory_slot.md section 7: places of game.inventory_slot no client shows; the numbers start above the client's ELogTimingProcessSourceType. ClanBank belongs to a clan (migration game/0510). EventStake is Phase 7's: the table's check does not allow it yet"
+status = "guessed"
+values = [
+    { name = "ServerContainer::MarketEscrow", value = 100 },
+    { name = "ServerContainer::MarketClaim", value = 101 },
+    { name = "ServerContainer::EventStake", value = 102 },
+    { name = "ServerContainer::ClanBank", value = 103 },
+]
+
+[[enum]]
+name = "MarketClaimReason"
+source = "docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason)"
+status = "guessed"
+values = [
+    { name = "MarketClaimReason::Sold", value = 1 },
+    { name = "MarketClaimReason::Bought", value = 2 },
+    { name = "MarketClaimReason::Cancelled", value = 3 },
+    { name = "MarketClaimReason::Expired", value = 4 },
+    { name = "MarketClaimReason::ClanRefund", value = 5 },
+]
+
+[[enum]]
+name = "ClanCurrency"
+source = "docs/data/tables/clan_log.md, column currency_kind: the balances of a clan; BankGold is the coins of the Clan Bank, which can be taken out again (game/0511)"
+status = "guessed"
+values = [
+    { name = "ClanCurrency::Gold", value = 1 },
+    { name = "ClanCurrency::BattlePoints", value = 2 },
+    { name = "ClanCurrency::Cash", value = 3 },
+    { name = "ClanCurrency::ActionPoints", value = 4 },
+    { name = "ClanCurrency::BankGold", value = 5 },
+]
+
+[[enum]]
+name = "ClanLogEvent"
+source = "docs/data/tables/clan_log.md, column event_kind"
+status = "guessed"
+values = [
+    { name = "ClanLogEvent::Founded", value = 1 },
+    { name = "ClanLogEvent::Joined", value = 2 },
+    { name = "ClanLogEvent::Left", value = 3 },
+    { name = "ClanLogEvent::Kicked", value = 4 },
+    { name = "ClanLogEvent::AssistantAppointed", value = 5 },
+    { name = "ClanLogEvent::AssistantDismissed", value = 6 },
+    { name = "ClanLogEvent::LeaderChanged", value = 7 },
+    { name = "ClanLogEvent::Renamed", value = 8 },
+    { name = "ClanLogEvent::Donated", value = 9 },
+    { name = "ClanLogEvent::MaterialDonated", value = 10 },
+    { name = "ClanLogEvent::Refunded", value = 11 },
+    { name = "ClanLogEvent::CapeBought", value = 12 },
+    { name = "ClanLogEvent::UpgradeStarted", value = 13 },
+    { name = "ClanLogEvent::UpgradeFinished", value = 14 },
+    { name = "ClanLogEvent::PremiumBought", value = 15 },
+    { name = "ClanLogEvent::AllianceFormed", value = 16 },
+    { name = "ClanLogEvent::AllianceEnded", value = 17 },
+    { name = "ClanLogEvent::Disbanded", value = 18 },
+    { name = "ClanLogEvent::BonusActivated", value = 19 },
+    { name = "ClanLogEvent::Repaired", value = 20 },
+    { name = "ClanLogEvent::ItemDeposited", value = 21 },
+    { name = "ClanLogEvent::ItemWithdrawn", value = 22 },
+    { name = "ClanLogEvent::MaterialBought", value = 23 },
+    { name = "ClanLogEvent::CoinsDeposited", value = 24 },
+    { name = "ClanLogEvent::CoinsWithdrawn", value = 25 },
+    { name = "ClanLogEvent::SpedUp", value = 26 },
+]
+
+[[enum]]
+name = "ClanBuildingEffect"
+source = "docs/data/tables/clan_building_type.md, content.clan_building_effect.effect_kind: the two effects of the Main Hall. Every other effect is a value of the client's EExternalBonusTypes, which the official clan socket sends as `type` (recorded: building 10, Altar of Courage, type 2 StrStat; building 13, Warehouse, type 47 ClanBuildingItemSlot); the Main Hall's entry has `member` and `grade` instead of a type"
+status = "guessed"
+values = [
+    { name = "ClanBuildingEffect::MemberPlaces", value = 1000 },
+    { name = "ClanBuildingEffect::ClanGrade", value = 1001 },
+]

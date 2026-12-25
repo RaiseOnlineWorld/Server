@@ -19,6 +19,7 @@ use ro_db::CharacterAutoLoot;
 use ro_protocol::enums::{AutoLootItemGroup, EItemClassQuality, LocamatifEnum};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
+use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::structs::AutoLootSettings;
 use ro_util::CharacterId;
 
@@ -40,6 +41,11 @@ pub enum OptionCall {
     AutoLoot(pc::ClientSetAutoLootingOptionsResultParams),
     /// `MultiChangeLocamatif` on a pawn.
     WalkStyle(PawnTarget, pawn::MultiChangeLocamatifParams),
+    /// `Client_ReceiveSystemMessage` on the own controller's `SocialSystemComponent`.
+    SystemLine(social::ClientReceiveSystemMessageParams),
+    /// `Client_UpdatePunishment` on the own pawn: the client's line about what a punishment forbids (Phase 6
+    /// Task 19).
+    Forbidden(Box<pawn::ClientUpdatePunishmentParams>),
 }
 
 /// The least time between two walk styles of one player (ours, `docs/phase-3/guessed-values.md`).

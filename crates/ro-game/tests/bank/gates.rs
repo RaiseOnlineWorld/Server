@@ -136,3 +136,49 @@ async fn a_balance_above_the_cap_blocks_the_bank() {
     b.player_mut().bank_money = CAP;
     b.carried_out(ASK).await;
 }
+
+/// Phase 6 Task 19: `PunishmentWarehouseBlock` (30) closes the bank, as in the official handler: no operation
+/// and no gold is carried out or answered, the client reads its line about the punishment, and nothing moves.
+/// Without it the same deposit is carried out.
+// covers: rpc:ModularPlayerCharacter_C.Client_UpdatePunishment
+#[tokio::test]
+async fn a_warehouse_block_closes_the_bank() {
+    use ro_db::moderation::{PunishmentOwner, PunishmentRow};
+    use ro_game::moderation::punishment::Punishments;
+    use ro_protocol::enums::EPunishmentTypes as Kind;
+
+    let mut b = with_a_sword().await;
+    let before = b.state();
+    let block = PunishmentRow {
+        id: 1,
+        owner: PunishmentOwner::Character(b.player().character),
+        kind: i16::from(u8::from(Kind::PunishmentWarehouseBlock)),
+        starts_at: Timestamp::UNIX_EPOCH,
+        ends_at: None,
+    };
+    b.player_mut().punishments = Arc::new(Punishments::from_rows(&[block]));
+    let mark = b.mark();
+    for ask in [ASK, (WITHDRAW, 9, 1, 1), (SWAP, 9, 1, 0)] {
+        assert!(b.ask(ask).await.is_empty(), "{ask:?}");
+        b.no_job();
+    }
+    let banker = b.npc(BANKER);
+    b.pawn_rpc(&pawn::BankaGoldIslemServerParams {
+        b_type: Some(2),
+        new_gold: Some(10),
+        p_target_npc: Some(banker),
+    });
+    assert!(texts(&b.h.tcp.drain().await).is_empty());
+    b.no_job();
+    assert!(b.calls::<pawn::SendClinetBankaIslemParams>(mark).is_empty());
+    assert!(b.calls::<pawn::BankaGoldIslemClinetParams>(mark).is_empty());
+    let told: Vec<_> = b
+        .calls::<pawn::ClientUpdatePunishmentParams>(mark)
+        .iter()
+        .map(|call| call.punishment_type.unwrap())
+        .collect();
+    assert_eq!(told, [Kind::PunishmentWarehouseBlock; 4]);
+    assert_eq!(b.state(), before);
+    b.player_mut().punishments = Arc::default();
+    b.carried_out(ASK).await;
+}

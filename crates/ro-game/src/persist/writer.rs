@@ -13,6 +13,7 @@
 
 use super::queue::Queues;
 use super::{LOG_TARGET, PersistConfig, PersistFull, PersistJob, WriterGone};
+use crate::social::{NoSocial, SocialCommit};
 use ::metrics::{Counter, Gauge, Histogram};
 use ro_db::{CharacterRepo, ItemRepo};
 use ro_util::Clock;
@@ -262,10 +263,26 @@ impl PersistHandle {
 
 /// Starts the writer task. The repositories are the only way to the database: `repo` writes the
 /// character saves, `items` the item transactions. The clock measures the database latency
-/// (R-ARCH-8).
+/// (R-ARCH-8). It refuses every payment to a social service ([`spawn_writer_with`]).
 pub fn spawn_writer<R, I>(
     repo: Arc<R>,
     items: Arc<I>,
+    cfg: PersistConfig,
+    clock: Arc<dyn Clock>,
+) -> (PersistHandle, JoinHandle<()>)
+where
+    R: CharacterRepo + 'static,
+    I: ItemRepo + 'static,
+{
+    spawn_writer_with(repo, items, Arc::new(NoSocial), cfg, clock)
+}
+
+/// [`spawn_writer`] for a server with social services: `social` writes the payments to them (Phase 6
+/// Task 4).
+pub fn spawn_writer_with<R, I>(
+    repo: Arc<R>,
+    items: Arc<I>,
+    social: Arc<dyn SocialCommit>,
     cfg: PersistConfig,
     clock: Arc<dyn Clock>,
 ) -> (PersistHandle, JoinHandle<()>)
@@ -291,6 +308,7 @@ where
     let writer = Writer {
         repo,
         items,
+        social,
         clock,
         rx,
         open: true,

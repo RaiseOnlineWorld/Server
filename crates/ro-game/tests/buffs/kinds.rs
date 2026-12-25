@@ -426,6 +426,7 @@ fn attack_terms(a: &CombatFields) -> (i32, i32) {
     (of(&monster()), of(&player(WARRIOR)))
 }
 
+// covers-skill: buff-223
 #[test]
 fn attack_against_monsters_raises_the_hit_on_a_monster_alone() {
     let food = applied(&row(30_029_201, 223, 600, |r| r.special_amount = 15));
@@ -437,6 +438,7 @@ fn attack_against_monsters_raises_the_hit_on_a_monster_alone() {
     assert_eq!(after.1, before.1);
 }
 
+// covers-skill: buff-181
 #[test]
 fn lowered_resistances_follow_the_raised_ones() {
     let up = applied(&row(1, 8, 60, |r| r.resistances.fire = 40));
@@ -455,6 +457,7 @@ fn lowered_resistances_follow_the_raised_ones() {
     );
 }
 
+// covers-skill: buff-226 buff-252
 #[test]
 fn weapon_defences_go_into_the_skill_row_and_fragility_halves_a_monsters_own() {
     let scroll = applied(&row(1, 226, 60, |r| r.special_amount = 5));
@@ -477,6 +480,7 @@ fn weapon_defences_go_into_the_skill_row_and_fragility_halves_a_monsters_own() {
 }
 
 /// F9 by hand: CHA 205 doubles 1000; x 110 %; 485 x 2200 / 510 = 2092; the spread; less the power 110.
+// covers-skill: buff-10
 #[test]
 fn magic_attack_enters_the_magic_damage() {
     let guess = MagicSettings::from_mechanics(&crate::common::content().mechanics).magic_damage;
@@ -493,6 +497,7 @@ fn magic_attack_enters_the_magic_damage() {
     assert_eq!(damage, spread - 110);
 }
 
+// covers-skill: buff-219
 #[test]
 fn the_magic_barrier_stops_magic_damage() {
     let guess = MagicSettings::from_mechanics(&crate::common::content().mechanics).magic_damage;

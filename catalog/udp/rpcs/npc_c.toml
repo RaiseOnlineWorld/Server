@@ -924,10 +924,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "InventoryList"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:OfflineInventorySlot"
+meaning = "the entries of the My Orders box"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the only list struct of the offline shop in the SDK"
 
 [[rpc.params]]
 name = "OfflineZoneId"
@@ -1070,15 +1070,15 @@ impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO_Native_Player.OnClanCapeSkinUpdate) goes with the clan."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO_Native_Player.OnClanCapeSkinUpdate) goes with the clan. Phase 6 Task 13, not sent on purpose: an owner-only call of an NPC, which has no owning client; no NPC wears a clan's cape."
 status = "verified"
 
 [[rpc.params]]
 name = "nCapeSkinID"
 type = "u8"
-meaning = ""
-status = "guessed"
-note = "the dump leaves out the enum of a ByteProperty parameter (TEnumAsByte): with an enum the wire width is smaller than 8 bits"
+meaning = "the cape of the clan (content.clan_cape), 0 without one"
+status = "observed"
+note = "8 bits: the event OnClanCapeSkinUpdate it raises has the same ByteProperty without an enum in both builds (docs/phase-4/enum-widths-report.md)"
 
 [[rpc]]
 class = "NPC_C"
@@ -2601,10 +2601,10 @@ status = "verified"
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods the stall buys and their prices"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: as ServerPazarKurNative"
 
 [[rpc]]
 class = "NPC_C"
@@ -3140,10 +3140,10 @@ meaning = ""
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods and prices of the stall"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the parameter is named after PazarItemler, TArray<PazarSlotInfo>; AuctionHouse_Give_Items takes one PazarSlotInfo"
 
 [[rpc]]
 class = "NPC_C"
@@ -3163,10 +3163,10 @@ meaning = ""
 
 [[rpc.params]]
 name = "newPazarItemler"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarSlotInfo"
+meaning = "the goods and prices of the stall"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: as ServerPazarKurNative, whose wire form is the same (docs/phase-6/re-market.md P6-R7)"
 
 [[rpc]]
 class = "NPC_C"

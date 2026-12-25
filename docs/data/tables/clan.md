@@ -1,0 +1,111 @@
+# `game.clan` — a clan and its balances
+
+> **Approved by the user on 2026-12-22 (K231 (2)).** Phase 6 Task 3 (plan `docs/superpowers/plans/2026-12-22-phase-6-social.md`, "Tables proposed").
+
+| Field | Value |
+|---|---|
+| Kind | dynamic (server-written) |
+| Task group | Phase 6, Task 3 |
+| Approval | approved 2026-12-22 (K231 (2)) |
+| Migration | `migrations/game/0230_clan.sql`, `migrations/game/0511_clan_bank_gold.sql` |
+| Rows | none at install |
+
+## 1. Sources
+
+| Source | What it gives |
+|---|---|
+| SDK struct `ClansDataStruct` | number, flag, nation, name, notice, leader, point fund, cape, alliance, creation time |
+| client event `create-clan` (P6-R3, `docs/phase-6/re-clan.md`) | symbol, description, application type, lowest level and points |
+| F 31205, PN 12.0.0, PN 12.0.1 (`docs/research/web/tables/02-clan.md`) | Clan Premium, one ally, the week without one |
+| client window `ClanDonate` | a clan holds gold, battle points and Rise Cash |
+| recorded clan socket, `handshake_login`, object `clan` | `grade`, `max_member`, `parent_id`, `cape_skin_id`, `is_premium`, `premium_end_at`, `premium_type`: the client build knows Clan Premium |
+
+HDKO (K40): not used.
+
+## 2. Columns
+
+| New name | Original | Type | Meaning | Null | Status |
+|---|---|---|---|---|---|
+| `clan_id` | `ClansDataStruct.ID` | integer identity | — | no | verified |
+| `name` | `ClansDataStruct.Name` | text | — | no | verified |
+| `nation` | `ClansDataStruct.Nation` | integer | enum: Nation | no | verified |
+| `type_flag` | `ClansDataStruct.Flag` | smallint | enum: EClanTypeFlag | no | verified |
+| `grade` | `NativePlayerState.PlayerClanGrade` | smallint | from the level of the Main Hall | no | verified |
+| `notice` | `ClansDataStruct.MOTD` | text | — | no | verified |
+| `description` | `create-clan description` | text | — | no | verified |
+| `symbol` | `create-clan symbol` | integer | — | no | verified |
+| `application_type` | `create-clan application_type` | smallint | — | no | verified |
+| `minimum_level` | `create-clan min_level` | integer | — | no | verified |
+| `minimum_points` | `create-clan min_point` | bigint | — | no | verified |
+| `leader_character_id` | `ClansDataStruct.Leader` | bigint | — | no | verified |
+| `cape_id` | `ClansDataStruct.CapeSkinID` | smallint | NULL = none | yes | verified |
+| `alliance_parent_clan_id` | `ClansDataStruct.AllianceID` | integer | the clan that leads the alliance; NULL = this clan leads one or has none | yes | verified |
+| `alliance_left_at` | — | timestamptz | the last alliance ended; a new one after 7 days (PN 12.0.1) | yes | guessed |
+| `gold` | — | bigint | gold of the clan | no | guessed |
+| `battle_points` | `ClansDataStruct.ClanPointFund` | bigint | donated battle points (loyalty, national points) | no | verified |
+| `cash` | — | bigint | donated Rise Cash | no | guessed |
+| `action_points` | — | bigint | donated action points | no | guessed |
+| `bank_gold` | `OnClientClanBankaList.NewClanBankaGold` | bigint | coins in the Clan Bank (section 7) | no | verified |
+| `premium_ends_at` | — | timestamptz | end of the Clan Premium (K227 (2)); NULL = never bought | yes | guessed |
+| `is_premium_nation_change_used` | — | boolean | the one free faction change of the running Clan Premium was used | no | guessed |
+| `created_at` | `ClansDataStruct.CreateTime` | timestamptz | — | no | verified |
+| `name_changed_at` | — | timestamptz | — | yes | guessed |
+| `disbanded_at` | — | timestamptz | NULL = the clan lives | yes | guessed |
+
+A guessed column is ours: the client defines nothing for it.
+
+## 3. Keys, constraints, indexes
+
+| Object | Definition |
+|---|---|
+| `clan_pkey` | PRIMARY KEY (clan_id) |
+| `clan_leader_character_id_fkey` | FOREIGN KEY (leader_character_id) REFERENCES game.character (character_id) ON DELETE RESTRICT |
+| `clan_cape_id_fkey` | FOREIGN KEY (cape_id) REFERENCES content.clan_cape (cape_id) ON DELETE RESTRICT |
+| `clan_alliance_parent_clan_id_fkey` | FOREIGN KEY (alliance_parent_clan_id) REFERENCES game.clan (clan_id) ON DELETE RESTRICT |
+| `clan_name_check` | CHECK (char_length(name) BETWEEN 3 AND 21) |
+| `clan_grade_check` | CHECK (grade BETWEEN 0 AND 6) |
+| `clan_minimum_check` | CHECK (minimum_level >= 0 AND minimum_points >= 0) |
+| `clan_balance_check` | CHECK (gold >= 0 AND battle_points >= 0 AND cash >= 0 AND action_points >= 0 AND bank_gold >= 0) |
+| `clan_alliance_check` | CHECK (alliance_parent_clan_id <> clan_id) |
+| `clan_disbanded_check` | CHECK (disbanded_at IS NULL OR (gold = 0 AND battle_points = 0 AND cash = 0 AND action_points = 0 AND bank_gold = 0 AND alliance_parent_clan_id IS NULL)) |
+| `clan_name_key` | unique index (lower(name COLLATE "C")) WHERE disbanded_at IS NULL |
+| `clan_leader_character_id_key` | unique index (leader_character_id) WHERE disbanded_at IS NULL |
+| `clan_alliance_parent_clan_id_key` | unique index (alliance_parent_clan_id) |
+| `clan_leader_character_id_idx` | index (leader_character_id) |
+| `clan_cape_id_idx` | index (cape_id) |
+
+## 4. Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | The four balances are columns here and are written only by `ro-db::repo::clan`, relative to the stored value | one owner; two purchases at once never overdraw (`clan_balance_check`) |
+| 2 | Every change of a balance writes a `clan_log` row in the same transaction | the sum of the rows of a currency is the balance; a test holds it |
+| 3 | A disbanded clan stays as a row with balances of 0 | its diary keeps a parent; the name and the leader are free at once (partial unique indexes) |
+| 4 | `battle_points` is what the code calls `loyalty` and the client national points | the official word |
+| 5 | The unique index on `alliance_parent_clan_id` allows one child | one ally (PN 12.0.0); that neither side has another is checked with both rows locked |
+| 6 | `grade` is stored although the Main Hall decides it | it is sent with every member and written in the transaction that finishes the hall |
+
+## 5. Open questions
+
+- What happens to the balances of a disbanded clan was question U10 of the plan; K273 (4) answered it: a clan whose treasury holds gold (or whose Clan Bank holds coins or items) cannot be disbanded, so no gold is lost. Its other balances (battle points, cash, action points) the repository still loses, with a diary row each.
+- The meaning of the values of `application_type` (the client's combo box) belongs to question R2.
+- That the wire's `Flag` is an `EClanTypeFlag` is the strongest fit, not proven (G-P6-03); the recorded clan has 1.
+- The grade of a clan without a Main Hall is in no source; the caller gives it.
+
+## 6. Verification
+
+`crates/ro-db/tests/clan_repo.rs`: `clan_name_is_unique_without_case_and_a_character_has_one_clan`, `money_moves_once_and_a_kick_pays_what_the_clan_has`, `concurrent_spending_never_overdraws`, `a_clan_has_one_ally_and_waits_after_it`.
+
+## 7. The coins of the Clan Bank (approved 2026-12-22, K240 (1); migration game/0511)
+
+Client build of 17.0.0 (`docs/data/official-schema-check.md` 3.1, PN 17.0.0): the Clan Bank has a balance of coins beside its 160 slots. Every member puts coins in; only the leader and the assistants take them out. No official table is known.
+
+| New name | Original | Type | Meaning | Null | Status |
+|---|---|---|---|---|---|
+| `bank_gold` | `OnClientClanBankaList.NewClanBankaGold` | bigint, default 0 | coins in the Clan Bank | no | verified as a balance of its own |
+
+- **Not `gold`:** that is the treasury. It pays for buildings, capes and the symbol, nothing takes it out, and half of what a member gave comes back when it is removed. One column for both would let an assistant empty the treasury.
+- `clan_balance_check` and `clan_disbanded_check` hold it too: a clan with coins in its bank cannot be disbanded, as with items (guessed).
+- The diary: `ClanCurrency` 5 `BankGold`, `ClanLogEvent` 24 `CoinsDeposited` and 25 `CoinsWithdrawn`; the sum of its rows is the balance.
+- At most 2,100,000,000, as the personal bank (guessed, a setting).
+- **Who uses the bank at the moment is no column:** one member at a time, in the memory of the clans' owner, for 2 minutes (guessed, `BankRules::session`). A restart frees every bank.

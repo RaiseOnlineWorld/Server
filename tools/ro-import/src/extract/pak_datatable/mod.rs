@@ -37,6 +37,7 @@ pub(crate) const EXTRACTOR: Extractor = Extractor {
         optional("enum_fields"),
         optional("identical"),
         optional("identical_to"),
+        optional("skip_rows"),
     ],
     run,
 };
@@ -237,6 +238,11 @@ fn read_record(
     let mut rows = Vec::new();
     let stored = export.field("Rows")?;
     for (key, row) in stored.entries()? {
+        if let Some(reason) = params.skipped_row(key) {
+            notes.matched.note(key);
+            row.drop_with(reason);
+            continue;
+        }
         rows.extend(reader.rows(key, row, notes)?);
     }
     if params.identical.contains(&object_path) {

@@ -1080,9 +1080,9 @@ pub fn format_dropped(count: u64) -> String {
 /// session key, ticket), matched anywhere in the key with `_`, `-` and `.` removed, case-insensitive.
 const SECRET_KEY_PARTS: [&str; 5] = ["password", "passwd", "token", "sessionkey", "ticket"];
 
-/// Whole keys (as above) that the catalog marks `secret` as well: the handshake `TKN` and `GUID`
-/// and the `hash` of a login.
-const SECRET_KEY_NAMES: [&str; 3] = ["tkn", "guid", "hash"];
+/// Whole keys (as above) that the catalog marks `secret` as well: the handshake `TKN` and `GUID`,
+/// the `hash` of a login and of an invitation, and the `accept_hash` of an alliance (Phase 6).
+const SECRET_KEY_NAMES: [&str; 4] = ["tkn", "guid", "hash", "accepthash"];
 
 /// Whether a JSON key is one of the catalog's secret marks (case-insensitive).
 pub fn secret_looking_key(key: &str) -> bool {

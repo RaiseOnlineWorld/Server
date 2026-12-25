@@ -1228,7 +1228,7 @@ No fields.
 
 ### 0x27/0x02 s2c chat\_party\_message
 
-- Source: tcp-field-matrix.json: CHAT\_PARTY\_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
+- Source: tcp-field-matrix.json: CHAT\_PARTY\_MESSAGE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: never captured (D1); client disassembly at the handler address, 3/7 fields cite client code in their evidence; no layout rests on Node code alone. Phase 6 (Phase 6 Task 5, not sent on purpose): the party chat of the client runs over the chat socket (chatMessage, type 4; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice. (status `guessed`)
 - Phase: 6
 - Codec: `ro_protocol::tcp::ChatPartyMessage`
 
@@ -1666,7 +1666,7 @@ No fields.
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | actor\_id |  | u64 |  |  | actor whose PlayerState is updated | server actor id |  | verified | base | Evidence (captured values removed): 0x14562DA60. |
-| is\_party\_seeking |  | u8 |  |  | NativePlayerState.isPartySeeking (0x388) | party-seeking state |  | verified | base | Evidence (captured values removed): \*(u8\*)(PS+0x388). |
+| is\_party\_seeking |  | u8 |  |  | NativePlayerState.isPartySeeking (0x388): 0 no entry on the party board, 1 the player leads a party and looks for members, 2 it looks for a party | party-seeking state |  | verified | base | Evidence (captured values removed): \*(u8\*)(PS+0x388). |
 
 ### 0x27/0x31 s2c party\_target\_set
 
@@ -1676,7 +1676,7 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| target\_id |  | i32 |  |  | OnSetReceivePartyTarget.targetId (echo of c2s 0x27/0x31 SendPartyTargetId) | party leader target id |  | guessed | base | Evidence (captured values removed): closure 0x14562DDD0 -\> FUN\_145501C30 = ProcessEvent(FName "\<text\>"). |
+| target\_id |  | i32 |  |  | OnSetReceivePartyTarget.targetId: the c2s 0x27/0x31 target\_id verbatim, the low 32 bits of the target pawn's IRep (docs/phase-9/re-p9-phase6-sweep-batch17.md (a)) | party leader target id |  | guessed | base | Evidence (captured values removed): closure 0x14562DDD0 -\> FUN\_145501C30 = ProcessEvent(FName "\<text\>"). |
 
 ### 0x27/0x31 c2s party\_set\_target
 
@@ -1686,7 +1686,7 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| target\_id |  | i32 |  |  | SendPartyTargetId.targetId (party-shared target; echoed back by s2c 0x27/0x31) | client current target id |  | guessed | base | Evidence (captured values removed): sender 0x145667DE0: 4-byte write \#1. |
+| target\_id |  | i32 |  |  | SendPartyTargetId.targetId: the low 32 bits of the selected pawn's IRep (a monster or a player pawn), not a character id; echoed verbatim by s2c 0x27/0x31 (docs/phase-9/re-p9-phase6-sweep-batch17.md (a)). Which registry the frame assumes is not read: the server takes AIRep (guessed) | client current target id |  | guessed | base | Evidence (captured values removed): sender 0x145667DE0: 4-byte write \#1. |
 
 ## 0x29 equip\_item (group inventory)
 

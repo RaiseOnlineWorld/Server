@@ -98,6 +98,10 @@ fn refused(account: AccountId, character: CharacterId, error: &GatewayError) -> 
             tracing::info!(account_id, %error, "selection refused");
             Refusal::NOT_LOGGED_IN
         }
+        GatewayError::Punished => {
+            tracing::info!(account_id, character_id, %error, "selection refused");
+            Refusal::PUNISHED
+        }
         // Only a forged ticket names a character of another account.
         GatewayError::CharacterNotOwned => {
             tracing::warn!(account_id, character_id, %error, "selection refused");

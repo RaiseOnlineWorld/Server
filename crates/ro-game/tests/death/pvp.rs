@@ -61,6 +61,13 @@ async fn pvp_kill_grants_loyalty() {
     let killer = &h.instance.player(h.viewer).unwrap().player;
     assert_eq!(killer.loyalty, 50, "the killer gains 50");
     assert_eq!(killer.loyalty_monthly, 0, "Dorion adds no monthly loyalty");
+    assert_eq!(killer.action_points, 8, "`a_player_kill_gives_eight`");
+    let points: Vec<pawn::SendClientActionPointsChangeParams> =
+        h.calls_since(from, h.pawn_channel());
+    let eight = pawn::SendClientActionPointsChangeParams {
+        newi_action_points: Some(8),
+    };
+    assert_eq!(points, vec![eight]);
     let changes: Vec<pawn::SendClinetLoyaltyChangeParams> = h.calls_since(from, h.pawn_channel());
     assert_eq!(
         changes,

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.market_order_place\n             (character_id, zone_id, channel, position_x, position_y, position_z, yaw)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)\n         ON CONFLICT (character_id) DO UPDATE\n         SET zone_id = excluded.zone_id, channel = excluded.channel,\n             position_x = excluded.position_x, position_y = excluded.position_y,\n             position_z = excluded.position_z, yaw = excluded.yaw",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Float4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9a3e9c6eb0a7f91c190e89dc425ce862e3a2f03cd3b8f54d0e47c95081d9b22f"
+}

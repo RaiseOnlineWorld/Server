@@ -6925,6 +6925,45 @@ impl From<MmoObjeSpawnType> for u8 {
         }
     }
 }
+/// `MarketClaimReason`. Source: docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason) (guessed).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum MarketClaimReason {
+    /// `MarketClaimReason::Sold`
+    Sold = 1,
+    /// `MarketClaimReason::Bought`
+    Bought = 2,
+    /// `MarketClaimReason::Cancelled`
+    Cancelled = 3,
+    /// `MarketClaimReason::Expired`
+    Expired = 4,
+    /// `MarketClaimReason::ClanRefund`
+    ClanRefund = 5,
+}
+impl TryFrom<u8> for MarketClaimReason {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            1 => Ok(Self::Sold),
+            2 => Ok(Self::Bought),
+            3 => Ok(Self::Cancelled),
+            4 => Ok(Self::Expired),
+            5 => Ok(Self::ClanRefund),
+            other => Err(other),
+        }
+    }
+}
+impl From<MarketClaimReason> for u8 {
+    fn from(value: MarketClaimReason) -> Self {
+        match value {
+            MarketClaimReason::Sold => 1,
+            MarketClaimReason::Bought => 2,
+            MarketClaimReason::Cancelled => 3,
+            MarketClaimReason::Expired => 4,
+            MarketClaimReason::ClanRefund => 5,
+        }
+    }
+}
 /// `NativeLocomatifState`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

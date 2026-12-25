@@ -58,3 +58,22 @@ values = [
     { name = "EPlayerEquipmentInfoReason::SelfTarget", value = 7 },
     { name = "EPlayerEquipmentInfoReason::EPlayerEquipmentInfoReason_MAX", value = 8 },
 ]
+
+[[enum]]
+name = "EClanBankaLogOpType"
+source = "RiseOnline-Win64-Shipping-dump-Ingame_17-20261223-020543.jsonl"
+status = "verified"
+values = [
+    { name = "EClanBankaLogOpType::None", value = 0 },
+    { name = "EClanBankaLogOpType::TakeItemStack", value = 101 },
+    { name = "EClanBankaLogOpType::TakeItem", value = 102 },
+    { name = "EClanBankaLogOpType::MoveItem", value = 103 },
+    { name = "EClanBankaLogOpType::PutItemStack", value = 104 },
+    { name = "EClanBankaLogOpType::PutItem", value = 105 },
+    { name = "EClanBankaLogOpType::TakeGold", value = 106 },
+    { name = "EClanBankaLogOpType::PutGold", value = 107 },
+    { name = "EClanBankaLogOpType::TakeItemDenied", value = 108 },
+    { name = "EClanBankaLogOpType::MoveItemDenied", value = 109 },
+    { name = "EClanBankaLogOpType::TakeGoldDenied", value = 110 },
+    { name = "EClanBankaLogOpType::EClanBankaLogOpType_MAX", value = 111 },
+]

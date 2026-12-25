@@ -151,10 +151,10 @@ pub fn roll(stream: &mut FRandomStream) -> i32 {
     stream.rand_range(0, CERTAIN)
 }
 
-/// The fee `gold` less the discount of the premium, `gold − percent × gold / 100`, at least 0
-/// (`0x1457BA9D0` adds the clan's discount to the percent; there are no clans yet).
-pub fn fee(gold: Gold, premium_discount_percent: u16) -> Gold {
-    Gold(crate::premium::discounted(gold.0, premium_discount_percent))
+/// The fee `gold` less the discount of the premium and the clan, `gold − percent × gold / 100`, at least 0
+/// (`0x1457BA9D0`).
+pub fn fee(gold: Gold, discount_percent: u16) -> Gold {
+    Gold(crate::premium::discounted(gold.0, discount_percent))
 }
 
 #[cfg(test)]

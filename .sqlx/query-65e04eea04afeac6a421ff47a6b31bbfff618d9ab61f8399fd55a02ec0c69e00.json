@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT GREATEST(\n                       (SELECT count(*) FROM game.character_friend WHERE character_id = $1),\n                       (SELECT count(*) FROM game.character_friend WHERE character_id = $2))\n                   AS \"longest!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "longest!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "65e04eea04afeac6a421ff47a6b31bbfff618d9ab61f8399fd55a02ec0c69e00"
+}

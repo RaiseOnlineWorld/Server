@@ -574,3 +574,49 @@ async fn the_snapshot_template_is_built() {
             .unwrap();
     assert_eq!(build, BUILD);
 }
+
+/// The rows of migration content/0260, both price lists (F 31129): `hall_twelve_allows_54_members`,
+/// `grade_follows_the_hall`, `hall_needs_library_and_treasury` and
+/// `galantis_is_twenty_times_the_gold_of_aarvad`. That every level has a price is a rule of the loader.
+#[tokio::test]
+async fn both_price_lists_of_the_clan_buildings_are_loaded() {
+    use ro_content::ClanCostVersion::{Aarvad, Galantis};
+    use ro_content::clan_building::ClanEffect;
+
+    const HALL: i32 = 1;
+    const TAVERN: i32 = 14;
+    let db = imported().await;
+    let table = load_content(db.pool()).await.unwrap().clan_buildings;
+    assert_eq!((table.types().count(), table.len()), (15, 346));
+    let hall = |effect| -> Vec<i32> {
+        let levels = 1..=12;
+        levels
+            .map(|level| table.effect(HALL, level, effect).unwrap())
+            .collect()
+    };
+    let places = [1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24];
+    assert_eq!(hall(ClanEffect::MemberPlaces), places, "30 and 24 are 54");
+    let grades = [1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6];
+    assert_eq!(hall(ClanEffect::Grade), grades);
+    assert!(table.needs(HALL, 2).is_empty());
+    assert_eq!(table.needs(HALL, 3), [(2, 2), (3, 2)]);
+    let first = table.price(Aarvad, HALL, 1).unwrap();
+    assert_eq!((first.gold, first.battle_points), (40_000, 20_000));
+    assert_eq!((first.upgrade_seconds, first.materials.len()), (6, 4));
+    assert!(first.repair.is_empty(), "the hall is never damaged");
+    let mut other_time = Vec::new();
+    for (building, kind) in table.types() {
+        for level in 1..=kind.maximum_level {
+            let a = table.price(Aarvad, building, level).unwrap();
+            let g = table.price(Galantis, building, level).unwrap();
+            let what = format!("building {building} level {level}");
+            assert_eq!(g.gold, 20 * a.gold, "{what}");
+            assert_eq!(g.battle_points, 2 * a.battle_points, "{what}");
+            assert_eq!(g.blueprints, 4 * a.blueprints, "{what}");
+            if g.upgrade_seconds != 2 * a.upgrade_seconds {
+                other_time.push((building, level, g.upgrade_seconds));
+            }
+        }
+    }
+    assert_eq!(other_time, [(TAVERN, 1, 1)], "as the page prints it");
+}

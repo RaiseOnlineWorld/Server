@@ -29,8 +29,10 @@ fn full_counts() {
     // 847 RPCs of the class net caches, plus the one ChatAreaMaradon_C takes from its parent, plus
     // the two server-to-portal beacon records written by hand in Phase 2 Task 16b
     // (`rpcs/mmo_online_beacon_client_server.toml`), which have no net cache index.
-    // Client build 2026-12-17 brought 17 more, written by hand; this build has no index for them.
-    assert_eq!(c.rpcs.len(), 850 + 17);
+    // Client build 2026-12-17 brought 17 more, written by hand; this build has no index for them. Phase 6
+    // Task 17 wrote the hired merchant's own call, MerchantProxy_C.MultiCastPazarPreview
+    // (`rpcs/merchant_proxy_c.toml`), whose index this build's layer derives.
+    assert_eq!(c.rpcs.len(), 850 + 17 + 1);
     let (beacon, cached): (Vec<_>, Vec<_>) = c
         .rpcs
         .iter()
@@ -38,12 +40,12 @@ fn full_counts() {
     assert_eq!(beacon.len(), 2);
     assert!(beacon.iter().all(|r| r.index.is_none()));
     assert_eq!(cached.iter().filter(|r| r.index.is_none()).count(), 17);
-    // 11 imported classes and the 10 written by hand (see HAND_WRITTEN): in Phase 1 the generic
+    // 11 imported classes and the 11 written by hand (see HAND_WRITTEN): in Phase 1 the generic
     // `Actor` RepLayout (G-P1-02) and the four classes the server exports by path (G-P1-06), in
     // Phase 3 Task 17 the spawned NPCs' `BP_NPC_Base_C` and the loot box `DropBox_C`, in Phase 4
     // Task 11b the anvil `Bp_Anvil_C`, Task 13 the pet `Pet_C`, in Phase 5 Task 15b the gathering
-    // nodes' `NativeObjectBaseActor_C`.
-    assert_eq!(c.udp_classes.len(), 11 + 10);
+    // nodes' `NativeObjectBaseActor_C`, in Phase 6 Task 17 the hired merchant `MerchantProxy_C`.
+    assert_eq!(c.udp_classes.len(), 11 + 11);
     let phase1: Vec<&str> = c
         .udp_classes
         .iter()
@@ -136,7 +138,8 @@ fn full_counts() {
     // SendServerShopSelling.SellingPacket, UpdateInventory.ItemsArray,
     // UpdateSortInventory.NewInventory and the ArenaLocation of the two NPC area multicasts), which
     // leaves 43. SendSkillPoint.SkillPoint stays counted: its NPC_C copy (phase 8) is untyped.
-    // Phase 3 Task 30 typed OpenLootContainer.Name as ftext_empty (the G-P3-35 ruling), which
+    // Phase 3 Task 30 typed OpenLootContainer.Name as ftext_empty (the G-P3-35 ruling; ftext_source since
+    // P9-278), which
     // leaves 42. Phase 4 Task 11b typed four upgrade parameters of ModularPlayerCharacter_C (commit
     // 2b21f1c9): ServerUprageItemBp.SlotScrollArray and PriceType, ClinetUprageItemSonuc.ScrollSlotArray
     // and Client_UpgradeResultCallback.ResultCode, which leaves 38. Phase 4 Task 10 typed six trade
@@ -148,8 +151,9 @@ fn full_counts() {
     // which leaves 29. Phase 5 typed AddInfoLogWindow.LogString as ftext_source (its bytes are in the
     // engine source, commit 7262cd0b), which leaves 28, and Phase 5 Task 1 typed
     // UpdateCompletedQuestInfo.CompletedQuestsData as array:struct:QuestStatusCPP (commit 1f43e2c9),
-    // which leaves 27.
-    assert_eq!(untyped_bp.len(), 27, "{untyped_bp:#?}");
+    // which leaves 27. Phase 6 typed eight more (the array element types of Task 2 for the party, friend,
+    // clan, server list and damage meter calls, from the SDK; commit 3a8d36b93), which leaves 19.
+    assert_eq!(untyped_bp.len(), 19, "{untyped_bp:#?}");
     // The engine declares the movement bytes uint8: plain and established (udp-fixes.toml).
     let mv = c
         .rpcs
@@ -166,8 +170,8 @@ fn full_counts() {
         (RepTy::Int(ro_codegen::model::IntTy::U8), None)
     );
     // Build values are no constants (R-PROTO-11): the constants importer finds none, so its file
-    // holds no record. The 93 constants of the catalog are written by hand: 44 of the UDP packet
-    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 49 TCP frame kinds
+    // holds no record. The 98 constants of the catalog are written by hand: 44 of the UDP packet
+    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 54 TCP frame kinds
     // (catalog/tcp/frame_types.toml, K94 P3; Phase 2 added s2c 0x38, commit 6473578, Task 25,
     // s2c 0x24, commit 9eebb93, Task 23, and s2c 0x27/0x27, Task 29; Phase 3 Task 19 added s2c
     // 0x30/0x01 and 0x30/0x00, commit b3b1636; Phase 3 Task 22 added s2c 0x29/0x01, 0x29/0x03,
@@ -177,8 +181,12 @@ fn full_counts() {
     // Task 35 s2c 0x27/0x29, Task 33 s2c 0x83, commit 5374f8155, Task 38c s2c 0x25/0x02, commit
     // fcbd5d0e5; Phase 5 Task 7 added TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET, commit 4592c4c78, and Task 3
     // TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE and _SUCCESS, s2c 0x40/0x00 and 0x40/0x01, commit
-    // 206edcf91); a value that varies by build is `per_build` and lives in the build layer
-    // (validated below).
+    // 206edcf91; Phase 6 Task 10 added TCP_FRAME_TYPE_CLAN_MEMBERSHIP_SET, s2c 0x27/0x17, commit 2f979327d,
+    // Task 8 TCP_FRAME_TYPE_PARTY_SEEKING_SET, s2c 0x27/0x30, commit a7a6b3ef7, Task 14
+    // TCP_FRAME_TYPE_ACTOR_MERCHANT_STATE_UPDATE, s2c 0x84/0x06, commit 582f698af, and Task 7
+    // TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL, s2c 0x08/0x04, commit f7222567f, and
+    // TCP_FRAME_TYPE_PARTY_TARGET_SET, s2c 0x27/0x31, commit 56349f543); a value that varies by build is
+    // `per_build` and lives in the build layer (validated below).
     let constants_file = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/udp/constants.toml"),
     )
@@ -187,7 +195,7 @@ fn full_counts() {
         !constants_file.contains("[[constant]]"),
         "build values are no constants (R-PROTO-11)"
     );
-    assert_eq!(c.constants.len(), 44 + 49);
+    assert_eq!(c.constants.len(), 44 + 54);
     let errors: Vec<_> = validate(&c)
         .into_iter()
         .filter(|f| f.severity() == Severity::Error)
@@ -196,7 +204,7 @@ fn full_counts() {
 }
 
 /// The files of `catalog/udp` written by hand, not by these importers (each says so in its header).
-const HAND_WRITTEN: [&str; 13] = [
+const HAND_WRITTEN: [&str; 15] = [
     // Session-level observations (Phase 0 Task 6).
     "facts.toml",
     // The UDP packet layer below the channels (Phase 1 Task 8, commit e0cc9c0).
@@ -220,6 +228,9 @@ const HAND_WRITTEN: [&str; 13] = [
     "classes/pet_c.toml",
     // The gathering nodes (Phase 5 Task 15b): in no table of the prototype.
     "classes/native_object_base_actor_c.toml",
+    // The hired merchant (Phase 6 Task 17): in no capture either.
+    "classes/merchant_proxy_c.toml",
+    "rpcs/merchant_proxy_c.toml",
 ];
 
 fn files_below(dir: &Path) -> BTreeMap<String, String> {

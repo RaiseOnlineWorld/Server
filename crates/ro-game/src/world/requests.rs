@@ -10,6 +10,7 @@ use ro_db::CharacterRepo;
 use ro_util::AccountId;
 use ro_util::credential::SessionKey;
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Instant;
 
 impl<C: CharacterRepo + 'static> World<C> {
@@ -24,9 +25,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 let result = self.close_channel(key, now);
                 let _ = reply.send(result);
             }
-            Request::OpenSession { account, reply } => {
-                let _ = reply.send(self.open_session(account, now));
-            }
+            Request::OpenSession { account, reply } => self.ask_session(account, reply),
             Request::Session { key, reply } => {
                 let account = self.sessions.account(&key, now).cloned().ok_or(
                     WorldError::CredentialRejected {
@@ -107,6 +106,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 if other_nation {
                     self.party_nation_changed(changed.character, now);
                 }
+                self.announce_again(changed.character);
             }
             Request::Party { by, command, reply } => {
                 self.party_command(by, command, reply, now);
@@ -121,6 +121,14 @@ impl<C: CharacterRepo + 'static> World<C> {
                     .find(|(_, p)| p.character == character)
                     .and_then(|(&account, p)| self.chat_view(account, p.admission));
                 let _ = reply.send(Ok(found));
+            }
+            Request::PunishmentsChanged { account, reply } => {
+                self.punishments_changed(account, reply);
+            }
+            Request::PunishmentsOf { character, reply } => {
+                let facts = self.player_facts.values();
+                let mut found = facts.filter(|facts| facts.character == character);
+                let _ = reply.send(Ok(found.next().map(|facts| Arc::clone(&facts.punishments))));
             }
             Request::PlayingByName { name, reply } => {
                 let found = self
@@ -168,6 +176,12 @@ impl<C: CharacterRepo + 'static> World<C> {
                     });
                 }
             }
+            Request::Social {
+                to,
+                admission,
+                input,
+            } => self.pass_social(to, admission, input),
+            Request::ClanRoster { members } => self.set_clan_roster(members),
             Request::InstanceOf { character, reply } => {
                 let handle = self
                     .in_game

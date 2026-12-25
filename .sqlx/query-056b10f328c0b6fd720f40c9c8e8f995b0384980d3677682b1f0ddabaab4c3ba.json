@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"allies!\" FROM game.clan\n           WHERE alliance_parent_clan_id = $1\n              OR (clan_id = $1 AND alliance_parent_clan_id IS NOT NULL)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "allies!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "056b10f328c0b6fd720f40c9c8e8f995b0384980d3677682b1f0ddabaab4c3ba"
+}

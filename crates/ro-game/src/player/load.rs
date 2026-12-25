@@ -253,6 +253,7 @@ impl Player {
             bank_money: entry.bank_money,
             seal_password: entry.seal_password,
             premiums: entry.premiums,
+            punishments: std::sync::Arc::default(),
             skill_bar: skill_bar_from_rows(row.id, &entry.shortcuts),
             auto_loot: crate::options::KeptAutoLoot::of_stored(row.id, entry.auto_loot.as_ref()),
             quests: crate::quest::log::QuestLog::from_stored(
@@ -273,9 +274,13 @@ impl Player {
             rune_flags_changed: std::collections::BTreeSet::new(),
             consumed: crate::item::ConsumeLedger::default(),
             premiums_in_doubt: false,
-            battle_points_in_doubt: false,
+            points: super::points::PointLedger::stored(row.loyalty, row.loyalty_monthly),
             trading: false,
             party: None,
+            clan: None,
+            clan_bonuses: super::stats::ClanBonuses::default(),
+            stall_preview: Vec::new(),
+            seeking: crate::social::finder::SeekState::None,
             guessed,
         })
     }
@@ -438,8 +443,7 @@ impl Player {
             // The bar as the player has it now (loaded, or replaced by RPC 304): every save writes
             // it (Phase 2 Task 11, G-P1-34).
             shortcuts: Some(super::shortcuts::shortcut_rows(&self.skill_bar)),
-            // The progression as the player has it now (Phase 3 Task 27; the loyalty of a PvP
-            // kill, G-P3-94).
+            // The progression as the player has it now (Phase 3 Task 27).
             progress: Some(CharacterProgress {
                 strength: self.stats.strength,
                 stamina: self.stats.stamina,
@@ -450,9 +454,6 @@ impl Player {
                 skill_points: self.skill_points,
                 awake_level: self.awake_level,
                 class: i32::from(u8::from(self.class)),
-                loyalty: (!self.battle_points_in_doubt && !self.battle_point_write_pending())
-                    .then_some(self.loyalty),
-                loyalty_monthly: self.loyalty_monthly,
             }),
             saved_skills: None,
             professions: self.professions.to_save(),
@@ -461,6 +462,8 @@ impl Player {
             // `ConsumeLedger::take_all`): a snapshot built for reading carries none.
             item_rune_flags: self.changed_rune_flags(),
             item_decrements: Vec::new(),
+            // The same for the points earned ([`Self::take_points`]).
+            points: None,
             // A web shop delivery that writes premiums and waits for its commit: memory holds the
             // premiums before it, so a save queued now would write them over the delivery's
             // (review M-10); the mirror after the commit marks them changed for the next save. The same
@@ -496,25 +499,6 @@ impl Player {
     /// Memory holds the premiums the database wrote: saves write them again.
     pub(crate) fn trust_premiums(&mut self) {
         self.premiums_in_doubt = false;
-    }
-
-    /// Whether a purchase of battle points waits for its commit (Phase 4 Task 34).
-    pub fn battle_point_write_pending(&self) -> bool {
-        self.pending_txns()
-            .iter()
-            .any(|pending| crate::character_service::writes_battle_points(&pending.txn))
-    }
-
-    /// The database holds the points of a purchase, or may hold them (apply phase): until memory
-    /// followed ([`Self::trust_battle_points`]) no save writes them, the final one of a disconnect
-    /// included. What a kill moved while the purchase waited is lost with such a disconnect.
-    pub(crate) fn doubt_battle_points(&mut self) {
-        self.battle_points_in_doubt = true;
-    }
-
-    /// Memory holds the purchased points: saves write them again.
-    pub(crate) fn trust_battle_points(&mut self) {
-        self.battle_points_in_doubt = false;
     }
 
     /// The names of the values of this player that are `guessed` (R-PROTO-10): the always-guessed

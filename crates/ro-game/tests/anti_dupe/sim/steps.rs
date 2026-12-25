@@ -11,6 +11,8 @@ impl AntiDupeSim {
     pub fn step(&mut self) {
         self.step_no += 1;
         self.persist();
+        // The market hears the writer and sends what follows before the channels tick.
+        self.run_market();
         for c in &mut self.channels {
             c.instance.tick(self.clock.now());
         }
@@ -46,23 +48,24 @@ impl AntiDupeSim {
         self.stub.paused = false;
         for _ in 0..2000 {
             self.step();
-            let busy =
-                self.stub.jobs.iter().any(|j| {
+            let busy = self.market_is_busy()
+                || self.stub.jobs.iter().any(|j| {
                     !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
-                }) || self.stub.saves.iter().any(|j| !j.finished)
-                    || self.stub.quest_jobs.iter().any(|j| {
-                        !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
-                    })
-                    || self
-                        .chars
-                        .iter()
-                        .any(|c| matches!(c.at, At::Transit { .. }))
-                    || (0..self.chars.len())
-                        .any(|w| self.player(w).is_some_and(Player::has_pending_txn))
-                    || self
-                        .channels
-                        .iter()
-                        .any(|c| c.instance.players().any(|(_, p)| p.is_leaving()));
+                })
+                || self.stub.saves.iter().any(|j| !j.finished)
+                || self.stub.quest_jobs.iter().any(|j| {
+                    !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
+                })
+                || self
+                    .chars
+                    .iter()
+                    .any(|c| matches!(c.at, At::Transit { .. }))
+                || (0..self.chars.len())
+                    .any(|w| self.player(w).is_some_and(Player::has_pending_txn))
+                || self
+                    .channels
+                    .iter()
+                    .any(|c| c.instance.players().any(|(_, p)| p.is_leaving()));
             if !busy {
                 self.check_quiet();
                 return;
@@ -139,6 +142,7 @@ impl AntiDupeSim {
                             order,
                             partner: None,
                             trade: None,
+                            social: None,
                         });
                     }
                     PersistJob::Trade(job) => self.take_trade(*job),
@@ -153,6 +157,7 @@ impl AntiDupeSim {
                         queue_save(&mut self.stub, &self.chars, snapshot, Some(done));
                     }
                     PersistJob::Barrier { .. } => panic!("the sim never loses an instance"),
+                    PersistJob::Social(job) => self.take_social(job),
                 }
             }
         }
@@ -372,6 +377,7 @@ impl AntiDupeSim {
             c.leaving_to = None;
             c.left_with = None;
         }
+        self.restart_market();
         self.clock.advance(world::FIRST_DELAY);
         for c in &mut self.channels {
             c.instance.tick(self.clock.now());

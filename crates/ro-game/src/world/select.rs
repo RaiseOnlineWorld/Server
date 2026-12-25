@@ -8,7 +8,9 @@ use super::routing::Selection;
 use super::session::SessionAccount;
 use super::{DRAW_ATTEMPTS, Loaded, World, WorldError};
 use crate::instance::{InstanceId, InstanceInput, LeaveReason};
+use crate::moderation::punishment::{Forbidden, Punishments};
 use rand::CryptoRng;
+use ro_db::moderation::PunishmentRow;
 use ro_db::{CharacterRepo, CharacterRow, DbError};
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId, ZoneId};
@@ -35,6 +37,46 @@ impl<C: CharacterRepo + 'static> World<C> {
             "the RNG repeated live credential values"
         );
         Err(WorldError::CredentialCollision { kind })
+    }
+
+    /// `/login`: reads what the account is punished with, outside World's loop, then opens its session
+    /// ([`Loaded::Session`]).
+    pub(super) fn ask_session(
+        &self,
+        account: SessionAccount,
+        reply: oneshot::Sender<Result<SessionKey, WorldError>>,
+    ) {
+        let repo = Arc::clone(&self.characters);
+        let loads = self.loads_tx.clone();
+        tokio::spawn(async move {
+            let punishments = repo.punishments(account.id, None).await;
+            // World is gone only at shutdown; the reply is dropped with the message.
+            let _ = loads
+                .send(Loaded::Session {
+                    account,
+                    punishments,
+                    reply,
+                })
+                .await;
+        });
+    }
+
+    /// The session of `account` that the login API asked for; none for a banned account.
+    fn finish_session(
+        &mut self,
+        account: SessionAccount,
+        punishments: Result<Vec<PunishmentRow>, DbError>,
+        now: Instant,
+    ) -> Result<SessionKey, WorldError> {
+        let punishments = Punishments::from_rows(&punishments?);
+        if punishments.forbids(Forbidden::Login, self.wall_time()) {
+            tracing::info!(
+                account_id = account.id.0,
+                "session refused: the account is banned"
+            );
+            return Err(WorldError::Punished);
+        }
+        self.open_session(account, now)
     }
 
     pub(super) fn open_session(
@@ -76,11 +118,13 @@ impl<C: CharacterRepo + 'static> World<C> {
         let loads = self.loads_tx.clone();
         tokio::spawn(async move {
             let row = repo.load(character).await;
+            let punishments = repo.punishments(account, Some(character)).await;
             let loaded = Loaded::Select {
                 account,
                 key,
                 character,
                 row: Box::new(row),
+                punishments,
                 reply,
             };
             // World is gone only at shutdown; the reply is dropped with the message.
@@ -120,14 +164,23 @@ impl<C: CharacterRepo + 'static> World<C> {
     pub(super) fn on_loaded(&mut self, loaded: Loaded) {
         let now = self.maintain();
         match loaded {
+            Loaded::Session {
+                account,
+                punishments,
+                reply,
+            } => {
+                let result = self.finish_session(account, punishments, now);
+                let _ = reply.send(result);
+            }
             Loaded::Select {
                 account,
                 key,
                 character,
                 row,
+                punishments,
                 reply,
             } => {
-                let result = self.finish_select(account, &key, character, *row, now);
+                let result = self.finish_select(account, &key, character, (*row, punishments), now);
                 let _ = reply.send(result);
             }
             Loaded::Join {
@@ -142,6 +195,12 @@ impl<C: CharacterRepo + 'static> World<C> {
                     self.finish_join(account, admission, *entry, now);
                 }
             }
+            Loaded::Punishments {
+                account,
+                reading,
+                rows,
+                reply,
+            } => self.finish_punishments(account, reading, rows, reply),
             Loaded::Identity {
                 change,
                 result,
@@ -155,7 +214,10 @@ impl<C: CharacterRepo + 'static> World<C> {
         account: AccountId,
         key: &SessionKey,
         character: CharacterId,
-        row: Result<Option<CharacterRow>, DbError>,
+        (row, punishments): (
+            Result<Option<CharacterRow>, DbError>,
+            Result<Vec<PunishmentRow>, DbError>,
+        ),
         now: Instant,
     ) -> Result<Selection, WorldError> {
         // The session may have ended while the row was loading.
@@ -170,6 +232,16 @@ impl<C: CharacterRepo + 'static> World<C> {
         let row = row?
             .filter(|r| r.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
+        let punishments = Punishments::from_rows(&punishments?);
+        if punishments.forbids(Forbidden::Login, self.wall_time()) {
+            tracing::info!(
+                account_id = account.0,
+                character_id = character.0,
+                "select refused: punished"
+            );
+            self.end_banned_session(account, &punishments);
+            return Err(WorldError::Punished);
+        }
         // From here on this selection replaces the session's previous ticket and its seat, also
         // when it is refused below; a zone transfer's unused TeleportHash goes with it.
         self.tickets.remove(key);
@@ -178,11 +250,16 @@ impl<C: CharacterRepo + 'static> World<C> {
         if !self.registry.hosts(zone) {
             return Err(WorldError::ZoneNotServed { zone });
         }
-        // K127 (K121 U-4): the channel the character was last on, if it is open and has a seat
+        // K298 (3): beside a party member, then a clan member; then K127 (K121 U-4): the channel the
+        // character was last on; each only when it is open and has a seat, then fill-first
         let stored = row.channel.and_then(ChannelNo::new);
+        let wanted = self
+            .companion_channels(character, zone)
+            .into_iter()
+            .chain(stored);
         let (instance, zone_endpoint, channel) = self
             .registry
-            .pick(zone, stored, |id| self.taken_for(account, id, now))
+            .pick(zone, wanted, |id| self.taken_for(account, id, now))
             .map(|r| (r.handle.id, r.endpoint, r.key().channel))
             .ok_or(WorldError::ChannelsFull { zone })?;
         self.drop_old_player(account);

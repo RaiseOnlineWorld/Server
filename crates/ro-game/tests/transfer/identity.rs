@@ -319,6 +319,7 @@ async fn world_follows_a_new_name_and_nation() {
         .unwrap()
         .hand_over();
     assert_ne!(nation_in_world(&f, account.id).await, 2, "vacuum guard");
+    let mut presence = f.world.subscribe_presence();
     f.world
         .player_changed(ro_game::world::PlayerChanged {
             character,
@@ -333,4 +334,12 @@ async fn world_follows_a_new_name_and_nation() {
             .iter()
             .any(|p| p.character == character && p.name == "Newname")
     );
+    // The chat hears that there is something new to ask for (Phase 6 Task 5).
+    let again = presence.try_recv().expect("the player is announced again");
+    assert_eq!(again.character, character);
+    assert!(matches!(
+        again.presence,
+        ro_game::world::Presence::Online { peer: None, .. }
+    ));
+    assert!(presence.try_recv().is_err(), "once");
 }

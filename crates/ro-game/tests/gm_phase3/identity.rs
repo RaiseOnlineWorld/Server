@@ -353,6 +353,32 @@ async fn identity_changes_keep_class_start_and_are_persisted() {
             ))
             .await
             .unwrap();
+    // Not while the character leads a clan, and the GM is told so (K306 (4)); a member leaves its clan with
+    // the change (`ro-db` `clan_repo`, `social::owner`).
+    let viewer = g.h.viewer;
+    let clan = ro_game::social::ClanTag {
+        id: ro_util::ClanId(1),
+        name: "Wolves".to_owned(),
+        authority: ro_db::clan::ClanAuthority::Leader,
+        grade: 1,
+        cape: None,
+        alliance: None,
+        bonuses: Vec::new(),
+    };
+    g.h.instance.player_mut(viewer).unwrap().clan = Some(std::sync::Arc::new(clan));
+    let refused = g
+        .execute(GmCommand::SetNation {
+            character: g.h.character,
+            nation: Nation::Elmorad,
+        })
+        .await;
+    let leads = GmError::Refused(GmRefusal::LeadsAClan(g.h.character.0));
+    assert!(
+        leads.to_string().contains("must hand over the leadership"),
+        "{leads}"
+    );
+    assert_eq!(refused, Err(leads));
+    g.h.instance.player_mut(viewer).unwrap().clan = None;
     g.panel(&[call(
         &social::ServerGmChangeNationParams {
             str_player_name: name(&me),

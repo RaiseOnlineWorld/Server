@@ -1,7 +1,7 @@
 //! The progression in the character save (plan Phase 3 Task 27; G-P3-94): a snapshot carries the
 //! level and the experience, and with its progression the base stats, the free stat and skill
-//! points, the awake level and the loyalty; a load returns what was saved, and a snapshot without a
-//! progression leaves those columns. Rollback-mode database (`TestDb::tx`), so the rows the test
+//! points; a load returns what was saved, and a snapshot without a progression leaves those columns. The
+//! battle points are saved as differences (Phase 6 Task 12). Rollback-mode database (`TestDb::tx`), so the rows the test
 //! seeds are never committed. `RO_TEST_DB_URL` is mandatory (db category, never skipped).
 #![allow(
     clippy::unwrap_used,
@@ -14,8 +14,8 @@ use glam::Vec3;
 use ro_db::test_support::TestDb;
 use ro_db::{
     AccountRepo, Appearance, CharacterProgress, CharacterRepo, CharacterRow, CharacterSnapshot,
-    MORPH_ARRAY_LEN, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, StartGrant,
-    StartShortcut,
+    MORPH_ARRAY_LEN, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PointDelta,
+    PointPeriod, StartGrant, StartShortcut,
 };
 
 /// Test content rows (not the real tables): a class, its start row, a level, a zone, three magic ids.
@@ -165,6 +165,7 @@ fn snapshot(
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     }
 }
@@ -184,8 +185,6 @@ fn progress_of(row: &CharacterRow) -> CharacterProgress {
         skill_points: row.skill_points,
         awake_level: row.awake_level,
         class: row.class,
-        loyalty: Some(row.loyalty),
-        loyalty_monthly: row.loyalty_monthly,
     }
 }
 
@@ -212,8 +211,6 @@ async fn level_experience_and_points_survive_save_and_load() {
         skill_points,
         awake_level: 0,
         class: row.class,
-        loyalty: Some(1250),
-        loyalty_monthly: 75,
     };
     repo.save_snapshot(&snapshot(&row, 1234, Some(progress)))
         .await
@@ -249,4 +246,109 @@ async fn a_refused_progression_rolls_the_whole_save_back() {
         (stored.level, stored.experience, stored.stat_points),
         (1, 0, 0)
     );
+}
+
+fn day(month: i8, day: i8) -> PointPeriod {
+    let day = jiff::civil::date(2026, month, day);
+    PointPeriod::new(
+        day,
+        day.first_of_month(),
+        jiff::civil::date(2026, month + 1, 1),
+    )
+    .unwrap()
+}
+
+/// `two_saves_add_up`, `a_pvp_loss_stops_at_zero`, `stats_are_saved_without_the_points`: a save adds what
+/// was earned to what is stored, whatever wrote it, and an old value never comes back.
+#[tokio::test]
+async fn points_are_saved_as_differences() {
+    let (db, repo, row) = character().await;
+    let earned = |battle_points, battle_points_monthly| CharacterSnapshot {
+        points: Some(PointDelta {
+            battle_points,
+            battle_points_monthly,
+            ..PointDelta::none(day(11, 5))
+        }),
+        ..snapshot(&row, 0, Some(progress_of(&row)))
+    };
+    let points = || async {
+        let row = stored(&repo, &row).await;
+        (row.loyalty, row.loyalty_monthly, row.action_points)
+    };
+    let before = points().await;
+    repo.save_snapshot(&earned(50, 20)).await.unwrap();
+    // Another writer, a refund for example, between two saves.
+    sqlx::query("UPDATE game.character SET loyalty = loyalty + 1000 WHERE character_id = $1")
+        .bind(row.id.0)
+        .execute(db.pool())
+        .await
+        .unwrap();
+    repo.save_snapshot(&earned(5, 0)).await.unwrap();
+    assert_eq!(
+        points().await,
+        (before.0 + 1_055, before.1 + 20, before.2),
+        "nothing is overwritten"
+    );
+    repo.save_snapshot(&snapshot(&row, 0, Some(progress_of(&row))))
+        .await
+        .unwrap();
+    assert_eq!(points().await.0, before.0 + 1_055, "a save without points");
+    repo.save_snapshot(&earned(-100_000, -100_000))
+        .await
+        .unwrap();
+    assert_eq!(points().await, (0, 0, before.2));
+}
+
+/// Action points belong to a month; a delta without any does not touch them unless it brings the month
+/// (`a_late_save_does_not_bring_back_last_months_points`).
+#[tokio::test]
+async fn saved_action_points_belong_to_their_month() {
+    let (_db, repo, row) = character().await;
+    let earned = |action_points, period| CharacterSnapshot {
+        points: Some(PointDelta {
+            action_points,
+            battle_points: 1,
+            ..PointDelta::none(period)
+        }),
+        ..snapshot(&row, 0, None)
+    };
+    let points = || async { stored(&repo, &row).await.action_points };
+    let before = points().await;
+    repo.save_snapshot(&earned(8, day(10, 5))).await.unwrap();
+    assert_eq!(points().await, before + 8);
+    repo.save_snapshot(&earned(0, day(11, 1))).await.unwrap();
+    assert_eq!(points().await, before + 8, "no action points, no reset");
+    repo.save_snapshot(&earned(3, day(11, 1))).await.unwrap();
+    assert_eq!(points().await, 3, "last month's are gone");
+    repo.save_snapshot(&earned(50, day(10, 31))).await.unwrap();
+    assert_eq!(points().await, 3, "a late save brings none back");
+    let began = CharacterSnapshot {
+        points: Some(PointDelta {
+            brings_month: true,
+            ..PointDelta::none(day(11, 20))
+        }),
+        ..snapshot(&row, 0, None)
+    };
+    repo.save_snapshot(&began).await.unwrap();
+    let kept = stored(&repo, &row).await;
+    let of_day = (kept.action_points, kept.action_points_reset_day);
+    assert_eq!(
+        of_day,
+        (3, Some(jiff::civil::date(2026, 11, 20))),
+        "the same month"
+    );
+    let next = CharacterSnapshot {
+        points: Some(PointDelta {
+            brings_month: true,
+            ..PointDelta::none(december_first())
+        }),
+        ..snapshot(&row, 0, None)
+    };
+    repo.save_snapshot(&next).await.unwrap();
+    assert_eq!(points().await, 0, "the month ended without a kill");
+}
+
+fn december_first() -> ro_db::PointPeriod {
+    let starts = jiff::civil::date(2026, 12, 1);
+    ro_db::PointPeriod::new(starts, starts, jiff::civil::date(2027, 1, 1)).unwrap()
 }

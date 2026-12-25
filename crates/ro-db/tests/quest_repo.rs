@@ -225,8 +225,6 @@ fn save(
             skill_points: row.skill_points,
             awake_level,
             class: row.class,
-            loyalty: Some(70),
-            loyalty_monthly: 7,
         }),
         item_durations: Vec::new(),
         item_decrements: Vec::new(),
@@ -234,6 +232,7 @@ fn save(
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests,
     }
 }
@@ -574,8 +573,9 @@ async fn a_reset_is_whole_or_nothing_and_waits_for_what_is_owed() {
     assert_eq!(b.job(all).await, None, "it may run twice");
 }
 
-/// What of the owed values is left after a save under the awake level `awake` for completion `count`.
-async fn owed_after(awake: Option<i32>, count: i32, login: &str) -> (OwedPoints, usize, i64) {
+/// What of the owed values is left after two saves under the awake level `awake` for completion `count`,
+/// the owed marks written, and the character's experience and battle points then.
+async fn owed_after(awake: Option<i32>, count: i32, login: &str) -> (OwedPoints, usize, i64, i64) {
     let b = Both::new(login).await;
     let owing = QuestRow {
         owed: OwedPoints {
@@ -592,6 +592,7 @@ async fn owed_after(awake: Option<i32>, count: i32, login: &str) -> (OwedPoints,
             count,
         }],
     };
+    let again = quests.clone();
     let pg = save(&b.pg_row, 900, awake, quests.clone());
     let mem = save(&b.mem_row, 900, awake, quests);
     let pg = b.pg.save_snapshot(&pg).await.unwrap();
@@ -606,8 +607,22 @@ async fn owed_after(awake: Option<i32>, count: i32, login: &str) -> (OwedPoints,
         assert_eq!(*experience, left.experience == 0);
         assert_eq!(*battle_points, left.battle_points == 0);
     }
-    let entry = b.pg.load_entry(b.pg_row.id).await.unwrap().unwrap();
-    (left, pg.owed.len(), entry.row.experience)
+    // The retry of a save whose answer was lost: nothing is paid a second time.
+    let again = save(&b.pg_row, 900, awake, again.clone());
+    b.pg.save_snapshot(&again).await.unwrap();
+    b.mem
+        .save_snapshot(&CharacterSnapshot {
+            id: b.mem_row.id,
+            ..again
+        })
+        .await
+        .unwrap();
+    let entry = b.pg.load_entry(b.pg_row.id).await.unwrap().unwrap().row;
+    let mem = b.mem.load(b.mem_row.id).await.unwrap().unwrap();
+    let paid = entry.loyalty - b.pg_row.loyalty;
+    assert_eq!(paid, entry.loyalty_monthly - b.pg_row.loyalty_monthly);
+    assert_eq!(paid, mem.loyalty - b.mem_row.loyalty);
+    (left, pg.owed.len(), entry.experience, paid)
 }
 
 #[tokio::test]
@@ -618,19 +633,22 @@ async fn a_save_clears_exactly_the_owed_values_it_wrote() {
     };
     assert_eq!(
         owed_after(Some(0), 2, "OwedAll").await,
-        (points(0, 0), 1, 900)
+        (points(0, 0), 1, 900, 7)
     );
-    // Built before an awakening: the experience is not written, so it stays owed.
+    // Built before an awakening: the experience is not written, so it stays owed. The battle points are
+    // paid out of the row by any save that names it.
     assert_eq!(
         owed_after(Some(1), 2, "OwedAwa").await,
-        (points(500, 0), 1, 0)
+        (points(500, 0), 1, 0, 7)
     );
-    // Without progression no loyalty is written.
-    assert_eq!(owed_after(None, 2, "OwedNop").await, (points(0, 7), 1, 900));
+    assert_eq!(
+        owed_after(None, 2, "OwedNop").await,
+        (points(0, 0), 1, 900, 7)
+    );
     // The mark of an older completion clears nothing of the newer one.
     assert_eq!(
         owed_after(Some(0), 1, "OwedCnt").await,
-        (points(500, 7), 0, 900)
+        (points(500, 7), 0, 900, 0)
     );
 }
 

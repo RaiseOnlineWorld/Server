@@ -3,15 +3,22 @@
 
 pub mod admin_commands;
 pub mod boot;
+pub mod chat_directory;
+pub mod clan_yard;
+pub mod clans;
+pub mod companions;
 pub mod config;
 pub mod dev_commands;
 pub mod env;
 pub mod game_server_admin;
 pub mod logging;
+pub mod marketplace;
+pub mod moderation;
 pub mod monitor;
 pub mod network;
 pub mod quest_scripts;
 pub mod shutdown;
+pub mod social_services;
 pub mod tasks;
 #[cfg(test)]
 mod test_lines;

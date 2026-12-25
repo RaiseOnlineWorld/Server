@@ -53,6 +53,13 @@ pub enum Effect {
     ChannelList(ChannelListUpdate),
     /// A party input of World or a client's party request (Phase 5 Task 7, [`crate::party`]).
     Party(crate::party::PartyEffect),
+    /// A client's request about its clan (Phase 6 Task 10, [`crate::social::clan`]).
+    Clan {
+        /// The player.
+        player: PlayerId,
+        /// Its request.
+        request: Box<crate::social::clan::wire::ClanRequest>,
+    },
     /// A quest is taken or given up (Phase 5 Task 9a, [`crate::quest`]).
     Quest {
         /// Whose quest.

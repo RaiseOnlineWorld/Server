@@ -26,6 +26,9 @@ impl UdpSession {
                 PartyCall::Insert(p) => self.write_state_call(p.as_ref(), zone)?,
                 PartyCall::Remove(p) => self.write_state_call(&p, zone)?,
                 PartyCall::Level(p) => self.write_state_call(&p, zone)?,
+                PartyCall::DepotAll(p) => self.write_state_call(&p, zone)?,
+                PartyCall::Depot(p) => self.write_state_call(&p, zone)?,
+                PartyCall::Meter(p) => self.write_state_call(p.as_ref(), zone)?,
             }
         }
         Ok(())

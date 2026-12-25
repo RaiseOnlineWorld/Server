@@ -102,6 +102,11 @@ pub enum InboundTcp<'m> {
     /// c2s 0x27/0x01, 0x03 to 0x05 and 0x07 to 0x09: a party request (Phase 5 Task 7,
     /// [`crate::party`]).
     Party(crate::party::PartyRequest),
+    /// c2s 0x27/0x16, 0x18 to 0x26: a clan request (Phase 6 Task 10,
+    /// [`crate::social::clan::wire::ClanRequest::of_tcp`]).
+    /// c2s 0x27/0x31: the party's target, the low 32 bits of the selected pawn's IRep (Phase 6 Task 7).
+    PartyTarget(i32),
+    Clan(&'m ro_protocol::TcpMessage),
     /// c2s 0x40: a rune stone is used on an item (Phase 5 Task 3, [`crate::item::rune`]).
     RuneSocket(&'m RuneSocketRequest),
 }
@@ -132,12 +137,23 @@ pub enum InboundRpc {
     Helper(crate::helper::HelperRpc),
     /// A trade request (Phase 4 Task 10, [`crate::trade`]).
     Trade(crate::trade::TradeRpc),
+    /// A stall request (Phase 6 Task 16a, [`crate::stall`]).
+    Stall(crate::stall::StallRpc),
     /// A settings request (Phase 4 Task 35, [`crate::options`]).
     Options(crate::options::OptionRpc),
     /// An appearance request (Phase 4 Task 31, [`crate::appearance`]).
     Appearance(crate::appearance::AppearanceRpc),
+    /// A request about the party board or the away mark (Phase 6 Tasks 8 and 14,
+    /// [`crate::social::companions`]).
+    Companion(crate::social::companions::CompanionRpc),
     /// A quest request (Phase 5 Task 9a, [`crate::quest`]).
     Quest(crate::quest::QuestRpc),
+    /// A clan request (Phase 6 Task 10, [`crate::social::clan`]).
+    Clan(crate::social::clan::wire::ClanRequest),
+    /// A request of the damage meter window (Phase 6 Task 9, [`crate::party::meter`]).
+    Meter(crate::party::meter::MeterRequest),
+    /// `autoParty`: the group search (Phase 6 Task 7).
+    AutoParty,
 }
 
 /// Dispatches one zone TCP request of the player `id` to its handler (compute phase, read-only).
@@ -278,6 +294,19 @@ pub(crate) fn dispatch_tcp(
                 request,
             }));
         }
+        InboundTcp::PartyTarget(target_id) => {
+            out.push(Effect::Party(crate::party::PartyEffect::Target {
+                player: id,
+                target_id,
+            }));
+        }
+        InboundTcp::Clan(message) => {
+            let request = crate::social::clan::wire::ClanRequest::of_tcp(message);
+            out.extend(request.map(|request| Effect::Clan {
+                player: id,
+                request: Box::new(request),
+            }));
+        }
         InboundTcp::RuneSocket(request) => {
             out.push(Effect::RuneRequest {
                 player: id,
@@ -382,10 +411,15 @@ impl Instance {
                 InboundRpc::Revive(request) => self.on_revive_rpc(id, request, now),
                 InboundRpc::Loot(request) => self.on_loot_rpc(id, request),
                 InboundRpc::Trade(request) => self.on_trade_rpc(id, request),
+                InboundRpc::Stall(request) => self.on_stall_rpc(id, request),
                 InboundRpc::Options(request) => self.on_option_rpc(id, request),
                 InboundRpc::Appearance(request) => self.on_appearance_rpc(id, &request),
                 InboundRpc::Helper(request) => self.on_helper_rpc(id, request),
+                InboundRpc::Companion(request) => self.on_companion_rpc(id, request),
                 InboundRpc::Quest(request) => self.on_quest_rpc(id, request),
+                InboundRpc::Clan(request) => self.on_clan_request(id, request),
+                InboundRpc::Meter(request) => self.on_meter_request(id, request),
+                InboundRpc::AutoParty => self.on_auto_party(id),
                 InboundRpc::SwitchPremium(index) => {
                     self.apply_effect(Effect::SwitchPremium { player: id, index });
                 }

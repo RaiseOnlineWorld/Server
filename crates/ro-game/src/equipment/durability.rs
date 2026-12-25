@@ -218,8 +218,8 @@ pub fn restore(inventory: &Inventory, items: &ItemTable, how: Restore) -> Vec<Du
 }
 
 /// The repair price of an item whose content row has `buy_price` and the maximum duration `maximum`,
-/// at duration `current` (`fpl` §6.4, `GetNeedRepairGold` `0x14552F640`, before the premium's discount,
-/// which the repair takes off; the clan term is Phase 6): 0 when nothing is missing; else
+/// at duration `current` (`fpl` §6.4, `GetNeedRepairGold` `0x14552F640`, before the discount of the
+/// premium and the clan, which the repair takes off): 0 when nothing is missing; else
 /// `trunc(((powf(f32(BuyPrice), 0.75) + f32(BuyPrice − 10) × 0.0001) × f32(maximum − current)) /
 /// f32(maximum))`, in single precision, at least 0.
 pub fn repair_price(buy_price: Gold, current: i32, maximum: i32) -> Gold {

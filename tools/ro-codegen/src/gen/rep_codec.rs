@@ -83,7 +83,6 @@ fn native(ty: &RepTy) -> Option<TokenStream> {
         RepTy::ServerMovePackedBits | RepTy::MoveResponsePackedBits => "PackedBits",
         RepTy::LevelVisibilityTransactionId => "LevelVisibilityTransactionId",
         RepTy::LevelVisibilityInfo => "LevelVisibilityInfo",
-        RepTy::FTextEmpty => "EmptyText",
         RepTy::FTextSource => "SourceText",
         RepTy::SoftObjectPath => "SoftObjectPath",
         _ => return None,

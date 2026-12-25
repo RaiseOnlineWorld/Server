@@ -1,0 +1,275 @@
+[
+  {
+    "material": "Aspen Plank",
+    "item_id": 650001140,
+    "item_name": "Aspen Plank",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Aspen Timber",
+    "item_id": 650001100,
+    "item_name": "Aspen Timber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Birch Plank",
+    "item_id": 650001150,
+    "item_name": "Birch Plank",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Birch Timber",
+    "item_id": 650001110,
+    "item_name": "Birch Timber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Copper Plate",
+    "item_id": 650002070,
+    "item_name": "Copper Plate",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Copper Stick",
+    "item_id": 650002110,
+    "item_name": "Copper Stick",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Cotton Yarn",
+    "item_id": 650010010,
+    "item_name": "Cotton Yarn",
+    "status": "guessed",
+    "basis": "four items have this name (650010010, 650010030, 650010040, 650010050); this is the one the client's recipes make and use, the others are in no recipe"
+  },
+  {
+    "material": "Dreamwood Lumber",
+    "item_id": 650013011,
+    "item_name": "Dreamwood Lumber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Fabric",
+    "item_id": 650010020,
+    "item_name": "Fabric",
+    "status": "guessed",
+    "basis": "four items have this name (650010020, 650010060, 650010070, 650010080); this is the one the client's recipes make and use, the others are in no recipe"
+  },
+  {
+    "material": "Firefly Lumber",
+    "item_id": 650012020,
+    "item_name": "Firefly Lumber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Gold Plate",
+    "item_id": 650002100,
+    "item_name": "Gold Plate",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Gold Stick",
+    "item_id": 650002140,
+    "item_name": "Gold Stick",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Goldenrain Plank",
+    "item_id": 650013012,
+    "item_name": "GoldenRain Plank",
+    "status": "verified",
+    "basis": "the same name, written with other capital letters"
+  },
+  {
+    "material": "Goldenrain Timber",
+    "item_id": 650013013,
+    "item_name": "GoldenRain Timber",
+    "status": "verified",
+    "basis": "the same name, written with other capital letters"
+  },
+  {
+    "material": "Granite Block",
+    "item_id": 650012120,
+    "item_name": "Granite Block",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Holy Tree Lumber",
+    "item_id": 650012010,
+    "item_name": "Holy Tree Lumber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Iron Bar",
+    "item_id": 650012050,
+    "item_name": "Iron Bar",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Iron Plate",
+    "item_id": 650002080,
+    "item_name": "Iron Plate",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Iron Stick",
+    "item_id": 650002120,
+    "item_name": "Iron Stick",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Marble Block",
+    "item_id": 650012110,
+    "item_name": "Marble Block",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Mythril Plate",
+    "item_id": 650013019,
+    "item_name": "Mythril Plate",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Mythril Stick",
+    "item_id": 650013020,
+    "item_name": "Mythril Stick",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Oak Plank",
+    "item_id": 650001120,
+    "item_name": "Oak Plank",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Oak Timber",
+    "item_id": 650001080,
+    "item_name": "Oak Timber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Onyx Block",
+    "item_id": 650013022,
+    "item_name": "Onyx block",
+    "status": "verified",
+    "basis": "the same name, written with other capital letters"
+  },
+  {
+    "material": "Onyx Stone",
+    "item_id": 650013022,
+    "item_name": "Onyx block",
+    "status": "guessed",
+    "basis": "no item has this name. Levels 11 and 12 of the other buildings ask for 'Onyx Block'; the other candidate is 'Onyx' (650013021), which the block is made of"
+  },
+  {
+    "material": "Pine Plank",
+    "item_id": 650001130,
+    "item_name": "Pine Plank",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Pine Timber",
+    "item_id": 650001090,
+    "item_name": "Pine Timber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Soulsage",
+    "item_id": 650001070,
+    "item_name": "Soulsage",
+    "status": "guessed",
+    "basis": "an item has exactly this name; the upgrades ask for 'Soulsage Lumber' (650012030), so the page may mean that one"
+  },
+  {
+    "material": "Soulsage Lumber",
+    "item_id": 650012030,
+    "item_name": "Soulsage Lumber",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Stoneblock",
+    "item_id": 650003060,
+    "item_name": "Stoneblock",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Tanned Bear Leather",
+    "item_id": 650008210,
+    "item_name": "Tanned Leather (Bear)",
+    "status": "guessed",
+    "basis": "no item has this name; the upgrades of the same buildings ask for 'Tanned Leather (Bear)'"
+  },
+  {
+    "material": "Tanned Leather (Bear)",
+    "item_id": 650008210,
+    "item_name": "Tanned Leather (Bear)",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Tanned Leather (Boar)",
+    "item_id": 650008190,
+    "item_name": "Tanned Leather (Boar)",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Tanned Leather (Stag)",
+    "item_id": 650008180,
+    "item_name": "Tanned Leather (Stag)",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Tanned Leather (Tiger)",
+    "item_id": 650008200,
+    "item_name": "Tanned Leather (Tiger)",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Tanned Rhino Leather",
+    "item_id": 650013027,
+    "item_name": "Tanned Rhino Leather",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Titanium Plate",
+    "item_id": 650002090,
+    "item_name": "Titanium Plate",
+    "status": "verified",
+    "basis": "the only item of this name"
+  },
+  {
+    "material": "Titanium Stick",
+    "item_id": 650002130,
+    "item_name": "Titanium Stick",
+    "status": "verified",
+    "basis": "the only item of this name"
+  }
+]

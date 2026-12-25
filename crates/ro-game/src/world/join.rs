@@ -10,6 +10,7 @@ use super::{
     AdmissionId, Joining, LeaveGuard, Loaded, PlayerFacts, Stage, TcpAdmission, UdpAdmission,
     World, WorldError,
 };
+use crate::moderation::punishment::{Forbidden, Punishments};
 use ro_db::{CharacterEntry, CharacterRepo, DbError};
 use ro_util::credential::{GuidHash, SessionKey};
 use ro_util::{AccountId, CharacterId, Gold, ZoneId};
@@ -138,6 +139,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                     character: admitted.character,
                     name: admitted.row.name.clone(),
                     nation: admitted.row.nation,
+                    punishments: Arc::clone(&admitted.punishments),
                 },
             );
             if let Some(peer) = peer {
@@ -187,6 +189,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             bank_money,
             seal_password,
             premiums,
+            punishments,
             items,
             shortcuts,
             saved_skills,
@@ -201,6 +204,17 @@ impl<C: CharacterRepo + 'static> World<C> {
         } = entry?
             .filter(|e| e.row.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
+        // The last gate, also of a zone change: a ban given since the selection stands in the rows.
+        let punishments = Arc::new(Punishments::from_rows(&punishments));
+        if punishments.forbids(Forbidden::Login, self.wall_time()) {
+            tracing::info!(
+                account_id = account.0,
+                character_id = character.0,
+                "zone TCP login refused: punished"
+            );
+            self.end_banned_session(account, &punishments);
+            return Err(WorldError::Punished);
+        }
         let registered = self
             .registry
             .get(ticket.instance)
@@ -244,6 +258,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             bank_money: Gold(bank_money),
             seal_password,
             premiums,
+            punishments,
             items,
             shortcuts,
             saved_skills,

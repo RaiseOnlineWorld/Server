@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character AS c SET\n                 loyalty = c.loyalty + q.owed_battle_points,\n                 loyalty_monthly = c.loyalty_monthly + q.owed_battle_points\n             FROM game.quest_progress AS q\n             WHERE c.character_id = $1 AND q.character_id = $1 AND q.quest_id = $2 AND q.count = $3\n               AND q.owed_battle_points > 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a5a057732a7c46abb1f2142a4b4de5cca4deeda11bd3c5e30002867c374916be"
+}

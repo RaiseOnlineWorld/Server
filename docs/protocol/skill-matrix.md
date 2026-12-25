@@ -22,31 +22,31 @@ Other pages: [buffs and debuffs by type](skills/buff-types.md), [what the items 
 
 | Who uses it | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 1255 | 49 | 124 | 184 | 898 | 0 | 129 | 4 |
-| item skills | 437 | 52 | 0 | 144 | 241 | 0 | 9 | 0 |
+| class skills | 1255 | 27 | 18 | 260 | 950 | 0 | 129 | 4 |
+| item skills | 437 | 51 | 0 | 43 | 343 | 0 | 9 | 0 |
 | monster skills | 128 | 23 | 4 | 2 | 99 | 0 | 27 | 0 |
 | no user found | 71 | 71 | 0 | 0 | 0 | 0 | 6 | 0 |
-| all | 1891 | 195 | 128 | 330 | 1238 | 0 | 171 | 4 |
+| all | 1891 | 172 | 22 | 305 | 1392 | 0 | 171 | 4 |
 
 What a player can get today (in the class tree, by a skill quest, or from an item with a source):
 
 | Obtainable | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 1226 | 43 | 122 | 180 | 881 | 0 | 129 | 4 |
-| item skills | 253 | 39 | 0 | 125 | 89 | 0 | 4 | 0 |
+| class skills | 1226 | 21 | 18 | 254 | 933 | 0 | 129 | 4 |
+| item skills | 253 | 38 | 0 | 39 | 176 | 0 | 4 | 0 |
 
 By class line and nation:
 
 | Class line | Skills | none | stub | implemented | tested | verified | text differs | played |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| warrior, Lunaskar | 106 | 6 | 0 | 11 | 89 | 0 | 12 | 0 |
-| warrior, Protean | 106 | 6 | 0 | 11 | 89 | 0 | 13 | 0 |
-| rogue, Lunaskar | 118 | 5 | 3 | 9 | 101 | 0 | 16 | 2 |
-| rogue, Protean | 118 | 5 | 3 | 9 | 101 | 0 | 17 | 2 |
-| mage, Lunaskar | 207 | 38 | 2 | 29 | 138 | 0 | 9 | 0 |
-| mage, Protean | 181 | 10 | 2 | 29 | 140 | 0 | 8 | 0 |
-| priest, Lunaskar | 227 | 7 | 57 | 43 | 120 | 0 | 27 | 0 |
-| priest, Protean | 226 | 6 | 57 | 43 | 120 | 0 | 27 | 0 |
+| warrior, Lunaskar | 106 | 3 | 1 | 6 | 96 | 0 | 12 | 0 |
+| warrior, Protean | 106 | 3 | 1 | 6 | 96 | 0 | 13 | 0 |
+| rogue, Lunaskar | 118 | 3 | 2 | 8 | 105 | 0 | 16 | 2 |
+| rogue, Protean | 118 | 3 | 2 | 8 | 105 | 0 | 17 | 2 |
+| mage, Lunaskar | 207 | 32 | 2 | 26 | 147 | 0 | 9 | 0 |
+| mage, Protean | 181 | 4 | 2 | 26 | 149 | 0 | 8 | 0 |
+| priest, Lunaskar | 227 | 7 | 4 | 90 | 126 | 0 | 27 | 0 |
+| priest, Protean | 226 | 6 | 4 | 90 | 126 | 0 | 27 | 0 |
 
 ## What the checks found
 
@@ -54,11 +54,11 @@ Each skill was compared by hand with its text, its rows and the code; the page o
 
 | Who uses it | correct | correct on a branch | cannot be judged | text against data | missing | wrong | fixed since | not checked | engine: whole | to check again |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| class skills | 556 | 0 | 19 | 129 | 402 | 149 | 0 | 0 | 379 | 1255 |
-| item skills | 94 | 49 | 21 | 9 | 259 | 5 | 0 | 0 | 222 | 437 |
+| class skills | 556 | 0 | 19 | 129 | 328 | 113 | 110 | 0 | 401 | 1255 |
+| item skills | 94 | 49 | 21 | 9 | 258 | 5 | 1 | 0 | 222 | 437 |
 | monster skills | 27 | 0 | 17 | 27 | 45 | 12 | 0 | 0 | 34 | 128 |
-| no user found | 0 | 0 | 54 | 6 | 11 | 0 | 0 | 0 | 0 | 71 |
-| all | 677 | 49 | 111 | 171 | 717 | 166 | 0 | 0 | 635 | 1891 |
+| no user found | 0 | 0 | 54 | 6 | 9 | 0 | 2 | 0 | 0 | 71 |
+| all | 677 | 49 | 111 | 171 | 640 | 130 | 113 | 0 | 657 | 1891 |
 
 ## Kinds of effects
 
@@ -70,91 +70,92 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `arrow-area` | an arrow shower on an area (six skills) | 6 | 6 | 0 | 0 | RE | ro-game::magic | 3 |
 | `arrow-hit` | an arrow or a thrown weapon | 82 | 82 | 0 | 0 | RE | ro-game::magic | 3 |
 | `buff-1` | maximum HP | 70 | 70 | 0 | 0 | capture | ro-game::buffs | 3 |
-| `buff-10` | magic attack | 14 | 14 | 0 | 0 | guessed | none | 4 |
-| `buff-11` | experience gain (XP boosts) | 7 | 7 | 0 | 0 | guessed | none | 4 |
+| `buff-10` | magic attack | 14 | 14 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-11` | experience gain (XP boosts) | 7 | 7 | 0 | 0 | guessed | ro-game::premium | 4 |
 | `buff-13` | weapon damage (Basic Attack Scroll) | 1 | 1 | 0 | 0 | HDKO | none | 3 |
 | `buff-14` | armour defence (Basic Defense Scroll) | 1 | 1 | 0 | 0 | HDKO | none | 3 |
-| `buff-16` | gold gain (food) | 3 | 3 | 0 | 0 | guessed | none | 4 |
-| `buff-165` | maximum HP (`Carp`) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-172` | MP regeneration of the party | 12 | 12 | 0 | 0 | guessed | none | 4 |
+| `buff-16` | gold gain (food) | 3 | 3 | 0 | 0 | guessed | ro-game::premium | 4 |
+| `buff-165` | maximum HP (`Carp`) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-172` | MP regeneration of the party | 12 | 12 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-173` | damage taken from MP (`Resilient`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-177` | critical chance | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-18` | attack up, defence down (`Frenzy`) | 4 | 4 | 0 | 0 | guessed | none | 4 |
-| `buff-180` | immortal for some seconds | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-181` | resistances down | 11 | 0 | 11 | 0 | guessed | none | 4 |
-| `buff-182` | woodcutting experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-183` | woodcutting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-185` | quarrying experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-186` | quarrying speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-188` | mining experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-189` | mining speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-191` | archaeology experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-192` | archaeology speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-194` | fishing experience (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | none | 4 |
-| `buff-195` | fishing speed (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | none | 4 |
-| `buff-196` | fishing success (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-197` | harvesting experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-198` | harvesting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
+| `buff-18` | attack up, defence down (`Frenzy`) | 4 | 4 | 0 | 0 | guessed | ro-game::buffs, ro-game::recalc | 4 |
+| `buff-180` | immortal for some seconds | 1 | 1 | 0 | 0 | guessed | ro-game::magic_types | 4 |
+| `buff-181` | resistances down | 11 | 0 | 11 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-182` | woodcutting experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-183` | woodcutting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-185` | quarrying experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-186` | quarrying speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-188` | mining experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-189` | mining speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-191` | archaeology experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-192` | archaeology speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-194` | fishing experience (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-195` | fishing speed (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-196` | fishing success (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-197` | harvesting experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-198` | harvesting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
 | `buff-2` | physical defence | 82 | 82 | 0 | 0 | capture | ro-game::buffs | 3 |
-| `buff-20` | blind (`Blinding`, `Smoke Bomb`) | 9 | 9 | 0 | 0 | guessed | none | 4 |
-| `buff-200` | skinning experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-201` | skinning speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-203` | herbalism experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-204` | herbalism speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 5 |
-| `buff-206` | gathering speed (food, scrolls, potions) | 7 | 7 | 0 | 0 | guessed | none | 5 |
-| `buff-209` | crafting experience (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | none | 4 |
+| `buff-20` | blind (`Blinding`, `Smoke Bomb`) | 9 | 9 | 0 | 0 | guessed | ro-game::magic | 4 |
+| `buff-200` | skinning experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-201` | skinning speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-203` | herbalism experience (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-204` | herbalism speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-206` | gathering speed (food, scrolls, potions) | 7 | 7 | 0 | 0 | guessed | ro-game::buffs | 5 |
+| `buff-209` | crafting experience (food, scrolls, potions) | 3 | 3 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-210` | `Meditate`: absorbs all damage, no skills, no walking | 2 | 2 | 0 | 0 | RE | ro-game::magic_types | 4 |
-| `buff-213` | experience from monsters (food) | 4 | 4 | 0 | 0 | guessed | none | 4 |
-| `buff-214` | maximum MP (`Skipjack`) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-215` | shuffles the skill bar (`Confuse`) | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `buff-217` | less healing and energy gain (`Missing Recovery`) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-218` | no teleport (`TP Block`) | 3 | 3 | 0 | 0 | guessed | none | 4 |
-| `buff-219` | a barrier against magic | 1 | 1 | 0 | 0 | guessed | none | 4 |
+| `buff-213` | experience from monsters (food) | 4 | 4 | 0 | 0 | guessed | ro-game::premium | 4 |
+| `buff-214` | maximum MP (`Skipjack`) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-215` | shuffles the skill bar (`Confuse`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
+| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 2 | 0 | guessed | none | 4 |
+| `buff-217` | less healing and energy gain (`Missing Recovery`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
+| `buff-218` | no teleport (`TP Block`) | 3 | 3 | 0 | 0 | guessed | ro-game::magic_types | 4 |
+| `buff-219` | a barrier against magic | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `buff-221` | attack up, defence and resistances down (`Rampage`) | 2 | 2 | 0 | 0 | guessed | none | 4 |
+| `buff-221` | attack up, defence and resistances down (`Rampage`) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-222` | heals a share of the damage dealt (`Vital Surge`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-223` | attack against monsters (food) | 4 | 4 | 0 | 0 | guessed | none | 4 |
-| `buff-224` | defence against monsters (food) | 4 | 4 | 0 | 0 | guessed | none | 4 |
-| `buff-225` | crafting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-226` | defence against daggers (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-227` | defence against swords (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-228` | defence against axes (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-229` | defence against clubs (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-23` | a skill can be used twice (`Fresh Mind`) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-230` | defence against spears (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-231` | defence against bows (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-232` | defence against claws (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-233` | defence against staffs (scroll) | 1 | 1 | 0 | 0 | guessed | none | 4 |
-| `buff-234` | defence against every weapon (scroll) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-236` | shorter debuffs | 2 | 0 | 2 | 0 | guessed | none | 7 |
+| `buff-223` | attack against monsters (food) | 4 | 4 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-224` | defence against monsters (food) | 4 | 4 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-225` | crafting speed (food, scrolls, potions) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-226` | defence against daggers (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-227` | defence against swords (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-228` | defence against axes (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-229` | defence against clubs (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-23` | a skill can be used twice (`Fresh Mind`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
+| `buff-230` | defence against spears (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-231` | defence against bows (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-232` | defence against claws (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-233` | defence against staffs (scroll) | 1 | 1 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-234` | defence against every weapon (scroll) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `buff-236` | shorter debuffs | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 7 |
 | `buff-237` | a random weapon defence | 1 | 0 | 1 | 0 | guessed | none | 7 |
 | `buff-238` | healing doubled (set proc) | 2 | 0 | 2 | 0 | guessed | none | 7 |
 | `buff-240` | reflects damage taken (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
 | `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
 | `buff-242` | HP when hit (set proc) | 2 | 2 | 0 | 0 | guessed | none | 7 |
 | `buff-243` | defence when hit (set proc) | 2 | 2 | 0 | 0 | guessed | none | 7 |
-| `buff-244` | magic attack | 5 | 5 | 0 | 0 | guessed | none | 4 |
+| `buff-244` | magic attack | 5 | 5 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 2 | 0 | guessed | none | 7 |
 | `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 3 | 0 | guessed | none | 7 |
 | `buff-247` | blocks a basic attack (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
 | `buff-248` | absorbs the first hit (`Last Bastion`) | 3 | 2 | 1 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-25` | reflects the first physical hit | 6 | 6 | 0 | 0 | guessed | none | 4 |
+| `buff-25` | reflects the first physical hit | 6 | 6 | 0 | 0 | guessed | ro-game::magic_types | 4 |
 | `buff-250` | cures the party when a debuff lands (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
 | `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 1 | 0 | guessed | none | 7 |
-| `buff-252` | weapon defences halved (`Fragility`) | 2 | 2 | 0 | 0 | guessed | none | 4 |
+| `buff-252` | weapon defences halved (`Fragility`) | 2 | 2 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-252-monster` | weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields | 2 | 0 | 2 | 0 | guessed | none | 4 |
 | `buff-253` | the next hit burns MP (`Mana Judgment`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `buff-29` | immune to debuffs (`Zealot`) | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `buff-30` | sends debuffs back (`Reflective Shield`) | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `buff-32` | no weapon skills (`Kaleb's Silence`) | 2 | 2 | 0 | 0 | guessed | none | 4 |
-| `buff-33` | attack and defence potions | 6 | 6 | 0 | 0 | guessed | none | 4 |
+| `buff-29` | immune to debuffs (`Zealot`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic | 4 |
+| `buff-30` | sends debuffs back (`Reflective Shield`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic | 4 |
+| `buff-32` | no weapon skills (`Kaleb's Silence`) | 2 | 2 | 0 | 0 | guessed | ro-game::magic | 4 |
+| `buff-33` | attack and defence potions | 6 | 6 | 0 | 0 | guessed | ro-game::buffs | 4 |
 | `buff-4` | attack | 17 | 17 | 0 | 0 | capture | ro-game::buffs | 3 |
-| `buff-40` | slower movement | 86 | 86 | 0 | 0 | RE | ro-game::buffs | 3 |
+| `buff-40` | slower movement | 86 | 86 | 0 | 0 | RE | ro-game::audit, ro-game::buffs | 3 |
 | `buff-45` | dagger and bow defence down | 4 | 4 | 0 | 0 | HDKO | none | 3 |
 | `buff-47` | stun | 14 | 14 | 0 | 0 | RE | ro-game::buffs | 3 |
-| `buff-55` | battle point gain (Scroll of Valor) | 4 | 4 | 0 | 0 | guessed | none | 4 |
-| `buff-6` | faster movement | 45 | 45 | 0 | 0 | RE | ro-game::buffs | 3 |
+| `buff-55` | battle point gain (Scroll of Valor) | 4 | 4 | 0 | 0 | guessed | ro-game::premium | 4 |
+| `buff-6` | faster movement | 47 | 47 | 0 | 0 | RE | ro-content::phase3_npc_magic_real, ro-game::audit, ro-game::buffs | 3 |
 | `buff-7` | stat points | 22 | 22 | 0 | 0 | capture | ro-game::buffs | 3 |
 | `buff-8` | resistances | 51 | 51 | 0 | 0 | HDKO | none | 3 |
 | `charge-trigger` | what happens after the counted hits (a stun, an extra hit, the enemy's charges cleared) | 24 | 24 | 0 | 0 | guessed | ro-game::magic_types | 4 |
@@ -163,27 +164,26 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `damage-over-time` | damage over time (poison, fire, bleeding) | 173 | 173 | 0 | 0 | HDKO | ro-game::magic | 3 |
 | `dash` | rushes forward (`Slide`, `Fast as Lightning`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `detection` | sees invisible enemies (`Sharp Eye`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
-| `direct-type-115` | `Blood Sacrifice` for a party member: the caster gives up HP for a friend | 2 | 0 | 0 | 2 | RE | none | 6 |
 | `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 0 | 2 | guessed | none | 4 |
 | `direct-type-35` | a repair of the worn items (Repair Hammer, repair food) | 8 | 8 | 0 | 0 | guessed | none | 4 |
 | `direct-type-51` | damage as a percent of the maximum HP near a dying player (set proc) | 3 | 0 | 0 | 3 | guessed | none | 7 |
 | `drain` | the part of a drain that heals the caster | 14 | 14 | 0 | 0 | guessed | ro-game::magic | 3 |
 | `emote` | an emote | 100 | 100 | 0 | 0 | guessed | ro-game::magic_types | 4 |
-| `heal` | HP restored at once | 85 | 85 | 0 | 0 | capture | ro-game::magic | 3 |
+| `heal` | HP restored at once | 87 | 87 | 0 | 0 | capture | ro-game::magic | 3 |
 | `heal-over-time` | HP restored over time | 55 | 55 | 0 | 0 | HDKO | none | 3 |
 | `hidden-stun` | a stun after the hit, from a row the skill does not name | 74 | 74 | 0 | 0 | guessed | ro-game::magic | 3 |
 | `mana` | MP restored at once | 27 | 27 | 0 | 0 | capture | none | 3 |
 | `mana-burn` | MP taken at once | 18 | 18 | 0 | 0 | guessed | none | 3 |
-| `mana-over-time` | MP restored over time (food, the MP Recovery potions, `direct_type` 2) | 6 | 6 | 0 | 0 | guessed | none | 4 |
+| `mana-over-time` | MP restored over time (food, the MP Recovery potions, `direct_type` 2) | 6 | 6 | 0 | 0 | guessed | ro-game::magic | 4 |
 | `melee-area` | a weapon hit on every enemy around the target | 8 | 8 | 0 | 0 | guessed | ro-game::magic | 3 |
 | `melee-hit` | a weapon hit on one target | 266 | 266 | 0 | 0 | RE | ro-game::magic | 4 |
 | `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 1 | 0 | 1 | 0 | guessed | none | 4 |
 | `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 26 | 0 | 26 | 0 | guessed | none | 4 |
 | `missing-row-type-25` | an effect type without a table | 2 | 0 | 2 | 0 | guessed | none | 4 |
-| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 13 | 0 | 13 | 0 | guessed | none | 4 |
+| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 11 | 0 | 11 | 0 | guessed | ro-content::phase3_npc_magic_real | 4 |
 | `monster-summon` | summons random bosses (`Sigil of Monster Summon`) | 1 | 0 | 0 | 1 | guessed | none | 7 |
 | `mount` | rides the registered mount (played 2026-12-21) | 44 | 44 | 0 | 0 | capture | ro-game::animals | 4 |
-| `party-members` | the caster's party beside the caster | 129 | 0 | 129 | 0 | guessed | none | 6 |
+| `party-members` | the caster's party beside the caster | 129 | 129 | 0 | 0 | guessed | none | 6 |
 | `passive` | a passive that nothing reads | 11 | 0 | 11 | 0 | RE | ro-game::magic_types | 4 |
 | `passive-damage-taken` | a passive that lowers the damage taken | 26 | 26 | 0 | 0 | RE | ro-game::combat | 3 |
 | `passive-stats` | a passive that raises stats by its points | 36 | 36 | 0 | 0 | RE | ro-game::magic | 4 |
@@ -191,6 +191,7 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 29 | 18 | 0 | 11 | guessed | none | 4 |
 | `restore-over-time` | HP and MP restored over time | 1 | 1 | 0 | 0 | HDKO | ro-game::magic | 3 |
 | `resurrect` | revives a dead friend in place | 8 | 8 | 0 | 0 | RE | ro-game::magic_types | 3 |
+| `sacrifice` | the caster's own HP given up (`Blood Sacrifice`: for a party member since Phase 6 Task 7b) | 2 | 2 | 0 | 0 | guessed | none | 3 |
 | `self-revive` | revives the dead caster (Resurrection Scroll) | 1 | 0 | 0 | 1 | RE | none | 4 |
 | `sleep` | the monster sleeps until it is hit | 10 | 10 | 0 | 0 | guessed | ro-game::magic_types | 3 |
 | `stealth-1` | invisible until the caster moves (`Vanish`) | 4 | 4 | 0 | 0 | guessed | ro-game::magic_types | 3 |
@@ -200,15 +201,15 @@ Every part of a skill has a kind. **Source** is where its rule comes from: RE (t
 | `unnamed-buff-2` | a defence row its skill does not name (`ClanBoss 1`) | 1 | 1 | 0 | 0 | guessed | none | 7 |
 | `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 3 | 0 | 3 | 0 | guessed | none | 4 |
 | `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 5 | 0 | 5 | 0 | guessed | none | 7 |
-| `unnamed-buff-7` | a stat row its skill does not name (`Marauder` and seven more) | 8 | 8 | 0 | 0 | guessed | none | 4 |
-| `warp-1` | to the town | 12 | 8 | 0 | 4 | guessed | none | 6 |
-| `warp-12` | brings a party member | 6 | 0 | 0 | 6 | guessed | none | 6 |
-| `warp-15` | jumps to a near party member | 2 | 0 | 0 | 2 | guessed | none | 6 |
+| `unnamed-buff-7` | a stat row its skill does not name (`Marauder` and seven more) | 8 | 8 | 0 | 0 | guessed | ro-game::buffs | 4 |
+| `warp-1` | to the town | 12 | 12 | 0 | 0 | guessed | none | 6 |
+| `warp-12` | brings a party member | 6 | 6 | 0 | 0 | guessed | none | 6 |
+| `warp-15` | jumps to a near party member | 2 | 2 | 0 | 0 | guessed | none | 6 |
 | `warp-20` | jumps forward | 1 | 1 | 0 | 0 | guessed | ro-game::magic_types | 3 |
-| `warp-25` | jumps to a friend | 3 | 1 | 0 | 2 | guessed | ro-game::magic_types | 6 |
-| `warp-26` | swaps places with the target | 3 | 1 | 0 | 2 | guessed | ro-game::magic_types | 6 |
+| `warp-25` | jumps to a friend | 3 | 3 | 0 | 0 | guessed | ro-game::magic_types | 6 |
+| `warp-26` | swaps places with the target | 3 | 3 | 0 | 0 | guessed | ro-game::magic_types | 6 |
 | `warp-30` | steps back | 4 | 4 | 0 | 0 | guessed | none | 3 |
-| `warp-35` | brings the whole party | 1 | 0 | 0 | 1 | guessed | none | 6 |
+| `warp-35` | brings the whole party | 1 | 1 | 0 | 0 | guessed | none | 6 |
 | `warp-59` | the jump of an event | 1 | 0 | 0 | 1 | guessed | none | 7 |
 
 ## Findings
@@ -221,31 +222,20 @@ Sorted by the number of skills a player can get, then by the skills of monsters.
 
 | Open kind | What | Obtainable skills | Monster skills | Phase | Proposal |
 | --- | --- | --- | --- | --- | --- |
-| `party-members` | the caster's party beside the caster | 127 | 0 | 6 | Phase 6 Task 7 (party casts) |
 | never cast: set proc not built | the procs of worn sets: at low HP, when hit, when hitting | 23 | 0 | 7 | Phase 7, with the chances and the targets the RE session is asked for under `buff-238` |
 | `buff-181` | resistances down | 11 | 0 | 4 | Build now: the resistances have their input |
 | `passive` | a passive that nothing reads | 10 | 0 | 4 | Build now: the warrior's 14 shield passives are built on branch phase-4/skills-warrior-rogue (`write_passives`); the low-HP and after-a-kill passives need RE |
 | `placed-actor` | an actor on the ground: trap, aura, shield, portal, healing circle | 7 | 0 | 4 | Needs the capture of one official placed skill (G-P3-135) |
-| `warp-12` | brings a party member | 6 | 0 | 6 | Phase 6 Task 7 (party casts) |
-| `warp-1` | to the town | 4 | 0 | 6 | `Escape` is built and should go to the chosen point (K242 (4)); `Recall` needs the party (Phase 6) |
 | `buff-246` | 5% HP when hit (set proc) | 3 | 0 | 7 | With the set procs |
 | `direct-type-51` | damage as a percent of the maximum HP near a dying player (set proc) | 3 | 0 | 7 | With the set procs |
-| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 2 | 1 | 4 | Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table |
 | `action-255` | `Mark the Weakling`: marks the player with the lowest defence near | 2 | 0 | 6 | With the party of Phase 6: its members see the mark |
-| `buff-215` | shuffles the skill bar (`Confuse`) | 2 | 0 | 4 | After RE |
+| `buff-215-monster` | `Confuse` on a monster: the entry lands, but a monster has no skill bar to shuffle | 2 | 0 | 4 | – |
 | `buff-220` | wider area damage (`Warrior's Surge`) | 2 | 0 | 4 | After RE |
 | `buff-238` | healing doubled (set proc) | 2 | 0 | 7 | With the set procs |
 | `buff-245` | healing doubled with `Minor Sacrifice` and potions (set proc) | 2 | 0 | 7 | With the set procs |
 | `buff-252-monster` | weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields | 2 | 0 | 4 | – |
-| `buff-29` | immune to debuffs (`Zealot`) | 2 | 0 | 4 | Build now: a debuff has one place where it lands |
-| `buff-30` | sends debuffs back (`Reflective Shield`) | 2 | 0 | 4 | Build now, with `buff-29` |
-| `direct-type-115` | `Blood Sacrifice` for a party member: the caster gives up HP for a friend | 2 | 0 | 6 | Refused until there are parties (Phase 6); the caster's own sacrifice is built |
 | `direct-type-201` | the explosion of `Explosive Bolt` | 2 | 0 | 4 | Build now once the RE answer is there |
 | `missing-row-type-25` | an effect type without a table | 2 | 0 | 4 | After RE |
-| `warp-15` | jumps to a near party member | 2 | 0 | 6 | Phase 6 Task 7 (party casts) |
-| `warp-25` | jumps to a friend | 2 | 0 | 6 | The scroll is built; the Warrior's `Blink` needs the party (Phase 6) |
-| `warp-26` | swaps places with the target | 2 | 0 | 6 | The item is built; the Rogue's `Swap` needs the party (Phase 6) |
-| never cast: no effect | the skill names no effect type | 2 | 0 | 4 | The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows |
 | `buff-237` | a random weapon defence | 1 | 0 | 7 | With the set procs |
 | `buff-240` | reflects damage taken (set proc) | 1 | 0 | 7 | With the set procs |
 | `buff-241` | clears the cooldowns (`Red Dragon Claw`) (set proc) | 1 | 0 | 7 | With the set procs |
@@ -253,10 +243,9 @@ Sorted by the number of skills a player can get, then by the skills of monsters.
 | `buff-248` | absorbs the first hit (`Last Bastion`) | 1 | 0 | 4 | Build now |
 | `buff-249` | 5% HP when hit (set proc) | 1 | 0 | 7 | With the set procs |
 | `buff-251` | half the damage at full HP (set proc) | 1 | 0 | 7 | With the set procs |
-| `warp-35` | brings the whole party | 1 | 0 | 6 | Phase 6 Task 7 (party casts) |
 | never cast: no monster casts it | the scripted turns of the monsters (`npc_agree_mode`) do not run, and no stat row names a skill | 0 | 23 | 4 | Built on branch phase-4/p4-monster-skills |
 | `unnamed-buff-5` | a curse of monsters whose row the skill does not name | 0 | 4 | 7 | With the monster skills |
-| `buff-236` | shorter debuffs | 0 | 0 | 7 | With the set procs |
+| `missing-row-type-4` | a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns | 0 | 1 | 4 | Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table; the beginner `Dash` since K318 (content/0186) |
 | `buff-250` | cures the party when a debuff lands (set proc) | 0 | 0 | 7 | With the set procs |
 | `missing-row-type-18` | a pet or mount without its row (26 times `Otto`) | 0 | 0 | 4 | Nothing uses them: leave refused |
 | `missing-row-type-1` | a weapon skill without its row (`Transformation Skill`) | 0 | 0 | 4 | Transformations have no working row either: leave refused |
@@ -264,11 +253,12 @@ Sorted by the number of skills a player can get, then by the skills of monsters.
 | `self-revive` | revives the dead caster (Resurrection Scroll) | 0 | 0 | 4 | Needs its carrier (G-P3-134): the client's path is stripped |
 | `unnamed-buff-40` | the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`) | 0 | 0 | 4 | With the placed actors |
 | `warp-59` | the jump of an event | 0 | 0 | 7 | With its event |
+| never cast: no effect | the skill names no effect type | 0 | 0 | 4 | The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows |
 | never cast: nobody casts it | no table names a user | 0 | 0 | 8 | Nothing to build until a user turns up |
 
 ### Class skills a player can get
 
-Sorted by the level that opens them: a low level touches every player of the class. 658 skills in 260 different ones.
+Sorted by the level that opens them: a low level touches every player of the class. 554 skills in 225 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -292,17 +282,15 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Protection | 30155564, 30321228, 30322340 | class 111, 211, 212, level 4 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
 | Hunt | 30154408, 30311880 | class 102, 202, level 5 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Hunt | 30159137, 30324801 | class 107, 207, level 5 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Life Breath | 30155561, 30156545, 30321225, 30322337 | class 111, 112, 211, 212, level 5 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Oblivion Crash | 30158862, 30324654 | class 106, 206, level 5 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Rapid Arrow | 30154407, 30159136 | class 102, 107, level 5 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Rapid Arrow | 30311879, 30324800 | class 202, 207, level 5 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Sweep | 30149362, 30153298, 30310898, 30322706 | class 101, 105, 201, 205, level 5 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Sweep | 30150346, 30323818 | class 106, 206, level 5 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Teleport | 30147203, 30161171, 30162283, 30312483, 30318771, 30319755 | class 103, 109, 110, 203, 209, 210, level 5 | none | `party-members`, `warp-12` | missing | 6 | [mage-1](skills/mage-1.md) |
+| Teleport | 30147203, 30161171, 30162283, 30312483, 30318771, 30319755 | class 103, 109, 110, 203, 209, 210, level 5 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
 | Guard | 30149722, 30159026, 30323706, 30324690 | class 105, 106, 205, 206, level 6 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Light Recovery | 30148246, 30155134, 30156118, 30313526, 30320798, 30321910 | class 104, 111, 112, 204, 211, 212, level 6 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Vigor | 30155600, 30321392 | class 111, 211, level 6 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
-| Dash | 30154405, 30311877 | class 102, 202, level 7 | none | `missing-row-type-4` | missing | 4 | [rogue](skills/rogue.md) |
 | Defense Boost | 30322704 | class 205, level 7 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Venom | 30147204, 30161172, 30162284, 30312484, 30318772, 30319756 | class 103, 109, 110, 203, 209, 210, level 7 | tested |  | text against data | – | [mage-1](skills/mage-1.md) |
 | Chill Out | 30154958, 30162166, 30319126, 30320238 | class 109, 110, 209, 210, level 8 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
@@ -313,13 +301,11 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Escape | 30161160, 30162272, 30318760, 30319744 | class 109, 110, 209, 210, level 10 | implemented |  | wrong | – | [mage-1](skills/mage-1.md) |
 | Charged Shot | 30159655, 30325319 | class 107, 207, level 12 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Crusher | 30149886, 30323230 | class 105, 205, level 12 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Rescue | 30155590, 30156638, 30321382, 30322430 | class 111, 112, 211, 212, level 12 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
 | Slash | 30160015, 30325295 | class 107, 207, level 12 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Swift Blow | 30161048, 30326328 | class 108, 208, level 12 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Club Strike II | 30155556, 30155592, 30155967, 30156604, 30156704, 30156951, 30321220, 30321384, 30321631, 30322231, 30322268, 30322368 | class 111, 112, 211, 212, level 14 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
-| Blessing | 30155552, 30156600, 30321216, 30322264 | class 111, 112, 211, 212, level 16 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
-| Conjure | 30155963, 30156947, 30321627, 30322227 | class 111, 112, 211, 212, level 16 | implemented |  | missing | – | [priest-2](skills/priest-2.md) |
-| Energy Regeneration | 30155589, 30156637, 30321381, 30322429 | class 111, 112, 211, 212, level 16 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Conjure | 30155963, 30156947, 30321627, 30322227 | class 111, 112, 211, 212, level 16 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
+| Energy Regeneration | 30155589, 30156637, 30321381, 30322429 | class 111, 112, 211, 212, level 16 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
 | Ice Ball | 30154952, 30320232 | class 110, 210, level 16 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Ice Ball | 30162160, 30319120 | class 109, 209, level 16 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Magic Shield | 30149717, 30159021, 30323701, 30324685 | class 105, 106, 205, 206, level 16 | tested |  | missing | – | [warrior](skills/warrior.md) |
@@ -329,41 +315,34 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Glacial Shock | 30162157, 30319117 | class 109, 209, level 20 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Maim | 30149871, 30323215 | class 105, 205, level 20 | tested |  | wrong | – | [warrior](skills/warrior.md) |
 | Maim | 30159047, 30324327 | class 106, 206, level 20 | tested |  | wrong | – | [warrior](skills/warrior.md) |
-| Stone Skin | 30155997, 30156597, 30321277, 30322261 | class 111, 112, 211, 212, level 20 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Thunder Cage | 30154913, 30320577 | class 110, 210, level 20 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Thunder Cage | 30161993, 30319593 | class 109, 209, level 20 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
-| Vitality | 30155992, 30156592, 30321272, 30322256 | class 111, 112, 211, 212, level 22 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Enlightenment | 30155591, 30321383 | class 111, 211, level 24 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Riposte | 30149866, 30323210 | class 105, 205, level 24 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Rush I | 30325682 | class 207, level 24 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Taunt | 30149697, 30323681 | class 105, 205, level 24 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Adrenaline | 30159561, 30160161, 30324841, 30325825 | class 107, 108, 207, 208, level 25 | stub | `party-members` | missing | 6 | [rogue](skills/rogue.md) |
-| Fateful | 30155990, 30156590, 30321270, 30322254 | class 111, 112, 211, 212, level 25 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Toxic Dagger | 30161027, 30326307 | class 108, 208, level 25 | implemented |  | wrong | – | [rogue](skills/rogue.md) |
 | Cut Off | 30160059 | class 107, level 28 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Cut Off | 30325723 | class 207, level 28 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Empathy | 30155952, 30156936, 30321616, 30322216 | class 111, 112, 211, 212, level 28 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
 | Ice Bolt | 30155004, 30320156 | class 110, 210, level 28 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Ice Bolt | 30162148, 30319108 | class 109, 209, level 28 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
-| Inspire | 30155991, 30156591, 30321271, 30322255 | class 111, 112, 211, 212, level 28 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Magic Wall | 30149707, 30159011, 30323691, 30324675 | class 105, 106, 205, 206, level 28 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Restoration | 30155645, 30321309 | class 111, 211, level 28 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Slaughter | 30149861, 30323205 | class 105, 205, level 28 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Slaughter | 30159101, 30324253 | class 106, 206, level 28 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Recall | 30161204, 30162188, 30318676, 30319788 | class 109, 110, 209, 210, level 30 | none | `party-members`, `warp-1` | missing | 6 | [mage-1](skills/mage-1.md) |
-| Ancient Blood | 30155983, 30156583, 30321263, 30322247 | class 111, 112, 211, 212, level 32 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Fatal Blow | 30161028, 30326308 | class 108, 208, level 32 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Fortify | 30149756, 30158932, 30323612, 30324724 | class 105, 106, 205, 206, level 32 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Glacial Blow | 30154998, 30320150 | class 110, 210, level 32 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Glacial Blow | 30162078, 30319166 | class 109, 209, level 32 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Restoring | 30155646, 30321310 | class 111, 211, level 32 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Sharp Eye | 30159880, 30160992, 30325672, 30326656 | class 107, 108, 207, 208, level 32 | tested |  | wrong | – | [rogue](skills/rogue.md) |
-| Awe | 30155588, 30156636, 30321380, 30322428 | class 111, 112, 211, 212, level 36 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Awe | 30155588, 30156636, 30321380, 30322428 | class 111, 112, 211, 212, level 36 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
 | Glacial Wave | 30154996, 30320148 | class 110, 210, level 36 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Glacial Wave | 30162076, 30319164 | class 109, 209, level 36 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Impressive Shot | 30160075, 30325355 | class 107, 207, level 36 | tested |  | text against data | – | [rogue](skills/rogue.md) |
-| Marauder | 30149791, 30323263 | class 105, 205, level 36 | implemented |  | missing | – | [warrior](skills/warrior.md) |
-| Marauder | 30159095, 30324247 | class 106, 206, level 36 | implemented |  | missing | – | [warrior](skills/warrior.md) |
+| Marauder | 30149791, 30323263 | class 105, 205, level 36 | tested |  | missing | – | [warrior](skills/warrior.md) |
+| Marauder | 30159095, 30324247 | class 106, 206, level 36 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Sleep | 30155949, 30156933, 30321613, 30322213 | class 111, 112, 211, 212, level 36 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
 | Toxic Dagger | 30160043, 30325707 | class 107, 207, level 36 | implemented |  | wrong | – | [rogue](skills/rogue.md) |
 | Ice Spike | 30154992, 30320144 | class 110, 210, level 38 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
@@ -371,34 +350,27 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Deep Cut | 30160039, 30325703 | class 107, 207, level 40 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Impact | 30155625, 30155940, 30155974, 30156609, 30156988, 30157022, 30321254, 30321289, 30321604, 30322302, 30322401, 30322652 | class 111, 112, 211, 212, level 40 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Magic Dome | 30149751, 30158927, 30323607, 30324719 | class 105, 106, 205, 206, level 40 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Rock Skin | 30155975, 30157023, 30321255, 30322303 | class 111, 112, 211, 212, level 40 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Shocking Breath | 30154825, 30320617 | class 110, 210, level 40 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Shocking Breath | 30162033, 30319505 | class 109, 209, level 40 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
 | Remedy | 30155637, 30321301 | class 111, 211, level 42 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Aggro | 30149746, 30323602 | class 105, 205, level 44 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Execution | 30149782, 30323254 | class 105, 205, level 44 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Execution | 30159086, 30324238 | class 106, 206, level 44 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Faith | 30155982, 30156582, 30321262, 30322246 | class 111, 112, 211, 212, level 44 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Fatal Blow | 30160044, 30325708 | class 107, 207, level 44 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Frozen | 30154986, 30320138 | class 110, 210, level 44 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Frozen | 30162066, 30319154 | class 109, 209, level 44 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Camouflage | 30161082, 30326746 | class 108, 208, level 45 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Immortality | 30156025, 30157009, 30321177, 30322289 | class 111, 112, 211, 212, level 45 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
-| Bolster | 30156023, 30157007, 30321175, 30322287 | class 111, 112, 211, 212, level 46 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Superior Healing | 30155628, 30321292 | class 111, 211, level 46 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
-| Blink | 30149741, 30323597 | class 105, 205, level 47 | none | `party-members`, `warp-25` | missing | 6 | [warrior](skills/warrior.md) |
-| Blink | 30158917, 30324709 | class 106, 206, level 47 | none | `party-members`, `warp-15` | missing | 6 | [warrior](skills/warrior.md) |
 | Curse | 30155870, 30321662 | class 111, 211, level 48 | tested |  | wrong | – | [priest-2](skills/priest-2.md) |
 | Curse | 30156982, 30322646 | class 112, 212, level 48 | tested |  | wrong | – | [priest-2](skills/priest-2.md) |
-| Ripper | 30149783, 30323255 | class 105, 205, level 48 | implemented |  | missing | – | [warrior](skills/warrior.md) |
-| Ripper | 30159087, 30324239 | class 106, 206, level 48 | implemented |  | missing | – | [warrior](skills/warrior.md) |
+| Ripper | 30149783, 30323255 | class 105, 205, level 48 | tested |  | missing | – | [warrior](skills/warrior.md) |
+| Ripper | 30159087, 30324239 | class 106, 206, level 48 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Windcutter | 30160122, 30325274 | class 107, 207, level 48 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Chaos Edge | 30158881, 30324545 | class 106, 206, level 50 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Divine Shield | 30149740, 30158916, 30323596, 30324708 | class 105, 106, 205, 206, level 50 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Greater Impact | 30155616, 30155865, 30156029, 30156664, 30156977, 30157013, 30321181, 30321280, 30321657, 30322293, 30322328, 30322641 | class 111, 112, 211, 212, level 50 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Ice Crush | 30154980, 30320132 | class 110, 210, level 50 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Ice Crush | 30162060, 30319148 | class 109, 209, level 50 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
-| Iron Skin | 30156027, 30157011, 30321179, 30322291 | class 111, 112, 211, 212, level 50 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Exclusive Healing | 30155619 | class 111, level 52 | implemented |  | text against data | – | [priest-1](skills/priest-1.md) |
 | Fire Burst | 30160070, 30325350 | class 107, 207, level 52 | tested |  | text against data | – | [rogue](skills/rogue.md) |
 | Fire Burst | 30161118, 30326398 | class 108, 208, level 52 | tested |  | missing | – | [rogue](skills/rogue.md) |
@@ -410,17 +382,14 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Vampiric Shock | 30154877, 30319493, 30320541 | class 110, 209, 210, level 52 | tested |  | wrong | – | [mage-2](skills/mage-2.md) |
 | Vampiric Shock | 30162021 | class 109, level 52 | tested |  | wrong | – | [mage-2](skills/mage-2.md) |
 | Lullaby | 30155864, 30156976, 30321656, 30322640 | class 111, 112, 211, 212, level 54 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
-| Aegis | 30156026, 30157010, 30321178, 30322290 | class 111, 112, 211, 212, level 55 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Camouflage | 30160034, 30325698 | class 107, 207, level 56 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Frenzy | 30149771, 30159075, 30323243, 30324227 | class 105, 106, 205, 206, level 56 | implemented |  | missing | – | [warrior](skills/warrior.md) |
-| Greater Heal | 30155546, 30156658, 30321338, 30322322 | class 111, 112, 211, 212, level 56 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Frenzy | 30149771, 30159075, 30323243, 30324227 | class 105, 106, 205, 206, level 56 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Ice Surge | 30154910, 30320190 | class 110, 210, level 56 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Ice Surge | 30162054, 30319142 | class 109, 209, level 56 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Savage | 30161072, 30326736 | class 108, 208, level 56 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Shield | 29951241, 29951242 | class 112, 212, level 56 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| Ultimate Endurance | 30156022, 30321174 | class 111, 211, level 56 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
-| Ultimate Endurance | 30157006, 30322286 | class 112, 212, level 56 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
-| Prophecy | 30155857, 30156969, 30321649, 30322633 | class 111, 112, 211, 212, level 58 | implemented |  | missing | – | [priest-2](skills/priest-2.md) |
+| Ultimate Endurance | 30156022, 30321174 | class 111, 211, level 56 | implemented |  | wrong | – | [priest-2](skills/priest-2.md) |
+| Prophecy | 30155857, 30156969, 30321649, 30322633 | class 111, 112, 211, 212, level 58 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
 | TestSkill | 30321632 | class 211, level 58 | none | `placed-actor` | cannot be judged | 4 | [priest-2](skills/priest-2.md) |
 | Assasination | 30161375, 30326655 | class 108, 208, level 60 | none | `passive` | missing | 4 | [rogue](skills/rogue.md) |
 | Avoidance | 30159343, 30324495 | class 106, 206, level 60 | none | `passive` | missing | 4 | [warrior](skills/warrior.md) |
@@ -430,16 +399,15 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Ice Blast | 30162051, 30319139 | class 109, 209, level 60 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Juggernaut | 30149766, 30323238 | class 105, 205, level 60 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Juggernaut | 30159006, 30324286 | class 106, 206, level 60 | tested |  | text against data | – | [warrior](skills/warrior.md) |
-| Mass Heal | 30156655, 30322319 | class 112, 212, level 60 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
 | Meditation | 30154767, 30320559 | class 110, 210, level 60 | none | `passive` | missing | 4 | [mage-2](skills/mage-2.md) |
-| Pray | 30155542, 30156654, 30321334, 30322318 | class 111, 112, 211, 212, level 60 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Pray | 30155542, 30156654, 30321334, 30322318 | class 111, 112, 211, 212, level 60 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
 | Resilient | 30149735, 30158975, 30323591, 30324639 | class 105, 106, 205, 206, level 60 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Shelter | 30156019, 30321171 | class 111, 211, level 60 | tested |  | text against data | – | [priest-2](skills/priest-2.md) |
 | Sun Blast | 30161703 | class 109, level 60 | tested |  | text against data | – | [mage-1](skills/mage-1.md) |
 | Thunderbolt | 30160113, 30325265 | class 107, 207, level 60 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Undying | 30156927, 30322591 | class 112, 212, level 60 | none | `passive` | missing | 4 | [priest-1](skills/priest-1.md) |
 | Massive Impact | 30156925, 30322589 | class 112, 212, level 61 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
-| Magic Boost | 30154765, 30320557 | class 110, 210, level 62 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
+| Magic Boost | 30154765, 30320557 | class 110, 210, level 62 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Misfortune | 30156965, 30322629 | class 112, 212, level 62 | stub | `buff-181` | missing | 4 | [priest-2](skills/priest-2.md) |
 | Shocking Footsteps | 30161950 | class 109, level 62 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
 | Shocking Footsteps | 30319550 | class 209, level 62 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
@@ -450,25 +418,20 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Shuriken | 30161071, 30326735 | class 108, 208, level 64 | tested |  | wrong | – | [rogue](skills/rogue.md) |
 | Terror | 30159081, 30324233 | class 106, 206, level 64 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Vanguard | 30158961, 30324625 | class 106, 206, level 64 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Swap | 30154865, 30320529 | class 110, 210, level 65 | none | `party-members`, `warp-26` | missing | 6 | [mage-2](skills/mage-2.md) |
+| Swap | 30154865, 30320529 | class 110, 210, level 65 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
 | Wand of Lightning | 30154866, 30320530 | class 110, 210, level 65 | tested |  | text against data | – | [mage-2](skills/mage-2.md) |
-| Miracle | 30156992, 30322272 | class 112, 212, level 66 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
-| Kaleb's Silence | 30154806, 30320470 | class 110, 210, level 67 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
+| Kaleb's Silence | 30154806, 30320470 | class 110, 210, level 67 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Vengeance | 30159336, 30324488 | class 106, 206, level 67 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Avenger | 30158999, 30324279 | class 106, 206, level 68 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Chosen | 30156993, 30322273 | class 112, 212, level 68 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Freezing Meteor | 30154897, 30320177 | class 110, 210, level 68 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
-| Purifier | 30156647, 30322311 | class 112, 212, level 68 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
 | Stunning Bolt | 30161095, 30326375 | class 108, 208, level 68 | tested |  | wrong | – | [rogue](skills/rogue.md) |
 | Fragility | 30156902, 30322566 | class 112, 212, level 70 | stub | `buff-252-monster` | missing | 4 | [priest-1](skills/priest-1.md) |
 | Hellraiser | 30158992, 30324272 | class 106, 206, level 70 | tested |  | wrong | – | [warrior](skills/warrior.md) |
-| High Protection | 30157054, 30322206 | class 112, 212, level 70 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Ice Meteors | 30154896, 30320176 | class 110, 210, level 70 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Invincible | 30156916, 30322580 | class 112, 212, level 70 | tested |  | missing | – | [priest-1](skills/priest-1.md) |
 | Last Bastion | 30159197, 30324989 | class 106, 206, level 70 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Mana Judgment | 30161349, 30326629 | class 108, 208, level 70 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Manaflux | 30154807, 30320471 | class 110, 210, level 70 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
-| Miracle | 30156645, 30322309 | class 112, 212, level 70 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Manaflux | 30154807, 30320471 | class 110, 210, level 70 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Smite | 30158997, 30324277 | class 106, 206, level 70 | tested |  | text against data | – | [warrior](skills/warrior.md) |
 | Superior Impact | 30156912, 30322576 | class 112, 212, level 70 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Ultimate Defense | 30158951, 30324615 | class 106, 206, level 70 | tested |  | missing | – | [warrior](skills/warrior.md) |
@@ -476,66 +439,58 @@ Sorted by the level that opens them: a low level touches every player of the cla
 | Warlord's Instinct | 30159332, 30324484 | class 106, 206, level 70 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Warrior's Surge | 30159304, 30324584 | class 106, 206, level 70 | none | `buff-220` | missing | 4 | [warrior](skills/warrior.md) |
 | Who is next | 30161360, 30326640 | class 108, 208, level 70 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Glacial Reflection | 30154892, 30320172 | class 110, 210, level 72 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
+| Glacial Reflection | 30154892, 30320172 | class 110, 210, level 72 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Healing Circle | 30156643, 30322307 | class 112, 212, level 72 | none | `placed-actor` | missing | 4 | [priest-1](skills/priest-1.md) |
-| Infinity | 30157053, 30322205 | class 112, 212, level 72 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
-| Invisible Curtain | 30156906, 30322570 | class 112, 212, level 72 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
 | Preservation | 30158956, 30324620 | class 106, 206, level 72 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Reflecting Blaze | 30162736, 30320208 | class 110, 210, level 72 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
-| Reflection of Lightning | 30154856, 30320520 | class 110, 210, level 72 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
+| Reflecting Blaze | 30162736, 30320208 | class 110, 210, level 72 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
+| Reflection of Lightning | 30154856, 30320520 | class 110, 210, level 72 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Spectral Spear | 30158995, 30324275 | class 106, 206, level 72 | tested |  | wrong | – | [warrior](skills/warrior.md) |
-| Blinding Thrust | 30160990, 30326782 | class 108, 208, level 73 | implemented |  | missing | – | [rogue](skills/rogue.md) |
-| Critical Bolt | 30161088, 30326368 | class 108, 208, level 73 | implemented |  | missing | – | [rogue](skills/rogue.md) |
-| Blinding | 30154869, 30320533 | class 110, 210, level 74 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
-| Dispelling Aura | 30156642, 30322306 | class 112, 212, level 75 | implemented |  | missing | – | [priest-1](skills/priest-1.md) |
+| Blinding Thrust | 30160990, 30326782 | class 108, 208, level 73 | tested |  | missing | – | [rogue](skills/rogue.md) |
+| Critical Bolt | 30161088, 30326368 | class 108, 208, level 73 | tested |  | missing | – | [rogue](skills/rogue.md) |
+| Blinding | 30154869, 30320533 | class 110, 210, level 74 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Fire Trail | 30162737, 30320209 | class 110, 210, level 75 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
-| Fresh Mind | 30154811, 30320475 | class 110, 210, level 75 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
+| Fresh Mind | 30154811, 30320475 | class 110, 210, level 75 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Great Cause | 30156890, 30322682 | class 112, 212, level 75 | tested |  | wrong | – | [priest-2](skills/priest-2.md) |
 | Icy Trail | 30154893, 30320173 | class 110, 210, level 75 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
 | Mark the Weakling | 30161359, 30326639 | class 108, 208, level 75 | none | `action-255` | missing | 6 | [rogue](skills/rogue.md) |
 | Meditate | 30158955, 30324619 | class 106, 206, level 75 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Poisonous Mushroom | 30161091, 30326371 | class 108, 208, level 75 | implemented |  | missing | – | [rogue](skills/rogue.md) |
-| Rampage | 30159301, 30324581 | class 106, 206, level 75 | implemented |  | missing | – | [warrior](skills/warrior.md) |
+| Rampage | 30159301, 30324581 | class 106, 206, level 75 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Slide | 30160988, 30326780 | class 108, 208, level 75 | tested |  | wrong | – | [rogue](skills/rogue.md) |
-| Vital Touch | 30157052, 30322204 | class 112, 212, level 75 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Whirlwind | 30158994, 30324274 | class 106, 206, level 75 | none | `placed-actor` | missing | 4 | [warrior](skills/warrior.md) |
-| Higher Magic | 30154810, 30320474 | class 110, 210, level 76 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
-| Blessed Restoration | 30156571, 30322363 | class 112, 212, level 80 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
+| Higher Magic | 30154810, 30320474 | class 110, 210, level 76 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Eternal Shield | 30158950, 30324614 | class 106, 206, level 80 | tested |  | missing | – | [warrior](skills/warrior.md) |
 | Freezing Ray | 30154890, 30320170 | class 110, 210, level 80 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
 | Keen Strike | 30156904, 30322568 | class 112, 212, level 80 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Leeching Strike | 30160981, 30326773 | class 108, 208, level 80 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Magic Weakness | 30154809, 30320473 | class 110, 210, level 80 | stub | `buff-181` | missing | 4 | [mage-2](skills/mage-2.md) |
 | Shatter | 30160925, 30326717 | class 108, 208, level 80 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Smoke Bomb | 30161295, 30326575 | class 108, 208, level 80 | implemented |  | missing | – | [rogue](skills/rogue.md) |
-| TP Block | 30156883, 30322675 | class 112, 212, level 80 | implemented |  | missing | – | [priest-2](skills/priest-2.md) |
-| Teleporting Portal | 30154858, 30320522 | class 110, 210, level 80 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
-| Zealot | 30157047, 30322199 | class 112, 212, level 80 | stub | `buff-29`, `party-members` | wrong | 4, 6 | [priest-2](skills/priest-2.md) |
+| Smoke Bomb | 30161295, 30326575 | class 108, 208, level 80 | tested |  | missing | – | [rogue](skills/rogue.md) |
+| TP Block | 30156883, 30322675 | class 112, 212, level 80 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
+| Zealot | 30157047, 30322199 | class 112, 212, level 80 | implemented |  | wrong | – | [priest-2](skills/priest-2.md) |
 | Baton of Fire | 30162744, 30320216 | class 110, 210, level 82 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Baton of Ice | 30154900, 30320180 | class 110, 210, level 82 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
 | Baton of Lightning | 30154864, 30320528 | class 110, 210, level 82 | tested |  | missing | – | [mage-2](skills/mage-2.md) |
 | Explosive Bolt | 30161146, 30326298 | class 108, 208, level 82 | stub | `direct-type-201` | missing | 4 | [rogue](skills/rogue.md) |
 | Freezing Aura | 30154889, 30320169 | class 110, 210, level 84 | implemented |  | missing | – | [mage-1](skills/mage-1.md) |
 | Battle Rage | 30159199, 30324991 | class 106, 206, level 85 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Blessed Recovery | 30156570, 30322362 | class 112, 212, level 85 | stub | `party-members` | missing | 6 | [priest-1](skills/priest-1.md) |
-| Blood Sacrifice | 30158949, 30324613 | class 106, 206, level 85 | none | `direct-type-115`, `missing-row-type-25`, `party-members` | wrong | 4, 6 | [warrior](skills/warrior.md) |
-| Confuse | 30161350, 30326630 | class 108, 208, level 85 | none | `buff-215` | missing | 4 | [rogue](skills/rogue.md) |
+| Blood Sacrifice | 30158949, 30324613 | class 106, 206, level 85 | stub | `missing-row-type-25` | fixed | 4 | [warrior](skills/warrior.md) |
+| Confuse | 30161350, 30326630 | class 108, 208, level 85 | stub | `buff-215-monster` | fixed | 4 | [rogue](skills/rogue.md) |
 | Distruptor | 30160926, 30326718 | class 108, 208, level 85 | tested |  | missing | – | [rogue](skills/rogue.md) |
-| Divinity | 30157046, 30322198 | class 112, 212, level 85 | stub | `party-members` | wrong | 6 | [priest-2](skills/priest-2.md) |
 | Fatal Arrow | 30161090, 30326370 | class 108, 208, level 85 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Hunter's Insight | 30160982, 30326774 | class 108, 208, level 85 | tested |  | missing | – | [rogue](skills/rogue.md) |
 | Ice Spray | 30154891, 30320171 | class 110, 210, level 85 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
 | Lightning Spray | 30154857, 30320521 | class 110, 210, level 85 | tested |  | wrong | – | [mage-2](skills/mage-2.md) |
 | Magic Curse | 30154808, 30320472 | class 110, 210, level 85 | stub | `buff-181` | missing | 4 | [mage-2](skills/mage-2.md) |
-| Missing Recovery | 30156882, 30322674 | class 112, 212, level 85 | implemented |  | missing | – | [priest-2](skills/priest-2.md) |
+| Missing Recovery | 30156882, 30322674 | class 112, 212, level 85 | tested |  | missing | – | [priest-2](skills/priest-2.md) |
 | Onslaught | 30158987, 30324267 | class 106, 206, level 85 | tested |  | missing | – | [warrior](skills/warrior.md) |
-| Reflective Shield | 30156905, 30322569 | class 112, 212, level 85 | stub | `buff-30`, `party-members` | wrong | 4, 6 | [priest-1](skills/priest-1.md) |
+| Reflective Shield | 30156905, 30322569 | class 112, 212, level 85 | implemented |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Scorching Spray | 30162734, 30320206 | class 110, 210, level 85 | tested |  | wrong | – | [mage-1](skills/mage-1.md) |
 | Soul Reaper | 30159358, 30324510 | class 106, 206, level 85 | tested |  | missing | – | [warrior](skills/warrior.md) |
 
 ### Item skills a player can get
 
-What the web shop sells comes first, then what the NPC shops sell, then the rest. 162 skills in 162 different ones.
+What the web shop sells comes first, then what the NPC shops sell, then the rest. 161 skills in 161 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -558,12 +513,12 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Dance6 | 30040896 | item 800550190 Dance6 (web shop 224) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Dance7 | 30040959 | item 800550200 Dance7 (web shop 225) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Dash(Alpha) | 30028519 | item 379129000 Movement Speed Boost (NPC shop; quest; web shop 169) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
-| Epic XP Boost | 30028686 | item 810411500 Epic XP Boost (chest; web shop 184) | implemented |  | wrong | – | [items-professions](skills/items-professions.md) |
+| Epic XP Boost | 30028686 | item 810411500 Epic XP Boost (chest; web shop 184) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Eternal Heritage | 30028480 | item 800026000 Eternal Heritage (web shop 312; web shop 487) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Heroism Scroll | 30028182 | item 800023000 Heroism Scroll (NPC shop; chest; drop; web shop 284; web shop 498) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | I'll kill you | 30040906 | item 800550090 Ill kill you (web shop 214) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Knee sliding | 30040908 | item 800550070 Knee sliding (web shop 212) | tested |  | missing | – | [items-other](skills/items-other.md) |
-| Legendary XP Boost | 30028684 | item 810411900 Legendary XP Boost (chest; quest; web shop 290) | implemented |  | wrong | – | [items-professions](skills/items-professions.md) |
+| Legendary XP Boost | 30028684 | item 810411900 Legendary XP Boost (chest; quest; web shop 290) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Moonwalk | 30040897 | item 800550180 Moonwalk (web shop 223) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Prepare to fight | 30040903 | item 800550120 Prepare to fight (web shop 217) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Robot | 30040957 | item 800550220 Robot (web shop 227) | tested |  | missing | – | [items-other](skills/items-other.md) |
@@ -571,7 +526,7 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Soldier salute | 30040905 | item 800550100 Soldier salute (web shop 215) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Swing | 30040958 | item 800550210 Swing (web shop 226) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Thumbs down | 30040904 | item 800550110 Thumbs down (web shop 216) | tested |  | missing | – | [items-other](skills/items-other.md) |
-| Unique XP Boost | 30028685 | item 810411800 Unique XP Boost (chest; web shop 275) | implemented |  | wrong | – | [items-professions](skills/items-professions.md) |
+| Unique XP Boost | 30028685 | item 810411800 Unique XP Boost (chest; web shop 275) | tested |  | wrong | – | [items-professions](skills/items-professions.md) |
 | Last Rage | 30028744 | 11 more sets; item 379068000 Golden Bar (NPC shop; chest; drop); set Nyra_25 (at 10% HP); set Nyra_26 (at 10% HP); set Nyra_27 (at 10% HP); set Nyra_28 (at 10% HP); set Nyra_29 (at 10% HP); set Nyra_30 (at 10% HP) | none | `direct-type-51` | missing | 7 | [items-restore](skills/items-restore.md) |
 | Medium health potion | 30075587 | item 389012000 Medium health potion (NPC shop; chest; crafting; drop) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Medium mana potion | 30075645 | item 389018000 Medium mana potion (NPC shop; chest; crafting; drop) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
@@ -580,7 +535,6 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Small health potion | 30075588 | item 389011000 Small health potion (NPC shop; chest; crafting; drop) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Small mana potion | 30075646 | item 389017000 Small mana potion (NPC shop; chest; crafting; drop) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
 | Stone | 30075620 | item 389043000 Stone (NPC shop; chest; gathering) | tested |  | wrong | – | [items-restore](skills/items-restore.md) |
-| Summoning Scroll | 30075549 | item 389050000 Summoning Scroll (NPC shop; chest) | none | `party-members`, `warp-35` | missing | 6 | [items-other](skills/items-other.md) |
 | 2750 Max HP Increase | 30028184 | item 800021000 HP 2750 Increase Scroll (chest; drop; event; quest) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | 325 DEF | 30028183 | item 800022000 Physical Defense 325 Increase-Scroll (chest; drop; event; quest) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Accessory Passive Bonus | 30028709 | set Acc_PlusChaos (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
@@ -607,66 +561,66 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Accessory Passive Bonus | 30028731 | 6 more sets; set Acc_PlusChaos (hitting a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
 | Accessory Passive Bonus | 30028732 | set Acc_PlusWarlord (hitting a player) | none | `buff-246` | missing | 7 | [items-boosts](skills/items-boosts.md) |
 | Accessory Passive Bonus | 30028733 | set Acc_PlusBlue (hitting a player); set Acc_PlusChaos (hitting a player); set Acc_PlusWarlord (hitting a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
-| Asparagus with Poached Egg | 30029311 | item 650006070 Asparagus with Poached Egg (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Asparagus with Tomatoes | 30029301 | item 650006170 Asparagus with Tomatoes (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Attack Potion | 30029205 | item 650012706 Mega Attack Potion (event) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Asparagus with Poached Egg | 30029311 | item 650006070 Asparagus with Poached Egg (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Asparagus with Tomatoes | 30029301 | item 650006170 Asparagus with Tomatoes (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Attack Potion | 30029205 | item 650012706 Mega Attack Potion (event) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Attack Scroll Plus | 30028484 | item 800024000 Attack Scroll Plus (event) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Attack booster | 30029194 | item 650014171 Attack booster (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Bacon Wrapped Asparagus | 30029287 | item 650012590 Bacon Wrapped Asparagus (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Baked Bonito | 30029309 | item 650006090 Baked Bonito (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Beef Bourguignon | 30029284 | item 650012580 Beef Bourguignon (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Big MP Recovery Potion | 30029864 | item 650012220 Big MP Recovery Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Blue Marlin | 30029254 | item 650004280 Blue Marlin (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Carp | 30029260 | item 650004210 Carp (fishing) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Carrot Soup | 30029248 | item 650006060 Carrot Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Clown Fish | 30029264 | item 650004170 Clown Fish (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Crafting Speed Potion | 30029274 | item 650012704 Medium Crafting Speed Potion (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Cream of Asparagus Soup | 30029281 | item 650012630 Cream of Asparagus Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Cream of Mushroom Soup | 30029306 | item 650006120 Cream of Mushroom Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Defense Potion | 30029211 | item 650012707 Mega Defense Potion (event) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Delicious Asparagus Soup | 30030906 | item 650006520 Delicious Asparagus Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Baked Bonito | 30030850 | item 650006440 Delicious Baked Bonito (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Beef Bourguignon | 30030902 | item 650006560 Delicious Beef Bourguignon (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Carrot Soup | 30030852 | item 650006420 Delicious Carrot Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Corn Soup | 30030848 | item 650006460 Delicious Corn Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Egg Stuffed Peppers | 30029209 | item 650012660 Delicious Egg Stuffed Peppers (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Filet Mignon | 30030905 | item 650006530 Delicious Filet Mignon (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Fish Soup | 30030907 | item 650006510 Delicious Fish Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Green Salad | 30029191 | item 650014119 Delicious Green Salad (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Delicious Grilled Perch | 30030851 | item 650006430 Delicious Grilled Perch (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Guacamole | 30029189 | item 650014174 Delicious Guacamole (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Delicious Meat and Vegetable Stir Fry | 30029190 | item 650014173 Delicious Meat and Vegetable Stir Fry (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Delicious Mushroom Soup | 30030910 | item 650006480 Delicious Mushroom Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Omelette | 30030854 | item 650006400 Delicious Omelette (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Poached Egg | 30030911 | item 650006470 Delicious Poached Egg (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Potatoes with Mushroom | 30030904 | item 650006540 Delicious Potatoes with Mushroom (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Roast Chicken | 30030908 | item 650006500 Delicious Roast Chicken (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Salmon Steak | 30030849 | item 650006450 Delicious Salmon Steak (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Sauteed mussels | 30029193 | item 650014117 Delicious Sauteed mussels (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Scallop and fish sauce | 30029192 | item 650014118 Delicious Scallop and fish sauce (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Tomato Quiche | 30030903 | item 650006550 Delicious Tomato Quiche (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Tomato Soup | 30030853 | item 650006410 Delicious Tomato Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Delicious Wrapped Asparagus | 30030909 | item 650006490 Delicious Wrapped Asparagus (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Egg Stuffed Peppers | 30029286 | item 650012610 Egg Stuffed Peppers (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Filet Mignon | 30029280 | item 650012620 Filet Mignon (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Fish Soup | 30029304 | item 650006140 Fish Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Attack booster | 30029194 | item 650014171 Attack booster (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Bacon Wrapped Asparagus | 30029287 | item 650012590 Bacon Wrapped Asparagus (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Baked Bonito | 30029309 | item 650006090 Baked Bonito (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Beef Bourguignon | 30029284 | item 650012580 Beef Bourguignon (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Big MP Recovery Potion | 30029864 | item 650012220 Big MP Recovery Potion (crafting) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Blue Marlin | 30029254 | item 650004280 Blue Marlin (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Carp | 30029260 | item 650004210 Carp (fishing) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Carrot Soup | 30029248 | item 650006060 Carrot Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Clown Fish | 30029264 | item 650004170 Clown Fish (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Crafting Speed Potion | 30029274 | item 650012704 Medium Crafting Speed Potion (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Cream of Asparagus Soup | 30029281 | item 650012630 Cream of Asparagus Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Cream of Mushroom Soup | 30029306 | item 650006120 Cream of Mushroom Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Defense Potion | 30029211 | item 650012707 Mega Defense Potion (event) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Delicious Asparagus Soup | 30030906 | item 650006520 Delicious Asparagus Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Baked Bonito | 30030850 | item 650006440 Delicious Baked Bonito (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Beef Bourguignon | 30030902 | item 650006560 Delicious Beef Bourguignon (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Carrot Soup | 30030852 | item 650006420 Delicious Carrot Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Corn Soup | 30030848 | item 650006460 Delicious Corn Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Egg Stuffed Peppers | 30029209 | item 650012660 Delicious Egg Stuffed Peppers (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Filet Mignon | 30030905 | item 650006530 Delicious Filet Mignon (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Fish Soup | 30030907 | item 650006510 Delicious Fish Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Green Salad | 30029191 | item 650014119 Delicious Green Salad (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Delicious Grilled Perch | 30030851 | item 650006430 Delicious Grilled Perch (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Guacamole | 30029189 | item 650014174 Delicious Guacamole (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Delicious Meat and Vegetable Stir Fry | 30029190 | item 650014173 Delicious Meat and Vegetable Stir Fry (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Delicious Mushroom Soup | 30030910 | item 650006480 Delicious Mushroom Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Omelette | 30030854 | item 650006400 Delicious Omelette (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Poached Egg | 30030911 | item 650006470 Delicious Poached Egg (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Potatoes with Mushroom | 30030904 | item 650006540 Delicious Potatoes with Mushroom (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Roast Chicken | 30030908 | item 650006500 Delicious Roast Chicken (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Salmon Steak | 30030849 | item 650006450 Delicious Salmon Steak (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Sauteed mussels | 30029193 | item 650014117 Delicious Sauteed mussels (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Scallop and fish sauce | 30029192 | item 650014118 Delicious Scallop and fish sauce (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Tomato Quiche | 30030903 | item 650006550 Delicious Tomato Quiche (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Tomato Soup | 30030853 | item 650006410 Delicious Tomato Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Delicious Wrapped Asparagus | 30030909 | item 650006490 Delicious Wrapped Asparagus (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Egg Stuffed Peppers | 30029286 | item 650012610 Egg Stuffed Peppers (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Filet Mignon | 30029280 | item 650012620 Filet Mignon (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Fish Soup | 30029304 | item 650006140 Fish Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 | Great HP Recovery Potion | 30029867 | item 650012180 Great HP Recovery Potion (crafting) | implemented |  | text against data | – | [items-restore](skills/items-restore.md) |
-| Great MP Recovery Potion | 30029863 | item 650012230 Great MP Recovery Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
+| Great MP Recovery Potion | 30029863 | item 650012230 Great MP Recovery Potion (crafting) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Great Rejuvenation Potion | 30029859 | item 650012270 Great Rejuvenation Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Green Salad | 30029202 | item 650014111 Green Salad (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Grilled Perch | 30029310 | item 650006080 Grilled Perch (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Grilled Perch with Potatoes | 30029300 | item 650006180 Grilled Perch with Potatoes (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Guacamole | 30029199 | item 650014114 Guacamole (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Magic Attack Potion | 30029212 | item 650012708 Mega Magic Attack Potion (event) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Meat and Vegetable Stir Fry | 30029201 | item 650014112 Meat and Vegetable Stir Fry (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Medium MP Recovery Potion | 30029865 | item 650012210 Medium MP Recovery Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Mystic Leviathan | 30029210 | item 650004400 Mystic Leviathan (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Napoleon Fish | 30029290 | item 650004360 Napoleon Fish (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Omelette | 30029252 | item 650006020 Omelette (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Pide | 30028425 | item 800040000 Pide (quest) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Potatoes with Mushroom | 30029307 | item 650006110 Potatoes with Mushroom (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Protection booster | 30029195 | item 650014172 Protection booster (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Puffer | 30029255 | item 650004270 Puffer (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Green Salad | 30029202 | item 650014111 Green Salad (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Grilled Perch | 30029310 | item 650006080 Grilled Perch (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Grilled Perch with Potatoes | 30029300 | item 650006180 Grilled Perch with Potatoes (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Guacamole | 30029199 | item 650014114 Guacamole (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Magic Attack Potion | 30029212 | item 650012708 Mega Magic Attack Potion (event) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Meat and Vegetable Stir Fry | 30029201 | item 650014112 Meat and Vegetable Stir Fry (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Medium MP Recovery Potion | 30029865 | item 650012210 Medium MP Recovery Potion (crafting) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Mystic Leviathan | 30029210 | item 650004400 Mystic Leviathan (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Napoleon Fish | 30029290 | item 650004360 Napoleon Fish (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Omelette | 30029252 | item 650006020 Omelette (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Pide | 30028425 | item 800040000 Pide (quest) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Potatoes with Mushroom | 30029307 | item 650006110 Potatoes with Mushroom (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Protection booster | 30029195 | item 650014172 Protection booster (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Puffer | 30029255 | item 650004270 Puffer (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 | Random Defense Skill | 30028746 | 9 more sets; set Nyra_27 (by itself); set Nyra_28 (by itself); set Nyra_29 (by itself); set Nyra_30 (by itself); set Nyra_31 (by itself); set Nyra_32 (by itself) | none | `buff-237` | missing | 7 | [items-boosts](skills/items-boosts.md) |
 | Red Dragon Aegis | 30028738 | 19 more sets; set Red Dragon Aegis (+10) (hit by a player); set Red Dragon Aegis (+10)_Regenerated (hit by a player); set Red Dragon Aegis (+7) (hit by a player); set Red Dragon Aegis (+7.1)_Regenerated (hit by a player); set Red Dragon Aegis (+7.2)_Regenerated (hit by a player); set Red Dragon Aegis (+7.3)_Regenerated (hit by a player) | none |  | missing | 7 | [items-boosts](skills/items-boosts.md) |
 | Red Dragon Ashrend | 30028708 | 19 more sets; set Red Dragon Ashrend (+10) (hitting a player); set Red Dragon Ashrend (+10)_Regenerated (hitting a player); set Red Dragon Ashrend (+7) (hitting a player); set Red Dragon Ashrend (+7.1)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.2)_Regenerated (hitting a player); set Red Dragon Ashrend (+7.3)_Regenerated (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
@@ -678,29 +632,29 @@ What the web shop sells comes first, then what the NPC shops sell, then the rest
 | Red Dragon Pyrestorm | 30028740 | 25 more sets; TargetAction 1 without a skill quest: closed as a player's own skill (K221); set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none | `buff-181` | missing | 4, 7 | [items-boosts](skills/items-boosts.md) |
 | Red Dragon Pyrestorm | 30028741 | 25 more sets; set Red Dragon Pyrestorm (+1) (hit by a player); set Red Dragon Pyrestorm (+10) (hit by a player); set Red Dragon Pyrestorm (+10)_Regenerated (hit by a player); set Red Dragon Pyrestorm (+2) (hit by a player); set Red Dragon Pyrestorm (+3) (hit by a player); set Red Dragon Pyrestorm (+4) (hit by a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
 | Red Dragon Spear | 30028736 | 19 more sets; set Red Dragon Spear (+10) (hitting a player); set Red Dragon Spear (+10)_Regenerated (hitting a player); set Red Dragon Spear (+7) (hitting a player); set Red Dragon Spear (+7.1)_Regenerated (hitting a player); set Red Dragon Spear (+7.2)_Regenerated (hitting a player); set Red Dragon Spear (+7.3)_Regenerated (hitting a player) | none |  | missing | 7 | [items-restore](skills/items-restore.md) |
-| Red Snapper | 30029265 | item 650004140 Red Snapper (fishing) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Roast Chicken | 30029299 | item 650006190 Roast Chicken (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Roasted Corn | 30029251 | item 650006030 Roasted Corn (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Roasted Potato | 30029250 | item 650006040 Roasted Potato (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Salmon Steak | 30029308 | item 650006100 Salmon Steak (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Salmon in Tomato Sauce | 30029303 | item 650006150 Salmon in Tomato Sauce (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Sauteed Mussels | 30029198 | item 650014115 Sauteed Mussels (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Scallop and Fish Sauce | 30029197 | item 650014116 Scallop and Fish Sauce (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Skipjack | 30029261 | item 650004200 Skipjack (fishing) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Small Attack Potion | 30029204 | item 650014109 Small Attack Potion (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Small Crafting Speed Potion | 30029273 | item 650012703 Small Crafting Speed Potion (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Red Snapper | 30029265 | item 650004140 Red Snapper (fishing) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Roast Chicken | 30029299 | item 650006190 Roast Chicken (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Roasted Corn | 30029251 | item 650006030 Roasted Corn (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Roasted Potato | 30029250 | item 650006040 Roasted Potato (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Salmon Steak | 30029308 | item 650006100 Salmon Steak (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Salmon in Tomato Sauce | 30029303 | item 650006150 Salmon in Tomato Sauce (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Sauteed Mussels | 30029198 | item 650014115 Sauteed Mussels (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Scallop and Fish Sauce | 30029197 | item 650014116 Scallop and Fish Sauce (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Skipjack | 30029261 | item 650004200 Skipjack (fishing) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Small Attack Potion | 30029204 | item 650014109 Small Attack Potion (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Small Crafting Speed Potion | 30029273 | item 650012703 Small Crafting Speed Potion (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 | Small HP Recovery Potion | 30029870 | item 650012150 Small HP Recovery Potion (crafting) | implemented |  | text against data | – | [items-restore](skills/items-restore.md) |
-| Small MP Recovery Potion | 30029866 | item 650012190 Small MP Recovery Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Small Protection Potion | 30029203 | item 650014110 Small Protection Potion (crafting) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Squid | 30029258 | item 650004230 Squid (fishing) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
+| Small MP Recovery Potion | 30029866 | item 650012190 Small MP Recovery Potion (crafting) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
+| Small Protection Potion | 30029203 | item 650014110 Small Protection Potion (crafting) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Squid | 30029258 | item 650004230 Squid (fishing) | tested |  | missing | – | [items-restore](skills/items-restore.md) |
 | Stealth Potion | 30075636 | item 650012705 Stealth Potion (crafting) | tested |  | text against data | – | [items-other](skills/items-other.md) |
-| Stuffed Eggplant | 30029200 | item 650014113 Stuffed Eggplant (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Stuffed Eggplant | 30029200 | item 650014113 Stuffed Eggplant (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 | Superior Rejuvenation Potion | 30029196 | item 650012271 Superior Rejuvenation Potion (crafting) | implemented |  | missing | – | [items-restore](skills/items-restore.md) |
-| Sweet Corn Soup | 30029305 | item 650006130 Sweet Corn Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Swordfish | 30029253 | item 650004290 Swordfish (fishing) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Tomato Quiche | 30029302 | item 650006160 Tomato Quiche (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Tomato Soup | 30029249 | item 650006050 Tomato Soup (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Zucchini with Sauce | 30029285 | item 650012570 Zucchini with Sauce (crafting) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Sweet Corn Soup | 30029305 | item 650006130 Sweet Corn Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Swordfish | 30029253 | item 650004290 Swordfish (fishing) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Tomato Quiche | 30029302 | item 650006160 Tomato Quiche (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Tomato Soup | 30029249 | item 650006050 Tomato Soup (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Zucchini with Sauce | 30029285 | item 650012570 Zucchini with Sauce (crafting) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 
 ### Monster skills
 
@@ -799,7 +753,7 @@ The open zones first, in the order Lunaskar, Protean, Death Valley, Dorion. 88 s
 
 ### Skills without a way to get them
 
-Class skills in no tree and no quest, and items without a source. They wait until a source turns up. 144 skills in 123 different ones.
+Class skills in no tree and no quest, and items without a source. They wait until a source turns up. 142 skills in 122 different ones.
 
 | Skill | Numbers | Who | State | Open parts | Check | Phase | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -884,31 +838,31 @@ Class skills in no tree and no quest, and items without a source. They wait unti
 | Anim97 | 30040882 | item 800550970 Anim97 (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Anim98 | 30040881 | item 800550980 Anim98 (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Anim99 | 30040880 | item 800550990 Anim99 (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
-| Axe Defense Scroll | 30028431 | item 800034000 Axe Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Bow Defense Scroll | 30028428 | item 800037000 Bow Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Claw Defense Scroll | 30028427 | item 800038000 Claw Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Club Defense Scroll | 30028430 | item 800035000 Club Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Dagger Defense Scroll | 30028434 | item 800031000 Dagger Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Axe Defense Scroll | 30028431 | item 800034000 Axe Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Bow Defense Scroll | 30028428 | item 800037000 Bow Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Claw Defense Scroll | 30028427 | item 800038000 Claw Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Club Defense Scroll | 30028430 | item 800035000 Club Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Dagger Defense Scroll | 30028434 | item 800031000 Dagger Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Freezing Bolt | 29960746 | event L_MountRace; item 660001150 Freezing Bolt (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Freezing Bolt | 29961179 | item 660001290 Freezing Bolt (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Friend Teleport Scroll | 30028185 | item 800018000 Zar (no source found); item 810411100 Friend Teleport Scroll (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
-| Gathering Speed Scroll (%100) | 30029206 | item 650012810 Gathering Speed Scroll (%100) (no source found) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Gathering Speed Scroll (%200) | 30029207 | item 650012820 Gathering Speed Scroll (%200) (no source found) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Gathering Speed Scroll (%400) | 30029208 | item 650012830 Gathering Speed Scroll (%400) (no source found) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
-| Magic Barrier | 30024814 | event L_MountRace; item 660001190 Magic Barrier (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Gathering Speed Scroll (%100) | 30029206 | item 650012810 Gathering Speed Scroll (%100) (no source found) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Gathering Speed Scroll (%200) | 30029207 | item 650012820 Gathering Speed Scroll (%200) (no source found) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Gathering Speed Scroll (%400) | 30029208 | item 650012830 Gathering Speed Scroll (%400) (no source found) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
+| Magic Barrier | 30024814 | event L_MountRace; item 660001190 Magic Barrier (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Massive Slow | 29960750 | event L_MountRace; item 660001110 Massive Slow (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Otto | 30076511, 30076576, 30076577, 30076578, 30076579, 30076580 | item 508149410 Otto (no source found); item 508149420 Otto (no source found); item 508149430 Otto (no source found); item 508149440 Otto (no source found); item 508149450 Otto (no source found); item 508149460 Otto (no source found) | tested |  | missing | – | [items-other](skills/items-other.md) |
 | Resurrection Scroll | 30065628 | item 810410900 Resurrection Scroll (no source found) | none | `self-revive` | missing | 4 | [items-other](skills/items-other.md) |
-| Shrimp Saganaki | 30029297 | item 650006210 Shrimp Saganaki (no source found) | implemented |  | missing | – | [items-professions](skills/items-professions.md) |
+| Shrimp Saganaki | 30029297 | item 650006210 Shrimp Saganaki (no source found) | tested |  | missing | – | [items-professions](skills/items-professions.md) |
 | Sigil of Monster Summon | 30076814 | item 800028000 Sigil of Monster Summon (no source found) | none | `monster-summon` | missing | 7 | [items-other](skills/items-other.md) |
 | Skil1 | 30024803, 30024805, 30024806, 30024807, 30024808, 30024809, 30024810, 30024811, 30024812, 30024813 | item 660001200 Skill10 (no source found); item 660001210 Skill1 (no source found); item 660001220 Skill1 (no source found); item 660001230 Skill1 (no source found); item 660001240 Skill1 (no source found); item 660001250 Skill1 (no source found); item 660001260 Skill1 (no source found); item 660001270 Dispel (no source found); item 660001280 Skill1 (no source found); item 660001300 Skill1 (no source found) | none | `missing-row-type-4` | cannot be judged | 4 | [items-other](skills/items-other.md) |
 | Snow Ball | 30075619 | item 389047000 Snow Ball (no source found) | tested |  | wrong | – | [items-restore](skills/items-restore.md) |
-| Spear Defense Scroll | 30028433 | item 800032000 Spear Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Staff Defense Scrol | 30028429 | item 800036000 Staff Defense Scrol (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
-| Sword Defense Scroll | 30028432 | item 800033000 Sword Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Spear Defense Scroll | 30028433 | item 800032000 Spear Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Staff Defense Scrol | 30028429 | item 800036000 Staff Defense Scrol (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Sword Defense Scroll | 30028432 | item 800033000 Sword Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Thunderstruck | 29960748 | event L_MountRace; item 660001130 Thunderstruck (no source found) | tested |  | text against data | – | [items-boosts](skills/items-boosts.md) |
 | Thunderstruck | 29961180 | item 660001290 Freezing Bolt (no source found) | tested |  | text against data | – | [items-restore](skills/items-restore.md) |
-| Weapon Defense Scroll | 30028426 | item 800039000 Weapon Defense Scroll (no source found) | implemented |  | missing | – | [items-boosts](skills/items-boosts.md) |
+| Weapon Defense Scroll | 30028426 | item 800039000 Weapon Defense Scroll (no source found) | tested |  | missing | – | [items-boosts](skills/items-boosts.md) |
 | Zıplama | 30024817 | item 660001160 Mount Skill (no source found) | none | `warp-59` | missing | 7 | [items-other](skills/items-other.md) |
 | Accessory Passive Bonus | 30028722 | class 110, level 2 | none | `buff-250` | missing | 7 | [mage-2](skills/mage-2.md) |
 | Hatred | 30249182 | class 109, level 54 | tested |  | missing | – | [mage-1](skills/mage-1.md) |
@@ -921,7 +875,6 @@ Class skills in no tree and no quest, and items without a source. They wait unti
 | Curse X | 29951243 | class 209, level 62 | none | `placed-actor` | missing | 4 | [mage-2](skills/mage-2.md) |
 | Shocking Footsteps | 30154870 | class 110, level 62 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
 | Shocking Footsteps | 30320534 | class 210, level 62 | implemented |  | missing | – | [mage-2](skills/mage-2.md) |
-| Chosen | 30157055, 30322207 | class 112, 212, level 70 | stub | `party-members` | missing | 6 | [priest-2](skills/priest-2.md) |
 | Fatal Arrow | 30161089, 30326369 | class 108, 208, level 70 | tested |  | wrong | – | [rogue](skills/rogue.md) |
 | Keen Strike I | 30156903, 30322567 | class 112, 212, level 70 | tested |  | wrong | – | [priest-1](skills/priest-1.md) |
 | Onslaught 2 | 30158986, 30324266 | class 106, 206, level 70 | tested |  | missing | – | [warrior](skills/warrior.md) |

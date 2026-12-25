@@ -5,8 +5,8 @@
 //!    action points; the damage and the total are positive; the receiver is a player within
 //!    [`SOLO_RANGE_M`] of the monster; it lives; it is not above the monster's own
 //!    `maximum_experience_drop_level`, when that is at least 1. The solo branch is stripped after its range
-//!    test: that the last two hold for a solo player as for a party member is registered. Parties are
-//!    Phase 6.
+//!    test: that the last two hold for a solo player as for a party member is registered. A party's
+//!    damage is one share, which its members split (Phase 6 Task 6, [`crate::party::share::experience`]).
 //! 2. [`for_kill`]: the share. The monster's `experience` (an `f32`) becomes the `i32` of the kept
 //!    signature by truncation, as the client does for money (`fpl` §9.2; registered); a solo killer takes it
 //!    whole, several damagers in proportion to their damage (D-4 point 1, registered).
@@ -134,5 +134,10 @@ pub fn raised(share: Exp, player: &Player, content: &Content) -> Exp {
         .experience_percent(player.level);
     let worn = u16::from(player.derived.gear.experience_gain);
     let boost = player.boosted_experience_percent(content);
-    Exp(crate::premium::raised_by(share.0, [premium, worn, boost]))
+    // Its clan's buildings and Clan Premium (Phase 6 Task 12b).
+    let clan = player.clan_bonuses.experience_percent;
+    Exp(crate::premium::raised_by(
+        share.0,
+        [premium, worn, boost, clan],
+    ))
 }

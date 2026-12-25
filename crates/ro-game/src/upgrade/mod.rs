@@ -418,13 +418,14 @@ fn check_means(player: &Player, content: &Content, gold: Gold) -> Result<(), Upg
     Ok(())
 }
 
-/// The fee `gold` less the discount of the player's premium.
+/// The fee `gold` less the discount of the player's premium and clan.
 fn fee_of(player: &Player, content: &Content, gold: Gold) -> Gold {
     chance::fee(
         gold,
         player
             .premiums
             .modifiers(&content.premiums)
-            .upgrade_discount_percent(),
+            .upgrade_discount_percent()
+            .saturating_add(player.clan_bonuses.discount_percent),
     )
 }

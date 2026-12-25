@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_serial FROM game.market_listing WHERE market_listing_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "item_serial"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "c6e9895c09731bc59add6cca3972505fead96b4da8cb2933fef5161742b039c1"
+}

@@ -21,8 +21,9 @@
 //!   selector 3 and one with selector 1.
 //! - **Facing.** The unit keeps its yaw. The two official Lunaskar town returns landed with
 //!   different facings, so the facing does not come from the town point.
-//! - **Teleport block.** `IsBlockedTeleportUsage` / `Client_TeleportBlockStatusRep` belong to
-//!   Phase 3 (combat; K121 U-1). Phase 2 never blocks a teleport, so nothing here honours it.
+//! - **Teleport block.** `IsBlockedTeleportUsage` reads the flag that `TP Block` (kind 218) and
+//!   `Client_TeleportBlockStatusRep` write (P9-152); the buff's checks are the cast gates' and the town
+//!   return's, its push the buff landing's (`crate::instance::buffs`).
 //!
 //! [`town`] is the town return; [`gate`] the gate use (Task 27), whose same-zone destinations reuse
 //! [`teleport_within_zone`] and whose other-zone destinations go through World's zone transfer.

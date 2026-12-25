@@ -5,7 +5,7 @@
 class = "MerchantProxyLite_C"
 name = "UpdatePazarPreview"
 phase = 6
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "multicast"
 reliable = true
@@ -14,7 +14,7 @@ status = "verified"
 
 [[rpc.params]]
 name = "NewPazarPreview"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:PazarPreview"
+meaning = "the goods shown above the hired merchant"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "Phase 6 Task 2: the same parameter name as MultiCastPazarPreview; the class replicates PazarPreviewItem, TArray<PazarPreview>"

@@ -415,7 +415,7 @@ pub fn effects(
                         Resolved::Single(unit) => {
                             view.unit(unit).map_or(caster.unit.position, |u| u.position)
                         }
-                        Resolved::Aimless => caster.unit.position,
+                        Resolved::Party | Resolved::Aimless => caster.unit.position,
                     };
                     let trail = !blueprint && def.base.cast_range == CastRange::SelfOrWeapon;
                     (position, ActorKind::Field { effect, trail })

@@ -21,8 +21,7 @@ pub enum NameCode {
     Failed = 6,
 }
 
-/// `Client_CharacterNationChangeResult.iResultCode`. 2 (a clan) has a client text and no system behind it
-/// yet.
+/// `Client_CharacterNationChangeResult.iResultCode`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
 pub enum NationCode {
@@ -30,6 +29,8 @@ pub enum NationCode {
     Done = 0,
     /// "Your faction is already same."
     Same = 1,
+    /// The character is in a clan: the client asks to quit it first (Phase 6 Task 10).
+    InClan = 2,
     /// "You must need Faction change item to change your faction."
     NoScroll = 3,
     /// "You must cancel quests to change your faction.": the character's own, or those of another character

@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT market_listing_id, character_id, kind,\n                  stall_character_id IS NOT NULL AS \"in_stall!\", item_id, unit_price, amount_left,\n                  item_serial, escrow_gold,\n                  (extract(epoch FROM listed_at) * 1000000)::bigint AS \"listed_us!\",\n                  (extract(epoch FROM expires_at) * 1000000)::bigint AS expires_us\n           FROM game.market_listing\n           WHERE ($1::int8 IS NULL OR market_listing_id = $1)\n             AND ($2::int8 IS NULL OR character_id = $2)\n           ORDER BY market_listing_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "market_listing_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "market_listing_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "in_stall!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "unit_price"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "amount_left",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "amount_left"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "item_serial"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "escrow_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.market_listing",
+            "name": "escrow_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "listed_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "expires_us",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "66afff734cee7842a8f88ca8e3fe2c3c186c0cb43d31e06f2c58f7007acc9d73"
+}

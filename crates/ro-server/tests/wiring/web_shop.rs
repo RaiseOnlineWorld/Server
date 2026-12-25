@@ -491,6 +491,46 @@ async fn a_gift_is_checked_against_its_recipient_before_anything_is_paid() {
     assert!(!received[0].gift.as_ref().unwrap().sent);
 }
 
+/// Phase 6 Task 19: who may not trade gives nothing away, and still buys for itself.
+#[tokio::test]
+async fn a_player_under_a_trade_ban_gives_no_gift() {
+    let s = setup(true).await;
+    account_with_character(&s.db, "Friend").await;
+    let key = SessionKey::new(KEY.to_owned());
+    let session = s.bridge.open(&key, s.account.0).await.unwrap();
+    let give = async || {
+        s.bridge
+            .gift(&session, CashShopProductId(GOOD), "Friend_hero", None)
+            .await
+    };
+    // Until a second after the clock of the bridge.
+    sqlx::query(
+        "INSERT INTO game.character_punishment (account_id, punishment_type, starts_at, ends_at)
+         VALUES ($1, 7, to_timestamp(1799999000), to_timestamp(1800000001))",
+    )
+    .bind(s.account.0)
+    .execute(s.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        give().await,
+        Err(ShopFailure::Refused(
+            "You may not trade while you are punished."
+        ))
+    );
+    assert_eq!(written(&s.db, s.account).await, (10_000, 0, 0));
+    s.bridge
+        .buy_cart(&session, &cart(&[(GOOD, 1)]))
+        .await
+        .unwrap();
+    // One that has ended forbids nothing.
+    sqlx::query("UPDATE game.character_punishment SET ends_at = to_timestamp(1800000000)")
+        .execute(s.db.pool())
+        .await
+        .unwrap();
+    assert_eq!(give().await, Ok(()));
+}
+
 /// The nation of the recipient is no limit by itself (K212), and one text and a bound on the tries
 /// keep the form from serving to look for names.
 #[tokio::test]

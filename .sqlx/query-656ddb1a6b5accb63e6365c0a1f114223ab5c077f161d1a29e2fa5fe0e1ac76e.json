@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_friend WHERE character_id = $1 OR friend_character_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "656ddb1a6b5accb63e6365c0a1f114223ab5c077f161d1a29e2fa5fe0e1ac76e"
+}

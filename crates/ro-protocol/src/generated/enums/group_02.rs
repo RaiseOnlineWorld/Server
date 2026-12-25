@@ -715,6 +715,28 @@ impl From<Eclanyetki> for u8 {
         }
     }
 }
+impl TryFrom<u64> for Eclanyetki {
+    type Error = u64;
+    fn try_from(value: u64) -> Result<Self, u64> {
+        match value {
+            0 => Ok(Self::Leader),
+            1 => Ok(Self::Assistant),
+            2 => Ok(Self::Member),
+            3 => Ok(Self::None),
+            other => Err(other),
+        }
+    }
+}
+impl From<Eclanyetki> for u64 {
+    fn from(value: Eclanyetki) -> Self {
+        match value {
+            Eclanyetki::Leader => 0,
+            Eclanyetki::Assistant => 1,
+            Eclanyetki::Member => 2,
+            Eclanyetki::None => 3,
+        }
+    }
+}
 /// `ECameraShakePatternUpdateResultFlags`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -6622,7 +6644,7 @@ impl From<ExrVisualType> for u8 {
         }
     }
 }
-/// `EconomyCounterpartKind`. Source: K133 (docs/data/tables/economy_log.md section 2, column counterpart_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash_shop_order_id: the row the order was paid with (section 8) (guessed).
+/// `EconomyCounterpartKind`. Source: K133 (docs/data/tables/economy_log.md section 2, column counterpart_kind): the kind of the other side of an item or gold exchange; server-defined, no client counterpart; Player and Merchant are written from Phase 4 on (trade, player merchant); CashShop (Phase 4 Task 28, K203) names the web shop, its id the product bought (docs/data/tables/economy_log.md section 7); CashShopOrder (Phase 4 Task 36) names an order of the web shop, its id cash_shop_order_id: the row the order was paid with (section 8); Market and Clan (Phase 6 Task 3) name a listing and a clan (section 9) (guessed).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum EconomyCounterpartKind {
@@ -6642,6 +6664,10 @@ pub enum EconomyCounterpartKind {
     CashShop = 7,
     /// `EconomyCounterpartKind::CashShopOrder`
     CashShopOrder = 8,
+    /// `EconomyCounterpartKind::Market`
+    Market = 20,
+    /// `EconomyCounterpartKind::Clan`
+    Clan = 21,
 }
 impl TryFrom<u8> for EconomyCounterpartKind {
     type Error = u8;
@@ -6655,6 +6681,8 @@ impl TryFrom<u8> for EconomyCounterpartKind {
             6 => Ok(Self::Merchant),
             7 => Ok(Self::CashShop),
             8 => Ok(Self::CashShopOrder),
+            20 => Ok(Self::Market),
+            21 => Ok(Self::Clan),
             other => Err(other),
         }
     }
@@ -6670,6 +6698,8 @@ impl From<EconomyCounterpartKind> for u8 {
             EconomyCounterpartKind::Merchant => 6,
             EconomyCounterpartKind::CashShop => 7,
             EconomyCounterpartKind::CashShopOrder => 8,
+            EconomyCounterpartKind::Market => 20,
+            EconomyCounterpartKind::Clan => 21,
         }
     }
 }

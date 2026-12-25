@@ -5,9 +5,9 @@
 | Kind | server_owned |
 | Task group | Phase 4, Task 38c |
 | Table status | guessed |
-| Approval | 2026-12-22 (K244 (2); the rows: K241 (4), K242 (3)); migration content/0134; the two `Actor Shocking Footsteps` rows content/0180 (SK-1, K244 (2)) |
+| Approval | 2026-12-22 (K244 (2); the rows: K241 (4), K242 (3)); migration content/0134; the two `Actor Shocking Footsteps` rows content/0180 (SK-1, K244 (2)); the two beginner `Dash` rows content/0186 (K318, K241 (4)) |
 | Extractor | none |
-| Rows | 19, for 18 skills |
+| Rows | 21, for 20 skills |
 
 ## 1. Sources
 
@@ -50,6 +50,7 @@ A table of its own and not a column of the `*_server_setting` tables: the report
 | Hatred (Lunaskar Magician) | 30249182 | 3 | 30319179 (Protean) | -1015 fire |
 | Thunder Shock (Protean Magician) | 30319608 | 3, 4 | 30162008 (Lunaskar) | -118 lightning; stun 3 s, 5 % (`magic_server_setting.success_rate_percent`) |
 | Actor Shocking Footsteps (Protean pages 2097, 2107; the effect skills of the placed `Shocking Footsteps`, SK-1) | 29979086, 29924566 | 4 | 29923582, 29926342 (Lunaskar pages 1097, 1107) | pin: speed 1 % for 7 s; the text says "stunned for 3 sec", the Lunaskar rows say a 7 s pin |
+| Dash (beginner Rogue, pages 1020 and 2020) | 30154405, 30311877 | 4 | 30159581, 30324861 (pages 1070 and 2070, the same text) | speed 150 % for 600 s (`BuffType` 6) |
 | Thunderbolt (second job: Protean and Lunaskar Rogue pages 1075, 2075) | 30160113, 30325265 | 2 | 30161097, 30326377 (master job) | an arrow of 344 %; other second-job arrows are weaker than their master copies (`Long Shot` 215 against 248), so 344 is not certain |
 
 The loader (`ro_content::load::magic_correction`) adds a copy only while the skill has no row of its own, so an import of 17.0.0 that brings one wins at once. Then the row here can go.

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.account_id FROM game.account a\n         JOIN game.character c ON c.account_id = a.account_id\n         WHERE c.character_id = $1 AND c.deleted_at IS NULL\n         FOR NO KEY UPDATE OF a",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "account_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e4853a5972ae5aefdd7bd598592a40df44cab01eec34478c2da50d7f971c5021"
+}

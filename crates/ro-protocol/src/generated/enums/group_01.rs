@@ -6588,6 +6588,41 @@ impl From<ReplicationType> for u8 {
         }
     }
 }
+/// `ServerContainer`. Source: docs/data/tables/inventory_slot.md section 7: places of game.inventory_slot no client shows; the numbers start above the client's ELogTimingProcessSourceType. ClanBank belongs to a clan (migration game/0510). EventStake is Phase 7's: the table's check does not allow it yet (guessed).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ServerContainer {
+    /// `ServerContainer::MarketEscrow`
+    MarketEscrow = 100,
+    /// `ServerContainer::MarketClaim`
+    MarketClaim = 101,
+    /// `ServerContainer::EventStake`
+    EventStake = 102,
+    /// `ServerContainer::ClanBank`
+    ClanBank = 103,
+}
+impl TryFrom<u8> for ServerContainer {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            100 => Ok(Self::MarketEscrow),
+            101 => Ok(Self::MarketClaim),
+            102 => Ok(Self::EventStake),
+            103 => Ok(Self::ClanBank),
+            other => Err(other),
+        }
+    }
+}
+impl From<ServerContainer> for u8 {
+    fn from(value: ServerContainer) -> Self {
+        match value {
+            ServerContainer::MarketEscrow => 100,
+            ServerContainer::MarketClaim => 101,
+            ServerContainer::EventStake => 102,
+            ServerContainer::ClanBank => 103,
+        }
+    }
+}
 /// `SpecialAreaInfo`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

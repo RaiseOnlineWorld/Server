@@ -19968,15 +19968,510 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
+    /// Parameters of `MMOPlayerState_C.Client_SyncAllPartySkillDepot` (s2c). Source: class-net-field-tables.json: NativePlayerState.Client_SyncAllPartySkillDepot, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.Client_SyncAllPartySkillDepot in the class net cache of MMOPlayerState_C (verified).
+    /// catalog: rpc `MMOPlayerState_C.Client_SyncAllPartySkillDepot`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientSyncAllPartySkillDepotParams {
+        /// the character id of the party member whose skill depot is synced (the party frame's PlayerID) Client name: `syncPlayerId`, type `i32`. Status: verified.
+        pub sync_player_id: Option<i32>,
+        /// the skills of the buffs running on the member Client name: `syncSkillIds`, type `array:i32`. Status: guessed.
+        pub sync_skill_ids: Option<Vec<i32>>,
+    }
+    impl ClientSyncAllPartySkillDepotParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_SyncAllPartySkillDepot";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                sync_player_id: if crate::bits::read_present(
+                    r,
+                    "Client_SyncAllPartySkillDepot.syncPlayerId",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_SyncAllPartySkillDepot.syncPlayerId",
+                    )?)
+                } else {
+                    None
+                },
+                sync_skill_ids: if crate::bits::read_present(
+                    r,
+                    "Client_SyncAllPartySkillDepot.syncSkillIds",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            32,
+                            "Client_SyncAllPartySkillDepot.syncSkillIds",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items.push(crate::bits::read_int::<i32>(
+                                r,
+                                None,
+                                "Client_SyncAllPartySkillDepot.syncSkillIds",
+                            )?);
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.sync_player_id.is_some());
+            if let Some(x) = &self.sync_player_id {
+                crate::bits::write_int(w, *x, None, "Client_SyncAllPartySkillDepot.syncPlayerId")?;
+            }
+            w.write_bit(self.sync_skill_ids.is_some());
+            if let Some(x) = &self.sync_skill_ids {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "Client_SyncAllPartySkillDepot.syncSkillIds",
+                )?;
+                for item in x {
+                    crate::bits::write_int(
+                        w,
+                        *item,
+                        None,
+                        "Client_SyncAllPartySkillDepot.syncSkillIds",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientSyncAllPartySkillDepotParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "Client_SyncAllPartySkillDepot",
+            index: Some(22),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.sync_player_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_SyncAllPartySkillDepot.syncPlayerId",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.sync_skill_ids {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_SyncAllPartySkillDepot.syncSkillIds",
+                        )?;
+                        for item in x {
+                            crate::bits::write_int(
+                                w,
+                                *item,
+                                None,
+                                "Client_SyncAllPartySkillDepot.syncSkillIds",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerState_C.Client_SyncDPSMeter` (s2c). Source: class-net-field-tables.json: NativePlayerState.Client_SyncDPSMeter, flags 0x1820CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.Client_SyncDPSMeter in the class net cache of MMOPlayerState_C (verified).
+    /// catalog: rpc `MMOPlayerState_C.Client_SyncDPSMeter`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientSyncDpsMeterParams {
+        /// one entry per party member Client name: `UserDPSMetrics`, type `array:struct:DamageMeterStat`. Status: verified.
+        pub user_dps_metrics: Option<Vec<crate::generated::structs::DamageMeterStat>>,
+        /// when the party was formed (the meter's start) Client name: `PartyCreationTime`, type `date_time`. Status: guessed.
+        pub party_creation_time: Option<crate::ue::DateTime>,
+        /// when the meter was computed Client name: `ReCalculationTime`, type `date_time`. Status: verified.
+        pub re_calculation_time: Option<crate::ue::DateTime>,
+        /// players the party's members killed Client name: `TotalAllPlayerKillCount`, type `i32`. Status: verified.
+        pub total_all_player_kill_count: Option<i32>,
+        /// monsters the party's members killed Client name: `TotalAllMonsterKillCount`, type `i32`. Status: verified.
+        pub total_all_monster_kill_count: Option<i32>,
+        /// deaths of the party's members by players Client name: `TotalAllPlayerDeathCount`, type `i32`. Status: verified.
+        pub total_all_player_death_count: Option<i32>,
+        /// deaths of the party's members by monsters Client name: `TotalAllMonsterDeathCount`, type `i32`. Status: verified.
+        pub total_all_monster_death_count: Option<i32>,
+        /// the damage of the whole party, raw (no scaling) Client name: `TotalDamage`, type `i64`. Status: verified.
+        pub total_damage: Option<i64>,
+    }
+    impl ClientSyncDpsMeterParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_SyncDPSMeter";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                user_dps_metrics: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.UserDPSMetrics",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            261,
+                            "Client_SyncDPSMeter.UserDPSMetrics",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::DamageMeterStat as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_SyncDPSMeter.UserDPSMetrics",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                party_creation_time: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.PartyCreationTime",
+                )? {
+                    Some(<crate::ue::DateTime as crate::bits::BitCodec>::read(
+                        r,
+                        "Client_SyncDPSMeter.PartyCreationTime",
+                    )?)
+                } else {
+                    None
+                },
+                re_calculation_time: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.ReCalculationTime",
+                )? {
+                    Some(<crate::ue::DateTime as crate::bits::BitCodec>::read(
+                        r,
+                        "Client_SyncDPSMeter.ReCalculationTime",
+                    )?)
+                } else {
+                    None
+                },
+                total_all_player_kill_count: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.TotalAllPlayerKillCount",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_SyncDPSMeter.TotalAllPlayerKillCount",
+                    )?)
+                } else {
+                    None
+                },
+                total_all_monster_kill_count: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.TotalAllMonsterKillCount",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_SyncDPSMeter.TotalAllMonsterKillCount",
+                    )?)
+                } else {
+                    None
+                },
+                total_all_player_death_count: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.TotalAllPlayerDeathCount",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_SyncDPSMeter.TotalAllPlayerDeathCount",
+                    )?)
+                } else {
+                    None
+                },
+                total_all_monster_death_count: if crate::bits::read_present(
+                    r,
+                    "Client_SyncDPSMeter.TotalAllMonsterDeathCount",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_SyncDPSMeter.TotalAllMonsterDeathCount",
+                    )?)
+                } else {
+                    None
+                },
+                total_damage: if crate::bits::read_present(r, "Client_SyncDPSMeter.TotalDamage")? {
+                    Some(crate::bits::read_int::<i64>(
+                        r,
+                        None,
+                        "Client_SyncDPSMeter.TotalDamage",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.user_dps_metrics.is_some());
+            if let Some(x) = &self.user_dps_metrics {
+                crate::bits::write_array_len(w, x.len(), "Client_SyncDPSMeter.UserDPSMetrics")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "Client_SyncDPSMeter.UserDPSMetrics")?;
+                }
+            }
+            w.write_bit(self.party_creation_time.is_some());
+            if let Some(x) = &self.party_creation_time {
+                crate::bits::BitCodec::write(x, w, "Client_SyncDPSMeter.PartyCreationTime")?;
+            }
+            w.write_bit(self.re_calculation_time.is_some());
+            if let Some(x) = &self.re_calculation_time {
+                crate::bits::BitCodec::write(x, w, "Client_SyncDPSMeter.ReCalculationTime")?;
+            }
+            w.write_bit(self.total_all_player_kill_count.is_some());
+            if let Some(x) = &self.total_all_player_kill_count {
+                crate::bits::write_int(w, *x, None, "Client_SyncDPSMeter.TotalAllPlayerKillCount")?;
+            }
+            w.write_bit(self.total_all_monster_kill_count.is_some());
+            if let Some(x) = &self.total_all_monster_kill_count {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "Client_SyncDPSMeter.TotalAllMonsterKillCount",
+                )?;
+            }
+            w.write_bit(self.total_all_player_death_count.is_some());
+            if let Some(x) = &self.total_all_player_death_count {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "Client_SyncDPSMeter.TotalAllPlayerDeathCount",
+                )?;
+            }
+            w.write_bit(self.total_all_monster_death_count.is_some());
+            if let Some(x) = &self.total_all_monster_death_count {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "Client_SyncDPSMeter.TotalAllMonsterDeathCount",
+                )?;
+            }
+            w.write_bit(self.total_damage.is_some());
+            if let Some(x) = &self.total_damage {
+                crate::bits::write_int(w, *x, None, "Client_SyncDPSMeter.TotalDamage")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientSyncDpsMeterParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "Client_SyncDPSMeter",
+            index: Some(23),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if self.party_creation_time.is_none() {
+                return Err(crate::EncodeError::Unset {
+                    field: "Client_SyncDPSMeter.PartyCreationTime",
+                });
+            }
+            if self.re_calculation_time.is_none() {
+                return Err(crate::EncodeError::Unset {
+                    field: "Client_SyncDPSMeter.ReCalculationTime",
+                });
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.user_dps_metrics {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_SyncDPSMeter.UserDPSMetrics",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_SyncDPSMeter.UserDPSMetrics",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                {
+                    let x = self
+                        .party_creation_time
+                        .as_ref()
+                        .ok_or(crate::EncodeError::Unset {
+                            field: "Client_SyncDPSMeter.PartyCreationTime",
+                        })?;
+                    w.write_bit(true);
+                    crate::bits::BitCodec::write(x, w, "Client_SyncDPSMeter.PartyCreationTime")?;
+                }
+                {
+                    let x = self
+                        .re_calculation_time
+                        .as_ref()
+                        .ok_or(crate::EncodeError::Unset {
+                            field: "Client_SyncDPSMeter.ReCalculationTime",
+                        })?;
+                    w.write_bit(true);
+                    crate::bits::BitCodec::write(x, w, "Client_SyncDPSMeter.ReCalculationTime")?;
+                }
+                match &self.total_all_player_kill_count {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_SyncDPSMeter.TotalAllPlayerKillCount",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.total_all_monster_kill_count {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_SyncDPSMeter.TotalAllMonsterKillCount",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.total_all_player_death_count {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_SyncDPSMeter.TotalAllPlayerDeathCount",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.total_all_monster_death_count {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_SyncDPSMeter.TotalAllMonsterDeathCount",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.total_damage {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "Client_SyncDPSMeter.TotalDamage")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `MMOPlayerState_C.Client_SyncPartySkillDepot` (s2c). Source: class-net-field-tables.json: NativePlayerState.Client_SyncPartySkillDepot, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.Client_SyncPartySkillDepot in the class net cache of MMOPlayerState_C (verified).
     /// catalog: rpc `MMOPlayerState_C.Client_SyncPartySkillDepot`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientSyncPartySkillDepotParams {
-        /// Client name: `syncPlayerId`, type `i32`.
+        /// the character id of the party member whose skill depot changes Client name: `syncPlayerId`, type `i32`. Status: verified.
         pub sync_player_id: Option<i32>,
-        /// Client name: `syncSkillId`, type `i32`.
+        /// the skill of the buff that is added to or removed from the member's depot icons Client name: `syncSkillId`, type `i32`. Status: guessed.
         pub sync_skill_id: Option<i32>,
-        /// Client name: `syncIsRemoved`, type `bool`.
+        /// false: the entry is added or updated; true: it is removed Client name: `syncIsRemoved`, type `bool`. Status: verified.
         pub sync_is_removed: bool,
     }
     impl ClientSyncPartySkillDepotParams {
@@ -20206,7 +20701,7 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetClanMessagePM` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetClanMessagePM in the class net cache of MMOPlayerState_C (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetClanMessagePM` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetClanMessagePM, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Task 5, not sent on purpose): the clan chat of the client runs over the chat socket (chatMessage, type 5; docs/phase-6/re-clan.md P6-R1); a second copy over the zone connection would show the line twice. (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetClanMessagePM in the class net cache of MMOPlayerState_C (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetClanMessagePM`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetClanMessagePmParams {
@@ -20567,6 +21062,166 @@ pub mod mmo_player_state_c {
                     Some(x) => {
                         w.write_bit(true);
                         crate::bits::write_int(w, *x, None, "ClinetRemovePartFrame.ID")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerState_C.ClinetSendGameMasterParty` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendGameMasterParty, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendGameMasterParty in the class net cache of MMOPlayerState_C (verified).
+    /// catalog: rpc `MMOPlayerState_C.ClinetSendGameMasterParty`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClinetSendGameMasterPartyParams {
+        /// Client name: `TeamID`, type `u8`. Status: guessed.
+        pub team_id: Option<u8>,
+        /// Client name: `TeamName`, type `fstring`.
+        pub team_name: Option<crate::FString>,
+        /// the members of the team Client name: `PartyFrame`, type `array:struct:MMOPartyFrame`. Status: verified.
+        pub party_frame: Option<Vec<crate::generated::structs::MmoPartyFrame>>,
+    }
+    impl ClinetSendGameMasterPartyParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClinetSendGameMasterParty";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                team_id: if crate::bits::read_present(r, "ClinetSendGameMasterParty.TeamID")? {
+                    Some(crate::bits::read_int::<u8>(
+                        r,
+                        None,
+                        "ClinetSendGameMasterParty.TeamID",
+                    )?)
+                } else {
+                    None
+                },
+                team_name: if crate::bits::read_present(r, "ClinetSendGameMasterParty.TeamName")? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "ClinetSendGameMasterParty.TeamName",
+                    )?)
+                } else {
+                    None
+                },
+                party_frame: if crate::bits::read_present(
+                    r,
+                    "ClinetSendGameMasterParty.PartyFrame",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            323,
+                            "ClinetSendGameMasterParty.PartyFrame",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::MmoPartyFrame as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetSendGameMasterParty.PartyFrame",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.team_id.is_some());
+            if let Some(x) = &self.team_id {
+                crate::bits::write_int(w, *x, None, "ClinetSendGameMasterParty.TeamID")?;
+            }
+            w.write_bit(self.team_name.is_some());
+            if let Some(x) = &self.team_name {
+                crate::bits::BitCodec::write(x, w, "ClinetSendGameMasterParty.TeamName")?;
+            }
+            w.write_bit(self.party_frame.is_some());
+            if let Some(x) = &self.party_frame {
+                crate::bits::write_array_len(w, x.len(), "ClinetSendGameMasterParty.PartyFrame")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ClinetSendGameMasterParty.PartyFrame")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClinetSendGameMasterPartyParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "ClinetSendGameMasterParty",
+            index: Some(33),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.team_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "ClinetSendGameMasterParty.TeamID")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.team_name {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "ClinetSendGameMasterParty.TeamName")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.party_frame {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClinetSendGameMasterParty.PartyFrame",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetSendGameMasterParty.PartyFrame",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -20976,6 +21631,190 @@ pub mod mmo_player_state_c {
                             None,
                             "ClinetSendPlayerLevel.NewPlayerAwakeLvel",
                         )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerState_C.ClinetSendSeekingPartyStatusUpdate` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendSeekingPartyStatusUpdate, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (Phase 6 Tasks 8 and 14, not sent on purpose, pending the user's word): the clan socket carries it (events friends and party-seek; docs/phase-6/re-friends.md, docs/phase-6/re-party.md). (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendSeekingPartyStatusUpdate in the class net cache of MMOPlayerState_C (verified).
+    /// catalog: rpc `MMOPlayerState_C.ClinetSendSeekingPartyStatusUpdate`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClinetSendSeekingPartyStatusUpdateParams {
+        /// the entries of the party board Client name: `PartyInfo`, type `array:struct:FindPartyInfo`. Status: guessed.
+        pub party_info: Option<Vec<crate::generated::structs::FindPartyInfo>>,
+        /// the zones of the board's zone box Client name: `ZoneArrayAll`, type `array:struct:ZoneNetWorkOnlineServer`.
+        pub zone_array_all: Option<Vec<crate::generated::structs::ZoneNetWorkOnlineServer>>,
+    }
+    impl ClinetSendSeekingPartyStatusUpdateParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClinetSendSeekingPartyStatusUpdate";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                party_info: if crate::bits::read_present(
+                    r,
+                    "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            241,
+                            "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::FindPartyInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                zone_array_all: if crate::bits::read_present(
+                    r,
+                    "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            264,
+                            "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::ZoneNetWorkOnlineServer as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.party_info.is_some());
+            if let Some(x) = &self.party_info {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                    )?;
+                }
+            }
+            w.write_bit(self.zone_array_all.is_some());
+            if let Some(x) = &self.zone_array_all {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClinetSendSeekingPartyStatusUpdateParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "ClinetSendSeekingPartyStatusUpdate",
+            index: Some(37),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.party_info {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetSendSeekingPartyStatusUpdate.PartyInfo",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.zone_array_all {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetSendSeekingPartyStatusUpdate.ZoneArrayAll",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -21900,7 +22739,7 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.ServerChangeSeekParty`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerChangeSeekPartyParams {
-        /// Client name: `seekPartyState`, type `u8`. Status: verified.
+        /// 0 the player has no entry on the party board, 1 it leads a party and looks for members, 2 it looks for a party (docs/phase-6/re-party.md) Client name: `seekPartyState`, type `u8`. Status: guessed.
         pub seek_party_state: Option<u8>,
     }
     impl ServerChangeSeekPartyParams {
@@ -22113,7 +22952,7 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.ServerStatePartyInviteClan`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerStatePartyInviteClanParams {
-        /// Client name: `UserId`, type `i32`.
+        /// character id of the player who is invited Client name: `UserId`, type `i32`.
         pub user_id: Option<i32>,
     }
     impl ServerStatePartyInviteClanParams {
@@ -22878,6 +23717,246 @@ pub mod mmo_player_state_c {
             let mut scratch = ::ro_bitstream::BitWriter::new();
             {
                 let _w = &mut scratch;
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+}
+pub mod merchant_proxy_lite_c {
+    //! RPC parameters of `MerchantProxyLite_C`.
+    /// Parameters of `MerchantProxyLite_C.UpdatePazarPreview` (s2c). Source: class-net-field-tables.json: MerchantProxyLite_C.UpdatePazarPreview, flags 0xC4040C0, net NetReliable|NetMulticast (verified). Build layer: class-net-field-tables.json: field index of MerchantProxyLite_C.UpdatePazarPreview in the class net cache of MerchantProxyLite_C (verified).
+    /// catalog: rpc `MerchantProxyLite_C.UpdatePazarPreview`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct UpdatePazarPreviewParams {
+        /// the goods shown above the hired merchant Client name: `NewPazarPreview`, type `array:struct:PazarPreview`. Status: guessed.
+        pub new_pazar_preview: Option<Vec<crate::generated::structs::PazarPreview>>,
+    }
+    impl UpdatePazarPreviewParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MerchantProxyLite_C";
+        /// The function name.
+        pub const NAME: &'static str = "UpdatePazarPreview";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                new_pazar_preview: if crate::bits::read_present(
+                    r,
+                    "UpdatePazarPreview.NewPazarPreview",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            404,
+                            "UpdatePazarPreview.NewPazarPreview",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarPreview as crate::bits::BitCodec>::read(
+                                        r,
+                                        "UpdatePazarPreview.NewPazarPreview",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.new_pazar_preview.is_some());
+            if let Some(x) = &self.new_pazar_preview {
+                crate::bits::write_array_len(w, x.len(), "UpdatePazarPreview.NewPazarPreview")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "UpdatePazarPreview.NewPazarPreview")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for UpdatePazarPreviewParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MerchantProxyLite_C",
+            name: "UpdatePazarPreview",
+            index: Some(15),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Multicast),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.new_pazar_preview {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "UpdatePazarPreview.NewPazarPreview",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "UpdatePazarPreview.NewPazarPreview",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+}
+pub mod merchant_proxy_c {
+    //! RPC parameters of `MerchantProxy_C`.
+    /// Parameters of `MerchantProxy_C.MultiCastPazarPreview` (s2c). Source: client file MercHantProxy.uasset: FUNC_Net | FUNC_NetMulticast, one parameter PazarPreviewItem (array of PazarPreview). The flag list of the export shows no FUNC_NetReliable; reliable is ours, because a lost change would leave old goods on the board (verified). Build layer: derived: the class net cache of MerchantProxy_C is that of BP_NPC_Base_C (0 to 186) and its own two fields in name order, MultiCastPazarPreview before PazarPreviewItem, as in every captured class (verified).
+    /// catalog: rpc `MerchantProxy_C.MultiCastPazarPreview`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct MultiCastPazarPreviewParams {
+        /// the goods on the board from now on Client name: `PazarPreviewItem`, type `array:struct:PazarPreview`.
+        pub pazar_preview_item: Option<Vec<crate::generated::structs::PazarPreview>>,
+    }
+    impl MultiCastPazarPreviewParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MerchantProxy_C";
+        /// The function name.
+        pub const NAME: &'static str = "MultiCastPazarPreview";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                pazar_preview_item: if crate::bits::read_present(
+                    r,
+                    "MultiCastPazarPreview.PazarPreviewItem",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            404,
+                            "MultiCastPazarPreview.PazarPreviewItem",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarPreview as crate::bits::BitCodec>::read(
+                                        r,
+                                        "MultiCastPazarPreview.PazarPreviewItem",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.pazar_preview_item.is_some());
+            if let Some(x) = &self.pazar_preview_item {
+                crate::bits::write_array_len(w, x.len(), "MultiCastPazarPreview.PazarPreviewItem")?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "MultiCastPazarPreview.PazarPreviewItem",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for MultiCastPazarPreviewParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MerchantProxy_C",
+            name: "MultiCastPazarPreview",
+            index: Some(187),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Multicast),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.pazar_preview_item {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "MultiCastPazarPreview.PazarPreviewItem",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "MultiCastPazarPreview.PazarPreviewItem",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
             }
             out.append(&scratch);
             Ok(())
@@ -24096,11 +25175,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.AuctionHouse_Buy_Items`
     #[derive(Debug, Clone, PartialEq)]
     pub struct AuctionHouseBuyItemsParams {
-        /// Client name: `SellerId`, type `i32`.
+        /// ownerPlayerId of the entry in the list Client name: `SellerId`, type `i32`.
         pub seller_id: Option<i32>,
-        /// Client name: `Adet`, type `i32`.
+        /// pieces Client name: `Adet`, type `i32`.
         pub adet: Option<i32>,
-        /// Client name: `ItemToBuy`, type `struct:PazarSlotInfo`.
+        /// the entry as the list had it; SerialNum is the number of the listing Client name: `ItemToBuy`, type `struct:PazarSlotInfo`.
         pub item_to_buy: Option<crate::generated::structs::PazarSlotInfo>,
     }
     impl AuctionHouseBuyItemsParams {
@@ -24232,11 +25311,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.AuctionHouse_Give_Items`
     #[derive(Debug, Clone, PartialEq)]
     pub struct AuctionHouseGiveItemsParams {
-        /// Client name: `RequesterId`, type `i32`.
+        /// ownerPlayerId of the buy order in the list Client name: `RequesterId`, type `i32`.
         pub requester_id: Option<i32>,
-        /// Client name: `Adet`, type `i32`.
+        /// pieces Client name: `Adet`, type `i32`.
         pub adet: Option<i32>,
-        /// Client name: `ItemToSell`, type `struct:PazarSlotInfo`.
+        /// the entry as the list had it; it names no stack of the giver Client name: `ItemToSell`, type `struct:PazarSlotInfo`.
         pub item_to_sell: Option<crate::generated::structs::PazarSlotInfo>,
     }
     impl AuctionHouseGiveItemsParams {
@@ -24375,7 +25454,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.AuctionHouse_Remove_BuyPazar_Items`
     #[derive(Debug, Clone, PartialEq)]
     pub struct AuctionHouseRemoveBuyPazarItemsParams {
-        /// Client name: `RemovedItem`, type `struct:InventorySlotInfo`.
+        /// the entry of the own buy order as ClientReceiveAuctionMyOrders had it Client name: `RemovedItem`, type `struct:InventorySlotInfo`.
         pub removed_item: Option<crate::generated::structs::InventorySlotInfo>,
     }
     impl AuctionHouseRemoveBuyPazarItemsParams {
@@ -24479,7 +25558,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.AuctionHouse_Remove_Items`
     #[derive(Debug, Clone, PartialEq)]
     pub struct AuctionHouseRemoveItemsParams {
-        /// Client name: `RemovedItem`, type `struct:InventorySlotInfo`.
+        /// the entry of the own sale as ClientReceiveAuctionMyOrders had it Client name: `RemovedItem`, type `struct:InventorySlotInfo`.
         pub removed_item: Option<crate::generated::structs::InventorySlotInfo>,
     }
     impl AuctionHouseRemoveItemsParams {
@@ -28156,9 +29235,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClientNativeNewOfflineShopItem`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientNativeNewOfflineShopItemParams {
-        /// Client name: `NewItem`, type `struct:InventorySlotInfo`.
+        /// the entry that was taken Client name: `NewItem`, type `struct:InventorySlotInfo`.
         pub new_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// Client name: `SlotNumber`, type `i32`.
+        /// its place in the list last sent: the window drops it Client name: `SlotNumber`, type `i32`.
         pub slot_number: Option<i32>,
     }
     impl ClientNativeNewOfflineShopItemParams {
@@ -28258,6 +29337,165 @@ pub mod modular_player_character_c {
                             *x,
                             None,
                             "ClientNativeNewOfflineShopItem.SlotNumber",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.ClientNativeOfflineShopInventorty` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClientNativeOfflineShopInventorty, flags 0x1020C40, net NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ClientNativeOfflineShopInventorty in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ClientNativeOfflineShopInventorty`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientNativeOfflineShopInventortyParams {
+        /// the entries of the My Orders box Client name: `InventoryList`, type `array:struct:OfflineInventorySlot`. Status: guessed.
+        pub inventory_list: Option<Vec<crate::generated::structs::OfflineInventorySlot>>,
+        /// the zone of the hired merchant that stands for the player; 0 = none (above 0 the window offers to send it away) Client name: `OfflineZoneId`, type `i32`.
+        pub offline_zone_id: Option<i32>,
+    }
+    impl ClientNativeOfflineShopInventortyParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientNativeOfflineShopInventorty";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                inventory_list: if crate::bits::read_present(
+                    r,
+                    "ClientNativeOfflineShopInventorty.InventoryList",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            613,
+                            "ClientNativeOfflineShopInventorty.InventoryList",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::OfflineInventorySlot as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClientNativeOfflineShopInventorty.InventoryList",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                offline_zone_id: if crate::bits::read_present(
+                    r,
+                    "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.inventory_list.is_some());
+            if let Some(x) = &self.inventory_list {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ClientNativeOfflineShopInventorty.InventoryList",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ClientNativeOfflineShopInventorty.InventoryList",
+                    )?;
+                }
+            }
+            w.write_bit(self.offline_zone_id.is_some());
+            if let Some(x) = &self.offline_zone_id {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                )?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientNativeOfflineShopInventortyParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ClientNativeOfflineShopInventorty",
+            index: Some(100),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(false),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.inventory_list {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClientNativeOfflineShopInventorty.InventoryList",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClientNativeOfflineShopInventorty.InventoryList",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.offline_zone_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "ClientNativeOfflineShopInventorty.OfflineZoneId",
                         )?;
                     }
                     None => w.write_bit(false),
@@ -28398,9 +29636,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClientReceiveAuctionMyOrders`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientReceiveAuctionMyOrdersParams {
-        /// Client name: `MyOrders`, type `struct:PazarAIinfo`.
+        /// the own open orders; the window shows this list alone Client name: `MyOrders`, type `struct:PazarAIinfo`.
         pub my_orders: Option<crate::generated::structs::PazarAIinfo>,
-        /// Client name: `AuctionHouseType`, type `enum:EPazarOpType`.
+        /// 2 sales, 3 buy orders: the type a removal is sent with Client name: `AuctionHouseType`, type `enum:EPazarOpType`.
         pub auction_house_type: Option<crate::generated::enums::EPazarOpType>,
     }
     impl ClientReceiveAuctionMyOrdersParams {
@@ -29302,9 +30540,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_AtanPlayerNotify`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientAtanPlayerNotifyParams {
-        /// Client name: `targetPlayerID`, type `i32`.
+        /// character id of the invited player who answered Client name: `targetPlayerID`, type `i32`.
         pub target_player_id: Option<i32>,
-        /// Client name: `IsAccepted?`, type `bool`.
+        /// whether it accepted the invitation Client name: `IsAccepted?`, type `bool`.
         pub is_accepted: bool,
     }
     impl ClientAtanPlayerNotifyParams {
@@ -29405,7 +30643,7 @@ pub mod modular_player_character_c {
     pub struct ClientClanBankaChangedParams {
         /// the bank slots that changed Client name: `SlotIndexes`, type `array:i32`. Unit: slot. Range: type range. Value source: clan bank. Status: guessed.
         pub slot_indexes: Option<Vec<i32>>,
-        /// what stands in them now, in the same order Client name: `Slots`, type `array:struct:InventorySlotInfo`. Value source: clan bank. Status: guessed.
+        /// what stands in them now, in the same order Client name: `Slots`, type `array:struct:InventorySlotInfo`. Value source: clan bank. Status: observed.
         pub slots: Option<Vec<crate::generated::structs::InventorySlotInfo>>,
         /// the coins in the clan's bank Client name: `NewClanBankaGold`, type `i64`. Unit: gold. Range: 0..=i64::MAX. Value source: clan bank. Status: guessed.
         pub new_clan_banka_gold: Option<i64>,
@@ -29777,11 +31015,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_ClanBankaIslemResult`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanBankaIslemResultParams {
-        /// the operation answered Client name: `Type`, type `enum:EBankaServer`. Value source: clan bank. Status: guessed.
+        /// the operation answered Client name: `Type`, type `enum:EBankaServer`. Value source: clan bank. Status: verified.
         pub type_value: Option<crate::generated::enums::EBankaServer>,
         /// whether it was done Client name: `bSuccess`, type `bool`. Value source: clan bank. Status: guessed.
         pub b_success: bool,
-        /// the reason when it was not Client name: `Result`, type `enum:EClanBankaPortalResult`. Value source: clan bank. Status: guessed.
+        /// the reason when it was not Client name: `Result`, type `enum:EClanBankaPortalResult`. Value source: clan bank. Status: verified.
         pub result: Option<crate::generated::enums::EClanBankaPortalResult>,
     }
     impl ClientClanBankaIslemResultParams {
@@ -29932,7 +31170,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_ClanCapeSkinUpdate`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanCapeSkinUpdateParams {
-        /// Client name: `nCapeSkinID`, type `u8`. Status: guessed.
+        /// the cape of the clan (content.clan_cape), 0 without one Client name: `nCapeSkinID`, type `u8`. Status: observed.
         pub n_cape_skin_id: Option<u8>,
     }
     impl ClientClanCapeSkinUpdateParams {
@@ -30025,7 +31263,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_ClanGradeUpdate`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanGradeUpdateParams {
-        /// Client name: `nClanGrade`, type `u8`. Status: guessed.
+        /// the grade of the clan, 0 to 6 Client name: `nClanGrade`, type `u8`. Status: observed.
         pub n_clan_grade: Option<u8>,
     }
     impl ClientClanGradeUpdateParams {
@@ -30111,9 +31349,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_ClanInvite`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanInviteParams {
-        /// Client name: `ClanAtanPlayerId`, type `i32`.
+        /// character id of who invites; it comes back with the answer Client name: `ClanAtanPlayerId`, type `i32`.
         pub clan_atan_player_id: Option<i32>,
-        /// Client name: `ClanAtanPlayerName`, type `fstring`.
+        /// name of who invites Client name: `ClanAtanPlayerName`, type `fstring`.
         pub clan_atan_player_name: Option<crate::FString>,
     }
     impl ClientClanInviteParams {
@@ -31169,7 +32407,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_SendClanBankaIslem`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientSendClanBankaIslemParams {
-        /// the operation done Client name: `Type`, type `enum:EBankaServer`. Value source: clan bank. Status: guessed.
+        /// the operation done Client name: `Type`, type `enum:EBankaServer`. Value source: clan bank. Status: verified.
         pub type_value: Option<crate::generated::enums::EBankaServer>,
         /// the bank slot Client name: `BankSlotIndex`, type `i32`. Unit: slot. Range: type range. Value source: clan bank. Status: guessed.
         pub bank_slot_index: Option<i32>,
@@ -31394,7 +32632,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_SendClanBankaList`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientSendClanBankaListParams {
-        /// every slot of the bank Client name: `NewClanBankaArray`, type `array:struct:InventorySlotInfo`. Value source: clan bank. Status: guessed.
+        /// every slot of the bank Client name: `NewClanBankaArray`, type `array:struct:InventorySlotInfo`. Value source: clan bank. Status: observed.
         pub new_clan_banka_array: Option<Vec<crate::generated::structs::InventorySlotInfo>>,
         /// the coins in it Client name: `NewClanBankaGold`, type `i64`. Unit: gold. Range: 0..=i64::MAX. Value source: clan bank. Status: guessed.
         pub new_clan_banka_gold: Option<i64>,
@@ -31919,11 +33157,11 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Client_TeleportBlockStatusRep` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): moved pending evidence (Task 26 fix round 1, 2026-12-14): ro-pcap walk-zone (Task 26 fix round 1) finds no call of it in either direction in the six UDP sessions of the official session 2026-12-12 (173003), the two of D6A or the four of D6B (2026-12-06), and the 15 earlier sessions hold none (docs/phase-3/row-triage.md), although the 2026-12-12 session holds combat, a death, a town revive and five refused and seven accepted town returns; no trigger of the block is known (R3-08, G-P3-96). Taken back by the task whose capture shows the block set (a blocked area, a war zone). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_TeleportBlockStatusRep in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Client_TeleportBlockStatusRep` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_TeleportBlockStatusRep, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 6 (K121 U-1, Phase 3 Task 26, docs/phase-3/row-triage.md): taken back from phase 8 by Phase 6 (P9-152, 2026-12-25) with the RE docs/phase-9/re-p9-152-teleport-block.md: bStatus is written to m_bBlockTeleportSkillsUsage, the flag IsBlockedTeleportUsage reads and the client's end of buff kind 218 (TP Block) clears; Phase 6 sends it at the landing (true) and the end (false) of TP Block on a player (guessed: no call in the 15 sessions, the official session 2026-12-12 with combat, a death and refused town returns, D6A or D6B). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_TeleportBlockStatusRep in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_TeleportBlockStatusRep`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientTeleportBlockStatusRepParams {
-        /// whether teleporting is blocked for the player now (in combat or a blocked area; the client's IsBlockedTeleportUsage reads it) Client name: `bStatus`, type `bool`. Value source: server: the teleport block state (combat). Status: guessed.
+        /// whether the player's teleport skills are blocked now (m_bBlockTeleportSkillsUsage, which the client's IsBlockedTeleportUsage reads) Client name: `bStatus`, type `bool`. Value source: server: whether TP Block (buff kind 218) holds the player. Status: guessed.
         pub b_status: bool,
     }
     impl ClientTeleportBlockStatusRepParams {
@@ -31989,11 +33227,216 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter_C.Client_UpdateAcceptedListTarget in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.Client_UpdateAcceptedListTarget`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientUpdateAcceptedListTargetParams {
+        /// Client name: `PlayerName`, type `fstring`.
+        pub player_name: Option<crate::FString>,
+        /// class of the player Client name: `PlayerJob`, type `enum:EPlayerClass`. Status: guessed.
+        pub player_job: Option<crate::generated::enums::EPlayerClass>,
+        /// Client name: `PlayerLvl`, type `u8`. Status: guessed.
+        pub player_lvl: Option<u8>,
+        /// Client name: `PlayerID`, type `i32`.
+        pub player_id: Option<i32>,
+        /// Client name: `IsRemoved?`, type `bool`.
+        pub is_removed: bool,
+    }
+    impl ClientUpdateAcceptedListTargetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_UpdateAcceptedListTarget";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                player_name: if crate::bits::read_present(
+                    r,
+                    "Client_UpdateAcceptedListTarget.PlayerName",
+                )? {
+                    Some(<crate::FString as crate::bits::BitCodec>::read(
+                        r,
+                        "Client_UpdateAcceptedListTarget.PlayerName",
+                    )?)
+                } else {
+                    None
+                },
+                player_job: if crate::bits::read_present(
+                    r,
+                    "Client_UpdateAcceptedListTarget.PlayerJob",
+                )? {
+                    Some({
+                        let raw = crate::bits::read_int::<u64>(
+                            r,
+                            Some(8),
+                            "Client_UpdateAcceptedListTarget.PlayerJob",
+                        )?;
+                        crate::generated::enums::EPlayerClass::try_from(raw).map_err(|value| {
+                            crate::DecodeError::InvalidEnum {
+                                field: "Client_UpdateAcceptedListTarget.PlayerJob",
+                                value: i128::from(value),
+                            }
+                        })?
+                    })
+                } else {
+                    None
+                },
+                player_lvl: if crate::bits::read_present(
+                    r,
+                    "Client_UpdateAcceptedListTarget.PlayerLvl",
+                )? {
+                    Some(crate::bits::read_int::<u8>(
+                        r,
+                        None,
+                        "Client_UpdateAcceptedListTarget.PlayerLvl",
+                    )?)
+                } else {
+                    None
+                },
+                player_id: if crate::bits::read_present(
+                    r,
+                    "Client_UpdateAcceptedListTarget.PlayerID",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "Client_UpdateAcceptedListTarget.PlayerID",
+                    )?)
+                } else {
+                    None
+                },
+                is_removed: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "Client_UpdateAcceptedListTarget.IsRemoved?",
+                )?,
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.player_name.is_some());
+            if let Some(x) = &self.player_name {
+                crate::bits::BitCodec::write(x, w, "Client_UpdateAcceptedListTarget.PlayerName")?;
+            }
+            w.write_bit(self.player_job.is_some());
+            if let Some(x) = &self.player_job {
+                crate::bits::write_int(
+                    w,
+                    u64::from(*x),
+                    Some(8),
+                    "Client_UpdateAcceptedListTarget.PlayerJob",
+                )?;
+            }
+            w.write_bit(self.player_lvl.is_some());
+            if let Some(x) = &self.player_lvl {
+                crate::bits::write_int(w, *x, None, "Client_UpdateAcceptedListTarget.PlayerLvl")?;
+            }
+            w.write_bit(self.player_id.is_some());
+            if let Some(x) = &self.player_id {
+                crate::bits::write_int(w, *x, None, "Client_UpdateAcceptedListTarget.PlayerID")?;
+            }
+            w.write_bit(self.is_removed);
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientUpdateAcceptedListTargetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "Client_UpdateAcceptedListTarget",
+            index: Some(186),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.player_name {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(
+                            x,
+                            w,
+                            "Client_UpdateAcceptedListTarget.PlayerName",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.player_job {
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            u64::from(*x),
+                            Some(8),
+                            "Client_UpdateAcceptedListTarget.PlayerJob",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.player_lvl {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_UpdateAcceptedListTarget.PlayerLvl",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.player_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "Client_UpdateAcceptedListTarget.PlayerID",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                w.write_bit(self.is_removed);
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.Client_UpdateClanBonusses` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_UpdateClanBonusses, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_UpdateClanBonusses in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_UpdateClanBonusses`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientUpdateClanBonussesParams {
-        /// Client name: `Bonuses`, type `struct:ClanBuffBonuses`.
+        /// what the player's clan gives it now: the bonuses of its buildings and of its Clan Premium, and the times the client compares Client name: `Bonuses`, type `struct:ClanBuffBonuses`. Status: verified.
         pub bonuses: Option<crate::generated::structs::ClanBuffBonuses>,
     }
     impl ClientUpdateClanBonussesParams {
@@ -32083,9 +33526,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Client_UpdatePunishment`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientUpdatePunishmentParams {
-        /// Client name: `PunishmentType`, type `enum:EPunishmentTypes`.
+        /// what is forbidden; the client writes its own line for it Client name: `PunishmentType`, type `enum:EPunishmentTypes`.
         pub punishment_type: Option<crate::generated::enums::EPunishmentTypes>,
-        /// Client name: `PunishmentDetails`, type `struct:PunishmentDetails`.
+        /// the punishment; the line names its end Client name: `PunishmentDetails`, type `struct:PunishmentDetails`.
         pub punishment_details: Option<crate::generated::structs::PunishmentDetails>,
     }
     impl ClientUpdatePunishmentParams {
@@ -33676,6 +35119,119 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.ClinetPazarItemRecv` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.ClinetPazarItemRecv, flags 0xD4000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.ClinetPazarItemRecv in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ClinetPazarItemRecv`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClinetPazarItemRecvParams {
+        /// the goods of the own stall Client name: `PazarItemler`, type `array:struct:PazarSlotInfo`. Status: verified.
+        pub pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ClinetPazarItemRecvParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClinetPazarItemRecv";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                pazar_itemler: if crate::bits::read_present(r, "ClinetPazarItemRecv.PazarItemler")?
+                {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ClinetPazarItemRecv.PazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetPazarItemRecv.PazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.pazar_itemler.is_some());
+            if let Some(x) = &self.pazar_itemler {
+                crate::bits::write_array_len(w, x.len(), "ClinetPazarItemRecv.PazarItemler")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ClinetPazarItemRecv.PazarItemler")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClinetPazarItemRecvParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ClinetPazarItemRecv",
+            index: Some(265),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClinetPazarItemRecv.PazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetPazarItemRecv.PazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.ClinetPazarSatinAlNativeFailed` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClinetPazarSatinAlNativeFailed, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ClinetPazarSatinAlNativeFailed in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetPazarSatinAlNativeFailed`
     #[derive(Debug, Clone, PartialEq)]
@@ -33773,7 +35329,7 @@ pub mod modular_player_character_c {
     pub struct ClinetPazarSatinAlNativeSuccesItemParams {
         /// the bought item as an InventorySlotInfo (reply to c2s ServerPazarSatinAlNative); rpc-interaction-handlers.js onServerPazarSatinAlNative Client name: `SatinaAlinanItem`, type `struct:InventorySlotInfo`. Value source: arg:SatinaAlinanItem.
         pub satina_alinan_item: Option<crate::generated::structs::InventorySlotInfo>,
-        /// buyer inventory slot the bought item landed in (store writeback) Client name: `slot`, type `i32`. Value source: arg:slot.
+        /// the place of the line in the list the client looks at (TargetPazarItemler): the client takes Adet pieces off it Client name: `slot`, type `i32`. Value source: arg:slot.
         pub slot: Option<i32>,
         /// quantity bought, echoed from the request Client name: `Adet`, type `i32`. Value source: arg:Adet.
         pub adet: Option<i32>,
@@ -33931,11 +35487,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetPlayerClanDoneteNP`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetPlayerClanDoneteNpParams {
-        /// Client name: `Donete`, type `bool`.
+        /// whether the battle points were given Client name: `Donete`, type `bool`.
         pub donete: bool,
-        /// Client name: `NewLoyaltyTotal`, type `i32`.
+        /// battle points the giver has afterwards Client name: `NewLoyaltyTotal`, type `i32`.
         pub new_loyalty_total: Option<i32>,
-        /// Client name: `ValueDoneteNP`, type `i32`.
+        /// battle points of the gift Client name: `ValueDoneteNP`, type `i32`.
         pub value_donete_np: Option<i32>,
     }
     impl ClinetPlayerClanDoneteNpParams {
@@ -36849,7 +38405,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.GetPazarOflineServer`
     #[derive(Debug, Clone, PartialEq)]
     pub struct GetPazarOflineServerParams {
-        /// Client name: `TargetPazarPlayer`, type `object`.
+        /// the actor of the hired merchant Client name: `TargetPazarPlayer`, type `object`.
         pub target_pazar_player: Option<crate::ue::ObjectRef>,
     }
     impl GetPazarOflineServerParams {
@@ -36946,7 +38502,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.GetPazarPlayerServer`
     #[derive(Debug, Clone, PartialEq)]
     pub struct GetPazarPlayerServerParams {
-        /// Client name: `TargetPazarPlayer`, type `object`.
+        /// the pawn of the owner of the stall Client name: `TargetPazarPlayer`, type `object`.
         pub target_pazar_player: Option<crate::ue::ObjectRef>,
     }
     impl GetPazarPlayerServerParams {
@@ -38261,6 +39817,106 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.MultiCastAHPazar` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastAHPazar, flags 0xC0040C0, net NetReliable|NetMulticast (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.MultiCastAHPazar in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.MultiCastAHPazar`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct MultiCastAhPazarParams {
+        /// Client name: `IsClose`, type `bool`.
+        pub is_close: bool,
+        /// the kind of listing that changed Client name: `PazarType`, type `enum:EPazarOpType`. Status: guessed.
+        pub pazar_type: Option<crate::generated::enums::EPazarOpType>,
+    }
+    impl MultiCastAhPazarParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "MultiCastAHPazar";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_close: <bool as crate::bits::BitCodec>::read(r, "MultiCastAHPazar.IsClose")?,
+                pazar_type: if crate::bits::read_present(r, "MultiCastAHPazar.PazarType")? {
+                    Some({
+                        let raw =
+                            crate::bits::read_int::<u64>(r, Some(3), "MultiCastAHPazar.PazarType")?;
+                        crate::generated::enums::EPazarOpType::try_from(raw).map_err(|value| {
+                            crate::DecodeError::InvalidEnum {
+                                field: "MultiCastAHPazar.PazarType",
+                                value: i128::from(value),
+                            }
+                        })?
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_close);
+            w.write_bit(self.pazar_type.is_some());
+            if let Some(x) = &self.pazar_type {
+                crate::bits::write_int(w, u64::from(*x), Some(3), "MultiCastAHPazar.PazarType")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for MultiCastAhPazarParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "MultiCastAHPazar",
+            index: Some(279),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Multicast),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_close);
+                match &self.pazar_type {
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            u64::from(*x),
+                            Some(3),
+                            "MultiCastAHPazar.PazarType",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.MultiCastHideArmor` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastHideArmor, flags 0xC004040, net NetMulticast (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.MultiCastHideArmor in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.MultiCastHideArmor`
     #[derive(Debug, Clone, PartialEq)]
@@ -38573,6 +40229,121 @@ pub mod modular_player_character_c {
                     Some(x) => {
                         w.write_bit(true);
                         crate::bits::write_int(w, *x, None, "MultiCastHideWing.ItemId")?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.MultiCastPazarPreview` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.MultiCastPazarPreview, flags 0xC4040C0, net NetReliable|NetMulticast (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.MultiCastPazarPreview in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.MultiCastPazarPreview`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct MultiCastPazarPreviewParams {
+        /// the goods shown above the stall Client name: `NewPazarPreview`, type `array:struct:PazarPreview`. Status: verified.
+        pub new_pazar_preview: Option<Vec<crate::generated::structs::PazarPreview>>,
+    }
+    impl MultiCastPazarPreviewParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "MultiCastPazarPreview";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                new_pazar_preview: if crate::bits::read_present(
+                    r,
+                    "MultiCastPazarPreview.NewPazarPreview",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            404,
+                            "MultiCastPazarPreview.NewPazarPreview",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarPreview as crate::bits::BitCodec>::read(
+                                        r,
+                                        "MultiCastPazarPreview.NewPazarPreview",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.new_pazar_preview.is_some());
+            if let Some(x) = &self.new_pazar_preview {
+                crate::bits::write_array_len(w, x.len(), "MultiCastPazarPreview.NewPazarPreview")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "MultiCastPazarPreview.NewPazarPreview")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for MultiCastPazarPreviewParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "MultiCastPazarPreview",
+            index: Some(283),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Multicast),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.new_pazar_preview {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "MultiCastPazarPreview.NewPazarPreview",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "MultiCastPazarPreview.NewPazarPreview",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -39506,8 +41277,8 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.OpenLootContainer`
     #[derive(Debug, Clone, PartialEq)]
     pub struct OpenLootContainerParams {
-        /// the box's title text (an FText); the server sends the empty text only Client name: `Name`, type `ftext_empty`. Value source: none: always the empty text, never sent (send bit 0). Status: observed.
-        pub name: Option<crate::ue::EmptyText>,
+        /// the box's title text (an FText); the server sends the empty text only Client name: `Name`, type `ftext_source`. Value source: none: always the empty text, never sent (send bit 0). Status: observed.
+        pub name: Option<crate::ue::SourceText>,
         /// the box's contents, one element per entry the player may take Client name: `ItemsArray`, type `array:struct:InventorySlotInfo`. Value source: the box's item list. Status: observed.
         pub items_array: Option<Vec<crate::generated::structs::InventorySlotInfo>>,
         /// the box's location Client name: `Location`, type `vector`. Unit: uu. Range: any finite f64 per component. Value source: the box actor's location. Status: verified.
@@ -39524,7 +41295,7 @@ pub mod modular_player_character_c {
         pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
             Ok(Self {
                 name: if crate::bits::read_present(r, "OpenLootContainer.Name")? {
-                    Some(<crate::ue::EmptyText as crate::bits::BitCodec>::read(
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
                         r,
                         "OpenLootContainer.Name",
                     )?)
@@ -39816,11 +41587,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.PazarItemCekilldi`
     #[derive(Debug, Clone, PartialEq)]
     pub struct PazarItemCekilldiParams {
-        /// Client name: `ItemId`, type `i32`.
+        /// the item that was sold Client name: `ItemId`, type `i32`.
         pub item_id: Option<i32>,
-        /// Client name: `Count`, type `i32`.
+        /// pieces Client name: `Count`, type `i32`.
         pub count: Option<i32>,
-        /// Client name: `CekenKisi`, type `fstring`.
+        /// the name of the buyer Client name: `CekenKisi`, type `fstring`.
         pub ceken_kisi: Option<crate::FString>,
     }
     impl PazarItemCekilldiParams {
@@ -40126,9 +41897,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.PazaraBakiyor`
     #[derive(Debug, Clone, PartialEq)]
     pub struct PazaraBakiyorParams {
-        /// Client name: `BakanKisi`, type `fstring`.
+        /// the name of the player who looks at the own stall Client name: `BakanKisi`, type `fstring`.
         pub bakan_kisi: Option<crate::FString>,
-        /// Client name: `IsBakiyor`, type `bool`.
+        /// looks, or no longer Client name: `IsBakiyor`, type `bool`.
         pub is_bakiyor: bool,
     }
     impl PazaraBakiyorParams {
@@ -40199,6 +41970,107 @@ pub mod modular_player_character_c {
                     None => w.write_bit(false),
                 }
                 w.write_bit(self.is_bakiyor);
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.PazatKurmaInvYenileme` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.PazatKurmaInvYenileme, flags 0xD4000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.PazatKurmaInvYenileme in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.PazatKurmaInvYenileme`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct PazatKurmaInvYenilemeParams {
+        /// the whole inventory after the stall changed Client name: `NewInv`, type `array:struct:InventorySlotInfo`. Status: verified.
+        pub new_inv: Option<Vec<crate::generated::structs::InventorySlotInfo>>,
+    }
+    impl PazatKurmaInvYenilemeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "PazatKurmaInvYenileme";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                new_inv: if crate::bits::read_present(r, "PazatKurmaInvYenileme.NewInv")? {
+                    Some({
+                        let count =
+                            crate::bits::read_array_len(r, 572, "PazatKurmaInvYenileme.NewInv")?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::InventorySlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "PazatKurmaInvYenileme.NewInv",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.new_inv.is_some());
+            if let Some(x) = &self.new_inv {
+                crate::bits::write_array_len(w, x.len(), "PazatKurmaInvYenileme.NewInv")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "PazatKurmaInvYenileme.NewInv")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for PazatKurmaInvYenilemeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "PazatKurmaInvYenileme",
+            index: Some(295),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.new_inv {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(w, x.len(), "PazatKurmaInvYenileme.NewInv")?;
+                        for item in x {
+                            crate::bits::BitCodec::write(item, w, "PazatKurmaInvYenileme.NewInv")?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
             }
             out.append(&scratch);
             Ok(())
@@ -44127,6 +45999,129 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.ServerBuyPazarKurNative` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerBuyPazarKurNative, flags 0x220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerBuyPazarKurNative in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ServerBuyPazarKurNative`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerBuyPazarKurNativeParams {
+        /// the goods the stall buys and their prices Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerBuyPazarKurNativeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerBuyPazarKurNative";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerBuyPazarKurNative.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerBuyPazarKurNative.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerBuyPazarKurNative.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ServerBuyPazarKurNative.newPazarItemler",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ServerBuyPazarKurNative.newPazarItemler",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerBuyPazarKurNativeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ServerBuyPazarKurNative",
+            index: Some(148),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerBuyPazarKurNative.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerBuyPazarKurNative.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.ServerChangeItem` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerChangeItem, flags 0x4220CC0, net NetReliable|NetServer Phase 4 Task 35: no shipped client sends it (K218 (2)), so the server refuses it as a violation and changes nothing. (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerChangeItem in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ServerChangeItem`
     #[derive(Debug, Clone, PartialEq)]
@@ -44488,7 +46483,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ServerGetAuctionMyOrders`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerGetAuctionMyOrdersParams {
-        /// Client name: `CheckForAutoRemove`, type `bool`.
+        /// orders whose time is over are ended first Client name: `CheckForAutoRemove`, type `bool`.
         pub check_for_auto_remove: bool,
     }
     impl ServerGetAuctionMyOrdersParams {
@@ -44656,15 +46651,15 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ServerGetOfflineInventorySlotItem`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerGetOfflineInventorySlotItemParams {
-        /// Client name: `NPC`, type `object`.
+        /// the NPC whose window it is Client name: `NPC`, type `object`.
         pub npc: Option<crate::ue::ObjectRef>,
-        /// Client name: `itemslot`, type `i32`.
+        /// IvnItem.SlotNumber of the entry in the list last sent Client name: `itemslot`, type `i32`.
         pub itemslot: Option<i32>,
-        /// Client name: `ItemId`, type `i32`.
+        /// IvnItem.ItemNum of the entry Client name: `ItemId`, type `i32`.
         pub item_id: Option<i32>,
-        /// Client name: `Amount`, type `i32`.
+        /// IvnItem.Amount of the entry Client name: `Amount`, type `i32`.
         pub amount: Option<i32>,
-        /// Client name: `isActionHouse`, type `bool`.
+        /// taken out of the marketplace window, not of the NPC one Client name: `isActionHouse`, type `bool`.
         pub is_action_house: bool,
     }
     impl ServerGetOfflineInventorySlotItemParams {
@@ -47234,13 +49229,263 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
+    /// Parameters of `ModularPlayerCharacter_C.ServerPazarKurNative` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerPazarKurNative, flags 0x80220CC0, net NetReliable|NetServer|NetValidate (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerPazarKurNative in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ServerPazarKurNative`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerPazarKurNativeParams {
+        /// a hired merchant is asked for Client name: `IsOffline`, type `bool`.
+        pub is_offline: bool,
+        /// the goods and prices of the stall Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerPazarKurNativeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerPazarKurNative";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_offline: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "ServerPazarKurNative.IsOffline",
+                )?,
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerPazarKurNative.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerPazarKurNative.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerPazarKurNative.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_offline);
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(w, x.len(), "ServerPazarKurNative.newPazarItemler")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ServerPazarKurNative.newPazarItemler")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerPazarKurNativeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ServerPazarKurNative",
+            index: Some(154),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_offline);
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerPazarKurNative.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerPazarKurNative.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.ServerPazarKurNativeV2` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerPazarKurNativeV2, flags 0x80220CC0, net NetReliable|NetServer|NetValidate (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerPazarKurNativeV2 in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.ServerPazarKurNativeV2`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerPazarKurNativeV2Params {
+        /// a hired merchant is asked for Client name: `IsOffline`, type `bool`.
+        pub is_offline: bool,
+        /// the goods and prices of the stall Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerPazarKurNativeV2Params {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerPazarKurNativeV2";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_offline: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "ServerPazarKurNativeV2.IsOffline",
+                )?,
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerPazarKurNativeV2.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerPazarKurNativeV2.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerPazarKurNativeV2.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_offline);
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(w, x.len(), "ServerPazarKurNativeV2.newPazarItemler")?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ServerPazarKurNativeV2.newPazarItemler",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerPazarKurNativeV2Params {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "ServerPazarKurNativeV2",
+            index: Some(155),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_offline);
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerPazarKurNativeV2.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerPazarKurNativeV2.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `ModularPlayerCharacter_C.ServerPazarSatinAlNative` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerPazarSatinAlNative, flags 0x84220CC0, net NetReliable|NetServer|NetValidate (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerPazarSatinAlNative in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.ServerPazarSatinAlNative`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerPazarSatinAlNativeParams {
-        /// Client name: `slot`, type `i32`.
+        /// the place of the line in the list last sent Client name: `slot`, type `i32`.
         pub slot: Option<i32>,
-        /// Client name: `Adet`, type `i32`.
+        /// pieces Client name: `Adet`, type `i32`.
         pub adet: Option<i32>,
     }
     impl ServerPazarSatinAlNativeParams {
@@ -48801,7 +51046,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_ClanBankaIslem`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerClanBankaIslemParams {
-        /// the operation asked for Client name: `Type`, type `enum:EBankaServer`. Value source: client. Status: guessed.
+        /// the operation asked for Client name: `Type`, type `enum:EBankaServer`. Value source: client. Status: verified.
         pub type_value: Option<crate::generated::enums::EBankaServer>,
         /// the bank slot Client name: `BankSlotIndex`, type `i32`. Unit: slot. Range: type range. Value source: client. Status: guessed.
         pub bank_slot_index: Option<i32>,
@@ -49036,7 +51281,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_ClanInviteAccepted`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerClanInviteAcceptedParams {
-        /// Client name: `ClanAtanPlayerId`, type `i32`.
+        /// character id of who invited Client name: `ClanAtanPlayerId`, type `i32`.
         pub clan_atan_player_id: Option<i32>,
     }
     impl ServerClanInviteAcceptedParams {
@@ -49129,7 +51374,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_ClanInviteRejected`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerClanInviteRejectedParams {
-        /// Client name: `ClanAtanPlayerId`, type `i32`.
+        /// character id of who invited Client name: `ClanAtanPlayerId`, type `i32`.
         pub clan_atan_player_id: Option<i32>,
     }
     impl ServerClanInviteRejectedParams {
@@ -49222,7 +51467,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_ClanMemberRemoved`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerClanMemberRemovedParams {
-        /// Client name: `RemovedPlayerId`, type `i32`.
+        /// character id of the member that is removed Client name: `RemovedPlayerId`, type `i32`.
         pub removed_player_id: Option<i32>,
     }
     impl ServerClanMemberRemovedParams {
@@ -49520,7 +51765,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_InviteClanMember`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerInviteClanMemberParams {
-        /// Client name: `TargetId`, type `i32`.
+        /// character id of the player who is invited Client name: `TargetId`, type `i32`.
         pub target_id: Option<i32>,
     }
     impl ServerInviteClanMemberParams {
@@ -50862,6 +53107,137 @@ pub mod modular_player_character_c {
             if let Some(x) = &value.crystal_class {
                 ctx.object_read(x, "SetFiveClanCrystalClass.CrystalClass")?;
             }
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.SetPazarPlayerClinet` (s2c). Source: class-net-field-tables.json: ModularPlayerCharacter_C.SetPazarPlayerClinet, flags 0xD4000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of ModularPlayerCharacter_C.SetPazarPlayerClinet in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.SetPazarPlayerClinet`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct SetPazarPlayerClinetParams {
+        /// the goods of the stall Client name: `TargetPazarItemler`, type `array:struct:PazarSlotInfo`. Status: verified.
+        pub target_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+        /// the goods of a hired merchant, not of a stall its owner stands behind Client name: `IsOfflinePazar`, type `bool`.
+        pub is_offline_pazar: bool,
+    }
+    impl SetPazarPlayerClinetParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "SetPazarPlayerClinet";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                target_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "SetPazarPlayerClinet.TargetPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "SetPazarPlayerClinet.TargetPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "SetPazarPlayerClinet.TargetPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                is_offline_pazar: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "SetPazarPlayerClinet.IsOfflinePazar",
+                )?,
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.target_pazar_itemler.is_some());
+            if let Some(x) = &self.target_pazar_itemler {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "SetPazarPlayerClinet.TargetPazarItemler",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "SetPazarPlayerClinet.TargetPazarItemler",
+                    )?;
+                }
+            }
+            w.write_bit(self.is_offline_pazar);
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for SetPazarPlayerClinetParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "SetPazarPlayerClinet",
+            index: Some(307),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.target_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "SetPazarPlayerClinet.TargetPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "SetPazarPlayerClinet.TargetPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                w.write_bit(self.is_offline_pazar);
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
             Ok(value)
         }
     }
@@ -58889,6 +61265,165 @@ pub mod npc_c {
             Ok(value)
         }
     }
+    /// Parameters of `NPC_C.ClientNativeOfflineShopInventorty` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClientNativeOfflineShopInventorty, flags 0x1020C40, net NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ClientNativeOfflineShopInventorty in the class net cache of NPC_C (verified).
+    /// catalog: rpc `NPC_C.ClientNativeOfflineShopInventorty`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientNativeOfflineShopInventortyParams {
+        /// the entries of the My Orders box Client name: `InventoryList`, type `array:struct:OfflineInventorySlot`. Status: guessed.
+        pub inventory_list: Option<Vec<crate::generated::structs::OfflineInventorySlot>>,
+        /// Client name: `OfflineZoneId`, type `i32`.
+        pub offline_zone_id: Option<i32>,
+    }
+    impl ClientNativeOfflineShopInventortyParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "NPC_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientNativeOfflineShopInventorty";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                inventory_list: if crate::bits::read_present(
+                    r,
+                    "ClientNativeOfflineShopInventorty.InventoryList",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            613,
+                            "ClientNativeOfflineShopInventorty.InventoryList",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::OfflineInventorySlot as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClientNativeOfflineShopInventorty.InventoryList",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                offline_zone_id: if crate::bits::read_present(
+                    r,
+                    "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.inventory_list.is_some());
+            if let Some(x) = &self.inventory_list {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ClientNativeOfflineShopInventorty.InventoryList",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ClientNativeOfflineShopInventorty.InventoryList",
+                    )?;
+                }
+            }
+            w.write_bit(self.offline_zone_id.is_some());
+            if let Some(x) = &self.offline_zone_id {
+                crate::bits::write_int(
+                    w,
+                    *x,
+                    None,
+                    "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                )?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientNativeOfflineShopInventortyParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "NPC_C",
+            name: "ClientNativeOfflineShopInventorty",
+            index: Some(100),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(false),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.inventory_list {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClientNativeOfflineShopInventorty.InventoryList",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClientNativeOfflineShopInventorty.InventoryList",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.offline_zone_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "ClientNativeOfflineShopInventorty.OfflineZoneId",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `NPC_C.ClientReceiveAuctionMyOrders` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.ClientReceiveAuctionMyOrders, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ClientReceiveAuctionMyOrders in the class net cache of NPC_C (verified).
     /// catalog: rpc `NPC_C.ClientReceiveAuctionMyOrders`
     #[derive(Debug, Clone, PartialEq)]
@@ -59555,11 +62090,11 @@ pub mod npc_c {
             Ok(value)
         }
     }
-    /// Parameters of `NPC_C.Client_ClanCapeSkinUpdate` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO_Native_Player.OnClanCapeSkinUpdate) goes with the clan. (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_ClanCapeSkinUpdate in the class net cache of NPC_C (verified).
+    /// Parameters of `NPC_C.Client_ClanCapeSkinUpdate` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_ClanCapeSkinUpdate, flags 0x1020CC0, net NetReliable|NetClient Owning phase 6 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (4): the clan cape skin (nCapeSkinID, MMO_Native_Player.OnClanCapeSkinUpdate) goes with the clan. Phase 6 Task 13, not sent on purpose: an owner-only call of an NPC, which has no owning client; no NPC wears a clan's cape. (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_ClanCapeSkinUpdate in the class net cache of NPC_C (verified).
     /// catalog: rpc `NPC_C.Client_ClanCapeSkinUpdate`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanCapeSkinUpdateParams {
-        /// Client name: `nCapeSkinID`, type `u8`. Status: guessed.
+        /// the cape of the clan (content.clan_cape), 0 without one Client name: `nCapeSkinID`, type `u8`. Status: observed.
         pub n_cape_skin_id: Option<u8>,
     }
     impl ClientClanCapeSkinUpdateParams {
@@ -67310,6 +69845,129 @@ pub mod npc_c {
             Ok(value)
         }
     }
+    /// Parameters of `NPC_C.ServerBuyPazarKurNative` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerBuyPazarKurNative, flags 0x220CC0, net NetReliable|NetServer Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerBuyPazarKurNative in the class net cache of NPC_C (verified).
+    /// catalog: rpc `NPC_C.ServerBuyPazarKurNative`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerBuyPazarKurNativeParams {
+        /// the goods the stall buys and their prices Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerBuyPazarKurNativeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "NPC_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerBuyPazarKurNative";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerBuyPazarKurNative.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerBuyPazarKurNative.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerBuyPazarKurNative.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ServerBuyPazarKurNative.newPazarItemler",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ServerBuyPazarKurNative.newPazarItemler",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerBuyPazarKurNativeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "NPC_C",
+            name: "ServerBuyPazarKurNative",
+            index: Some(148),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerBuyPazarKurNative.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerBuyPazarKurNative.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `NPC_C.ServerChangeItem` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerChangeItem, flags 0x4220CC0, net NetReliable|NetServer Phase 4 Task 35: no shipped client sends it (K218 (2)), so the server refuses it as a violation and changes nothing. (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerChangeItem in the class net cache of NPC_C (verified).
     /// catalog: rpc `NPC_C.ServerChangeItem`
     #[derive(Debug, Clone, PartialEq)]
@@ -69817,6 +72475,256 @@ pub mod npc_c {
                     })?;
                     w.write_bit(true);
                     crate::bits::BitCodec::write(x, w, "ServerMovePacked.PackedBits")?;
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `NPC_C.ServerPazarKurNative` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerPazarKurNative, flags 0x80220CC0, net NetReliable|NetServer|NetValidate Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerPazarKurNative in the class net cache of NPC_C (verified).
+    /// catalog: rpc `NPC_C.ServerPazarKurNative`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerPazarKurNativeParams {
+        /// Client name: `IsOffline`, type `bool`.
+        pub is_offline: bool,
+        /// the goods and prices of the stall Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerPazarKurNativeParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "NPC_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerPazarKurNative";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_offline: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "ServerPazarKurNative.IsOffline",
+                )?,
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerPazarKurNative.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerPazarKurNative.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerPazarKurNative.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_offline);
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(w, x.len(), "ServerPazarKurNative.newPazarItemler")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ServerPazarKurNative.newPazarItemler")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerPazarKurNativeParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "NPC_C",
+            name: "ServerPazarKurNative",
+            index: Some(154),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_offline);
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerPazarKurNative.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerPazarKurNative.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `NPC_C.ServerPazarKurNativeV2` (c2s). Source: class-net-field-tables.json: MMO_Native_Player.ServerPazarKurNativeV2, flags 0x80220CC0, net NetReliable|NetServer|NetValidate Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K207 (1): an NPC_C copy of an owner-only RPC; an NPC has no owning connection, so it never travels and the server only refuses it (Phase 3 triage rule 3). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.ServerPazarKurNativeV2 in the class net cache of NPC_C (verified).
+    /// catalog: rpc `NPC_C.ServerPazarKurNativeV2`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerPazarKurNativeV2Params {
+        /// Client name: `IsOffline`, type `bool`.
+        pub is_offline: bool,
+        /// the goods and prices of the stall Client name: `newPazarItemler`, type `array:struct:PazarSlotInfo`. Status: guessed.
+        pub new_pazar_itemler: Option<Vec<crate::generated::structs::PazarSlotInfo>>,
+    }
+    impl ServerPazarKurNativeV2Params {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "NPC_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerPazarKurNativeV2";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                is_offline: <bool as crate::bits::BitCodec>::read(
+                    r,
+                    "ServerPazarKurNativeV2.IsOffline",
+                )?,
+                new_pazar_itemler: if crate::bits::read_present(
+                    r,
+                    "ServerPazarKurNativeV2.newPazarItemler",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            573,
+                            "ServerPazarKurNativeV2.newPazarItemler",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::PazarSlotInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ServerPazarKurNativeV2.newPazarItemler",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.is_offline);
+            w.write_bit(self.new_pazar_itemler.is_some());
+            if let Some(x) = &self.new_pazar_itemler {
+                crate::bits::write_array_len(w, x.len(), "ServerPazarKurNativeV2.newPazarItemler")?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ServerPazarKurNativeV2.newPazarItemler",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerPazarKurNativeV2Params {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "NPC_C",
+            name: "ServerPazarKurNativeV2",
+            index: Some(155),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                w.write_bit(self.is_offline);
+                match &self.new_pazar_itemler {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerPazarKurNativeV2.newPazarItemler",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerPazarKurNativeV2.newPazarItemler",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
                 }
             }
             out.append(&scratch);
@@ -73419,7 +76327,7 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.Client_ClanNameChangeInfo`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientClanNameChangeInfoParams {
-        /// Client name: `NewClanName`, type `fstring`.
+        /// the new name of the own clan Client name: `NewClanName`, type `fstring`.
         pub new_clan_name: Option<crate::FString>,
     }
     impl ClientClanNameChangeInfoParams {
@@ -74077,19 +76985,19 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_CommandPm` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Client_CommandPm in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_CommandPm` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.Client_CommandPm, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): R-08 (docs/phase-2/re/R-08-09-chat.md): Rise chat and whispers travel over the Socket.IO chat service; this UDP chat path is absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 5: the answer to Server_isOnline, read from the Blueprints SocialSystemComponent (Server Command Pm) and ChatHUDLayout (NewPmWindow), docs/phase-6/re-friends.md. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Client_CommandPm in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_CommandPm`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientCommandPmParams {
-        /// Client name: `ID`, type `i32`.
+        /// character id of the other player; not above -1: the client writes that it is not online Client name: `ID`, type `i32`.
         pub id: Option<i32>,
-        /// Client name: `PlayerName`, type `fstring`.
+        /// name of the other player, the title of the whisper window Client name: `PlayerName`, type `fstring`.
         pub player_name: Option<crate::FString>,
-        /// Client name: `isNation`, type `bool`.
+        /// flag of the whisper window beside isMyParty, isMyFriend and isMyClan: the other player is of the own nation; the official body always sends false Client name: `isNation`, type `bool`.
         pub is_nation: bool,
-        /// Client name: `Message`, type `fstring`.
+        /// the text the player typed after the name, put into the window Client name: `Message`, type `fstring`.
         pub message: Option<crate::FString>,
-        /// Client name: `VerifyRank`, type `i32`.
+        /// verification rank badge of the other player in the window; the official body always sends 0 Client name: `VerifyRank`, type `i32`.
         pub verify_rank: Option<i32>,
     }
     impl ClientCommandPmParams {
@@ -75563,11 +78471,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_FriendAddRequest` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequest, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendAddRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_FriendAddRequest` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequest, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendAddRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_FriendAddRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientFriendAddRequestParams {
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the player who asks Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
     }
     impl ClientFriendAddRequestParams {
@@ -75648,11 +78556,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_FriendAddRequestCall` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequestCall, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendAddRequestCall in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_FriendAddRequestCall` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendAddRequestCall, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendAddRequestCall in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_FriendAddRequestCall`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientFriendAddRequestCallParams {
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the player who asks Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
     }
     impl ClientFriendAddRequestCallParams {
@@ -75739,13 +78647,13 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_FriendRequestSendStatus` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendRequestSendStatus in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_FriendRequestSendStatus` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_FriendRequestSendStatus, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_FriendRequestSendStatus in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_FriendRequestSendStatus`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientFriendRequestSendStatusParams {
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the player who is asked Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
-        /// Client name: `bStatus`, type `bool`.
+        /// whether the request reached the player Client name: `bStatus`, type `bool`.
         pub b_status: bool,
     }
     impl ClientFriendRequestSendStatusParams {
@@ -76868,6 +79776,115 @@ pub mod social_system_component_c {
                             Some(8),
                             "Client_GetNFTBonusChangeMenu.slot",
                         )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `SocialSystemComponent_C.Client_GetServerList` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_GetServerList, flags 0x1020CC0, net NetReliable|NetClient Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_GetServerList in the class net cache of SocialSystemComponent_C (verified).
+    /// catalog: rpc `SocialSystemComponent_C.Client_GetServerList`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientGetServerListParams {
+        /// the servers the player can go to Client name: `serverList`, type `array:struct:ServerListInfo`. Status: guessed.
+        pub server_list: Option<Vec<crate::generated::structs::ServerListInfo>>,
+    }
+    impl ClientGetServerListParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "SocialSystemComponent_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_GetServerList";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                server_list: if crate::bits::read_present(r, "Client_GetServerList.serverList")? {
+                    Some({
+                        let count =
+                            crate::bits::read_array_len(r, 34, "Client_GetServerList.serverList")?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::ServerListInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_GetServerList.serverList",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.server_list.is_some());
+            if let Some(x) = &self.server_list {
+                crate::bits::write_array_len(w, x.len(), "Client_GetServerList.serverList")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "Client_GetServerList.serverList")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientGetServerListParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "SocialSystemComponent_C",
+            name: "Client_GetServerList",
+            index: Some(30),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.server_list {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_GetServerList.serverList",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_GetServerList.serverList",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -79766,21 +82783,21 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 8. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_SeekPartyCanYouAddMeRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientSeekPartyCanYouAddMeRequestParams {
-        /// Client name: `PlayerID`, type `i32`.
+        /// character id of the player who wants to join Client name: `PlayerID`, type `i32`.
         pub player_id: Option<i32>,
-        /// Client name: `PlayerName`, type `fstring`.
+        /// its name Client name: `PlayerName`, type `fstring`.
         pub player_name: Option<crate::FString>,
-        /// Client name: `PlayerClanName`, type `fstring`.
+        /// name of its clan, empty without one Client name: `PlayerClanName`, type `fstring`.
         pub player_clan_name: Option<crate::FString>,
-        /// Client name: `PlayerLevel`, type `i32`.
+        /// its level Client name: `PlayerLevel`, type `i32`.
         pub player_level: Option<i32>,
-        /// Client name: `PlayerClass`, type `enum:EPlayerClass`.
+        /// its class Client name: `PlayerClass`, type `enum:EPlayerClass`.
         pub player_class: Option<crate::generated::enums::EPlayerClass>,
-        /// Client name: `PlayerNation`, type `enum:Nation`.
+        /// its nation Client name: `PlayerNation`, type `enum:Nation`.
         pub player_nation: Option<crate::generated::enums::Nation>,
     }
     impl ClientSeekPartyCanYouAddMeRequestParams {
@@ -80364,7 +83381,7 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.Client_UpdateClanNotice`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientUpdateClanNoticeParams {
-        /// Client name: `NewNotice`, type `fstring`.
+        /// the notice of the day of the own clan Client name: `NewNotice`, type `fstring`.
         pub new_notice: Option<crate::FString>,
     }
     impl ClientUpdateClanNoticeParams {
@@ -80617,6 +83634,121 @@ pub mod social_system_component_c {
                             None,
                             "Client_UpdateClientTicketCount.NewTicketCount",
                         )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `SocialSystemComponent_C.Client_UpdateFriendList` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_UpdateFriendList, flags 0x5020CC0, net NetReliable|NetClient Phase 6 Task 14: not sent on purpose, pending the user's word; the clan socket carries the same (docs/phase-6/re-friends.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_UpdateFriendList in the class net cache of SocialSystemComponent_C (verified).
+    /// catalog: rpc `SocialSystemComponent_C.Client_UpdateFriendList`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientUpdateFriendListParams {
+        /// the friend list Client name: `friendArray`, type `array:struct:FriendInfo`. Status: guessed.
+        pub friend_array: Option<Vec<crate::generated::structs::FriendInfo>>,
+    }
+    impl ClientUpdateFriendListParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "SocialSystemComponent_C";
+        /// The function name.
+        pub const NAME: &'static str = "Client_UpdateFriendList";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                friend_array: if crate::bits::read_present(
+                    r,
+                    "Client_UpdateFriendList.friendArray",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            108,
+                            "Client_UpdateFriendList.friendArray",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::FriendInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "Client_UpdateFriendList.friendArray",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.friend_array.is_some());
+            if let Some(x) = &self.friend_array {
+                crate::bits::write_array_len(w, x.len(), "Client_UpdateFriendList.friendArray")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "Client_UpdateFriendList.friendArray")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientUpdateFriendListParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "SocialSystemComponent_C",
+            name: "Client_UpdateFriendList",
+            index: Some(56),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.friend_array {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "Client_UpdateFriendList.friendArray",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "Client_UpdateFriendList.friendArray",
+                            )?;
+                        }
                     }
                     None => w.write_bit(false),
                 }
@@ -82097,6 +85229,206 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
+    /// Parameters of `SocialSystemComponent_C.ClinetGetGuildMemberInfo` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetGetGuildMemberInfo, flags 0xD4000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.ClinetGetGuildMemberInfo in the class net cache of SocialSystemComponent_C (verified).
+    /// catalog: rpc `SocialSystemComponent_C.ClinetGetGuildMemberInfo`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClinetGetGuildMemberInfoParams {
+        /// the members of the clan Client name: `GuildMembers`, type `array:struct:ClanMembersStructClinetInfo`. Status: guessed.
+        pub guild_members: Option<Vec<crate::generated::structs::ClanMembersStructClinetInfo>>,
+        /// the clan's points (ClansDataStruct.Points, int32 at 0x3C) Client name: `Points`, type `i32`. Status: verified.
+        pub points: Option<i32>,
+        /// the clan's point fund, a pool apart from Points (ClansDataStruct.ClanPointFund, int32 at 0x40) Client name: `ClanPointFund`, type `i32`. Status: verified.
+        pub clan_point_fund: Option<i32>,
+        /// the clan's grade, EClanTypeFlag: None 0, Training 1, Promoted 2, Accredited5..1 3..7, Royal5..1 8..12 (ClansInfoStruct.Flag) Client name: `Flag`, type `u8`. Status: verified.
+        pub guild_info_flag: Option<u8>,
+    }
+    impl ClinetGetGuildMemberInfoParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "SocialSystemComponent_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClinetGetGuildMemberInfo";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                guild_members: if crate::bits::read_present(
+                    r,
+                    "ClinetGetGuildMemberInfo.GuildMembers",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            191,
+                            "ClinetGetGuildMemberInfo.GuildMembers",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::ClanMembersStructClinetInfo as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetGetGuildMemberInfo.GuildMembers",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+                points: if crate::bits::read_present(r, "ClinetGetGuildMemberInfo.Points")? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClinetGetGuildMemberInfo.Points",
+                    )?)
+                } else {
+                    None
+                },
+                clan_point_fund: if crate::bits::read_present(
+                    r,
+                    "ClinetGetGuildMemberInfo.ClanPointFund",
+                )? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClinetGetGuildMemberInfo.ClanPointFund",
+                    )?)
+                } else {
+                    None
+                },
+                guild_info_flag: if crate::bits::read_present(
+                    r,
+                    "ClinetGetGuildMemberInfo.GuildInfoFlag",
+                )? {
+                    Some(crate::bits::read_int::<u8>(
+                        r,
+                        None,
+                        "ClinetGetGuildMemberInfo.GuildInfoFlag",
+                    )?)
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.guild_members.is_some());
+            if let Some(x) = &self.guild_members {
+                crate::bits::write_array_len(w, x.len(), "ClinetGetGuildMemberInfo.GuildMembers")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ClinetGetGuildMemberInfo.GuildMembers")?;
+                }
+            }
+            w.write_bit(self.points.is_some());
+            if let Some(x) = &self.points {
+                crate::bits::write_int(w, *x, None, "ClinetGetGuildMemberInfo.Points")?;
+            }
+            w.write_bit(self.clan_point_fund.is_some());
+            if let Some(x) = &self.clan_point_fund {
+                crate::bits::write_int(w, *x, None, "ClinetGetGuildMemberInfo.ClanPointFund")?;
+            }
+            w.write_bit(self.guild_info_flag.is_some());
+            if let Some(x) = &self.guild_info_flag {
+                crate::bits::write_int(w, *x, None, "ClinetGetGuildMemberInfo.GuildInfoFlag")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClinetGetGuildMemberInfoParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "SocialSystemComponent_C",
+            name: "ClinetGetGuildMemberInfo",
+            index: Some(184),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.guild_members {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClinetGetGuildMemberInfo.GuildMembers",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetGetGuildMemberInfo.GuildMembers",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.points {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "ClinetGetGuildMemberInfo.Points")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.clan_point_fund {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "ClinetGetGuildMemberInfo.ClanPointFund",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.guild_info_flag {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(
+                            w,
+                            *x,
+                            None,
+                            "ClinetGetGuildMemberInfo.GuildInfoFlag",
+                        )?;
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `SocialSystemComponent_C.ClinetGuiInviteUI` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetGuiInviteUI, flags 0xD000040, net NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.ClinetGuiInviteUI in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.ClinetGuiInviteUI`
     #[derive(Debug, Clone, PartialEq)]
@@ -83020,11 +86352,11 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.ReportPMChat`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ReportPmChatParams {
-        /// Client name: `TargetUserName`, type `fstring`.
+        /// the name of the reported player Client name: `TargetUserName`, type `fstring`. Status: guessed.
         pub target_user_name: Option<crate::FString>,
-        /// Client name: `LogTitle`, type `fstring`.
+        /// the title of the report Client name: `LogTitle`, type `fstring`. Status: guessed.
         pub log_title: Option<crate::FString>,
-        /// Client name: `LogBody`, type `fstring`.
+        /// the reported lines Client name: `LogBody`, type `fstring`. Status: guessed.
         pub log_body: Option<crate::FString>,
     }
     impl ReportPmChatParams {
@@ -84044,7 +87376,7 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.Server_ClanNameChangeRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerClanNameChangeRequestParams {
-        /// Client name: `NewClanName`, type `fstring`.
+        /// the name the leader wants Client name: `NewClanName`, type `fstring`.
         pub new_clan_name: Option<crate::FString>,
     }
     impl ServerClanNameChangeRequestParams {
@@ -85355,11 +88687,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_FriendAddRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_FriendAddRequest, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_FriendAddRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_FriendAddRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_FriendAddRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_FriendAddRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_FriendAddRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerFriendAddRequestParams {
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the player who is asked Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
     }
     impl ServerFriendAddRequestParams {
@@ -85828,7 +89160,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_GetServerList` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GetServerList, flags 0x4220CC0, net NetReliable|NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): server list for the in-game travel window, which K121 U-6 puts in Phase 6 with the clan service; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_GetServerList in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_GetServerList` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_GetServerList, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 18: no Blueprint of the client calls it, and none shows its answer Client_GetServerList; the gate asks over the clan socket (teleport-event, docs/phase-6/re-clan.md). The server refuses it as a violation. Owning phase 6 (K121 U-1, K121 U-6; Phase 2 Task 35, docs/phase-2/row-triage.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_GetServerList in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_GetServerList`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerGetServerListParams {}
@@ -89234,11 +92566,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_InsertFriendVerification` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_InsertFriendVerification, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_InsertFriendVerification in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_InsertFriendVerification` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_InsertFriendVerification, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_InsertFriendVerification in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_InsertFriendVerification`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerInsertFriendVerificationParams {
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the player who asked Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
     }
     impl ServerInsertFriendVerificationParams {
@@ -89329,9 +92661,9 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.Server_JoinChannelID`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerJoinChannelIdParams {
-        /// Client name: `ChannelType`, type `u8`. Status: guessed.
-        pub channel_type: Option<u8>,
-        /// Client name: `ChannelId`, type `i32`.
+        /// the kind of the chat channel: 0 General, 1 Trade; the server body joins these two and does nothing for another (docs/phase-4/re-blueprint-server-bodies.md) Client name: `ChannelType`, type `enum:MMO_EChannelTypes`. Status: verified.
+        pub channel_type: Option<crate::generated::enums::MmoEChannelTypes>,
+        /// the global chat channel to join (ChatChannelInfoDT.ID) Client name: `ChannelId`, type `i32`.
         pub channel_id: Option<i32>,
     }
     impl ServerJoinChannelIdParams {
@@ -89343,11 +92675,19 @@ pub mod social_system_component_c {
         pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
             Ok(Self {
                 channel_type: if crate::bits::read_present(r, "Server_JoinChannelID.ChannelType")? {
-                    Some(crate::bits::read_int::<u8>(
-                        r,
-                        None,
-                        "Server_JoinChannelID.ChannelType",
-                    )?)
+                    Some({
+                        let raw = crate::bits::read_int::<u64>(
+                            r,
+                            Some(3),
+                            "Server_JoinChannelID.ChannelType",
+                        )?;
+                        crate::generated::enums::MmoEChannelTypes::try_from(raw).map_err(
+                            |value| crate::DecodeError::InvalidEnum {
+                                field: "Server_JoinChannelID.ChannelType",
+                                value: i128::from(value),
+                            },
+                        )?
+                    })
                 } else {
                     None
                 },
@@ -89378,7 +92718,12 @@ pub mod social_system_component_c {
         fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
             w.write_bit(self.channel_type.is_some());
             if let Some(x) = &self.channel_type {
-                crate::bits::write_int(w, *x, None, "Server_JoinChannelID.ChannelType")?;
+                crate::bits::write_int(
+                    w,
+                    u64::from(*x),
+                    Some(3),
+                    "Server_JoinChannelID.ChannelType",
+                )?;
             }
             w.write_bit(self.channel_id.is_some());
             if let Some(x) = &self.channel_id {
@@ -89406,10 +92751,15 @@ pub mod social_system_component_c {
             {
                 let w = &mut scratch;
                 match &self.channel_type {
-                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) if u64::from(*x) == 0 => w.write_bit(false),
                     Some(x) => {
                         w.write_bit(true);
-                        crate::bits::write_int(w, *x, None, "Server_JoinChannelID.ChannelType")?;
+                        crate::bits::write_int(
+                            w,
+                            u64::from(*x),
+                            Some(3),
+                            "Server_JoinChannelID.ChannelType",
+                        )?;
                     }
                     None => w.write_bit(false),
                 }
@@ -90174,11 +93524,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_RefreshFriendListRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_RefreshFriendListRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_RefreshFriendListRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_RefreshFriendListRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_RefreshFriendListRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_RefreshFriendListRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerRefreshFriendListRequestParams {
-        /// Client name: `isLoadDatabase`, type `bool`.
+        /// whether the list is to be read from the database again Client name: `isLoadDatabase`, type `bool`.
         pub is_load_database: bool,
     }
     impl ServerRefreshFriendListRequestParams {
@@ -90244,7 +93594,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_RefreshSeekingPartyByFilter`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerRefreshSeekingPartyByFilterParams {
@@ -90596,13 +93946,13 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_RemoveFriend` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_RemoveFriend, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_RemoveFriend in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_RemoveFriend` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_RemoveFriend, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 14: no asset of the client names it (docs/phase-6/re-friends.md), so the server refuses it as a violation and changes nothing; friends go over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_RemoveFriend in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_RemoveFriend`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerRemoveFriendParams {
-        /// Client name: `PlayerID`, type `i32`.
+        /// character id of the friend Client name: `PlayerID`, type `i32`.
         pub player_id: Option<i32>,
-        /// Client name: `TargetName`, type `fstring`.
+        /// name of the friend Client name: `TargetName`, type `fstring`.
         pub target_name: Option<crate::FString>,
     }
     impl ServerRemoveFriendParams {
@@ -90703,7 +94053,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_RemoveSeekingParty` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RemoveSeekingParty, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_RemoveSeekingParty in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_RemoveSeekingParty` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_RemoveSeekingParty, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 8: no asset of the client calls it (docs/phase-6/re-party.md), so the server refuses it as a violation and changes nothing; the board goes over the clan socket. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_RemoveSeekingParty in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_RemoveSeekingParty`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerRemoveSeekingPartyParams {}
@@ -91063,11 +94413,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 6 Task 8: the request button of the party board. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_SeekPartyCanYouAddMeRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_SeekPartyCanYouAddMeRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerSeekPartyCanYouAddMeRequestParams {
-        /// Client name: `PartyLeaderID`, type `i32`.
+        /// character id of the leader whose entry the player answers Client name: `PartyLeaderID`, type `i32`.
         pub party_leader_id: Option<i32>,
     }
     impl ServerSeekPartyCanYouAddMeRequestParams {
@@ -91369,11 +94719,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_SetStatus` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_SetStatus, flags 0xC2000C0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_SetStatus in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_SetStatus` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_SetStatus, flags 0xC2000C0, net NetReliable|NetServer Phase 6 Task 14: the chat command Away sends the opposite of the replicated IsAway. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_SetStatus in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_SetStatus`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerSetStatusParams {
-        /// Client name: `IsAway`, type `bool`.
+        /// whether the player shows itself as away Client name: `IsAway`, type `bool`.
         pub is_away: bool,
     }
     impl ServerSetStatusParams {
@@ -91958,7 +95308,7 @@ pub mod social_system_component_c {
     /// catalog: rpc `SocialSystemComponent_C.Server_UpdateClanNotice`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerUpdateClanNoticeParams {
-        /// Client name: `NewNotice`, type `fstring`.
+        /// the notice the leader wrote Client name: `NewNotice`, type `fstring`.
         pub new_notice: Option<crate::FString>,
     }
     impl ServerUpdateClanNoticeParams {
@@ -93800,15 +97150,15 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_isOnline` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_isOnline in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_isOnline` (c2s). Source: class-net-field-tables.json: SocialSystemComponent_C.Server_isOnline, flags 0xC200040, net NetServer Phase 6 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): online check of another player (friends list); absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log. Phase 6 Task 14: the chat command that opens a whisper window sends it, not the friend list; answered by Client_CommandPm (docs/phase-6/re-friends.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.Server_isOnline in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_isOnline`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerIsOnlineParams {
-        /// Client name: `Name`, type `fstring`.
+        /// name of the player to whisper to Client name: `Name`, type `fstring`.
         pub name: Option<crate::FString>,
-        /// Client name: `Message`, type `fstring`.
+        /// the text typed after the name Client name: `Message`, type `fstring`.
         pub message: Option<crate::FString>,
-        /// Client name: `PlayerID`, type `i32`.
+        /// character id of that player Client name: `PlayerID`, type `i32`.
         pub player_id: Option<i32>,
     }
     impl ServerIsOnlineParams {
@@ -96598,7 +99948,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -96607,7 +99957,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -96670,7 +100020,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -96706,7 +100056,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -96913,7 +100263,16 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Multicast),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
+    },
+    crate::tables::RpcInfo {
+        class: "MerchantProxy_C",
+        name: "MultiCastPazarPreview",
+        index: Some(187),
+        direction: crate::Dir::S2C,
+        kind: Some(crate::tables::RpcKind::Multicast),
+        reliable: Some(true),
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -97282,7 +100641,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(false),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -97570,7 +100929,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -97678,7 +101037,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98074,7 +101433,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Multicast),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98110,7 +101469,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Multicast),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98272,7 +101631,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98587,7 +101946,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98776,7 +102135,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98785,7 +102144,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -99118,7 +102477,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -99721,7 +103080,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(false),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "NPC_C",
@@ -100333,7 +103692,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "NPC_C",
@@ -100450,7 +103809,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "NPC_C",
@@ -100459,7 +103818,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "NPC_C",
@@ -101035,7 +104394,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "SocialSystemComponent_C",
@@ -101287,7 +104646,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "SocialSystemComponent_C",
@@ -101431,7 +104790,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "SocialSystemComponent_C",

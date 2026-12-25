@@ -12,6 +12,12 @@ pub struct AccountId(pub i64);
 #[serde(transparent)]
 pub struct CharacterId(pub i64);
 
+/// Primary key of a clan (`game.clan`, Phase 6 Task 3); the `ClanID` of the wire. 0 on the wire is "no
+/// clan" and is never a key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ClanId(pub i32);
+
 /// Zone number (`content.zone_definition.zone_id`; 7000 = Dorion). Negative values are provisional ids
 /// of zones whose number is not proven (zone_definition.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

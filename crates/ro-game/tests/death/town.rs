@@ -12,6 +12,7 @@ use ro_game::instance::InstanceInput;
 use ro_game::teleport::town::TownPoint;
 use ro_game::unit::UnitRef;
 use ro_protocol::TcpMessage;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::TownReturnRequest;
 use ro_util::Clock;
 
@@ -327,6 +328,37 @@ async fn town_return_under_a_teleport_block_is_refused() {
     unit.health = unit.max_health;
     let msgs = town(&mut h).await;
     assert_eq!(transforms(&msgs).len(), 1, "vacuum guard: {msgs:?}");
+}
+
+/// P9-152 (RE `docs/phase-9/re-p9-152-teleport-block.md`): `TP Block` landing on a player pushes
+/// `Client_TeleportBlockStatusRep(true)` on its pawn and its end `(false)`; a stun pushes nothing (guessed:
+/// no capture holds a call).
+// covers: rpc:ModularPlayerCharacter_C.Client_TeleportBlockStatusRep
+#[tokio::test]
+async fn a_teleport_block_is_pushed_at_its_landing_and_at_its_end() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    later(&mut h, Duration::from_secs(4));
+    let pawn = h.pawn_channel();
+    let mark = h.client.delivered.len();
+    let pushes = |h: &Harness| -> Vec<bool> {
+        h.calls_since::<pawn::ClientTeleportBlockStatusRepParams>(mark, pawn)
+            .into_iter()
+            .map(|call| call.b_status)
+            .collect()
+    };
+    let stun = stun_viewer(&h, Duration::from_secs(1));
+    apply(&mut h, vec![stun]);
+    later(&mut h, Duration::from_secs(2));
+    assert_eq!(pushes(&h), Vec::<bool>::new(), "a stun");
+    let Effect::ApplyBuff { to, mut buff } = stun_viewer(&h, Duration::from_secs(3)) else {
+        unreachable!()
+    };
+    buff.kind = ro_game::buff::BuffType::NO_TELEPORT;
+    apply(&mut h, vec![Effect::ApplyBuff { to, buff }]);
+    later(&mut h, Duration::from_secs(1));
+    assert_eq!(pushes(&h), [true]);
+    later(&mut h, Duration::from_secs(3));
+    assert_eq!(pushes(&h), [true, false]);
 }
 
 /// The viewer's facing now.

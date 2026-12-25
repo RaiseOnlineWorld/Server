@@ -108,9 +108,12 @@ impl Instance {
             parties: super::party::Parties::default(),
             quest_scripts: super::quest_scripts::ScriptHost::default(),
             quest_settings: crate::quest::rules::QuestSettings::default(),
+            stalls: super::stall::Stalls::default(),
             wheel,
             killed_scripts: super::quest_kill::KilledScripts::default(),
             quest_times_at: None,
+            market: super::market_desk::MarketDesks::default(),
+            moderation: super::punished::Moderation::default(),
             leaves_in_tick: super::tick::LeavesInTick::default(),
         }
         .with_world_drop_limits()
@@ -214,7 +217,9 @@ impl Instance {
     pub fn unit(&self, unit: UnitRef) -> Option<&Unit> {
         match unit {
             UnitRef::Player(id) => self.players.get(id).map(AsUnit::unit),
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                None
+            }
             UnitRef::Npc(key) => self.npcs.get(key).map(AsUnit::unit),
         }
     }
@@ -223,7 +228,9 @@ impl Instance {
     pub(super) fn unit_mut(&mut self, unit: UnitRef) -> Option<&mut Unit> {
         match unit {
             UnitRef::Player(id) => self.players.get_mut(id).map(AsUnit::unit_mut),
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => None,
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
+                None
+            }
             UnitRef::Npc(key) => self.npcs.get_mut(key).map(AsUnit::unit_mut),
         }
     }
@@ -424,11 +431,12 @@ impl Instance {
     /// Whether the player is here.
     #[doc(hidden)]
     pub fn queue_save(&mut self, id: PlayerId) -> bool {
+        let period = self.point_period();
         let Some(placed) = self.players.get_mut(id) else {
             return false;
         };
         let snapshot = placed.player.snapshot_after(Duration::ZERO, None);
-        super::tick::queue_snapshot(&self.persist, placed, snapshot);
+        super::tick::queue_snapshot(&self.persist, placed, snapshot, period);
         true
     }
 

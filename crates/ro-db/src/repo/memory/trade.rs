@@ -37,6 +37,7 @@ impl MemCharacterRepo {
                 .filter(|(owner, _)| !characters.contains(owner))
                 .flat_map(|(_, items)| items)
                 .chain(state.banked.iter().flat_map(|(_, items)| items))
+                .chain(state.escrowed.iter().flat_map(|(_, items)| items))
                 .any(|item| item.serial == serial)
         };
         for (side, own) in trade.sides.iter().zip(items.iter_mut()) {

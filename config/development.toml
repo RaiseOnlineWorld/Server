@@ -12,6 +12,9 @@ server_id = 1
 zones_dir = "data/zones"
 # The quest scripts (Phase 5 Task 12b, docs/tools/scripts.md); the admin command reloadlua reads them again.
 quest_scripts_dir = "scripts/lua/quests"
+# The items nobody may name in a buy order of the marketplace (Phase 6 Task 17): the list the official server
+# named on 2026-12-10. Empty: every item may be ordered.
+market_not_ordered_file = "config/market-not-ordered.txt"
 # The web shop on the login listener (Phase 4 Task 28, docs/phase-4/web-shop.md): the folder of its
 # design and pictures, here the git-ignored local copy of the official shop. Empty: no shop.
 web_shop_dir = "docs/research/shop"

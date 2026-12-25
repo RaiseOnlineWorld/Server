@@ -115,8 +115,8 @@ pub fn plan(
             .receive
             .iter()
             .filter_map(|receive| match receive {
-                Receive::Existing(item) => Some(item.serial),
-                Receive::New(_) => None,
+                Receive::Existing(item) | Receive::ExistingAt(item, _) => Some(item.serial),
+                Receive::New(_) | Receive::NewAt(..) => None,
             })
             .collect(),
         TxnAction::Trade(side) => side
@@ -582,6 +582,53 @@ fn plan_exchange(
     check_gold(inv, gold, limits, exchange.gold_delta)
 }
 
+/// Adds the op that puts `item` into the inventory slot `at` a client aimed it at, when it fits there: a free
+/// slot no pending exchange holds takes it whole, and a new stack of the kind there takes all of its pieces.
+/// `false` when it does not fit, and nothing was added: the item finds a place as without an aim.
+fn receive_at(
+    draft: &mut Draft<'_>,
+    at: SlotRef,
+    item: &ItemInstance,
+    existing: bool,
+    max: Option<u32>,
+) -> Result<bool, TxnError> {
+    if at.container() != Container::Inventory || draft.work.is_locked(at) {
+        return Ok(false);
+    }
+    let held = draft
+        .work
+        .entries(Container::Inventory)
+        .find(|entry| entry.at == at)
+        .map(|entry| (entry.is_stack, *entry.item));
+    let op = match (held, max) {
+        (None, _) if existing => ItemOp::Reinsert {
+            at,
+            instance: *item,
+        },
+        (None, _) => ItemOp::Create {
+            at,
+            instance: ItemInstance {
+                serial: draft.draft_serial()?,
+                ..*item
+            },
+        },
+        (Some((true, held)), Some(max)) if !existing && held.stacks_with(item) => {
+            let Some(to) = stack::add(held.amount, item.amount, max) else {
+                return Ok(false);
+            };
+            ItemOp::SetAmount {
+                at,
+                serial: held.serial,
+                from: held.amount,
+                to,
+            }
+        }
+        _ => return Ok(false),
+    };
+    draft.push(op)?;
+    Ok(true)
+}
+
 /// Adds the ops that receive `receive` from `counterpart`. A new stack fills the stacks of its
 /// kind first and takes a free slot for the rest; a new single item takes a free slot; both get a
 /// draft serial. An item inserted again keeps its serial and takes a free slot whole, never
@@ -593,9 +640,11 @@ pub(super) fn receive_item(
     counterpart: Counterpart,
 ) -> Result<u32, TxnError> {
     // A new item's serial is set when its stack is made: no op carries this placeholder.
-    let (item, existing) = match receive {
-        Receive::New(item) => (item.with_serial(ItemSerial(0)), false),
-        Receive::Existing(item) => (item, true),
+    let (item, existing, aim) = match receive {
+        Receive::New(item) => (item.with_serial(ItemSerial(0)), false, None),
+        Receive::Existing(item) => (item, true, None),
+        Receive::NewAt(item, at) => (item.with_serial(ItemSerial(0)), false, Some(at)),
+        Receive::ExistingAt(item, at) => (item, true, Some(at)),
     };
     // K59: the marker comes from the test shop only, and the test shop gives nothing else.
     if item.is_test_shop_item != (counterpart == Counterpart::TestShop) {
@@ -629,6 +678,11 @@ pub(super) fn receive_item(
         _ => {}
     }
     let weight = weight_of(def, item.amount).ok_or(TxnError::Overweight)?;
+    if let Some(at) = aim
+        && receive_at(draft, at, &item, existing, max)?
+    {
+        return Ok(weight);
+    }
     let (Some(max), false) = (max, existing) else {
         // A single item, or an item inserted again: one free slot, whole.
         let at = draft

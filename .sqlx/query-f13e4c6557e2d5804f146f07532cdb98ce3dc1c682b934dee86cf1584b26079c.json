@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.clan_member\n         WHERE character_id = $1 AND clan_id = $2 AND authority <> $3\n         RETURNING donated_gold, donated_battle_points, donated_cash, donated_action_points",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "donated_gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "donated_gold"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "donated_battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "donated_battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "donated_cash",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "donated_cash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "donated_action_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "donated_action_points"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f13e4c6557e2d5804f146f07532cdb98ce3dc1c682b934dee86cf1584b26079c"
+}

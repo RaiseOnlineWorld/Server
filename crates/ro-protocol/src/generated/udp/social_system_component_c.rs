@@ -7,7 +7,7 @@ pub struct SocialSystemComponentCRep {
     pub b_replicates: crate::rep::Rep<bool>,
     /// Component is active (UActorComponent::bIsActive, RepNotify OnRep_IsActive) Client name: `bIsActive`, type `bool`, handle 2. Value source: cdo.
     pub b_is_active: crate::rep::Rep<bool>,
-    /// Client name: `IsAway`, type `bool`, handle 3.
+    /// the player shows itself as away (chat command Away) Client name: `IsAway`, type `bool`, handle 3.
     pub is_away: crate::rep::Rep<bool>,
 }
 impl SocialSystemComponentCRep {

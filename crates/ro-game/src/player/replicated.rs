@@ -22,7 +22,7 @@
 use super::Player;
 use crate::zone::str_eq;
 use ro_net_ue::NetGuid;
-use ro_protocol::enums::{EMovementMode, ENetRole, PlayerResHpType};
+use ro_protocol::enums::{EMovementMode, ENetRole, MerchantState, PlayerResHpType};
 use ro_protocol::rep::Rep;
 use ro_protocol::udp::{MmoPlayerControllerCRep, MmoPlayerStateCRep, ModularPlayerCharacterCRep};
 use ro_protocol::ue::{ObjectRef, Vector};
@@ -127,6 +127,16 @@ impl Player {
         }
         set_unless_default(&mut pawn.m_b_invisibility_type, self.invisibility_type());
         set_unless_default(&mut pawn.is_player_helper, self.display.is_player_helper);
+        // The stall (Phase 6 Task 16a): who comes later reads it here, the multicast tells the others.
+        let merchant = self.activity.merchant;
+        if pawn.m_b_merchant_state.value().is_some() || merchant != MerchantState::MerchantStateNone
+        {
+            pawn.m_b_merchant_state.set(merchant);
+        }
+        let goods = pawn.pazar_preview_item.value();
+        if goods.map_or(!self.stall_preview.is_empty(), |g| *g != self.stall_preview) {
+            pawn.pazar_preview_item.set(self.stall_preview.clone());
+        }
     }
 
     /// Projects the player's pawn as every other connection sees it (apply phase only, R-ARCH-4;

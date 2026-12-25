@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.character_id, m.clan_id, m.authority FROM game.clan_member AS m\n         JOIN game.character AS c ON c.character_id = m.character_id\n         WHERE c.account_id = $1 AND c.deleted_at IS NULL\n         ORDER BY m.character_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "authority",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.clan_member",
+            "name": "authority"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "db278e00d22d2ceba41598e97f009491bf48e3d4d965ff9b573ac291187bd4be"
+}

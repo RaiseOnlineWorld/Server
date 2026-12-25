@@ -645,6 +645,103 @@ pub(super) async fn commit(tx: sqlx::Transaction<'_, sqlx::Postgres>) -> Result<
         .map_err(|error| ItemRepoError::OutcomeUnknown(DbError::from(error)))
 }
 
+/// Every change of `txn` in the caller's transaction, whose slot keys are deferred
+/// ([`defer_slot_keys`]): the caller checks them ([`check_deferred_keys`]), writes the log
+/// ([`write_log`]) and commits. The clan's records run it beside their own change (`super::clan`,
+/// Phase 6 Task 3).
+///
+/// # Errors
+/// [`ItemRepoError::Conflict`] also for an op that names a place of the server's own
+/// ([`ItemTxnRecord::touches_server_places`]): only the market moves goods there.
+pub(super) async fn apply_in(
+    tx: &mut sqlx::PgConnection,
+    txn: &ItemTxnRecord,
+) -> Result<(), ItemRepoError> {
+    if txn.touches_server_places() {
+        return Err(ItemRepoError::Conflict(super::item::SERVER_PLACE));
+    }
+    let owners = Owners::of_txn(tx, txn).await?;
+    // First: a nation change locks the account before its characters (Phase 4 Task 34).
+    if let Some(service) = &txn.service {
+        super::service::apply(tx, txn.character, service, txn.occurred_at).await?;
+    }
+    // The character's row before its items (Phase 4 Task 10): the lock order of a trade
+    // (`super::trade`), so a sale and a trade of the same character never deadlock.
+    if let Some(gold) = txn.gold {
+        change_gold(tx, txn.character.0, gold).await?;
+    }
+    if let Some(awake) = txn.awake {
+        change_awake(tx, txn.character.0, awake).await?;
+    }
+    // K173 (1): the owner's uses kept in memory of the stacks the transaction touches go
+    // first, so its own conditions meet the stacks as memory holds them.
+    for carried in &txn.carried {
+        apply_op(tx, owners, &carried.op()).await?;
+    }
+    for op in &txn.ops {
+        apply_op(tx, owners, op).await?;
+    }
+    if let Some(gold) = txn.bank_gold {
+        // The same rule for the bank's balance (its row is locked above).
+        let done = sqlx::query!(
+            "UPDATE game.account SET bank_money = bank_money + $2
+             WHERE account_id = $1
+               AND bank_money + $2 >= 0 AND ($2 < 0 OR bank_money + $2 <= $3)",
+            owners.account(),
+            gold.delta.get(),
+            gold.cap,
+        )
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| refusal(e, None))?;
+        one_row(&done, BANK_GOLD_REFUSED)?;
+    }
+    if let Some(password) = &txn.seal_password {
+        // Created once, never overwritten (K193 (2)); its row is locked above.
+        let done = sqlx::query!(
+            "UPDATE game.account SET seal_password_hash = $2
+             WHERE account_id = $1 AND seal_password_hash IS NULL",
+            owners.account(),
+            password.as_str(),
+        )
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| refusal(e, None))?;
+        one_row(&done, SEAL_PASSWORD_EXISTS)?;
+    }
+    match txn.shop_order.as_deref() {
+        Some(super::item::ShopOrderWrite::Deliver(order)) => {
+            deliver_order(tx, txn, order).await?;
+        }
+        Some(super::item::ShopOrderWrite::Purchase(order)) => {
+            purchase_order(tx, txn, order).await?;
+        }
+        None => {}
+    }
+    if let Some(animal) = &txn.animal {
+        super::animal::insert(tx, txn.character.0, animal, txn.occurred_at)
+            .await
+            .map_err(|e| refusal(e, None))?;
+    }
+    if let Some(charge) = txn.helper {
+        super::helper::charge(tx, txn.character.0, charge)
+            .await
+            .map_err(|e| refusal(e, None))?;
+    }
+    if let Some(change) = &txn.skill_unlock {
+        super::skill_unlock::apply(tx, txn.character.0, change, txn.occurred_at)
+            .await
+            .map_err(|e| refusal(e, None))?
+            .map_err(ItemRepoError::Conflict)?;
+    }
+    if let Some(quest) = &txn.quest
+        && !super::quest_txn::apply(tx, txn.character.0, quest).await?
+    {
+        return Err(ItemRepoError::Conflict(super::quest_txn::QUEST_REFUSED));
+    }
+    Ok(())
+}
+
 impl ItemRepo for PgItemRepo {
     fn apply_txn(
         &self,
@@ -655,85 +752,7 @@ impl ItemRepo for PgItemRepo {
         async move {
             let mut tx = pool.begin().await?;
             defer_slot_keys(&mut tx).await?;
-            let owners = Owners::of_txn(&mut tx, &txn).await?;
-            // First: a nation change locks the account before its characters (Phase 4 Task 34).
-            if let Some(service) = &txn.service {
-                super::service::apply(&mut tx, txn.character, service, txn.occurred_at).await?;
-            }
-            // The character's row before its items (Phase 4 Task 10): the lock order of a trade
-            // (`super::trade`), so a sale and a trade of the same character never deadlock.
-            if let Some(gold) = txn.gold {
-                change_gold(&mut tx, txn.character.0, gold).await?;
-            }
-            if let Some(awake) = txn.awake {
-                change_awake(&mut tx, txn.character.0, awake).await?;
-            }
-            // K173 (1): the owner's uses kept in memory of the stacks the transaction touches go
-            // first, so its own conditions meet the stacks as memory holds them.
-            for carried in &txn.carried {
-                apply_op(&mut tx, owners, &carried.op()).await?;
-            }
-            for op in &txn.ops {
-                apply_op(&mut tx, owners, op).await?;
-            }
-            if let Some(gold) = txn.bank_gold {
-                // The same rule for the bank's balance (its row is locked above).
-                let done = sqlx::query!(
-                    "UPDATE game.account SET bank_money = bank_money + $2
-                     WHERE account_id = $1
-                       AND bank_money + $2 >= 0 AND ($2 < 0 OR bank_money + $2 <= $3)",
-                    owners.account(),
-                    gold.delta.get(),
-                    gold.cap,
-                )
-                .execute(&mut *tx)
-                .await
-                .map_err(|e| refusal(e, None))?;
-                one_row(&done, BANK_GOLD_REFUSED)?;
-            }
-            if let Some(password) = &txn.seal_password {
-                // Created once, never overwritten (K193 (2)); its row is locked above.
-                let done = sqlx::query!(
-                    "UPDATE game.account SET seal_password_hash = $2
-                     WHERE account_id = $1 AND seal_password_hash IS NULL",
-                    owners.account(),
-                    password.as_str(),
-                )
-                .execute(&mut *tx)
-                .await
-                .map_err(|e| refusal(e, None))?;
-                one_row(&done, SEAL_PASSWORD_EXISTS)?;
-            }
-            match txn.shop_order.as_deref() {
-                Some(super::item::ShopOrderWrite::Deliver(order)) => {
-                    deliver_order(&mut tx, &txn, order).await?;
-                }
-                Some(super::item::ShopOrderWrite::Purchase(order)) => {
-                    purchase_order(&mut tx, &txn, order).await?;
-                }
-                None => {}
-            }
-            if let Some(animal) = &txn.animal {
-                super::animal::insert(&mut tx, txn.character.0, animal, txn.occurred_at)
-                    .await
-                    .map_err(|e| refusal(e, None))?;
-            }
-            if let Some(charge) = txn.helper {
-                super::helper::charge(&mut tx, txn.character.0, charge)
-                    .await
-                    .map_err(|e| refusal(e, None))?;
-            }
-            if let Some(change) = &txn.skill_unlock {
-                super::skill_unlock::apply(&mut tx, txn.character.0, change, txn.occurred_at)
-                    .await
-                    .map_err(|e| refusal(e, None))?
-                    .map_err(ItemRepoError::Conflict)?;
-            }
-            if let Some(quest) = &txn.quest
-                && !super::quest_txn::apply(&mut tx, txn.character.0, quest).await?
-            {
-                return Err(ItemRepoError::Conflict(super::quest_txn::QUEST_REFUSED));
-            }
+            apply_in(&mut tx, &txn).await?;
             check_deferred_keys(&mut tx).await?;
             write_log(&mut tx, &txn).await?;
             commit(tx).await

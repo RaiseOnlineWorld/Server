@@ -740,6 +740,43 @@ async fn the_requests_of_the_client_reach_world() {
     assert!(by.iter().all(|by| *by == me));
 }
 
+/// A player under a party ban neither invites nor joins (Phase 6 Task 19); what ends its membership stays open.
+#[tokio::test]
+async fn a_player_under_a_party_ban_makes_and_joins_no_party() {
+    use ro_db::moderation::{PunishmentOwner, PunishmentRow};
+    let mut w = wire().await;
+    w.commands();
+    let ban = PunishmentRow {
+        id: 1,
+        owner: PunishmentOwner::Character(w.viewer().character),
+        kind: 21,
+        starts_at: jiff::Timestamp::UNIX_EPOCH,
+        ends_at: None,
+    };
+    let viewer = w.h.viewer;
+    let invite = || TcpMessage::PartyInvite(ro_protocol::tcp::PartyInvite { user_id: 5001 });
+    let accept = || TcpMessage::PartyInviteAccept(PartyInviteAccept { invite_part_id: 77 });
+    w.h.instance.player_mut(viewer).unwrap().punishments =
+        Arc::new(ro_game::moderation::punishment::Punishments::from_rows(&[
+            ban,
+        ]));
+    for msg in [invite(), accept(), TcpMessage::PartyLeave(PartyLeave {})] {
+        w.h.send_tcp(msg);
+    }
+    let commands: Vec<_> = w
+        .commands()
+        .into_iter()
+        .map(|(_, command)| command)
+        .collect();
+    assert_eq!(commands, [PartyCommand::Leave]);
+    // Without it both go to World.
+    w.h.instance.player_mut(viewer).unwrap().punishments = Arc::default();
+    for msg in [invite(), accept()] {
+        w.h.send_tcp(msg);
+    }
+    assert_eq!(w.commands().len(), 2);
+}
+
 #[tokio::test]
 async fn a_refusal_and_a_decline_are_told_to_the_player() {
     let mut w = wire().await;
@@ -811,4 +848,145 @@ async fn only_a_logout_leaves_the_party() {
         assert_eq!(sent, vec![PartyCommand::Leave; leaves], "{reason:?}");
         assert_eq!(w.h.instance.party_of(me.character), None);
     }
+}
+
+/// Phase 6 Task 7: the end of a buff on a member takes its icon off the party list: s2c 0x08/0x04 with the
+/// member's id and the skill, to the members here and the member itself (its value source names the own id);
+/// a player outside the party, or one without a party, sends none.
+// covers: tcp:0x08:party_member_remove_skill
+#[tokio::test]
+async fn the_end_of_a_buff_takes_its_icon_off_the_party_list() {
+    let mut w = wire().await;
+    let (bea_id, dan_id) = (w.beside("Bea"), w.beside("Dan"));
+    let (me, bea, dan) = (w.viewer(), w.member(bea_id), w.member(dan_id));
+    let viewer = w.h.viewer;
+    let removed = |records: Vec<TcpMessage>| -> Vec<(u32, u32)> {
+        records
+            .into_iter()
+            .filter_map(|msg| match msg {
+                TcpMessage::PartyMemberRemoveSkill(r) => Some((r.character_id, r.skill_num)),
+                _ => None,
+            })
+            .collect()
+    };
+    // Without a party nothing comes.
+    end_speed_buff(&mut w, viewer);
+    assert_eq!(removed(w.h.tcp.drain().await), []);
+
+    w.changed(&view(1, &[&bea, &me]), PartyCause::Joined, &me);
+    w.h.tcp.drain().await;
+    let sprint = u32::try_from(common::SPRINT).unwrap();
+    let id_of = |m: &PartyMember| u32::try_from(m.player_id).unwrap();
+    for id in [bea_id, dan_id] {
+        end_speed_buff(&mut w, id);
+    }
+    assert_eq!(
+        removed(w.h.tcp.drain().await),
+        [(id_of(&bea), sprint)],
+        "the member's, not the stranger's ({})",
+        dan.name
+    );
+    end_speed_buff(&mut w, viewer);
+    assert_eq!(removed(w.h.tcp.drain().await), [(id_of(&me), sprint)]);
+}
+
+/// A running speed buff of `magic` on the player `id` (no record: set directly).
+fn speed_buff_on(w: &mut Wire, id: PlayerId, magic: MagicId) {
+    let ends_at = w.h.clock.now() + Duration::from_secs(60);
+    w.h.instance.player_mut(id).unwrap().unit.buffs.apply(Buff {
+        magic,
+        kind: BuffType::SPEED,
+        ends_at,
+        caster: UnitRef::Player(id),
+        applied: AppliedAmounts::default(),
+        debuff: false,
+        speed_percent: 150,
+    });
+}
+
+/// Phase 6 Task 7, the skill depot of the party list (RE batch 15: `syncPlayerId` the member's character id,
+/// `syncIsRemoved` false to add): with the roster the client gets each member's running buffs
+/// (`Client_SyncAllPartySkillDepot`, one call per member here that has one), and a buff that lands later on a
+/// member comes as `Client_SyncPartySkillDepot`. A player outside the party is not shown.
+// covers: rpc:MMOPlayerState_C.Client_SyncAllPartySkillDepot rpc:MMOPlayerState_C.Client_SyncPartySkillDepot
+#[tokio::test]
+async fn the_party_list_shows_the_buffs_of_the_members() {
+    let mut w = wire().await;
+    let (bea_id, dan_id) = (w.beside("Bea"), w.beside("Dan"));
+    let (me, bea) = (w.viewer(), w.member(bea_id));
+    let sprint = MagicId(common::SPRINT);
+    speed_buff_on(&mut w, bea_id, sprint);
+    speed_buff_on(&mut w, dan_id, sprint);
+    let mark = w.mark();
+    w.changed(&view(1, &[&bea, &me]), PartyCause::Joined, &me);
+    w.h.ack();
+    let all = w.calls::<ps::ClientSyncAllPartySkillDepotParams>(mark);
+    assert_eq!(all.len(), 1, "the member with a buff, nobody else: {all:?}");
+    assert_eq!(all[0].sync_player_id, Some(bea.player_id));
+    assert_eq!(all[0].sync_skill_ids, Some(vec![common::SPRINT]));
+
+    let mark = w.mark();
+    let buff = |id: PlayerId, magic: MagicId, now: std::time::Instant| Buff {
+        magic,
+        kind: BuffType::DEFENCE,
+        ends_at: now + Duration::from_secs(60),
+        caster: UnitRef::Player(id),
+        applied: AppliedAmounts::default(),
+        debuff: false,
+        speed_percent: 100,
+    };
+    let now = w.h.clock.now();
+    w.h.instance.apply(&mut vec![
+        Effect::ApplyBuff {
+            to: UnitRef::Player(bea_id),
+            buff: buff(bea_id, MagicId(7), now),
+        },
+        Effect::ApplyBuff {
+            to: UnitRef::Player(dan_id),
+            buff: buff(dan_id, MagicId(7), now),
+        },
+    ]);
+    w.h.ack();
+    let one = w.calls::<ps::ClientSyncPartySkillDepotParams>(mark);
+    let shown: Vec<_> = one
+        .iter()
+        .map(|c| (c.sync_player_id, c.sync_skill_id, c.sync_is_removed))
+        .collect();
+    assert_eq!(shown, [(Some(bea.player_id), Some(7), false)]);
+}
+
+impl Wire {
+    /// A call of the viewer's controller, then an acknowledged tick.
+    fn controller_rpc<R: Rpc>(&mut self, rpc: &R) {
+        let channel = self.h.pc_channel();
+        let call = ue_client::call(rpc, &udp::MMO_PLAYER_CONTROLLER_C);
+        let bunch = self.h.client.actor_calls(channel, true, &[call]);
+        self.h.send(&[bunch]);
+        self.h.ack();
+    }
+}
+
+/// Phase 6 Task 7: `autoParty` (no parameters) asks for the group search, whose queue and answer are Phase 7's
+/// (`docs/phase-6/re-party.md` P6-R5 (a)). Here it is decoded and counted with the party requests: ten in a
+/// second pass, the rest is one flood violation.
+// covers: rpc:MMOPlayerController_C.autoParty
+#[tokio::test]
+async fn the_group_search_request_is_counted_with_the_party_requests() {
+    let recorder = PrometheusBuilder::new().build_recorder();
+    let handle = recorder.handle();
+    let mut w = wire_recorded(Some(&recorder)).await;
+    for _ in 0..12 {
+        w.controller_rpc(&ro_protocol::rpcs::mmo_player_controller_c::AutoPartyParams {});
+    }
+    let counted = |kind: &str| {
+        handle
+            .render()
+            .lines()
+            .find(|line| line.starts_with("ro_violations_total") && line.contains(kind))
+            .and_then(|line| line.rsplit(' ').next()?.parse::<f64>().ok())
+    };
+    assert_eq!(counted("flood_rate"), Some(1.0));
+    // A kind that was never counted has no line, or a line of 0.
+    assert_eq!(counted("malformed_packet").unwrap_or(0.0), 0.0);
+    assert_eq!(counted("unexpected_message").unwrap_or(0.0), 0.0);
 }

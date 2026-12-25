@@ -186,6 +186,12 @@ pub struct Config {
     /// Relative paths start at the working directory.
     #[config(default = "scripts/lua/quests")]
     pub quest_scripts_dir: PathBuf,
+    /// The items nobody may name in a buy order of the marketplace (Phase 6 Task 17): one item or one range
+    /// `first-last` a line. The default is the list the official server named on 2026-12-10. Empty: every
+    /// item may be ordered, as with a file that cannot be read (an `error` line at boot). Relative paths
+    /// start at the working directory.
+    #[config(default = "config/market-not-ordered.txt")]
+    pub market_not_ordered_file: PathBuf,
     /// The folder of the web shop's design (Phase 4 Task 28, K203): the local copy of the official
     /// shop, whose styles and pictures the shop's page serves at run time (never committed). Empty, the
     /// default: the shop is off (a boot line says so) and its host gets the login API's 404. A folder
@@ -209,6 +215,9 @@ pub struct Config {
     /// Admin API settings.
     #[config(nested)]
     pub admin: AdminConfig,
+    /// Chat settings.
+    #[config(nested)]
+    pub chat: ChatConfig,
     /// Logging settings.
     #[config(nested)]
     pub log: LogConfig,
@@ -708,6 +717,24 @@ pub struct AdminConfig {
     /// CIDR ranges allowed to reach the admin API.
     #[config(default = [])]
     pub allowed_cidrs: Vec<String>,
+}
+
+/// Chat settings.
+#[derive(Debug, confique::Config)]
+pub struct ChatConfig {
+    /// The client's constant in its identity token (`ro_social::IdentityKey`), from
+    /// `RO_CHAT_IDENTITY_KEY`. Never stored in files. Unset or empty: chat sockets are bound by address
+    /// (K128). Set it only once it is proven which field of the handshake carries the token (G-P6-08):
+    /// with it a socket without a fitting token cannot chat.
+    #[config(env = "RO_CHAT_IDENTITY_KEY")]
+    pub identity_key: Option<Secret>,
+}
+
+impl ChatConfig {
+    /// The key for the chat service, if one is set.
+    pub fn identity_key(&self) -> Option<ro_social::IdentityKey> {
+        ro_social::IdentityKey::new(self.identity_key.as_ref()?.expose())
+    }
 }
 
 /// Format of the log file (K95, R-LOG-4).

@@ -28,6 +28,7 @@ impl Instance {
             // The player left; the writer logged a refusal itself.
             return;
         };
+        self.settle_point_price(player, txn, Settled::of(&result));
         let Some(placed) = self.players.get_mut(player) else {
             return;
         };
@@ -59,14 +60,6 @@ impl Instance {
                 .is_some_and(|pending| crate::cash_shop::writes_premiums(&pending.txn))
         {
             placed.player.doubt_premiums();
-        }
-        // The same for bought battle points (Phase 4 Task 34).
-        if may_be_written
-            && pending
-                .as_ref()
-                .is_some_and(|pending| crate::character_service::writes_battle_points(&pending.txn))
-        {
-            placed.player.doubt_battle_points();
         }
         if let Err(failure) = result
             && failure.is_outcome_unknown()

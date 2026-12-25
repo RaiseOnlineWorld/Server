@@ -27,6 +27,7 @@ use tokio::sync::oneshot;
 use super::Instance;
 use crate::combat::target::ZoneRules;
 use crate::item::{ItemCall, ItemTxnFailure, TxnId};
+use crate::moderation::punishment::Forbidden;
 use crate::player::Player;
 use crate::trade::wire::{CANCEL_REQUEST, TradeCall};
 use crate::trade::{Offer, TradeRpc};
@@ -34,11 +35,11 @@ use crate::unit::PlayerId;
 use crate::zone::channel_info::fact_i32;
 
 pub(super) use sweep::TradeEnd;
-use unshown::Unshown;
+pub(in crate::instance) use unshown::Unshown;
 
 /// How far apart two players may be to trade, in cm (`udp.trade.request_range_cm`): they must stand
 /// closer.
-const RANGE_CM: i32 = fact_i32(facts::UDP_TRADE_REQUEST_RANGE_CM);
+pub(super) const RANGE_CM: i32 = fact_i32(facts::UDP_TRADE_REQUEST_RANGE_CM);
 /// How long a question waits for its answer (`udp.trade.request_timeout_s`, guessed).
 pub(super) fn request_timeout() -> Duration {
     Duration::from_secs(u64::from(
@@ -83,8 +84,22 @@ pub(super) struct Trade {
     pub(super) offers: [Offer; 2],
     /// Which side confirmed the offers as they are; a change of an offer clears both.
     pub(super) confirmed: [bool; 2],
+    /// A purchase at a stall (`stall.rs`, Phase 6 Task 16a): side 0 sells, side 1 buys. It has no window and
+    /// goes straight to its Exchange; its end is the stall's.
+    pub(super) sale: Option<Sale>,
     /// What the window of each side does not show yet.
-    unshown: [Unshown; 2],
+    pub(super) unshown: [Unshown; 2],
+}
+
+/// Which line of which stall a purchase is of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Sale {
+    /// The number of the stall.
+    pub(super) stall: u64,
+    /// The line.
+    pub(super) line: usize,
+    /// Pieces.
+    pub(super) count: u32,
 }
 
 impl Trade {
@@ -143,6 +158,13 @@ impl Trades {
         }
         self.open.insert(self.next, trade);
         Ok(self.next)
+    }
+
+    /// Adds the purchase `sale`: its two players are in no trade, so either can have others beside it.
+    pub(super) fn insert_sale(&mut self, sale: Trade) -> u64 {
+        self.next = self.next.saturating_add(1);
+        self.open.insert(self.next, sale);
+        self.next
     }
 
     /// Takes the trade `key` out.
@@ -257,7 +279,7 @@ impl Instance {
     }
 
     /// Whether `a` and `b` stand close enough to trade and are no enemies.
-    fn may_trade_together(&self, a: &Player, b: &Player) -> bool {
+    pub(super) fn may_trade_together(&self, a: &Player, b: &Player) -> bool {
         let rules = self
             .session
             .content
@@ -277,6 +299,10 @@ impl Instance {
     /// then the question to the player asked. A refused request is answered with
     /// `ClinetTradeBaslatilmadi`, which closes the asker's waiting message (`guessed`).
     fn trade_request(&mut self, id: PlayerId, target: Option<ObjectRef>, kind: ETradeType) {
+        if self.is_refused(id, Forbidden::Trade) {
+            self.trade_call(id, TradeCall::NotStarted);
+            return;
+        }
         let now = self.tick_at;
         let asked = target.as_ref().and_then(|pawn| self.player_of_pawn(pawn));
         let refused = self.request_refused(id, asked, kind, now);
@@ -312,6 +338,7 @@ impl Instance {
             stage: Stage::Asked(now),
             offers: [Offer::default(), Offer::default()],
             confirmed: [false, false],
+            sale: None,
             unshown: [Unshown::default(), Unshown::default()],
         });
         if inserted.is_err() {
@@ -366,6 +393,7 @@ impl Instance {
         // One trade per player: a question waiting for its answer counts as a trade (the official
         // `SendServerTradeTarget` refuses while either side has a trade status, set at the question).
         if !may_start_trade(target)
+            || self.forbids(asked, Forbidden::Trade)
             || (self.trades.key_of(asked).is_some() && !asked_back)
             || (self.trades.key_of(id).is_some() && !asked_back)
         {
@@ -396,6 +424,7 @@ impl Instance {
             return;
         }
         let [a, b] = trade.sides;
+        let is_banned = self.is_refused(id, Forbidden::Trade) || self.forbids(a, Forbidden::Trade);
         let fits = match (self.players.get(a), self.players.get(b)) {
             (Some(pa), Some(pb)) => {
                 may_start_trade(pa)
@@ -404,7 +433,7 @@ impl Instance {
             }
             _ => false,
         };
-        if !fits {
+        if is_banned || !fits {
             self.end_trade(key, TradeEnd::Cancelled);
             return;
         }
@@ -450,6 +479,9 @@ impl Instance {
             }
         }
         self.trades.forget(player);
+        self.stall_left(player);
+        self.market_left(player);
+        self.clan_member_gone(player);
     }
 }
 
@@ -466,6 +498,7 @@ mod tests {
             stage: Stage::Asked(Instant::now()),
             offers: [Offer::default(), Offer::default()],
             confirmed: [false, false],
+            sale: None,
             unshown: [Unshown::default(), Unshown::default()],
         }
     }

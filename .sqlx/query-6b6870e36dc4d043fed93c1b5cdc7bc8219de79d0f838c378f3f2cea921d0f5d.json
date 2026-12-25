@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET bank_money = bank_money + $2\n             WHERE account_id = $1\n               AND bank_money + $2 >= 0 AND ($2 < 0 OR bank_money + $2 <= $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6b6870e36dc4d043fed93c1b5cdc7bc8219de79d0f838c378f3f2cea921d0f5d"
+}

@@ -3,6 +3,7 @@
 use ro_content::PremiumKind;
 use ro_db::AccountPremium;
 use ro_game::item::{ItemInstance, ItemTxnFailure};
+use ro_game::player::stats::ClanBonuses;
 use ro_game::premium::Premiums;
 use ro_game::upgrade::UpgradeRpc;
 use ro_protocol::enums::EGameUpgradeErrorCodes as Code;
@@ -57,6 +58,39 @@ async fn the_premium_lowers_the_fee() {
     s.player_mut().premiums = premiums;
     let job = s.attempt(&anvil(1, 0, &[1]), 0);
     assert_eq!(job.record.gold.unwrap().delta.get(), -7_200);
+}
+
+/// Phase 6 Tasks 10 and 12 (audit A-4, P9-317): the clan's discount (`MarketDiscountBonusPercent`) is added
+/// to the premium's percent (`0x1457BA9D0`): 5 % of 8,000 alone, 15 % beside the premium's 10 %.
+#[tokio::test]
+async fn the_clan_discount_lowers_the_fee_beside_the_premium() {
+    let mut cases = 0;
+    for (premium, fee) in [(false, 7_600), (true, 6_800)] {
+        let mut s = smith_with(content_with(|builder| builder.with_premiums())).await;
+        s.set_items(&bracers());
+        if premium {
+            let now = jiff::Timestamp::from_millisecond(s.h.clock.unix_millis()).unwrap();
+            let craft = AccountPremium {
+                premium_type: 6,
+                active_server: 0,
+                expires_at: now + jiff::SignedDuration::from_hours(1),
+                is_active: true,
+            };
+            s.player_mut().premiums = Premiums::from_stored(&[craft], now.as_second());
+        }
+        s.player_mut().clan_bonuses = ClanBonuses {
+            discount_percent: 5,
+            ..ClanBonuses::default()
+        };
+        let job = s.attempt(&anvil(1, 0, &[1]), 0);
+        assert_eq!(
+            job.record.gold.unwrap().delta.get(),
+            -fee,
+            "premium {premium}"
+        );
+        cases += 1;
+    }
+    assert_eq!(cases, 2, "vacuum guard");
 }
 
 /// The effect goes to the owner after the commit and names the level's anvil; a request that names

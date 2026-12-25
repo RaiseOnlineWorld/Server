@@ -112,6 +112,11 @@ fn acts_elsewhere(kind: BuffType, holder: BuffHolder) -> Option<&'static str> {
         BuffType::EXPERIENCE | BuffType::FOOD_EXPERIENCE | BuffType::GOLD => {
             return (holder == BuffHolder::Player).then_some("adds to the gains of a kill");
         }
+        // The client shuffles its own skill bar on the s2c 0x23 of the kind (RE SK-4); a monster has no bar.
+        BuffType::CONFUSE => {
+            return (holder == BuffHolder::Player)
+                .then_some("the client shuffles the holder's skill bar on its record");
+        }
         BuffType::STATS => "a stat row: the recalc of its holder",
         BuffType::BLIND => "blinds: interrupts a cast, holds a monster's turn",
         BuffType::INSTANT_CAST => "the next cast lands without its cast time",
@@ -121,6 +126,10 @@ fn acts_elsewhere(kind: BuffType, holder: BuffHolder) -> Option<&'static str> {
         BuffType::MANA_FIRST => "damage takes MP first",
         BuffType::CRITICAL | BuffType::CRITICAL_PASSIVE => "a chance of a critical skill hit",
         BuffType::IMMORTAL => "keeps the holder alive",
+        // Read where a debuff lands (`crate::magic::debuff`).
+        BuffType::DEBUFF_IMMUNITY => "no debuff lands on the holder",
+        BuffType::DEBUFF_REFLECTION => "a debuff for the holder lands on its caster",
+        BuffType::SHORTER_DEBUFFS => "a debuff that lands on the holder lasts a share of its time",
         BuffType::LESS_RECOVERY => "lowers what heals the holder",
         BuffType::NO_TELEPORT => "no teleport moves the holder",
         BuffType::HEALING_HITS => "the holder's hits heal it",

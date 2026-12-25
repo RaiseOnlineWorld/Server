@@ -24,7 +24,8 @@
 //!
 //! The cost goes through one Exchange of [`crate::item::txn`] (`DeleteOperationAwakeningLevelChange`,
 //! `EGoldLossType::AwakeningLevelChange`) that also raises the stored awake level, sets the counter and
-//! takes the action points ([`ro_db::AwakeChange`]); memory follows after the commit. The full bar is
+//! takes the action points ([`ro_db::AwakeChange`], logged as an `economy_log` row of kind 4 with the fee's
+//! reason, Phase 6 Task 18); memory follows after the commit. The full bar is
 //! used up: the counter keeps what was above the maximum (the level-up loop's carry,
 //! [`crate::progression::level`]). Then the level records (`ChangePlayerLvlClinet` with the new awake
 //! level, the two multicasts), the recalc with the new row's bonuses ([`crate::player::stats`], step 8)

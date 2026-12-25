@@ -16,7 +16,9 @@
 use ro_content::MagicId;
 use ro_net_tcp::Framing;
 use ro_protocol::enums::{ReplicationType, UserStatus, UserStatusBehaviour};
-use ro_protocol::tcp::{BpU8U32U8Update, MagicType4Damage, PartyMemberStatusUpdate};
+use ro_protocol::tcp::{
+    BpU8U32U8Update, MagicType4Damage, PartyMemberRemoveSkill, PartyMemberStatusUpdate,
+};
 use ro_protocol::{TcpMessage, constants, facts};
 
 use super::{Buff, BuffType};
@@ -87,6 +89,15 @@ pub fn speed_cured(character_id: u32) -> TcpMessage {
     })
 }
 
+/// s2c 0x08/0x04 of the party member `character_id`: the buff of the skill `magic` ended on it, and its icon
+/// leaves the party list (`OnPartyPlayerRemoveSkill`, Phase 6 Task 7).
+pub fn party_member_removed(character_id: u32, magic: MagicId) -> TcpMessage {
+    TcpMessage::PartyMemberRemoveSkill(PartyMemberRemoveSkill {
+        character_id,
+        skill_num: skill_number(magic),
+    })
+}
+
 /// Frame kind of s2c 0x23 (`TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE`, observed: plain).
 const FRAMING_APPLIED: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_MAGIC_TYPE4_DAMAGE);
 /// Frame kind of s2c 0x11 (`TCP_FRAME_TYPE_BP_U8_U32_U8_UPDATE`, observed: cipher).
@@ -94,6 +105,9 @@ const FRAMING_ENDED: Framing = Framing::from_fact(constants::TCP_FRAME_TYPE_BP_U
 /// Frame kind of s2c 0x08/0x03 (`TCP_FRAME_TYPE_PARTY_MEMBER_STATUS_UPDATE`, observed: plain).
 const FRAMING_STATUS: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBER_STATUS_UPDATE);
+/// Frame kind of s2c 0x08/0x04 (`TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL`, guessed: plain).
+const FRAMING_REMOVED: Framing =
+    Framing::from_fact(constants::TCP_FRAME_TYPE_PARTY_MEMBER_REMOVE_SKILL);
 
 /// The catalog frame kind (K94 P3) of a buff record; `None` for any other message.
 pub fn framing(msg: &TcpMessage) -> Option<Framing> {
@@ -101,6 +115,7 @@ pub fn framing(msg: &TcpMessage) -> Option<Framing> {
         TcpMessage::MagicType4Damage(_) => Some(FRAMING_APPLIED),
         TcpMessage::BpU8U32U8Update(_) => Some(FRAMING_ENDED),
         TcpMessage::PartyMemberStatusUpdate(_) => Some(FRAMING_STATUS),
+        TcpMessage::PartyMemberRemoveSkill(_) => Some(FRAMING_REMOVED),
         _ => None,
     }
 }

@@ -175,12 +175,13 @@ persistence writer, the login API, the side services, a zone endpoint) that ends
 same path: `shutdown: a task the server cannot run without ended by itself` at `error`, one line for
 each such task that has ended, with how it ended and the text of a panic (an instance that panics is closed by World and the server runs on,
 K41). It logs its steps under `shutdown:`: stop accepting
-(login, zone endpoints, side services) → stopping the instances (their players' final saves) →
+(login, zone endpoints, side services) → finishing the running changes of clans, market and friend
+lists → stopping the instances (their players' final saves) →
 draining the persistence queue → `persistence drained` → `world stopped` → stopping the admin API →
 closing the database pools → `shutdown complete`. Every character whose save was not committed is
 named at `error`.
 
-Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 30 s (60 s
+Every step is bounded: the whole shutdown takes at most `persistence.drain_deadline_s` + 35 s (65 s
 with the committed configuration; `ro_server::shutdown::WORST_CASE_FIXED`). Set a service manager's
 stop timeout above it (systemd's default `TimeoutStopSec` is 90 s). On Windows a console close or a
 system shutdown leaves the process only a few seconds; a longer drain is cut by the system. The

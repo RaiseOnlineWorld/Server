@@ -10,6 +10,9 @@ use super::{
 };
 use crate::model::{Dir, SioEvent, SioParam, SioService, SioServiceName, SioTy};
 
+/// The most arguments clippy's `too_many_arguments` lets a function have (its default threshold).
+const CLIPPY_ARGUMENTS_MAX: usize = 7;
+
 fn variant_name(s: SioServiceName) -> &'static str {
     match s {
         SioServiceName::Clan => "Clan",
@@ -420,9 +423,14 @@ fn event(e: &SioEvent) -> Result<TokenStream, GenError> {
             let default = no_args.then(|| {
                 quote! { impl Default for #ty { fn default() -> Self { Self::new() } } }
             });
+            // A reply has as many keys as the client reads; one argument each.
+            let many = (args.len() > CLIPPY_ARGUMENTS_MAX).then(|| {
+                quote! { #[allow(clippy::too_many_arguments, reason = "one argument per key the client reads")] }
+            });
             (
                 quote! {
                     /// A reply with the fixed keys set.
+                    #many
                     pub fn new(#(#args),*) -> Self { Self { #(#inits,)* #echo_init } }
                 },
                 default,

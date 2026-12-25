@@ -163,7 +163,8 @@ async fn points_are_bought_for_oneself_only() {
 }
 
 /// Review M-1: the balance stays above the carry cap, so the gold record cannot be written. The commit
-/// stands, so memory follows it all the same: points, result, and saves that write the points again.
+/// stands, so memory follows it all the same: points and result; the purchase wrote the bought points, so no
+/// save writes them again (Phase 6 Task 12: saves write differences).
 #[tokio::test]
 async fn points_follow_the_commit_even_if_the_gold_cannot_be_shown() {
     let mut s = rich(crate::CAP.0 + 200_000).await;
@@ -176,7 +177,7 @@ async fn points_follow_the_commit_even_if_the_gold_cannot_be_shown() {
         (100, Gold(crate::CAP.0 + 100_000))
     );
     assert_eq!(told(&s, mark), [(0, 100, "100000".to_owned())]);
-    assert_eq!(saved(&s), Some(100));
+    assert_eq!(s.player().unsaved_points(), (0, 0));
 }
 
 /// Review M-3: the log tells which package was bought, once, after the commit.
@@ -242,27 +243,23 @@ async fn a_refused_transaction_costs_nothing() {
     assert_eq!((s.player().loyalty, s.player().gold), (0, Gold(2_000_000)));
 }
 
-/// What a save of the player as it is now writes.
-fn saved(s: &Services) -> Option<i64> {
-    s.player().snapshot().progress.unwrap().loyalty
-}
-
-/// The save before the purchase brings memory's points; from then to the answer no save writes them.
+/// The save before the purchase brings what memory earned or lost; a kill while it waits is a difference
+/// of its own, and the bought points are none: the purchase writes them (Phase 6 Task 12).
 #[tokio::test]
-async fn no_save_writes_the_points_while_a_purchase_waits() {
+async fn a_save_beside_a_purchase_writes_only_what_was_earned() {
     for (answer, bought) in [(Ok(()), 100), (Err(ItemTxnFailure::Conflict), 0)] {
         let mut s = rich(2_000_000).await;
         buy(&mut s, 100, None);
         let Ok(PersistJob::Snapshot(before)) = s.jobs.try_recv() else {
             panic!("a save goes before the purchase");
         };
-        assert_eq!(before.progress.unwrap().loyalty, Some(0));
-        assert_eq!(saved(&s), None, "while it waits");
+        let points = before.points.unwrap();
+        assert_eq!((points.battle_points, points.battle_points_monthly), (0, 0));
         // A kill meanwhile: its points count beside the bought ones.
         s.player_mut().change_loyalty(50, false);
         settle(&mut s, answer);
         assert_eq!(s.player().loyalty, 50 + bought);
-        assert_eq!(saved(&s), Some(50 + bought), "saves write them again");
+        assert_eq!(s.player().unsaved_points(), (50, 0));
     }
 }
 
@@ -278,5 +275,5 @@ async fn an_unknown_outcome_leaves_the_points_to_the_database() {
             _ => None,
         })
         .expect("the disconnect's final save");
-    assert_eq!(last.progress.unwrap().loyalty, None);
+    assert_eq!(last.points.unwrap().battle_points, 0);
 }

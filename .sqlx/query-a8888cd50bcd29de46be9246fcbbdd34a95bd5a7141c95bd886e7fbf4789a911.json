@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_serial FROM game.inventory_slot\n         WHERE clan_id = $1 AND container = $2 AND slot_number = $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_serial",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.inventory_slot",
+            "name": "item_serial"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a8888cd50bcd29de46be9246fcbbdd34a95bd5a7141c95bd886e7fbf4789a911"
+}

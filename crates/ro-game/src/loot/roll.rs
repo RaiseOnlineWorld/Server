@@ -91,7 +91,8 @@ pub struct DropLooter<'a> {
     pub traits: LooterTraits,
     /// `None` without an active premium.
     pub premium: Option<LooterPremium<'a>>,
-    /// The party members (`looter.PartID >= 0`); empty in Phase 3.
+    /// The members of the looter's party here, the looter among them (`looter.PartID >= 0`); empty
+    /// without a party (Phase 6 Task 6).
     pub party: &'a [PartyMember],
     /// `m_IncreaseDropRateItem` (`+0x13A4`), from the worn set rows.
     pub increase_drop_rate: i32,

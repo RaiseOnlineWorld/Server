@@ -28,7 +28,7 @@
 //!
 //! **Relevancy of the classes** ([`class_relevancy`]): the catalog's relevancy facts (Task 16, the
 //! class defaults read live, R-01). A pawn or `NPC_C` enters inside 80 m (the square root of
-//! `NetCullDistanceSquared`), `MerchantProxyLite_C` inside 150 m; `WorldSettings` and
+//! `NetCullDistanceSquared`), a hired `MerchantProxy_C` inside 80 m, `MerchantProxyLite_C` inside 150 m; `WorldSettings` and
 //! `SocialGameState_C` are always relevant and opened at the join. A replicated level class
 //! without relevancy facts is refused at boot ([`InterestTuning::setup`]) unless the configuration
 //! names it among the classes opened at the join (the chat areas until Phase 2 Task 8a reads their
@@ -128,6 +128,13 @@ pub fn class_relevancy(class: &str) -> Option<ClassRelevancy> {
             facts::UDP_RELEVANCY_BP_NPC_BASE_C_ALWAYS_RELEVANT,
             facts::UDP_RELEVANCY_BP_NPC_BASE_C_ONLY_RELEVANT_TO_OWNER,
             facts::UDP_RELEVANCY_BP_NPC_BASE_C_NET_UPDATE_FREQUENCY,
+        ),
+        // A hired merchant (Phase 6): its class default object keeps the values of BP_NPC_Base_C.
+        c if c == udp::MERCHANT_PROXY_C.name => measured(
+            facts::UDP_RELEVANCY_MERCHANT_PROXY_C_NET_CULL_DISTANCE_SQ,
+            facts::UDP_RELEVANCY_MERCHANT_PROXY_C_ALWAYS_RELEVANT,
+            facts::UDP_RELEVANCY_MERCHANT_PROXY_C_ONLY_RELEVANT_TO_OWNER,
+            facts::UDP_RELEVANCY_MERCHANT_PROXY_C_NET_UPDATE_FREQUENCY,
         ),
         c if c == udp::MERCHANT_PROXY_LITE_C.name => measured(
             facts::UDP_RELEVANCY_MERCHANT_PROXY_LITE_C_NET_CULL_DISTANCE_SQ,

@@ -26,8 +26,9 @@ use ro_protocol::wire_dump::{Flow, Outcome, RpcObject};
 
 impl UdpSession {
     /// A client content block on a sub-object: the GM panel's calls on `SocialSystemComponent_C`
-    /// go to `received.gm_calls` (Phase 2 Task 29; malformed parameters are a client violation),
-    /// every other call is not served. The wire log (Task 41) writes, with the class resolved
+    /// go to `received.gm_calls` (Phase 2 Task 29; malformed parameters are a client violation), its
+    /// clan calls to the clan (Phase 6: the notice, the name, the member list), every other call is not
+    /// served. The wire log (Task 41) writes, with the class resolved
     /// ([`sub_object_class`]), one line per RPC field; otherwise one line with the whole block's
     /// bytes (K120: the RPC is unknown, so no catalog `secret` mark applies).
     ///
@@ -124,8 +125,20 @@ impl UdpSession {
                 );
                 continue;
             }
+            if super::companions::is_companion_rpc(class.name, info.name) {
+                self.on_companion_sub_call(class, info.name, field.index, &params, received);
+                continue;
+            }
+            if self.on_stall_sub_call(class, info.name, field.index, &params, received) {
+                continue;
+            }
             if class.name == HELPER_CLASS.name {
                 self.on_helper_sub_call(info.name, field.index, &params, received);
+                continue;
+            }
+            // The clan calls of the social component (its notice, its name, the member list): the same requests
+            // as the clan calls of the pawn.
+            if self.on_clan_sub_call(class, info.name, field.index, &params, received) {
                 continue;
             }
             if class.name == social::ServerExchangeItemRunParams::CLASS
@@ -400,6 +413,7 @@ impl UdpSession {
             Call::Shop(request) => received.rpcs.push(InboundRpc::Shop(request)),
             Call::Upgrade(request) => received.rpcs.push(InboundRpc::Upgrade(request)),
             Call::Trade(request) => received.rpcs.push(InboundRpc::Trade(request)),
+            Call::Stall(request) => received.rpcs.push(InboundRpc::Stall(request)),
             Call::Revive(request) => received.rpcs.push(InboundRpc::Revive(request)),
             Call::Loot(request) => received.rpcs.push(InboundRpc::Loot(request)),
             Call::SwitchPremium(index) => received.rpcs.push(InboundRpc::SwitchPremium(index)),
@@ -421,8 +435,51 @@ impl UdpSession {
             }
             Call::Gm(call) => received.rpcs.push(InboundRpc::Gm(call)),
             Call::Appearance(request) => received.rpcs.push(InboundRpc::Appearance(request)),
+            Call::Companion(request) => received.rpcs.push(InboundRpc::Companion(request)),
             Call::Quest(request) => received.rpcs.push(InboundRpc::Quest(request)),
+            Call::Clan(request) => received.rpcs.push(InboundRpc::Clan(request)),
+            Call::Meter(request) => received.rpcs.push(InboundRpc::Meter(request)),
+            Call::AutoParty => received.rpcs.push(InboundRpc::AutoParty),
         }
+    }
+
+    /// A clan call on a sub-object of the controller; `false` for any other call.
+    fn on_clan_sub_call(
+        &self,
+        class: &ClassInfo,
+        name: &'static str,
+        index: u32,
+        params: &Bits,
+        received: &mut Received,
+    ) -> bool {
+        let outcome = match super::clan::decode_clan_rpc(class.name, name, params) {
+            Ok(None) => return false,
+            Ok(Some(request)) => {
+                received.rpcs.push(InboundRpc::Clan(request));
+                Outcome::Handled
+            }
+            Err(error) => {
+                tracing::debug!(rpc = name, %error, "clan call parameters refused");
+                received.violations.push(violation(
+                    self.character,
+                    ViolationKind::MalformedPacket,
+                    Severity::Medium,
+                    "clan call parameters",
+                ));
+                Outcome::Refused
+            }
+        };
+        self.wire.rpc(
+            Flow::In,
+            class.name,
+            name,
+            Some(index),
+            RpcObject::SubObject,
+            outcome,
+            params.as_bytes(),
+            params.len(),
+        );
+        true
     }
 
     /// `ServerGetNpcClinet`: answered only for an NPC of the level, from the server's own actor and

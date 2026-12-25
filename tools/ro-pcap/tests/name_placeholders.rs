@@ -10,7 +10,7 @@
 //!   `udp-death.jsonl` holds none);
 //! - `phase3/*/udp-progression.jsonl` (Task 27): no name at all, its RPCs carry integers only;
 //! - `phase3/official/udp-loot.jsonl` (Task 30): no name at all: `OpenLootContainer`'s only text
-//!   is its title, the empty text (`ftext_empty`), and the other answers carry numbers and item
+//!   is its title, the empty text (not sent), and the other answers carry numbers and item
 //!   records; `LootNotificationMultiCast`, which names the looter, is refused by `convert-loot`;
 //! - `phase3/official/combat-sit.jsonl` (Task 29): no name at all: the c2s 0x18/0x02 sit request,
 //!   its s2c 0x18 echo and the s2c 0x08/0x00 and 0x08/0x01 ticks carry ids and numbers only;
@@ -217,9 +217,8 @@ fn the_progression_fields_hold_no_name() {
 }
 
 /// The loot answers (Phase 3 Task 30, `ro-pcap convert-loot`) carry no name: every record is one of
-/// the four RPCs whose parameters are numbers, item records and the empty title (a text that is
-/// not empty does not decode as `ftext_empty`), and decodes to its last bit, so there is no text to
-/// put in the fixed form.
+/// the four RPCs whose parameters are numbers, item records and the empty title (an `FText` that is
+/// not sent, P9-278), and decodes to its last bit, so there is no text to put in the fixed form.
 #[test]
 fn the_loot_answers_hold_no_name() {
     let fx = load_fixture_from(&phase3(), "official", "udp-loot").unwrap();
@@ -231,7 +230,8 @@ fn the_loot_answers_hold_no_name() {
         read_field_header(&mut reader, &udp::MODULAR_PLAYER_CHARACTER_C).unwrap();
         match r["rpc"].as_str().unwrap() {
             "OpenLootContainer" => {
-                pawn::OpenLootContainerParams::decode(&mut reader).unwrap();
+                let open = pawn::OpenLootContainerParams::decode(&mut reader).unwrap();
+                assert_eq!(open.name, None, "the title is not sent");
             }
             "DropItemSucces" => {
                 pawn::DropItemSuccesParams::decode(&mut reader).unwrap();

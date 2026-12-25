@@ -85,8 +85,11 @@ pub enum CastRefusal {
     TownWindow,
     /// Gate 9c: a warp to the resurrection point in a level without a town point of the nation.
     NoTownPoint,
-    /// Gate 10: a party skill at another unit; parties are Phase 6 (Phase 4 Task 38c).
-    PartyNotBuilt,
+    /// Gate 10: a skill of one party member at a unit outside the caster's party (Phase 6 Task 7b).
+    NotInParty,
+    /// Gate 10: a party skill about another member without one: at the caster itself, or a party warp of
+    /// the whole party with nobody else here (Phase 6 Task 7b).
+    NoPartyMember,
     /// Gate 10: the target does not fit the skill's `Moral`.
     WrongTarget(TargetRefusal),
     /// Gate 10: a percent of the HP is not taken from a boss (`Bloodlust`, [`super::type3::spares`]).
@@ -177,7 +180,8 @@ impl CastRefusal {
             Self::LiveCap => "live_cap",
             Self::TownWindow => "town_window",
             Self::NoTownPoint => "no_town_point",
-            Self::PartyNotBuilt => "party_until_phase_6",
+            Self::NotInParty => "target_not_in_party",
+            Self::NoPartyMember => "no_party_member",
             Self::WrongTarget(refusal) => refusal.as_str(),
             Self::BossImmune => "boss_immune",
             Self::MoralNotBuilt => "moral_not_built",

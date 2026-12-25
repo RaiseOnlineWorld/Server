@@ -324,6 +324,13 @@ value = "You have entered "
 source = "official session capture zone-20261204-141121-multi frame 1547: Client_ReceiveSystemMessage(Alert, \"You have entered Dorion 1\") in the reply to AuthorizeEnterGame, between ClientSetViewTarget and Client_LoadPlayer (246 parameter bits, golden ro-protocol::phase2_udp_golden); the zone name and channel are the SetZoneName text of the same reply (K136, G-P3-24)"
 status = "verified"
 
+# The answer to a whisper to a player that is not in the game (Phase 6 Task 5).
+[[fact]]
+key = "udp.whisper.text.not_online"
+value = "Player is not online"
+source = "server body of Server_CreatePrivateMessage in the client (docs/phase-4/re-blueprint-server-bodies.md): Client_ReceiveSystemMessage(6, 'Player is not online') when the target is offline"
+status = "verified"
+
 # --- Level NPCs (Task 35) -----------------------------------------------------------------------
 # The default sub-object every placed NPC_C carries (property BehaviorComponent of BP_NPC_Base_C):
 # the NPC's open exports it under the actor and writes an empty content block for it.
@@ -634,6 +641,55 @@ status = "observed"
 key = "udp.relevancy.native_object_base_actor_c.only_relevant_to_owner"
 value = false
 source = "a placed level actor has no owning connection, so an owner-only one would reach nobody and its two notifies (OnRep_StatusObject, OnRep_DropCount) would never run; build-specific, restated by the build layer"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_cull_distance_sq"
+value = 64000000
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_update_frequency"
+value = 5.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# MinNetUpdateFrequency of the class default object: the update rate an actor that changes nothing falls back to, per second.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.min_net_update_frequency"
+value = 2.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# NetPriority of the class default object: the share of the connection's bandwidth it gets against other actors.
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_priority"
+value = 3.0
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bNetLoadOnClient of the class default object: false, so a hired merchant is a dynamic actor (opened with spawn information, closed by a plain close bunch, never a destruction info; R3-05, G-P3-21).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.net_load_on_client"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bAlwaysRelevant of the class: false, a hired merchant is relevant by distance (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.always_relevant"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class: false, every player near a hired merchant sees it (Phase 3 Task 20).
+[[fact]]
+key = "udp.relevancy.merchant_proxy_c.only_relevant_to_owner"
+value = false
+source = "class default object Default__MerchantProxy_C (client file MercHantProxy.uasset) changes no relevancy value of its super class BP_NPC_Base_C, whose value this is"
 status = "verified"
 
 # NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.

@@ -401,7 +401,7 @@ impl Instance {
                 self.kill_player(id, killer);
                 return;
             }
-            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_) => {
+            UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_) => {
                 // A placed level actor or a loot box has no unit core that could die (spec 9.1).
                 tracing::debug!(
                     ?unit,

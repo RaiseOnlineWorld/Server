@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.market_listing\n             SET amount_left = amount_left - $2,\n                 escrow_gold = CASE WHEN item_serial IS NULL\n                                    THEN escrow_gold - unit_price * $2 ELSE 0 END\n             WHERE market_listing_id = $1 AND amount_left > $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42174955beb247c1f9a140399f6a34f74e2c343323644e6ebec96c681968bf5e"
+}

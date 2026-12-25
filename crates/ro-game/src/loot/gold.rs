@@ -57,7 +57,7 @@ pub mod mode {
 }
 
 /// A member of the looter's party as the gold part reads it (`eligible(members)`, `fpl` §5.3).
-/// Parties are Phase 6: Phase 3 passes none.
+/// The instance builds it from the members of the looter's party here (Phase 6 Task 6).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PartyMember {
     /// `m_bLevel`.

@@ -96,6 +96,8 @@ use crate::party::wire::PartyCall;
 use crate::player::{PlayerActorIds, rpc_out};
 use crate::premium::PremiumCall;
 use crate::progression::ProgressionCall;
+use crate::social::clan::wire::ClanCall;
+use crate::social::companions::CompanionCall;
 use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use crate::zone::dynamic_actors::DynamicKind;
@@ -125,6 +127,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 mod actors;
 mod appearance;
 mod calls;
+mod clan;
+mod companions;
 mod death;
 mod field_gate;
 mod gm;
@@ -141,6 +145,7 @@ mod quests;
 mod receive;
 mod replicate;
 mod shop;
+mod stall;
 mod streaming;
 mod sub_objects;
 mod trade;
@@ -268,6 +273,11 @@ pub struct UdpSession {
     /// Party RPCs queued in this tick's apply phase (Phase 5 Task 7), written after them on the
     /// PlayerState.
     party_calls: Vec<PartyCall>,
+    /// Clan RPCs queued in this tick's apply phase (Phase 6 Task 10), written after them.
+    clan_calls: Vec<ClanCall>,
+    /// What the party board and the away mark queued in this tick's apply phase (Phase 6 Tasks 8 and
+    /// 14), written after them on the `SocialSystemComponent`.
+    companion_calls: Vec<CompanionCall>,
     /// What the client may still call ([`crate::pace::CALLS`]).
     calls: TokenBucket,
     /// Answers to the client's level visibility messages (Phase 5 Task 5c), written after them.
@@ -279,6 +289,8 @@ pub struct UdpSession {
     item_calls: Vec<ItemCall>,
     /// The last trade record written: its channel and bunch (`trade.rs`).
     trade_sent: Option<(ro_net_ue::ChannelIndex, ro_net_ue::BunchId)>,
+    /// The last list of a stall written to the client ([`UdpSession::stall_list_seen`]).
+    stall_sent: Option<(ro_net_ue::ChannelIndex, ro_net_ue::BunchId)>,
     /// Death and revive RPCs queued in this tick's apply phase (Phase 3 Task 26), written in the
     /// replicate phase after the inventory RPCs.
     death_calls: Vec<DeathCall>,
@@ -394,11 +406,14 @@ impl UdpSession {
             helper_calls: Vec::new(),
             option_calls: Vec::new(),
             party_calls: Vec::new(),
+            clan_calls: Vec::new(),
+            companion_calls: Vec::new(),
             calls: crate::pace::CALLS.bucket(),
             level_acks: Vec::new(),
             wire,
             item_calls: Vec::new(),
             trade_sent: None,
+            stall_sent: None,
             death_calls: Vec::new(),
             npc_skill_calls: Vec::new(),
             gm_calls: Vec::new(),

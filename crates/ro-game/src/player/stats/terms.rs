@@ -31,21 +31,7 @@ pub struct WornItem<'a> {
     pub def: &'a ItemDef,
 }
 
-/// The clan's stat and defence bonuses (`ClanBonuses`, `fad` §0.3): none before the clans (Phase
-/// 6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ClanBonuses {
-    /// `STRStatBonusValue`.
-    pub strength: i32,
-    /// `DEXStatBonusValue`.
-    pub dexterity: i32,
-    /// `PhysicalDefBonusValue`.
-    pub physical_defence: i32,
-    /// `PhysicalDefBonusPercent`.
-    pub physical_defence_percent: i32,
-    /// `ResistBonusValue`.
-    pub resistance: i32,
-}
+use super::clan::ClanBonuses;
 
 /// The debuff block of the recalc (`OPEN(+0xAAE …)`, `fad` §1.5, §1.6): off until the type-4 buff
 /// apply that writes it is read (Task 28).
@@ -68,7 +54,7 @@ pub struct DebuffBlock {
 pub struct RecalcTerms {
     /// `m_b{Str,Sta,Dex,Int,Cha}StatsSkillBonus`: 0.
     pub skill_bonus: Stats,
-    /// The clan bonuses: 0.
+    /// The clan bonuses: none without a clan ([`crate::player::Player::clan_bonuses`]).
     pub clan: ClanBonuses,
     /// The settings byte `0x14BEEB692` `ext(kind, value)` reads first (`ExternalTitleBonusesOn`).
     pub external_title_bonuses_on: bool,

@@ -81,7 +81,9 @@ impl Instance {
                     .copied()
                     .unwrap_or(wire::NOT_SEEN)
             });
-            self.queue_party_calls(id, vec![roster]);
+            let mut calls = vec![roster];
+            calls.extend(self.depots_of(view));
+            self.queue_party_calls(id, calls);
             if let Some(membership) = self.parties.members.get_mut(&character) {
                 membership.roster_on = Some(link);
             }

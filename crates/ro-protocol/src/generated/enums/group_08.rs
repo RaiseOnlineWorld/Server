@@ -6350,6 +6350,28 @@ impl From<MmoEChannelTypes> for u8 {
         }
     }
 }
+impl TryFrom<u64> for MmoEChannelTypes {
+    type Error = u64;
+    fn try_from(value: u64) -> Result<Self, u64> {
+        match value {
+            0 => Ok(Self::General),
+            1 => Ok(Self::Trade),
+            2 => Ok(Self::Party),
+            3 => Ok(Self::Guild),
+            other => Err(other),
+        }
+    }
+}
+impl From<MmoEChannelTypes> for u64 {
+    fn from(value: MmoEChannelTypes) -> Self {
+        match value {
+            MmoEChannelTypes::General => 0,
+            MmoEChannelTypes::Trade => 1,
+            MmoEChannelTypes::Party => 2,
+            MmoEChannelTypes::Guild => 3,
+        }
+    }
+}
 /// `MMO_ESystemMessageType` (client: `ESystemMessageType`). Source: dump-20261204-193545-Ingame.jsonl; value names are the display names of the enum asset (zendecoded/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, zendecoded/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, pakunpack/Content/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset, pakunpack/MMO/AdvancedSocialSystem/Blueprints/Social/ESystemMessageType.uasset) (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

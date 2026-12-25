@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT cost_version, building_id, level, is_repair, item_id, amount FROM content.clan_building_material ORDER BY cost_version, building_id, level, is_repair, item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cost_version",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "cost_version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "building_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "building_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "level"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "is_repair",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "is_repair"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.clan_building_material",
+            "name": "amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ff124418deb2f657af2d6b3a7856f21f8205236cd86ca9290f253356767658a4"
+}

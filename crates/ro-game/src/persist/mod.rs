@@ -45,6 +45,8 @@
 //!   retried without them, so no decrement is written twice; a commit the database itself rejected
 //!   (`DbError::Query`) committed nothing and is retried whole; a save the writer drops loses them
 //!   (the rollback K173 (1) accepts).
+//! - **Points earned in memory** (Phase 6 Task 12, [`crate::player::points`]):
+//!   `CharacterSnapshot::points` follows the same rules, summed.
 //! - **Quests** (Phase 5 Task 8, [`crate::quest::log`]). A save carries the accepted quests that changed
 //!   and the owed points memory holds; the word of a [`PersistJob::NoticedSnapshot`] says which of them
 //!   the database has now. A replaced or dropped save needs no hand-on: nothing was taken from the player,
@@ -97,9 +99,10 @@
 mod queue;
 mod writer;
 
-pub use writer::{PersistHandle, spawn_writer};
+pub use writer::{PersistHandle, spawn_writer, spawn_writer_with};
 
 use crate::item::ItemTxnFailure;
+use crate::social::{SocialRecord, Ticket};
 use crate::world::SaveCommitted;
 use ro_db::{CharacterSnapshot, ItemTxnRecord, QuestJobRecord, SaveReport};
 use ro_util::CharacterId;
@@ -137,6 +140,9 @@ pub enum PersistJob {
     /// place in the order of both characters: the writer runs it once it is the oldest job of each. Boxed: it
     /// holds two item transactions.
     Trade(Box<TradeJob>),
+    /// An item transaction with the change of a social service it pays for, one database transaction
+    /// (Phase 6 Task 4, [`crate::social`]). It keeps its place like an [`Self::ItemTxn`].
+    Social(SocialJob),
     /// An abandon or a reset of quests (Phase 5 Task 8). Never coalesced, skipped or moved among the
     /// character's jobs.
     Quest(QuestJob),
@@ -182,6 +188,19 @@ pub struct TradeJob {
     pub done: oneshot::Sender<Result<(), ItemTxnFailure>>,
 }
 
+/// A payment to a social service on its way to the database.
+#[derive(Debug)]
+pub struct SocialJob {
+    /// The character who pays: the record waits in its queue.
+    pub character: CharacterId,
+    /// Both sides of the change.
+    pub record: SocialRecord,
+    /// How it ended, for the character's instance, as [`ItemTxnJob::done`].
+    pub done: oneshot::Sender<Result<(), ItemTxnFailure>>,
+    /// How it ended, for the service.
+    pub ticket: Ticket,
+}
+
 /// An item transaction on its way to the database.
 #[derive(Debug)]
 pub struct ItemTxnJob {
@@ -202,6 +221,7 @@ impl PersistJob {
             | Self::FinalSave { snapshot, .. } => snapshot.id,
             Self::ItemTxn(job) => job.record.character,
             Self::Trade(job) => job.record.sides[0].character,
+            Self::Social(job) => job.character,
             Self::Quest(job) => job.record.character,
             Self::Barrier { character, .. } => *character,
         }
@@ -213,6 +233,7 @@ impl PersistJob {
             Self::Snapshot(_) | Self::NoticedSnapshot { .. } => JobKind::Snapshot,
             Self::FinalSave { .. } => JobKind::FinalSave,
             Self::ItemTxn(_) | Self::Trade(_) => JobKind::ItemTxn,
+            Self::Social(_) => JobKind::Social,
             Self::Quest(_) => JobKind::Quest,
             Self::Barrier { .. } => JobKind::Barrier,
         }
@@ -225,6 +246,7 @@ pub enum JobKind {
     Snapshot,
     FinalSave,
     ItemTxn,
+    Social,
     Quest,
     Barrier,
 }
@@ -236,6 +258,7 @@ impl JobKind {
             Self::Snapshot => "snapshot",
             Self::FinalSave => "final_save",
             Self::ItemTxn => "item_txn",
+            Self::Social => "social",
             Self::Quest => "quest",
             Self::Barrier => "barrier",
         }

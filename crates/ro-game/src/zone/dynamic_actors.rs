@@ -10,8 +10,10 @@
 //! index (`instance::observers`) see only unit references and these answers, and the UDP session
 //! opens, updates and closes every kind alike (`zone::udp_join`, `ActorKey::Dynamic`). Spawned
 //! NPCs (`UnitRef::Npc`, `BP_NPC_Base_C`) are the first kind; the loot box (`UnitRef::LootBox`,
-//! `DropBox_C`, Phase 3 Task 30) the second; a summoned pet (`UnitRef::Pet`, `Pet_C`, Phase 4 Task
-//! 13) the third.
+//! `DropBox_C`, Phase 3 Task 30) the second, a hired merchant and the figure of a player's orders in the
+//! marketplace (`UnitRef::Merchant`, Phase 6 Tasks 16b and 17) the third and fourth; they close as a loot box
+//! does (`guessed`).
+//! A summoned pet (`UnitRef::Pet`, `Pet_C`, Phase 4 Task 13) is one more.
 //!
 //! A loot box's channel closes with `Destroyed` when its life ends (the box is removed) and with
 //! `Relevancy` when it leaves the viewer (official session 2026-12-12, `official-session-mining.md`
@@ -37,7 +39,9 @@ use ro_net_ue::{NetGuid, NetGuidCache};
 use ro_protocol::enums::EChannelCloseReason;
 use ro_protocol::rep::Replicated;
 use ro_protocol::tables::ClassInfo;
-use ro_protocol::udp::{self as classes, BpNpcBaseCRep, DropBoxCRep};
+use ro_protocol::udp::{
+    self as classes, BpNpcBaseCRep, DropBoxCRep, MerchantProxyCRep, MerchantProxyLiteCRep,
+};
 
 use super::world_actors::{ZoneSetupError, archetype};
 use crate::instance::DisappearReason;
@@ -45,6 +49,8 @@ use crate::loot::{LootBox, LootBoxId};
 use crate::npc::NpcArena;
 use crate::npc::replicated::NPC_ACTOR_CLASS;
 use crate::pet::Pets;
+use crate::social::market::{MerchantKey, MerchantKind};
+use crate::stall::merchant::{Body, Standing};
 use crate::unit::UnitRef;
 
 /// A kind of dynamic actor.
@@ -54,19 +60,35 @@ pub enum DynamicKind {
     Npc,
     /// A loot box (`UnitRef::LootBox`): an actor of `DropBox_C` (Task 30).
     LootBox,
+    /// A hired merchant (`UnitRef::Merchant`): an actor of `MerchantProxy_C`.
+    Hired,
+    /// The orders of a player (`UnitRef::Merchant`): an actor of `MerchantProxyLite_C`.
+    Orders,
     /// A pet (`UnitRef::Pet`): an actor of `Pet_C` (Phase 4 Task 13).
     Pet,
 }
 
 impl DynamicKind {
     /// Every kind.
-    pub const ALL: [Self; 3] = [Self::Npc, Self::LootBox, Self::Pet];
+    pub const ALL: [Self; 5] = [
+        Self::Npc,
+        Self::LootBox,
+        Self::Hired,
+        Self::Orders,
+        Self::Pet,
+    ];
 
     /// The kind of `unit`, if it is a dynamic actor.
     pub fn of(unit: UnitRef) -> Option<Self> {
         match unit {
             UnitRef::Npc(_) => Some(Self::Npc),
             UnitRef::LootBox(_) => Some(Self::LootBox),
+            UnitRef::Merchant(key) => match key.kind {
+                MerchantKind::Hired => Some(Self::Hired),
+                MerchantKind::Orders => Some(Self::Orders),
+                // The player itself shows it.
+                MerchantKind::Attended => None,
+            },
             UnitRef::Pet(_) => Some(Self::Pet),
             UnitRef::Player(_) | UnitRef::Level(_) => None,
         }
@@ -77,6 +99,8 @@ impl DynamicKind {
         match self {
             Self::Npc => NPC_ACTOR_CLASS,
             Self::LootBox => &classes::DROP_BOX_C,
+            Self::Hired => &classes::MERCHANT_PROXY_C,
+            Self::Orders => &classes::MERCHANT_PROXY_LITE_C,
             Self::Pet => &classes::PET_C,
         }
     }
@@ -86,6 +110,8 @@ impl DynamicKind {
         match self {
             Self::Npc => "spawned_npc",
             Self::LootBox => "loot_box",
+            Self::Hired => "hired_merchant",
+            Self::Orders => "market_orders",
             Self::Pet => "pet",
         }
     }
@@ -96,16 +122,21 @@ impl DynamicKind {
         match (self, reason) {
             // A pet that is called back: `Destroyed`, as the actor it is ends (observed: three
             // closes of the recording of 2026-12-22).
-            (Self::LootBox | Self::Pet, DisappearReason::Left | DisappearReason::Removed) => {
+            (Self::Pet, DisappearReason::Left | DisappearReason::Removed) => {
                 EChannelCloseReason::Destroyed
             }
             (
                 Self::Npc,
                 DisappearReason::OutOfRange | DisappearReason::Left | DisappearReason::Removed,
             ) => EChannelCloseReason::Relevancy,
-            (Self::LootBox | Self::Pet, DisappearReason::OutOfRange) => {
-                EChannelCloseReason::Relevancy
-            }
+            (
+                Self::LootBox | Self::Hired | Self::Orders | Self::Pet,
+                DisappearReason::OutOfRange,
+            ) => EChannelCloseReason::Relevancy,
+            (
+                Self::LootBox | Self::Hired | Self::Orders,
+                DisappearReason::Left | DisappearReason::Removed,
+            ) => EChannelCloseReason::Destroyed,
         }
     }
 }
@@ -116,6 +147,8 @@ pub(crate) enum DynamicRep {
     /// A spawned NPC, or a pet: `Pet_C` owns no net field (`crate::pet::wire`).
     Npc(Box<BpNpcBaseCRep>),
     LootBox(Box<DropBoxCRep>),
+    Hired(Box<MerchantProxyCRep>),
+    Orders(Box<MerchantProxyLiteCRep>),
 }
 
 impl DynamicRep {
@@ -123,6 +156,8 @@ impl DynamicRep {
         match self {
             Self::Npc(rep) => rep.as_ref(),
             Self::LootBox(rep) => rep.as_ref(),
+            Self::Hired(rep) => rep.as_ref(),
+            Self::Orders(rep) => rep.as_ref(),
         }
     }
 
@@ -130,6 +165,8 @@ impl DynamicRep {
         match self {
             Self::Npc(rep) => rep.as_mut(),
             Self::LootBox(rep) => rep.as_mut(),
+            Self::Hired(rep) => rep.as_mut(),
+            Self::Orders(rep) => rep.as_mut(),
         }
     }
 }
@@ -194,13 +231,14 @@ impl DynamicActors {
         self.actors.get(&unit)
     }
 
-    /// Apply phase, end: projects every replicated spawned NPC, loot box and pet into its actor (the
+    /// Apply phase, end: projects every replicated spawned NPC, loot box, merchant and pet into its actor (the
     /// entity writes its state, R-ARCH-4); one that is gone leaves. A body keeps its NetGUID for its
     /// life, so an entry is replaced only when the arena reused a key for a new body.
     pub(crate) fn project(
         &mut self,
         npcs: &NpcArena,
-        boxes: &std::collections::BTreeMap<LootBoxId, LootBox>,
+        boxes: &BTreeMap<LootBoxId, LootBox>,
+        merchants: &BTreeMap<MerchantKey, Standing>,
         pets: &Pets,
     ) {
         self.actors.retain(|unit, actor| match (unit, actor.kind) {
@@ -210,6 +248,9 @@ impl DynamicActors {
             (UnitRef::LootBox(id), DynamicKind::LootBox) => {
                 boxes.get(id).is_some_and(|b| b.net_guid == actor.guid)
             }
+            (UnitRef::Merchant(key), DynamicKind::Hired | DynamicKind::Orders) => merchants
+                .get(key)
+                .is_some_and(|standing| standing.net_guid() == actor.guid),
             (UnitRef::Pet(id), DynamicKind::Pet) => pets
                 .get(*id)
                 .is_some_and(|pet| pet.net.net_guid == actor.guid),
@@ -235,6 +276,42 @@ impl DynamicActors {
                 });
             if let DynamicRep::LootBox(rep) = &mut actor.rep {
                 bx.replicate(rep);
+            }
+        }
+        for (key, standing) in merchants {
+            if !standing.net_guid().is_dynamic() {
+                continue;
+            }
+            let actor = self
+                .actors
+                .entry(UnitRef::Merchant(*key))
+                .or_insert_with(|| {
+                    let (kind, rep, sub_objects) = match &standing.body {
+                        Body::Hired(net, _) => {
+                            let rep = DynamicRep::Hired(Box::default());
+                            (DynamicKind::Hired, rep, vec![net.behavior])
+                        }
+                        Body::Orders(_) => {
+                            let rep = DynamicRep::Orders(Box::default());
+                            (DynamicKind::Orders, rep, Vec::new())
+                        }
+                    };
+                    DynamicActor {
+                        kind,
+                        guid: standing.net_guid(),
+                        rep,
+                        versions: ChangeVersions::new(kind.class()),
+                        sub_objects,
+                        location: standing.position(),
+                        yaw_deg: standing.yaw_deg(),
+                        velocity: None,
+                        after: None,
+                    }
+                });
+            match &mut actor.rep {
+                DynamicRep::Hired(rep) => standing.replicate_hired(rep),
+                DynamicRep::Orders(rep) => standing.replicate_orders(rep),
+                DynamicRep::Npc(_) | DynamicRep::LootBox(_) => {}
             }
         }
         for pet in pets.iter().filter(|pet| pet.net.is_replicated()) {

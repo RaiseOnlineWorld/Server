@@ -55,6 +55,7 @@
 | [superpowers/plans/2026-12-22-phase-7-event.md](superpowers/plans/2026-12-22-phase-7-event.md) | Phase 7 (Event) plan |
 | [superpowers/plans/2026-12-22-phase-8-hardening.md](superpowers/plans/2026-12-22-phase-8-hardening.md) | Phase 8 (Hardening) plan |
 | [phase-9/open-list.md](phase-9/open-list.md) | Phase 9 (review) open list: what the other phases could not settle (K277), by kind, with counts |
+| [phase-9/heavy-tests-phases-5-6.md](phase-9/heavy-tests-phases-5-6.md) | The heavy tests of Phases 5 and 6, one by one: what each checks, its vacuum guard, its result in the p6-batch3 run (P9-279) |
 | [research/web/2026-12-22-open-rules.md](research/web/2026-12-22-open-rules.md) | Open game rules found on the public web, with source and certainty |
 | [research/web/2026-12-22-monster-skills.md](research/web/2026-12-22-monster-skills.md) | Monsters' skills on the public web and in our own data |
 | [2026-12-17-patch-17.0.0.md](research/web/2026-12-17-patch-17.0.0.md) | Official patch 17.0.0: events, new systems, changed values, effect on our server |
@@ -188,11 +189,14 @@
 | [phase-5/re-slot-teleport.md](phase-5/re-slot-teleport.md) | The quest window's teleport on the official server, from the capture of 11 requests |
 | [phase-5/re-turn-in-answers.md](phase-5/re-turn-in-answers.md) | The official answers to an accept and a turn-in, from the capture of 11 quests |
 | [phase-5/re-turn-in-refusal.md](phase-5/re-turn-in-refusal.md) | The official lines about a refused turn-in and the bytes of a sent text |
+| [phase-6/acceptance-report.md](phase-6/acceptance-report.md) | Phase 6 gate report: runs, acceptance lines, done, carried, the next phase |
+| [phase-6/closing-scan.md](phase-6/closing-scan.md) | Phase 6 closing scan (K215): every open row and the plan that owns it, ids P6-C1 to P6-C17 |
 | [phase-6/re-party.md](phase-6/re-party.md) | Phase 6 party: every record with its fields and meaning (full pass) |
 | [phase-6/re-clan.md](phase-6/re-clan.md) | Phase 6 clan: TCP 0x27 records and the clan Socket.IO service (full pass) |
 | [phase-6/re-friends.md](phase-6/re-friends.md) | Phase 6 friends, whispers, block and ranking (full pass) |
 | [phase-6/re-market.md](phase-6/re-market.md) | Phase 6 stall and auction house (full pass) |
 | [phase-6/re-mail.md](phase-6/re-mail.md) | The client has no mail or delivery box |
+| [phase-6/client-texts.md](phase-6/client-texts.md) | Texts of the client the Phase 6 plan relies on, with asset and key |
 | [phase-7/re-events.md](phase-7/re-events.md) | Phase 7 events: registration, rooms, scores, squad matching (full pass) |
 | [phase-7/re-dungeons.md](phase-7/re-dungeons.md) | Phase 7 dungeons (full pass) |
 | [phase-7/re-titles.md](phase-7/re-titles.md) | Phase 7 titles: the king title, ranking and national title bonuses, NPC titles |

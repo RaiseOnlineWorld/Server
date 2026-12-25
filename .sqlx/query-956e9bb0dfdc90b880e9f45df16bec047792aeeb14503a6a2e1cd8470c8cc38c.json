@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.inventory_slot SET slot_number = CASE item_serial WHEN $1 THEN $4::int4 ELSE $3::int4 END\n         WHERE clan_id = $2 AND container = $6\n           AND ((item_serial = $1 AND slot_number = $3) OR (item_serial = $5 AND slot_number = $4))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "956e9bb0dfdc90b880e9f45df16bec047792aeeb14503a6a2e1cd8470c8cc38c"
+}

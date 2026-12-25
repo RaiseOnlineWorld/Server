@@ -185,6 +185,21 @@ pub trait TransferPort: Send + Sync + std::fmt::Debug {
     fn parties(&self) -> Option<&dyn crate::party::PartyPort> {
         None
     }
+
+    /// The ways to the social services (Phase 6 Task 4, [`crate::social`]); `None` where none runs.
+    fn social(&self) -> Option<&crate::social::ActorPorts> {
+        None
+    }
+
+    /// Where the players' reports about chat go (Phase 6 Task 19); `None` where nobody keeps them.
+    fn reports(&self) -> Option<&crate::moderation::report::ReportPort> {
+        None
+    }
+
+    /// The friends and the party board (Phase 6 Tasks 8 and 14); `None` where none runs.
+    fn companions(&self) -> Option<&crate::social::companions::Companions> {
+        None
+    }
 }
 
 /// The server's [`TransferPort`]: World, and the zones the server's configuration opens channels
@@ -193,6 +208,9 @@ pub trait TransferPort: Send + Sync + std::fmt::Debug {
 pub struct WorldTransfers {
     world: WorldHandle,
     served: BTreeSet<ZoneId>,
+    social: Option<crate::social::ActorPorts>,
+    companions: Option<crate::social::companions::Companions>,
+    reports: Option<crate::moderation::report::ReportPort>,
 }
 
 impl WorldTransfers {
@@ -201,6 +219,36 @@ impl WorldTransfers {
         Self {
             world,
             served: served.into_iter().collect(),
+            social: None,
+            companions: None,
+            reports: None,
+        }
+    }
+
+    /// The same with the friends and the party board (Phase 6 Tasks 8 and 14).
+    #[must_use]
+    pub fn with_companions(self, companions: crate::social::companions::Companions) -> Self {
+        Self {
+            companions: Some(companions),
+            ..self
+        }
+    }
+
+    /// The same with the task that keeps the reports about chat (Phase 6 Task 19).
+    #[must_use]
+    pub fn with_reports(self, reports: crate::moderation::report::ReportPort) -> Self {
+        Self {
+            reports: Some(reports),
+            ..self
+        }
+    }
+
+    /// The same with the ways to the social services (Phase 6 Task 4).
+    #[must_use]
+    pub fn with_social(self, ports: crate::social::ActorPorts) -> Self {
+        Self {
+            social: Some(ports),
+            ..self
         }
     }
 
@@ -223,6 +271,18 @@ impl TransferPort for WorldTransfers {
 
     fn serves(&self, zone: ZoneId) -> bool {
         self.served.contains(&zone)
+    }
+
+    fn social(&self) -> Option<&crate::social::ActorPorts> {
+        self.social.as_ref()
+    }
+
+    fn companions(&self) -> Option<&crate::social::companions::Companions> {
+        self.companions.as_ref()
+    }
+
+    fn reports(&self) -> Option<&crate::moderation::report::ReportPort> {
+        self.reports.as_ref()
     }
 
     fn drop_limits(&self) -> Option<std::sync::Arc<dyn crate::instance::DropLimitPort>> {

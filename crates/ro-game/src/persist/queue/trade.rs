@@ -8,11 +8,11 @@ use ro_util::CharacterId;
 
 impl Queues {
     /// Queues a trade behind the jobs of both its characters (module documentation).
-    pub(super) fn push_trade(&mut self, trade: TradeJob) {
+    pub(super) fn push_trade(&mut self, trade: Box<TradeJob>) {
         self.trades = self.trades.saturating_add(1);
         let seq = self.trades;
         let [leader, follower] = trade.record.characters();
-        let mut first = Queued::from(PersistJob::Trade(Box::new(trade)));
+        let mut first = Queued::from(PersistJob::Trade(trade));
         if let Work::Trade { seq: s, .. } = &mut first.work {
             *s = seq;
         }

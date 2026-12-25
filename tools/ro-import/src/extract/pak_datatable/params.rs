@@ -9,9 +9,9 @@ use crate::extract::ExtractContext;
 
 /// Separates the entries of a list parameter.
 const LIST: char = '|';
-/// Separates the groups of `drop`.
+/// Separates the groups of `drop` and `skip_rows`.
 const GROUP: char = ';';
-/// Separates the paths of a `drop` group from its reason.
+/// Separates the paths (or row keys) of a group from its reason.
 const REASON: char = '=';
 /// Joins parallel arrays in one `array` entry.
 const PARALLEL: char = '+';
@@ -36,6 +36,8 @@ pub(super) struct Params {
     pub children: Vec<String>,
     /// Path and reason; the reason is interned (the dropped list keeps `&'static str`).
     pub drops: Vec<(String, &'static str)>,
+    /// Row keys that give no output row, and the reason.
+    pub skipped_rows: Vec<(String, &'static str)>,
     pub asserted: Vec<String>,
     pub key_field: Option<String>,
     pub row_enum: Option<String>,
@@ -89,7 +91,8 @@ impl Params {
             arrays,
             parents,
             children: list(ctx, "child")?,
-            drops: drops(ctx)?,
+            drops: groups(ctx, "drop", "path")?,
+            skipped_rows: groups(ctx, "skip_rows", "row key")?,
             asserted: list(ctx, "assert_default")?,
             key_field: optional(ctx, "key_field")?,
             row_enum: optional(ctx, "row_enum")?,
@@ -117,6 +120,14 @@ impl Params {
             .map(|(declared, reason)| (declared.as_str(), *reason))
     }
 
+    /// Why the DataTable row `key` gives no output row; `None` for one that does.
+    pub fn skipped_row(&self, key: &str) -> Option<&'static str> {
+        self.skipped_rows
+            .iter()
+            .find(|(skipped, _)| skipped == key)
+            .map(|(_, reason)| *reason)
+    }
+
     /// The `assert_default` path covering `path`.
     pub fn asserted(&self, path: &str) -> Option<&str> {
         first_covering(&self.asserted, path)
@@ -141,6 +152,11 @@ impl Params {
             .iter()
             .map(|(p, _)| ("drop", p.as_str()))
             .collect();
+        declared.extend(
+            self.skipped_rows
+                .iter()
+                .map(|(key, _)| ("skip_rows", key.as_str())),
+        );
         for (param, paths) in [
             ("assert_default", &self.asserted),
             ("child", &self.children),
@@ -223,30 +239,34 @@ fn list(ctx: &ExtractContext<'_>, name: &str) -> Result<Vec<String>, ImportError
     Ok(entries)
 }
 
-/// The groups `paths=reason` of `drop`, separated by `;`.
-fn drops(ctx: &ExtractContext<'_>) -> Result<Vec<(String, &'static str)>, ImportError> {
-    let Some(text) = optional(ctx, "drop")? else {
+/// The groups `entries=reason` of the parameter `name`, separated by `;`; each entry is a `what`.
+fn groups(
+    ctx: &ExtractContext<'_>,
+    name: &str,
+    what: &str,
+) -> Result<Vec<(String, &'static str)>, ImportError> {
+    let Some(text) = optional(ctx, name)? else {
         return Ok(Vec::new());
     };
-    let mut drops = Vec::new();
+    let mut entries = Vec::new();
     for group in text.split(GROUP) {
         let Some((paths, reason)) = group.split_once(REASON) else {
-            return Err(ctx.fail(format!("drop group without reason: `{group}`")));
+            return Err(ctx.fail(format!("{name} group without reason: `{group}`")));
         };
         if reason.trim().is_empty() || reason.contains(REASON) {
             return Err(ctx.fail(format!(
-                "drop group `{group}`: the reason must be non-empty and must not contain `=`"
+                "{name} group `{group}`: the reason must be non-empty and must not contain `=`"
             )));
         }
         let reason = intern(reason);
-        for path in paths.split(LIST) {
-            if path.is_empty() {
-                return Err(ctx.fail(format!("drop group `{group}` has an empty path")));
+        for entry in paths.split(LIST) {
+            if entry.is_empty() {
+                return Err(ctx.fail(format!("{name} group `{group}` has an empty {what}")));
             }
-            drops.push((path.to_owned(), reason));
+            entries.push((entry.to_owned(), reason));
         }
     }
-    Ok(drops)
+    Ok(entries)
 }
 
 /// The text with a `'static` lifetime, kept once per distinct text for the life of the process: the

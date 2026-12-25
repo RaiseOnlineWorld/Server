@@ -27,7 +27,8 @@ impl Player {
         }
         let before = self.level;
         // A turn-in gives both the total and the monthly battle points.
-        self.change_loyalty(owed.battle_points, true);
+        // The save that names the mark pays them out of the quest's row: they are no difference of ours.
+        self.credit_battle_points(owed.battle_points, owed.battle_points);
         let gained = level::apply(
             self,
             Exp(owed.experience),

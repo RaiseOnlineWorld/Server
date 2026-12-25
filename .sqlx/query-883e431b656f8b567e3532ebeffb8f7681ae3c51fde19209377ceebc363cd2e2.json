@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.clan c SET alliance_parent_clan_id = p.clan_id\n         FROM game.clan p\n         WHERE c.clan_id = $2 AND p.clan_id = $1 AND c.nation = p.nation\n           AND c.alliance_parent_clan_id IS NULL AND p.alliance_parent_clan_id IS NULL\n           AND NOT EXISTS (SELECT 1 FROM game.clan o WHERE o.alliance_parent_clan_id IN ($1, $2))\n           AND COALESCE(c.alliance_left_at, '-infinity')\n               <= TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'\n           AND COALESCE(p.alliance_left_at, '-infinity')\n               <= TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "883e431b656f8b567e3532ebeffb8f7681ae3c51fde19209377ceebc363cd2e2"
+}

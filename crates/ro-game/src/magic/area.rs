@@ -83,7 +83,7 @@ pub fn targets(
         .filter(|unit| {
             !matches!(
                 unit,
-                UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Pet(_)
+                UnitRef::Level(_) | UnitRef::LootBox(_) | UnitRef::Merchant(_) | UnitRef::Pet(_)
             )
         })
         .filter(|unit| {

@@ -165,6 +165,7 @@ fn snapshot(
         premiums: None,
         helper: None,
         auto_loot: None,
+        points: None,
         quests: ro_db::QuestSave::default(),
     }
 }

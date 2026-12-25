@@ -29,8 +29,59 @@ name = "clan"
 meaning = "The clan socket (clan.riseonlineworld.com, port announced in TCP 0x35): clan data and the lucky draw list."
 source = "docs/phase-0/socketio-spike.md (handshake query keys and the get-server event of a real client run); prototype docs/auxiliary-sockets.md 6.2 (captured protocol); Node server/components/clan-social-server.js"
 status = "observed"
-client_events = ["get-server", "get-members", "buffs", "teleport-event", "lucky", "message"]
-server_events = ["message", "lucky-message", "shout-iteminfo", "notice-message"]
+client_events = [
+    "get-server",
+    "get-members",
+    "buffs",
+    "teleport-event",
+    "lucky",
+    "message",
+    "create-clan",
+    "update-clan",
+    "get-clan",
+    "get-clans",
+    "join-clan",
+    "get-requests",
+    "quit-clan",
+    "update-member",
+    "invite",
+    "store",
+    "get-clan-balances",
+    "deposit",
+    "building",
+    "building-upgrade",
+    "get-building-levels",
+    "get-warehouse",
+    "clan-logs",
+    "clan-capes",
+    "alliance",
+    "guild-boss",
+    "kingdom",
+    "party-seek",
+    "friends",
+    "clan-name-change",
+    "clan-name-change-item",
+    "clan-tickets",
+    "buy-market-blacklist",
+    "item-failed-pool",
+    "character-shortcuts",
+    "nation-change",
+    # The claim of the Item-recovery window (FuncItemRecoveryEmit), the buy-back of lost and sold items:
+    # client Blueprint ClanSubSystem and Item-recovery bytecode (RE U14, docs/phase-9/
+    # re-u8-u12-u14-clan-party-socketio.md; docs/phase-4/re-combat.md B7). Its keys and its answer are not
+    # settled, so it has no record: logged by name as not modeled.
+    "item-recovery",
+]
+server_events = [
+    "message",
+    "lucky-message",
+    "spin-message",
+    "party-message",
+    "item-recovery",
+    "shout-iteminfo",
+    "shout-monsterinfo",
+    "notice-message",
+]
 
 [[socketio_service.handshake_query]]
 name = "character_id"
@@ -65,7 +116,7 @@ name = "chat_auction"
 meaning = "Chat and auction (pazar) share one listener, the Host header tells them apart (chat. and auction.riseonlineworld.com)."
 source = "docs/phase-0/socketio-spike.md (query keys and event shapes of a real client run on both hosts); prototype docs/auxiliary-sockets.md 6.1 and 6.3 (captured protocol)"
 status = "observed"
-client_events = ["ClientRegistration", "chatMessage", "pmBlock", "pazarItems", "pazarMessage"]
+client_events = ["ClientRegistration", "chatMessage", "pmBlock", "pazarItems", "pazarMessage", "hcr@es2"]
 server_events = ["chatMessage", "pazarMessage"]
 
 [[socketio_service.handshake_query]]
@@ -109,7 +160,7 @@ service = "clan"
 direction = "s2c"
 name = "handshake_login"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "message"
 meaning = "Pushed once after the connection: the acting character and its clan."
 source = "prototype docs/auxiliary-sockets.md 6.2 (captured 2026-12-06); Node social-model.js:269-279; the spike saw the client accept it without a disconnect"
@@ -155,7 +206,7 @@ name = "clan"
 json_name = "clan"
 type = "json"
 nullable = true
-meaning = "The clan of the character; null when the character has none."
+meaning = "The clan of the character; null when the character has none. Recorded keys: id, name, nation, flag, symbol (text), symbol_version, description, created_at, updated_at, dungeon_at, leader, leader_name, parent_id (0 = none), status, grade, cape_skin_id, ranking, points, requirements, application_type, min_level, min_point, max_member (30), member_slot and imax_member (31 with a Main Hall of level 1), total_member, total_bp, total_cash, total_price, total_action_point (texts), attack, shield, guild_boss, guild_status, guild_activity, is_premium, premium_type, premium_time, premium_end_at, premium_bonuses (the Clan Premium), active_buffs, passives, features {buffs, passives}."
 
 [[socketio_event]]
 service = "clan"
@@ -235,7 +286,7 @@ service = "clan"
 direction = "c2s"
 name = "get_members"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "get-members"
 meaning = "The client asks for the members of its clan; the payload is an empty object."
 source = "prototype docs/auxiliary-sockets.md 6.2 (captured)"
@@ -246,9 +297,9 @@ service = "clan"
 direction = "s2c"
 name = "members_reply"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "message"
-meaning = "Reply to get-members. The stub has no clans, so members is empty."
+meaning = "Reply to get-members; members is empty without a clan."
 source = "prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:313-316"
 status = "observed"
 
@@ -263,7 +314,7 @@ meaning = "Result marker of the message."
 name = "members"
 json_name = "members"
 type = "json_list"
-meaning = "One row per clan member."
+meaning = "One row per clan member: id, character_id, name, class, level, awakelevel, nation, loyalty (text), nclan_id, role (50 leader, 5 assistant, 0 member), is_online, is_free, attack, created_at, last_login (ISO 8601 texts), last_login_str, donated_bp, donated_gold, donated_cash, donated_action_point (texts)."
 
 [[socketio_event.params]]
 name = "event"
@@ -291,20 +342,41 @@ service = "clan"
 direction = "c2s"
 name = "buffs"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "buffs"
-meaning = "The client asks for the buffs of its clan; the payload is null."
-source = "prototype docs/auxiliary-sockets.md 6.2 (captured)"
-status = "observed"
+meaning = "The client asks for the buffs of its clan (the payload is null), or activates one."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads; the request without a payload: prototype docs/auxiliary-sockets.md 6.2 (captured)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "`active`: activates the bonus; absent when the list is asked for."
+
+[[socketio_event.params]]
+name = "buff"
+json_name = "buff"
+type = "string_or_number"
+optional = true
+meaning = "EExternalBonusTypes of the bonus, the `type` of its entry in the list."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+optional = true
+meaning = "`buffactive` with an activation; the answer carries it back."
 
 [[socketio_event]]
 service = "clan"
 direction = "s2c"
 name = "buffs_reply"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "message"
-meaning = "Reply to buffs. The stub has no clans, so every list in results is empty."
+meaning = "Reply to buffs. Every list in results is empty without a clan."
 source = "prototype docs/auxiliary-sockets.md 6.2 (captured shape); Node social-model.js:318-329"
 status = "observed"
 
@@ -312,7 +384,7 @@ status = "observed"
 name = "results"
 json_name = "results"
 type = "json"
-meaning = "Object with the lists buffs, passives and active_buffs."
+meaning = "Object with the lists buffs, passives and active_buffs. Recorded: buffs {building_id, level, type (EExternalBonusTypes), value, time (seconds a bonus lasts, 10800), couldown (seconds until the next, 86400), max_buff_use (3), used_buff_count, repair_required}; passives {building_id, building_level, level, type, value}, for the Main Hall {building_id, building_level, level, grade, member}. The client reads `percent` instead of `value` for a bonus that is a percent; active_buffs {type, end_time}: it only marks the bonus with this type."
 
 [[socketio_event.params]]
 name = "event"
@@ -332,8 +404,2080 @@ meaning = "The parameters of the request; null, as the request payload was."
 name = "self_marker"
 json_name = "self"
 type = "string"
-fixed = ""
-meaning = "Echo of the self key of the request; the request had none, so it is empty."
+meaning = "The self key of the request, empty without one: `buffactive` lets the client mark the running bonuses, everything else builds the list anew."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "create_clan"
+phase = 6
+impl = "implemented"
+event = "create-clan"
+meaning = "The player founds a clan. The server checks every value; the clan costs 1,000,000 gold (docs/phase-6/client-texts.md C1)."
+source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes"
+status = "verified"
+note = "Closes G-P6-05. The TCP clan_create {new_clan_name, motd} is older and never sent by the window."
+
+[[socketio_event.params]]
+name = "clan_name"
+json_name = "name"
+type = "string"
+meaning = "Name of the clan, 3 to 21 letters."
+
+[[socketio_event.params]]
+name = "symbol"
+json_name = "symbol"
+type = "string_or_number"
+meaning = "Number of the emblem."
+
+[[socketio_event.params]]
+name = "description"
+json_name = "description"
+type = "string"
+meaning = "What the clan says about itself."
+
+[[socketio_event.params]]
+name = "application_type"
+json_name = "application_type"
+type = "string_or_number"
+meaning = "The join rule chosen in the combo box of the window; which value names which rule is not known."
+
+[[socketio_event.params]]
+name = "minimum_points"
+json_name = "min_point"
+type = "string_or_number"
+meaning = "Fewest battle points a character needs to apply."
+
+[[socketio_event.params]]
+name = "minimum_level"
+json_name = "min_level"
+type = "string_or_number"
+meaning = "Lowest level a character needs to apply."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_clan"
+phase = 6
+impl = "implemented"
+event = "get-clan"
+meaning = "The client asks for one clan with its members."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "clan_id"
+json_name = "id"
+type = "string_or_number"
+meaning = "Number of the clan."
+
+[[socketio_event.params]]
+name = "hash"
+json_name = "hash"
+type = "json"
+optional = true
+meaning = "An MD5 text over the number with a constant of the client. Not judged: what it asks for is no secret."
+secret = true
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "join_clan"
+phase = 6
+impl = "implemented"
+event = "join-clan"
+meaning = "A character asks to join a clan, answers an application, or accepts an invitation."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "clan_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "The clan it asks."
+
+[[socketio_event.params]]
+name = "request_id"
+json_name = "request_id"
+type = "string_or_number"
+optional = true
+meaning = "The application that is answered: the id of its entry in get-requests."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`accept` or `decline`, with request_id."
+
+[[socketio_event.params]]
+name = "hash"
+json_name = "hash"
+type = "string"
+optional = true
+meaning = "The hash of the invitation that is accepted."
+secret = true
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_requests"
+phase = 6
+impl = "implemented"
+event = "get-requests"
+meaning = "The client asks for the own applications, for those to its clan, or takes one of its own back."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "sender"
+json_name = "sender"
+type = "string"
+optional = true
+meaning = "`me`: the own ones."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+optional = true
+meaning = "`self` with the own ones."
+
+[[socketio_event.params]]
+name = "page"
+json_name = "page"
+type = "string"
+optional = true
+meaning = "Always empty."
+
+[[socketio_event.params]]
+name = "limit"
+json_name = "limit"
+type = "string"
+optional = true
+meaning = "Always empty."
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "`cancel`: takes one back."
+
+[[socketio_event.params]]
+name = "clan_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "The application that is taken back: the id of its entry."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "update_member"
+phase = 6
+impl = "implemented"
+event = "update-member"
+meaning = "The leader changes the rank of a member."
+source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "character_id"
+json_name = "character_id"
+type = "string_or_number"
+meaning = "Character id of the member."
+
+[[socketio_event.params]]
+name = "role"
+json_name = "role"
+type = "string_or_number"
+meaning = "The new rank as the socket counts it: 50 leader, 5 assistant, 0 member."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "quit_clan"
+phase = 6
+impl = "implemented"
+event = "quit-clan"
+meaning = "The character leaves its clan (an empty object), or the leader removes a member."
+source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes; recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`kick`: the named member is removed; absent: the sender leaves."
+
+[[socketio_event.params]]
+name = "character_id"
+json_name = "character_id"
+type = "string_or_number"
+optional = true
+meaning = "Character id of the member that is removed."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "building"
+phase = 6
+impl = "implemented"
+event = "building"
+meaning = "The client asks for the buildings of its clan; the payload is an empty object."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "building_upgrade"
+phase = 6
+impl = "implemented"
+event = "building-upgrade"
+meaning = "A building is upgraded, or its construction stopped or its bonus repaired."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "id"
+type = "string_or_number"
+meaning = "Number of the building (1 to 15)."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`cancel` or `repair`; absent: the next level."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_clan_balances"
+phase = 6
+impl = "implemented"
+event = "get-clan-balances"
+meaning = "The client asks for the balances of its clan."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`building`: for the window of the buildings, `donate`: for the donation window, `all`: with the materials; absent: the donation window refreshes."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "deposit"
+phase = 6
+impl = "implemented"
+event = "deposit"
+meaning = "A member gives something to the clan; there is no way back."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+meaning = "What is given: `GOLD`, `BP`, `CASH`, `ACP` (action points), or `ITEM` for a building material."
+
+[[socketio_event.params]]
+name = "value"
+json_name = "value"
+type = "string_or_number"
+optional = true
+meaning = "The item number of a material; absent for the others."
+
+[[socketio_event.params]]
+name = "quantity"
+json_name = "quantity"
+type = "string_or_number"
+meaning = "How much."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_warehouse"
+phase = 6
+impl = "implemented"
+event = "get-warehouse"
+meaning = "The client asks for the building materials of its clan."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "Absent or `list`: the materials; `speed`: the speed-ups; `delete`: destroys an entry."
+
+[[socketio_event.params]]
+name = "entry_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "The entry that is destroyed."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "store"
+phase = 6
+impl = "implemented"
+event = "store"
+meaning = "The clan shop and its history: goods (`type` `shop`), a purchase (`action` `buy`), the donations (`action` `history`)."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+optional = true
+meaning = "`history`, `buy` or `use`; absent when the goods are asked for."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`shop`: the goods are asked for."
+
+[[socketio_event.params]]
+name = "purchase"
+json_name = "name"
+type = "string"
+optional = true
+meaning = "What is bought or used: `ITEM`, or `UseSpeed` for a speed-up of a construction."
+
+[[socketio_event.params]]
+name = "page"
+json_name = "page"
+type = "string_or_number"
+optional = true
+meaning = "Page of the history."
+
+[[socketio_event.params]]
+name = "entry_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "The entry of the shop that is bought."
+
+[[socketio_event.params]]
+name = "quantity"
+json_name = "quantity"
+type = "string_or_number"
+optional = true
+meaning = "How many are bought."
+
+[[socketio_event.params]]
+name = "resource_id"
+json_name = "resource_id"
+type = "string_or_number"
+optional = true
+meaning = "The speed-up item that is used."
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "building_id"
+type = "string_or_number"
+optional = true
+meaning = "The building it is used on."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "alliance"
+phase = 6
+impl = "implemented"
+event = "alliance"
+meaning = "A leader asks for an ally, answers, or ends the alliance."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`invite`, `accept`, `denied`, `quit` (the clan that joined) or `remove` (the clan that leads)."
+
+[[socketio_event.params]]
+name = "character_id"
+json_name = "character_id"
+type = "string_or_number"
+optional = true
+meaning = "The leader who is asked."
+
+[[socketio_event.params]]
+name = "sender"
+json_name = "sender"
+type = "string_or_number"
+optional = true
+meaning = "As in alliance_request."
+
+[[socketio_event.params]]
+name = "accept_hash"
+json_name = "accept_hash"
+type = "string_or_number"
+optional = true
+meaning = "As in alliance_request."
+secret = true
+
+[[socketio_event.params]]
+name = "parent_id"
+json_name = "parent_id"
+type = "string_or_number"
+optional = true
+meaning = "As in alliance_request."
+
+[[socketio_event.params]]
+name = "child_id"
+json_name = "child_id"
+type = "string_or_number"
+optional = true
+meaning = "As in alliance_request."
+
+[[socketio_event.params]]
+name = "clan_id"
+json_name = "clan_id"
+type = "string_or_number"
+optional = true
+meaning = "The clan that is removed."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "party_seek"
+phase = 6
+impl = "implemented"
+event = "party-seek"
+meaning = "The party board: read it, enter it or leave it."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty writes"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`list`, `new` or `delete`; `my_list` and `update` come only from a test panel for game masters."
+
+[[socketio_event.params]]
+name = "page"
+json_name = "page"
+type = "string_or_number"
+optional = true
+meaning = "`list`: the page, from 1."
+
+[[socketio_event.params]]
+name = "search"
+json_name = "search"
+type = "string"
+optional = true
+meaning = "`list`: text to look for."
+
+[[socketio_event.params]]
+name = "zone"
+json_name = "zone"
+type = "string"
+optional = true
+meaning = "`list`: `All` or the name of a zone in the zone box. `new`: the name the client has for the own zone; the server uses its own."
+
+[[socketio_event.params]]
+name = "min_level"
+json_name = "min_level"
+type = "string_or_number"
+optional = true
+meaning = "Lowest level; empty or 0 is no limit."
+
+[[socketio_event.params]]
+name = "max_level"
+json_name = "max_level"
+type = "string_or_number"
+optional = true
+meaning = "Highest level; empty or 0 is no limit."
+
+[[socketio_event.params]]
+name = "title"
+json_name = "title"
+type = "string"
+optional = true
+meaning = "`new`: the text of the entry."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string_or_number"
+optional = true
+meaning = "`new`: what the party is for, a value of EFindPartyType."
+
+[[socketio_event.params]]
+name = "jobs"
+json_name = "jobs"
+type = "json"
+optional = true
+meaning = "`new`: the class looked for, an array with one index as text: 0 every class, 1 warrior, 2 rogue, 3 mage, 4 priest."
+
+[[socketio_event.params]]
+name = "role"
+json_name = "role"
+type = "json"
+optional = true
+meaning = "`new`: 1 when the player leads a party, else 0; the server knows it itself."
+
+[[socketio_event.params]]
+name = "zone_id"
+json_name = "zone_id"
+type = "json"
+optional = true
+meaning = "`new`: the own zone; the server knows it itself."
+
+[[socketio_event.params]]
+name = "current"
+json_name = "current"
+type = "string"
+optional = true
+meaning = "`new`: members of the own party as n/8; the server knows it itself."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "nation_change"
+phase = 6
+impl = "none"
+event = "nation-change"
+meaning = "The client asks for the price of a change of the faction."
+source = "client Blueprint ClanSubSystem and ClanCreate (docs/phase-6/re-clan.md P6-R2, P6-R3): the keys the client writes"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`price`."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "friends_request"
+phase = 6
+impl = "implemented"
+event = "friends"
+meaning = "The friend list: read it, ask a player, accept an invitation, remove a friend."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys KarakterMenusuUI, Clan_ToolTip and dialog write; list and invite also in recorded clan sockets of the official client (shapes only)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`list`, `invite`, `accept` or `delete`."
+
+[[socketio_event.params]]
+name = "player_name"
+json_name = "name"
+type = "string"
+optional = true
+meaning = "`invite`: name of the player who is asked."
+
+[[socketio_event.params]]
+name = "invitation"
+json_name = "hash"
+type = "string"
+optional = true
+meaning = "`accept`: the `hash` of the invitation."
+secret = true
+
+[[socketio_event.params]]
+name = "entry_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "`delete`: the `id` of the entry in the list."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "buy_market_blacklist"
+phase = 6
+impl = "implemented"
+event = "buy-market-blacklist"
+meaning = "The client asks which items a buy order may not name; the payload is an empty object."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "teleport_event"
+phase = 6
+impl = "implemented"
+event = "teleport-event"
+meaning = "The gate asks for the zones of the shared PvP server (the client calls it the global server), or the player chose one."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`servers`: the list. `teleport`: the player goes to the entry `port`."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+optional = true
+meaning = "Which window asks: `gate` or `globalmenu`. The answer repeats it."
+
+[[socketio_event.params]]
+name = "port"
+json_name = "port"
+type = "string"
+optional = true
+meaning = "`ZonePort` of the chosen entry."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "update_clan"
+phase = 6
+impl = "implemented"
+event = "update-clan"
+meaning = "The leader changes what the clan says about itself and asks for."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "application_type"
+json_name = "application_type"
+type = "string_or_number"
+meaning = "The join rule."
+
+[[socketio_event.params]]
+name = "minimum_level"
+json_name = "min_level"
+type = "string_or_number"
+meaning = "Lowest level that may ask to join."
+
+[[socketio_event.params]]
+name = "minimum_points"
+json_name = "min_point"
+type = "string_or_number"
+meaning = "Fewest battle points that may ask to join."
+
+[[socketio_event.params]]
+name = "requirements"
+json_name = "requirements"
+type = "string"
+optional = true
+meaning = "A text of the window; not stored yet, no column holds it."
+
+[[socketio_event.params]]
+name = "description"
+json_name = "description"
+type = "string"
+meaning = "What the clan says about itself."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_clans"
+phase = 6
+impl = "implemented"
+event = "get-clans"
+meaning = "The client asks for a list of clans."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+optional = true
+meaning = "`ranking`, `alliance_parent` or `alliance_child`; absent for a search."
+
+[[socketio_event.params]]
+name = "search"
+json_name = "search"
+type = "string"
+optional = true
+meaning = "Text in the name."
+
+[[socketio_event.params]]
+name = "minimum_grade"
+json_name = "min_grade"
+type = "string_or_number"
+optional = true
+meaning = "Lowest grade of the clan."
+
+[[socketio_event.params]]
+name = "minimum_level"
+json_name = "min_level"
+type = "string_or_number"
+optional = true
+meaning = "Level of the clan's join rule."
+
+[[socketio_event.params]]
+name = "minimum_points"
+json_name = "min_point"
+type = "string_or_number"
+optional = true
+meaning = "Battle points of the clan's join rule."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "clan_invite"
+phase = 6
+impl = "implemented"
+event = "invite"
+meaning = "A player is invited over the menu on its character."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "character_id"
+json_name = "id"
+type = "string_or_number"
+meaning = "The player."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "get_building_levels"
+phase = 6
+impl = "implemented"
+event = "get-building-levels"
+meaning = "The client asks what the levels of a building give."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "id"
+type = "string_or_number"
+meaning = "Number of the building (1 to 15)."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "clan_logs"
+phase = 6
+impl = "implemented"
+event = "clan-logs"
+meaning = "The client asks for the diary of its clan; the payload is not read."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "clan_capes"
+phase = 6
+impl = "implemented"
+event = "clan-capes"
+meaning = "The client asks for the capes, or buys one."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`list` or `buy`."
+
+[[socketio_event.params]]
+name = "cape_id"
+json_name = "id"
+type = "string_or_number"
+optional = true
+meaning = "The cape that is bought."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "sub_type"
+type = "string"
+optional = true
+meaning = "`buy` with a purchase."
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "clan_name_change"
+phase = 6
+impl = "none"
+event = "clan-name-change"
+meaning = "The clan gets another name. Keys: name, or action (`price`) with self (`clanname`) for the price. What it costs is not known: not modeled yet, logged by name. With the name-change item the client sends the event clan-name-change-item {name}."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows)"
+status = "verified"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "item_failed_pool"
+phase = 6
+impl = "none"
+event = "item-failed-pool"
+meaning = "A list of items; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused."
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "character_shortcuts"
+phase = 6
+impl = "none"
+event = "character-shortcuts"
+meaning = "Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused."
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "guild_boss"
+phase = 7
+impl = "none"
+event = "guild-boss"
+meaning = "The clan boss. The keys are not known: the payload is not read, the event is logged by name and refused."
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "kingdom"
+phase = 7
+impl = "none"
+event = "kingdom"
+meaning = "The king and the election. The keys are not known: the payload is not read, the event is logged by name and refused."
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "c2s"
+name = "clan_tickets"
+phase = 8
+impl = "none"
+event = "clan-tickets"
+meaning = "The support tickets of the game (RE 7-26). The keys are not known: the payload is not read, the event is logged by name and refused."
+source = "client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2)"
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "building_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to building: the window of the buildings."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "building"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per building: id, name, clan_nation, current_level, next_level, max_level, is_upgradable, repair_required, total_time, remaining_time and upgrade_time (seconds), next_upgrade_time, max_speed_up and current_speed_up (percent), requirements and repair_items [{type (`GOLD`, `BP`, anything else is an item), item_id, name, requirement}], current_buffs and next_buffs [{type, value or percent}], current_passives and next_passives {value or percent, or for the Main Hall member and grade}."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "building_upgrade_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to building-upgrade: the construction began."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "building-upgrade"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "action_type"
+json_name = "action_type"
+type = "string"
+fixed = "upgrade"
+meaning = "`upgrade`: the building shows its progress. The client also knows `refund`, for a stopped construction."
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "building_id"
+type = "i32"
+meaning = "Number of the building."
+
+[[socketio_event.params]]
+name = "remaining_time"
+json_name = "remaining_time"
+type = "i32"
+meaning = "Seconds until the level is finished; the client counts them down."
+
+[[socketio_event.params]]
+name = "total_time"
+json_name = "total_time"
+type = "i32"
+meaning = "Seconds the level takes."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "building_levels_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-building-levels."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-building-levels"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "building_name"
+json_name = "name"
+type = "string"
+meaning = "Name of the building."
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "building_id"
+type = "i32"
+meaning = "Number of the building."
+
+[[socketio_event.params]]
+name = "current_level"
+json_name = "current_level"
+type = "i32"
+meaning = "Its finished level."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per level: level, buffs [{type, value or percent}], passives {value or percent, or member and grade}."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_balances_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-clan-balances."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-clan-balances"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "balances_for"
+json_name = "type"
+type = "string"
+meaning = "The type of the request."
+
+[[socketio_event.params]]
+name = "total_cash"
+json_name = "total_cash"
+type = "string"
+meaning = "Rise Cash of the clan."
+
+[[socketio_event.params]]
+name = "total_price"
+json_name = "total_price"
+type = "string"
+meaning = "Gold of the clan."
+
+[[socketio_event.params]]
+name = "total_bp"
+json_name = "total_bp"
+type = "string"
+meaning = "Battle points of the clan."
+
+[[socketio_event.params]]
+name = "total_action_point"
+json_name = "total_action_point"
+type = "string"
+meaning = "Action points of the clan."
+
+[[socketio_event.params]]
+name = "total_blueprint"
+json_name = "total_blueprint"
+type = "string"
+meaning = "Blueprints in the Warehouse."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "The materials of the Warehouse, read with `all`: resource_id, resource_quantity (text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "warehouse_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-warehouse."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-warehouse"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`list` or `speed`, as asked."
+
+[[socketio_event.params]]
+name = "warehouse_slot"
+json_name = "warehouse_slot"
+type = "i32"
+meaning = "How many kinds the Warehouse holds."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per kind: type (`item`, or `speed` for a speed-up), id, resource_id, resource_quantity (text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "deposit_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to deposit."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "deposit"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "action_type"
+json_name = "action_type"
+type = "string"
+meaning = "`item` for a material. With anything else the donation window asks for the balances again."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "store_shop_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to store with the type shop."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "store"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "SubType"
+type = "string"
+fixed = "shop"
+meaning = "What of the store."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per good: id, name, price, status."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "store_speed_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "A speed-up was used: what is left of the construction."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "store"
+meaning = "The request this message answers."
+
+[[socketio_event.params]]
+name = "what"
+json_name = "name"
+type = "string"
+fixed = "UseSpeed"
+meaning = "What was done."
+
+[[socketio_event.params]]
+name = "building_id"
+json_name = "building_id"
+type = "i32"
+meaning = "The building."
+
+[[socketio_event.params]]
+name = "new_time"
+json_name = "new_time"
+type = "i32"
+meaning = "Seconds until it is finished."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_list_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-clans."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-clans"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "SubType"
+type = "string"
+meaning = "The type of the request, empty for a search."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per clan: id, name, flag, grade, ranking, min_level, min_point, application_type, total_member, max_member, total_bp (text); for an ally id, name, leadername, grade, total_bp. The client also reads points of an ally, whose meaning is not known."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-clan."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-clan"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+meaning = "id, nation, leader, leader_name, grade, application_type, min_level, min_point, total_member, max_member. The client also reads points and requirements, whose meaning is not known."
+
+[[socketio_event.params]]
+name = "members"
+json_name = "members"
+type = "json_list"
+meaning = "character_id, name, class, level, awakelevel, role, is_online."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "own_applications_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-requests about the own applications."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-requests"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+fixed = "self"
+meaning = "`self`: the own ones."
+
+[[socketio_event.params]]
+name = "result"
+json_name = "result"
+type = "json_list"
+meaning = "id, clan_name, status (0 open, 1 approved, 2 rejected)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "applications_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to get-requests about the applications to the own clan."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "get-requests"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "result"
+json_name = "result"
+type = "json_list"
+meaning = "id, name, class, level, is_online, loyalty (text), loyaltymonthly, updated_at, status (0 open, 1 approved, 2 rejected)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "joined_clan"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "The player is in this clan from now on: the client takes it as its own."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "join-clan"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "text"
+json_name = "text"
+type = "string"
+meaning = "A line of the clan chat."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+meaning = "The clan, the same object as in handshake_login."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "left_clan"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "The player is in no clan any more."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "quit-clan"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "A line of the clan chat."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "subType"
+type = "string"
+fixed = "information"
+meaning = "The client forgets its clan."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+meaning = "The clan it was in."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_described"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "The clan says something else about itself."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "update_clan"
+meaning = "Names the message; it has no event."
+
+[[socketio_event.params]]
+name = "application_type"
+json_name = "application_type"
+type = "i32"
+meaning = "The join rule."
+
+[[socketio_event.params]]
+name = "minimum_level"
+json_name = "min_level"
+type = "i32"
+meaning = "Lowest level that may ask to join."
+
+[[socketio_event.params]]
+name = "minimum_points"
+json_name = "min_point"
+type = "i64"
+meaning = "Fewest battle points that may ask to join."
+
+[[socketio_event.params]]
+name = "description"
+json_name = "description"
+type = "string"
+meaning = "What the clan says about itself."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_invitation"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "A player is invited to a clan."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "invite"
+meaning = "Names the message."
+
+[[socketio_event.params]]
+name = "clan_name"
+json_name = "clan_name"
+type = "string"
+meaning = "Name of the clan."
+
+[[socketio_event.params]]
+name = "invite_name"
+json_name = "invite_name"
+type = "string"
+meaning = "Who invites."
+
+[[socketio_event.params]]
+name = "hash"
+json_name = "hash"
+type = "string"
+meaning = "Sent back with join-clan."
+secret = true
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "alliance_request"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "A clan asks the leader of another for an alliance; everything but the text comes back with the answer."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "alliance_request"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The question the client shows."
+
+[[socketio_event.params]]
+name = "sender"
+json_name = "sender"
+type = "string"
+meaning = "The leader who asks."
+
+[[socketio_event.params]]
+name = "accept_hash"
+json_name = "accept_hash"
+type = "string"
+meaning = "Names the question."
+secret = true
+
+[[socketio_event.params]]
+name = "parent_id"
+json_name = "parent_id"
+type = "string"
+meaning = "The clan that asks and would lead."
+
+[[socketio_event.params]]
+name = "child_id"
+json_name = "child_id"
+type = "string"
+meaning = "The clan that is asked."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "capes_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to clan-capes."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "capes"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+meaning = "grade of the clan."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "cape_id, type (`gold`, `experience`, `bp`, `cash`), price (text), status (0 hides the cape)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "clan_logs_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to clan-logs."
+source = "client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The other clan windows): the keys the client writes and reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "clan-logs"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "text and created_at of each entry."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "kicked_from_clan"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Tells a member that it was removed from the clan."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "kick_clan"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "quit-clan"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "text"
+json_name = "text"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event.params]]
+name = "clan"
+json_name = "clan"
+type = "json"
+meaning = "The clan it was in, the same object as in handshake_login."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "role_changed"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Tells a member that its rank changed."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "role_change"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "update_member_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to update-member."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "update-member"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event.params]]
+name = "request_params"
+json_name = "params"
+type = "json"
+meaning = "The parameters of the request."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "friends_invite_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to a friend request: a text the client shows."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "friends"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "Echo of the action of the request; recorded for `invite`."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "friends_list_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "The friend list."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "friends"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "list"
+meaning = "Echo of the action of the request."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One entry per friend: id (the number a removal names; here the character id of the friend), target_character_id, name, class, level, is_online (0 or 1), created_at (ISO 8601 text)."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "friends_changed"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "The friend list is another one now: the client asks for it again."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "friends"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "sub_type"
+json_name = "sub_type"
+type = "string"
+fixed = "friendlist_changed"
+meaning = "The kind of message within the event."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "friend_invitation"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "A player asks to be friends: the client opens a dialog."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-friends.md, What the client really sends): the keys ClanGenericEvent and dialog read"
+status = "verified"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "friend"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "name"
+json_name = "name"
+type = "string"
+meaning = "Name of the player who asks."
+
+[[socketio_event.params]]
+name = "invitation"
+json_name = "hash"
+type = "string"
+meaning = "Names the invitation; the client sends it back when it accepts."
+secret = true
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "party_seek_list"
+phase = 6
+impl = "implemented"
+event = "party-message"
+meaning = "A page of the party board."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "list"
+meaning = "What the message is about."
+
+[[socketio_event.params]]
+name = "page_count"
+json_name = "page_count"
+type = "i32"
+meaning = "Number of pages."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per entry: character_id, character_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min_level, max_level, level, awakelevel, class (EPlayerClass), nation, zone_id, zone (its name), current (members as n/8). The own entry is shown apart."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "party_seek_state"
+phase = 6
+impl = "implemented"
+event = "party-message"
+meaning = "Whether the player has an entry on the party board."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): the keys SekkingParty reads"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+fixed = "my_list"
+meaning = "What the message is about."
+
+[[socketio_event.params]]
+name = "seek_open"
+json_name = "seek_open"
+type = "i32"
+meaning = "0 no entry, 1 the player leads a party and looks for members, 2 it looks for a party."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "party_seek_reply"
+phase = 6
+impl = "implemented"
+event = "party-message"
+meaning = "The answer to an entry or its removal, with a text when there is one to show."
+source = "client Blueprints of 2026-12-04 (docs/phase-6/re-party.md, The party board: the clan socket): SeekingGenericEvent: `new` and `delete` change the state of the window, any other action shows the text only"
+status = "verified"
+
+[[socketio_event.params]]
+name = "action"
+json_name = "action"
+type = "string"
+meaning = "`new` or `delete` when it was done, `refused` when not (our own word: the client does nothing for it but show the text)."
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+meaning = "Title of the text: `success` or `error`."
+
+[[socketio_event.params]]
+name = "message"
+json_name = "message"
+type = "string"
+meaning = "The text the client shows; none when empty."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "buy_market_blacklist_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to buy-market-blacklist."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "buy-market-blacklist"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "item_ids"
+json_name = "item_ids"
+type = "json_list"
+meaning = "One object {item_id}, the number as text, per item a buy order may not name."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "global_server_reply"
+phase = 6
+impl = "implemented"
+event = "message"
+meaning = "Reply to teleport-event: the zones of the shared PvP server. The gate adds them to its own places."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "kind"
+json_name = "type"
+type = "string"
+fixed = "success"
+meaning = "Result marker of the message."
+
+[[socketio_event.params]]
+name = "event"
+json_name = "event"
+type = "string"
+fixed = "global-server"
+meaning = "The request or part of the clan state this message is about."
+
+[[socketio_event.params]]
+name = "self_marker"
+json_name = "self"
+type = "string"
+meaning = "Echo of the `self` key of the request."
+
+[[socketio_event.params]]
+name = "results"
+json_name = "results"
+type = "json_list"
+meaning = "One object per zone, all texts: ZoneName, ZonePort (sent back with the choice), ZonePort2 (the zone number with its channel: the client takes the picture and the texts of the gate whose level number it is without the last two digits), gold (the cost). Empty when there is none."
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "shout_item"
+phase = 6
+impl = "none"
+event = "shout-iteminfo"
+meaning = "Tells every player that somebody got a rare item."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "player_name"
+json_name = "player_name"
+type = "string"
+meaning = "Name of the player."
+
+[[socketio_event.params]]
+name = "target_name"
+json_name = "target_name"
+type = "string"
+meaning = "What the item came from."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "item_id"
+json_name = "item_num"
+type = "string"
+meaning = "The item."
+
+[[socketio_event.params]]
+name = "shout_type"
+json_name = "shout_type"
+type = "string"
+meaning = "Why it is told; 2, 4 and 5 were seen."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "base_zone_id"
+json_name = "base_zoneid"
+type = "string"
+meaning = "The main zone it happened in."
+
+[[socketio_event.params]]
+name = "zone_id"
+json_name = "zone_id"
+type = "string"
+meaning = "The zone it happened in, with the channel."
+
+[[socketio_event.params]]
+name = "zone_name"
+json_name = "zone_name"
+type = "string"
+meaning = "Display name of the zone."
+
+[[socketio_event.params]]
+name = "room_type"
+json_name = "room_type"
+type = "string"
+meaning = "The kind of room; 5 in every record."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "proc_index"
+json_name = "proc_idx"
+type = "string"
+meaning = "A number of the server that sent it."
+status = "guessed"
+
+[[socketio_event]]
+service = "clan"
+direction = "s2c"
+name = "shout_monster"
+phase = 6
+impl = "none"
+event = "shout-monsterinfo"
+meaning = "Tells every player that a special monster appeared or was killed."
+source = "recorded clan sockets of the official client (shapes only, read 2026-12-22: names, ids and texts are personal and are not kept)"
+status = "observed"
+
+[[socketio_event.params]]
+name = "player_name"
+json_name = "player_name"
+type = "string"
+meaning = "Name of the player who killed it."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "target_name"
+json_name = "target_name"
+type = "string"
+meaning = "Name of the monster."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "base_zone_id"
+json_name = "base_zoneid"
+type = "string"
+meaning = "The main zone it happened in."
+
+[[socketio_event.params]]
+name = "zone_id"
+json_name = "zone_id"
+type = "string"
+meaning = "The zone it happened in, with the channel."
+
+[[socketio_event.params]]
+name = "zone_name"
+json_name = "zone_name"
+type = "string"
+meaning = "Display name of the zone."
+
+[[socketio_event.params]]
+name = "health_turn"
+json_name = "ai_hpturn"
+type = "string"
+meaning = "Which health bar the monster is on."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "health_turn_maximum"
+json_name = "ai_hpturnmax"
+type = "string"
+meaning = "How many health bars it has."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "respawn_type"
+json_name = "respawn_type"
+type = "string"
+meaning = "The kind of appearance; 1 in the record."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "room_type"
+json_name = "room_type"
+type = "string"
+meaning = "The kind of room; 5 in the record."
+status = "guessed"
+
+[[socketio_event.params]]
+name = "proc_index"
+json_name = "proc_idx"
+type = "string"
+meaning = "A number of the server that sent it."
+status = "guessed"
 
 # ------------------------------------------------------------------------------------------------
 # Chat and auction events
@@ -546,7 +2690,7 @@ service = "chat_auction"
 direction = "c2s"
 name = "pazar_items"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "pazarItems"
 meaning = "The client authenticates its pazar (auction) socket. The server sends no reply."
 source = "docs/phase-0/socketio-spike.md (shape {character_id, session_key, hash}, all strings); prototype docs/auxiliary-sockets.md 6.3"
@@ -573,7 +2717,7 @@ name = "hash"
 json_name = "hash"
 type = "json"
 ignored = true
-ignored_reason = "a 32 character value whose meaning no source gives; the stub does not check it (the prototype ignores it too)"
+ignored_reason = "an MD5 the client makes of a fixed text, the character id and the session key (client bytecode); the session key itself decides, so it adds nothing"
 secret = true
 
 # One wire event with three shapes: {MessageType}, {MessageType, PazarType, ZoneId} and
@@ -583,9 +2727,9 @@ service = "chat_auction"
 direction = "c2s"
 name = "pazar_message"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "pazarMessage"
-meaning = "The client opens or closes a pazar list. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId."
+meaning = "The client asks for a list of the marketplace window or closes it. Three shapes were seen: MessageType alone; with PazarType and ZoneId; with PazarType, RightClickedPlayerId and ZoneId."
 source = "docs/phase-0/socketio-spike.md (three shapes, all numbers); prototype docs/auxiliary-sockets.md 6.3"
 status = "observed"
 
@@ -610,24 +2754,29 @@ name = "pazar_type"
 json_name = "PazarType"
 type = "i32"
 optional = true
-meaning = "Which stall list is wanted."
+meaning = "Which list is wanted (EPazarOpType)."
 
 [[socketio_event.params.values]]
-name = "own_stall"
+name = "merchants"
 value = 1
-meaning = "The stall of the sending character."
+meaning = "The merchants that stand in the world, hired or with their owner."
 
 [[socketio_event.params.values]]
-name = "player_stall"
+name = "sales"
 value = 2
-meaning = "The stall of the character in RightClickedPlayerId."
+meaning = "The sell orders of the marketplace."
+
+[[socketio_event.params.values]]
+name = "buy_orders"
+value = 3
+meaning = "The buy orders of the marketplace."
 
 [[socketio_event.params]]
 name = "right_clicked_player_id"
 json_name = "RightClickedPlayerId"
 type = "string_or_number"
 optional = true
-meaning = "Id of the character whose stall was clicked, for the player stall type."
+meaning = "Id of the character whose merchant was clicked: the window shows its entries only. 0 or below: everybody's."
 
 [[socketio_event.params]]
 name = "zone_id"
@@ -641,9 +2790,9 @@ service = "chat_auction"
 direction = "s2c"
 name = "pazar_message_reply"
 phase = 6
-impl = "stub"
+impl = "implemented"
 event = "pazarMessage"
-meaning = "Reply to pazarMessage with MessageType 1: the stalls of the list. The stub has no stalls, so data is empty."
+meaning = "The entries of a list, for pazarMessage with MessageType 1 and for a search. The window adds them to what it shows, which it empties when it asks."
 source = "prototype docs/auxiliary-sockets.md 6.3 (captured shape; the empty PazarType 1 reply matches); Node social-model.js:444-450"
 status = "observed"
 
@@ -651,7 +2800,7 @@ status = "observed"
 name = "stalls"
 json_name = "data"
 type = "json_list"
-meaning = "One entry per stall."
+meaning = "One entry per seller: PlayerID, ZoneID (the zone number with the channel), UnixTime and MerchantInfo, a JSON object as text (docs/phase-6/re-market.md)."
 
 [[socketio_event.params]]
 name = "op_type"
@@ -665,6 +2814,35 @@ name = "pazar_type"
 json_name = "PazarType"
 type = "i32"
 meaning = "The PazarType of the request, repeated."
+
+[[socketio_event]]
+service = "chat_auction"
+direction = "c2s"
+name = "pazar_search"
+phase = 6
+impl = "implemented"
+event = "hcr@es2"
+meaning = "A search in the marketplace window; it is answered like a list."
+source = "client bytecode: AuctionHouse.PazarCrypto, called by NodeServerSearch (docs/phase-6/re-market.md)"
+status = "verified"
+
+[[socketio_event.params]]
+name = "pazar_type"
+json_name = "PazarType"
+type = "i32"
+meaning = "The list that is searched, as in pazarMessage."
+
+[[socketio_event.params]]
+name = "item_name"
+json_name = "ItemName"
+type = "string"
+meaning = "The text; the window sends it from 3 letters on."
+
+[[socketio_event.params]]
+name = "is_search_full_name"
+json_name = "IsSearchFullName"
+type = "bool"
+meaning = "The text is the whole name, not a part of it."
 
 # ------------------------------------------------------------------------------------------------
 # Subevent (lucky draw) events. Names verified from the client binary, payloads guessed (K93).

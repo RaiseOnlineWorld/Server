@@ -1,0 +1,40 @@
+target = "content.clan_building_level"
+kind = "server_owned"
+status = "observed"
+basis = "official forum thread 31129 (docs/research/web/tables/01-clan-buildings.csv), written by migration content/0260"
+origin = "none"
+
+[[column]]
+target = "cost_version"
+ty = "smallint"
+note = "1 = Aarvad, 2 = Galantis"
+
+[[column]]
+target = "building_id"
+original = "BuildType"
+ty = "integer"
+note = "content.clan_building_type"
+
+[[column]]
+target = "level"
+original = "BuildLevel"
+ty = "integer"
+note = "the level that is built"
+
+[[column]]
+target = "gold"
+ty = "bigint"
+
+[[column]]
+target = "battle_points"
+ty = "bigint"
+
+[[column]]
+target = "blueprints"
+ty = "integer"
+note = "pieces of item 607010000 (Blueprint)"
+
+[[column]]
+target = "upgrade_seconds"
+ty = "integer"
+unit = "sec"
