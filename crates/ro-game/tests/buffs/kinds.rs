@@ -290,6 +290,100 @@ fn every_kind_writes_the_numbers_of_its_text() {
     }
 }
 
+/// One food or scroll of each profession kind with the column of its row (build 2026-12-04) and the percent
+/// of its text: skill, kind, its column, the percent.
+const PROFESSION_ROWS: [(i32, i32, Edit, i32); 20] = [
+    // Fish Soup, Carrot Soup.
+    (30_029_304, 182, |r| r.experience_percent = 115, 15),
+    (30_029_248, 183, |r| r.attack_speed_percent = 120, 20),
+    // Bacon Wrapped Asparagus, Omelette.
+    (30_029_287, 185, |r| r.experience_percent = 115, 15),
+    (30_029_252, 186, |r| r.attack_speed_percent = 120, 20),
+    // Filet Mignon, Tomato Soup.
+    (30_029_280, 188, |r| r.experience_percent = 115, 15),
+    (30_029_249, 189, |r| r.attack_speed_percent = 120, 20),
+    // Cream of Asparagus Soup, Delicious Salmon Steak.
+    (30_029_281, 191, |r| r.experience_percent = 115, 15),
+    (30_030_849, 192, |r| r.attack_speed_percent = 140, 40),
+    // Puffer, Blue Marlin, Swordfish.
+    (30_029_255, 194, |r| r.experience_percent = 150, 50),
+    (30_029_254, 195, |r| r.attack_speed_percent = 150, 50),
+    (30_029_253, 196, |r| r.hit_rate = 150, 50),
+    // Delicious Corn Soup, Baked Bonito.
+    (30_030_848, 197, |r| r.experience_percent = 125, 25),
+    (30_029_309, 198, |r| r.attack_speed_percent = 120, 20),
+    // Roast Chicken, Asparagus with Poached Egg.
+    (30_029_299, 200, |r| r.experience_percent = 115, 15),
+    (30_029_311, 201, |r| r.attack_speed_percent = 120, 20),
+    // Cream of Mushroom Soup, Grilled Perch.
+    (30_029_306, 203, |r| r.experience_percent = 115, 15),
+    (30_029_310, 204, |r| r.attack_speed_percent = 120, 20),
+    // Zucchini with Sauce.
+    (30_029_285, 206, |r| r.attack_speed_percent = 130, 30),
+    // Stuffed Eggplant, Crafting Speed Potion.
+    (30_029_200, 209, |r| r.experience_percent = 115, 15),
+    (30_029_274, 225, |r| r.attack_speed_percent = 110, 10),
+];
+
+/// Every profession kind writes the percent of its text and nothing else, is the player's own buff, does
+/// something (its item is used, K222) and reaches no input of the stat calculation.
+#[test]
+fn every_profession_kind_writes_the_percent_of_its_text() {
+    for (magic, kind, edit, percent) in PROFESSION_ROWS {
+        let r = row(magic, kind, 600, edit);
+        let got = applied(&r);
+        let expected = AppliedAmounts {
+            profession_percent: percent,
+            ..AppliedAmounts::default()
+        };
+        assert_eq!(got, expected, "{magic}");
+        assert!(!is_debuff(&r), "{magic}");
+        assert!(has_effect(BuffType(kind)), "{magic}");
+        let neutral = CombatInputs::new(RecalcTerms::neutral(true, 85));
+        let mut inputs = neutral;
+        write(&got, &mut inputs);
+        assert_eq!(inputs, neutral, "{magic}: no input of the calculation");
+        // Vacuum guard: the neutral row writes nothing.
+        assert!(
+            applied(&row(magic, kind, 600, |_| {})).is_empty(),
+            "{magic}"
+        );
+    }
+}
+
+/// K269 (1): the three `Gathering Speed Scroll`s take the percent of their texts (their column names the bonus
+/// itself); a food of the same kind keeps its column less 100 (`Zucchini with Sauce` 130, "by 30%").
+#[test]
+fn the_gathering_speed_scrolls_follow_their_texts() {
+    for (magic, column, percent) in [
+        (30_029_206, 100, 100),
+        (30_029_207, 200, 200),
+        (30_029_208, 400, 400),
+        (30_029_285, 130, 30),
+    ] {
+        let r = row(magic, 206, 7200, |r| r.attack_speed_percent = column);
+        assert_eq!(applied(&r).profession_percent, percent, "{magic}");
+        assert!(!ro_game::buff::profession::adds_nothing(&r), "{magic}");
+    }
+}
+
+/// A speed kind reads `AttackSpeed` only: the experience column of the same row does nothing, and the other
+/// way round (`Omelette` holds `ExpPct` 100 beside its speed, `Sauteed Mussels` 0).
+#[test]
+fn a_profession_kind_reads_only_its_own_column() {
+    let speed = row(30_029_198, 195, 1200, |r| {
+        r.attack_speed_percent = 150;
+        r.experience_percent = 0;
+        r.hit_rate = 180;
+    });
+    assert_eq!(applied(&speed).profession_percent, 50);
+    let experience = row(30_029_197, 194, 1200, |r| {
+        r.experience_percent = 150;
+        r.attack_speed_percent = 300;
+    });
+    assert_eq!(applied(&experience).profession_percent, 50);
+}
+
 /// The staff scroll works now (its item is used up, K222), and its defence reaches the player's fields.
 #[test]
 fn the_staff_defence_scroll_has_an_effect_and_reaches_the_fields() {

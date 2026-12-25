@@ -90,6 +90,42 @@ impl Instance {
         ItemTxnFailure::SerialTaken(ItemSerial(held.serial.0))
     }
 
+    /// The database committed `txn` of `player` (of `character`), and another player of the instance holds
+    /// an item it brings: the database is right, so that holder's memory is wrong. Each such holder is
+    /// reported and disconnected, and its next entry loads what is stored; `player` goes on as the owner
+    /// (Phase 4 closing audit A-7, P9-320: the owner was disconnected before and could not enter again
+    /// while the stale holder stayed). The holder's final save writes no duration of memory, as for any
+    /// player whose memory is known wrong.
+    ///
+    /// Returns `false` when the registry names a holder it cannot send away (no such player, or its
+    /// leave does not release the item): the registry is out of step, and the caller disconnects `player`
+    /// instead.
+    pub(super) fn send_stale_holders_away(
+        &mut self,
+        player: PlayerId,
+        character: CharacterId,
+        txn: &ItemTxn,
+    ) -> bool {
+        while let Some(held) = self.serials.taken_by_another(player, txn) {
+            self.report_second_holder(character, held);
+            let Some(placed) = self.players.get_mut(held.holder) else {
+                return false;
+            };
+            tracing::error!(
+                character_id = placed.player.character.0,
+                item_serial = held.serial.0,
+                "the database holds this item for another player: this holder's memory is wrong; it is \
+                 disconnected and loads the stored state next"
+            );
+            placed.player.forget_changed_durations();
+            self.remove_player(held.holder, super::LeaveReason::Kicked);
+            if self.serials.holder(held.serial) == Some(held.holder) {
+                return false;
+            }
+        }
+        true
+    }
+
     /// `txn` was carried out on the inventory of `player`.
     pub(super) fn note_holders(&mut self, player: PlayerId, txn: &ItemTxn) {
         if let Some(placed) = self.players.get(player) {

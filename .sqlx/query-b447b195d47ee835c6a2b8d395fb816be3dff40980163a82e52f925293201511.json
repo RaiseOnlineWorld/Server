@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id FROM content.skill_quest",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "magic_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b447b195d47ee835c6a2b8d395fb816be3dff40980163a82e52f925293201511"
+}

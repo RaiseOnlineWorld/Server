@@ -15,8 +15,10 @@
 //! (registered guess: whether the owning client sends it is R3-06's open P7).
 //!
 //! **Decoding (G-P3-32, R-PROTO-7):** a phase other than 1 and 3, the cast modes 3 (`BosYolla`) and 4
-//! (`PartyId`, never captured), and a location that is not finite (mode 2's point, or mode 1's
-//! Location vector, E2E-A m-2) are malformed: a violation, no reply. **Targets** (pre-flight M2):
+//! (`PartyId`; the client never sends either: it folds them into mode 2 with the zero point and
+//! mode 1 with the party member as the target, P9-145, `docs/phase-9/re-p9-145-0x19-modes-3-4.md`),
+//! and a location that is not finite (mode 2's point, or mode 1's Location vector, E2E-A m-2) are
+//! malformed: a violation, no reply. **Targets** (pre-flight M2):
 //! mode 1 names an actor (the caster's own id means self); its Location vector, when not the zero
 //! point, is where a place-chosen area skill falls ([`aimed_ground`]); mode 2 a point (the zero
 //! point of every decoded self cast means self; an area skill always becomes a ground cast). Every refused request is answered with s2c 0x20 (`magst` H-8: a guess); a request
@@ -39,6 +41,7 @@ use super::cast::{
 use super::landing::{LandingInputs, land};
 use super::report::RefusalReport;
 use super::settings::MagicSettings;
+use super::state::OpenCast;
 use crate::combat::CombatSettings;
 use crate::combat::attack::{fields_of, resolve_target};
 use crate::combat::stats::player_fields;
@@ -193,6 +196,11 @@ pub fn on_cast(
         );
         return out;
     }
+    let target = if stage == CastStage::Land {
+        aimed_at_open(target, player.unit.combat.open_cast.as_ref(), def)
+    } else {
+        target
+    };
     let mut fields = player_fields(player, &content.items);
     fields.rune_critical_ready_at = player.unit.combat.rune_critical_ready_at;
     let caster = Caster {
@@ -317,6 +325,8 @@ fn judge(
                 magic,
                 opened_at: now,
                 expires_at,
+                // A place-chosen area skill keeps the point it aimed at for its landing.
+                aimed: plan.point.filter(|_| is_place_chosen(def.base.target)),
             });
             let single = match plan.target {
                 Resolved::Single(unit) if unit != caster.who => Some(unit),
@@ -346,8 +356,8 @@ fn judge(
     (out, early)
 }
 
-/// The target of a request, normalised; `None` for a malformed request (an uncaptured cast mode, a
-/// location that is not finite).
+/// The target of a request, normalised; `None` for a malformed request (cast mode 3 or 4, which the
+/// client never sends (P9-145), or a location that is not finite).
 fn target_of(view: &InstanceView<'_>, who: UnitRef, cast: &SkillCast) -> Option<CastTarget> {
     match cast.cast_mode {
         MagicSendType::Target => {
@@ -404,6 +414,23 @@ fn is_place_chosen(moral: SkillMoral) -> bool {
                 | SkillMoral::MoralAreaFriendTargetBased
                 | SkillMoral::MoralAreaEnemyTargetBased
         )
+}
+
+/// The landing target of a place-chosen area skill whose landing request names no point (play test
+/// 2026-12-25: `Stunning Bolt` aimed at a marked point fell where the caster stood). The phase-1 request
+/// carries the aimed point; the client's phase-3 request, sent when its own cast bar ends, may carry the
+/// target block without its Location vector or mode 2's zero point. Then the area falls at the point of
+/// the open cast of the same skill; a landing that names a point keeps it (the gates bound either).
+fn aimed_at_open(target: CastTarget, open: Option<&OpenCast>, def: &MagicDef) -> CastTarget {
+    if matches!(target, CastTarget::Ground(_)) || !is_place_chosen(def.base.target) {
+        return target;
+    }
+    match open {
+        Some(open) if open.magic == def.base.magic_id => {
+            open.aimed.map_or(target, CastTarget::Ground)
+        }
+        _ => target,
+    }
 }
 
 /// The ground cast of a place-chosen area skill (`moral`) that the client sends in mode 1: the
@@ -479,6 +506,12 @@ pub fn on_remove_skill_lock(
     }
 }
 
+/// Whether a queued cast of `def` can land: an arrow skill lands on its release only, which a monster
+/// and an item's use never send ([`on_pending`]; the skill matrix reads it, K224).
+pub fn lands_queued(def: &MagicDef) -> bool {
+    def.base.first_effect_type != TYPE_ARROW
+}
+
 /// A queued cast (an item's use, a monster's cast): judged and landed as the only request of an
 /// instant skill, whatever its cast time (the item's use and the monster's cadence carry no phase).
 pub fn on_pending(view: &InstanceView<'_>, pending: &PendingCast, now: Instant) -> Vec<Effect> {
@@ -492,7 +525,7 @@ pub fn on_pending(view: &InstanceView<'_>, pending: &PendingCast, now: Instant) 
     };
     // An arrow skill lands only on its release, c2s 0x21 (Task 25b): a queued cast of one (a
     // monster's, an item's magic) has none and is refused before any landing (registered).
-    if def.base.first_effect_type == TYPE_ARROW {
+    if !lands_queued(def) {
         tracing::debug!(
             magic_id = pending.magic.0,
             "queued cast of an arrow skill: it lands on its release only"

@@ -22,11 +22,19 @@
 //! [`progression`] is experience, levels and the point formulas (Phase 3 Task 27).
 //!
 //! [`pace`] is how fast one client may ask (Phase 4 Task 20).
+//! [`quest`] is the quest rules, the quest log of a player, the skill quests and the border to the quest
+//! scripts (Phase 5).
 //!
 //! [`premium`] is the premiums of an account and what the active one changes (Phase 4 Task 14).
 //!
 //! [`animal`] is the mounts and pets: their registration, the summon and the mounted speed (Phase 4
 //! Task 13); [`pet`] the actor of a summoned pet and where it walks.
+//!
+//! [`party`] is the parties: World owns them, every instance holds a copy of its players' (Phase 5
+//! Task 7).
+//!
+//! [`audit`] names what this server does with a skill, from the engine's own functions (Phase 4 Task
+//! 38a, K224): the source of the skill matrix. No tick calls it.
 //!
 //! [`zone`] holds the zone endpoints: the sockets of one ZonePort pair, which resolve each client's
 //! credential with World and hand the connection to its instance (spec 8 "Network routing").
@@ -34,6 +42,7 @@
 pub mod ai;
 pub mod animal;
 pub mod appearance;
+pub mod audit;
 pub mod awake;
 pub mod buff;
 pub mod cash_shop;
@@ -44,6 +53,8 @@ pub mod deadline;
 pub mod death;
 pub mod effect;
 pub mod equipment;
+pub mod game_day;
+pub mod gathering;
 pub mod gm;
 pub mod helper;
 pub mod instance;
@@ -57,12 +68,14 @@ pub mod npc;
 pub mod npc_interaction;
 pub mod options;
 pub mod pace;
+pub mod party;
 pub mod persist;
 pub mod pet;
 pub mod player;
 pub mod posture;
 pub mod premium;
 pub mod progression;
+pub mod quest;
 pub mod random_stream;
 pub mod regen;
 pub mod server_zone;

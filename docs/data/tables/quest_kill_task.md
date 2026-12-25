@@ -79,7 +79,7 @@ none: the table is fully defined by Rise.
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Clock and limits of the hour window (2 Ramadan quests, both disabled) | those quests | observation during the event |
+| 1 | Clock and limits of the hour window (2 Ramadan quests, both disabled) | those quests; the server reads whole hours of the zone UTC+3, the last one included (`guessed`, Phase 5 Task 10) | observation during the event |
 | 2 | Who gets the kill (last hit, damage share, party)? The SDK has `EQuestTaskUpValueTypes` (DefaultTaskUp, EveryDamagedUser) per NPC in the server table | kill counting | observation |
 
 ## 6. Verification

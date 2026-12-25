@@ -198,7 +198,8 @@ fn is_engine_struct(ty: &RepTy) -> bool {
         | RepTy::RootMotionSourceGroup
         | RepTy::ServerMovePackedBits
         | RepTy::MoveResponsePackedBits
-        | RepTy::LevelVisibilityTransactionId => true,
+        | RepTy::LevelVisibilityTransactionId
+        | RepTy::LevelVisibilityInfo => true,
         RepTy::Int(_)
         | RepTy::Enum(_)
         | RepTy::Array(_)
@@ -229,7 +230,7 @@ fn zero_check(ty: &RepTy) -> Option<TokenStream> {
         RepTy::FString => quote!(x.is_empty()),
         RepTy::FName => quote!(*x == crate::ue::Name::Hardcoded(0)),
         RepTy::Object => quote!(x.net_guid == 0),
-        RepTy::Array(_) | RepTy::FTextEmpty => quote!(x.is_empty()),
+        RepTy::Array(_) | RepTy::FTextEmpty | RepTy::FTextSource => quote!(x.is_empty()),
         _ => return None,
     })
 }

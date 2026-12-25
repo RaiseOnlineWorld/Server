@@ -233,6 +233,10 @@ pub struct ItemTxn {
     animal: Option<crate::animal::AnimalEntry>,
     /// The time it adds to the player helper (Phase 4 Task 33, [`crate::helper::item`]).
     helper: Option<ro_db::HelperCharge>,
+    /// What it changes of the unlocked quest skills (Phase 5 Task 16, [`crate::quest::unlocks`]).
+    skill_unlock: Option<ro_db::SkillUnlockChange>,
+    /// The quest it accepts or finishes (Phase 5 Tasks 9b and 11, [`crate::quest`]).
+    quest: Option<ro_db::QuestWrite>,
     /// Slots and weight it holds beside those of its ops ([`Self::holding`]).
     held_slots: BTreeSet<SlotRef>,
     held_weight: u32,
@@ -263,6 +267,8 @@ impl ItemTxn {
             service: None,
             animal: None,
             helper: None,
+            skill_unlock: None,
+            quest: None,
             held_slots: BTreeSet::new(),
             held_weight: 0,
             reason,
@@ -368,6 +374,38 @@ impl ItemTxn {
         }
     }
 
+    /// The transaction, which also changes the unlocked quest skills (Phase 5 Task 16): their rows are
+    /// written with the transaction and memory follows after the commit.
+    pub(crate) fn with_skill_unlock(self, change: ro_db::SkillUnlockChange) -> Self {
+        Self {
+            skill_unlock: Some(change),
+            ..self
+        }
+    }
+
+    /// The transaction, which also accepts or finishes a quest (Phase 5 Tasks 9b and 11): the quest row is
+    /// written with the transaction and the quest log follows after the commit.
+    pub(crate) fn with_quest(self, write: ro_db::QuestWrite) -> Self {
+        Self {
+            quest: Some(write),
+            ..self
+        }
+    }
+
+    /// An Exchange of `character` that writes `write` and moves nothing: the turn-in of a quest that asks
+    /// for no item and gives none.
+    pub(crate) fn of_quest(character: CharacterId, write: ro_db::QuestWrite) -> Self {
+        Self::new(
+            (TxnId::DRAFT, character),
+            TxnClass::Exchange,
+            Vec::new(),
+            0,
+            None,
+            Counterpart::None,
+        )
+        .with_quest(write)
+    }
+
     /// The transaction, which while it waits also locks `slots` and reserves the weight `weight`: those of
     /// the outcome that was not rolled, so that nothing tells which one it is before the commit.
     pub(super) fn holding(self, slots: BTreeSet<SlotRef>, weight: u32) -> Self {
@@ -416,6 +454,16 @@ impl ItemTxn {
     /// The time the transaction adds to the player helper.
     pub fn helper(&self) -> Option<ro_db::HelperCharge> {
         self.helper
+    }
+
+    /// What the transaction changes of the unlocked quest skills.
+    pub fn skill_unlock(&self) -> Option<&ro_db::SkillUnlockChange> {
+        self.skill_unlock.as_ref()
+    }
+
+    /// The quest the transaction accepts or finishes.
+    pub fn quest(&self) -> Option<&ro_db::QuestWrite> {
+        self.quest.as_ref()
     }
 
     /// The hash of the item protection password the transaction creates for the account.

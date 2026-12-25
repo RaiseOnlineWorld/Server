@@ -35,6 +35,9 @@ pub struct OpenCast {
     /// When the tick closes the cast if no landing came: the nominal cast time plus
     /// `CastOpenTimeoutExtraMs`.
     pub expires_at: Instant,
+    /// The ground point the phase-1 request aimed at, for a place-chosen area skill: the landing falls
+    /// there when its own request names no point (play test 2026-12-25, `Stunning Bolt`).
+    pub aimed: Option<glam::Vec3>,
 }
 
 impl OpenCast {
@@ -54,6 +57,7 @@ impl OpenCast {
             // A lock of the same apply pass may have come before the open.
             locked: unit.is_frozen(opened_at),
             expires_at,
+            aimed: None,
         }
     }
 }

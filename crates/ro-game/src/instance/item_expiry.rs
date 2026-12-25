@@ -6,9 +6,12 @@ use std::time::{Duration, Instant};
 
 use jiff::Timestamp;
 
+use ro_util::ItemSerial;
+
 use super::{Instance, InstancePlayer};
 use crate::effect::Effect;
 use crate::item::expiry::expired_items;
+use crate::item::{ItemOp, ItemTxn, ItemTxnFailure, TxnNotice};
 
 /// The sweep runs at most this often: an expiry is a whole second on the wire (Unix seconds), and a
 /// removal the database refused is not asked for again every tick.
@@ -65,8 +68,16 @@ impl Instance {
             }
             if let Some(limits) = self.txn_limits(id) {
                 let items = &self.session.content.items;
-                let apart = placed.expire_apart;
-                out.extend(expired_items(&placed.player, id, items, &limits, at, apart));
+                let (apart, refused) = (placed.expire_apart, &placed.expire_refused);
+                out.extend(expired_items(
+                    &placed.player,
+                    id,
+                    items,
+                    &limits,
+                    at,
+                    apart,
+                    refused,
+                ));
             }
         }
     }
@@ -76,6 +87,42 @@ impl Instance {
         if self.expiry_sweep_is_due(now) {
             self.expiry_sweep_at = Some(now);
         }
+    }
+}
+
+impl Instance {
+    /// Apply phase: the database refused the removal `txn` of expired items (`notice`) with `failure`. A
+    /// conflict over a removal of one item names the item the database holds otherwise than memory: it is
+    /// not asked for again until the next entry (P9-325; K171: no write a second for the whole session).
+    /// A removal of several items names none, and another failure may pass: those are asked for again,
+    /// one by one ([`InstancePlayer::expire_apart`]).
+    pub(super) fn note_refused_expiry(
+        &mut self,
+        player: crate::unit::PlayerId,
+        txn: &ItemTxn,
+        notice: &TxnNotice,
+        failure: ItemTxnFailure,
+    ) {
+        if !matches!(notice, TxnNotice::Expired { .. }) || failure != ItemTxnFailure::Conflict {
+            return;
+        }
+        let removed: Vec<ItemSerial> = txn
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ItemOp::Delete { serial, .. } => Some(*serial),
+                _ => None,
+            })
+            .collect();
+        let ([serial], Some(placed)) = (removed.as_slice(), self.players.get_mut(player)) else {
+            return;
+        };
+        tracing::warn!(
+            character_id = placed.player.character.0,
+            item_serial = serial.0,
+            "the database refuses the removal of this expired item; it stays until the next entry"
+        );
+        placed.expire_refused.insert(*serial);
     }
 }
 

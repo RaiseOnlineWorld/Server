@@ -44,6 +44,7 @@ fn mount_of(t: &Types) -> i32 {
 /// The mount skill rides the registered mount: the 0x03 entries' mount, the mount's speed as the run
 /// base and the mode `Mound`; the movement check's speed is the mount's. A second cast gets off.
 // covers: tcp:0x33:player_change_mount
+// covers-skill: mount
 #[test]
 fn the_mount_skill_rides_and_a_second_cast_gets_off() {
     let mut t = rider();
@@ -99,6 +100,7 @@ fn a_skill_without_its_entry_is_refused() {
 }
 
 /// The pet comes out and goes with its skill.
+// covers-skill: pet
 #[test]
 fn the_pet_comes_out_and_goes() {
     let mut t = rider();

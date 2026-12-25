@@ -225,6 +225,10 @@ const FRAMING_HELPER_START: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT);
 const FRAMING_CHAT_ITEM_LINK: Framing =
     Framing::from_fact(constants::TCP_FRAME_TYPE_CHAT_ITEM_LINK);
+const FRAMING_RUNE_FAILURE: Framing =
+    Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE);
+const FRAMING_RUNE_SUCCESS: Framing =
+    Framing::from_fact(constants::TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS);
 
 /// The catalog frame kind (K94 P3) of a message the player writes; `None` for any other message.
 pub fn framing(msg: &TcpMessage) -> Option<Framing> {
@@ -256,6 +260,8 @@ pub fn framing(msg: &TcpMessage) -> Option<Framing> {
         TcpMessage::PlayerChangeMount(_) => Some(FRAMING_CHANGE_MOUNT),
         TcpMessage::PlayerHelperStartResult(_) => Some(FRAMING_HELPER_START),
         TcpMessage::ChatItemLink(_) => Some(FRAMING_CHAT_ITEM_LINK),
+        TcpMessage::RuneSocketResultFailure(_) => Some(FRAMING_RUNE_FAILURE),
+        TcpMessage::RuneSocketResultSuccess(_) => Some(FRAMING_RUNE_SUCCESS),
         _ => None,
     }
 }

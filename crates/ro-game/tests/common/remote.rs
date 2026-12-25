@@ -163,6 +163,7 @@ fn level_builder() -> ContentBuilder {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Verified,
         })
         .level_actor(

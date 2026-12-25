@@ -27,6 +27,7 @@ pub mod level_spawner;
 pub mod mapping;
 mod paths;
 mod prepare;
+pub mod quest_decisions;
 pub mod registry;
 mod report;
 pub mod seed;

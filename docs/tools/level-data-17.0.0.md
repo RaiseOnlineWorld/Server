@@ -138,7 +138,8 @@ The dumps hold the login data and the key of that session: they stay on this mac
 
 By name the official server opens three actors of a World Partition level: `ChatAreaMaradon`, `WorldSettings` and, new, `WorldDataLayers`. The last one is not in our class list yet.
 
-1. `content.zone_map`: `migrations/build-2026-12-17/content/0171_zone_levels.sql` moves the default of 1000 and 2000 to the new levels, and that of 3000 (Haddar) and 4000 (Hagard) too. Content 0110 of Phase 5 opens both zones with the older levels and holds their rules; it must run **before** 0171. It moves to `migrations/content` together with the switch of the build, not before: until then every database is filled from the older snapshot.
+1. `content.zone_map`: `migrations/content/0171_zone_levels.sql` moves the default of 1000 and 2000 to the new levels, and that of 3000 (Haddar) and 4000 (Hagard) too. Content 0110 of Phase 5 opens both zones with the older levels and holds their rules; it runs **before** 0171 (the numbers give the order). It moved to `migrations/content` with the switch of the build (Phase 5 Task 1c, branch `phase-5/switch-17`; [switch-build.md](switch-build.md)).
 2. Import: `Region_C` is gone from Lunaskar and Protean, and actor names changed (`Atah` → `Atah_0`): whatever finds an NPC or slot by name must be checked, NPC ids stay.
 3. `AreaTypeIdentity` of the fishing areas has no column; the new `FISH_*` tables need a design and the approval of the user once a dump shows them.
-4. Tests with the old level paths: `ro-content` (`gate.rs`, `phase2_zones.rs`, `phase3_npc_magic_real.rs`), `ro-game` (`tests/common/mod.rs`, `zone_setup_db.rs`).
+4. Tests with the old level paths: `ro-content` (`gate.rs`, `phase2_zones.rs`, `phase3_npc_magic_real.rs`, `phase5_zones.rs`), `ro-game` (`tests/common/mod.rs`, `zone_setup_db.rs`), `ro-server` (`zones_boot.rs`): changed with the move of 0171 (Phase 5 Task 1c).
+5. Gathering nodes open as spawned actors under 17.0.0 (fact `udp.gathering_node.placed_is_spawned`, archetype `Default__<X>_C` of the node's class in `/Game/MMO/MMOObje/MineObjects`), built in Phase 5 Task 1c (`docs/phase-5/re-gathering.md` section 1a).

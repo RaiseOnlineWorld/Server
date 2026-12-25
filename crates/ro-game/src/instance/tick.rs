@@ -33,6 +33,7 @@ use ro_util::CharacterId;
 use std::time::{Duration, Instant};
 
 mod apply;
+pub(super) use apply::LeavesInTick;
 mod compute;
 mod movement;
 mod persist;

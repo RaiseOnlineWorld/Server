@@ -87,21 +87,30 @@ impl Instance {
         if amount.0 <= 0 {
             return;
         }
-        let content = Arc::clone(&self.session.content);
-        let cap = content.mechanics.count(CountKey::LevelCap);
-        let Some(placed) = self.players.get_mut(id) else {
+        let Some(placed) = self.players.get(id) else {
             return;
         };
-        let character = placed.player.character;
         if placed.xp_gain_disabled {
             tracing::debug!(
-                character_id = character.0,
+                character_id = placed.player.character.0,
                 amount = amount.0,
                 ?reason,
                 "experience gain turned off by the client"
             );
             return;
         }
+        self.credit_exp(id, amount, reason);
+    }
+
+    /// [`Self::gain_exp`] whatever the client turned off: for experience that is the player's already, such
+    /// as the owed one of a finished quest (Phase 5 Task 11).
+    pub(super) fn credit_exp(&mut self, id: PlayerId, amount: Exp, reason: EExpChangeProcessTye) {
+        let content = Arc::clone(&self.session.content);
+        let cap = content.mechanics.count(CountKey::LevelCap);
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
+        let character = placed.player.character;
         let before = placed.player.level;
         let outcome = level::apply(&placed.player, amount, &content.levels, cap);
         // Nothing to apply only when nothing was credited and no level changed (re-review n-2: a

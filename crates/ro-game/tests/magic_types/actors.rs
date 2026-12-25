@@ -145,6 +145,7 @@ fn placed_actors_take_no_id_of_the_spawned_range() {
     );
 }
 
+// covers-skill: emote
 #[test]
 fn mount_and_pet_skills_without_their_entry_and_the_summon_are_refused() {
     // Phase 4 Task 13: a mount or pet skill lands only for a caster that registered its item

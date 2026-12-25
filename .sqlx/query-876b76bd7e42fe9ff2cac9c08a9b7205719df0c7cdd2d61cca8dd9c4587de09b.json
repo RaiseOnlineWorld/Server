@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.quest_offer_switch (quest_id, quest_type, npc_id, zone_base_id, is_offered) VALUES ($1, $2, $3, $4, false) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "876b76bd7e42fe9ff2cac9c08a9b7205719df0c7cdd2d61cca8dd9c4587de09b"
+}

@@ -1,0 +1,550 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [30028180]
+finding = "correct-on-branch"
+what = "+10 for 3600 s on every rewarded kill of a player; levels 60 to 100 checked; phase-4-item takes the item for nothing"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, instance/death.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028684]
+finding = "wrong"
+what = "outdated value: +15 % in our build, +30 % on the official server since 17.0.0; the effect itself exists only on p4-effects (phase-4-item takes the item for nothing)"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs; content of build 2026-12-04"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028685]
+finding = "wrong"
+what = "outdated value: +20 % in our build, +40 % on the official server since 17.0.0; the effect itself exists only on p4-effects (phase-4-item takes the item for nothing)"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs; content of build 2026-12-04"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028686]
+finding = "wrong"
+what = "outdated value: +30 % in our build, +50 % on the official server since 17.0.0; the effect itself exists only on p4-effects (phase-4-item takes the item for nothing)"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs; content of build 2026-12-04"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028687]
+finding = "correct-on-branch"
+what = "+60 % experience from monsters for 3600 s, added to premium and gear, within the item levels"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, progression/exp.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028688]
+finding = "correct-on-branch"
+what = "+100 % experience from monsters for 3600 s, added to premium and gear, within the item levels"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, progression/exp.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028689]
+finding = "correct-on-branch"
+what = "+50 % experience from monsters for 3600 s, added to premium and gear, within the item levels"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, progression/exp.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028691]
+finding = "correct-on-branch"
+what = "+20 % experience from monsters for 3600 s, added to premium and gear, within the item levels; cast seen officially, kind 11, 3600 s"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, progression/exp.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029192]
+finding = "missing"
+what = "BuffType 194 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029193]
+finding = "missing"
+what = "BuffType 195 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029197]
+finding = "missing"
+what = "BuffType 194 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; skill text says fishing SPEED, data and item text fishing XP +50 %"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029198]
+finding = "missing"
+what = "BuffType 195 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029200, 30029286]
+finding = "missing"
+what = "BuffType 209 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029206]
+finding = "missing"
+what = "BuffType 206 changes nothing for 7200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +100 %, data attack_speed_percent 100 = the neutral value (+0 %) read as every other row"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029207]
+finding = "missing"
+what = "BuffType 206 changes nothing for 7200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +200 %, data 200 = +100 % read as every other row"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029208]
+finding = "missing"
+what = "BuffType 206 changes nothing for 7200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +400 %, data 400 = +300 % read as every other row"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029209]
+finding = "missing"
+what = "BuffType 209 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029210]
+finding = "missing"
+what = "BuffType 196 changes nothing for 28800 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +100 %, data hit_rate 150 = +50 % (Swordfish, \"+50 %\", has the same 150)"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029248]
+finding = "missing"
+what = "BuffType 183 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029249]
+finding = "missing"
+what = "BuffType 189 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029252]
+finding = "missing"
+what = "BuffType 186 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029253]
+finding = "missing"
+what = "BuffType 196 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029254]
+finding = "missing"
+what = "BuffType 195 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029255]
+finding = "missing"
+what = "BuffType 194 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029264, 30029290, 30029297]
+finding = "missing"
+what = "BuffType 16 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:77"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029271]
+finding = "correct-on-branch"
+what = "+1 for 1200 s on every rewarded kill of a player; phase-4-item takes the item for nothing"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, instance/death.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029272]
+finding = "correct-on-branch"
+what = "+2 for 1200 s on every rewarded kill of a player; phase-4-item takes the item for nothing"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, instance/death.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029273, 30029274]
+finding = "missing"
+what = "BuffType 225 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029280]
+finding = "missing"
+what = "BuffType 188 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029281]
+finding = "missing"
+what = "BuffType 191 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029284]
+finding = "missing"
+what = "BuffType 213 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text Lv1-85, item row up to level 100 (no difference below the cap of 85)"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029285, 30029301]
+finding = "missing"
+what = "BuffType 206 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029287]
+finding = "missing"
+what = "BuffType 185 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029294]
+finding = "correct-on-branch"
+what = "+3 for 1200 s on every rewarded kill of a player; phase-4-item takes the item for nothing"
+where = "branch phase-4/p4-effects (Task 37): buff/gains.rs, instance/death.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029299]
+finding = "missing"
+what = "BuffType 200 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029302]
+finding = "missing"
+what = "BuffType 213 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; skill text Lv1-75, item text and item row Lv 80"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029304]
+finding = "missing"
+what = "BuffType 182 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029305]
+finding = "missing"
+what = "BuffType 197 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029306]
+finding = "missing"
+what = "BuffType 203 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029307]
+finding = "missing"
+what = "BuffType 206 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029308]
+finding = "missing"
+what = "BuffType 192 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029309]
+finding = "missing"
+what = "BuffType 198 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029310]
+finding = "missing"
+what = "BuffType 204 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029311]
+finding = "missing"
+what = "BuffType 201 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030848]
+finding = "missing"
+what = "BuffType 197 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030849]
+finding = "missing"
+what = "BuffType 192 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030850]
+finding = "missing"
+what = "BuffType 198 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030851]
+finding = "missing"
+what = "BuffType 204 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030852]
+finding = "missing"
+what = "BuffType 183 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030853]
+finding = "missing"
+what = "BuffType 189 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030854]
+finding = "missing"
+what = "BuffType 186 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030902]
+finding = "missing"
+what = "BuffType 213 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text Lv1-85, item row up to level 100 (no difference below the cap of 85)"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030903]
+finding = "missing"
+what = "BuffType 213 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; skill text Lv1-75, item text and item row Lv 80"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030904]
+finding = "missing"
+what = "BuffType 206 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030905]
+finding = "missing"
+what = "BuffType 188 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030906]
+finding = "missing"
+what = "BuffType 191 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030907]
+finding = "missing"
+what = "BuffType 182 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030908]
+finding = "missing"
+what = "BuffType 200 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030909]
+finding = "missing"
+what = "BuffType 185 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030910]
+finding = "missing"
+what = "BuffType 203 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30030911]
+finding = "missing"
+what = "BuffType 201 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"

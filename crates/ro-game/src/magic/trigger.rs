@@ -192,6 +192,13 @@ pub fn execute(view: &InstanceView<'_>, execution: &Execution, now: Instant) -> 
     effects
 }
 
+/// Whether firing `trigger` does something ([`Fired::of`]): it clears the target's charges or casts a skill
+/// at it. The skill matrix reads it ([`crate::audit`], K224).
+pub fn executes(trigger: &MagicTrigger) -> bool {
+    let fired = Fired::of(trigger);
+    fired.clears_target || fired.executes.is_some()
+}
+
 /// The charges of one trigger of a unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChargeState {

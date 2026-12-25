@@ -16,8 +16,8 @@ use crate::instance::InboundRpc;
 use crate::violation::{Severity, ViolationKind};
 
 /// The calls the limit never skips ([`crate::pace`]): the ends of a trade and of its question, the switch of
-/// the player helper (it stops the helper too, and has a pace of its own, [`crate::helper::pace`]), and the
-/// question for an NPC of the level.
+/// the player helper (it stops the helper too, and has a pace of its own, [`crate::helper::pace`]), the
+/// question for an NPC of the level and the abandon of a quest.
 fn is_never_skipped(class: &str, name: &str) -> bool {
     [
         (
@@ -35,6 +35,11 @@ fn is_never_skipped(class: &str, name: &str) -> bool {
         (
             pc::ServerGetNpcClinetParams::CLASS,
             pc::ServerGetNpcClinetParams::NAME,
+        ),
+        // The abandon of a quest gives something up (Phase 5 Task 8).
+        (
+            pawn::ServerGiveQuestParams::CLASS,
+            pawn::ServerGiveQuestParams::NAME,
         ),
     ]
     .contains(&(class, name))

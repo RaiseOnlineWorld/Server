@@ -14,6 +14,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
+use glam::Vec3;
 use ro_util::NpcId;
 
 use crate::npc::Placement;
@@ -59,7 +60,8 @@ pub enum SpawnerClass {
     EventRoomActor,
     /// `AICharacter_ChildKule_C`: a placed tower (Phase 7).
     Tower,
-    /// `server`: an operator row.
+    /// `server`: an operator row: an NPC that stands in the level without being in the client's level file, such
+    /// as the NPC of an event ([`SpawnTable::event_npcs`]).
     Operator,
 }
 
@@ -102,9 +104,8 @@ impl SpawnerClass {
             Self::BossHourWindow | Self::Portal | Self::Monument | Self::Tower => {
                 ClassVerdict::EventPhase7
             }
-            Self::DeadSlot | Self::WaveEvent | Self::EventRoomActor | Self::Operator => {
-                ClassVerdict::OutOfPhase3
-            }
+            Self::DeadSlot | Self::WaveEvent | Self::EventRoomActor => ClassVerdict::OutOfPhase3,
+            Self::Operator => ClassVerdict::Stands,
         }
     }
 }
@@ -124,8 +125,11 @@ pub enum ClassVerdict {
     ListedNotSpawned,
     /// Towers, monuments, portals and hour-window bosses: event actors of Phase 7.
     EventPhase7,
-    /// The event-room and wave classes and operator rows: not spawned in Phase 3.
+    /// The event-room and wave classes: not spawned in Phase 3.
     OutOfPhase3,
+    /// Operator rows: the NPC stands from the start of its zone on, outside the spawn schedule (Phase 5
+    /// Task 15a).
+    Stands,
 }
 
 /// One entry of a point: what it spawns and when (`spawn_point_entry`), with times in milliseconds.
@@ -209,10 +213,20 @@ pub struct SpawnPointDef {
     pub locations: Vec<SpawnLocationDef>,
 }
 
+/// A field slot by the name the quests use for it ([`crate::quest::KillTask::slot_names`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NamedSlot {
+    /// `slot_name` (`SlotName`); not unique, and not always the actor's name.
+    pub name: String,
+    /// The slot's own point, cm.
+    pub location_cm: Vec3,
+}
+
 /// Every spawn point by level.
 #[derive(Debug, Clone, Default)]
 pub struct SpawnTable {
     levels: BTreeMap<String, Vec<SpawnPointDef>>,
+    named: BTreeMap<String, Vec<NamedSlot>>,
 }
 
 impl SpawnTable {
@@ -225,7 +239,28 @@ impl SpawnTable {
                 .or_default()
                 .push(point);
         }
-        Self { levels }
+        Self {
+            levels,
+            named: BTreeMap::new(),
+        }
+    }
+
+    /// The table with the names of its field slots, each with its level.
+    #[must_use]
+    pub fn with_named_slots(
+        mut self,
+        slots: impl IntoIterator<Item = (String, NamedSlot)>,
+    ) -> Self {
+        for (level, slot) in slots {
+            self.named.entry(level).or_default().push(slot);
+        }
+        self
+    }
+
+    /// The field slots of `level_path` by name, those that never spawn included: the client looks at the
+    /// same actors (`GetMonsterSlotLocation`: every `BP_SpawnerSlot_C` of the level).
+    pub fn named_slots(&self, level_path: &str) -> &[NamedSlot] {
+        self.named.get(level_path).map_or(&[], Vec::as_slice)
     }
 
     /// The points of `level_path`, every group and class; empty for an unknown level.
@@ -236,6 +271,21 @@ impl SpawnTable {
     /// The levels that hold points.
     pub fn level_paths(&self) -> impl Iterator<Item = &str> {
         self.levels.keys().map(String::as_str)
+    }
+
+    /// The NPCs that stand in `level_path` by an operator row, each with its point: the row, its group and the
+    /// group's link to a zone are switched on. An entry with respawn times is a monster's and is not one.
+    /// Whether an event NPC is in the game is this switch alone (`content.spawn_point.is_enabled`, K219 (4)).
+    pub fn event_npcs(&self, level_path: &str) -> impl Iterator<Item = (&SpawnPointDef, NpcId)> {
+        self.for_level(level_path)
+            .iter()
+            .filter(|point| {
+                point.class == SpawnerClass::Operator
+                    && point.is_enabled
+                    && point.group.is_enabled
+                    && point.group.is_level_group
+            })
+            .filter_map(|point| Some((point, *point.untimed_entries.first()?)))
     }
 
     /// Number of points.

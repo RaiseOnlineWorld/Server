@@ -32,7 +32,9 @@ pub struct AppliedAmounts {
     /// The delta of `m_sACPercentSecondary` (neutral 0; observed: `Undying` +20).
     pub defence_percent_secondary: i32,
     /// The delta of `OPEN(+0x14DC)`, the final percent of the attack (neutral 100; observed:
-    /// `Aarvad's Myth` 150 on the displayed attack).
+    /// `Aarvad's Myth` 150 on the displayed attack). The client's type-4 handler keeps the attack
+    /// buff's percent in this byte of `MMO_Native_Player` (P9-168,
+    /// `docs/phase-9/re-p9-168-169-type4-buff-fields.md`); its name is still open.
     pub attack_percent: i32,
     /// `m_bAddWeaponDamage` (`guessed (HDKO)`: the basic attack scroll).
     pub weapon_damage: i32,
@@ -73,6 +75,9 @@ pub struct AppliedAmounts {
     pub defence_against_monsters: i32,
     /// Above 0: `m_bBlockMagic` is set.
     pub block_magic: i32,
+    /// The percent a profession's food or scroll adds to its profession's speed, experience or success
+    /// ([`super::profession`]; no input of the recalc).
+    pub profession_percent: i32,
 }
 
 impl AppliedAmounts {
@@ -140,6 +145,9 @@ impl AppliedAmounts {
                 .defence_against_monsters
                 .saturating_add(other.defence_against_monsters),
             block_magic: self.block_magic.saturating_add(other.block_magic),
+            profession_percent: self
+                .profession_percent
+                .saturating_add(other.profession_percent),
         }
     }
 

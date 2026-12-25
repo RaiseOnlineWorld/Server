@@ -25,7 +25,7 @@ HDKO (K40): none. The data is in the snapshot already.
 | New name | Original | Type | Meaning | Unit | Enum | Null | Status | Values |
 |---|---|---|---|---|---|---|---|---|
 | `rune_table` | name of the DataTable | text | which slot or use the roll is for (`DT_ArmorBootRuneValue`, ...) | — | — | no | verified | 23 stored, one of them empty |
-| `rune_stone_id` | `RuneStoneID` | integer | item number of the rune (508150101..), or the number of an expiring rune (`grade x 1000 ...`) | — | — | no | verified | |
+| `rune_stone_id` | `RuneStoneID` | integer | item number of the rune (508150101..); for an expiring rune `item class x 1,000,000 + bonus type x 1000 + level`, where the last two are the `duration` of the Arcstone item (`monster_drop_pool_item`: 508150115 with 3001, 4001, ...) | — | — | no | verified | |
 | `rune_stone_name` | `RuneStoneName` | text | name | — | — | no | verified | |
 | `success_rate_basis_points` | `SuccessRate` | integer | chance that the rune takes | basis_points | — | no | verified | 10000 in every row |
 
@@ -47,7 +47,7 @@ None.
 
 | # | Decision | Reason |
 |---|---|---|
-| 0 | Task 11a creates and imports the table. Nothing reads it yet: the rune socket moved to Phase 5 T3 (K210 (2)) | K188 |
+| 0 | Task 11a creates and imports the table. The rune socket (Phase 5 T3, K210 (2)) reads `rune_stone_type`; `success_rate_basis_points` stays unused: the client's own rates are 60 to 100 percent (`docs/phase-4/re-sets-runes.md`) | K188 |
 | 1 | One copy plus an identity check | 28-B (K65) |
 | 2 | `DT_SpesificItemBonusDB` (5 costume coupons, another struct) is not part of this table | it belongs to the costume bonus, not to the upgrade |
 
@@ -55,7 +55,7 @@ None.
 
 | # | Question | Blocks | How to resolve |
 |---|---|---|---|
-| 1 | The gold fee of a rune (`EGoldLossType` 16 RuneCost) is in no client table | rune code | capture, or the reply of `Server_ScanRuneRates` |
+| 1 | ~~The gold fee of a rune (`EGoldLossType` 16 RuneCost) is in no client table~~ **It is compiled into the client** (`getRuneCostByItemTable` 0x1455836C0): `ro_content::rune::rune_fee` | – | closed |
 
 ## 6. Verification
 

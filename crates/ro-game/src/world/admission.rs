@@ -134,12 +134,20 @@ pub struct TcpAdmission {
     pub helper: ro_db::CharacterHelper,
     /// The character's auto-loot filter, loaded with the row (Phase 4 Task 35).
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
-    /// The skills the character has unlocked, loaded with the row (K295).
-    pub unlocked_skills: Vec<i32>,
+    /// The character's quest rows, loaded with the row (Phase 5 Task 8).
+    pub quests: Vec<ro_db::QuestRow>,
+    /// The last daily quest resets, loaded with the row (Phase 5 Task 13).
+    pub quest_resets: ro_db::QuestResets,
+    /// The quest skills the character has unlocked, loaded with the row (Phase 5 Task 16).
+    pub unlocked_skills: Vec<ro_db::SkillUnlock>,
+    /// The earliest next spin of the quest wheel, loaded with the row (Phase 5 Task 14).
+    pub next_wheel_spin: Option<jiff::Timestamp>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).
     pub last_job_change: Option<Instant>,
+    /// When the character last changed the channel in its login session (Phase 5 Task 15b).
+    pub last_channel_change: Option<Instant>,
     pub(super) guard: LeaveGuard,
 }
 
@@ -168,9 +176,13 @@ impl TcpAdmission {
             animals,
             helper,
             auto_loot,
+            quests,
+            quest_resets,
             unlocked_skills,
+            next_wheel_spin,
             last_premium_switch,
             last_job_change,
+            last_channel_change,
             mut guard,
         } = self;
         guard.armed = false;
@@ -202,9 +214,13 @@ impl TcpAdmission {
             animals,
             helper,
             auto_loot,
+            quests,
+            quest_resets,
             unlocked_skills,
+            next_wheel_spin,
             last_premium_switch,
             last_job_change,
+            last_channel_change,
             leave,
         }
     }
@@ -250,12 +266,20 @@ pub struct HandedOver {
     pub helper: ro_db::CharacterHelper,
     /// The character's auto-loot filter, loaded with the row (Phase 4 Task 35).
     pub auto_loot: Option<ro_db::CharacterAutoLoot>,
-    /// The skills the character has unlocked, loaded with the row (K295).
-    pub unlocked_skills: Vec<i32>,
+    /// The character's quest rows, loaded with the row (Phase 5 Task 8).
+    pub quests: Vec<ro_db::QuestRow>,
+    /// The last daily quest resets, loaded with the row (Phase 5 Task 13).
+    pub quest_resets: ro_db::QuestResets,
+    /// The quest skills the character has unlocked, loaded with the row (Phase 5 Task 16).
+    pub unlocked_skills: Vec<ro_db::SkillUnlock>,
+    /// The earliest next spin of the quest wheel, loaded with the row (Phase 5 Task 14).
+    pub next_wheel_spin: Option<jiff::Timestamp>,
     /// When the account last switched its premium in its login session (Phase 4 Task 14).
     pub last_premium_switch: Option<Instant>,
     /// When the character last changed its job, if this server knows it (Phase 4 Task 34).
     pub last_job_change: Option<Instant>,
+    /// When the character last changed the channel in its login session (Phase 5 Task 15b).
+    pub last_channel_change: Option<Instant>,
     /// Where the instance reports this admission's leave, once.
     pub leave: LeaveReporter,
 }

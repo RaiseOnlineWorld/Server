@@ -1,5 +1,5 @@
 //! The professions in the anti-dupe proof (Phase 4 Task 32; spec §11.4; `docs/phase-3/anti-dupe.md` row
-//! "professions"): the craft, the dismantling and the catch of a fish as the inbound seam and the tick
+//! "professions"): the craft, the dismantling, the catch of a fish and the turn at a gathering node as the inbound seam and the tick
 //! run them, mixed with moves, sales, saves, handovers and server crashes, under every fault. The
 //! invariant is the suite's (`AntiDupeSim::check`): the materials, the gold and the product change
 //! together or not at all, and nothing changes in memory before the commit. Experience is no part of the
@@ -23,7 +23,7 @@ use super::common;
 use super::services::End;
 use super::sim::{
     AntiDupeSim, At, BAIT, COOLING_RECIPE, CRAFT_RECIPE, CRAFT_XP, DISMANTLE_RULE, FISH, FISH_AREA,
-    Fault, GEM, ORB, ROD, SERVICE_PRICE, SWORD, Start, Stats, inv, ready,
+    Fault, GEM, HERB, NODE, ORB, ROD, SERVICE_PRICE, SWORD, Start, Stats, inv, ready,
 };
 use super::{Op, add, fault, faults_fired, leave, run, runner};
 
@@ -50,7 +50,9 @@ enum Step {
     },
     /// A slot of the fishing area is asked for.
     Fish,
-    /// Time for a bite or a pull.
+    /// The gathering node is asked for.
+    Gather,
+    /// Time for a bite, a pull or a turn.
     Bite,
     /// The server dies and starts again.
     Crash,
@@ -64,6 +66,7 @@ fn step() -> impl Strategy<Value = Step> {
         2 => Just(Step::CraftTwice),
         4 => (0..SLOTS, any::<bool>()).prop_map(|(from, twice)| Step::Dismantle { from, twice }),
         4 => Just(Step::Fish),
+        4 => Just(Step::Gather),
         8 => Just(Step::Bite),
         1 => Just(Step::Crash),
         3 => (0..SLOTS, 0..SLOTS)
@@ -125,6 +128,14 @@ fn fish() -> ServiceRpc {
     })
 }
 
+fn gather() -> ServiceRpc {
+    let level = common::DORION_LEVEL;
+    let world = level.rsplit('/').next().unwrap();
+    ServiceRpc::GatherObject(social::ServerPossesObjectParams {
+        posses_object: Some(by_path(&[level, world, "PersistentLevel", NODE])),
+    })
+}
+
 /// `request` twice in one tick: at most the first one starts.
 fn twice(sim: &mut AntiDupeSim, request: ServiceRpc) {
     let first = sim.service(0, request.clone());
@@ -153,6 +164,9 @@ fn run_step(sim: &mut AntiDupeSim, step: Step) {
         }
         Step::Fish => {
             sim.service(0, fish());
+        }
+        Step::Gather => {
+            sim.service(0, gather());
         }
         Step::Bite => return sim.advance(BITE),
         Step::Crash => sim.restart(),
@@ -208,7 +222,7 @@ fn stored_alchemy(sim: &AntiDupeSim) -> (i64, bool) {
 }
 
 // covers: rpc:SocialSystemComponent_C.Server_RunCraftingExchange rpc:SocialSystemComponent_C.Server_RunDismantle
-// covers: rpc:SocialSystemComponent_C.Server_PossesFishSlot
+// covers: rpc:SocialSystemComponent_C.Server_PossesFishSlot rpc:SocialSystemComponent_C.Server_PossesObject
 #[test]
 fn professions_never_duplicate_under_faults() {
     let total = RefCell::new(Stats::default());
@@ -237,6 +251,7 @@ fn professions_never_duplicate_under_faults() {
                 t.crafted += stats.crafted;
                 t.dismantled += stats.dismantled;
                 t.fish_caught += stats.fish_caught;
+                t.gathered += stats.gathered;
                 t.service_while_pending += stats.service_while_pending;
                 Ok(())
             },
@@ -248,6 +263,7 @@ fn professions_never_duplicate_under_faults() {
     assert!(stats.crafted >= 200, "{stats:?}");
     assert!(stats.dismantled >= 100, "{stats:?}");
     assert!(stats.fish_caught >= 50, "{stats:?}");
+    assert!(stats.gathered >= 50, "{stats:?}");
     assert!(stats.service_while_pending >= 100, "{stats:?}");
     assert!(stats.handovers > 0, "{stats:?}");
     assert!(*learned.borrow() >= 50, "{learned:?}");
@@ -453,4 +469,27 @@ fn a_catch_gives_its_fish_once() {
         assert_eq!(sim.stub.stats.fish_caught, usize::from(!refused));
         assert!(sim.player(0).unwrap().inventory.get(inv(5)).is_some());
     }
+}
+
+/// A turn at a node gives its item once, or never when its Exchange is refused, however it ends.
+#[test]
+fn a_turn_gives_its_item_once_however_it_ends() {
+    let mut cases = 0;
+    for end in End::ALL {
+        let mut sim = AntiDupeSim::new(1, &[start()]);
+        sim.faults([end.fault()]);
+        sim.service(0, gather());
+        assert_eq!(sim.stub.stats.gathered, 0, "{end:?}");
+        sim.advance(BITE);
+        end.play(&mut sim);
+        let nothing = matches!(end, End::Refuse | End::CrashBefore);
+        let (_, items) = sim.stored(0);
+        let of = items.iter().filter(|(_, item, _)| *item == HERB);
+        let gathered = of.map(|(_, _, n)| *n).sum::<u32>();
+        assert_eq!(gathered == 0, nothing, "{end:?}: {gathered}");
+        // One turn, and two pieces of it on the one roll in 10,001.
+        assert!(gathered <= 2, "{end:?}: {gathered}");
+        cases += 1;
+    }
+    assert_eq!(cases, 7, "vacuum guard");
 }

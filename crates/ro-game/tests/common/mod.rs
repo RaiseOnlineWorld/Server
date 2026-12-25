@@ -168,6 +168,7 @@ pub fn content_builder(zone: ZoneDefinition) -> ContentBuilder {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         })
         .start_point(town_point(
@@ -248,6 +249,7 @@ pub fn content_builder(zone: ZoneDefinition) -> ContentBuilder {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         })
         .start_point(StartPoint {
@@ -536,7 +538,7 @@ pub fn entry(authority: i32, actor_id: ActorId) -> PlayerEntry {
         animals: Vec::new(),
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
-        unlocked_skills: Vec::new(),
+        quests: Vec::new(),
     }
 }
 

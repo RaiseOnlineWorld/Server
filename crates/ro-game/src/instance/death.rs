@@ -97,7 +97,9 @@ impl Instance {
         if let Some(UnitRef::Player(attacker)) = killer {
             self.kill_passive(UnitRef::Player(attacker));
             self.death_notices(attacker, id);
-            self.pvp_reward(attacker, id);
+            if self.pvp_reward(attacker, id) {
+                self.quest_credit_of_player(attacker, id);
+            }
         }
     }
 
@@ -153,8 +155,9 @@ impl Instance {
     }
 
     /// The PvP reward of `attacker`'s kill of `victim` ([`crate::death::pvp`]): the streak, the
-    /// limit, then the zone's loyalty to both sides with `SendClinetLoyaltyChange`.
-    fn pvp_reward(&mut self, attacker: PlayerId, victim: PlayerId) {
+    /// limit, then the zone's loyalty to both sides with `SendClinetLoyaltyChange`. `false` when the
+    /// limit refused the kill: then it counts for nothing (Phase 5 Task 10: for no quest either).
+    fn pvp_reward(&mut self, attacker: PlayerId, victim: PlayerId) -> bool {
         let limit = self
             .session
             .content
@@ -167,10 +170,10 @@ impl Instance {
             .definition(self.def.zone)
             .map(PvpLoyalty::of);
         let Some(victim_character) = self.players.get(victim).map(|p| p.player.character) else {
-            return;
+            return false;
         };
         let Some(placed) = self.players.get_mut(attacker) else {
-            return;
+            return false;
         };
         let streak = KillStreak::after(placed.kill_streak, victim_character);
         placed.kill_streak = Some(streak);
@@ -183,10 +186,10 @@ impl Instance {
                 limit,
                 "no kill reward: the limit of killing the same enemy"
             );
-            return;
+            return false;
         }
         let Some(loyalty) = loyalty else {
-            return;
+            return true;
         };
         // "Battle Points per Kill" of the killer's premium and the battle points of its worn runes and
         // sets and of a running buff (`Scroll of Valor`, K222), a number of points each and no percent, on
@@ -212,6 +215,7 @@ impl Instance {
                 self.queue_death_call(id, call);
             }
         }
+        true
     }
 
     /// `NPC_C.DeathNotify` of the monster `key` on every connection that holds its channel (the
@@ -227,9 +231,9 @@ impl Instance {
     }
 
     /// Apply of [`Effect::KillCredit`]: the reward funnel of the dead monster `key`, once per body
-    /// life ([`Credited`]), in the order experience (Task 27), loyalty, loot (Task 30), the
+    /// life ([`Credited`]), in the order experience (Task 27), loyalty, loot (Task 30), quests, the
     /// `on_unit_killed` hook (spec §8; `guessed (HDKO)` `CombatReward.cpp:100-110`). The damage
-    /// ledger stays until the respawn, so every stage (and Phase 5's quest credit) can read it.
+    /// ledger stays until the respawn, so every stage can read it.
     pub(super) fn kill_credit(&mut self, key: NpcKey, template: NpcId, owner: Option<PlayerId>) {
         let at = self.tick_at;
         let Some(npc) = self.npcs.get_mut(key) else {
@@ -253,7 +257,14 @@ impl Instance {
         // Loot (Task 30, [`crate::loot`]): the loot of the body life, rolled once at the death,
         // after the experience.
         self.drop_loot(key, template, owner);
-        tracing::debug!(npc = ?key, "unwired: the on_unit_killed hook (spec 8)");
+        // The quests (Phase 5 Task 10, `quest_kill.rs`): the owner's or every damager's, and their parties'.
+        self.quest_credit_of_monster(key, template, owner);
+        // The general hook of spec 8 belongs to Phase 7's EventModule (Task 6); the quest kills above are
+        // credited already.
+        tracing::debug!(
+            npc = ?key,
+            "the quest kills are credited; the general on_unit_killed hook (spec 8) is Phase 7's EventModule"
+        );
     }
 
     /// Apply phase: a revive RPC of player `id` ([`ReviveRpc`]).

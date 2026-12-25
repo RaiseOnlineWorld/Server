@@ -218,6 +218,8 @@ fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         counterpart: None,
         occurred_at: Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     }
 }
 
@@ -480,6 +482,7 @@ fn snapshot(row: &CharacterRow) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     }
 }
 

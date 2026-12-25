@@ -26,8 +26,10 @@
 //!
 //! [`town`] is the town return; [`gate`] the gate use (Task 27), whose same-zone destinations reuse
 //! [`teleport_within_zone`] and whose other-zone destinations go through World's zone transfer.
+//! A level with floors ([`floor`], Phase 5 Task 5c) has gates between them and lands on their ground.
 //! Task 29's GM moves (`Instance::place`, [`crate::gm`]) reuse [`teleport_within_zone`] too.
 
+pub mod floor;
 pub mod gate;
 pub mod town;
 
@@ -70,6 +72,9 @@ pub enum TeleportKind {
     /// (guessed: no official skill warp was captured; the client computes no destination and only
     /// applies the position, peer pass 509d264f).
     Skill,
+    /// "Teleport (Item)" of the quest window (Phase 5 Task 18, [`crate::quest::slot_teleport`]): the plain
+    /// transform (observed, 9 of 9: `docs/phase-5/re-slot-teleport.md`).
+    QuestSlot,
 }
 
 impl TeleportKind {
@@ -80,17 +85,19 @@ impl TeleportKind {
             Self::Gate => "gate",
             Self::Gm => "gm",
             Self::Skill => "skill",
+            Self::QuestSlot => "quest slot",
         };
         PlacementKind::new(name, self.selector())
     }
 
     /// The s2c 0x05 selector byte the official server sends for this kind (observed for a town
-    /// return and a gate; guessed for a GM move, fact `tcp.teleport.gm_selector`).
+    /// return, a gate and a quest slot; guessed for a GM move, fact `tcp.teleport.gm_selector`).
     pub const fn selector(self) -> u8 {
         match self {
             Self::Town => fact_u8(facts::TCP_TELEPORT_TOWN_SELECTOR),
             Self::Gate => fact_u8(facts::TCP_TELEPORT_GATE_SELECTOR),
             Self::Gm | Self::Skill => fact_u8(facts::TCP_TELEPORT_GM_SELECTOR),
+            Self::QuestSlot => fact_u8(facts::TCP_TELEPORT_QUEST_SLOT_SELECTOR),
         }
     }
 }

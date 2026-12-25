@@ -41,7 +41,7 @@ use ro_protocol::tcp::{LoginPush, LoginRequest};
 use ro_protocol::{CLIENT_BUILD, Dir, TcpMessage, decode_tcp, facts};
 use ro_server::config::{
     AdminConfig, Config, DbConfig, InstanceSection, LogConfig, LogFileFormat, LoginSection, Mode,
-    Secret, SocialSection,
+    PartySection, QuestScriptLimitsSection, QuestSection, Secret, SocialSection,
 };
 use ro_util::{CharacterId, ClientBuild, ItemId, ZoneId};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -64,9 +64,11 @@ pub const HEALTHY_DRAIN_DEADLINE_S: u64 = 20;
 /// Upper bound of one network wait in these tests (hang guard).
 pub const WAIT: Duration = Duration::from_secs(30);
 
-/// Certificate and key files covering `localhost` and every side-service host.
+/// Certificate and key files covering `localhost` and every side-service host, and a script folder.
 pub struct Certs {
     _dir: tempfile::TempDir,
+    /// An empty folder for the quest scripts: the in-memory content has no quest.
+    pub quest_scripts: PathBuf,
     pub cert: PathBuf,
     pub key: PathBuf,
 }
@@ -78,10 +80,13 @@ pub fn certs() -> Certs {
     let dir = tempfile::tempdir().unwrap();
     let cert = dir.path().join("server-cert.pem");
     let key = dir.path().join("server-key.pem");
+    let quest_scripts = dir.path().join("quest_scripts");
+    std::fs::create_dir(&quest_scripts).unwrap();
     std::fs::write(&cert, certified.cert.pem()).unwrap();
     std::fs::write(&key, certified.signing_key.serialize_pem()).unwrap();
     Certs {
         _dir: dir,
+        quest_scripts,
         cert,
         key,
     }
@@ -249,6 +254,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         // No ground grids: the tests' working directory has no `data/zones` (the boot warns and the
         // NPCs keep their height; the grids are tested in ro-content and ro-game).
         zones_dir: std::path::PathBuf::from("data/zones"),
+        quest_scripts_dir: certs.quest_scripts.clone(),
         web_shop_dir: std::path::PathBuf::new(),
         web_shop_host: "shop.riseonlineworld.com".to_owned(),
         server_utc_offset_hours: 3,
@@ -321,6 +327,10 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         },
         zone_endpoint_limits: None,
         channel_capacity: None,
+        // The committed files' values (P9-294).
+        quest: QuestSection::default(),
+        party: PartySection::default(),
+        quest_script_limits: QuestScriptLimitsSection::default(),
     }
 }
 
@@ -465,6 +475,7 @@ pub fn content_builder() -> ContentBuilder {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         })
         .level_actor(

@@ -55,7 +55,7 @@ none
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Time zone and time of the reset; which quests it clears (`quest_reset_hash`) | reset (Phase 5) | observation |
+| 1 | ~~Time zone and time of the reset~~ decided: 22:00 Turkish time (K219 (5), `crates/ro-game/src/game_day.rs`). Which quests it clears (`quest_reset_hash`, empty) | content of `quest_reset_hash` | observation |
 
 ## 6. Verification
 

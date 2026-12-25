@@ -1,0 +1,348 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29923582, 29926342]
+finding = "missing"
+what = "missing: cast by the trap balls of Shocking Footsteps, which are not built; its row is a slow to 1 % for 7 s, the text says a stun of 3 s; missing: no slow on monsters: they walk on at full speed; players are slowed"
+where = "crates/ro-game/src/magic/unbuilt.rs:84; crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [29924566, 29979086]
+finding = "missing"
+what = "helper skill of the trap balls without its type-4 row (its Lunaskar twins have one)"
+where = "content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [29951236]
+finding = "missing"
+what = "no effect type at all: the aura of +15 % magic damage is not there"
+where = "crates/ro-game/src/magic/cast.rs:244"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [29951243]
+finding = "missing"
+what = "missing: never cast: it places a poison actor (type 18, action 300500, 60 s, class Posion_C) and placed actors are refused; note: the text is only a name: checked against the data alone"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [30028722]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 250) has no columns; it needs the party too"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154755, 30320547]
+finding = "correct"
+what = "text, row and code agree | note: -15 % with 10 master points from level 70, in place of the 10 %"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154757, 30320549]
+finding = "correct"
+what = "text, row and code agree | note: -10 % with 5 to 9 master points from level 65, on every damage"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154765, 30320557]
+finding = "missing"
+what = "the magic attack does not change (+10 %): only the icon runs, the damage always takes 100"
+where = "crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/magic/type3.rs:326"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154767, 30320559]
+finding = "missing"
+what = "the defence never rises: nothing starts the passive at 30 % HP; the +20 % itself is built"
+where = "crates/ro-game/src/combat/hp_change.rs; crates/ro-game/src/buff/columns.rs:71"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154806, 30320470]
+finding = "missing"
+what = "the target still uses weapon skills: BuffType 32 has no columns, and its chance of 70 % (avoid_rate) is not rolled"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154807, 30320471]
+finding = "missing"
+what = "the magic attack does not change (+30 %): only the icon runs, the damage always takes 100; the defence -20 % is not applied either | note: awakening skill: the awakening level is asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/magic/type3.rs:326"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154808, 30154809, 30320472, 30320473]
+finding = "missing"
+what = "the resistances do not change: BuffType 181 has no columns, only the icon runs | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154810, 30320474]
+finding = "missing"
+what = "the magic attack does not change (+20 %): only the icon runs, the damage always takes 100 | note: its unnamed type-18 row (aura, 10 s) is not used; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/magic/type3.rs:326"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154811, 30320475]
+finding = "missing"
+what = "the next skill still gets its cooldown: nothing fills instant_cast"
+where = "crates/ro-game/src/magic/landing.rs:214; crates/ro-game/src/magic/costs.rs:68"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154816, 30154822, 30154828, 30154832, 30154840, 30154916, 30154928, 30161984, 30161996, 30162024, 30162030, 30162036, 30162040, 30319496, 30319502, 30319508, 30319512, 30319584, 30319596, 30320580, 30320592, 30320608, 30320614, 30320620, 30320624, 30320632]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 5 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154819, 30154843, 30161987, 30162027, 30319499, 30319587, 30320611, 30320635]
+finding = "correct"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154824, 30154875, 30162019, 30162032, 30319491, 30319504, 30320539, 30320616]
+finding = "correct"
+what = "text, row and code agree | note: damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154825, 30154866, 30162033, 30319505, 30320530, 30320617]
+finding = "text-against-data"
+what = "the text promises damage over time, the row has none | note: damage formula of the magic part guessed (HDKO); it lands also when the staff misses"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154834, 30162042, 30319514, 30320626]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 3 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154855, 30320519]
+finding = "correct"
+what = "text, row and code agree | note: 10 m along the view (guessed); quest unlock asked only in branch p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154856, 30320520]
+finding = "missing"
+what = "reflects nothing: BuffType 25 has no columns, only the icon runs | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154857, 30320521]
+finding = "wrong"
+what = "hits a circle of 12 m around the clicked point; the skill is a triangle from the caster in the chosen direction | note: stun of 3 s with 15 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/area.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154858, 30320522]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (entrance and exit portal, 5 s, party members only) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154860, 30320524]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 10 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154861, 30320525]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 15 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154864, 30320528]
+finding = "missing"
+what = "the opponent keeps his charges: the third hit fires and does nothing | note: damage formula of the magic part guessed (HDKO); it lands also when the staff misses; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/instance/magic.rs:475"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154865, 30320529]
+finding = "missing"
+what = "refused before any charge: no swap with the member"
+where = "crates/ro-game/src/magic/type8.rs:91"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154869, 30320533]
+finding = "missing"
+what = "the skill the victim is casting is not broken, and nothing keeps a second blind away for 15 s. Damage works, and the client darkens the screen on s2c 0x23 by itself | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/instance/buffs.rs:193"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154870]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (trap balls, stun of 3 s); its action_id 340761 has no skill_actor row"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154871, 30320535]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 8 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154874, 30162018, 30319490, 30320538]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 10 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154877, 30162021, 30319493, 30320541]
+finding = "wrong"
+what = "drains HP from monsters too; the text allows players only | note: the caster gets the computed damage, not the HP really lost; stun of 3 s with 5 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:207"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154913, 30161993, 30319593, 30320577]
+finding = "text-against-data"
+what = "text: lightning resistance -10 %, which no column holds. The server follows the row | note: stun of 3 s with 5 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154922, 30162002, 30319602, 30320586]
+finding = "wrong"
+what = "never stuns: the stun is rolled only for a victim damaged at once, and this skill has only damage over time | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/riders.rs:44"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161950]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (trap balls, stun of 3 s); its action_id 329761 has no skill_actor row"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161951, 30319551]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 8 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; the row has -700 over time with duration 0, so nothing runs; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162008]
+finding = "wrong"
+what = "stuns every time for 3 s, with a cast of 1 s and a cooldown of 0.3 s: a target can be held for ever. SuccessRate 100 is read as the stun chance; the text names no stun | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/riders.rs:62"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30319550]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (trap balls, stun of 3 s); its action_id 319761 has no skill_actor row"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30319608]
+finding = "missing"
+what = "the skill does nothing: its MAGIC_TYPE3 and MAGIC_TYPE4 rows are not in the build, the cast is refused (no_effect)"
+where = "crates/ro-game/src/magic/cast.rs:244; content.magic_type_3, content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30320534]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (trap balls, stun of 3 s); its action_id 330761 has no skill_actor row"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"

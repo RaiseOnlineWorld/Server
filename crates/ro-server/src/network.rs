@@ -306,6 +306,14 @@ fn validate_zone_endpoints(rows: &GameServerNetwork, mode: Mode) -> Result<(), S
                 "zone endpoint {id} serves no zone (game_server_endpoint_zone has no row)"
             ));
         }
+        // A provisional (negative) zone number is never served and never sent (Phase 5 Task 5b); the
+        // database refuses it and 0 already (game_server_endpoint_zone_zone_id_check), a row file does not.
+        if let Some(zone) = endpoint.zones.iter().find(|z| z.zone_id <= 0) {
+            return Err(format!(
+                "zone endpoint {id}: zone {} is no zone a client can be sent to (a provisional number is never served)",
+                zone.zone_id
+            ));
+        }
         // The TCP port is derived from the UDP port; port 0 (system-chosen) would bind the fixed
         // TCP port `tcp.port_offset` and could not be announced.
         if endpoint.udp_port == 0 {

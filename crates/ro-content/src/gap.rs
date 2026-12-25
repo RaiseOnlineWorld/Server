@@ -2,9 +2,12 @@
 //! recipe without a scroll. One such row is no reason to stop the server, so the boot logs them; a
 //! table that lost all its child rows stops it ([`crate::ContentError::NoChildRows`]).
 
+use std::collections::BTreeMap;
+
 use ro_util::ItemId;
 
 use crate::Content;
+use crate::quest::QuestNotice;
 
 /// The useless rows of one table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,7 +34,7 @@ impl Content {
         let mut products: Vec<i32> = products.map(|p| p.id.0).collect();
         products.sort_unstable();
         let groups = self.item_services.cross_exchanges().iter();
-        [
+        let mut gaps = vec![
             ContentGap {
                 table: "cash_shop_product",
                 problem: "on sale, but it gives nothing, or an item or a premium the content does not have",
@@ -55,10 +58,31 @@ impl Content {
                 problem: "the scroll is no item",
                 rows: numbers(self.upgrades.unknown_enchant_scrolls().iter().copied()),
             },
-        ]
-        .into_iter()
-        .filter(|gap| !gap.rows.is_empty())
-        .collect()
+        ];
+        gaps.retain(|gap| !gap.rows.is_empty());
+        gaps.extend(self.quest_gaps());
+        gaps
+    }
+
+    /// The quests a player can take but not finish or not find, and the known mistakes of the data in
+    /// any quest, by kind; the full list is [`Content::quest_report`].
+    fn quest_gaps(&self) -> impl Iterator<Item = ContentGap> {
+        let mut kinds: BTreeMap<&'static str, Vec<String>> = BTreeMap::new();
+        for finding in self.quest_report().findings() {
+            for notice in &finding.notices {
+                if finding.is_offered || matches!(notice, QuestNotice::KnownError(_)) {
+                    let rows = kinds.entry(notice.kind()).or_default();
+                    if rows.last() != Some(&finding.key) {
+                        rows.push(finding.key.clone());
+                    }
+                }
+            }
+        }
+        kinds.into_iter().map(|(problem, rows)| ContentGap {
+            table: "quest",
+            problem,
+            rows,
+        })
     }
 }
 

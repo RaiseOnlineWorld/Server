@@ -14,3 +14,13 @@ target = "magic_id"
 original = "SkillQuest"
 ty = "integer"
 note = "OpenClinetPlayerSkillQuest(SkillId); client code 0x1455E17E0 (SkillQuest.IsOpenSkill) looks up SkillId"
+
+[[column]]
+target = "unlocked_at"
+ty = "timestamptz"
+note = "server: new; K230 (3), game 0221"
+
+[[column]]
+target = "unlock_source"
+ty = "smallint"
+note = "server: new; K230 (3), game 0221"

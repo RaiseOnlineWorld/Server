@@ -3,6 +3,7 @@
 //! state (R-ARCH-2).
 
 use super::UNSENT_FINAL_SAVE_LOG_INTERVAL;
+use crate::instance::player_record::SaveWord;
 use crate::instance::{Departure, Instance, InstancePlayer, UnsentFinalSave};
 use crate::persist::{PersistFull, PersistJob};
 use crate::world::{LeaveReporter, SaveCommitted};
@@ -14,27 +15,33 @@ impl Instance {
     /// Persist phase: hands the saves to the persistence queue without waiting (module
     /// documentation).
     pub(super) fn persist(&mut self, now: Instant) {
-        self.confirm_premium_deletions();
+        self.confirm_saves();
         self.offer_unsent_final_saves(now);
         self.queue_final_saves(now);
         self.queue_periodic_saves(now);
     }
 
-    /// The premiums whose deletion has committed leave the players' lists of removed ones, so a row
-    /// inserted since then is not deleted by a later save (Phase 4 Task 14).
-    fn confirm_premium_deletions(&mut self) {
+    /// The word of the committed saves. The premiums whose deletion has committed leave the players' lists
+    /// of removed ones, so a row inserted since then is not deleted by a later save (Phase 4 Task 14). The
+    /// quest rows and owed points that were written are not carried again (Phase 5 Task 8).
+    fn confirm_saves(&mut self) {
         for placed in self.players.values_mut() {
+            let character = placed.player.character;
             let premiums = &mut placed.player.premiums;
-            placed.premium_deletions.retain_mut(|(removal, committed)| {
-                match committed.try_recv() {
-                    Ok(()) => {
-                        premiums.removals_committed(*removal);
+            let quests = &mut placed.player.quests;
+            placed
+                .save_words
+                .retain_mut(|word| match word.committed.try_recv() {
+                    Ok(report) => {
+                        if let Some(removal) = word.premium_removal {
+                            premiums.removals_committed(removal);
+                        }
+                        quests.confirm(character, &word.quests, &report);
                         false
                     }
                     Err(oneshot::error::TryRecvError::Empty) => true,
                     Err(oneshot::error::TryRecvError::Closed) => false,
-                }
-            });
+                });
         }
     }
 
@@ -207,7 +214,7 @@ pub(in crate::instance) fn queue_due_save(
 /// Queues `snapshot` of `player` with the uses it kept in memory and has not written yet (K173 (1)).
 /// A snapshot the queue refuses is logged and counted by the queue and gives the uses back: the
 /// next save, or the next item transaction on their stack, carries them. One that deletes removed
-/// premiums comes back with the writer's word once it committed (`confirm_premium_deletions`).
+/// premiums or has a quest part comes back with the writer's word once it committed (`confirm_saves`).
 pub(in crate::instance) fn queue_snapshot(
     persist: &crate::persist::PersistHandle,
     placed: &mut InstancePlayer,
@@ -222,18 +229,22 @@ pub(in crate::instance) fn queue_snapshot(
     } else {
         None
     };
-    let job = match deletes {
-        None => PersistJob::Snapshot(snapshot),
-        Some(removal) => {
-            let (committed, word) = oneshot::channel();
-            placed.premium_deletions.push((removal, word));
-            PersistJob::NoticedSnapshot {
-                snapshot,
-                committed,
-            }
+    let job = if deletes.is_none() && snapshot.quests.is_empty() {
+        PersistJob::Snapshot(snapshot)
+    } else {
+        let (committed, word) = oneshot::channel();
+        placed.save_words.push(SaveWord {
+            premium_removal: deletes,
+            // The snapshot was built from this log in this phase: the versions are its versions.
+            quests: placed.player.quests.carry(),
+            committed: word,
+        });
+        PersistJob::NoticedSnapshot {
+            snapshot,
+            committed,
         }
     };
-    // A refused job is dropped here, so its word closes and the list keeps its premiums.
+    // A refused job is dropped here, so its word closes and the lists keep what it carried.
     if persist.try_enqueue(job).is_err() {
         placed.player.consumed_mut().give_back(taken);
     }

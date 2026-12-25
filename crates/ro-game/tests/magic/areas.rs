@@ -36,6 +36,7 @@ fn victims(effects: &[Effect]) -> Vec<UnitRef> {
 /// the monster, each once with its own hit: the monster and an enemy player 2 m from it; not an enemy
 /// 9 m from it, not the caster's friend beside it, not the caster 3 m from it. It costs its MP and
 /// stamps its cooldown once.
+// covers-skill: melee-area
 #[test]
 fn a_type1_area_strike_hits_every_enemy_around_its_target_once() {
     const HP: i32 = 1_000_000;
@@ -113,6 +114,7 @@ fn a_target_based_area_needs_an_enemy_target() {
 
 /// `Minor Sacrifice` (direct type 113) heals its `FirstDamage` 120 and costs its `Msp` 185
 /// ("Sacrifices 185 mana points to recover 120 health points").
+// covers-skill: heal
 #[test]
 fn minor_sacrifice_heals_its_first_damage_for_its_mp() {
     let mut c = Cast::new(vec![rows::minor_sacrifice()], 20_000);
@@ -147,6 +149,7 @@ fn blood_sacrifice_is_refused_until_there_are_parties() {
 /// `Blood Sacrifice` (direct type 115) gives up `FirstDamage` 80 % of the caster's maximum HP and heals
 /// `EndDamage` 50 % of it on its target (here the caster, on the friend moral): 4154 × 80 /
 /// 100 = 3323 given, 3323 × 50 / 100 = 1661 healed, HP 4154 → 2492; MP −320.
+// covers-skill: heal
 #[test]
 fn blood_sacrifice_gives_up_its_hp_and_heals_half_of_it() {
     let mut c = Cast::new(vec![blood_sacrifice_for_a_friend()], 20_000);

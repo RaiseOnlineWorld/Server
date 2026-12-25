@@ -19,7 +19,7 @@
 
 use super::channel_info;
 use super::dynamic_actors::DynamicActors;
-use super::level_actors::LevelActors;
+use super::level_actors::{LevelActors, PlacedForm};
 use super::remote_actors::{RemotePawns, update_every_ticks};
 use super::str_eq;
 use crate::instance::ActorIdRange;
@@ -42,7 +42,7 @@ mod setup;
 
 pub use setup::ZoneSetup;
 use setup::persistent_level;
-pub(crate) use setup::{WorldActor, archetype, class_object, fact_class};
+pub(crate) use setup::{WorldActor, archetype, class_object, fact_class, node_archetype};
 
 const _: () = assert!(
     str_eq(facts::UDP_NETGUID_SCOPE, "instance"),
@@ -55,6 +55,10 @@ pub enum ZoneSetupError {
     /// The content has no definition of the zone.
     #[error("zone {0} has no definition in the content")]
     NoDefinition(i32),
+    /// The zone number is provisional (negative, Phase 5 Task 5b): the zone is prepared but cannot be served
+    /// until its real number is known.
+    #[error("zone {0} has a provisional number and cannot be served")]
+    Provisional(i32),
     /// The content has no default level for the zone.
     #[error("zone {0} has no default level in the content")]
     NoLevel(i32),
@@ -79,9 +83,14 @@ pub enum ZoneSetupError {
     /// Two placed level actors have the same name.
     #[error("level actor `{0}` given twice")]
     DuplicateLevelActor(String),
-    /// A level NPC the client takes as a spawned actor has no place in the content.
+    /// A level NPC the client takes as a spawned actor (an event NPC, or with client 17.0.0 every one) has no
+    /// place in the content.
     #[error("level NPC `{0}` has no place to be spawned at")]
     NpcWithoutPlace(String),
+    /// A gathering node the client takes as a spawned actor (client 17.0.0) has no Blueprint class of the
+    /// form `<X>_C` to be made from (`content.map_gathering_node.node_class`).
+    #[error("gathering node `{0}` has no Blueprint class <X>_C to be spawned from")]
+    NodeWithoutClass(String),
     /// The NPC actor-id range has fewer ids than the level has NPCs.
     #[error("the NPC actor-id range has no room for {npcs} NPCs")]
     NpcActorIds {
@@ -138,6 +147,9 @@ pub struct ZoneNet {
     open_channels: Vec<ChannelNo>,
     pub(crate) is_event_zone: bool,
     pub(crate) level_path: String,
+    /// The packages of the level's streaming sublevels ([`super::streaming`]), set with the world by
+    /// the instance, which holds the content; empty for an ordinary level.
+    pub(crate) sublevels: Vec<String>,
     pub(crate) cache: NetGuidCache,
     /// The persistent level: the level every spawned actor names.
     pub(crate) level: NetGuid,
@@ -151,6 +163,8 @@ pub struct ZoneNet {
     pub(crate) remote: RemotePawns,
     /// The actors the instance spawns, as connections see them (Phase 3 Task 20).
     pub(crate) dynamic: DynamicActors,
+    /// The quest assets the instance's players were told of (Phase 5 Task 9a).
+    pub(crate) quest_assets: crate::quest::wire::QuestAssets,
     /// The actor ids of the NPCs the instance spawns (K148).
     spawned_actor_ids: ActorIdRange,
     /// The instance's ticks per second, for the classes' update periods.
@@ -221,19 +235,14 @@ impl ZoneNet {
         tick_hz: u32,
         players: ActorIdRange,
     ) -> Result<Self, ZoneSetupError> {
-        Self::with_npc_form(
-            setup,
-            now,
-            tick_hz,
-            players,
-            facts::UDP_NPC_PLACED_IS_SPAWNED,
-        )
+        Self::with_placed_form(setup, now, tick_hz, players, PlacedForm::BUILD)
     }
 
     /// [`ZoneNet::new`] with the form in which the client takes the level's NPCs: `npcs_spawned`
     /// opens them as spawned actors (client build 2026-12-17), otherwise as placed ones
-    /// ([`LevelActors`]). [`ZoneNet::new`] takes the form of the client build the server is built
-    /// for (fact `udp.npc.placed_is_spawned`); only tests choose.
+    /// ([`LevelActors`]); the gathering nodes keep the form of the build. [`ZoneNet::new`] takes the
+    /// form of the client build the server is built for (fact `udp.npc.placed_is_spawned`); only
+    /// tests choose.
     ///
     /// # Errors
     /// As [`ZoneNet::new`].
@@ -243,6 +252,25 @@ impl ZoneNet {
         tick_hz: u32,
         players: ActorIdRange,
         npcs_spawned: bool,
+    ) -> Result<Self, ZoneSetupError> {
+        let form = PlacedForm {
+            npcs_spawned,
+            ..PlacedForm::BUILD
+        };
+        Self::with_placed_form(setup, now, tick_hz, players, form)
+    }
+
+    /// [`ZoneNet::new`] with the form in which the client takes the level's NPCs and gathering nodes
+    /// given ([`PlacedForm`]); only tests choose.
+    ///
+    /// # Errors
+    /// As [`ZoneNet::new`].
+    pub fn with_placed_form(
+        setup: ZoneSetup,
+        now: Instant,
+        tick_hz: u32,
+        players: ActorIdRange,
+        form: PlacedForm,
     ) -> Result<Self, ZoneSetupError> {
         let ZoneSetup {
             zone,
@@ -309,7 +337,7 @@ impl ZoneNet {
             &mut cache,
             npc_actor_ids,
             players,
-            npcs_spawned,
+            form,
         )?;
 
         let mut rep = game_state;
@@ -378,6 +406,7 @@ impl ZoneNet {
             open_channels: vec![channel_no],
             is_event_zone,
             level_path,
+            sublevels: Vec::new(),
             cache,
             level,
             game_state: WorldActor {
@@ -390,6 +419,7 @@ impl ZoneNet {
             level_actors,
             remote: RemotePawns::default(),
             dynamic: DynamicActors::default(),
+            quest_assets: crate::quest::wire::QuestAssets::default(),
             spawned_actor_ids,
             tick_hz,
             start: now,
@@ -489,9 +519,45 @@ impl ZoneNet {
         super::level_actors::level_actor_name(&self.cache, (self.level, &self.level_object), path)
     }
 
+    /// What the clients see of the gathering node `name` (Phase 5 Task 15b), for logs and tests.
+    pub fn gathering_node(&self, name: &str) -> Option<crate::gathering::node::NodeShow> {
+        self.level_actors.node_shown(name)
+    }
+
+    /// Where the gathering node `name` stands (Phase 5 Task 15b), for logs and tests.
+    pub fn gathering_node_place(&self, name: &str) -> Option<Vec3> {
+        self.level_actors.node_shown(name)?;
+        let mut actors = self.level_actors.actors().iter();
+        actors.find(|actor| actor.name == name)?.position
+    }
+
+    /// The name of the placed actor a client's `reference` names: one the server replicates by its NetGUID
+    /// or path, else as [`Self::named_level_actor`].
+    pub(crate) fn level_actor_of_request(&self, reference: &ObjectRef) -> Option<String> {
+        self.level_actors
+            .name_of_request(&self.cache, reference)
+            .map(str::to_owned)
+            .or_else(|| self.named_level_actor(reference))
+    }
+
     /// The NetGUID of the data asset `path`, which the client loads by it. Apply phase only.
     pub(crate) fn asset_guid(&mut self, path: &ObjectPath) -> Option<NetGuid> {
         self.cache.assign_static(path).ok()
+    }
+
+    /// Gives the asset of `quest` its NetGUID, if it has none yet, so that the records can name the quest;
+    /// whether it has one now. The names are those of the content, so their number is bounded. Apply phase
+    /// only.
+    pub(crate) fn learn_quest(&mut self, quest: &ro_content::Quest) -> bool {
+        if self.quest_assets.knows(quest.id) {
+            return true;
+        }
+        let guid = crate::craft::fishing::asset_object(&quest.asset_path)
+            .and_then(|path| self.asset_guid(&path));
+        if let Some(guid) = guid {
+            self.quest_assets.learn(quest, guid);
+        }
+        guid.is_some()
     }
 
     /// The instance's NetGUID cache.

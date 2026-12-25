@@ -1,0 +1,19 @@
+target = "content.zone_entry_closed"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (Phase 5 Task 5b, K219 (2)); the zones only a GM enters until the task that owns their rules opens them; no Rise source"
+origin = "none"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+note = "content.zone_definition"
+
+[[column]]
+target = "opened_by"
+ty = "text"
+note = "the task that opens the zone; read by no rule"
+
+[[column]]
+target = "row_basis"
+ty = "text"

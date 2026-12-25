@@ -8,7 +8,7 @@
 use std::time::Duration;
 
 use glam::Vec3;
-use ro_content::{MagicDef, MagicType4};
+use ro_content::{MagicDef, MagicTable, MagicType4};
 
 use super::cast::Resolved;
 use super::debuff;
@@ -51,6 +51,23 @@ fn rider_of(row: &MagicType4) -> Option<Rider> {
         BuffType::STATS if !is_debuff(row) => Some(Rider::Caster),
         _ => None,
     }
+}
+
+/// The type-4 row of `def` that neither of its effect types names, if it has one: what
+/// [`hidden_rows`] looks up. The skill matrix reads it ([`crate::audit`], K224); the arrow skills that stun
+/// by their text alone ([`TEXT_STUNS`]) have none.
+pub fn unnamed_row<'a>(def: &MagicDef, magic: &'a MagicTable) -> Option<&'a MagicType4> {
+    let base = &def.base;
+    if base.first_effect_type == TYPE_BUFF || base.second_effect_type == TYPE_BUFF {
+        return None;
+    }
+    magic.type4_row_of(base.magic_id)
+}
+
+/// Whether the landing applies a row [`unnamed_row`] found ([`Rider`]): a stun or a defence-down row on the
+/// victims, a stat row on the caster.
+pub fn lands_unnamed(row: &MagicType4) -> bool {
+    rider_of(row).is_some()
 }
 
 /// The type-4 row a skill without a type-4 effect does not name ([`Rider`]); first the stun (`magst` §3.3; 74 such rows,

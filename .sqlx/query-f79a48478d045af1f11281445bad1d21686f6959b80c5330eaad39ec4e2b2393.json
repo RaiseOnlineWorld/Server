@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.item_id, i.name, i.effect1 FROM content.item i JOIN content.magic m ON m.magic_id = i.effect1 ORDER BY i.item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "effect1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.item",
+            "name": "effect1"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f79a48478d045af1f11281445bad1d21686f6959b80c5330eaad39ec4e2b2393"
+}

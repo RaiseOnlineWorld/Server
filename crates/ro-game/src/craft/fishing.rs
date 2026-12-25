@@ -14,6 +14,7 @@ use ro_util::ItemId;
 
 use super::bonus::DOUBLE_ROLL_MAXIMUM;
 use super::wire::CraftCall;
+use crate::buff::profession::Raised;
 use crate::item::{Container, SlotRef};
 use crate::player::Player;
 use crate::player::stats::class_category;
@@ -280,7 +281,8 @@ pub fn first_wait_s(rod: &FishingRod, stream: &mut FRandomStream) -> f64 {
     drawn_wait(rod, stream)
 }
 
-/// The wait before the next bite: the draw divided by 1 + every speed percent, 2 ..= 100 seconds.
+/// The wait before the next bite: the draw divided by 1 + every speed percent, 2 ..= 100 seconds. The speed
+/// foods join the sum (`guessed`, [`crate::buff::profession`]).
 pub fn next_wait_s(
     player: &Player,
     rod: &FishingRod,
@@ -295,6 +297,11 @@ pub fn next_wait_s(
     let percent = f64::from(by_class)
         + f64::from(premium.fishing_speed_percent())
         + f64::from(gear_percent(player, content, SPEED_LIMIT))
+        + f64::from(player.profession_buff_percent(
+            CraftSytemType::FishCraft,
+            Raised::Speed,
+            content,
+        ))
         + f64::from(rod.speed_percent);
     let (least, most) = WAIT_BOUNDS_S;
     (drawn_wait(rod, stream) / (percent / 100.0 + 1.0)).clamp(least, most)
@@ -322,7 +329,8 @@ pub fn bite<'a>(
         .map(|(fish, _)| fish)
 }
 
-/// Whether `fish` is caught.
+/// Whether `fish` is caught: its rate, a percent of it for the premium and one for the success foods, each
+/// truncated by itself (the foods `guessed`, [`crate::buff::profession`]), and the rod's.
 pub fn is_caught(
     player: &Player,
     rod: &FishingRod,
@@ -337,13 +345,17 @@ pub fn is_caught(
             .modifiers(&content.premiums)
             .fishing_success_percent(),
     );
-    let bonus = if rate > 0 {
-        rate.saturating_mul(premium) / 100
-    } else {
-        0
+    let food = player.profession_buff_percent(CraftSytemType::FishCraft, Raised::Success, content);
+    let share = |percent: i32| {
+        if rate > 0 {
+            rate.saturating_mul(percent) / 100
+        } else {
+            0
+        }
     };
     let chance = rate
-        .saturating_add(bonus)
+        .saturating_add(share(premium))
+        .saturating_add(share(food))
         .saturating_add(whole(rod.catch_percent));
     stream.rand_range(0, CATCH_ROLL_MAXIMUM) <= chance
 }
@@ -354,7 +366,8 @@ fn bonus(experience: f32, percent: f32) -> i64 {
     i64::from(whole(share.clamp(0.0, experience.max(0.0))))
 }
 
-/// The experience a catch gives; `None` once the profession's list is at its end.
+/// The experience a catch gives; `None` once the profession's list is at its end. The experience foods add
+/// their percent of the fish's as the premium does (`guessed`, [`crate::buff::profession`]).
 pub fn catch_experience(
     player: &Player,
     rod: &FishingRod,
@@ -378,6 +391,11 @@ pub fn catch_experience(
         .saturating_add(bonus(base, rod.experience_percent))
         .saturating_add(share(gear_percent(player, content, EXPERIENCE_LIMIT)))
         .saturating_add(bonus(base, f32::from(premium.fishing_experience_percent())))
+        .saturating_add(share(player.profession_buff_percent(
+            kind,
+            Raised::Experience,
+            content,
+        )))
         .saturating_add(i64::from(title))
         .clamp(0, MAXIMUM_EXPERIENCE);
     let doubled = is_doubled(
@@ -408,7 +426,7 @@ pub fn catch_count(player: &Player, content: &Content, stream: &mut FRandomStrea
 }
 
 /// The roll for a double: `RandRange(0, 10000) ≤ title × 100 + set rate + premium × 100`.
-fn is_doubled(
+pub(crate) fn is_doubled(
     player: &Player,
     kind: EExternalBonusTypes,
     set_rate: i32,

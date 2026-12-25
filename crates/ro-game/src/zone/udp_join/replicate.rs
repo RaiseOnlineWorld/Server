@@ -89,6 +89,8 @@ impl UdpSession {
             self.write_premium_calls(zone)?;
             self.write_helper_calls(zone)?;
             self.write_option_calls(zone)?;
+            self.write_party_calls(zone)?;
+            self.write_level_acks(zone)?;
             self.write_gm_calls(zone)?;
         }
         if self.stage == Stage::Joined {

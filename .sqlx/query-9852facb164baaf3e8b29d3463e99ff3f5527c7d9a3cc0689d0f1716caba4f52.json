@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.level_path, p.actor_name, p.curve, p.value_x, p.value_y, p.value_z, p.arrive_tangent_x, p.arrive_tangent_y, p.arrive_tangent_z, p.leave_tangent_x, p.leave_tangent_y, p.leave_tangent_z FROM content.map_region_point p JOIN content.map_region g USING (level_path, actor_name) WHERE g.quest_area_type IS NOT NULL AND p.curve IN ('Position', 'Scale') ORDER BY p.level_path, p.actor_name, p.curve, p.point_index",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "curve",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "curve"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "value_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "value_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "value_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "value_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "arrive_tangent_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "arrive_tangent_x"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "arrive_tangent_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "arrive_tangent_y"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "arrive_tangent_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "arrive_tangent_z"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "leave_tangent_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "leave_tangent_x"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "leave_tangent_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "leave_tangent_y"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "leave_tangent_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region_point",
+            "name": "leave_tangent_z"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9852facb164baaf3e8b29d3463e99ff3f5527c7d9a3cc0689d0f1716caba4f52"
+}

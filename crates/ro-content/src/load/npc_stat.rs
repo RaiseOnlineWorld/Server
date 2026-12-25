@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use ro_util::NpcId;
 use sqlx::PgConnection;
 
-use super::status;
+use super::{enum_value, status};
 use crate::drop::BoxMode;
 use crate::magic::MagicId;
 use crate::npc_stat::{
@@ -87,7 +87,8 @@ pub(super) async fn read_npc_stats(conn: &mut PgConnection) -> Result<NpcStatTab
          disease_resistance, poison_resistance, search_range, attack_range, tracing_range, money, \
          item, dagger_resistance, sword_resistance, axe_resistance, mace_resistance, \
          spear_resistance, bow_resistance, jamadar_resistance, mage_magic_resistance, \
-         maximum_gold_drop_level, maximum_experience_drop_level, action_point, box_drop_type \
+         maximum_gold_drop_level, maximum_experience_drop_level, action_point, box_drop_type, \
+         quest_task_up_type \
          FROM content.npc_stat ORDER BY npc_id"
     )
     .fetch_all(&mut *conn)
@@ -163,6 +164,9 @@ pub(super) async fn read_npc_stats(conn: &mut PgConnection) -> Result<NpcStatTab
             )?,
             action_point: s.stat(n, "action_point", r.action_point, same)?,
             box_drop_type: s.stat(n, "box_drop_type", r.box_drop_type, byte("box_drop_type"))?,
+            quest_task_up_type: s.stat(n, "quest_task_up_type", r.quest_task_up_type, |v| {
+                enum_value(TABLE, "quest_task_up_type", v)
+            })?,
         });
     }
     Ok(NpcStatTable::new(stats))

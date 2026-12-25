@@ -101,7 +101,8 @@ impl DamageLedger {
 
     /// The loot owner of mode 0 (D-4; the owner selection `0x145787800`, `fpl` §5.1): the player
     /// with the largest damage sum, each solo damager counting with its own damage and no range test
-    /// (parties, whose members count within 50.0 m, are Phase 6). The compare is `>=` over the list
+    /// (parties, whose members count together, are the instance's to know: [`crate::loot::owner::select`] is
+    /// what it asks). The compare is `>=` over the list
     /// in the order of the first hits, so of two equal sums the **later** entry wins. A unit that is
     /// not a player is never an owner.
     pub fn loot_owner_mode0(&self) -> Option<PlayerId> {

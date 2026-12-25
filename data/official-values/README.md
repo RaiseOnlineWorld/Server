@@ -70,7 +70,7 @@ python tools/drop-list-chances/generate.py --summary tools/drop-list-chances/out
 | `renamed-targets.csv` | hand-kept, with a source: entries whose item itself changed in the new list (the Snowman's slot 7: 800653000 became 800655000, K266 (3)) |
 | `last-run.md` | the readable report, with the moved chances and the entries that most need more recording |
 
-The migration `migrations/build-2026-12-17/content/9002_measured_list_chances.sql` changes a slot only where the
+The migration `migrations/build-2026-12-17/content/9004_measured_list_chances.sql` changes a slot only where the
 imported list row is the build's own (id, monster, item) and the slot still holds what the copy gave it, and a
 group member only where it still holds the copy's placeholder; it moves to `migrations/content` with the build switch
 (as content 0171). It also sets the evidence columns of content 0174 (K266 (1): `measured_kills`, `measured_boxes`,
@@ -83,7 +83,7 @@ or none is listed and never written; a decision with a source wins, a quest item
 
 ## How it fits the import
 
-Drop slots are operator rows: a new database gets them from `ro-import copy-drops`, after the migrations. So the copy reads `drop-chances.csv` (built into `ro-import`), and the migration changes a database that was copied before. Both end with the same chances. `npc_stat` rows come from migrations alone, so there the migration is enough. The snapshot in `data/builds/` is only read, to check that a slot exists and gives what the row says. No import writes these columns.
+Drop slots are operator rows: a new database gets them from `ro-import copy-drops`, after the migrations. So the copy reads `drop-chances.csv` (built into `ro-import`), and the migration changes a database that was copied before. A chance names a slot by its number in one build's display list, so the copy takes the file of the build its lists were imported from (`content.import_meta`): `drop-chances.csv` for 2026-12-04, `build-2026-12-17/drop-chances.csv` for 2026-12-17 (written by `tools/drop-list-chances`, see the branch `phase-4/drop-rates-17`). Lists of two builds, or of a build without a file, are refused. Both end with the same chances. `npc_stat` rows come from migrations alone, so there the migration is enough. The snapshot in `data/builds/` is only read, to check that a slot exists and gives what the row says. No import writes these columns.
 
 ## Migration numbers
 

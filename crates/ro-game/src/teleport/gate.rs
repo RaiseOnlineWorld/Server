@@ -17,7 +17,10 @@
 //!    [`RejectReason::GateOtherNation`] ("[Err-10]", K126); a gate of `Nation::All` serves every
 //!    nation (review M-1; the export's `L_ClanBoss_5v5` gates).
 //! 2. Served zone (G4): a destination in a zone this server does not serve is refused with s2c
-//!    0x38 [`RejectReason::GateZoneNotServed`] ("[Err-11]", K126).
+//!    0x38 [`RejectReason::GateZoneNotServed`] ("[Err-11]", K126). A zone whose entry is closed
+//!    (`content.zone_entry_closed`, Phase 5 Task 5b: a dungeon or an event arena until its Phase 7 task) is
+//!    refused the same way for everybody but a full GM; the answer is ours (`guessed`: the official server
+//!    has no gate into these zones, so none was ever seen). A GM's order moves anyone in (`crate::instance::gm`).
 //! 3. Click distance (K75): the player must stand within the gate's `ClickDistance` (2500 cm on
 //!    every gate) of the gate actor, measured in 3D from the server's position of the player.
 //!    Farther: a violation and no answer.
@@ -46,6 +49,7 @@
 //! by [`TownPoint::on_ground`], and a destination left without points is refused as above).
 //! - **Same zone:** [`teleport_within_zone`] with [`TeleportKind::Gate`] (s2c 0x05 selector 1 to the
 //!   player and its observers, official session 2).
+//!   A floor gate's destination is the one start point it names, for both nations ([`super::floor`]).
 //! - **Another zone:** the player's zone transfer starts ([`crate::world::TransferRequest`]); see
 //!   [`crate::world`]'s transfer flow.
 
@@ -55,6 +59,7 @@ use crate::item::ItemCall;
 use crate::movement::Placement;
 use crate::player::Player;
 use crate::player::money::{self, has_gold};
+use crate::teleport::floor;
 use crate::teleport::town::{self, TownPoint};
 use crate::teleport::{RejectReason, TeleportKind, teleport_within_zone};
 use crate::unit::UnitRef;
@@ -156,6 +161,18 @@ pub(crate) fn request(
         refuse(player, unit, RejectReason::GateZoneNotServed, out);
         return;
     }
+    if !same_zone
+        && content.zones.is_entry_closed(destination.zone)
+        && !crate::gm::is_full_gm(player.authority)
+    {
+        tracing::debug!(
+            character_id = player.character.0,
+            zone_id = destination.zone.0,
+            "gate request into a closed zone refused"
+        );
+        refuse(player, unit, RejectReason::GateZoneNotServed, out);
+        return;
+    }
     // 3. Click distance.
     let distance = player.unit.position.distance(gate.position_cm);
     // A distance that is not a number is not within reach either.
@@ -222,12 +239,13 @@ pub(crate) fn request(
         }
         return;
     }
-    // K306: an arrival point without ground under it is no destination.
-    let points: Vec<TownPoint> = TownPoint::on_ground(
-        &content.ground,
+    // K306: an arrival point without ground under it is no destination; a level with floors keeps a landing
+    // on its ground (Narun Tower, Phase 5 Task 5c).
+    let points: Vec<TownPoint> = floor::landing_disks(
         content
             .gates
             .arrival_points(&content.zones, destination_id, player.nation),
+        content,
     );
     if points.is_empty() {
         tracing::warn!(

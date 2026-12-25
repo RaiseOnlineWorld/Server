@@ -1,0 +1,429 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT q.quest_id, m.quest_path, q.name, q.minimum_level, q.maximum_level,\n                  q.repeat_hours, q.experience, q.experience_with_premium, q.gold, q.battle_point,\n                  q.is_other_npc, q.is_party, q.is_only_solo, q.is_all_item_give, q.lock_quest_id,\n                  (SELECT p.quest_hash FROM content.quest_map p\n                   WHERE p.quest_id = q.lock_quest_id) AS \"lock_quest_hash?\",\n                  q.quest_nation, q.is_account_quest,\n                  q.regional_limit, q.quest_system_type, q.quest_expiration_minute,\n                  q.is_auto_complete_quest, q.minimum_gear_score, q.maximum_gear_score,\n                  q.minimum_action_points, q.maximum_action_points,\n                  q.minimum_monthly_battle_points, q.maximum_monthly_battle_points,\n                  q.is_repeatable_quest, q.is_teleportable_slot_quest, q.slot_teleport_cost_price,\n                  q.slot_teleport_item_id, q.slot_teleport_add_cooldown, q.quest_hash,\n                  q.friend_quest_hash\n           FROM content.quest q\n           JOIN content.quest_map m ON m.quest_id = q.quest_id\n           ORDER BY q.quest_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "quest_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.quest_map",
+            "name": "quest_path"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "minimum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "minimum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "maximum_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "maximum_level"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "repeat_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "repeat_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "experience"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "experience_with_premium",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "experience_with_premium"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "gold"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "battle_point",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "battle_point"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "is_other_npc",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_other_npc"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "is_party",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_party"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "is_only_solo",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_only_solo"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "is_all_item_give",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_all_item_give"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "lock_quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "lock_quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "lock_quest_hash?",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "quest_nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "quest_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "is_account_quest",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_account_quest"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "regional_limit",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "regional_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "quest_system_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "quest_system_type"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "quest_expiration_minute",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "quest_expiration_minute"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "is_auto_complete_quest",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_auto_complete_quest"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "minimum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "minimum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "maximum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "maximum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "minimum_action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "minimum_action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "maximum_action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "maximum_action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "minimum_monthly_battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "minimum_monthly_battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "maximum_monthly_battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "maximum_monthly_battle_points"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "is_repeatable_quest",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_repeatable_quest"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "is_teleportable_slot_quest",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "is_teleportable_slot_quest"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "slot_teleport_cost_price",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "slot_teleport_cost_price"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "slot_teleport_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "slot_teleport_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "slot_teleport_add_cooldown",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "slot_teleport_add_cooldown"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "quest_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "quest_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "friend_quest_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest",
+            "name": "friend_quest_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a65f74b4a0de83f549f46e635c418738671565f0ad2f3db7641793fb719e1f7d"
+}

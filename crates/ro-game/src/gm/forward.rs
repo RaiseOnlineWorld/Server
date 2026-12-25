@@ -39,6 +39,8 @@ pub struct GmForward {
 ///   `Client_OutputInventoryDetails` ([`GmAction::Tell`]). The spawns and the kills of an actor
 ///   the GM sees are its own instance's (nothing here).
 ///
+/// - Phase 5 Task 17: `Server_GmQuestOperation` becomes [`GmCommand::Quests`].
+///
 /// # Errors
 /// As [`execute`]; [`GmError::UnknownName`] when no player of that name plays.
 pub async fn execute_call(ctx: &GmContext, forward: GmForward) -> Result<GmOutcome, GmError> {
@@ -112,6 +114,10 @@ pub async fn execute_call(ctx: &GmContext, forward: GmForward) -> Result<GmOutco
         } => GmCommand::GiveItem {
             count: u32::try_from(count).map_err(|_| GmError::OutOfRange("count"))?,
             item: ro_util::ItemId(item),
+            character: named(name).await?,
+        },
+        GmCall::QuestOperation { name, operation } => GmCommand::Quests {
+            order: super::QuestOrder::of(operation)?,
             character: named(name).await?,
         },
         GmCall::ForceDamage { name, damage } => {

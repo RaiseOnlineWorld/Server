@@ -144,7 +144,12 @@ async fn a_craft_turns_the_materials_into_the_reward_in_one_exchange() {
     assert_eq!((saved[0].crafting_type, saved[0].experience), (8, gained));
     assert_eq!(saved[0].cooldown_ends_at, Some(ends_at));
     // What the client is told at its next entry (the answer of GetServerQuest).
-    let info = s.player().quest_state().2.new_craft_info.unwrap();
+    let info = s
+        .player()
+        .quest_state(&Default::default())
+        .2
+        .new_craft_info
+        .unwrap();
     assert_eq!(info.len(), 19);
     assert_eq!(
         (info[8].c_xp, info[8].time_duration),
@@ -488,4 +493,83 @@ async fn a_stunned_player_crafts_nothing() {
     s.h.tick();
     s.social_rpc(&craft(PLAIN));
     s.next_job();
+}
+
+/// The crafting foods (Phase 5, after Task 15b): the speed potion is the process speed of the body, its
+/// percent of the 40 s, at most 50 % (the byte's 100 ..= 150); a gathering speed scroll does nothing here.
+#[tokio::test]
+async fn the_crafting_speed_potion_shortens_a_craft_up_to_half() {
+    use ro_game::buff::BuffType;
+    let mut s = services().await;
+    let seconds = |s: &Services| {
+        let content = s.h.instance.content();
+        let recipe = content.professions.recipe(PLAIN).unwrap();
+        s.player().craft_seconds(recipe, content)
+    };
+    assert_eq!(seconds(&s), 40.0, "vacuum guard");
+    crate::gathering::fed(&mut s, BuffType::GATHERING_SPEED, 100);
+    assert_eq!(seconds(&s), 40.0, "not for crafting");
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_SPEED, 10);
+    assert_eq!(seconds(&s), 36.0);
+
+    let mut s = services().await;
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_SPEED, 80);
+    assert_eq!(seconds(&s), 20.0, "the byte stops at 150");
+}
+
+/// The crafting experience food adds its percent of the recipe's experience: 12 + 50 % = 18, or twice that
+/// on the one roll in 10,001.
+#[tokio::test]
+async fn the_crafting_experience_food_raises_what_a_craft_teaches() {
+    use ro_game::buff::BuffType;
+    let mut s = ready().await;
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_EXPERIENCE, 50);
+    s.social_rpc(&craft(PLAIN));
+    s.answer(Ok(()));
+    let gained = held_experience(&s, ALCHEMY);
+    assert!(gained == 18 || gained == 36, "{gained}");
+}
+
+// covers: rpc:ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange
+/// The client's process speed byte follows the crafting speed potion (K269 RE): 100 + its percent when it
+/// starts, at most 150, and 100 when it ends; another food sends nothing.
+#[tokio::test]
+async fn the_client_is_told_the_process_speed_of_a_potion() {
+    use ro_game::buff::{BuffEnd, BuffType};
+    use ro_game::effect::Effect;
+    use ro_game::unit::UnitRef;
+    use ro_protocol::rpcs::modular_player_character_c as pawn;
+    let told = |s: &Services, mark| -> Vec<Option<u8>> {
+        s.pawn_calls::<pawn::ClientCraftingProcessSpeedChangeParams>(mark)
+            .into_iter()
+            .map(|call| call.speed_value)
+            .collect()
+    };
+    let mut s = services().await;
+    let mark = s.mark();
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_EXPERIENCE, 15);
+    s.h.tick();
+    assert_eq!(told(&s, mark), [], "vacuum guard: not for another food");
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_SPEED, 10);
+    s.h.tick();
+    assert_eq!(told(&s, mark), [Some(110)]);
+    let unit = UnitRef::Player(s.h.viewer);
+    let magic = s
+        .player()
+        .unit
+        .buffs
+        .get(BuffType::CRAFTING_SPEED)
+        .unwrap()
+        .magic;
+    s.h.instance.apply(&mut vec![Effect::RemoveBuff {
+        unit,
+        kind: BuffType::CRAFTING_SPEED,
+        magic,
+        reason: BuffEnd::Cancelled,
+    }]);
+    s.h.tick();
+    assert_eq!(told(&s, mark), [Some(110), Some(100)]);
+    crate::gathering::fed(&mut s, BuffType::CRAFTING_SPEED, 80);
+    s.h.tick();
+    assert_eq!(told(&s, mark), [Some(110), Some(100), Some(150)]);
 }

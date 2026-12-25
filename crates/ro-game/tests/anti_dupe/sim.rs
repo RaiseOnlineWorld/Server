@@ -53,7 +53,7 @@ use ro_protocol::structs::{BuyingPacket, ItemRuinSlot, SellinPacket};
 use ro_protocol::tcp::{SendEquipItem, SendUnequipItem, ServerMoveInventoryStack};
 use ro_protocol::udp;
 use ro_protocol::ue::ObjectRef;
-use ro_util::{AccountId, CharacterId, Clock, Gold, ItemId, ManualClock, NpcId, ZoneId};
+use ro_util::{AccountId, CharacterId, Clock, Gold, ItemId, ManualClock, NpcId, QuestId, ZoneId};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::{common, world};
@@ -137,6 +137,54 @@ pub const FISH_AREA: &str = "FishArea1";
 pub const ROD: ItemId = ItemId(390_110_000);
 pub const BAIT: ItemId = ItemId(650_004_160);
 pub const FISH: ItemId = ItemId(651_001_000);
+/// A gathering node at the characters' feet: a herb every 2 s with the bare hands.
+pub const NODE: &str = "Herbalism_C_1";
+pub const HERB: ItemId = ItemId(616_500_000);
+/// The quest paths (Phase 5 acceptance, line 6; `sim/quests.rs`): the quest giver, 4 m west of the
+/// characters, offers [`BOUNTY`], [`MAIL`] and [`TRIP`]; [`MAIL`] ends at the potion merchant.
+const GIVER: &str = "AgathaQuest";
+const GIVER_NPC: i32 = 7114;
+const GIVER_AT: Vec3 = Vec3::new(HOME.x - 400.0, HOME.y, HOME.z);
+/// Stacks a quest asks for and gives.
+pub const HIDE: ItemId = ItemId(910_253_000);
+pub const TOKEN: ItemId = ItemId(910_254_000);
+/// The single item the accept of [`MAIL`] hands over.
+pub const LETTER: ItemId = ItemId(910_352_000);
+/// A stack: one of it is the price of a "Teleport (Item)" of [`TRIP`].
+pub const TRIP_SCROLL: ItemId = ItemId(910_353_000);
+/// A stack: what the skill quests cost.
+pub const BOOK: ItemId = ItemId(910_354_000);
+/// Repeatable at once: three [`HIDE`]s for two [`TOKEN`]s and [`BOUNTY_GOLD`].
+pub const BOUNTY: QuestId = QuestId(21);
+pub const BOUNTY_HIDES: u32 = 3;
+pub const BOUNTY_TOKENS: u32 = 2;
+pub const BOUNTY_GOLD: i64 = 100;
+/// A delivery: its accept gives a [`LETTER`], its turn-in at the merchant takes it for [`MAIL_GOLD`].
+pub const MAIL: QuestId = QuestId(25);
+pub const MAIL_GOLD: i64 = 50;
+/// A quest with "Teleport (Item)": one [`TRIP_SCROLL`] to the slot beside the characters, then
+/// [`TRIP_COOLDOWN_S`] seconds. Never turned in.
+pub const TRIP: QuestId = QuestId(11);
+pub const TRIP_COOLDOWN_S: u32 = 30;
+const TRIP_SLOT: &str = "SimQuestSlot";
+const TRIP_SLOT_AT: Vec3 = Vec3::new(HOME.x, HOME.y + 50.0, HOME.z);
+/// The quests of the wheel, for one player each.
+pub const WHEEL_QUESTS: [QuestId; 2] = [QuestId(41), QuestId(42)];
+/// The skills of the two skill quests of the characters' class (Warlord of Karus, from level 1): item
+/// group 1 costs [`SKILL_GOLD`] and [`SKILL_BOOKS`] books, group 2 [`SKILL_BOOKS_ALONE`] books.
+pub const SKILLS: [i32; 2] = [501, 502];
+pub const SKILL_GOLD: i64 = 1_000;
+pub const SKILL_BOOKS: u32 = 2;
+pub const SKILL_BOOKS_ALONE: u32 = 5;
+/// A one-handed blade of the common class without a socket, and the stones of the rune socket: a
+/// Genesis opens the socket, a common rune writes it (60 %), a Destruction clears it.
+pub const RUNE_BLADE: ItemId = ItemId(121_900_001);
+pub const GENESIS: ItemId = ItemId(508_150_107);
+pub const COMMON_RUNE: ItemId = ItemId(508_150_101);
+pub const DESTRUCTION: ItemId = ItemId(508_150_105);
+/// The fees of a common item (`ro_content::rune::rune_fee`): a new socket, and every other stone.
+pub const OPEN_FEE: i64 = 10_000_000;
+pub const RUNE_FEE: i64 = 1_000_000;
 /// A magic the content does not hold: its landing has no cooldown, no MP and no effect, so the
 /// landing's apply judges and consumes its item alone.
 const NO_MAGIC: ro_content::MagicId = ro_content::MagicId(1);
@@ -180,6 +228,8 @@ mod fixture;
 mod invariant;
 #[path = "sim/packs.rs"]
 mod packs;
+#[path = "sim/quests.rs"]
+mod quests;
 #[path = "sim/requests.rs"]
 mod requests;
 #[path = "sim/steps.rs"]
@@ -192,6 +242,7 @@ use bank::{is_bank_transfer, logged};
 use fixture::no_runes;
 pub use fixture::{content, inv, ready};
 pub use packs::PackStats;
+pub use quests::{QuestStats, skill_path};
 
 // ---------------------------------------------------------------- the persistence stub
 
@@ -277,6 +328,25 @@ pub struct SaveJob {
     finished: bool,
 }
 
+/// One quest job the stub took (an abandon, a spin of the wheel; Phase 5): written in its character's
+/// order with its injected fault. It moves no item and no gold.
+#[derive(Debug)]
+pub struct QuestJobEntry {
+    character: CharacterId,
+    record: ro_db::QuestJobRecord,
+    done: Option<oneshot::Sender<Result<(), ro_game::persist::QuestJobFailure>>>,
+    fault: Option<Fault>,
+    commit_at: Option<u64>,
+    /// The database answered.
+    finished: bool,
+    /// The database holds it.
+    committed: bool,
+    result: Option<Result<(), ro_game::persist::QuestJobFailure>>,
+    reply: Reply,
+    /// The place among every job of the stub: the writer's order.
+    order: u64,
+}
+
 impl Job {
     fn delivered_by(&self, step: u64) -> bool {
         matches!(self.reply, Reply::Delivered(at) if at <= step)
@@ -350,6 +420,8 @@ pub struct Stats {
     pub crafted: usize,
     pub dismantled: usize,
     pub fish_caught: usize,
+    /// Committed turns at the gathering node (Phase 5 Task 15b).
+    pub gathered: usize,
     /// Committed locks and unlocks, and of them those that created the account's password.
     pub protections: usize,
     pub first_protections: usize,
@@ -369,6 +441,8 @@ pub struct Stats {
     pub renamed: usize,
     pub orders: usize,
     pub packs: PackStats,
+    /// What the quest paths came to (Phase 5).
+    pub quests: QuestStats,
 }
 
 /// The in-memory database's totals of one character and its account's bank.
@@ -417,6 +491,8 @@ pub struct Stub {
     jobs: Vec<Job>,
     /// The character saves, in the order they were taken (K173 (1)).
     saves: Vec<SaveJob>,
+    /// The quest jobs, in the order they were taken (Phase 5).
+    quest_jobs: Vec<QuestJobEntry>,
     /// The next job's place in the writer's order.
     next_order: u64,
     /// One fault per item transaction job, taken in the order the jobs arrive (`None`: none).
@@ -440,6 +516,7 @@ impl Stub {
         Self {
             jobs: Vec::new(),
             saves: Vec::new(),
+            quest_jobs: Vec::new(),
             next_order: 0,
             faults: VecDeque::new(),
             paused: false,
@@ -458,6 +535,10 @@ impl Stub {
             .any(|j| j.character == character && !j.finished)
             || self
                 .saves
+                .iter()
+                .any(|j| j.character == character && !j.finished)
+            || self
+                .quest_jobs
                 .iter()
                 .any(|j| j.character == character && !j.finished)
     }
@@ -708,6 +789,11 @@ fn channel(
     instance.populate_zone_npcs(NpcConfig {
         max_per_instance: NonZeroU32::new(100).unwrap(),
     });
+    // The characters are of level 1; the wheel's other rules stay (`sim/quests.rs`).
+    instance.set_wheel_settings(ro_game::quest::wheel::WheelSettings {
+        minimum_level: 1,
+        ..ro_game::quest::wheel::WheelSettings::default()
+    });
     Channel {
         instance,
         inbound,
@@ -861,7 +947,14 @@ fn note_service(stats: &mut Stats, record: &ItemTxnRecord) {
             stats.dismantled += 1;
         }
         (Some(reason), None) if reason == i16::from(u8::from(EGiveItemType::ObjectDrop)) => {
-            stats.fish_caught += 1;
+            let is_herb = record.log.iter().any(|entry| {
+                matches!(entry, ro_db::EconomyLogEntry::Item { item_id, .. } if *item_id == HERB.0)
+            });
+            if is_herb {
+                stats.gathered += 1;
+            } else {
+                stats.fish_caught += 1;
+            }
         }
         _ => {}
     }

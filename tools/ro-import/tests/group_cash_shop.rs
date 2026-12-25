@@ -91,10 +91,62 @@ struct Premium {
 
 fn products() -> Vec<Product> {
     let path = repository_root().join("data/cash-shop/products.json");
-    let products: Vec<Product> = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let mut products: Vec<Product> =
+        serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
     assert_eq!(products.len(), 373, "vacuum guard");
+    for (id, name, description, level, item, basis) in XP_SCROLLS_17 {
+        let product = products
+            .iter_mut()
+            .find(|p| p.cash_shop_product_id == id)
+            .unwrap();
+        product.name = name.to_owned();
+        product.description = description.to_owned();
+        product.required_level = Some(level);
+        let row = product
+            .items
+            .iter_mut()
+            .find(|i| i.item_id == item)
+            .unwrap();
+        assert!(row.basis.starts_with(SCROLL_BASIS_K200), "{}", row.basis);
+        row.basis = format!("{SCROLL_BASIS_K200}{SCROLL_BASIS_K272}{basis}");
+    }
     products
 }
+
+/// The beginning of the item row's basis of the three XP Boost Scrolls (content/0054).
+const SCROLL_BASIS_K200: &str = "K200 (user): 1 use; ";
+/// What content/0176 puts behind it (K272).
+const SCROLL_BASIS_K272: &str =
+    "K272 (user): the text follows the item data of client build 2026-12-17, ";
+/// K272 (content/0176, Phase 5 Task 1c): the texts of the three XP Boost Scrolls follow the item data of client
+/// build 2026-12-17, not the shop copy of the data file: (product, name, description, required level, item, the
+/// end of the item row's new basis).
+const XP_SCROLLS_17: [(i32, &str, &str, i32, i32, &str); 3] = [
+    (
+        184,
+        "XP Boost Scroll (Lv1-70)",
+        "Increases XP gained by 50% between Lv1-70 for 1 hour.\nTrade available after 48h.\nRequired level: 1",
+        1,
+        810_411_500,
+        "50 % from level 1 to 70",
+    ),
+    (
+        275,
+        "XP Boost Scroll (Lv1-75)",
+        "Increases XP gained by 40% between Lv1-75 for 1 hour.\nTrade available after 48h.\nRequired level: 1",
+        1,
+        810_411_800,
+        "40 % from level 1 to 75",
+    ),
+    (
+        290,
+        "XP Boost Scroll (Lv1-85)",
+        "Increases XP gained by 30% between Lv1-85 for 1 hour.\nTrade available after 48h.\nRequired level: 1",
+        1,
+        810_411_900,
+        "30 % from level 1 to 85",
+    ),
+];
 
 /// The catalog number of a word of the data file.
 fn number(word: &str, members: &[(&str, i32)]) -> i32 {

@@ -136,6 +136,22 @@ fn a_quest_skill_needs_its_unlock() {
     assert_eq!(verdict(&mut c), (LANDS, false));
 }
 
+/// Phase 5 Task 16 (K232): the unlock of a quest skill stays with a change of class, but the skill is the
+/// old class's: refused, even while the list of the unlocked skills still names it. The same skill lands
+/// for its class (Warlord, page 1065: the same category as the Paladin's 1125).
+#[test]
+fn a_skill_of_the_former_class_is_refused() {
+    let (mut base, effects) = skill(1065, 50, 0);
+    base.needs_unlock = true;
+    assert_eq!(base.class, Some(PlayerClass::Warlord));
+    let mut c = off_bar((base, effects));
+    c.player_mut().class = PlayerClass::Warlord;
+    c.player_mut().unlocked_skills = vec![ro_content::MagicId(ID)];
+    assert_eq!(verdict(&mut c).0, LANDS, "vacuum guard: its class casts it");
+    c.player_mut().class = PlayerClass::Paladin;
+    assert_eq!(verdict(&mut c).0, REFUSED, "the former class's skill");
+}
+
 /// `Etc` 106: the awakening level counts, not the points or the level (`Last Bastion`, page 1068, 10).
 #[test]
 fn an_awakening_skill_needs_the_awakening_level() {

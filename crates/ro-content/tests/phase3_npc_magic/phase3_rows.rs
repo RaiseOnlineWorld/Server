@@ -1,8 +1,8 @@
 //! The approved `npc_stat` rows of the Phase 3 monsters (Task 35, K161 and K162; content migrations
 //! 0035 and 0036): one combat-ready row per monster of the served kingdoms and the two parity
 //! monsters, every value with its status, Mountain Harpie's fitted values observed, the attack delay
-//! of every monster; and Death Valley's monsters stored with their level group disabled (K161, K162;
-//! content migration 0037; gap G-P3-140). The approval table: `.superpowers/sdd/2026-12-11-phase-3-combat/task-35-approval-table.md`;
+//! of every monster; and Death Valley's monsters (K161, K162; content migration 0037), whose level group
+//! content 0111 switched on (K219). The approval table: `.superpowers/sdd/2026-12-11-phase-3-combat/task-35-approval-table.md`;
 //! the fill rule: `docs/data/tables/npc_stat.md` §7.
 
 use super::*;
@@ -21,13 +21,28 @@ pub const PHASE3_MONSTERS: [i32; 102] = [
 ];
 
 /// The 38 Death Valley monsters of the approval table: never observed, stored with all values
-/// guessed while their level group `L_IsleOfConquest_Revize/level` is disabled (K161 "added
-/// disabled"; content 0037; G-P3-140).
+/// guessed; their level group `L_IsleOfConquest_Revize/level` is on since content 0111 (K219).
 pub const DEATH_VALLEY_MONSTERS: [i32; 38] = [
     20007, 20008, 20101, 20102, 20103, 20104, 20105, 20106, 20109, 20208, 20209, 60004, 60005,
     60006, 60007, 60008, 60009, 60010, 60011, 60012, 60013, 60014, 60015, 60016, 60017, 60018,
     60020, 60023, 60025, 61001, 62001, 62007, 62010, 62011, 62012, 62013, 62015, 70033,
 ];
+
+/// The 54 monsters of content 0111 (Phase 5 Task 6): their rows are checked in `phase5_zones`.
+/// The monsters new in client build 2026-12-17 with a row of their own: Hexcaller 70037 (content 0175).
+pub const BUILD_17_MONSTERS: [i32; 1] = [70037];
+
+pub const PHASE5_MONSTERS: [i32; 54] = [
+    20112, 20113, 30001, 30003, 30004, 30005, 30006, 30008, 30009, 30011, 30012, 30013, 30014,
+    30015, 30016, 30017, 30018, 30019, 30021, 30022, 55003, 55004, 70001, 70004, 70005, 70006,
+    70007, 70008, 70009, 70010, 70011, 70012, 70013, 70014, 70015, 70016, 70017, 70018, 70019,
+    70020, 70021, 70022, 70023, 70024, 70025, 70026, 70027, 70029, 70030, 70031, 70032, 70034,
+    70036, 84101,
+];
+
+/// The two Christmas monsters of client 17.0.0 (content 0177, K268): level, HP and MP observed, the rest by the
+/// fill rule.
+pub const CHRISTMAS_MONSTERS: [i32; 2] = [62002, 62006];
 
 /// The training dummies (K161: level 1, 40 HP, no experience, gold or drops).
 const TRAINING_DUMMIES: [i32; 3] = [505050, 505051, 505052];
@@ -195,11 +210,22 @@ async fn phase_three_monsters_are_combat_ready() {
         .filter(|o| o.observed && !o.over_observed)
         .count();
     assert_eq!(observed, OBSERVED + measured);
-    // The 31 Dorion NPC seeds of content 0014, the 72 town NPC seeds of 0039, the 102 monsters and
-    // the 38 of Death Valley.
+    // The 31 Dorion NPC seeds of content 0014, the 72 town NPC seeds of 0039, the two event NPCs of
+    // 0240, the 102 monsters and the 38 of Death Valley, the 54 of content 0111, Hexcaller 70037 of 0175, the 2
+    // Christmas monsters of 0177, the 8 of Sevenfold of content 0304, Balrog of content 0311, Ayaz Ata of 0330.
+    let (sevenfold, balrog, ayaz_ata) = (8, 1, 1);
     assert_eq!(
         c.counts().npc_stats,
-        31 + 72 + PHASE3_MONSTERS.len() + DEATH_VALLEY_MONSTERS.len()
+        31 + 72
+            + 2
+            + PHASE3_MONSTERS.len()
+            + DEATH_VALLEY_MONSTERS.len()
+            + PHASE5_MONSTERS.len()
+            + BUILD_17_MONSTERS.len()
+            + CHRISTMAS_MONSTERS.len()
+            + sevenfold
+            + balrog
+            + ayaz_ata
     );
     // Every status row belongs to a written value (no orphan, no duplicate).
     let status_rows: i64 = sqlx::query_scalar(
@@ -333,9 +359,10 @@ async fn every_phase_three_monster_has_its_attack_delay() {
     let c = load_content(db.pool()).await.unwrap();
     let mut guessed = 0;
     // measured since: compared in official_values.rs
+    // (of the Phase 3 monsters only: 70009 and the Snowman have one too since content 9005)
     let official: Vec<i32> = official()
         .iter()
-        .filter(|o| o.column == "attack_delay")
+        .filter(|o| o.column == "attack_delay" && PHASE3_MONSTERS.contains(&o.npc_id))
         .map(|o| o.npc_id)
         .collect();
     for id in PHASE3_MONSTERS {
@@ -367,10 +394,10 @@ async fn every_phase_three_monster_has_its_attack_delay() {
 }
 
 #[tokio::test]
-async fn death_valley_monsters_are_stored_disabled() {
-    // K161: Death Valley's monsters are added disabled; the switch is their level group's
-    // `is_enabled` (content 0037, with its zone 6000 link, so the spawn seed finds both "same" and
-    // fills the group's points without switching it on). Every value is guessed: nothing of Death
+async fn death_valley_monsters_are_stored_and_switched_on() {
+    // K161 stored Death Valley's monsters disabled; K219 switched them on. The switch is their level
+    // group's `is_enabled` (content 0037 with its zone 6000 link, content 0111); the spawn seed finds
+    // both "same" and fills the group's points. Every value is guessed: nothing of Death
     // Valley was observed; the attack delay is K162's 1240 ms.
     let db = migrated().await;
     let group: (String, bool, String) = sqlx::query_as(
@@ -383,7 +410,7 @@ async fn death_valley_monsters_are_stored_disabled() {
         group,
         (
             "/Game/Maps/DeathValley/L_IsleOfConquest_Revize".to_owned(),
-            false,
+            true,
             "guessed".to_owned()
         )
     );

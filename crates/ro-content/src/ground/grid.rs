@@ -306,6 +306,11 @@ impl LayeredGrid {
         self.heights.len()
     }
 
+    /// The lowest layer height of the level, whole cm (`base_z`).
+    pub fn lowest(&self) -> i32 {
+        self.base_z
+    }
+
     /// The number of cells with at least one layer.
     pub fn cells_with_ground(&self) -> u64 {
         self.cells_with_ground

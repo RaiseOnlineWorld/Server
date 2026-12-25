@@ -12,7 +12,7 @@ impl Queues {
         self.trades = self.trades.saturating_add(1);
         let seq = self.trades;
         let [leader, follower] = trade.record.characters();
-        let mut first = Queued::from(PersistJob::Trade(trade));
+        let mut first = Queued::from(PersistJob::Trade(Box::new(trade)));
         if let Work::Trade { seq: s, .. } = &mut first.work {
             *s = seq;
         }
@@ -98,6 +98,8 @@ mod tests {
             counterpart: None,
             occurred_at: jiff::Timestamp::UNIX_EPOCH,
             shop_order: None,
+            skill_unlock: None,
+            quest: None,
         }
     }
 
@@ -109,12 +111,12 @@ mod tests {
     }
 
     fn trade(a: i64, b: i64) -> PersistJob {
-        PersistJob::Trade(TradeJob {
+        PersistJob::Trade(Box::new(TradeJob {
             record: TradeRecord {
                 sides: [side(a), side(b)],
             },
             done: oneshot::channel().0,
-        })
+        }))
     }
 
     fn next_work(queues: &Queues) -> (CharacterId, bool) {

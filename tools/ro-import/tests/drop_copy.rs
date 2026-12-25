@@ -3,7 +3,8 @@
 //! of the documents, sample rows, a full row-by-row comparison with the display lists (the K172
 //! placeholder chances and weights included), a second copy that writes nothing, operator values that
 //! survive every copy (the placeholder never replaces one), refusal of differing rows without
-//! `--overwrite`, and what `--overwrite` replaces and blocks.
+//! `--overwrite`, what `--overwrite` replaces and blocks, and that the copy takes the chance file of
+//! the build its lists were imported from (Phase 5 Task 1c).
 //!
 //! The scenario is one test on one import (the import of `content.item` takes minutes): each step
 //! builds on the database the previous one left. `RO_TEST_DB_URL` is mandatory.
@@ -211,6 +212,11 @@ async fn the_copy_fills_the_operator_tables_once_and_never_clobbers_operator_edi
     check(
         "a monster linked to another table is the operator's",
         a_monster_linked_to_another_table_is_the_operators(pool),
+    )
+    .await;
+    check(
+        "the copy takes the chances of its lists' build",
+        the_copy_takes_the_chances_of_its_lists_build(pool),
     )
     .await;
     check(
@@ -933,6 +939,36 @@ async fn a_monster_linked_to_another_table_is_the_operators(pool: &PgPool) {
     assert!(coverage.monsters.drops_not_shown.contains_key(&90025));
 }
 
+/// Phase 5 Task 1c: a chance names a slot by its number in the display list of one client build, so the
+/// copy reads the chance file of the build its lists were imported from (`content.import_meta`). Lists
+/// of two builds, or of a build without a file, are refused before anything is written.
+async fn the_copy_takes_the_chances_of_its_lists_build(pool: &PgPool) {
+    const OTHER: &str = "2026-12-05";
+    let lists = "'content.monster_drop_info', 'content.monster_drop_pool_item', \
+         'content.exchange_reward_info', 'content.exchange_pool_item'";
+    let mark = |build: &str, tables: &str| {
+        format!(
+            "UPDATE content.import_meta SET client_build = '{build}' WHERE table_name IN ({tables});"
+        )
+    };
+    let before = fingerprints(pool).await;
+    exec(pool, &mark(OTHER, "'content.monster_drop_info'")).await;
+    match run_drop_copy(pool, &CopyOptions::default()).await {
+        Err(DropError::MixedBuilds(builds)) => assert_eq!(builds, [BUILD, OTHER]),
+        other => panic!("{other:?}"),
+    }
+    exec(pool, &mark(OTHER, lists)).await;
+    match run_drop_copy(pool, &CopyOptions::default()).await {
+        Err(DropError::NoChances(build)) => assert_eq!(build, OTHER),
+        other => panic!("{other:?}"),
+    }
+    exec(pool, &mark(BUILD, lists)).await;
+    assert_eq!(fingerprints(pool).await, before, "nothing was written");
+    // vacuum guard: the lists are of this build again, and the copy runs
+    let report = copy(pool, false).await;
+    assert!(report.tables.iter().all(|t| t.inserted + t.replaced == 0));
+}
+
 async fn the_report_reads_after_a_running_import(pool: &PgPool) {
     // a monster of content.npc_template without a display list and without a drop table (the display list
     // may name only such monsters: monster_drop_info_npc_id_fkey)
@@ -988,7 +1024,7 @@ const AARVAD_CHANCE: i32 = 1_500;
 const QUEST_ITEM_CHANCE: i32 = 5_000;
 /// The quest items of the monster lists (`drop-chances.csv`: "quest item ... needed by <quest>"), the
 /// only items that may drop at the K172 placeholder without a recording.
-const QUEST_ITEMS: [i32; 65] = [
+const QUEST_ITEMS: [i32; 66] = [
     379_101_000,
     379_301_000,
     379_302_000,
@@ -1054,6 +1090,8 @@ const QUEST_ITEMS: [i32; 65] = [
     613_900_000,
     614_000_000,
     614_100_000,
+    // Raw Chicken of Chicken 55006: Ramazan's ChickenwithVegetables has no other source (K239 (2), content 9006)
+    650_006_320,
 ];
 /// The groups of the Narun quest items (Narun Dust, Stone, Crystal, Cube), at the quest placeholder.
 const QUEST_GROUPS: [i32; 3] = [9002, 9003, 9004];
@@ -1141,7 +1179,7 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
     assert!(report.matches(), "a fresh copy writes every row");
 
     let sql = fs::read_to_string(
-        repository().join("migrations/build-2026-12-17/content/9002_measured_list_chances.sql"),
+        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
     )
     .unwrap();
     let rows = measured_list_rows(&sql);
@@ -1152,8 +1190,9 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
             row[0], row[1]
         )
     };
-    // before 9002: every listed slot holds the copy's chance (9002's own precondition), and the re-keyed ones
-    // do not hold their chance yet, so the check after it bites
+    // before 9004 (9002 on Phase 4's branches): every listed slot holds the copy's chance (its own precondition);
+    // the copy reads the chance file of the lists' build (Phase 5 Task 1c), where the re-keyed ones stand on their
+    // new slots already
     let mut moved = 0;
     for row in &rows {
         let [_, _, _, _, _, old, new, ..] = &row[..] else {
@@ -1163,7 +1202,7 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
         let rate = held[0].split(' ').next().unwrap().to_owned();
         assert!(&rate == old || &rate == new, "{row:?}: holds {held:?}");
         if row.iter().any(|c| c.starts_with("moved from slot")) {
-            assert_eq!(&rate, old, "{row:?}");
+            assert_eq!(&rate, new, "{row:?}");
             assert_ne!(old, new, "{row:?}");
             moved += 1;
         }
@@ -1239,4 +1278,103 @@ async fn the_chances_hold_over_the_real_chain_onto_the_lists_of_build_2026_12_17
             > 0,
         "vacuum guard"
     );
+}
+
+/// The switch to client build 2026-12-17 on a database that held the lists of 2026-12-04, as the development
+/// database does (it is migrated, not made again; Phase 4 audit): the import of the new lists, the copy with
+/// `--overwrite` and content 9004 of the build folder (`docs/tools/switch-build.md` section 3, step 6). The
+/// chances that moved to another slot of the new lists (K266 (3)) stand there once, and no slot of the older lists
+/// beyond the new ones is left (K308 (2)): the copy keeps them as extra rows and 9004 deletes those that still name
+/// the older list's entry; an operator's own slot beyond a list stays, and a second run of 9004 changes nothing.
+#[tokio::test]
+async fn a_switched_database_holds_each_moved_chance_on_one_slot() {
+    let (dir, options) = options();
+    let group = ImportedGroup::import(&options).await;
+    let pool = group.db.pool();
+    copy(pool, false).await;
+    let slots = |table: i32| {
+        format!("SELECT count(*) FROM content.monster_drop_slot WHERE drop_table_id = {table}")
+    };
+    // vacuum guard: on the older list Narun's 30001 has 4 slots and Spider 50036 4
+    assert_eq!(number(pool, &slots(30001)).await, 4);
+    assert_eq!(number(pool, &slots(50036)).await, 4);
+    let newer = ImportOptions {
+        builds_dir: repository().join("data/builds"),
+        build: build("2026-12-17"),
+        mapping_dir: dir.path().to_owned(),
+        only: None,
+        registry: ExtractorRegistry::builtin(),
+        registries: RegistrySteps::builtin(),
+        repository_root: repository(),
+    };
+    ro_import::run_import(pool, &newer).await.unwrap();
+    copy(pool, true).await;
+    // the copy keeps the old slot 4 beside the new list's 3: the double roll
+    assert_eq!(number(pool, &slots(30001)).await, 4);
+    // K308 (2): the slots beyond a monster's list of this build (the imported list rows of the monster)
+    let beyond = "SELECT count(*) FROM content.monster_drop_slot AS s \
+                  WHERE s.slot_number > (SELECT count(*) FROM content.monster_drop_info AS i \
+                                         WHERE i.npc_id = s.drop_table_id)";
+    // vacuum guard: the older copy's slots beyond the shorter lists (about 500, Narun's group 11001 among them)
+    let before = number(pool, beyond).await;
+    assert!(
+        before >= 400,
+        "vacuum guard: {before} slots beyond the lists"
+    );
+    assert_eq!(
+        number(
+            pool,
+            "SELECT count(*) FROM content.monster_drop_slot WHERE drop_table_id = 30013 AND drop_group_id = 11001"
+        )
+        .await,
+        1
+    );
+    // an operator's own slot beyond the list (a slot the older list never had, and an older slot the operator
+    // filled with another item) is not the copy's and stays
+    sqlx::raw_sql(
+        "INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, item_id, drop_group_id, drop_rate, rune_type) \
+             VALUES (30001, 9, 379101000, NULL, 100, 0); \
+         UPDATE content.monster_drop_slot SET item_id = 379101000, drop_group_id = NULL \
+             WHERE drop_table_id = 30013 AND drop_group_id = 11001;",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+    let operator = "SELECT count(*) FROM content.monster_drop_slot \
+                    WHERE (drop_table_id, slot_number) IN ((30001, 9), (30013, 8)) AND item_id = 379101000";
+    assert_eq!(number(pool, operator).await, 2);
+    let sql = fs::read_to_string(
+        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
+    )
+    .unwrap();
+    let mut after = Vec::new();
+    for run in 0..2 {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
+            .execute(pool)
+            .await
+            .unwrap_or_else(|e| panic!("run {run}: {e}"));
+        // no slot beyond any monster's list but the operator's two
+        assert_eq!(number(pool, beyond).await, 2, "run {run}");
+        assert_eq!(number(pool, operator).await, 2, "run {run}");
+        after.push(fingerprints(pool).await);
+    }
+    // a second run changes nothing
+    assert_eq!(after[0], after[1]);
+    assert_eq!(number(pool, &slots(30001)).await, 4);
+    assert_eq!(number(pool, &slots(50036)).await, 3);
+    // what moved stands once: Narun Dust of 30001 (slot 4 to 3, besides the operator's slot 9) and group 8001 of
+    // Spider 50036 (slot 4 to 3)
+    for (table, column, target, count) in [
+        (30001, "item_id", 379_101_000, 2),
+        (50036, "drop_group_id", 8001, 1),
+    ] {
+        let named = number(
+            pool,
+            &format!(
+                "SELECT count(*) FROM content.monster_drop_slot WHERE drop_table_id = {table} AND {column} = {target}"
+            ),
+        )
+        .await;
+        assert_eq!(named, count, "{table}");
+    }
 }

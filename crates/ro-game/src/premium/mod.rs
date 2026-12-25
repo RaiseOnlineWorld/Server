@@ -47,6 +47,9 @@ pub const GAME_SERVER_NUMBER: u8 = 1;
 /// `ActiveServer` of a premium that works on every game server (`0x14568C440`).
 pub const EVERY_SERVER: u8 = 0;
 
+/// The premium that leaves gathering as slow as it is without one.
+const ELITE: PremiumKind = PremiumKind(EPremiumType::ElitePremium as u8);
+
 /// The kinds a "Complete" premium grants: "You can switch between Farm, Battle and XP Premium" (the
 /// official shop text); that they are three entries is inferred (registered).
 pub const COMPLETE: [PremiumKind; 3] = [
@@ -302,6 +305,13 @@ impl Premiums {
     /// later save deletes them again, so a row inserted from now on stays.
     pub(crate) fn removals_committed(&mut self, removal: u64) {
         self.removed.retain(|(_, number)| *number > removal);
+    }
+
+    /// Whether gathering takes its plain time: any premium but Elite. Without one, and with Elite, it goes
+    /// at half the speed (patch notes 9.2.0 item 10; seen on 2026-12-22, `docs/phase-5/re-gathering.md`
+    /// section 1d).
+    pub fn gathers_at_full_speed(&self) -> bool {
+        self.active.is_some_and(|active| active.kind != ELITE)
     }
 
     /// What the active premium changes now ([`PremiumModifiers`]; nothing without one).

@@ -357,6 +357,19 @@ pub fn plan(
                 Counterpart::None,
             ))
         }
+        TxnAction::Rune(change) => {
+            let (gold_delta, held) =
+                super::rune::plan_change(&mut draft, inv, gold, limits, &change)?;
+            Ok(ItemTxn::new(
+                who,
+                TxnClass::Exchange,
+                draft.ops,
+                gold_delta,
+                Some(EconomyReason::RUNE),
+                Counterpart::None,
+            )
+            .holding(held, 0))
+        }
         TxnAction::SetDurations { changes } => {
             for (at, to) in changes {
                 let item = draft.held(at)?;

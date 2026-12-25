@@ -127,3 +127,22 @@ The member array / leader / party-id are NOT delivered by a TCP-0x27 s2c parse a
 ## MMOPartyFrame.RepID + PlayerID meaning (static, 2026-12-22)
 **`RepID` (i64) = the member pawn's `IRep`** — i.e. `MMORelplicationComponet.IRep` (int64), Rise's own **replication id** (not a UE NetGUID, not an account id, not the character id). Evidence: udp.md:442 "Replication id (MMORelplicationComponet.IRep, int64); local-pawn `character:iRep`, peer-pawn `world:IRep`"; actor.toml:2208 — `MMORelplicationComponet { ReplicationType RepType @0xC0; int64 IRep @0xC8 }`, `ReplicationType{PlayerRep 0, AIRep 1, OtherRep 2, DisableRep 3}`, and `MMOClient_ResolveActorByRegistry @0x14565FE00` resolves an actor by this IRep. So the party widget uses `RepID` to **bind the frame to the member's live in-world pawn** (to follow HP/MP/position); **`0` = none** when the member has no replication channel (out of view). (The same i64 IRep rides the 0x03 compact-spawn and ModularPlayerCharacter_C @handle 56.)
 **`PlayerID` (i32) = the character/player id** — the STABLE identity used as the frame key: the HP/MP push `UpdatePartHp_Mp(mode, PlayerId, MaxValue, Value, …)` and the roster update `ClanPVPUpdateListById(PlayerId,…)` match a frame by **PlayerId**, not by RepID. So PlayerID is the character/player id (NativePlayerState PlayerId), NOT a transient player-state object id. (Numeric confirmation against capture proxy-26000 — RepID == the member's IRep, PlayerID == the member's character id — is the capture-side check; the static roles are as above.)
+
+## The one captured party (Phase 5 Task 7, 2026-12-22)
+
+Capture `full-proxy-20261206-190608`, zone session of Death Valley: the recording player invites another player, who accepts. Read with `ro-pcap walk-zone` and `walk-tcp`; the roster call, which the tool only counts, was read by hand at the bit positions of the known ids. No ids or names here.
+
+| Frame | Direction | What |
+|---|---|---|
+| 21937 | c2s | tcp 0x27/0x03 `party_invite`, the invited player's id |
+| 22140 | s2c | udp `ClinetSendPartFrame`: party id, leader id, two `MMOPartyFrame`, **the leader first** |
+| 22146 | s2c | tcp 0x27/0x06 `party_membership_set` twice, the new member first (not leader), then the leader; frame kind **plain** |
+| 22787 | s2c | tcp 0x08/0x04 and 0x08/0x03 about the **other** member: the end of a buff of a member is told to the party |
+
+**Proven by it:**
+- `PlayerID` of a frame is the id `party_invite` named: the character id. `RepID` is the `actor_id` of the member's own 0x27/0x06 record. The order of the 12 members and the `array<MMOPartyFrame>` type hold.
+- Three more 0x27/0x06 (17034, 18615, 21397) are about players of **other** parties, one with −1: the record goes to whoever sees the player, not only to its party.
+- Between the invite and the end of the session **no** 0x27/0x15 `write_log_from_server` came to the inviter: neither type 0 (invite) nor type 4 (join). The table and the order further above say otherwise and are not followed.
+- With the roster came `Client_SyncAllPartySkillDepot` and `Client_SyncPartySkillDepot` (2 calls each in the session; Phase 6).
+
+**Not in any capture:** a decline, a kick, a leave, a disband, a change of leader, the invited player's side, a third member (`ClinetSendInsertPartFrame`), a member in another zone.

@@ -145,8 +145,11 @@ fn full_counts() {
     // and TradeKabulPencere, which leaves 32. Phase 4 Task 35 typed the SlotItem of ServerHideArmor and
     // of MultiCastHideArmor (commit 6b00bfc9), which leaves 30. Phase 4 Task 38c typed the ArenaLocation
     // of NPC_C.MultiCastAgreeAlanSkill (declared on BP_NPC_Base_C) as array:vector (commit 1bfc855b4),
-    // which leaves 29.
-    assert_eq!(untyped_bp.len(), 29, "{untyped_bp:#?}");
+    // which leaves 29. Phase 5 typed AddInfoLogWindow.LogString as ftext_source (its bytes are in the
+    // engine source, commit 7262cd0b), which leaves 28, and Phase 5 Task 1 typed
+    // UpdateCompletedQuestInfo.CompletedQuestsData as array:struct:QuestStatusCPP (commit 1f43e2c9),
+    // which leaves 27.
+    assert_eq!(untyped_bp.len(), 27, "{untyped_bp:#?}");
     // The engine declares the movement bytes uint8: plain and established (udp-fixes.toml).
     let mv = c
         .rpcs
@@ -163,8 +166,8 @@ fn full_counts() {
         (RepTy::Int(ro_codegen::model::IntTy::U8), None)
     );
     // Build values are no constants (R-PROTO-11): the constants importer finds none, so its file
-    // holds no record. The 90 constants of the catalog are written by hand: 44 of the UDP packet
-    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 46 TCP frame kinds
+    // holds no record. The 93 constants of the catalog are written by hand: 44 of the UDP packet
+    // layer (catalog/udp/packet.toml, Phase 1 Task 8, commit e0cc9c0) and the 49 TCP frame kinds
     // (catalog/tcp/frame_types.toml, K94 P3; Phase 2 added s2c 0x38, commit 6473578, Task 25,
     // s2c 0x24, commit 9eebb93, Task 23, and s2c 0x27/0x27, Task 29; Phase 3 Task 19 added s2c
     // 0x30/0x01 and 0x30/0x00, commit b3b1636; Phase 3 Task 22 added s2c 0x29/0x01, 0x29/0x03,
@@ -172,7 +175,9 @@ fn full_counts() {
     // 0x81/0x03, Task 28 s2c 0x23, 0x11 and 0x08/0x03, Task 25b s2c 0x21, the final review s2c 0x26,
     // commit 519716ce; Phase 4 Task 23 added s2c 0x10 and 0x16, Task 13 s2c 0x33,
     // Task 35 s2c 0x27/0x29, Task 33 s2c 0x83, commit 5374f8155, Task 38c s2c 0x25/0x02, commit
-    // fcbd5d0e5); a value that varies by build is `per_build` and lives in the build layer
+    // fcbd5d0e5; Phase 5 Task 7 added TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET, commit 4592c4c78, and Task 3
+    // TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE and _SUCCESS, s2c 0x40/0x00 and 0x40/0x01, commit
+    // 206edcf91); a value that varies by build is `per_build` and lives in the build layer
     // (validated below).
     let constants_file = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/udp/constants.toml"),
@@ -182,7 +187,7 @@ fn full_counts() {
         !constants_file.contains("[[constant]]"),
         "build values are no constants (R-PROTO-11)"
     );
-    assert_eq!(c.constants.len(), 44 + 46);
+    assert_eq!(c.constants.len(), 44 + 49);
     let errors: Vec<_> = validate(&c)
         .into_iter()
         .filter(|f| f.severity() == Severity::Error)

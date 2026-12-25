@@ -4,6 +4,14 @@
 use super::bank::{note_bank, same_marks};
 use super::*;
 
+/// What a job of the stub's order is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum JobKind {
+    Items,
+    Save,
+    Quest,
+}
+
 impl AntiDupeSim {
     /// Writes save `index`: its decrements take exactly their pieces, unless a write-behind change
     /// of the same presence did not commit (memory and the database disagree since; the player was
@@ -84,34 +92,55 @@ impl AntiDupeSim {
                         .filter(|j| !j.finished)
                         .map(|j| j.character),
                 )
+                .chain(
+                    self.stub
+                        .quest_jobs
+                        .iter()
+                        .filter(|j| !j.finished)
+                        .map(|j| j.character),
+                )
                 .collect();
             for character in characters {
-                // (place in the writer's order, item job or save, index)
-                let mut order: Vec<(u64, bool, usize)> = (0..self.stub.jobs.len())
+                // (place in the writer's order, kind of job, index)
+                let mut order: Vec<(u64, JobKind, usize)> = (0..self.stub.jobs.len())
                     .filter(|i| {
                         self.stub.jobs[*i].character == character && !self.stub.jobs[*i].finished
                     })
-                    .map(|i| (self.stub.jobs[i].order, true, i))
+                    .map(|i| (self.stub.jobs[i].order, JobKind::Items, i))
                     .chain(
                         (0..self.stub.saves.len())
                             .filter(|i| {
                                 self.stub.saves[*i].character == character
                                     && !self.stub.saves[*i].finished
                             })
-                            .map(|i| (self.stub.saves[i].order, false, i)),
+                            .map(|i| (self.stub.saves[i].order, JobKind::Save, i)),
+                    )
+                    .chain(
+                        (0..self.stub.quest_jobs.len())
+                            .filter(|i| {
+                                self.stub.quest_jobs[*i].character == character
+                                    && !self.stub.quest_jobs[*i].finished
+                            })
+                            .map(|i| (self.stub.quest_jobs[i].order, JobKind::Quest, i)),
                     )
                     .collect();
                 order.sort_unstable();
                 if self.stub.reversed == Some(character) {
                     order.reverse();
                 }
-                for (_, item_job, index) in order {
-                    if item_job {
-                        if !self.commit(index, step) {
-                            break;
+                for (_, kind, index) in order {
+                    match kind {
+                        JobKind::Items => {
+                            if !self.commit(index, step) {
+                                break;
+                            }
                         }
-                    } else {
-                        self.commit_save(index);
+                        JobKind::Quest => {
+                            if !self.commit_quest(index, step) {
+                                break;
+                            }
+                        }
+                        JobKind::Save => self.commit_save(index),
                     }
                 }
             }
@@ -124,6 +153,17 @@ impl AntiDupeSim {
                 && let Some(result) = job.result
             {
                 // A trade's second side has no sender: its first side answers both.
+                if let Some(done) = job.done.take() {
+                    let _ = done.send(result);
+                }
+                job.reply = Reply::Delivered(step);
+            }
+        }
+        for job in &mut self.stub.quest_jobs {
+            if let Reply::HeldUntil(at) = job.reply
+                && at <= step
+                && let Some(result) = job.result
+            {
                 if let Some(done) = job.done.take() {
                     let _ = done.send(result);
                 }
@@ -275,6 +315,7 @@ impl AntiDupeSim {
             if job.exchange {
                 self.stub.stats.exchanges_committed += 1;
                 note_service(&mut self.stub.stats, &job.record);
+                super::quests::note(&mut self.stub.stats.quests, &job.record);
                 if let Some(left) = upgrade_of(&job.record) {
                     self.stub.stats.upgrades += 1;
                     if left {
@@ -336,6 +377,7 @@ impl AntiDupeSim {
             }
             Err(ItemRepoError::OutcomeUnknown(_)) => Err(ItemTxnFailure::OutcomeUnknown),
             Err(ItemRepoError::NameTaken) => Err(ItemTxnFailure::NameTaken),
+            Err(ItemRepoError::AccountQuests) => Err(ItemTxnFailure::AccountQuests),
             Err(ItemRepoError::Db(_)) => Err(ItemTxnFailure::Database),
         };
         job.finished = true;

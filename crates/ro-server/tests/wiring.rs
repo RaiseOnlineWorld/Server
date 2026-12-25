@@ -119,6 +119,7 @@ async fn boot_starts_login_after_world_and_endpoints() {
         [
             BootStep::GameServer,
             BootStep::Content,
+            BootStep::QuestScripts,
             BootStep::Persistence,
             BootStep::World,
             BootStep::Listeners,

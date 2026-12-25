@@ -745,6 +745,8 @@ async fn a_replicated_level_class_without_relevancy_is_refused() {
         None,
         None,
         None,
+        None,
+        None,
     );
     assert!(
         matches!(

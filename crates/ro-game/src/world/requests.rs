@@ -94,14 +94,25 @@ impl<C: CharacterRepo + 'static> World<C> {
             }
             Request::ChangeIdentity { change, reply } => self.change_identity(change, reply),
             Request::PlayerChanged(changed) => {
+                let mut other_nation = false;
                 if let Some(facts) = self
                     .player_facts
                     .values_mut()
                     .find(|facts| facts.character == changed.character)
                 {
+                    other_nation = facts.nation != changed.nation;
                     facts.name = changed.name;
                     facts.nation = changed.nation;
                 }
+                if other_nation {
+                    self.party_nation_changed(changed.character, now);
+                }
+            }
+            Request::Party { by, command, reply } => {
+                self.party_command(by, command, reply, now);
+            }
+            Request::PartyOf { character, reply } => {
+                let _ = reply.send(Ok(self.party_view(character)));
             }
             Request::PlayingCharacter { character, reply } => {
                 let found = self

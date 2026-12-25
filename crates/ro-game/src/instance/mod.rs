@@ -29,6 +29,7 @@ mod death;
 mod dynamic;
 mod equipment;
 mod fishing;
+mod gathering;
 mod gm;
 mod gm_character;
 mod gm_orders;
@@ -51,11 +52,21 @@ mod npcs;
 mod observers;
 mod options;
 mod outbound;
+mod party;
 mod pets;
 mod player_record;
 mod points;
 mod premium;
 mod progression;
+mod quest;
+mod quest_gm;
+mod quest_jobs;
+mod quest_kill;
+mod quest_scripts;
+mod quest_slot;
+mod quest_time;
+mod quest_turn_in;
+mod quest_wheel;
 mod regen;
 mod serials;
 mod session_slot;
@@ -118,6 +129,7 @@ use tracing::Instrument;
 
 pub use player_record::InstancePlayer;
 use player_record::{Closing, Departure, PendingTransfer, PlayerConn, UnsentFinalSave};
+pub use quest_jobs::AbandonRefusal;
 
 /// Identity of a running instance. Internal to the game core; the client never sees it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -270,6 +282,8 @@ pub struct Instance {
     sat_down: Vec<PlayerId>,
     /// The players in a slot of a fishing area (Phase 4 Task 32, [`crate::craft::fishing`]).
     anglers: Vec<fishing::Angler>,
+    /// The gathering players and the nodes that are not full (Phase 5 Task 15b, [`crate::gathering`]).
+    gathering: gathering::GatheringState,
     players: SlotMap<PlayerId, InstancePlayer>,
     /// Who holds which item (Phase 4 Task 9, `serials.rs`).
     serials: crate::item::registry::SerialRegistry,
@@ -336,6 +350,22 @@ pub struct Instance {
     trades: trade::Trades,
     /// The live placed actors of type-18 skills (Phase 3 Task 31, `magic_types.rs`).
     skill_actors: crate::magic::type18::SkillActors,
+    /// The parties of the players here (Phase 5 Task 7, `party.rs`).
+    parties: party::Parties,
+    /// The quest scripts (Phase 5 Task 9a, `quest_scripts.rs`); the data alone until
+    /// [`Instance::follow_quest_scripts`].
+    quest_scripts: quest_scripts::ScriptHost,
+    /// The quest rules of our own ([`crate::quest::rules`]).
+    quest_settings: crate::quest::rules::QuestSettings,
+    /// The quest wheel (Phase 5 Task 14, `quest_wheel.rs`).
+    wheel: quest_wheel::Wheel,
+    /// The kills whose quest scripts wait for script time (Phase 5 Task 10, `quest_kill.rs`).
+    killed_scripts: quest_kill::KilledScripts,
+    /// When the times of the quests were last looked at (Phase 5 Task 13, `quest_time.rs`).
+    quest_times_at: Option<Instant>,
+    /// The players whose leave is among this tick's effects, while the quest pass runs before them
+    /// (`tick/apply.rs`): it starts nothing for them.
+    leaves_in_tick: tick::LeavesInTick,
 }
 
 /// Starts an instance task ticking at `deps.config.tick_hz` and its supervisor (R-ARCH-10).
@@ -367,6 +397,10 @@ pub fn spawn_instance(id: InstanceId, def: InstanceDef, deps: InstanceDeps) -> I
 /// With `npcs`, the level's NPCs are populated before the first tick (Phase 3 Task 18,
 /// [`Instance::populate_zone_npcs`]); they take the actor ids of the spawned NPCs' range (K148,
 /// [`ZoneNet::spawned_npc_actor_ids`]).
+///
+/// `quest_scripts` are the server's quest scripts ([`Instance::follow_quest_scripts`]); without them every
+/// quest runs from its data. `quest_settings` are the quest rules of the settings (`[quest]`, P9-294); without
+/// them the instance keeps [`crate::quest::rules::QuestSettings::default`].
 #[allow(
     clippy::too_many_arguments,
     reason = "the setup steps of one zone instance, each optional for the tests"
@@ -380,6 +414,8 @@ pub fn spawn_zone_instance(
     gm_forward: Option<mpsc::Sender<crate::gm::GmForward>>,
     gm_notices: Option<mpsc::Sender<crate::gm::GmNotice>>,
     npcs: Option<NpcConfig>,
+    quest_scripts: Option<crate::quest::script::FollowedScripts>,
+    quest_settings: Option<crate::quest::rules::QuestSettings>,
 ) -> Result<InstanceHandle, ZoneSetupError> {
     let interest = interest
         .map(|tuning| tuning.setup(zone.level_classes()))
@@ -400,6 +436,12 @@ pub fn spawn_zone_instance(
     }
     if let Some(config) = npcs {
         instance.populate_zone_npcs(config);
+    }
+    if let Some(scripts) = quest_scripts {
+        instance.follow_quest_scripts(scripts);
+    }
+    if let Some(settings) = quest_settings {
+        instance.set_quest_settings(settings);
     }
     run(instance, span, world);
     Ok(InstanceHandle { id, tx })

@@ -6,11 +6,15 @@
 )]
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use ro_game::instance::ActorIdRange;
+use ro_game::party::PartyRules;
+use ro_game::quest::rules::QuestSettings;
+use ro_script::ScriptLimits;
 use ro_server::config::{
-    DEFAULT_SERVER_ID, LogFileFormat, MAX_TICK_HZ, MIN_TICK_HZ, Mode, REMOVED_KEYS,
-    ZoneEndpointLimits, load_config,
+    DEFAULT_SERVER_ID, LogFileFormat, MAX_TICK_HZ, MIN_TICK_HZ, Mode, PartySection,
+    QuestScriptLimitsSection, QuestSection, REMOVED_KEYS, ZoneEndpointLimits, load_config,
 };
 
 fn repo_config(name: &str) -> PathBuf {
@@ -79,6 +83,25 @@ budget = { per_connection_per_tick = 4 }
 max_per_instance = 2000
 [items]
 permissive_equip = false
+[quest]
+maximum_accepted = 5
+script_wait_ms = 2000
+[party]
+maximum_members = 8
+invite_lifetime_s = 30
+absence_grace_s = 60
+vitals_interval_ms = 2000
+[quest_script_limits]
+call_steps = 10000
+tick_steps = 40000
+tick_time_ms = 4
+call_backstop_ms = 50
+call_bytes = 262144
+vm_bytes = 16777216
+load_steps = 100000
+load_backstop_ms = 1000
+call_actions = 8
+call_cost = 1000
 "#;
 
 #[test]
@@ -761,15 +784,126 @@ fn the_committed_configs_hold_the_shop_and_ground_settings() {
         ("production.toml", ""),
     ] {
         let text = std::fs::read_to_string(repo_config(name)).unwrap();
-        for key in ["zones_dir", "web_shop_dir", "web_shop_host"] {
+        for key in [
+            "zones_dir",
+            "quest_scripts_dir",
+            "web_shop_dir",
+            "web_shop_host",
+        ] {
             let line = format!("{key} = ");
             assert_eq!(text.lines().filter(|l| l.starts_with(&line)).count(), 1);
         }
         let c = without_env(|| load_config(&repo_config(name))).unwrap();
         assert_eq!(c.zones_dir, Path::new("data/zones"), "{name}");
+        assert_eq!(
+            c.quest_scripts_dir,
+            Path::new("scripts/lua/quests"),
+            "{name}"
+        );
         assert_eq!(c.web_shop_dir, Path::new(shop_dir), "{name}");
         assert_eq!(c.web_shop_host, "shop.riseonlineworld.com", "{name}");
     }
     let c = without_env(|| load_str(VALID)).unwrap();
     assert_eq!(c.web_shop_dir, Path::new(""), "no key: no shop");
+}
+
+/// P9-294: the rules Phase 5 kept in code are settings: the quests (`[quest]`), the party (`[party]`) and
+/// the limits of the quest scripts (`[quest_script_limits]`). Both committed files hold the values the code
+/// had (every one `guessed`), and a changed value reaches the rules.
+#[test]
+fn the_quest_party_and_script_rules_are_settings() {
+    for name in ["development.toml", "production.toml"] {
+        let c = without_env(|| load_config(&repo_config(name))).unwrap();
+        assert_eq!(c.quest.settings(), QuestSettings::default(), "{name}");
+        assert_eq!(c.party.rules(), PartyRules::default(), "{name}");
+        assert_eq!(
+            c.quest_script_limits.limits(),
+            ScriptLimits::default(),
+            "{name}"
+        );
+        // what code that builds a `Config` by hand takes
+        assert_eq!(c.quest, QuestSection::default(), "{name}");
+        assert_eq!(c.party, PartySection::default(), "{name}");
+        assert_eq!(
+            c.quest_script_limits,
+            QuestScriptLimitsSection::default(),
+            "{name}"
+        );
+    }
+    let changed = VALID
+        .replace("maximum_accepted = 5", "maximum_accepted = 3")
+        .replace("script_wait_ms = 2000", "script_wait_ms = 1500")
+        .replace("maximum_members = 8", "maximum_members = 6")
+        .replace("vitals_interval_ms = 2000", "vitals_interval_ms = 500")
+        .replace("tick_time_ms = 4", "tick_time_ms = 6");
+    let c = without_env(|| load_str(&changed)).unwrap();
+    assert_eq!(
+        c.quest.settings(),
+        QuestSettings {
+            maximum_accepted: 3,
+            script_wait: Duration::from_millis(1_500),
+        }
+    );
+    let party = c.party.rules();
+    assert_eq!(party.maximum_members, 6);
+    assert_eq!(party.vitals_interval, Duration::from_millis(500));
+    assert_eq!(party.invite_lifetime, Duration::from_secs(30));
+    assert_eq!(party.absence_grace, Duration::from_secs(60));
+    assert_eq!(
+        c.quest_script_limits.limits().tick_time,
+        Duration::from_millis(6)
+    );
+}
+
+/// A rule that cannot work stops the boot and names its key.
+#[test]
+fn quest_party_and_script_rules_that_cannot_work_are_refused() {
+    for (from, to, key) in [
+        (
+            "maximum_accepted = 5",
+            "maximum_accepted = 0",
+            "quest.maximum_accepted",
+        ),
+        (
+            "script_wait_ms = 2000",
+            "script_wait_ms = 0",
+            "quest.script_wait_ms",
+        ),
+        (
+            "maximum_members = 8",
+            "maximum_members = 1",
+            "party.maximum_members",
+        ),
+        (
+            "invite_lifetime_s = 30",
+            "invite_lifetime_s = 0",
+            "party.invite_lifetime_s",
+        ),
+        (
+            "absence_grace_s = 60",
+            "absence_grace_s = 0",
+            "party.absence_grace_s",
+        ),
+        (
+            "vitals_interval_ms = 2000",
+            "vitals_interval_ms = 0",
+            "party.vitals_interval_ms",
+        ),
+        (
+            "call_steps = 10000",
+            "call_steps = 50000",
+            "quest_script_limits",
+        ),
+        ("vm_bytes = 16777216", "vm_bytes = 0", "quest_script_limits"),
+    ] {
+        let error = rejected(from, to);
+        assert!(error.contains(key), "{to}: {error}");
+    }
+    // vacuum guard: each section is required
+    for section in ["[quest]\n", "[party]\n", "[quest_script_limits]\n"] {
+        assert!(VALID.contains(section), "{section}");
+    }
+    let party = "[party]\nmaximum_members = 8\ninvite_lifetime_s = 30\nabsence_grace_s = 60\nvitals_interval_ms = 2000\n";
+    let error = rejected(party, "");
+    assert!(error.contains("party"), "{error}");
 }

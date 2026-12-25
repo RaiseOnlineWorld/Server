@@ -1,0 +1,18 @@
+{
+  "source": "docs/phase-5/evidence-official-quests.md sections 5 and 6: official server, client build 2026-12-17, recorded on 2026-12-22 with an experience premium",
+  "class": 2,
+  "level": [15, 24],
+  "quests": [
+    {"quest": "DorionRework/ProteanToplama/ForgingtheTrail", "bring": [2], "experience_with_premium": 0, "gold": 0, "items": [[310110025, 1], [310110025, 1]]},
+    {"quest": "DorionRework/ProteanKill/LepicornThreat", "kill": [[52006, 10]], "experience_with_premium": 5280, "gold": 4800, "items": []},
+    {"quest": "DorionRework/ProteanToplama/LepicornLoot", "bring": [3], "experience_with_premium": 2640, "gold": 0, "items": [[320110025, 1]]},
+    {"quest": "DorionRework/ProteanKill/GlimmerwingGrounded", "kill": [[52008, 10]], "experience_with_premium": 6600, "gold": 6000, "items": []},
+    {"quest": "DorionRework/ProteanToplama/GlimmerwingRelics", "bring": [3], "experience_with_premium": 0, "gold": 0, "items": [[889012000, 60], [889018000, 60]]},
+    {"quest": "DorionRework/ProteanKill/MankiMischief", "kill": [[52009, 10]], "experience_with_premium": 8800, "gold": 8000, "items": []},
+    {"quest": "DorionRework/ProteanToplama/MankiHarvest", "bring": [5], "experience_with_premium": 6600, "gold": 0, "items": [[340110025, 1]]},
+    {"quest": "DorionRework/ProteanKill/MonkstersChallenge", "kill": [[52010, 1]], "experience_with_premium": 11000, "gold": 0, "items": [[379221000, 3]]},
+    {"quest": "DorionRework/ProteanKill/SweepingBoars", "kill": [[52022, 5], [52023, 5]], "experience_with_premium": 5500, "gold": 0, "items": []},
+    {"quest": "DorionQuest/Toplama/RentItem", "bring": [1], "experience_with_premium": 461210719, "gold": 0, "items": [[245001517, 1], [245002517, 1], [245003517, 1], [245004517, 1], [245005517, 1], [110470047, 1], [110470047, 1], [160240047, 1], [320750132, 1], [330730265, 1], [330730265, 1], [310670109, 1], [310670109, 1], [340180121, 1]]},
+    {"quest": "DorionRework/ProteanChats/Welcome", "bring": [1], "experience_with_premium": 11000, "gold": 0, "items": []}
+  ]
+}

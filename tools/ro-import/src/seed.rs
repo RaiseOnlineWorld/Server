@@ -1,7 +1,9 @@
 //! The development row set of the game-server tables (decision K116): server 1 "Rizeonline" with
 //! every listener and its zone endpoints on loopback, today's ports and loopback advertised
 //! addresses, and the Phase 2 zones (K113 Q6, Task 24): Dorion channels 1 and 2, Lunaskar,
-//! Protean and Death Valley, one endpoint each ([`DEVELOPMENT_ZONES`]). The official server runs
+//! Protean and Death Valley, and since Phase 5 Haddar, Hagard, Narungard, Arden Valley and Narun Tower (K219),
+//! one endpoint each
+//! ([`DEVELOPMENT_ZONES`]). The official server runs
 //! the zones on separate server addresses (official session 2: Lunaskar on another address than
 //! Dorion); locally every zone runs in this one process. The plain-HTTP `login_dev` row is written
 //! disabled, so the rows also boot in production (which refuses an enabled one); enable it in
@@ -44,10 +46,10 @@ pub struct DevelopmentZone {
     pub channel: u16,
 }
 
-/// The zone endpoints of the development rows (K113 Q6). Rise's ZonePort is the zone number and
+/// The zone endpoints of the development rows (K113 Q6, K219). Rise's ZonePort is the zone number and
 /// the TCP port that plus 20000 (`docs/data/tables/zone_definition.md` decision 3, spec 7.2);
 /// channel n of zone M has its own port pair, M + n - 1 (K113 Q2, K119 (1)).
-pub const DEVELOPMENT_ZONES: [DevelopmentZone; 5] = [
+pub const DEVELOPMENT_ZONES: [DevelopmentZone; 25] = [
     // Dorion channel 1: UDP 7000 / TCP 27000 (official, spec 7.2).
     DevelopmentZone {
         endpoint_id: 1,
@@ -82,6 +84,155 @@ pub const DEVELOPMENT_ZONES: [DevelopmentZone; 5] = [
         endpoint_id: 5,
         udp_port: 6000,
         zone_id: 6000,
+        channel: 1,
+    },
+    // Haddar Lighlands: zone 3000 on TCP 23000 (official session of 2026-12-12, K190).
+    DevelopmentZone {
+        endpoint_id: 6,
+        udp_port: 3000,
+        zone_id: 3000,
+        channel: 1,
+    },
+    // Hagard Castle: zone 4000 (the client's gate table, verified) on TCP 24000 (the ZonePort rule;
+    // never recorded: guessed, docs/phase-3/guessed-values.md).
+    DevelopmentZone {
+        endpoint_id: 7,
+        udp_port: 4000,
+        zone_id: 4000,
+        channel: 1,
+    },
+    // Narungard: zone 5000 (the client's gate table and the level, verified) on TCP 25000 (the ZonePort rule; never
+    // recorded: guessed). Phase 5 Task 5b, package 1.
+    DevelopmentZone {
+        endpoint_id: 8,
+        udp_port: 5000,
+        zone_id: 5000,
+        channel: 1,
+    },
+    // Arden Valley: zone 3500 (the client's gate table and the level, verified) on TCP 23500 (the ZonePort rule;
+    // never recorded: guessed). No gate leads there: a GM's way in only. Phase 5 Task 5b, package 2.
+    DevelopmentZone {
+        endpoint_id: 9,
+        udp_port: 3500,
+        zone_id: 3500,
+        channel: 1,
+    },
+    // Narun Tower: zone 19000 (the client's gate table, verified) on TCP 39000 (the ZonePort rule; never
+    // recorded: guessed).
+    DevelopmentZone {
+        endpoint_id: 10,
+        udp_port: 19000,
+        zone_id: 19000,
+        channel: 1,
+    },
+    // The closed zones of Phase 5 Task 5b, packages 0 to 2, with their entry closed (content 0310) like the
+    // dungeons and arenas below (K271 (2), development and production): Exile Island 5500 on TCP 25500 (Phase 8
+    // Q15) and Sevenfold 7500 on TCP 27500 (Phase 7). Ports by the ZonePort rule, never recorded: guessed.
+    DevelopmentZone {
+        endpoint_id: 11,
+        udp_port: 5500,
+        zone_id: 5500,
+        channel: 1,
+    },
+    DevelopmentZone {
+        endpoint_id: 12,
+        udp_port: 7500,
+        zone_id: 7500,
+        channel: 1,
+    },
+    // The zones of Phase 5 Task 5b, packages 3 and 4: the dungeons and the event arenas, with their entry closed
+    // (content.zone_entry_closed, content 0310): only a GM goes in until their Phase 7 task. Production serves them
+    // too (K271; its SQL in docs/tools/game-servers.md). Ports by the ZonePort rule, never recorded: guessed
+    // (docs/phase-3/guessed-values.md).
+    // Titan's Arena: zone 2500 on TCP 22500.
+    DevelopmentZone {
+        endpoint_id: 20,
+        udp_port: 2500,
+        zone_id: 2500,
+        channel: 1,
+    },
+    // Clan Boss: zone 8000 on TCP 28000.
+    DevelopmentZone {
+        endpoint_id: 21,
+        udp_port: 8000,
+        zone_id: 8000,
+        channel: 1,
+    },
+    // Svaland: zone 8500 on TCP 28500.
+    DevelopmentZone {
+        endpoint_id: 22,
+        udp_port: 8500,
+        zone_id: 8500,
+        channel: 1,
+    },
+    // Kaleb's Dungeon: zone 9000 on TCP 29000.
+    DevelopmentZone {
+        endpoint_id: 23,
+        udp_port: 9000,
+        zone_id: 9000,
+        channel: 1,
+    },
+    // Solo Dungeon (number from the level only): zone 16000 on TCP 36000.
+    DevelopmentZone {
+        endpoint_id: 24,
+        udp_port: 16000,
+        zone_id: 16000,
+        channel: 1,
+    },
+    // Arachne's Den: zone 16500 on TCP 36500.
+    DevelopmentZone {
+        endpoint_id: 25,
+        udp_port: 16500,
+        zone_id: 16500,
+        channel: 1,
+    },
+    // Darkness Cavern: zone 17000 on TCP 37000.
+    DevelopmentZone {
+        endpoint_id: 26,
+        udp_port: 17000,
+        zone_id: 17000,
+        channel: 1,
+    },
+    // Abandoners Cave: zone 17500 on TCP 37500.
+    DevelopmentZone {
+        endpoint_id: 27,
+        udp_port: 17500,
+        zone_id: 17500,
+        channel: 1,
+    },
+    // Crystal Fortress: zone 10000 on TCP 30000.
+    DevelopmentZone {
+        endpoint_id: 28,
+        udp_port: 10000,
+        zone_id: 10000,
+        channel: 1,
+    },
+    // Mount Race: zone 11000 on TCP 31000.
+    DevelopmentZone {
+        endpoint_id: 29,
+        udp_port: 11000,
+        zone_id: 11000,
+        channel: 1,
+    },
+    // Inferno Temple: zone 12000 on TCP 32000.
+    DevelopmentZone {
+        endpoint_id: 30,
+        udp_port: 12000,
+        zone_id: 12000,
+        channel: 1,
+    },
+    // 8v8 Arena: zone 13000 on TCP 33000.
+    DevelopmentZone {
+        endpoint_id: 31,
+        udp_port: 13000,
+        zone_id: 13000,
+        channel: 1,
+    },
+    // Death Match (L_DeathMatch): zone 18000 on TCP 38000.
+    DevelopmentZone {
+        endpoint_id: 32,
+        udp_port: 18000,
+        zone_id: 18000,
         channel: 1,
     },
 ];

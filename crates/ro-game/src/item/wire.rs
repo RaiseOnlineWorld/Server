@@ -105,6 +105,11 @@ pub enum ItemCall {
     /// `Client_CanAwakeLevelcHange(MaxAwakeLevel)` on the player's controller (Phase 4 Task 27,
     /// [`crate::awake`]).
     AwakeWindow(pc::ClientCanAwakeLevelcHangeParams),
+    /// `ClinetRecvSkillOpen(NewSkillQuest)`: every opened quest skill, after one was opened (Phase 5 Task
+    /// 16, [`crate::quest::skill`]).
+    OpenedSkills(pawn::ClinetRecvSkillOpenParams),
+    /// A quest record (Phase 5 Task 9a, [`crate::quest::wire`]).
+    Quest(Box<crate::quest::wire::QuestCall>),
     /// The result of a character service on the controller's `SocialSystemComponent` (Phase 4 Task 34).
     CharacterService(Box<crate::character_service::records::ServiceCall>),
     /// `ClinetKostumRuneItem()` on the player's controller: a costume enhancement ended, done or
@@ -155,6 +160,8 @@ impl ItemCall {
             Self::Trade(call) => call.name(),
             Self::Appearance(call) => call.name(),
             Self::AwakeWindow(_) => pc::ClientCanAwakeLevelcHangeParams::NAME,
+            Self::OpenedSkills(_) => pawn::ClinetRecvSkillOpenParams::NAME,
+            Self::Quest(call) => call.name(),
             Self::CharacterService(call) => call.name(),
             Self::CostumeRuneEnd => pc::ClinetKostumRuneItemParams::NAME,
             Self::Craft(call) => call.name(),

@@ -80,3 +80,9 @@ original = "Droprate"
 ty = "integer"
 unit = "unresolved"
 note = "chance; scale not proven (N-15)"
+
+[[column]]
+target = "verified_on"
+ty = "date"
+nullable = true
+note = "the day of the recording the chance was measured in; NULL = not measured by a recording (K239)"

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.quest_progress AS q USING game.character AS c\n             WHERE c.character_id = q.character_id AND c.account_id = $1 AND c.character_id <> $2\n               AND q.quest_id = ANY($3)\n               AND GREATEST(q.accepted_at, q.completed_at)\n                   < TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'\n               AND q.owed_experience = 0 AND q.owed_battle_points = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4Array",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cbf2f36420f93a6c013ed5d0632d39b33ae881cd237edaa21e7d22ea918e70f5"
+}

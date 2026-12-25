@@ -1107,12 +1107,13 @@ Task 1 works through this list; where each line comes from: [`docs/phase-4/closi
 
 | Id | What is carried | Task here |
 |---|---|---|
-| P4-C15 | The procs of worn sets | T38, above |
+| P4-C15 | The procs of worn sets; Red Dragon Breath (a proc on damage received) is one of them (play audit 2026-12-24) | T38, above |
 | P4-C16 | **Monsters' turns that Phase 4 holds back:** 112 rows of `npc_agree_mode` with an open column or no wait, the health stages (Thalgor's four debuffs), 132 summons, 25 flights, 7 summons at a death, 5 calls for help. The calls `MultiCastAgreeAlanSkill`, `MultiCastAgreModePlayAnim` and `AIFlyAtack` are served by Phase 4's skill batch already | T13 |
 | P4-C17 | The marks on the ground before an area: `MultiCastAlanEmiter` (9 skills) and `MultiCastAlanNiagra` (5). Without them a player sees no warning | T13, with the peer's answer |
-| P4-C18 | 43 proposals for the skills of field monsters are stored switched off (K243 (1)); each is switched on by evidence. Spider Queen's stun (3 s, up to 10 players, wait 0 to 20 s) may come back to back: a question for the user | T13, T21 |
+| P4-C18 | 43 proposals for the skills of field monsters are stored switched off (K243 (1)); each is switched on by evidence. Spider Queen's stun (3 s, up to 10 players, wait 0 to 20 s) may come back to back: a question for the user, **answered by K302 (3)**: not back to back, a wait between two stuns, `guessed` until a recording | T13, T21 |
 | P4-C19 | The unlock of quest skills is not asked in the death match and the snow war; the mount race's skills need no item | T17, T18 |
 | P4-C20 | The Present (385155000): one draw that may be empty, or independent draws; and a premium factor for chests, which our chest opening does not have (`loot/chest.rs`). The table stands in `docs/research/web/tables/12-new-year-2027-drops.csv` | T6 (New Year), T7 |
+| P4-C38 | Server-wide event state: `game.event_state.zone_id` is nullable, NULL is the whole server (a server-wide bonus rate and every other whole-server state); zone 0 is dropped (K289); written on the Phase 7 side | T24 |
 
 ## Exit
 

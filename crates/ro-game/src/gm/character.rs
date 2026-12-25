@@ -76,6 +76,8 @@ pub enum CharacterChange {
     ForceDamage(i32),
     /// The premiums of the character's account (Phase 4 Task 14, [`super::premium`]).
     Premium(super::PremiumOrder),
+    /// The character's quests (Phase 5 Task 17, [`super::QuestOrder`]).
+    Quests(super::QuestOrder),
 }
 
 impl CharacterChange {
@@ -91,6 +93,7 @@ impl CharacterChange {
             Self::Kill => "kill",
             Self::ForceDamage(_) => "force_damage",
             Self::Premium(order) => order.name(),
+            Self::Quests(order) => order.name(),
         }
     }
 

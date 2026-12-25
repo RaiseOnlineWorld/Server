@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id, speed_bonus_percent, experience_bonus_percent FROM content.gathering_tool_bonus ORDER BY item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool_bonus",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "speed_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool_bonus",
+            "name": "speed_bonus_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "experience_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool_bonus",
+            "name": "experience_bonus_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d3ca7b3aae9ed3c35177118d52969ea6a8c3246ec9b0be3a4f173c41bc5c4cd1"
+}

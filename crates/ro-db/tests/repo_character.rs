@@ -9,9 +9,9 @@ use glam::Vec3;
 use jiff::Timestamp;
 use ro_db::test_support::TestDb;
 use ro_db::{
-    AccountRepo, AccountRow, Appearance, CharacterRepo, CharacterSnapshot, CreateCharacterError,
-    DbError, MORPH_ARRAY_LEN, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo,
-    StartGrant, StartItem, StartShortcut,
+    AccountRepo, AccountRow, Appearance, CharacterEntry, CharacterRepo, CharacterSnapshot,
+    CreateCharacterError, DbError, MORPH_ARRAY_LEN, NewCharacter, PasswordHash, PgAccountRepo,
+    PgCharacterRepo, StartGrant, StartItem, StartShortcut,
 };
 use ro_util::{AccountId, CharacterId};
 
@@ -388,6 +388,7 @@ async fn snapshot_roundtrips_zone_position_and_appearance() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     repo.save_snapshot(&snap).await.unwrap();
     let loaded = repo.load(row.id).await.unwrap().unwrap();
@@ -487,6 +488,7 @@ async fn deleted_character_frees_its_name() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            quests: ro_db::QuestSave::default(),
         })
         .await,
         Err(DbError::NoSuchRow(_))
@@ -704,6 +706,37 @@ async fn the_start_grant_is_written_in_the_creation_transaction() {
     assert_eq!(names, ["Dabrin", "Second"]);
 }
 
+/// Phase 4 closing audit A-14 (P9-326): a start item's end is the repository's injected clock at the
+/// creation plus the item's hours, not the database's own time (R-ARCH-8); an item without hours never
+/// ends.
+#[tokio::test]
+async fn a_start_items_end_comes_from_the_injected_clock() {
+    use std::sync::Arc;
+    // Far from the database's time: an end from it would be years off.
+    const CREATED: i64 = 1_000_000_000;
+    const HOUR: i64 = 3600;
+    let db = seeded_db().await;
+    insert_content_row(&db, "item", "item_id", i64::from(POTION)).await;
+    insert_content_row(&db, "item", "item_id", i64::from(ARMOR)).await;
+    insert_content_row(&db, "magic", "magic_id", i64::from(SKILL)).await;
+    let a = account(&db, "Ali").await;
+    let clock = Arc::new(ro_util::ManualClock::new(CREATED * 1000));
+    let repo = PgCharacterRepo::with_clock(db.pool().clone(), clock);
+    let mut new = new_character(a.id, "Dabrin", KARUS);
+    new.start = grant(10);
+    let created = repo.create(&new).await.unwrap();
+    let ends: Vec<(i64, Option<i64>)> = sqlx::query_as(
+        "SELECT i.item_serial, extract(epoch FROM i.expires_at)::int8
+         FROM game.item_instance i JOIN game.inventory_slot s USING (item_serial)
+         WHERE s.character_id = $1 ORDER BY i.item_serial",
+    )
+    .bind(created.id.0)
+    .fetch_all(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(ends, [(10, None), (11, Some(CREATED + 24 * HOUR))]);
+}
+
 #[tokio::test]
 async fn entry_load_carries_the_start_skill_bar_ordered_by_bar_and_slot() {
     // G-P1-33: the K101 start shortcuts written at creation come back with the entry.
@@ -789,7 +822,7 @@ async fn entry_load_carries_the_characters_unlocked_skills() {
         (other.id, SLIDE_ELMORAD),
     ] {
         sqlx::query(
-            "INSERT INTO game.character_skill_quest (character_id, magic_id) VALUES ($1, $2)",
+            "INSERT INTO game.character_skill_quest (character_id, magic_id, unlock_source) VALUES ($1, $2, 1)",
         )
         .bind(character.0)
         .bind(magic)
@@ -799,10 +832,16 @@ async fn entry_load_carries_the_characters_unlocked_skills() {
     }
 
     let entry = repo.load_entry(row.id).await.unwrap().unwrap();
-    assert_eq!(entry.unlocked_skills, [SLIDE_KARUS, EXPLOSIVE_BOLT]);
+    let magics = |e: &CharacterEntry| {
+        e.unlocked_skills
+            .iter()
+            .map(|u| u.magic)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(magics(&entry), [SLIDE_KARUS, EXPLOSIVE_BOLT]);
     let theirs = repo.load_entry(other.id).await.unwrap().unwrap();
     assert_eq!(
-        theirs.unlocked_skills,
+        magics(&theirs),
         [SLIDE_ELMORAD],
         "another character's unlocks are not mixed in"
     );
@@ -976,6 +1015,7 @@ async fn the_channel_is_stored_and_loaded() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     })
     .await
     .unwrap();

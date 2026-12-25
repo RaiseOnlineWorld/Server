@@ -31,6 +31,7 @@ use ro_db::{CharacterHelper, CharacterHelperSave, HelperCharge};
 use ro_protocol::enums::{EPremiumType, FmmoPlayerHelperStartMode as Mode};
 use ro_protocol::facts;
 
+use crate::game_day::{DAILY_RESET_MINUTE_UTC, game_day};
 use crate::premium::Premiums;
 
 pub use pace::HelperPace;
@@ -118,13 +119,14 @@ pub fn premium_allows(premiums: &Premiums) -> bool {
         .is_some_and(|active| active.kind.0 != EPremiumType::ElitePremium as u8)
 }
 
-/// The start of the daily period `now_ms` lies in (both Unix milliseconds).
+/// The start of the daily period `now_ms` lies in (both Unix milliseconds): the game day
+/// ([`crate::game_day`]).
 pub fn period_start(now_ms: i64) -> i64 {
-    let first = facts::UDP_HELPER_RESET_LOCAL_S
-        .saturating_sub(facts::UDP_HELPER_SERVER_UTC_OFFSET_S)
-        .saturating_mul(MS_PER_S);
-    let day = now_ms.saturating_sub(first).div_euclid(MS_PER_DAY);
-    day.saturating_mul(MS_PER_DAY).saturating_add(first)
+    // No clock leaves the calendar; the end of it is as good as any day there.
+    let now = jiff::Timestamp::from_millisecond(now_ms).unwrap_or(jiff::Timestamp::MAX);
+    game_day(now, DAILY_RESET_MINUTE_UTC)
+        .starts_at(DAILY_RESET_MINUTE_UTC)
+        .as_millisecond()
 }
 
 /// Time bought with one kind of item. The two parts have two writers in the database

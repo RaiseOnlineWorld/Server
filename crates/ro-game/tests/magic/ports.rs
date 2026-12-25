@@ -252,6 +252,7 @@ fn type2_leg_matches_the_worked_examples() {
 
 /// `fsd` §5.2, §6.3: the six arrow-area skills (`Type1` 3) take the type-2 leg with their type-2
 /// row; another type-3 skill gains nothing from the legs.
+// covers-skill: arrow-area
 #[test]
 fn arrow_area_skills_use_the_type2_leg() {
     let archer = player(108, 600, 0);

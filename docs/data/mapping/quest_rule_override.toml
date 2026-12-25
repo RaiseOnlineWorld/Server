@@ -1,0 +1,22 @@
+target = "content.quest_rule_override"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (K228 (3)); rules of a quest that we change against content.quest, no Rise source"
+origin = "none"
+
+[[column]]
+target = "quest_id"
+ty = "integer"
+note = "content.quest_map"
+
+[[column]]
+target = "repeat_hours"
+ty = "integer"
+nullable = true
+unit = "hours"
+note = "instead of content.quest.repeat_hours; NULL = the value of the data"
+
+[[column]]
+target = "reason"
+ty = "text"
+note = "why the data is not followed; never empty"

@@ -42,6 +42,7 @@ None.
 | `item_flag` | `ItemFlag` | smallint | item flag (Rise byte here; GATHERING_DROPITEMDATA declares the enum ItemFlag for the same value) | — | ItemFlag | no | verified | — |
 | `item_expiration_time` | `ItemExpirationTime` | integer | item expiry | unresolved | — | no | verified | — |
 | `drop_rate` | `Droprate` | integer | chance; scale not proven (N-15) | unresolved | — | no | verified | — |
+| `verified_on` | — | date | the day of the recording the chance was measured in; NULL = not measured by a recording (K239 (1), (4)) | — | — | yes | verified | — |
 
 ### 2a. Guessed columns
 

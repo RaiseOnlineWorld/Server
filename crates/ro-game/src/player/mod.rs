@@ -20,6 +20,7 @@ pub mod correction;
 mod derived;
 mod load;
 pub mod money;
+mod owed;
 mod parts;
 pub mod remote_tcp;
 pub mod replicated;
@@ -233,9 +234,9 @@ pub struct Player {
     pub stat_points: i32,
     /// `skill_point0` (unspent) .. `skill_point10`.
     pub skill_points: [i32; SKILL_POINT_COLUMNS],
-    /// The skills unlocked by a skill quest (`MMO_Native_Player.SkillQuest`, `+0x29A0`), loaded at the
-    /// entry from `game.character_skill_quest` (K295) and kept in memory; Phase 5's skill quests add to
-    /// it. The login tells the client this list.
+    /// The skills unlocked by a skill quest (`MMO_Native_Player.SkillQuest`, `+0x29A0`) that are open now: the
+    /// part of [`Self::skill_unlocks`] (loaded with the entry from `game.character_skill_quest`, K295, Phase 5
+    /// Task 16) of the present class and nation. The login tells the client this list.
     pub unlocked_skills: Vec<ro_content::MagicId>,
     /// Maximum MP before the item bonuses (the first 0x08/0x01 of the login burst).
     pub base_max_mana: i32,
@@ -300,6 +301,11 @@ pub struct Player {
     pub skill_bar: Vec<SkillShortcut>,
     /// The auto-loot filter (Phase 4 Task 35, [`crate::options`]).
     pub auto_loot: crate::options::KeptAutoLoot,
+    /// The quests: accepted, finished, and what of them is not saved yet (Phase 5 Task 8).
+    pub quests: crate::quest::log::QuestLog,
+    /// Every quest skill the character has unlocked, of each class and nation it had (Phase 5 Task 16);
+    /// [`Self::unlocked_skills`] is the part of it that is open now.
+    pub skill_unlocks: crate::quest::unlocks::SkillUnlocks,
     /// Session values.
     pub session: PlayerSession,
     /// Total play time stored with the character.
@@ -340,6 +346,8 @@ pub struct Player {
     battle_points_in_doubt: bool,
     /// The player's trade window is open, or its Exchange waits (Phase 4 Task 10, [`crate::trade`]).
     trading: bool,
+    /// The party the player is in, as World last told its instance (Phase 5 Task 7, [`crate::party`]).
+    pub party: Option<crate::party::PartyTag>,
     guessed: Vec<&'static str>,
 }
 

@@ -47,6 +47,8 @@ mod interest;
 mod join;
 #[path = "udp_join/session.rs"]
 mod session;
+#[path = "udp_join/streaming.rs"]
+mod streaming;
 #[path = "udp_join/transfers.rs"]
 mod transfers;
 #[path = "udp_join/wire_log.rs"]

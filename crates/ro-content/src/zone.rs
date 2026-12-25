@@ -123,8 +123,20 @@ pub struct ZoneLevel {
     pub level_selection: LevelSelection,
     /// The level used when nothing else selects one (at most one per zone, a unique index).
     pub is_default: bool,
+    /// `zone_map.landing_level_number` (guessed column, docs/phase-5/maps.md package 0): the `LevelNumber`
+    /// of the town points a player of the zone lands on in this level; `None` = the zone's own number.
+    /// 21 of the 34 levels carry another zone's number (21, 6000, 22000 ...) or 0 on their town points.
+    pub landing_level_number: Option<i32>,
     /// Status of the row (observed, verified or guessed).
     pub row_status: ValueStatus,
+}
+
+impl ZoneLevel {
+    /// The `LevelNumber` whose town points are this zone's landing in this level: the row's own
+    /// [`ZoneLevel::landing_level_number`], else the zone number.
+    pub fn landing_number(&self) -> i32 {
+        self.landing_level_number.unwrap_or(self.zone_id.0)
+    }
 }
 
 /// A player start, respawn or gate arrival point placed in a level (`content.map_start_point`,
@@ -161,6 +173,17 @@ pub struct StartPoint {
     pub gate_name: String,
 }
 
+/// A zone whose entry is closed (`content.zone_entry_closed`, Phase 5 Task 5b): its level is prepared and can
+/// be served, but only a GM goes in until the task that opens it (K219 (2): "a closed zone is reached only by
+/// a GM"). The rules of who may enter, when and with whom are that task's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClosedZone {
+    /// The closed zone.
+    pub zone_id: ZoneId,
+    /// The task that opens it ("Phase 7 Task 11a"); a note for the operator, never read by a rule.
+    pub opened_by: String,
+}
+
 /// The start points of one level and, per nation, the index of its start point there.
 #[derive(Debug, Default)]
 struct LevelStartPoints {
@@ -175,6 +198,7 @@ pub struct ZoneTable {
     levels: Vec<ZoneLevel>,
     default_levels: BTreeMap<ZoneId, usize>,
     start_points: BTreeMap<String, LevelStartPoints>,
+    closed: BTreeMap<ZoneId, ClosedZone>,
 }
 
 impl ZoneTable {
@@ -199,19 +223,38 @@ impl ZoneTable {
                 .push(point);
         }
         for (level_path, entry) in &mut by_level {
-            let zones: Vec<ZoneId> = levels
-                .iter()
-                .filter(|level| &level.level_path == level_path)
-                .map(|level| level.zone_id)
-                .collect();
-            entry.by_nation = nation_start_points(&entry.points, &zones);
+            let numbers = landing_numbers(&levels, level_path);
+            entry.by_nation = nation_start_points(&entry.points, &numbers);
         }
         Self {
             definitions: definitions.into_iter().map(|d| (d.zone_id, d)).collect(),
             levels,
             default_levels,
             start_points: by_level,
+            closed: BTreeMap::new(),
         }
+    }
+
+    /// The table with the entry of `closed` zones closed (`content.zone_entry_closed`). The loader's foreign
+    /// key guarantees a definition for each.
+    pub(crate) fn with_closed(mut self, closed: Vec<ClosedZone>) -> Self {
+        self.closed = closed.into_iter().map(|c| (c.zone_id, c)).collect();
+        self
+    }
+
+    /// Whether the zone's entry is closed: a gate into it refuses everybody but a full GM (Phase 5 Task 5b).
+    pub fn is_entry_closed(&self, zone_id: ZoneId) -> bool {
+        self.closed.contains_key(&zone_id)
+    }
+
+    /// The closing row of the zone, if its entry is closed.
+    pub fn closed_zone(&self, zone_id: ZoneId) -> Option<&ClosedZone> {
+        self.closed.get(&zone_id)
+    }
+
+    /// Every closed zone, in zone order.
+    pub fn closed_zones(&self) -> impl Iterator<Item = &ClosedZone> {
+        self.closed.values()
     }
 
     /// The definition of the zone, if it exists.
@@ -224,6 +267,13 @@ impl ZoneTable {
         self.default_levels
             .get(&zone_id)
             .and_then(|&index| self.levels.get(index))
+    }
+
+    /// The default level of every zone that has one, in zone order.
+    pub fn default_levels(&self) -> impl Iterator<Item = &ZoneLevel> {
+        self.default_levels
+            .values()
+            .filter_map(|&index| self.levels.get(index))
     }
 
     /// Every level of the zone.
@@ -244,16 +294,18 @@ impl ZoneTable {
             .and_then(|&(_, index)| entry.points.get(index))
     }
 
-    /// Every town point of `nation` in the level: the points whose `town_nation` is the nation and whose
-    /// `level_number` is a zone that loads the level, ordered by actor name. [`ZoneTable::start_point`]
-    /// is the first of them; where there are several (L_IsleOfConquest_Revize: `CzKarusTown` and
-    /// `CzKarusTown2`), the caller draws one at random with [`crate::placement::choose_point`] (K122 G2,
-    /// guessed).
+    /// Every town point of `nation` in the level: the points whose `town_nation` is the nation or 0 (both
+    /// nations) and whose `level_number` is the landing number of a zone that loads the level
+    /// ([`ZoneLevel::landing_number`]: the zone's own number unless its `zone_map` row names another; the
+    /// landing rule of docs/phase-5/maps.md package 0, guessed), ordered by actor name.
+    /// [`ZoneTable::start_point`] is the first of them; where there are several (L_IsleOfConquest_Revize:
+    /// `CzKarusTown` and `CzKarusTown2`), the caller draws one at random with
+    /// [`crate::placement::choose_point`] (K122 G2, guessed).
     pub fn town_points(&self, level_path: &str, nation: Nation) -> Vec<&StartPoint> {
-        let zones: Vec<ZoneId> = self.zones_of_level(level_path).collect();
+        let numbers = landing_numbers(&self.levels, level_path);
         self.start_points(level_path)
             .iter()
-            .filter(|p| p.town_nation == nation && zones.contains(&ZoneId(p.level_number)))
+            .filter(|p| serves(p.town_nation, nation) && numbers.contains(&p.level_number))
             .collect()
     }
 
@@ -282,6 +334,14 @@ impl ZoneTable {
             .map(|level| level.zone_id)
     }
 
+    /// Every level that holds start points (town, revive or gate arrival points), in level path order,
+    /// with its points.
+    pub fn start_point_levels(&self) -> impl Iterator<Item = (&str, &[StartPoint])> {
+        self.start_points
+            .iter()
+            .map(|(level, entry)| (level.as_str(), entry.points.as_slice()))
+    }
+
     /// Every start point of the level, ordered by actor name.
     pub fn start_points(&self, level_path: &str) -> &[StartPoint] {
         self.start_points
@@ -305,6 +365,22 @@ impl ZoneTable {
     }
 }
 
+/// The landing numbers of the zones that load `level_path` ([`ZoneLevel::landing_number`]).
+fn landing_numbers(levels: &[ZoneLevel], level_path: &str) -> Vec<i32> {
+    levels
+        .iter()
+        .filter(|level| level.level_path == level_path)
+        .map(ZoneLevel::landing_number)
+        .collect()
+}
+
+/// `true` if a town point of `point` nation lands a player of `nation`: its own nation, or 0
+/// (`Nation::ALL`), which the town points of the Castle Defence War, Death Match and Snowball levels carry
+/// (docs/phase-5/maps.md package 0, guessed: both nations).
+fn serves(point: Nation, nation: Nation) -> bool {
+    point == nation || point == Nation::All
+}
+
 /// `true` if the two names are equal ignoring case and white space: the level spells a gate
 /// destination differently from the DataTable row and the arrival point ("dorioncastle",
 /// "DorionCastle"; "Dark Valley2", "DarkValley2"; map_gate.md decision 1, map_gate_destination.md).
@@ -319,22 +395,22 @@ pub(crate) fn same_name(a: &str, b: &str) -> bool {
 }
 
 /// Picks the start point of each nation in one level (guessed, `docs/phase-1/guessed-values.md`): the
-/// first point by actor name whose `town_nation` is the nation and whose `level_number` is a zone that
-/// loads the level. In L_Dorion these are the two `PlayerTown_C` actors with `LevelNumber` 7000
+/// first point by actor name that serves the nation ([`serves`]) and whose `level_number` is the landing
+/// number of a zone that loads the level (`numbers`, [`landing_numbers`]). In L_Dorion these are the two `PlayerTown_C` actors with `LevelNumber` 7000
 /// (LunaskarCastleTown1_0 for Karus, ProteanCastleTown1_1 for Elmorad), the start locations of the
 /// creation rules (`data/character-creation-rules.json` `startLocation`); the other town points there
 /// have `LevelNumber` 0 and name a gate (`DorionCastle`, `OrcCamp`, `HumanCamp`). Which point the
 /// official server picks on login or death is open (map_start_point.md section 5, question 2).
-fn nation_start_points(points: &[StartPoint], zones: &[ZoneId]) -> Vec<(Nation, usize)> {
-    let mut by_nation: Vec<(Nation, usize)> = Vec::new();
-    for (index, point) in points.iter().enumerate() {
-        let is_zone_town = zones.contains(&ZoneId(point.level_number));
-        let nation_taken = by_nation.iter().any(|(n, _)| *n == point.town_nation);
-        if is_zone_town && !nation_taken {
-            by_nation.push((point.town_nation, index));
-        }
-    }
-    by_nation
+fn nation_start_points(points: &[StartPoint], numbers: &[i32]) -> Vec<(Nation, usize)> {
+    [Nation::Karus, Nation::Elmorad]
+        .into_iter()
+        .filter_map(|nation| {
+            points
+                .iter()
+                .position(|p| serves(p.town_nation, nation) && numbers.contains(&p.level_number))
+                .map(|index| (nation, index))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -368,8 +444,89 @@ mod tests {
             map_name: Some("Dorion".to_owned()),
             level_selection: LevelSelection::Only,
             is_default,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         }
+    }
+
+    /// Arden Valley's two town points carry `LevelNumber` 21, not 3500 (docs/phase-5/maps.md section 3a).
+    fn arden(landing: Option<i32>) -> ZoneTable {
+        let mut row = level(3500, true);
+        row.landing_level_number = landing;
+        ZoneTable::new(
+            vec![],
+            vec![row],
+            vec![
+                point("PlayerTown5", Nation::Elmorad, 21),
+                point("PlayerTown6_1", Nation::Karus, 21),
+                point("Gate", Nation::Karus, 0),
+            ],
+        )
+    }
+
+    fn names(points: Vec<&StartPoint>) -> Vec<String> {
+        points.into_iter().map(|p| p.actor_name.clone()).collect()
+    }
+
+    #[test]
+    fn a_landing_number_of_the_zone_row_takes_the_points_of_that_number() {
+        let table = arden(Some(21));
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Karus)),
+            ["PlayerTown6_1"]
+        );
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Elmorad)),
+            ["PlayerTown5"]
+        );
+        assert_eq!(
+            table.start_point(LEVEL, Nation::Karus).unwrap().actor_name,
+            "PlayerTown6_1"
+        );
+        assert_eq!(
+            table.default_level(ZoneId(3500)).unwrap().landing_number(),
+            21
+        );
+        // without it the zone's own number counts, and no point carries 3500: no landing at all
+        let table = arden(None);
+        assert!(table.town_points(LEVEL, Nation::Karus).is_empty());
+        assert!(table.start_point(LEVEL, Nation::Elmorad).is_none());
+        assert_eq!(
+            table.default_level(ZoneId(3500)).unwrap().landing_number(),
+            3500
+        );
+    }
+
+    #[test]
+    fn a_town_point_of_nation_0_lands_both_nations() {
+        let table = ZoneTable::new(
+            vec![],
+            vec![level(18000, true)],
+            vec![
+                point("PlayerTown10", Nation::All, 18000),
+                point("PlayerTown11", Nation::All, 18000),
+                point("PlayerTown12", Nation::Karus, 18000),
+            ],
+        );
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Karus)),
+            ["PlayerTown10", "PlayerTown11", "PlayerTown12"]
+        );
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Elmorad)),
+            ["PlayerTown10", "PlayerTown11"]
+        );
+        for nation in [Nation::Karus, Nation::Elmorad] {
+            assert_eq!(
+                table.start_point(LEVEL, nation).unwrap().actor_name,
+                "PlayerTown10"
+            );
+        }
+        // a gate arrival keeps its own nation: named destinations are not landings
+        assert_eq!(
+            names(table.gate_arrival_points(LEVEL, Nation::Karus, "Dorion")),
+            ["PlayerTown12"]
+        );
     }
 
     #[test]
@@ -493,6 +650,25 @@ mod tests {
             [ZoneId(7000)]
         );
         assert_eq!(table.zones_of_level("/Game/Maps/Other").count(), 0);
+    }
+
+    #[test]
+    fn only_a_zone_with_a_closing_row_is_closed() {
+        let table =
+            ZoneTable::new(vec![], vec![level(7000, true)], vec![]).with_closed(vec![ClosedZone {
+                zone_id: ZoneId(17_500),
+                opened_by: "Phase 7 Task 11a".to_owned(),
+            }]);
+        assert!(table.is_entry_closed(ZoneId(17_500)));
+        assert!(!table.is_entry_closed(ZoneId(7000)));
+        assert_eq!(
+            table.closed_zone(ZoneId(17_500)).unwrap().opened_by,
+            "Phase 7 Task 11a"
+        );
+        assert_eq!(table.closed_zones().count(), 1);
+        // without rows nothing is closed
+        let open = ZoneTable::new(vec![], vec![level(7000, true)], vec![]);
+        assert_eq!(open.closed_zones().count(), 0);
     }
 
     #[test]

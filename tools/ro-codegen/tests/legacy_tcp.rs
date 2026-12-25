@@ -586,6 +586,9 @@ fn full_counts() {
     // The groups of the auto-loot filter, literals of the client's options window
     // (catalog/enums/server/auto_loot.toml, Phase 4 Task 35).
     let auto_loot_enums = ["AutoLootItemGroup"];
+    // The refusal codes of the rune window (catalog/enums/server/rune_errors.toml, Phase 5 Task 3,
+    // commit 206edcf9): the client has no enum for them.
+    let rune_enums = ["RuneErrorCode"];
     // The reasons of the clan bank and of the equipment information (catalog/enums/server/client_17.toml):
     // client build 2026-12-17 brought them, the older dump does not have them.
     let client_17_enums = [
@@ -600,6 +603,7 @@ fn full_counts() {
             + shop_enums.len()
             + cash_shop_enums.len()
             + auto_loot_enums.len()
+            + rune_enums.len()
             + client_17_enums.len()
     );
     for name in packet_enums
@@ -608,6 +612,7 @@ fn full_counts() {
         .chain(shop_enums)
         .chain(cash_shop_enums)
         .chain(auto_loot_enums)
+        .chain(rune_enums)
         .chain(client_17_enums)
     {
         assert!(c.enums.iter().any(|e| e.name == name), "{name}");

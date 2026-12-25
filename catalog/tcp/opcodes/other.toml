@@ -431,8 +431,8 @@ status = "verified"
 sub_id = 0x01
 direction = "c2s"
 name = "party_leave"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_LEAVE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A600. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -440,8 +440,8 @@ status = "guessed"
 sub_id = 0x03
 direction = "c2s"
 name = "party_invite"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_INVITE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B200. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 1)."
 status = "verified"
 
@@ -456,8 +456,8 @@ note = "Evidence (captured values removed): sender 0x14566B200: 4-byte write #1.
 sub_id = 0x04
 direction = "c2s"
 name = "party_invite_accept"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_INVITE_ACCEPT (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B340. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -472,8 +472,8 @@ note = "Evidence (captured values removed): sender 0x14566B340: 4-byte write #1.
 sub_id = 0x05
 direction = "c2s"
 name = "party_invite_decline"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_INVITE_DECLINE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B4F0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -488,8 +488,8 @@ note = "Evidence (captured values removed): sender 0x14566B4F0: 4-byte write #1.
 sub_id = 0x07
 direction = "c2s"
 name = "party_disband"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_DISBAND (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456692D0. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -497,8 +497,8 @@ status = "guessed"
 sub_id = 0x08
 direction = "c2s"
 name = "party_kick_member"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_KICK_MEMBER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456693F0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -513,8 +513,8 @@ note = "Evidence (captured values removed): sender 0x1456693F0: 4-byte write #1.
 sub_id = 0x09
 direction = "c2s"
 name = "party_change_leader"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_CHANGE_LEADER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A730. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone."
 status = "guessed"
 
@@ -891,8 +891,8 @@ note = "Evidence (captured values removed): payload +0x38."
 sub_id = 0x06
 direction = "s2c"
 name = "party_membership_set"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 source = "tcp-field-matrix.json: PARTY_MEMBERSHIP_SET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 5)."
 status = "verified"
 

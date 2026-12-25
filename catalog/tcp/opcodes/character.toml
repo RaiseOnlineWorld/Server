@@ -1428,7 +1428,7 @@ type = "u8"
 meaning = "Type argument of MMOClinetObjectMng::SendPlayerChangeMount(Type: ByteProperty) passed through unchanged from Blueprint"
 value_source = "client BP call SendPlayerChangeMount(Type)"
 status = "guessed"
-note = "unresolved: the Type argument of SendPlayerChangeMount is passed through from Blueprint unchanged; its values are not established, and no shipped Blueprint calls SendPlayerChangeMount (docs/phase-4/RE.md P4-RE-16): the server decodes it and refuses it with a violation (Phase 4 Task 13). Gap list. Evidence (captured values removed): sender FUN_145668120 writes [0x33][param_2]; only caller is exec SendPlayerChangeMount 0x14555E8E0 (native table entry name \"<text>\", class MMOClinetObjectMng)."
+note = "unresolved: the Type argument of SendPlayerChangeMount is passed through from Blueprint unchanged; its values are not established, and no shipped Blueprint calls SendPlayerChangeMount (docs/phase-4/RE.md P4-RE-16): the server decodes it and refuses it with a violation (Phase 4 Task 13). Gap list. Evidence (captured values removed): sender FUN_145668120 writes [0x33][param_2]; only caller is exec SendPlayerChangeMount 0x14555E8E0 (native table entry name \"<text>\", class MMOClinetObjectMng). Register row: docs/phase-3/guessed-values.md, Mounts and pets (P9-301)."
 
 [[opcode.sub_opcodes]]
 direction = "s2c"

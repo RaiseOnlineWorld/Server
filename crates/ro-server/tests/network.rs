@@ -474,6 +474,26 @@ fn zone_endpoint_ports_and_zones_are_checked() {
     assert_eq!(built.zone_endpoints.len(), 2);
 }
 
+/// Phase 5 Task 5b, package 6: a zone with a provisional (negative) number, as the clan dungeon's -5, is
+/// prepared in the content but never served; a row that names one (or 0) is refused at boot, before any
+/// number reaches a client. The database refuses both already; a row file does not.
+#[test]
+fn a_provisional_zone_number_never_reaches_the_wire() {
+    for provisional in [-5, -1, 0] {
+        let mut rows = rows();
+        rows.zone_endpoints[0].zones = vec![zone(provisional, 1)];
+        let text = refused(&rows, Mode::Development);
+        assert!(
+            text.contains(&format!(
+                "zone endpoint 1: zone {provisional} is no zone a client can be sent to"
+            )),
+            "{text}"
+        );
+    }
+    // vacuum guard: the same row with a real number builds
+    assert!(build(&rows(), &[], Mode::Development).is_ok());
+}
+
 // ---------------------------------------------------------------- channels (K113 Q2)
 
 /// `rows()` with Dorion channels 2 and 3 on endpoints 2 and 3, and Lunaskar channel 1 on

@@ -1,0 +1,309 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.level_path, n.actor_name, n.location_x, n.location_y, n.location_z,\n           n.rotation_pitch, n.rotation_yaw, n.rotation_roll, n.gathering_object_id,\n           n.object_drop_zone_id, n.crafting_type, n.game_object_spawn_type, n.object_level,\n           n.animation_type, n.is_respawn,\n           COALESCE(m.median_seconds, n.spawn_time) AS \"spawn_time!\",\n           n.turn_item_maximum_count, n.node_class,\n           n.maximum_player_count, n.minimum_gear_score, n.maximum_gear_score,\n           n.minimum_action_points, n.maximum_action_points, n.minimum_grand_master_level,\n           n.maximum_grand_master_level\n           FROM content.map_gathering_node n\n           LEFT JOIN content.gathering_respawn_measured m ON m.node_class = n.node_class\n           ORDER BY n.level_path, n.actor_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rotation_pitch",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "rotation_pitch"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rotation_yaw",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "rotation_roll",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "rotation_roll"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "gathering_object_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "gathering_object_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "object_drop_zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "object_drop_zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "crafting_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "crafting_type"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "game_object_spawn_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "game_object_spawn_type"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "object_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "object_level"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "animation_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "animation_type"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "is_respawn",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "is_respawn"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "spawn_time!",
+        "type_info": "Float4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "turn_item_maximum_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "turn_item_maximum_count"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "node_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "node_class"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "maximum_player_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "maximum_player_count"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "minimum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "minimum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "maximum_gear_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "maximum_gear_score"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "minimum_action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "minimum_action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "maximum_action_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "maximum_action_points"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "minimum_grand_master_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "minimum_grand_master_level"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "maximum_grand_master_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_node",
+            "name": "maximum_grand_master_level"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "22547ada468e33228fe82700b10d48e339dc9111d925f11582dd50f8629a8687"
+}

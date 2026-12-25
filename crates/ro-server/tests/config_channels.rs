@@ -257,19 +257,25 @@ fn boot_refuses_a_channel_numbered_like_another_content_zone() {
         ),
         "{text}"
     );
-    // a negative zone: -5 channel 2 is -4
-    let negative = network(&rows(vec![
+    // a negative zone never gets that far: the boot refuses a provisional number before any channel (Phase 5
+    // Task 5b, package 6)
+    let negative = rows(vec![
         endpoint(1, 7000, vec![zone(-5, 1)]),
         endpoint(2, 7001, vec![zone(-5, 2)]),
-    ]));
-    let text = check_channel_wire_numbers(&negative, |z| [-5, -4].contains(&z.0)).unwrap_err();
+    ]);
+    let refused = build_network(
+        &negative,
+        std::slice::from_ref(&negative.server),
+        Mode::Development,
+        64,
+        &ZoneEndpointLimits::default(),
+    );
     assert!(
-        text.contains("zone -5 channel 2: its wire zone number -4"),
-        "{text}"
+        format!("{:?}", refused.err()).contains("a provisional number is never served"),
+        "a provisional zone"
     );
     // vacuum guard: channel 1 is its zone's own number, and a free wire number passes
     check_channel_wire_numbers(&dorion, |z| z.0 == 7000).unwrap();
-    check_channel_wire_numbers(&negative, |z| z.0 == -5).unwrap();
 }
 
 // ------------------------------------------------------------------------------------------------

@@ -36,8 +36,10 @@ const REPAIRS: [(i32, i32); 8] = [
 ];
 
 /// Sold bag items that no magic uses up: each works by a request or a rule of its own.
-const WITHOUT_A_MAGIC: [(i32, &str); 11] = [
+const WITHOUT_A_MAGIC: [(i32, &str); 13] = [
     (379_258_000, "Lucky Charm: laid into the anvil"),
+    (389_046_000, "Skill Recovery Scroll: the skill transfer"),
+    (508_150_105, "Tome of Destruction: the rune socket"),
     (700_011_001, "Bag Expansion: worn as a bag"),
     (700_012_001, "Material Bag: worn as a bag"),
     (800_751_000, "Magical Looter: looting"),
@@ -52,11 +54,9 @@ const WITHOUT_A_MAGIC: [(i32, &str); 11] = [
 
 /// Sold bag items without an effect on this server (K241: all of them get one). An item that is built moves
 /// to the list above, in the same change.
-const NOT_BUILT: [(i32, &str); 5] = [
+const NOT_BUILT: [(i32, &str); 3] = [
     (389_041_000, "Redemption Scroll"),
-    (389_046_000, "Skill Recovery Scroll"),
     (391_010_101, "Quiver of Eternity"),
-    (508_150_105, "Tome of Destruction"),
     (810_412_000, "Export Character Scroll"),
 ];
 /// The emotes, not built either (K241): `Kind` 223, registered like a mount.
@@ -151,6 +151,7 @@ async fn every_sold_item_has_an_effect_and_the_gains_hold_their_texts() {
         .defs()
         .filter(|def| uses_an_item_for_nothing(def));
     let refused = refused.count();
-    // 59 since the staff defence scroll (233) has its effect (Phase 4 skill gaps).
-    assert!(refused >= 59, "vacuum guard: {refused}");
+    // 59 since the staff defence scroll (233) has its effect (Phase 4 skill gaps), 11 since the 48 profession
+    // foods and scrolls have theirs (Phase 5, K265 (1), K269).
+    assert!(refused >= 11, "vacuum guard: {refused}");
 }

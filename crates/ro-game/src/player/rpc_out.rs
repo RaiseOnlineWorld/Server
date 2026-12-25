@@ -3,7 +3,7 @@
 //! (`ro_protocol::facts`); `zone::udp_join` writes them into bunches. Values come from state and
 //! the catalog, never from a capture (R-PROTO-9).
 //!
-//! Lists the server has no data for in Phase 1 (NFTs, quests, pets, crafting, title bonuses, the
+//! Lists the server has no data for in Phase 1 (NFTs, pets, crafting, title bonuses, the
 //! auto-loot filter) are sent empty: their struct members have no resolved meaning or no system
 //! behind them yet (K85, G-P1-03). Sources of the sequence and the values: prototype
 //! `docs/pc-rpc-sequence.md` "Sequence" and `docs/rpc-value-matrix.md`.
@@ -92,14 +92,16 @@ impl Player {
     }
 
     /// The reliable answers to `GetServerQuest` on the pawn, in the official order: accepted and
-    /// completed quests, pets, crafting, opened skill quests. Quests and skill quests are empty:
-    /// Phase 1 has no quest system (K85). The pets are the registered mounts and pets (Phase 4 Task
+    /// completed quests, pets, crafting, opened quest skills. The quests are those of the log, named by the
+    /// NetGUIDs of `quests` (Phase 5 Task 9a, [`Self::quest_lists`]); the skills are the ones the gate of a
+    /// cast asks (Phase 5 Task 16, [`Self::opened_skills`]). The pets are the registered mounts and pets (Phase 4 Task
     /// 13, [`crate::animal::list`]). The craft list has one row per `CraftSytemType` 0..18, zero for a
     /// profession never used, as the official capture shows ([`Self::craft_info`]). The client derives
     /// each profession level from it (`getCraftingLevelByAllAssetDB` over `PlayerCraftArray`), and the
     /// crafting-tool equip gate reads the level (E2E-A m-3).
     pub fn quest_state(
         &self,
+        quests: &crate::quest::wire::QuestAssets,
     ) -> (
         pawn::UpdateAcceptedCompletedQuestsParams,
         pawn::ClientReciveAnimalsInfoParams,
@@ -107,15 +109,10 @@ impl Player {
         pawn::ClinetRecvSkillOpenParams,
     ) {
         (
-            pawn::UpdateAcceptedCompletedQuestsParams {
-                accepted_quests: Some(Vec::new()),
-                completed_quests: Some(Vec::new()),
-            },
+            self.quest_lists(quests),
             self.animals_info(),
             self.craft_info(),
-            pawn::ClinetRecvSkillOpenParams {
-                new_skill_quest: Some(self.unlocked_skills.iter().map(|m| m.0).collect()),
-            },
+            self.opened_skills(),
         )
     }
 

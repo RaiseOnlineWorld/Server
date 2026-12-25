@@ -1,0 +1,56 @@
+target = "content.gathering_respawn_measured"
+kind = "server_owned"
+status = "guessed"
+basis = "the official recordings, read by tools/gathering-stats (K285, K288); written only by its generated migrations; each row carries its status"
+origin = "none"
+
+[[column]]
+target = "node_class"
+ty = "text"
+note = "a NativeObjectBaseActor_C subclass of content.map_gathering_node"
+
+[[column]]
+target = "samples"
+ty = "integer"
+note = "breakings followed by the node's next appearance"
+
+[[column]]
+target = "minimum_seconds"
+ty = "real"
+nullable = true
+unit = "sec"
+
+[[column]]
+target = "median_seconds"
+ty = "real"
+nullable = true
+unit = "sec"
+note = "what the server takes instead of the level SpawnTime"
+
+[[column]]
+target = "maximum_seconds"
+ty = "real"
+nullable = true
+unit = "sec"
+
+[[column]]
+target = "lower_bound_seconds"
+ty = "real"
+nullable = true
+unit = "sec"
+note = "the longest time a broken node was seen still away, without a sample"
+
+[[column]]
+target = "measured_on"
+ty = "date"
+nullable = true
+note = "the last day of the recordings"
+
+[[column]]
+target = "value_status"
+ty = "text"
+note = "observed with samples, guessed without"
+
+[[column]]
+target = "value_basis"
+ty = "text"

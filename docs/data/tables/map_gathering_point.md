@@ -67,7 +67,7 @@ None.
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Which object spawns at which spawn type (ObjeList is empty everywhere) | spawn logic of Phase 4 | observation; Node peer |
+| 1 | Which object spawns at which spawn type (ObjeList is empty everywhere) | spawn logic of Phase 4 | **answered 2026-12-22** (`docs/phase-5/re-gathering.md` section 3): every node whose `GameObjectSpawnType` equals the point's (confirmed by captures) |
 
 ## 6. Verification
 

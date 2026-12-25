@@ -291,6 +291,7 @@ fn builder() -> ContentBuilder {
             map_name: Some("Dorion".to_owned()),
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         })
         .item(item(POTION, 1, 0))

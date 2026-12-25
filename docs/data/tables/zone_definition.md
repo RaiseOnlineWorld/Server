@@ -115,7 +115,8 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Haddar is 3000 (observed, K190). Is Hagard 4000, as the gate table and the PlayerTown points say? The seeded names and statuses of both rows are unchanged | teleport, quests | observe 0x35 in Hagard |
+| 1 | Haddar is 3000 (observed, K190), Hagard 4000 (verified: client gate table and PlayerTown points). Are Hagard's rules Haddar's? Served so, guessed (K219) | – | observe 0x35 in Hagard |
+| 5 | The ChatArea Zone Info of a level is not what the server sends: for Haddar it says player kill zone, attack the other nation, loyalty 50 / −50 and levels 1–83, the wire says none of them and 59–85. Protean (1000) has the same Zone Info values and no capture: its fight of the nations may be wrong too | PvP in Protean | observe 0x35 in Protean |
 | 2 | Zone numbers of the second channel (7000 again or another number)? | channels (Phase 2) | capture in channel 2 |
 | 3 | 7500 (quest NeedZones, 14d) and QUEST ZoneBaseNum 0 | quest zone binding | observation; 14d |
 | 4 | m_zoneFlags bits, tariff unit | trade (Phase 4) | client code |
@@ -135,10 +136,10 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | 2000 | Lunaskar Kingdom | Map_Luferson | L_LunaskarKingdom (default, observed: gate request), L_LunaskarKingdomNew (candidate) | observed | wire at TCP 22000; gate table; level |
 | 6000 | Death Valley | Death_Valley | L_IsleOfConquest_Revize (default, observed: gate request), L_DeathValleyClassic, ArdenValley/L_65LVLMap (candidate; rotation possible) | observed | wire at TCP 26000; gate table; levels; RANK_REWARDS |
 | 1000 | Protean Kingdom | Map_Elmorad | L_ProteanKingdom (default, verified: client data), REMAKE/L_ProteanKingdomNew (candidate) | verified | gate table; level; QUEST |
-| 5000 | Narungard | Narungard_Map | L_Narungard (only) | verified | gate table; level |
+| 5000 | Narungard | Narungard_Map | L_Narungard (only) | verified | gate table; level; maximum level 85 from the gate table (guessed), migration 0301 |
 | 19000 | Narun Tower | AbysAna | L_NarunTower (+ Kat1..20 sublevels) (only) | verified | gate table; level; QUEST |
-| 3500 | Arden Valley | L_ArdenValley | L_ArdenValley (only) | verified | gate table; level ZoneInfo |
-| 7500 | Sevenfold | L_SevenFold | L_SevenFold (only) | verified | all 47 spawner slots ZoneID 7500; quest NeedZones (14d); its ZoneNetwork says port 4500 (stale) |
+| 3500 | Arden Valley | L_ArdenValley | L_ArdenValley (only) | verified | gate table; level ZoneInfo; levels 50 to 65 from the gate table (guessed), migration 0302 |
+| 7500 | Sevenfold | L_SevenFold | L_SevenFold (only) | verified | all 47 spawner slots ZoneID 7500; quest NeedZones (14d); its ZoneNetwork says port 4500 (stale); prepared and closed (Phase 5 T5b, migration 0304) |
 | 8000 | Clan Boss | clan_boss | L_ClanBoss (only) | verified | DungeonsInfoDT; level |
 | 9000 | Kaleb's Dungeon | Kaleb_Dungeon | L_KalebDungeon (only) | verified | DungeonsInfoDT; level |
 | 8500 | Svaland | Svaland | L_Svaland (only) | verified | DungeonsInfoDT; level |
@@ -146,13 +147,13 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | 16500 | Arachne's Den | L_LavaDungeon | L_LavaDungeon (only) | verified | DungeonsInfoDT; level ZoneInfo |
 | 17500 | Abandoners Cave | L_AbondenersCaveDungeon | L_AbondenersCaveDungeon (only) | verified | DungeonsInfoDT; level ZoneInfo |
 | 17000 | Darkness Cavern | Swamp Dungeon | L_SwampDungeon (only) | verified | DungeonsInfoDT; level ZoneInfo |
-| 3000 | Hagard or Haddar (conflict) | Eslant_Human | L_HaddarLighlands (candidate; observed binding, K190, migration 0051), L_HagardCastle, L_HagardCastleNew (candidate) | guessed | level ZoneInfo + spawners: Hagard; gate table + PlayerTown LevelNumber: Haddar |
-| 4000 | Haddar or Hagard (conflict) | Eslant_Karuss | none known (K190) | guessed | level ZoneInfo + spawners: Haddar; gate table + PlayerTown LevelNumber: Hagard |
+| 3000 | Haddar Lighlands | Eslant_Karuss | L_HaddarLighlands (only) | observed | wire 0x35 at TCP 23000 (official session 2026-12-12, frame 29623); gate table; town points; migration 0110 |
+| 4000 | Hagard Castle | Eslant_Human | L_HagardCastle (default), L_HagardCastleNew (candidate) | guessed (its number is verified) | number: client gate table and PlayerTown LevelNumber; the level's ZoneInfo says 3000; name and rules guessed, the rules as observed in Haddar; migration 0110 |
 | 10000 | Crystal Fortress | Crystal_Fortress | L_CrystalFortress (only) | guessed | level ZoneInfo (its ZoneNetwork says 8000) |
 | 11000 | Mount Race | Mount_Run | L_MountRace (only) | guessed | level ZoneInfo |
 | 12000 | Chateau Of Malignant | Chateau_Of_Malignant | L_InfernoTemple (only) | guessed | level |
 | 13000 | PartyArena | Pvp_BigArena_Party | L_8v8Arena (only) | guessed | level |
-| 5500 | Exile Island | Jail_Island | L_JailIsland (only) | guessed | level ZoneInfo |
+| 5500 | Exile Island | Jail_Island | L_JailIsland (only) | guessed | level ZoneInfo; prepared and closed (Phase 5 T5b, migration 0303) |
 | 16000 | MonsterStone3 | Bdv_Zone3 | L_SoloDungeon (only) | guessed | level |
 | 18000 | DeathMatch | DeathMatch | L_DeathMatch, L_SnowBall (event) | guessed | levels; DeathMatch MapPort 18000 (14h) |
 | 15000 | Land of Despair | Bdv_MapV001 | none found | guessed | DungeonsInfoDT only |

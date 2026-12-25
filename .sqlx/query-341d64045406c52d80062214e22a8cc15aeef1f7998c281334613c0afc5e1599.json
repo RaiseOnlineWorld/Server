@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_name FROM content.map_level_setting WHERE NOT is_teleport_skill ORDER BY level_name COLLATE \"C\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_level_setting",
+            "name": "level_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "341d64045406c52d80062214e22a8cc15aeef1f7998c281334613c0afc5e1599"
+}

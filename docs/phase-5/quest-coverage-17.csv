@@ -1,0 +1,854 @@
+quest,zone,state,reason,script,kind
+DeathValleyQuest/Lunaskar/50KillDevelop,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/50KillDevelopAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/50KillGlory,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/50KillGloryAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/75CelestialKill,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/75CelestialKill2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/75CelestialKill2Aarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/75CelestialKillAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Challanger1,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Challanger2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Challanger3,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Challanger4,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Challanger5,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DailyChallenge,-,not offered,no registration in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DailyEXP1,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DailyEXP2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DailyEXP3,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatArchdemon,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatBlackMummy,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatBrawler,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatBrutalFrog,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatCyclops,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatDeathlord,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatDiviner,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatFlameRock,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatGuardfish,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatMattasSummonings,-,not offered,no registration in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatNecromancer,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatPoisonousRock,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatRavenousHarpy,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatSatyrs,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatScavengingHarpy,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatTreants,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DefeatUndeadKing,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/DungeonKaleb,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ExpDailyKill,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ExpDailyKill2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/FairyChest,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/FairyKill,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/MountlyArcana,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill100enemies,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill10enemies,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill20enemies,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill250enemies1,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill250enemies2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill300enemies1,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill300enemies2,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObjectivesKill50enemies,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/ObtainBookofDorionSigil,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/Pide,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/RamadanDevolopmentChest,6000,not offered,disabled in the official data (K219 (3)),death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/RuneChest,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/WeaponQuest,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Lunaskar/WeaponQuestMonthly,6000,playable,,death_valley/lunaskar.luau,quest.simple
+DeathValleyQuest/Protean/50KillDevelopmentChest,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/50KillDevelopmentChestAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/50KillGlory,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/50KillGloryAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/75CelestialKill,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/75CelestialKill2,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/75CelestialKill2Aarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/75CelestialKillAarvard,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Challanger1,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Challanger2,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Challanger3,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Challanger4,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Challanger5,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DailyChallenge,-,not offered,no registration in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DailyEXP1,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DailyEXP2,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DailyEXP3,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatArchdemon,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatBlackMummy,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatBrawler,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatBrutalFrog,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatCyclops,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatDeathlord,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatDiviner,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatFlameRock,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatGuardfish,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatMattasSummonings,-,not offered,no registration in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatNecromancer,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatPoisonousRock,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatRavenousHarpy,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatSatyrs,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatScavengingHarpy,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatTreants,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DefeatUndeadKing,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/DungeonKaleb,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ExpDailyKill,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ExpDailyKill2,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/FairyChest,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/FairyKill,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/MountlyArcana,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill100enemies,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill10enemies,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill20enemies,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill250enemies1,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill250enemies2,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill300enemies1,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill300enemies22,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObjectivesKill50enemies,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/ObtainBookofDorionSigil,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/Pide,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/RamazanDevolopmentChest,6000,not offered,disabled in the official data (K219 (3)),death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/RuneChest,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/WeaponQuest,6000,playable,,death_valley/protean.luau,quest.simple
+DeathValleyQuest/Protean/WeaponQuestMonthly,6000,playable,,death_valley/protean.luau,quest.simple
+DorionQuest/85Quest/CollectingMaterialsI,7000,waits for a zone,Darkness Cavern 17000: Phase 7 Task 11; the clan dungeon: Phase 7 Task 11,dorion/level_75.luau,quest.simple
+DorionQuest/85Quest/DefeatingEliteMonstersI,7000,waits for a zone,Darkness Cavern 17000: Phase 7 Task 11; the clan dungeon: Phase 7 Task 11,dorion/level_75.luau,quest.simple
+DorionQuest/85Quest/DefeatingEliteMonstersII,7000,waits for a zone,Darkness Cavern 17000: Phase 7 Task 11; the clan dungeon: Phase 7 Task 11,dorion/level_75.luau,quest.simple
+DorionQuest/Chat/BuyArmor,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/BuyCubes,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/BuyWeapon,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerBlue,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerGray,-,not offered,no registration in the official data (K219 (3)),dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerGreen,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerPruple,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/GENCER/GencerYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_gencer.luau,quest.simple
+DorionQuest/Chat/HelpingHand,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameBlue,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameGray,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameGreen,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGamePurple,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Klasgame/KlasGameYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_klasgame.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksBlue,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksGreen,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksPurple,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/Oyuneks/OyuneksrGray,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_oyuneks.luau,quest.simple
+DorionQuest/Chat/PetQuest,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/PumpkinHammer,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/PumpkinHead,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/PumpkinHeadDarkBlue,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/PumpkinHeadPink,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/QuestAiden,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/QuestAlexia,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/QuestEna,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/QuestPopina,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/ScrollQuest,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/Sonteklif/SonTeklifOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_sonteklif.luau,quest.simple
+DorionQuest/Chat/Sonteklif/SonTeklifRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_sonteklif.luau,quest.simple
+DorionQuest/Chat/Sonteklif/SonTeklifYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_sonteklif.luau,quest.simple
+DorionQuest/Chat/TricksterHat,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/Upgrade,7000,not offered,disabled in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameBlue,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameGreen,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameGrey,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGamePurple,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/Vatangame/VatanGameYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_vatangame.luau,quest.simple
+DorionQuest/Chat/WitchHatDarkBlue,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/WitchHatPink,-,not offered,no registration in the official data (K219 (3)),dorion/talk_and_events.luau,quest.simple
+DorionQuest/Chat/Xmass/Dino,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/HPIncreaseScroll,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/PhysicalDefenseIncreaseScroll,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/Puppy,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/SnowmanHead,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasCostumBox,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasCostumBoxHelmet,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasHat,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasHealPotion,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Xmass/XmasManaPotion,7000,not offered,switched off until the New Year event (quest_decisions.rs); its Snowman has no source,dorion/christmas.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiBlue,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiGray,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiGreen,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiOrange,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiPurple,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiRed,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/Yemeksepeti/YemeksepetiYellow,7000,not offered,disabled in the official data (K219 (3)),dorion/letters_yemeksepeti.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameBlue,-,not offered,no registration in the official data (K219 (3)),dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameGray,-,not offered,no registration in the official data (K219 (3)),dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameGreen,-,not offered,no registration in the official data (K219 (3)),dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameOrange,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGamePurple,-,not offered,no registration in the official data (K219 (3)),dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameRed,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Chat/dnzgame/DNZGameYellow,7000,not offered,"a sponsor's quest (K230 (2), K236 (2))",dorion/letters_dnzgame.luau,quest.simple
+DorionQuest/Kesme/Amphibian,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Barbarian,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/BigTail,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Brownbearlax,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Crabbion,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Deers,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/DreadSkull,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/EarthWorm,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/EarthWorm1,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/ElderAmphibian,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/ElderTroll,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/EnragedFungus,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/EvilFungus,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Faceless,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/FiendSkull,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/FireScorpion,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Fishman,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Fungus,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/FunnyTail,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Ganos,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Ganos2,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Giant,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Giantrat,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Guardfish,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Lycan,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Lycanthrope,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Megantereon,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Monsterrat,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Mushroom_head,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/PitScorpion,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Ratticus,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/RedScorpion,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/SandWorm,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/SeaDragon,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Shroom,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Skeleton,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/SkullMinion,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Slimy,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Smilodon,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Spider,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/SummonedSkull,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Troll,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/TrollChieftain,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Wasp,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Werewolf,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/WhiteTail,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Whitebearlax,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/WildFrog,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/YoungAmphibian,-,not offered,no registration in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/Kesme/Zombies,7000,not offered,disabled in the official data (K219 (3)),dorion/old_kill.luau,quest.simple
+DorionQuest/NewDorionKesme/Arachnophobia,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/ClearingTheGarden,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/ClearingTheGraveyard,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/CraborScorpion,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/DangerousWasps,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/DefeatingBarbarians,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/DenyingWerewolves,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/EliminatingGiants,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/EndOfTheRebels,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/FinalProof,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/FungusElimination,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/GoForAHunt,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/HornedBears,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/KalebsMinions,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/LikeAGlue,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/LooksToughButSoftInside,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/PainfulClaws,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/ProveThatImright,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/RatCatcher,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/SabertoothedTigers,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/SermonsPunishment,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/SkeletalTroops,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/StrengthenImmunity,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/SweepingAmphibian,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/TheFrogPrince,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/TrollsThreat,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/TryNotToLaugh,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionKesme/WhatKindOfBeastIsThis,7000,not offered,disabled in the official data (K219 (3)),dorion/kill.luau,quest.simple
+DorionQuest/NewDorionToplama/BearRug,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/BlacksmithsBelongings,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/CollectingFabrics,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/ConcerningLumberjacks,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/MysteriousWitchsNeeds,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/PenetratingtheShell,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/ProvingStrength,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/StolenFood,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/NewDorionToplama/StudyingWerewolves,7000,not offered,disabled in the official data (K219 (3)),dorion/collect.luau,quest.simple
+DorionQuest/Ramazan/ChickenwithVegetables,7000,waits for its event NPC,NPC 8325: K219 (4),dorion/ramadan.luau,quest.simple
+DorionQuest/Ramazan/MeatwithVegetables,7000,waits for its event NPC,NPC 8325: K219 (4),dorion/ramadan.luau,quest.simple
+DorionQuest/Ramazan/SteamedBonito,7000,waits for its event NPC,NPC 8325: K219 (4),dorion/ramadan.luau,quest.simple
+DorionQuest/Toplama/Amphibiantoenail,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/BoneNecklace,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/BrokenSword,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Buy_Potions,7000,not offered,disabled in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Buy_Supplies,7000,not offered,disabled in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Buy_a_armor,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Buy_a_weapon,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Cheese,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Clothpiece,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Crabbionlegpiece,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Fishbone,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Flask,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Gianttooth,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Liver,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Macepiece,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Mushroom,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Mushroom_essence,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Needle,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Paw,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/RentItem,7000,playable,,dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Scorpionclaw,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Skullwings,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Slime,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Spiderweb,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Stick,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/StinkyShell,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Stomach,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/TrollFinger,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Upgrade_an_item,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Werewolfnails,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/Wildfrogskin,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/ZombiesWeapons,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionQuest/Toplama/furs,-,not offered,no registration in the official data (K219 (3)),dorion/old_collect.luau,quest.simple
+DorionRework/LunaskarChats/BloodandBrews,7000,not offered,disabled in the official data (K219 (3)),dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/BuyArmorNew,7000,playable,,dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/BuyPotionsNew,7000,playable,,dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/BuyWeaponNew,7000,playable,,dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/ForgedFury,7000,not offered,disabled in the official data (K219 (3)),dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/ForgeoftheHorde,7000,not offered,disabled in the official data (K219 (3)),dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/PathtotheChief,7000,playable,,dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/StrengthinShadows,7000,playable,,dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/VisitThroktheMiner,7000,not offered,disabled in the official data (K219 (3)),dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarChats/YoureAllSet,7000,not offered,disabled in the official data (K219 (3)),dorion/lunaskar_talk.luau,quest.simple
+DorionRework/LunaskarKill/FungalFoes,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/MankiMarauders,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/MonkstersMight,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/RampagingRabbitus,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/RogueRagabounds,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/RuthlessTurtles,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/SlythertoothMenace,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/SweepingBoars,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/ThornsporeThicket,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarKill/WrathofAzuranth,7000,playable,,dorion/lunaskar_kill.luau,quest.simple
+DorionRework/LunaskarToplama/CrystalQuarry,7000,playable,,dorion/lunaskar_collect.luau,quest.simple
+DorionRework/LunaskarToplama/MankiHarvest,7000,playable,,dorion/lunaskar_collect.luau,quest.simple
+DorionRework/LunaskarToplama/MushroomHarvest,7000,playable,,dorion/lunaskar_collect.luau,quest.simple
+DorionRework/LunaskarToplama/SlythertoothTreasures,7000,playable,,dorion/lunaskar_collect.luau,quest.simple
+DorionRework/LunaskarToplama/ThornsporeEssence,7000,playable,,dorion/lunaskar_collect.luau,quest.simple
+DorionRework/ProteanChats/ArmsandArmors,7000,not offered,disabled in the official data (K219 (3)),dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/BuyArmorNew,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/BuyPotionsNew,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/BuyWeaponNew,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/ChampionsAscent,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/ElixirsofResilience,7000,not offered,disabled in the official data (K219 (3)),dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/HomewardMarchLunaskar,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/HomewardMarchProtean,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/SteelandValor,7000,not offered,disabled in the official data (K219 (3)),dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/TheWanderingGuide,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/TrialoftheValiant,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/Welcome,7000,playable,,dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanChats/YoureAllSet,7000,not offered,disabled in the official data (K219 (3)),dorion/protean_talk.luau,quest.simple
+DorionRework/ProteanKill/AlchemicalAdversaries,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/BunnyBane,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/ChampionsChallenge,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GlimmerwingGrounded,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GnollArcherAmbush,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GnollShamansMischief,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GnollWarriorsChallenge,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GnollWorkerMenace,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/GuardiansCalltoArms,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/KoboldMenace,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/LepicornThreat,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/MankiMischief,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/MonkstersChallenge,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/OgreRampage,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/OgreWarriorsValor,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/SlythertoothMenace,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/SweepingBoars,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/TurtleTrouble,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/TwoHeadedMenace,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanKill/WrathofAzuranth,7000,playable,,dorion/protean_kill.luau,quest.simple
+DorionRework/ProteanToplama/ForgingtheTrail,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/GlimmerwingRelics,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/GnollBounty,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/KoboldTreasures,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/LepicornLoot,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/MankiHarvest,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/OgreBounty,7000,playable,,dorion/protean_collect.luau,quest.simple
+DorionRework/ProteanToplama/SlythertoothTreasures,7000,playable,,dorion/protean_collect.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest10Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest1Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest3Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest4Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest5Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest6Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest7Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest8Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuest9Protean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Lunaskar/WheelQuestProtean,wheel,playable,,wheel/party_lunaskar.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest10Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest1Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest3Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest4Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest5Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest6Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest7Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest8Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuest9Protean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Party/Protean/WheelQuestProtean,wheel,playable,,wheel/party_protean.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest10Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest1Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest2Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest3Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest4Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest5Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest6Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest7Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest8Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Lunaskar/WheelQuest9Lunaskar,wheel,playable,,wheel/solo_lunaskar.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest10Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest1Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest3Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest4Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest5Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest6Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest7Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest8Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuest9Protean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+DynamicWheel/Solo/Protean/WheelQuestProtean,wheel,playable,,wheel/solo_protean.luau,quest.simple
+Haddar/85Quest/Chat/QuestBogar,3000,playable,,haddar/level_75_talk.luau,quest.simple
+Haddar/85Quest/Chat/QuestMagnid,3000,playable,,haddar/level_75_talk.luau,quest.simple
+Haddar/85Quest/Chat/QuestMilla,3000,playable,,haddar/level_75_talk.luau,quest.simple
+Haddar/85Quest/Chat/QuestVanessa,3000,playable,,haddar/level_75_talk.luau,quest.simple
+Haddar/85Quest/Kesme/DefeatDragonkin,3000,playable,,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/DefeatEarthGolem,3000,playable,,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/DefeatRhoc,3000,playable,,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/DefeatXayroth,3000,playable,,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/SweepingHellForces,3000,waits for a zone,the clan dungeon: Phase 7 Task 11,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/SweepingMythicalCreatures,3000,waits for a zone,the clan dungeon: Phase 7 Task 11,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Kesme/SweepingUndeads,3000,playable,,haddar/level_75_kill.luau,quest.simple
+Haddar/85Quest/Toplama/CollectingMaterialsII,3000,playable,,haddar/level_75_collect.luau,quest.simple
+Haddar/85Quest/Toplama/EnhancingAbility,3000,playable,,haddar/level_75_collect.luau,quest.simple
+Haddar/Kesme/DefeatArchdemons,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatBlackMummies,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatBloodspiller,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatBoneDragon,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatCrimsonHarpies,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatCunningHarpies,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatDreadServants,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatGiantFools,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatGloomgongs,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatGravecrawlers,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatGraveguards,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatGrimReapers,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatHellfire,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatLizardmen,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatLordoftheUndead,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatMountainHarpies,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatNecromancers,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatOrcCommander,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatOverseers,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatRunicGolems,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatSatyrs,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatStingers,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatTrollBeasts,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatTyrants,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatUndeadKings,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatVampiricBats,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatVenomGolems,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/DefeatWingedMaidens,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/RamadanOgre,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/SweepingHarpies,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/SweepingMagicians,3000,not offered,disabled in the official data (K219 (3)),haddar/kill.luau,quest.simple
+Haddar/Kesme/sweepingogres,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Kesme/sweepingogres2,3000,playable,,haddar/kill.luau,quest.simple
+Haddar/Repeatable/RepeatableAD,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableCH,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableGG,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableGlo,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableIT,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatablePD,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableUD,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableWG,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableWR,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Repeatable/RepeatableXA,3000,playable,,haddar/repeatable.luau,quest.simple
+Haddar/Toplama/ObtainAncientWritings,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainBatWings,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainBloodspillersAxe,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainBookofCorruption,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainBrains,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainDeathNotes,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainDevilWhips,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainDragonsEgg,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainGravestones,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainHellfiresSword,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainLizardmanHeads,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainLostEyes,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainNecrobooks,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainNoseRings,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainOrcCommandersHelmet,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainRags,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainRedFeathers,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainRunicStones,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainSkullhorns,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainStings,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainSwampSoups,3000,not offered,disabled in the official data (K219 (3)),haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainUndeadlordsStaff,3000,playable,,haddar/collect.luau,quest.simple
+Haddar/Toplama/ObtainWaistBands,3000,playable,,haddar/collect.luau,quest.simple
+Haggard/85Quest/Chat/QuestBogar,4000,playable,,hagard/level_75_talk.luau,quest.simple
+Haggard/85Quest/Chat/QuestMagnid,4000,playable,,hagard/level_75_talk.luau,quest.simple
+Haggard/85Quest/Chat/QuestMilla,4000,playable,,hagard/level_75_talk.luau,quest.simple
+Haggard/85Quest/Chat/QuestVanessa,4000,playable,,hagard/level_75_talk.luau,quest.simple
+Haggard/85Quest/Kesme/DefeatDragonkin,4000,playable,,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/DefeatEarthGolem,4000,playable,,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/DefeatRhoc,4000,playable,,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/DefeatXayroth,4000,playable,,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/SweepingHellForces,4000,waits for a zone,the clan dungeon: Phase 7 Task 11,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/SweepingMythicalCreatures,4000,waits for a zone,the clan dungeon: Phase 7 Task 11,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Kesme/SweepingUndeads,4000,playable,,hagard/level_75_kill.luau,quest.simple
+Haggard/85Quest/Toplama/CollectingMaterialsII,4000,playable,,hagard/level_75_collect.luau,quest.simple
+Haggard/85Quest/Toplama/EnhancingAbility,4000,playable,,hagard/level_75_collect.luau,quest.simple
+Haggard/Kesme/DefeatArchdemons,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatBlackMummies,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatBloodspiller,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatBoneDragon,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatCrimsonHarpies,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatCunningHarpies,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatDreadServants,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatGiantFools,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatGloomgongs,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatGravecrawlers,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatGraveguards,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatGrimReapers,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatHellfire,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatLizardmen,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatLordoftheUndead,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatMountainHarpies,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatNecromancers,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatOrcCommander,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatOverseers,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatRunicGolems,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatSatyrs,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatStingers,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatTyrants,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatUndeadKings,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatVampiricBats,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatVenomGolems,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/DefeatWingedMaidens,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/RamadanOgre,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/SweepingHarpies,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Kesme/SweepingMagicians,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/sweepingogres,4000,not offered,disabled in the official data (K219 (3)),hagard/kill.luau,quest.simple
+Haggard/Kesme/sweepingogres2,4000,playable,,hagard/kill.luau,quest.simple
+Haggard/Repeatable/RepeatableAD,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableCH,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableGG,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableGlo,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableIT,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatablePD,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableUD,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableWG,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableWR,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Repeatable/RepeatableXA,4000,playable,,hagard/repeatable.luau,quest.simple
+Haggard/Toplama/ObtainAncientWritings,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainBatWings,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainBloodspillersAxe,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainBookofCorruption,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainBrains,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainDeathNotes,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainDevilWhips,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainDragonsEgg,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainGravestones,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainHellfiresSword,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainLizardmanHeads,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainLostEyes,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainNecrobooks,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainNoseRings,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainOrcCommandersHelmet,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainRags,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainRedFeathers,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainRunicStones,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainSkullhorns,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainStings,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainSwampSoups,4000,not offered,disabled in the official data (K219 (3)),hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainUndeadlordsStaff,4000,playable,,hagard/collect.luau,quest.simple
+Haggard/Toplama/ObtainWaistBands,4000,playable,,hagard/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Chat/ForThePeaceOfTheKingdom,2000,not offered,disabled in the official data (K219 (3)),lunaskar/talk.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/AssistingToEliminateOrcs,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/BarbariansOfExile,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/BattleBrawlers,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CaptainAwaits,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/ClanguardsAmongUs,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CleaningUpTheRoad,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CleaningUpTheShore,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CleansingTheForest,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CollectingOrcTokens,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/CrocoThreat,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/DailyChallenge,-,not offered,no registration in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/DeadlyBees,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/DeadlySaboteurs,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/DontGetPoisoned,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/EyeForEye,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/FlasksForPotions,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/FrozenThreat,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/GreedyGoblins,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/GuardiansOfMatta,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/HarpyHunt,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/HellHounds,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/InsatiableOgres,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/IntoTheBeastsLair,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/KeepersOfTheForest,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/OldLadsI,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/OldLadsII,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/One-EyedGiants,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/PeaceAtLast,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/PigsGoneMad,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/RockSolidGolemsI,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/RockSolidGolemsII,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/Saber-toothedCats,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/Stoned,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/SweepingTrolls,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/TheyreGettingStronger,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/TwoHeadedDogs,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/ViciousBeasts,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/VoicesInTheNight,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/WeAreSurrounded,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/WereUnderAttack,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Kesme/ZulghasTrails,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ARingWithPower,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/BlacksmithsRequest,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/CollectingFrostAmulets,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/DinnerTime,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/GeorgeousHair,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/HornetEssence,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/IngredientForTheMeal,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/MoreAntidote,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/MythicSash,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ObtainingCerberusTails,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ObtainingElements,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ObtainingFabrics,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ObtainingFlameRockPieces,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ObtainingPoisonousRockPieces,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/PreparingAntidote,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/RestoringTheNature,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/ShiningGold,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/TradingForGoods,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/TrueMythicSash,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/UnluckyMe,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest/NewQuest/Toplama/WereHavingAFeast,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect.luau,quest.simple
+LunaskarQuest2026/Kesme/Q25_1_ElderTrollsAndTrolls,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q27_1_TroubleWithTrollChieftains,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q28_1_DriveBackThePoisonousScorpions,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q30_1_ThinningTheRedScorpions,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q31_1_TroubleWithAwfulBeasts,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q33_1_EnragedBeastsAndGhouls,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q34_1_MadPigsAndBeasts,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q36_1_DriveBackTheFrostKnights,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q37_1_FrostWarriorsHunt,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q39_1_TroubleWithMattasIceGuards,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q40_1_DriveBackTheElementalCasters,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q42_1_ThinningTheMattasFireGuards,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q43_1_TroubleWithBarbarianOrcs,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q45_1_BarbariansHunt,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q46_1_ThinningTheTreants,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q48_1_DriveBackTheStalkers,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q49_1_OrlaithsHunt,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q50_1_BeastmanMagesAndGiantTrolls,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q51_1_DriveBackTheFierySkeletons,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q52_1_ThinningTheOracles,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q52_3_DriveBackBurningTreant,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q53_1_DriveBackTheCyclops,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q53_3_DriveBackBanditMage,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q53_4_DriveBackGorgon,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q54_1_ThinningTheHarpies,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q55_1_DriveBackTheSoothsayers,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q55_3_DriveBackSaboteur,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q56_1_ThinningTheSnakeQueens,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q56_3_DriveBackManticore,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q57_1_DriveBackThePoisonousRocks,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q57_3_DriveBackDireTroll,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q58_1_ThinningTheFlameRocks,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q58_3_DriveBackFatOgre,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q58_3_DriveBackOracle,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q59_1_DriveBackTheCharmingCentaurs,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q59_3_DriveBackSoothsayer,2000,not offered,disabled in the official data (K219 (3)),lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Kesme/Q59_5_DriveBackSnakeQueen,2000,playable,,lunaskar/kill_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q26_1_RawFabricForTheKingdom,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q29_1_CollectingPoisonousScorpionTail,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q32_1_GatheringFlesh,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q35_1_ABagOfPorkRib,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q38_1_FrostAmuletForTheKingdom,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q41_1_CollectingEarthEssence,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q44_1_GatheringBigFlask,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q47_1_ABagOfWoodPiece,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q50_2_ABagOfOrcToken,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q51_2_CollectingFlameRing,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q52_2_ABagOfPurpleSash,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q52_4_CollectingBurningWood,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q53_2_CollectingHugeMace,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q54_2_ABagOfHarpyFoot,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q54_3_CollectingHair,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q55_2_CollectingSoothsayersRedSash,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q55_4_CollectingSkull,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q56_2_ABagOfHair,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q57_2_CollectingPoisonousRockPiece,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q58_2_ABagOfFlameRockPiece,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q59_2_CollectingCentaurBow,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q59_4_CollectingSoothsayerRedSash,2000,not offered,disabled in the official data (K219 (3)),lunaskar/collect_2026.luau,quest.simple
+LunaskarQuest2026/Toplama/Q59_6_CollectingHairII,2000,playable,,lunaskar/collect_2026.luau,quest.simple
+Narungard/100KillNarungardLunaskar,5000,not offered,disabled in the official data (K219 (3)),castle_defence_war/daily.luau,quest.simple
+Narungard/100KillNarungardProtean,5000,not offered,disabled in the official data (K219 (3)),castle_defence_war/daily.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/CollectMaterials,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/DeliciousMushrooms,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunCrystal,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunDust,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/85Quest/Toplama/ObtainingNarunStone,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/level_75_collect.luau,quest.simple
+NarungardDungeon/Kesme/DefeatArchfiendSkull,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatBladesman,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatCaveWorm,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatChupabat,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatCobra,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatDevourer,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatDraha,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatElderSkeleton,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatFireFist,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatFrostFist,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatGiantSpider,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatGravebane,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatHellhound,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatLavaGolem,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatRedTail,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatSpiderwoman,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatVoidGolem,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Kesme/DefeatWildShroom,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/kill.luau,quest.simple
+NarungardDungeon/Toplama/ObtainBatwing,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainBlueearring,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainDragonskull,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainFlamering,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainLarva,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainQueensleg,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainRedearring,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainSkullwing,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainSpiderleg,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainVoidstones,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+NarungardDungeon/Toplama/ObtainWildmushroom,19000,playable,"switched on by us, off in the official data of 2026-12-17: a known difference (K271)",narun_tower/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Chat/ForThePeaceOfTheKingdom,1000,not offered,disabled in the official data (K219 (3)),protean/talk.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/AssistingToEliminateOrcs,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/BarbariansOfExile,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/BattleBrawlers,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CaptainAwaits,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/ClanguardsAmongUs,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CleaningUpTheRoad,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CleaningUpTheShore,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CleansingTheForest,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CollectingOrcTokens,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/CrocoThreat,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/DeadlyBees,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/DeadlySaboteurs,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/DontGetPoisoned,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/EyeForEye,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/FlasksForPotions,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/FrozenThreat,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/GreedyGoblins,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/GuardiansOfMatta,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/HarpyHunt,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/InsatiableOgres,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/IntoTheBeastsLair,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/KeepersOfTheForest,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/LisasTrails,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/OldLadsI,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/OldLadsII,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/One-EyedGiants,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/PeaceAtLast,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/PigsGoneMad,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/QueenOfTheHarpies,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/RockSolidGolemsI,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/RockSolidGolemsII,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/Saber-toothedCats,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/Stoned,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/SweepingTrolls,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/TheyreGettingStronger,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/TwoHeadedDogs,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/ViciousBeasts,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/VoicesInTheNight,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/WeAreSurrounded,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Kesme/WereUnderAttack,1000,not offered,disabled in the official data (K219 (3)),protean/kill.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ARingWithPower,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/BlacksmithsRequest,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/CollectingFrostAmulets,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/DinnerTime,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/GeorgeousHair,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/HornetEssence,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/IngredientForTheMeal,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/MoreAntidote,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/MythicSash,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ObtainingBlueFeathers,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ObtainingElements,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ObtainingFabrics,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ObtainingFlameRockPieces,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ObtainingPoisonousRockPieces,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/PreparingAntidote,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/RestoringTheNature,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/ShiningGold,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/TradingForGoods,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/TrueMythicSash,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/UnluckyMe,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanKQuest/NewQuest/Toplama/WereHavingAFeast,1000,not offered,disabled in the official data (K219 (3)),protean/collect.luau,quest.simple
+ProteanQuest2026/Kesme/Q25_1_ElderTrollsAndTrolls,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q27_1_TroubleWithTrollChieftains,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q28_1_DriveBackThePoisonousScorpions,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q30_1_ThinningTheRedScorpions,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q31_1_TroubleWithAwfulBeasts,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q33_1_EnragedBeastsAndGhouls,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q34_1_MadPigsAndBeasts,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q36_1_DriveBackTheFrostKnights,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q37_1_FrostWarriorsHunt,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q39_1_TroubleWithMattasIceGuards,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q40_1_DriveBackTheElementalCasters,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q42_1_ThinningTheMattasFireGuards,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q43_1_TroubleWithBarbarianOrcs,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q45_1_BarbariansHunt,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q46_1_ThinningTheTreants,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q48_1_DriveBackTheStalkers,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q49_1_OrlaithsHunt,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q50_1_BeastmanMagesAndGiantTrolls,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q51_1_DriveBackTheFierySkeletons,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q52_1_ThinningTheOracles,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q52_3_DriveBackBurningTreant,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q53_1_DriveBackTheCyclops,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q53_3_DriveBackBanditMage,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q53_4_DriveBackGorgon,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q54_1_ThinningTheHarpies,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q55_1_DriveBackTheSoothsayers,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q55_3_DriveBackSaboteur,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q56_1_ThinningTheSnakeQueens,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q56_3_DriveBackManticore,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q57_1_DriveBackThePoisonousRocks,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q57_3_DriveBackDireTroll,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q58_1_ThinningTheFlameRocks,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q58_3_DriveBackFatOgre,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q58_3_DriveBackOracle,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q59_1_DriveBackTheCharmingCentaurs,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q59_3_DriveBackSoothsayer,1000,not offered,disabled in the official data (K219 (3)),protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Kesme/Q59_5_DriveBackSnakeQueen,1000,playable,,protean/kill_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q26_1_RawFabricForTheKingdom,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q29_1_CollectingPoisonousScorpionTail,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q32_1_GatheringFlesh,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q35_1_ABagOfPorkRib,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q38_1_FrostAmuletForTheKingdom,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q41_1_CollectingEarthEssence,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q44_1_GatheringBigFlask,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q47_1_ABagOfWoodPiece,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q50_2_ABagOfOrcToken,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q51_2_CollectingFlameRing,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q52_2_ABagOfPurpleSash,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q52_4_CollectingBurningWood,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q53_2_CollectingHugeMace,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q54_2_ABagOfHarpyFoot,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q54_3_CollectingHair,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q55_2_CollectingSoothsayersRedSash,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q55_4_CollectingSkull,1000,playable,,protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q56_2_ABagOfHair,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q57_2_CollectingPoisonousRockPiece,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q58_2_ABagOfFlameRockPiece,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q59_2_CollectingCentaurBow,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q59_4_CollectingSoothsayerRedSash,1000,not offered,disabled in the official data (K219 (3)),protean/collect_2026.luau,quest.simple
+ProteanQuest2026/Toplama/Q59_6_CollectingHairII,1000,playable,,protean/collect_2026.luau,quest.simple
+Sevenfold/AyazAtaLunaskar,0,waits for a zone,Sevenfold 7500: Phase 7 Task 6,event/christmas.luau,quest.simple
+Sevenfold/AyazAtaProtean,0,waits for a zone,Sevenfold 7500: Phase 7 Task 6,event/christmas.luau,quest.simple

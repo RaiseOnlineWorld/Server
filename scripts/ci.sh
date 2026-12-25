@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # CI gate. Stops at the first failing step.
 #
-# Usage: ./scripts/ci.sh [--scope <name>[,<name>...]] [--base <git ref>] [--dry-run]
-#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, full, parity, all (default), affected.
+# Usage: ./scripts/ci.sh [--scope <name>[,<name>...]] [--base <git ref>] [--no-dependents] [--dry-run]
+#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, full, parity, ciscripts, all (default), affected.
+#   `ciscripts` runs the tests of the `affected` mapping of this script (scripts/tests/test_ci_affected.py,
+#   its ci.sh half; ci.ps1 runs both halves).
 #   `heavy` (DB tests that import the real build snapshot, K109) runs in `all` and on its own, never in `affected`.
 #   `parity` (the pre-registered parity tests that wait for their samples, Phase 3 Task 34) runs only on its own,
 #   at a phase acceptance: never in `all`, `affected` or `full`.
 #   --base is the ref `affected` diffs against (default phase-3-combat).
 #   --dry-run (with affected): print the mapping and what would run, then stop; builds and tests nothing.
+#   --no-dependents (with affected, K315): test only the changed crates, without their reverse dependencies
+#   (clippy --workspace --all-targets still compiles them); a change of this script or ci.ps1 then runs
+#   `ciscripts` instead of `all`. The rounds of a phase use it; the phase close runs `all` (K314).
 # Test categories are nextest profiles in .config/nextest.toml; ci.ps1 implements the same scopes.
 # `affected` needs python3 (or python) to read `cargo metadata`.
 set -euo pipefail
@@ -24,7 +29,7 @@ cd "$(dirname "$0")/.."
 unset DATABASE_URL
 export SQLX_OFFLINE=true
 
-KNOWN_SCOPES="quick db heavy golden codegen deny full parity all affected"
+KNOWN_SCOPES="quick db heavy golden codegen deny full parity ciscripts all affected"
 # Test categories that are nextest profiles; together they must cover every non-ignored test.
 TEST_CATEGORIES="quick db heavy golden parity"
 # Categories that `affected` never runs for the affected crates (K109): `heavy` runs in `all` and `--scope heavy`;
@@ -47,6 +52,7 @@ WIRE_LOG_FILE="wire.log.2026-12-10"
 SCOPE_ARG="all"
 BASE="phase-3-combat"
 DRY_RUN=0
+NO_DEPENDENTS=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --scope) SCOPE_ARG="${2:?--scope needs a value}"; shift 2 ;;
@@ -54,7 +60,8 @@ while [ $# -gt 0 ]; do
         --base) BASE="${2:?--base needs a value}"; shift 2 ;;
         --base=*) BASE="${1#--base=}"; shift ;;
         --dry-run) DRY_RUN=1; shift ;;
-        *) echo "unknown argument '$1'; usage: $0 [--scope <name>[,<name>...]] [--base <ref>] [--dry-run]"; exit 2 ;;
+        --no-dependents) NO_DEPENDENTS=1; shift ;;
+        *) echo "unknown argument '$1'; usage: $0 [--scope <name>[,<name>...]] [--base <ref>] [--no-dependents] [--dry-run]"; exit 2 ;;
     esac
 done
 
@@ -572,12 +579,15 @@ plan_affected() {
             data/builds/*) wide="codegen"; add="ro-import" ;;
             deny.toml) wide="deny" ;;
             .config/nextest.toml) ;; # a new test binary: its crate is affected and the category guard runs
+            scripts/ci.ps1 | scripts/ci.sh | scripts/tests/test_ci_affected.py)
+                # K315: with --no-dependents the CI scripts' own tests, else `all` (the tests are an unknown path then).
+                if [ "$NO_DEPENDENTS" = 1 ]; then wide="ciscripts"; else all=1; fi ;;
             Cargo.toml | Cargo.lock)
                 m="$(manifest_plan "${path#Cargo.}" "$graph")"
                 kind="${m%% *}"; m="${m#* }"
                 if [ "$kind" = all ]; then all=1; else [ "${m%% *}" = "-" ] || add="${m%% *}"; add="${add//,/ }"; fi
                 note="${m#* }" ;;
-            rust-toolchain.toml | clippy.toml | .config/* | .cargo/* | scripts/ci.ps1 | scripts/ci.sh) all=1 ;;
+            rust-toolchain.toml | clippy.toml | .config/* | .cargo/*) all=1 ;;
             docs/* | graphify-out/* | .claude/* | release/* | scripts/lua/* | scripts/build.bat | scripts/build.sh \
                 | scripts/start.bat | scripts/start.sh | .gitignore | .gitattributes | .env.example) ;;
             */*) all=1 ;; # unknown paths fail safe
@@ -597,8 +607,10 @@ plan_affected() {
         for a in $add; do pkgs[$a]=1; done
     done <<< "$changed"
     [ "$any" = 1 ] || echo "    no changed file"
-    # Reverse dependencies, transitively (all dependency kinds).
+    # Reverse dependencies, transitively (all dependency kinds); none with --no-dependents (K315: the
+    # rounds test only the changed crates, clippy still compiles the dependents, the phase close tests them).
     local queue=("${!pkgs[@]}") p r rlist
+    [ "$NO_DEPENDENTS" = 1 ] && queue=()
     while [ ${#queue[@]} -gt 0 ]; do
         p="${queue[0]}"; queue=("${queue[@]:1}")
         rlist="$(printf '%s\n' "$graph" | awk -v n="$p" '$1 == n { print $3 }')"
@@ -634,6 +646,14 @@ sqlx_step() {
         cargo clean -p ro-db --target-dir "$target/sqlx-check"
         cargo check -p ro-db --all-targets --target-dir "$target/sqlx-check"'
 }
+# The tests of the `affected` mapping (K315), the ci.sh half: ci.ps1 runs both halves (it needs Windows
+# PowerShell). Nothing is built: a fake `cargo` answers `cargo metadata`.
+ci_script_tests() {
+    local py
+    py="$(find_python)"
+    run_step "ci script tests" "$py" scripts/tests/test_ci_affected.py ShAffected
+    add_category ciscripts
+}
 codegen_checks() {
     # The client build we serve: the one setting is client_build in config/*.toml.
     local build
@@ -653,13 +673,14 @@ if want affected; then
     plan_affected
     [ "$AFFECTED_ALL" = 1 ] && WANT[all]=1
     for w in $AFFECTED_WIDE; do WANT[$w]=1; done
-    echo "    affected crates (with reverse dependencies): ${AFFECTED_PACKAGES[*]:-none}"
+    if [ "$NO_DEPENDENTS" = 1 ]; then crates_mode="changed only, no reverse dependencies"; else crates_mode="with reverse dependencies"; fi
+    echo "    affected crates ($crates_mode): ${AFFECTED_PACKAGES[*]:-none}"
 fi
 if [ "$DRY_RUN" = 1 ]; then
     want affected || { echo "dry run: --dry-run only prints the affected mapping; add --scope affected"; exit 2; }
     wide_list="$(for k in "${!WANT[@]}"; do case "$k" in affected | all) ;; *) echo "$k" ;; esac; done | sort | paste -sd, -)"
     workspace=no; want all && workspace=all
-    crates_list="$(printf '%s\n' "${AFFECTED_PACKAGES[@]+"${AFFECTED_PACKAGES[@]}"}" | grep -v '^$' | paste -sd, -)"
+    crates_list="$(printf '%s\n' "${AFFECTED_PACKAGES[@]+"${AFFECTED_PACKAGES[@]}"}" | { grep -v '^$' || true; } | paste -sd, -)"
     echo "dry run: workspace=$workspace wide categories=${wide_list:-none} crates=${crates_list:-none}"
     exit 0
 fi
@@ -675,6 +696,7 @@ if want all; then
     run_tests all 0
     deny_step
     codegen_checks
+    ci_script_tests
     if want full; then run_tests full 0; note_uexport_full; fi
     # `all` leaves out the parity category (the default profile's filter); a requested `parity`
     # still runs, after `full`: never dropped silently (R-TEST-2; acceptance: --scope all,full,parity).
@@ -701,6 +723,7 @@ done
 if want full; then run_tests full 0; note_uexport_full; fi
 if want deny; then deny_step; fi
 if want codegen; then codegen_checks; add_category codegen; fi
+if want ciscripts; then ci_script_tests; fi
 if { want quick || want affected; } && [ -z "$(printf '%s\n' "${CATEGORIES_RUN[@]+"${CATEGORIES_RUN[@]}"}" | grep -x quick)" ]; then
     CATEGORIES_RUN=("fmt+clippy" "${CATEGORIES_RUN[@]+"${CATEGORIES_RUN[@]}"}")
 fi

@@ -1,6 +1,6 @@
 # Measured chances of the lists of client build 2026-12-17: the last run
 
-Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migration: `migrations/build-2026-12-17/content/9002_measured_list_chances.sql`. All chances without premium.
+Written by `tools/drop-list-chances/generate.py`; never edited by hand. Migration: `migrations/build-2026-12-17/content/9004_measured_list_chances.sql`. All chances without premium.
 
 ## Per monster
 

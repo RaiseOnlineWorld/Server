@@ -143,7 +143,7 @@ async fn the_snapshot_template_is_built() {
 async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
     let (_db, c) = content().await;
     // Vacuum guard: the seed counts of `level_spawner` (spawn_point.md, spawn_point_entry.md,
-    // spawn_point_location.md rows).
+    // spawn_point_location.md rows), and the two event NPCs.
     let counts = c.counts();
     assert_eq!(
         (
@@ -151,7 +151,7 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
             counts.spawn_entries,
             counts.spawn_locations
         ),
-        (2494, 3461, 2368)
+        (2494 + 2, 3461 + 2, 2368)
     );
     let class_count = |level: &str, class: SpawnerClass| {
         c.spawns
@@ -160,15 +160,26 @@ async fn dorion_and_lunaskar_spawn_points_load_with_entries() {
             .filter(|p| p.class == class)
             .count()
     };
-    // event-spawn-model.md Case 1: Dorion has 325 spawners (323 field slots and Ent and Wraith).
-    for (level, slots, bosses) in [(DORION, 323, 2), (LUNASKAR, 190, 2), (LUNASKAR_NEW, 176, 2)] {
+    // event-spawn-model.md Case 1: Dorion has 325 spawners (323 field slots and Ent and Wraith), and the two
+    // server points of its event NPCs (content 0240, switched off).
+    for (level, slots, bosses, server) in [
+        (DORION, 323, 2, 2),
+        (LUNASKAR, 190, 2, 0),
+        (LUNASKAR_NEW, 176, 2, 0),
+    ] {
         assert_eq!(
             class_count(level, SpawnerClass::FieldSlot),
             slots,
             "{level}"
         );
         assert_eq!(class_count(level, SpawnerClass::Boss), bosses, "{level}");
-        assert_eq!(c.spawns.for_level(level).len(), slots + bosses, "{level}");
+        assert_eq!(
+            c.spawns.for_level(level).len(),
+            slots + bosses + server,
+            "{level}"
+        );
+        // Every field slot has the name the quests use (Phase 5 Task 18); a boss is none of them.
+        assert_eq!(c.spawns.named_slots(level).len(), slots, "{level}");
         assert!(
             c.spawns
                 .for_level(level)
@@ -639,9 +650,9 @@ async fn served_levels_report_their_boss_points() {
         assert!(m.box_life.is_empty(), "{level}");
         assert!(m.without_profile.is_empty(), "{level}");
     }
-    // The approved rows alone (content 0035 … 0037, K161), without the test rows above: every point
-    // of the three levels spawns, and Death Valley, whose level group content 0037 stores disabled
-    // (K161, G-P3-140), none.
+    // The approved rows alone (content 0035 … 0037 and 0111), without the test rows above: every
+    // point of the three levels spawns, and so do Death Valley's 92 field slots and 15 boss points,
+    // whose level group content 0037 stored disabled (K161) and content 0111 switched on (K219 (1)).
     let (_db, bare) = content().await;
     let bare = bare.spawnable_report();
     for (level, points) in [(DORION, 325), (LUNASKAR, 192), (LUNASKAR_NEW, 178)] {
@@ -651,7 +662,16 @@ async fn served_levels_report_their_boss_points() {
             "{level}"
         );
     }
-    assert!(bare.level(DEATH_VALLEY).unwrap().spawnable.is_empty());
+    let valley = &bare.level(DEATH_VALLEY).unwrap().spawnable;
+    let of = |class| valley.iter().filter(|p| p.class == class).count();
+    assert_eq!(
+        (
+            of(SpawnerClass::FieldSlot),
+            of(SpawnerClass::Boss),
+            valley.len()
+        ),
+        (92, 15, 107)
+    );
 }
 
 #[tokio::test]

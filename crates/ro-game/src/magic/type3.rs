@@ -64,7 +64,7 @@ const DRAINS_PLAYERS_ONLY: [i32; 8] = [
     30_161_709, 30_162_693, 30_319_181, 30_320_293, 30_162_021, 30_154_877, 30_319_493, 30_320_541,
 ];
 /// `direct_type` 9: a percent of the target's HP to the caster.
-const DIRECT_DRAIN_PERCENT: i32 = 9;
+pub const DIRECT_DRAIN_PERCENT: i32 = 9;
 /// `direct_type` 111: an HP potion.
 const POTION_HP: i32 = 111;
 /// `direct_type` 112: an MP potion.

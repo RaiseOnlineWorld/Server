@@ -50,7 +50,7 @@ pub use flee::flee_goal;
 pub use group::in_group;
 pub use scan::{
     ATTACKING_PAWN_TAG, AiView, NpcCombat, PLAYER_TAG, UnitFacts, ZONE_GATED_FAMILY,
-    answers_attacks, horizontal_cm, hostile_to_players, takes_on_sight,
+    answers_attacks, horizontal_cm, hostile_to_players, skills_of, takes_on_sight,
 };
 pub use state::{AiMemory, AiRng, AiState, Forced, Strike};
 pub use think::{AiAction, AiDecision, think};

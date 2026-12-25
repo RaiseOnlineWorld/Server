@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT magic_id, level_name FROM content.event_default_skill",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.event_default_skill",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "level_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.event_default_skill",
+            "name": "level_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "803ae7b51fa11e5ede185edfd542cb6844a0baf7f719dc2a475c4ff7a7048914"
+}

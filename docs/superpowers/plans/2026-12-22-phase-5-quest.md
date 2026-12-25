@@ -117,7 +117,7 @@ Counted from build 2026-12-04. "Startable" means an active registration.
 | Hagard 4000 | 64 | 40 / 24 | not served | T5, T6, running |
 | Narun Tower 19000 | 34 | 18 / 16 | not served; 20 floors are streaming sublevels | T5c opens it here (K219 (2)); it was Phase 7 T12 |
 | No zone | 42 | 42 / 0 | 40 wheel, 2 Christmas (givers only in the event map) | T14; Christmas in Phase 7 T6 |
-| **Total startable** | **516** | | | official data; **493** offered here: 15 sponsor quests (K230 (2)) and 8 wheel quests are switched off (T2) |
+| **Total startable** | **516** | | | official data; **483** offered here: the 33 sponsor quests (K230 (2), K236 (2)) are switched off (T2). 8 of the 40 wheel quests are given only while Narun Tower is served |
 | Disabled registration | 113 (not startable) | – | Dorion 75, Death Valley 14, Haddar 11, Hagard 11, Castle Defence War 2 | scripted and tested, not offered, each can be switched on (T9a, K219 (3)) |
 | No registration | 98 (not startable) | – | Dorion folder 93, Death Valley 4, Lunaskar 1 | scripted and tested, not offered, each can be switched on (T9a, K219 (3)) |
 
@@ -196,7 +196,7 @@ The branches written ahead start from `phase-4-item`; they are rebased onto `pha
 | `SSC.Client_BuyBattlePointsStatus`, `SSC.Server_BuyBattlePoints` (G-P4-150) | Phase 4 T34, at the prices of K220 (1): 100 / 250 / 500 points for 100,000 / 400,000 / 1,000,000 gold, only at exactly 0 points |
 | `PC.ServerChangeName` (stub) | Phase 8 T24 |
 | Real drop chances and the drop sample (T16, G-P3-128, G-P3-143); parity samples and the official upgrade session (T11, T18) | Phase 8 T28 if still open |
-| The pet does not appear (G-P4-83) | Phase 8 T27 |
+| ~~The pet does not appear (G-P4-83)~~ seen in the game on 2026-12-23 (batch 4-B, ac86b4d00); the owner's death, logout and zone change are P4-C33 | ~~Phase 8 T27~~ T20 |
 | Gift window waiting for a saved page (T36) | Phase 8 T12 |
 | `test_shop_open` false in production (K174) | Phase 8 T33 |
 | The crafting recipe list (K65 27-A) | nothing to do: built by the Phase 4 fix wave (`CraftingRecipeListServer`) |
@@ -275,10 +275,12 @@ pub struct TaskIndex(pub u8);   // 0..5
 
 **The rule override** (`content.quest_rule_override`): `repeat_hours` and a reason. The two quests `DorionQuest/85Quest/DefeatingEliteMonstersI` and `…II` repeat after 168 hours instead of 1 (K228 (3): their titles say "once a week", their rewards are 800 million and 1 billion experience). `Quest::repeat_hours` already holds the changed value. The client follows, because it compares `RepeatableDate`, which the server sends.
 
-**The first rows are written by `ro-import import`, not by a migration** (`tools/ro-import/src/quest_decisions.rs`), because our quest numbers exist only after an import: the 2 overrides and 32 switch rows, all off: 24 start rows of the 15 sponsor quests (K230 (2)) and 8 wheel rows of the quests that need monsters 20112 or 20113, which spawn in no level. The command adds missing rows and never changes one, so a decision is undone by changing its row, not by deleting it.
+**The first rows are written by `ro-import import`, not by a migration** (`tools/ro-import/src/quest_decisions.rs`), because our quest numbers exist only after an import: the 2 overrides and 42 switch rows, all off: the start rows of the 33 sponsor quests, 15 of the placed NPC 7114 (K230 (2)) and 18 that only the event NPC 8100 offers (K236 (2)). The command adds missing rows and never changes one, so a decision is undone by changing its row, not by deleting it.
 
-- [ ] **Step 1: Failing tests:** `a_switch_row_offers_the_quest_at_its_npc`, `a_switched_on_delivery_quest_can_be_ended`, `an_import_keeps_the_switch_and_the_override`, `the_two_elite_quests_repeat_weekly`, `a_quest_has_kill_or_bring_tasks_never_both`, `former_paths_resolve_to_the_same_quest`, `a_zone_channel_matches_its_base_zone`, `targets_one_and_two_are_players`, `an_ordinary_quest_ends_at_its_starting_npc`, `a_delivery_quest_ends_only_at_the_other_npc`, `either_of_two_starting_npcs_ends_the_quest`, `a_missing_task_up_type_is_the_default`, `an_unknown_reward_item_fails_the_load_with_the_quest_id`.
-- [ ] **Step 2: Real data test**, exact counts: 727 quests, 671 registrations, 626 kill tasks, 646 bring tasks, 1,275 rewards, 140 skill quests, 20 + 20 wheel quests, 516 startable quests without the decided rows and **493** with them, and 33 quests with `is_other_npc`, each with exactly one bring item; 18 quests with an active type 2 row.
+**Frost Fist and Fire Fist (R20):** the wheel quests name 20112 and 20113, which stand in no level; Narun Tower places 30009 and 30014 under the same names. The loader adds the placed template to every kill task that names the other (`quest/same_monster.rs`: one row per monster, no quest is named; `guessed`). The evidence is the name. The shared `SSID` 8916 proves nothing: 339 of the 1,104 monster rows hold it. `Content::wheel_quests(party, serves)` leaves out a wheel quest with a kill task that no served zone can fill, so the 8 quests come with Narun Tower (T5c) and need no switch row.
+
+- [ ] **Step 1: Failing tests:** `a_monster_placed_under_another_number_counts`, `the_wheel_leaves_out_what_no_served_zone_has`, `a_switch_row_offers_the_quest_at_its_npc`, `a_switched_on_delivery_quest_can_be_ended`, `an_import_keeps_the_switch_and_the_override`, `the_two_elite_quests_repeat_weekly`, `a_quest_has_kill_or_bring_tasks_never_both`, `former_paths_resolve_to_the_same_quest`, `a_zone_channel_matches_its_base_zone`, `targets_one_and_two_are_players`, `an_ordinary_quest_ends_at_its_starting_npc`, `a_delivery_quest_ends_only_at_the_other_npc`, `either_of_two_starting_npcs_ends_the_quest`, `a_missing_task_up_type_is_the_default`, `an_unknown_reward_item_fails_the_load_with_the_quest_id`.
+- [ ] **Step 2: Real data test**, exact counts: 727 quests, 671 registrations, 626 kill tasks, 646 bring tasks, 1,275 rewards, 140 skill quests, 20 + 20 wheel quests, 516 startable quests without the decided rows and **483** with them, and 33 quests with `is_other_npc`, each with exactly one bring item; 18 quests with an active type 2 row.
 - [ ] **Step 3: Implement.** Known data errors are listed by key in one constant table with the gap id G-P5-07 (bring item 120110001 of the unregistered `Buy_a_weapon`, G-P4-06, never offered; kill target 900554, left out, while its quest stays offered with its other three targets). Registration 392 follows the general rule: a disabled registration without a quest is named, an active one stops the boot. Any other broken reference fails the boot.
 - [ ] **Step 4:** both tests pass; CI `affected,heavy`; commit.
 
@@ -290,6 +292,8 @@ pub struct TaskIndex(pub u8);   // 0..5
 - Create: `crates/ro-content/src/rune.rs`, `crates/ro-game/src/item/rune.rs`, `crates/ro-game/src/instance/items/rune.rs`
 - Modify: `crates/ro-game/src/item/{txn,planner,reason}.rs`, the TCP dispatch of the inventory group
 - Test: `crates/ro-game/tests/rune_socket.rs`, `rune_socket_db.rs`
+
+**Written** (`p5-t3`, merged into `phase-5-ahead`); report `p5-t3-report.md`. The request reaches the code through `Effect::RuneRequest`.
 
 **Evidence:** `docs/phase-4/re-sets-runes.md`, "Rune socket 0x40: what the client proves" (code texts, fee table, success rates, slot opening stones).
 
@@ -304,17 +308,18 @@ pub struct TaskIndex(pub u8);   // 0..5
 | 508150106 Tome of Desire / 508150112 Rune Slot Unlock Scroll / 508162000 Shoulder Rune Slot Unlock Scroll | unlocks a locked slot: permanent / temporary / shoulder |
 | 508150105 Tome of Destruction / 508150111 Arcstone Removal / 508160000 Shoulder Clear Scroll | clears the slot: permanent / temporary / shoulder |
 | 508150101 to 508150104 | writes a permanent rune: Common, Rare, Epic, Unique |
-| 508150113 to 508150118 | writes a temporary rune: Common, Rare, Epic, Unique, Legendary, Mythic; only on an item of exactly that quality |
+| 508150113 to 508150118 | writes a temporary rune: Common, Rare, Epic, Unique, Legendary, Mythic; only on an item of exactly that quality. **The stone's duration names the bonus:** row = item class x 1,000,000 + duration (`guessed`); rolled is only the lifetime of 30, 60 or 90 days |
 | 508161000 / 508163000 | writes one shoulder rune / replaces all four; all four slots must be unlocked and filled |
 
 - Any other stone is refused with code 10. A rune on a filled slot is refused with code 6, a clear of an empty one with code 9 (`guessed`).
-- **Number of slots** (official): one on an armour piece, a one-handed weapon or a shield, two on a two-handed weapon; four, locked at first, on a shoulder with reforgeable runes. That makes seven permanent runes without the shoulder. **A temporary slot (508150119, R6 answered):** one per item, and only from upgrade step 9 on for the classes 3 and 5, from step 8 on for 33, 35, 36, 38, 39 and 41; every other class, and the item kinds 0xD2, 0xDC, 0xE6 and 0xF6, never get one. A refusal is code 5.
+- **Number of slots** (official): one on an armour piece, a one-handed weapon or a shield, two on a two-handed weapon; four, locked at first, on a shoulder with reforgeable runes. That makes seven permanent runes without the shoulder. **A temporary slot (508150119, R6 answered):** one per item, and only from upgrade step 9 on for the classes 3 and 5, from step 8 on for 33, 35, 36, 38, 39 and 41; every other class, and the item kinds 0xD2, 0xDC, 0xE6 and 0xF0 (all four kinds of armour), never get one. A refusal is code 5.
 - **Quality** (official): a permanent rune may not be of higher quality than the item, code 3. The item texts of the build say the opposite ("can be inserted on rare or below items"); the user decided for the guide (K216 (2)), so there is no setting.
 - **Fee** from the client table (`getRuneCostByItemTable`), by item class and stone; removing costs the same as writing. The official list agrees with it: 25 and 50 million for Rare and Epic slots, and its 85 million for a Unique slot equals the client's 100 million less the 15 % of the Battle premium (inferred). One cell differs: writing on a Common item is 1 million in the client and 2 million in the list. The client's value is used, because its window shows it. The premium discount of kind 9 comes from `content.premium_type_override.rune_cost_discount_percent`. A class without a fee is refused with code 3.
 - **Success rate** from the client table: Common 60, Rare 70, Epic 80, Unique, Legendary and Mythic 90 percent; stones that open, unlock or clear always succeed. The official text names the same four rates. The 10000 in `content.rune_stone` is not used.
 - A failed attempt uses up the stone and the fee and leaves item and rune unchanged: success record with `IsBurnMaterial` true.
 - **Bonus choice (K214 (7)):** weapons and armour by relative weight over the sum of the weights, because the sums are 6,300 to 8,200 (`guessed`). For permanent runes `MAXWEIGHTBONUS`, `INTSTAT`, `CURSERESISTANCE` and `MPBONUS` are left out (official, patch 10.0.4), as a list in the settings; `MPSTAT` is another bonus and stays. The tables of temporary and shoulder runes are newer than that patch and are used as they are (`guessed`).
-- **Jewellery:** no runes (K216 (1), replaces K214 (7)). Every request for a jewellery class is refused before anything is taken; no roll and no setting is built for it. The client's fee table has no jewellery class either (34, 37, 40).
+- **A new serial:** a changed item is replaced by itself with a new serial, as the costume bonus does it. A save queued before the commit writes rune flags by serial; with the old serial it could put an old flag on the new socket.
+- **Jewellery:** no runes (K216 (1), replaces K214 (7)). Every request for a jewellery class is refused before anything is taken; no roll and no setting is built for it. It is refused **by its kind** (91 to 94): the client's fee table has no row for the jewellery classes 34, 37 and 40, but jewellery of the classes 1 to 3 has a fee there.
 
 - [ ] **Step 1: Failing tests:** `each_refusal_has_its_code`, `every_stone_has_its_effect` (all 20), `the_fee_follows_class_and_stone` (all 12 fee cells), `the_premium_discount_is_taken_off`, `the_rates_follow_the_stone`, `a_failed_attempt_burns_the_stone`, `clearing_empties_only_its_slot`, `a_two_handed_weapon_has_two_slots_others_one`, `a_shoulder_has_four`, `a_temporary_slot_needs_its_upgrade_step` (steps 7, 8, 9 for each class group), `a_kind_without_temporary_slots_is_refused`, `a_rune_above_the_items_quality_is_refused`, `a_temporary_rune_needs_the_exact_quality`, `removed_bonuses_never_come`, `jewellery_is_refused_and_nothing_is_taken`, `weights_below_ten_thousand_are_relative`, `the_same_slot_for_item_and_stone_is_refused`, `a_locked_item_is_refused`.
 - [ ] **Step 2: DB test:** `fee_stone_and_rune_commit_together`, `an_unknown_outcome_neither_doubles_nor_loses_the_stone`.
@@ -561,7 +566,13 @@ A `pending_accept` counts for the hash rule and the limit; it is never sent and 
 
 ### Task 9a: Accept rules, abandon and the quest lists (7 rows)
 
-**Write now:** everything, against `quest/script.rs` of T4. **Build and prove later:** wire goldens, CI.
+**Written** on `phase-5-ahead`; report `p5-main-report.md`. **Build and prove later:** every test, CI.
+
+**As built, where it differs from the text below:**
+- `can_accept(player, quest, &place, catalog, &settings, now)`; `QuestSettings { maximum_accepted: 5, script_wait: 2 s }` in code until the mechanics keys change. `QuestEffect` has `Accept` and `Abandon`; later tasks add cases. `quest/context.rs` builds the `QuestContext` for every hook, `instance/quest_scripts.rs` holds the script host and its replacement.
+- **A quest has a NetGUID.** The server names a quest by a NetGUID of the instance, exported with its path. Once the client has that export it sends the bare number and no path. So every request (T11, T18 too) reads its quest through `Instance::named_quest`, never through the path alone. `QuestCatalog::by_path` ignores case, because the client's name table keeps the spelling it met first.
+- **The lists are bounded:** at most 380 entries go into `UpdateAcceptedCompletedQuests`. A bunch above 64 KiB is refused by the engine, and that would close the connection at every login. `UpdateCompletedQuestInfo` (T13) needs the same bound.
+- An accept with an item request of its script is refused until T9b, like a delivery.
 
 Rows (7): `AcceptQuest`, `ClinetNewAcceptQuest`, `ClinetCoplateAcceptQuest`, `ServerGiveQuest`, `ClinetGiveQuest`, `GetServerQuest`, `UpdateAcceptedCompletedQuests`.
 
@@ -611,7 +622,7 @@ The answer is `Standard(requests)`, "do what the data says and these besides", o
 7. Delivery quests: T9b. Until it is merged they are refused.
 8. Append: empty counters, `accepted_at` now, `expires_at` from `quest_expiration_minute`, the group; send `ClinetNewAcceptQuest`.
 
-**`ClinetCoplateAcceptQuest(Index)`** belongs to the accept (R16): the client then sets or adds the entry at `Index` and tells its quest system "accepted". The body the peer quotes uses a `NewQuestDurum`, but this record carries only `Index`, and `ClinetNewAcceptQuest` adds the entry as well. Both together could show the quest twice. So the encoder is built and tested, and nothing sends it; the live test of an accept decides (in-game list, step 1).
+**`ClinetCoplateAcceptQuest(Index)`** belongs to the turn-in, not to the accept (capture of 2026-12-22, `docs/phase-5/re-turn-in-answers.md`; T11 sends it).
 
 **Abandon:** `ServerGiveQuest` finds the quest, removes it from the list, and sends `ClinetGiveQuest(index before the removal)`, then the refreshed lists. A quest with a turn-in under way cannot be abandoned.
 
@@ -627,6 +638,8 @@ A refusal sends nothing (`guessed`): the client has checked the same rules.
 
 No row of its own; it completes `AcceptQuest`.
 
+**Written** on `phase-5/t9b-t11-turn-in`, with Tasks 11 and 14; report `p5-t9b-t11-t14-report.md`. **As built, where it differs from the text below:** the rules of the row are Rust functions both repositories ask (`ro-db/src/repo/quest_txn.rs`), over a locked row; `ItemTxn::with_quest` carries `ro_db::QuestWrite`; an item counts as held wherever it lies (bag, worn, bags, bank); an accept without an item that moves stays without a transaction; the tests are in the binary `quest_accept` (`delivery.rs`, `turn_in.rs`, `wheel.rs`), in `save` and in `ro-db::quest_repo`, not in files of their own.
+
 **Files:** modify `item/{txn,planner,reason}.rs`, `ro-db/src/repo/item_pg.rs`, `quest/rules.rs`, `instance/quest.rs`, the nation change; Test: `crates/ro-game/tests/quest_delivery.rs`, `quest_delivery_db.rs`
 
 **The body `QuestAcceptSucces`** (the 33 quests with `is_other_npc`): no empty slot gives `Inventory  Full`; fewer empty slots than bring tasks gives `Inventory Emty Slot Min N`, both through `InventoryFullError` (implemented). Otherwise each bring item the player holds none of is **given**, in the amount to bring.
@@ -635,13 +648,15 @@ No row of its own; it completes `AcceptQuest`.
 - The quest is a `pending_accept` until the commit; the client sees item and quest together after it. It cannot be accepted, abandoned or turned in meanwhile.
 - An abandon does not take the item back (the body does not). So accept, bank, abandon, accept could give it again without end. All 20 items were checked in the build: they sell for 0, are not countable, no other quest wants one, and no recipe, shop, exchange or dismantling table names one. The given item also carries flag 21, `ITEM_FLAG_NOT_TRADEMERCHANTBANK` (`guessed`, our rule).
 - **An item a script gives at the accept** follows the same rule: only when the player holds none, and with flag 21. So abandoning and accepting again earns nothing.
-- A nation change is refused with code 4 while a quest is accepted or pending (G-P4-152; official: all quests must be abandoned first).
+- A nation change is refused with code 4 while a quest is accepted or pending (G-P4-152; official: all quests must be abandoned first), and also while another character of the account has an unfinished one (K252 (2)): judged in the transaction, the scroll is kept, a chat line says whose quest it is. A GM's nation change is not refused.
 
 - [ ] **Step 1: Failing tests:** `a_delivery_quest_gives_its_item_once`, `a_delivery_item_already_held_is_not_given`, `a_full_bag_accepts_nothing`, `the_missing_slots_are_named`, `a_script_item_joins_the_transaction`, `repeated_accepts_make_no_gold`, `a_script_item_is_given_once_over_repeated_accepts`, `a_script_cannot_reopen_a_quest`, `a_pending_accept_counts_for_the_limit`, `a_nation_change_with_a_quest_is_refused`.
 - [ ] **Step 2: DB tests:** `item_and_quest_commit_together`, `an_unknown_outcome_gives_at_most_one`.
 - [ ] **Step 3:** implement; mutation-check the row condition; CI `affected`; commit.
 
 ### Task 16: Skill quests and skill transfer (5 rows)
+
+**Written:** the paid part and the class change by T8, the Skill Recovery Scroll on `phase-5/t12b-t16-t18`. **K232 replaces K230 (1) below:** a change of nation closes the skills and keeps them; `Server_CharacterSkillTransferRequest` (the OK of the client's dialog 31) uses the scroll 389046000, which moves every row of the other nation to its counterpart. Codes: 0 done, 1 no scroll, 2 nothing to move, 3 busy, 4 not written.
 
 **Write now:** everything. **Build and prove later:** DB tests, the skill matrix.
 
@@ -672,7 +687,7 @@ Rows: `ClinetRecvSkillOpen`, `NativeServerPlayerSkillQuest`, `OpenClinetPlayerSk
 
 **Rules:**
 - **Opening a skill** (`NativeServerPlayerSkillQuest`) checks class, nation, level, that it is not open yet, that the player is alive, not busy and not changing zone, and the payment: 1 takes the items of group 1 and `GoldReward`, 2 the items of group 2 and `SecondaryGoldReward` (`QuestRobItem`, 0x1455CF2F0: the gold is **taken**). Any other value is refused. The class must match exactly and the level reach `QuestPlayerLvl`. One Exchange transaction removes the items and the gold and inserts the row. Then `ClinetRecvSkillOpen` with the whole list. A refusal changes nothing and is told by a system message (`guessed`).
-- **The window:** every one of the 140 quests is paid with the same two books, so a click on a book alone cannot say which skill is meant; the client's window must choose. Whether it opens by itself or waits for `OpenClinetPlayerSkillQuest(SkillId)` is not proven (rest of R19). The server needs neither: it checks the skill named in the request. The record is built and tested, and nothing sends it until that is known.
+- **The window (R19 answered):** the player chooses the skill in the skill tree (`SkillMenusuUI_C`, a locked skill opens its quest view); the book is only the price. The request names the `SkillQuest` **asset**, an object, not a skill id (T1 read its registration record); the handler reads it so. Whether it opens by itself or waits for `OpenClinetPlayerSkillQuest(SkillId)` is not proven (rest of R19). The server needs neither: it checks the skill named in the request. The record is built and tested, and nothing sends it until that is known.
 - **Change of class or nation (K230 (1)):** in the transaction of the change itself. N = the number of quest skills open for the old class and nation. Skills of the new class and nation whose level is reached are opened, lowest level first, then by id, until N are open; what is open there already counts and stays. Free.
   - **The rows of the old class and nation are not deleted.** They are not sent and the gate refuses them, but a player who changes back has them again. Otherwise a mage with 22 skills who tries the warrior (12 in all) would lose 10 paid ones for ever.
   - No way to gain by changing back and forth: no class ever gets more than the most that was open.
@@ -690,7 +705,9 @@ Rows: `ClinetRecvSkillOpen`, `NativeServerPlayerSkillQuest`, `OpenClinetPlayerSk
 
 ### Task 10: Kill progress and credit (2 rows)
 
-**Write now:** everything. **Build and prove later:** CI.
+**Written** on `phase-5/t10-t13-t17`; report `p5-t10-t13-t17-report.md`. **Build and prove later:** every test, CI.
+
+**As built, where it differs from the text below:** `CreditPlace` also holds the quest areas of the level and the moment; `CreditReason` also has `Attacker` (a killed player, a monster without an owner). A kill of a **player** counts for one quest of each credited player, the first of its list that is not full (official: several player-kill quests do not count at the same time). A damager that left the instance owns no kill and no loot. The quest areas are a new table of the content, `Content::quest_areas`. The instance part is `instance/quest_kill.rs`.
 
 Rows: `SendClinetUpdateQuestTask`, `ClinetUpdateAcceptedQuest`.
 
@@ -718,7 +735,9 @@ Rows: `SendClinetUpdateQuestTask`, `ClinetUpdateAcceptedQuest`.
 
 **Write now:** everything. **Build and prove later:** DB tests, mutation checks, the anti-dupe suite.
 
-Rows: `TurnInQuest`, `UpdateCompletedQuestInfo`.
+Rows: `TurnInQuest`, `UpdateCompletedQuestInfo` (sent by T13).
+
+**Written** (see Task 9b). **As built, where it differs from the text below:** a second turn-in while another exchange of the player waits is held for up to two seconds instead of lost; with the client's experience switched off a quest gives and owes no experience, decided once at the request; protected, sealed, expired and test shop pieces do not count as brought; **above the level range of a quest it is not turned in** (official forum, thread 20483; a quest of a single level can be, `guessed` for the eight whose lowest and highest level are the same); there is no `QuestEffect::TurnIn`, the request is already served in the apply phase (`instance/quest_turn_in.rs`); no migration was needed.
 
 **Files:** create `crates/ro-game/src/quest/turn_in.rs`; modify `item/{txn,planner,reason}.rs`, `ro-db/src/repo/item_pg.rs`, `instance/items/`; one game migration if the economy log's check lists its reasons; Test: `crates/ro-game/tests/{quest_turn_in,quest_turn_in_db}.rs`, a case in `anti_dupe_db.rs`
 
@@ -730,7 +749,7 @@ Each party member turns in alone; there is no shared turn-in.
 
 **Rewards:** `is_all_item_give` true gives every reward that fits the class; false gives the one the player chose, and an index out of range or of another class is refused with `RewardSelect` (4). When no reward of the list fits the player's class, an empty list included, the index is ignored and no item is given: 119 choose-one quests have no reward item at all, 73 of them startable (`guessed` for a class without a reward, G-P5-04). Economy reasons: T3's table. `experience_with_premium` replaces `experience` when the account has premium and the value is above 0. `battle_point` goes through the Phase 3 loyalty change, total and monthly. **Reward items (R11):** `expiration_time` 0 = never, below 10,000,000 = minutes from now, from there on Unix seconds; `give_flag` 10 `ITEM_FLAG_NOT_TRADEMERCHANT` and 21 `ITEM_FLAG_NOT_TRADEMERCHANTBANK` are written to the item.
 
-**Status codes** (`EQuestTurnStatus`): 0 success, 1 inventory full, 2 weight, 3 unknown, 4 reward selection, 5 disabled, 6 requirement failed. It is the output of the native `QuestGiveItemPlayer`; no record carries it (R15). **The player reads the reason as a system message** (`Client_ReceiveSystemMessage`, type 6): for 1 and 2 the peer advises it, for 3 to 6 it is our choice, because silence would look like a fault. The six short texts are ours (`guessed`). The numbers of the enum are the catalog's; the peer reads them once more in the next live sitting.
+**Status codes** (`EQuestTurnStatus`): 0 success, 1 inventory full, 2 weight, 3 unknown, 4 reward selection, 5 disabled, 6 requirement failed. It is the output of the native `QuestGiveItemPlayer`; no record carries the number (R15). **The player reads the reason in the combat log** (`AddInfoLogWindow`): the official body has one red line for each of 1 to 5 (`docs/phase-5/re-turn-in-refusal.md`). Its line for 6 is empty, and a busy player and the gold cap have no line of their own: these read a system message of ours (`Client_ReceiveSystemMessage`, type 6, `guessed`), because silence would look like a fault. The numbers of the enum are the catalog's; the peer reads them once more in the next live sitting.
 
 **Transaction (one commit):** remove the bring items, add the rewards, add the gold, write the completion, and the economy log lines. The completion is an upsert, because a fresh accept may not have been saved yet:
 - no row: insert it completed with `count` 1, only when `expected_count` is 0;
@@ -746,7 +765,7 @@ It must change exactly one row, otherwise the whole transaction is refused. A se
 - Refused: the quest is `Open` again, nothing changed.
 - Unknown: the quest is `Unknown`; the player is taken off the instance by the existing rule for unknown item outcomes, and the final save leaves the row and its owed values out (T8); the next login grants them if the commit went through.
 
-**Records:** `UpdateAcceptedCompletedQuests` with both full lists, so the end state is right. `ClinetCoplateAcceptQuest` has no part in it: it belongs to the accept (R16, T9a). `UpdateCompletedQuestInfo` carries the completed list alone and is sent when only that list changes (T13).
+**Records:** the official order (`docs/phase-5/re-turn-in-answers.md`): the items taken, one `ClientReceiveLoot` per reward, `ClinetCoplateAcceptQuest(Index)`, the gold (type 2), the battle points (place `guessed`), the experience. No list follows. `UpdateCompletedQuestInfo` carries the completed list alone and is sent when only that list changes (T13).
 
 - [ ] **Step 1: Failing tests:** one per status code, `remote_needs_auto_complete`, `the_wrong_npc_is_refused`, `rewards_of_another_class_are_not_given`, `the_chosen_reward_only`, `a_full_bag_takes_nothing`, `freed_bring_slots_count_for_the_rewards`, `premium_experience_replaces_the_normal_one`, `experience_can_raise_the_level`, `battle_points_are_given_once`, `the_starting_npc_takes_an_ordinary_quest`, `a_quest_without_reward_items_ignores_the_index`, `a_class_without_a_reward_still_finishes`, `a_dead_player_turns_in_nothing_remotely`, `a_reward_with_minutes_gets_its_end_time`, `a_finished_quest_cannot_be_turned_in_again` (at the NPC, remotely, by auto-complete), `two_turn_ins_in_one_tick_pay_once`, `every_turn_in_asks_the_script_once`, `a_waived_task_takes_nothing`, `a_script_without_an_answer_takes_and_gives_nothing`, `a_refusal_names_its_reason_once_and_changes_nothing` (all six).
 - [ ] **Step 2: DB tests:** `two_turn_ins_pay_once`, `a_relog_right_after_the_turn_in_keeps_it_finished`, `a_turn_in_before_the_first_save_of_the_accept_works_once`, `turn_in_then_abandon_pays_once`, `a_crash_after_the_commit_keeps_the_completion`, `an_unknown_outcome_pays_at_most_once`, `an_unknown_outcome_gives_the_experience_at_the_next_login`, `a_crash_before_the_save_gives_the_experience_once`, `a_repeated_save_does_not_clear_a_newer_turn_in`, `a_second_turn_in_waits_for_the_clearing_save`, `a_held_turn_in_ends_with_the_player`, `a_trade_of_the_bring_item_in_the_same_tick_pays_once`. Mutation-check the row condition.
@@ -762,6 +781,8 @@ It must change exactly one row, otherwise the whole transaction is refused. A se
 - [ ] **Step 2 (now, small):** `tools/quest-scripts/check.py` and `docs/tools/scripts.md` follow version 2 of the API: the hook `can_turn_in`, `ctx:waive_task`, `ctx:take_item`, and a link to `docs/tools/script-functions.md`.
 
 ### Task 12b: The script host in the instance
+
+**Written** on `phase-5/t12b-t16-t18`; report `p5-t12b-t16-t18-report.md`. As built: `ro_script::ScriptDesk` holds the scripts in use with a number; every instance looks at the number at the start of its tick (`ScriptFeed`), so there is no list of instances and no inbound message. Setting `quest_scripts_dir`. Two tests wait for T9b: `a_script_item_that_does_not_fit_accepts_nothing`, `a_reload_between_plan_and_commit_keeps_the_answer`.
 
 **Write now:** everything. **Build and prove later:** the first load of all files, `quest.d.luau`, CI.
 
@@ -794,7 +815,9 @@ quest.define("<asset key>", {
 
 ### Task 13: Repetition, expiry and the daily reset
 
-**Write now:** everything. **Build and prove later:** CI.
+**Written** on `phase-5/t10-t13-t17`; report `p5-t10-t13-t17-report.md`. **Build and prove later:** every test, CI.
+
+**As built:** `game_day.rs` is the one place of the reset hour and the server's zone. `quest/reset.rs` is not needed: the rules are in `quest/schedule.rs`, the instance part in `instance/quest_time.rs`, the write in `ro-db/src/repo/quest_reset.rs`. The reset is one job with its day, whole or not at all. It clears only quests that date from before the present day, so a character without such a quest is not written. The tests are in `save/quest_days.rs` and `quest_accept/times.rs`, not in a binary of their own.
 
 **Files:** create `crates/ro-game/src/game_day.rs`, `crates/ro-game/src/quest/{schedule,reset}.rs`; modify `helper/mod.rs`, `instance/tick/players.rs`, the load, `quest/wire.rs`; Test: `crates/ro-game/tests/quest_time.rs`
 
@@ -812,6 +835,8 @@ quest.define("<asset key>", {
 ### Task 14: The quest wheel (5 rows)
 
 **Write now:** everything. **Build and prove later:** DB tests, CI.
+
+**Written** (see Task 9b). **As built, where it differs from the text below:** `QuestJob::Spin` is `QuestChange::Spin`; it may run twice, so only a dead writer leaves its outcome unknown; a leaving player is not kept for it, because the final save is queued behind it; the wait after an expiry counts from the quest's end, not from the moment it is noticed; the abandon of a wheel quest is `QuestChange::AbandonWheel`, chosen by `Instance::abandon_quest` itself, so T13 calls that and nothing else. The 40 quests name four premiums themselves (Farm, XP, Battle, Craft), so Royal passes the condition and still finds the wheel empty.
 
 Rows: `Server_CanSpinRandomDynamicQuest`, `Client_CanSpinRandomDynamicQuestStatus`, `Server_GetRandomDynamicQuest`, `Client_GetRandomDynamicQuestRequest`, `RandomizeQuestAccept_Client`.
 
@@ -831,20 +856,20 @@ Rows: `Server_CanSpinRandomDynamicQuest`, `Client_CanSpinRandomDynamicQuestStatu
 
 - The spin is free. Party and solo share one wait. No spin while a wheel quest is accepted.
 - **The earliest next spin** is stored in `player_event_timing.dynamic_wheel_time` (Unix seconds, `data_type` 1; `guessed`, our own use of the column). The spin itself writes "end of the quest + 48 hours", as if it failed. The turn-in writes "now + 24 hours" **in its own transaction** (`QuestWrite::Complete` carries it); an abandon or an expiry writes "now + 48 hours" with its `QuestJob`. So a crash at any point never gives an early spin.
-- A party spin rolls an `is_party` quest, a solo spin an `is_only_solo` quest. Candidates: active wheel quests of that kind that pass `eligible` (the only check of the read body) and whose hash is not accepted now, all with the same chance (`guessed`): **8** per nation and kind, because 2 of the 10 need monsters without a spawn point and are switched off (T2). When 20112 and 20113 have a place, their 8 rows are switched on. A completed wheel quest **may come again** (`guessed`; otherwise the wheel is empty after 8 quests of a kind): the wheel is the only way that reopens a quest whose own data has no repeat, and `AcceptQuest` still refuses it. It uses the reopen rule of T8; the lock, friend and finished rules of T9a do not apply.
+- A party spin rolls an `is_party` quest, a solo spin an `is_only_solo` quest. Candidates: active wheel quests of that kind that pass `eligible` (the only check of the read body) and whose hash is not accepted now, all with the same chance (`guessed`): `Content::wheel_quests(party, serves)`, built once per instance with the served zones and logged when a quest is left out: **10** per nation and kind, 8 while Narun Tower is not served. A completed wheel quest **may come again** (`guessed`; otherwise the wheel is empty after 10 quests of a kind): the wheel is the only way that reopens a quest whose own data has no repeat, and `AcceptQuest` still refuses it. It uses the reopen rule of T8; the lock, friend and finished rules of T9a do not apply.
 - Only the player who spins gets the quest. Party mates spin for themselves; their kills then count together by T10.
 - No candidate, a full quest list or a condition not met: the check answers false and the spin gives nothing.
 - The quest ends 240 minutes after the spin (official: 4 hours for every quest).
 - The spin locks itself in memory and is queued as `QuestJob::Spin` (time and quest in one transaction). The quest and `Client_GetRandomDynamicQuestRequest` follow **only after the commit**. Refused: the lock is released, the spin is still free. Unknown: the player leaves by the K145 rule and the final save leaves the quest out. A leave waits for the job as for a pending Exchange.
 
-- [ ] **Step 1: Failing tests:** `level_83_cannot_spin`, `an_elite_premium_cannot_spin`, `the_wait_is_24_hours_after_success_and_48_after_failure`, `an_abandon_counts_as_a_failure`, `a_player_kill_quest_blocks_the_spin`, `no_spin_while_a_wheel_quest_is_accepted`, `a_relog_does_not_give_a_second_spin`, `a_crash_after_the_spin_keeps_the_wait`, `a_wheel_quest_cannot_be_taken_from_an_npc`, `every_eligible_quest_of_the_nation_can_come` (fixed seed, 8 of 8 per nation and kind), `a_finished_wheel_quest_can_come_again`, `an_unknown_spin_gives_no_second_one`, `two_spin_requests_in_one_tick_roll_once`, `a_full_list_does_not_use_the_spin`, `a_party_spin_gives_a_party_quest`, `a_mate_gets_nothing_from_another_players_spin`, `no_second_accept_record_is_sent`, `the_quest_expires_after_240_minutes`, `an_npc_quest_type_is_refused`.
+- [ ] **Step 1: Failing tests:** `level_83_cannot_spin`, `an_elite_premium_cannot_spin`, `the_wait_is_24_hours_after_success_and_48_after_failure`, `an_abandon_counts_as_a_failure`, `a_player_kill_quest_blocks_the_spin`, `no_spin_while_a_wheel_quest_is_accepted`, `a_relog_does_not_give_a_second_spin`, `a_crash_after_the_spin_keeps_the_wait`, `a_wheel_quest_cannot_be_taken_from_an_npc`, `every_eligible_quest_of_the_nation_can_come` (fixed seed, 10 of 10 per nation and kind, 8 of 8 without Narun Tower), `a_finished_wheel_quest_can_come_again`, `an_unknown_spin_gives_no_second_one`, `two_spin_requests_in_one_tick_roll_once`, `a_full_list_does_not_use_the_spin`, `a_party_spin_gives_a_party_quest`, `a_mate_gets_nothing_from_another_players_spin`, `no_second_accept_record_is_sent`, `the_quest_expires_after_240_minutes`, `an_npc_quest_type_is_refused`.
 - [ ] **Step 2:** implement; CI; commit.
 
 ### Task 15a: Where the quest items come from
 
-**Write now:** the list, the migration, the event NPCs and the gate for them. **Build and prove later:** CI.
+**Written:** the list, the Skill Book's chance (content 0250), and the test of step 1, which stands in `crates/ro-server/tests/all_quests.rs` because it shares the sources with Task 19. The event NPCs too: content migration 0240 (data only, approved in principle after K219 (4); values `guessed`), `SpawnTable::event_npcs`, `ro-game::event_npcs`. **One difference from the text below:** the gate has no second path. An event NPC is a level actor with a dynamic NetGUID and spawn information, so its spawn entry, `InitNpcClinet`, the gate and the view work as for a placed NPC, and nothing can fight it. The switch is read when a zone server starts. **Build and prove later:** CI.
 
-154 bring items of startable quests have no monster or exchange source in the data. 141 of them are the sponsor letters, so **13 items** need a source. The 20 items of the delivery quests are no problem: the accept gives them (T9b).
+Every item with its sources stands in `docs/data/quest-item-sources.md`. The sponsor letters are **252 different items** without a source (111 of them stand in two pools no monster uses); their 33 quests are off. Beside them only gathered items are left (T15b) and `CollectingMaterialsI` (Phase 7 T11). The 20 items of the delivery quests are no problem: the accept gives them (T9b).
 
 **Files:** create `docs/data/quest-item-sources.md`; one content migration for drops and the two event NPCs; modify `crates/ro-content/src/spawn.rs`, `npc/spawn.rs`; Test: `crates/ro-content/tests/phase5_quest_items.rs`, `crates/ro-game/tests/event_npcs.rs`
 
@@ -852,16 +877,17 @@ Rows: `Server_CanSpinRandomDynamicQuest`, `Client_CanSpinRandomDynamicQuestStatu
 |---|---|
 | 616100000, 616200000, 616300000, 616400000, 616500000, 616800000, 616900000, 617000000 (herbs, shells, mushrooms) | the placed gathering nodes (T15b). By the levels that name them, 616100000 grows only in Narungard (open with T5b), 616400000 and 616800000 only in Darkness Cavern and the clan dungeon: exceptions until Phase 7 opens those |
 | 650004110, 650005020, 650005030 (cooking ingredients) | fishing or gathering, by the node and fish data (T15b) |
-| 910253000 (Dorion Sigil) | Death Valley monsters, K172 placeholder chance |
-| 201005001 (Leather Boots +1) | the existing upgrade |
-| 141 sponsor letters | none. The 15 sponsor quests of the placed NPC 7114 are switched off by rows (K230 (2), T2), nine of them at NPC 8100 too; the other 18 wait with their event NPC (below) |
+| 910253000 (Dorion Sigil) | **no drop**: `WeaponQuest` gives 1 every 23 hours, `WeaponQuestMonthly` 7, the wheel quests `WheelQuest7…` 1 or 2; `ObtainBookofDorionSigil` asks for 7. A drop would devalue them |
+| 201005001 (Leather Boots +1) | sold by the armour merchants |
+| 389044000 (Skill Book) | the four mini bosses of Death Valley at the official 15 % (K236 (1)): migration content 0250 and `ro-import copy-drops` |
+| 252 sponsor letters | none. All 33 sponsor quests are switched off by rows (K230 (2), K236 (2), T2), also at the event NPC 8100 |
 
 **Dorion's two event NPCs (K219 (4)):** 8100 `[Quest] Darcia` (27 quests, 18 of them only with this NPC) and 8325 `[Quest] Ramazan` (3 cooking quests). They are in the monster data and on no level.
 - **Where the switch lives: `content.spawn_point.is_enabled`, an existing column, one row per placement.** No new column is needed. An NPC that is not in the client's level file cannot be a placed actor (`map_replicated_actor`), it must be spawned, and the spawn tables are the server's own: the seed keeps an operator's extra row. Each NPC gets one operator point (`spawner_class` `server`, no `source_reference`) with one entry, `is_enabled` false, at a spot in the town (`guessed`), and its init row in `npc_stat`.
 - **The NPC gate does not know a spawned NPC:** `npc_interaction::resolve` finds only placed actors of the level file. This task adds the second path: an actor of the instance that was spawned from an operator point, with the same distance, type and life checks. **How the client names it (R18):** it holds a pointer to the live `NPC_C` actor that was clicked, so the request carries that actor's network id, and it works for a spawned NPC as for a placed one. So the event NPC is opened as class `NPC_C` with its `SpawnSSid`, not as the monster class, and the gate resolves the network id to the instance's actor. Proven at the live test.
 - `SpawnerClass::Operator` is "out of Phase 3" today; this task lets it spawn, as a peaceful NPC without respawn or wandering.
 - Off means: not in the world, not on the wire, its quests refused by the NPC gate. The switch is read at the boot of the zone; Phase 7 T8 makes it work at runtime for its events.
-- Tests: `an_event_npc_is_off_and_not_visible`, `an_enabled_event_npc_stands_there`, `a_spawned_npc_passes_the_gate_by_distance_and_life`, `an_event_npc_is_opened_as_npc_c_with_its_ssid`, `an_enabled_event_npc_offers_its_quests`, `the_nine_sponsor_quests_stay_off_with_npc_8100_on`; `a_seed_run_keeps_the_event_npcs`.
+- Tests: `an_event_npc_is_off_and_not_visible`, `an_enabled_event_npc_stands_there`, `a_spawned_npc_passes_the_gate_by_distance_and_life`, `an_event_npc_is_opened_as_npc_c_with_its_ssid`, `an_enabled_event_npc_offers_its_quests`, `the_sponsor_quests_stay_off_with_npc_8100_on` (all 27 of that NPC); `a_seed_run_keeps_the_event_npcs`.
 
 - [ ] **Step 1: Failing test** `every_bring_item_of_a_startable_quest_has_a_source`: walks monsters, exchange, shops, crafting, nodes, fishing, upgrades and the delivery accept. Exceptions are one constant list, each with its reason and gap row.
 - [ ] **Step 2:** the list document and the drops.
@@ -869,7 +895,7 @@ Rows: `Server_CanSpinRandomDynamicQuest`, `Client_CanSpinRandomDynamicQuestStatu
 
 ### Task 15b: Gathering (1 row, G-P4-112)
 
-**Write now:** step 0 as reading, then everything. **Build and prove later:** DB tests, CI.
+**Written**, joined into `phase-5-ahead` with its clock and its two waits wired; report `p5-t15b-report.md`. **Build and prove later:** every test, CI. **As built, where it differs from the text below:** a node that lists several items draws one of its entries, each with the same chance (`guessed`, K70 D2), instead of refusing with 0x15; the codes follow the client's enum; the nodes are replicated actors, or they would never disappear on the client. `Effect::Gathered` is not built: Phase 7 adds it and raises it in `Instance::gathered`.
 
 Row: `Server_PossesObject(PossesObject)`. Its own reviewer. `Client_ObjectEventLogMessage` (phase 7 row, stub) is sent here with the codes below; its other uses stay with Phase 7.
 
@@ -879,7 +905,7 @@ Row: `Server_PossesObject(PossesObject)`. Its own reviewer. `Client_ObjectEventL
 
 **Values from the data:** one turn lasts the tool's `drop_time` (2 to 36, taken as **seconds**, `guessed`); profession experience `gain_experience` per turn; a node gives `turn_item_maximum_count` turns, then is gone for `spawn_time` (seconds, `guessed`). The class, premium and set percentages shorten a turn as in fishing, `w / (1 + sum / 100)`, at least 2 seconds (`guessed`: the client has two models and the active one was not read).
 
-**Server rules, `guessed`:** the item comes from the node's list in `map_gathering_node_drop`; a quest item always gives one (U7); other items need the operator's chances in `content.gathering_item` (empty, K70 D7) and answer 0x15 until then. Moving more than 0.5 m, a hit, death or a zone change ends the gathering, as for fishing. Each turn is one transaction with the reason `EGiveItemType::ObjectDrop` (T3's table); the turn is taken from the node before the item is given, and given back on a refusal.
+**Server rules, `guessed`:** the item comes from the node's list in `map_gathering_node_drop`; a quest item always gives one (U7), and so does every node that lists one single item, because Potato, Tomato and Carrot of the cooking quests are ordinary items (`guessed`); other items need the operator's chances in `content.gathering_item` (empty, K70 D7) and answer 0x15 until then. Moving more than 0.5 m, a hit, death or a zone change ends the gathering, as for fishing. Each turn is one transaction with the reason `EGiveItemType::ObjectDrop` (T3's table); the turn is taken from the node before the item is given, and given back on a refusal.
 
 **Produces for Phase 7 (ruling 8):** `Effect::Gathered { player: PlayerId, object: i32, item: ItemId, count: u32 }`, raised after the commit. Quests themselves need no counter for it: they look in the bag.
 
@@ -889,7 +915,7 @@ Row: `Server_PossesObject(PossesObject)`. Its own reviewer. `Client_ObjectEventL
 
 ### Task 17: GM quest operation (1 row)
 
-**Write now:** everything. **Build and prove later:** CI.
+**Written** on `phase-5/t10-t13-t17`; report `p5-t10-t13-t17-report.md`. **Build and prove later:** every test, CI. The tests are in `gm_phase3/quests.rs` and `save/quest_days.rs`. A reset that meets points which are not saved yet is accepted, asks for a save and runs when that is confirmed.
 
 Row: `Server_GmQuestOperation(strPlayerName, OpType)`.
 
@@ -904,6 +930,8 @@ Row: `Server_GmQuestOperation(strPlayerName, OpType)`.
 
 ### Task 18: The quest slot teleport (1 row)
 
+**Written** on `phase-5/t12b-t16-t18`. Differs from the text below: a bring task has slots too (`MonsterId` 0), the slot is the **nearest** one, and the price is an Exchange with the official body's reasons (`docs/phase-5/re-quests.md`, "Q1 read again"). The cooldown starts with the teleport, not with the request; the pending payment stops a second request.
+
 **Write now:** everything. **Build and prove later:** DB tests, CI.
 
 Row: `Server_TeleportQuestSlot(QuestData, QuestIndex, MonsterId)`.
@@ -914,7 +942,7 @@ The quest dialog has two buttons (Q1). One **walks** the character and is client
 
 **Order (the official body):** the cooldown has passed, otherwise the text with the remaining seconds; the quest is valid and `is_teleportable_slot_quest`; `MonsterId` above 0 and `KillTasks[QuestIndex]` exists; its slot names give a position; coins if `slot_teleport_cost_price` is above 0, one item if `slot_teleport_item_id` is above 0; the character is placed at the slot with a spread of 5.0; the cooldown is now plus `slot_teleport_add_cooldown` **seconds** (30). In this build all 378 quests cost one Monster Tracker Scroll (910352000) and no coins.
 
-**Server rules, `guessed`:** the quest is accepted; the monster belongs to that task; the player is alive, not busy and not changing zone; the slot is in the current level, otherwise the request is refused **before** anything is taken (341 slot names have no spawner, G-P5-05). The spread of 5.0 is taken as metres. The target stands on the ground grid.
+**Server rules, `guessed`:** the quest is accepted; the monster belongs to that task; the player is alive, not busy and not changing zone; the slot is in the current level, otherwise the request is refused **before** anything is taken (341 slot names have no spawner, G-P5-05). The spread of 5.0 is centimetres and the player faces a random way (observed, `docs/phase-5/re-slot-teleport.md`). The target stands on the ground grid.
 
 The cost is a transaction; the character moves when it has committed, through the same path as every server move, so the movement check does not correct it. The cooldown lives in memory and starts with the request, so two requests in one tick use one scroll.
 
@@ -927,7 +955,7 @@ The cost is a transaction; the character moves when it has committed, through th
 
 ### Task 19: All 727 quests, one by one
 
-**Write now:** the test and the subcommand. **Build and prove later:** the whole run.
+**Written:** `crates/ro-server/tests/all_quests.rs` with its folder, and the table `docs/phase-5/quest-coverage.md`. Two differences from the text below: the test itself renders and compares the table, so `ro-import` needs no subcommand and no dependency on `ro-content`; the script kind has no column, because all 727 scripts are the plain `quest.simple`. It needs `phase-5/maps` and `phase-5/t5c-narun-tower` merged. **Build and prove later:** the whole run.
 
 **Files:** create `crates/ro-server/tests/all_quests.rs` (`heavy`; there, because it needs `ro-game` and `ro-script` together and `ro-game` must not depend on `ro-script`, R-ARCH-5), the `ro-import` subcommand `quest-coverage`, which writes `docs/phase-5/quest-coverage.md`
 
@@ -957,19 +985,45 @@ The cost is a transaction; the character moves when it has committed, through th
 
 ## Carried by the Phase 4 closing scan (2026-12-23, K215)
 
-Task 1 step 1 works through this list too; where each line comes from: [`docs/phase-4/closing-scan.md`](../../phase-4/closing-scan.md). A line that Phase 4 closed after all is struck with its commit.
+Task 1 step 1 works through this list too; where each line comes from: [`docs/phase-4/closing-scan.md`](../../phase-4/closing-scan.md). A line that Phase 4 closed after all is struck with its commit. P4-C41 to P4-C69 are the lines of the Phase 4 closing audit (closing scan section 8) that name Phase 5; P4-C45, C54, C55, C56, C63 and C68 name later phases and are not repeated here.
 
 | Id | What is carried | Task here |
 |---|---|---|
-| P4-C1 | **The rest of the switch to client 17.0.0** (Phase 4 T41, K238 (3), K248): the values of the native tables (items, skills, shops, levels, quests) need the new client running on **our** server and the user's go; then the snapshot 2026-12-17 is imported, `migrations/build-2026-12-17/content/0171_zone_levels.sql` moves into `migrations/content`, the constants of `npc_spawn_real/shop_items.rs` and the shop texts of products 184, 275, 290 change with it (50, 40, 30 %), `client_build` changes, and the quest progress is reset after a backup (K242 (1)) | T1c, below |
-| P4-C2 | 35 foods and scrolls for gathering (`BuffType` 182 to 206 without fishing): experience and speed. The item is refused and kept until then. Their skill matrix rows are `stub`, phase 5 | T15b: one percent each on time and experience; test `a_gathering_food_shortens_the_turn` |
-| P4-C3 | Tome of Destruction (336, 475) and Skill Recovery Scroll (315, 486) are on sale and refused without being used up (K241) | T3 and T16; then the rows of `shop_items` move to the working list |
-| P4-C4 | The quest skills of the class trees stay closed until their unlock can be stored; a cast is refused without a violation | T8 stores, T16 opens; the skill matrix is regenerated there |
-| P4-C5 | The merge of Phase 4's official values: the `SKILL_BOOK` constants of `drops/seed.rs` fall away, `content/0111` writes 0 into the level limits, and the generator runs once more without inputs | T5b, T15a |
+| P4-C1 | **The rest of the switch to client 17.0.0** (Phase 4 T41, K238 (3), K248): the values of the native tables (items, skills, shops, levels, quests) need the new client running on **our** server and the user's go; then the snapshot 2026-12-17 is imported, `migrations/build-2026-12-17/content/0171_zone_levels.sql` moves into `migrations/content`, the constants of `npc_spawn_real/shop_items.rs` and the shop texts of products 184, 275, 290 change with it (50, 40, 30 %), `client_build` changes, and the quest progress is reset after a backup (K242 (1)). Since then (closing scan 2026-12-24): the dev database already runs 17.0.0 (K261) and the 17.0.0 usmap is in use; the repository moves here (K272 (2)); the migration `9002` of the 2026-12-17 drop chances is renumbered when it moves; `map_anvil.cell` (K297) then comes from the import; the old/new comparison of the snapshot is still owed to the user | T1c, below |
+| P4-C2 | 35 foods and scrolls for gathering (`BuffType` 182 to 206 without fishing): experience and speed. The item is refused and kept until then. Their skill matrix rows are `stub`, phase 5 | T15b: one percent each on time and experience; test `a_gathering_food_shortens_the_turn`. **Closed** by 3c23cc567 (verified 2026-12-25): `buff::profession` gives each of the 48 foods and scrolls its percent, `gathering::rules::turn_s` and `turn_experience` add it (`profession_buff_percent`); the item is used, not refused (`every_profession_food_adds_its_columns_percent_and_is_used`); the planned test stands as `the_speed_foods_shorten_a_turn` and `an_experience_food_raises_what_a_turn_teaches` (`tests/item_services/gathering.rs`); register section "The foods and scrolls of the professions" |
+| P4-C3 | Tome of Destruction (336, 475) and Skill Recovery Scroll (315, 486) are on sale and refused without being used up (K241). K293 (2): the right-click of a skill book does nothing, as on the official server; skills open only from the skill window (today the right-click is refused with the line of K287 (2)) | T3 and T16; then the rows of `shop_items` move to the working list |
+| P4-C4 | The quest skills of the class trees stay closed until their unlock can be stored; a cast is refused without a violation. K295 (batch 4-E, 3538e4b44): skills a character has already unlocked load from the database and work; new unlocks stay here | T8 stores, T16 opens; the skill matrix is regenerated there |
+| P4-C5 | The merge of Phase 4's official values: the `SKILL_BOOK` constants of `drops/seed.rs` fall away, `content/0111` writes 0 into the level limits, and the generator runs once more without inputs. `phase-4-item` keeps its own copy of `tools/drop-list-chances/generate.py`; Phase 5's change is taken when Phase 4's chances are generated again | T5b, T15a |
 | P4-C6 | The level 88 bosses of Death Valley kill with one plain hit (about 6,160) by their guessed values | T6, step 15 of the in-game list; K244 (3) and K245 (4) give the rule |
-| P4-C7 | `zone_definition` still names 3000 "Hagard or Haddar (conflict)", and the two Hagard levels are candidates of 3000 | T5 |
-| P4-C8 | A quest with both "repeatable" and `repeat_hours` can be taken at once, but its turn-in is refused until the wait is over; whether such rows exist was not counted | T13 |
-| P4-C9 | The hook for a killed monster (`instance/death.rs`, "unwired: the on_unit_killed hook") | T10 |
+| P4-C7 | `zone_definition` still names 3000 "Hagard or Haddar (conflict)", and the two Hagard levels are candidates of 3000 | T5. **Closed** by `migrations/content/0110_haddar_hagard_zones.sql` (fa2ca98db; verified 2026-12-25): zone 3000 is "Haddar Lighlands" with its observed rules, zone 4000 "Hagard Castle"; the two Hagard levels move from 3000 to 4000 (`zone_map`, `zone_spawn_group`) |
+| P4-C8 | A quest with both "repeatable" and `repeat_hours` can be taken at once, but its turn-in is refused until the wait is over; whether such rows exist was not counted | T13. **Closed** by T13 (91f31f040; verified 2026-12-25): the accept follows `quest::rules::may_come_again`, the turn-in `IsHourlyQuestsAndTurnableQuest` (`quest::turn_in`, refused with status `Time` while the wait of the last completion runs; test `a_repeat_waits_from_the_turn_in`). Counted: of the headers of `scripts/lua/quests`, 107 carry "again after" and 18 "again at once", none both, so no row of the data has the two together |
+| P4-C9 | The hook for a killed monster (`instance/death.rs`, "unwired: the on_unit_killed hook") | T10. **Closed for the quests** by T10 (91f31f040; verified 2026-12-25): `Instance::kill_credit` calls `quest_credit_of_monster` after the loot, a player kill `quest_credit_of_player`, and a quest script with a `Killed` hook is asked (`instance/quest_kill.rs`). The debug line "unwired: the on_unit_killed hook (spec 8)" stays in `instance/death.rs` for the general hook of spec section 8, which nothing else needs yet |
+| P4-C32 | **The skill matrix of Phase 4 Task 38a** lives on the unmerged branch `phase-4/p4-skills` (the tool, its pages, its CI check, the 38b verdicts in `data/skill-matrix/reviews/`). Merge it, regenerate it over batch 4-E, the skill gaps (K280 to K282), the placed skill actors (K290) and K295, and let its check run; each row still `none` or `stub` goes to its owner (`docs/phase-4/closing-scan.md` section 4) | T1, step 1; before T16 step 3 regenerates it |
+| P4-C33 | **Phase 4 play rows not yet played** (`.superpowers/sdd/plans/PLAY-TEST-PHASE-4.md`), played before this phase's list: the list "Next build to try (7dd978a3e)" (Fortune Teller and every chest one item, K294; emote right-click; unlocked quest skills, K295; the anvil by its cell, K297; shop home pages; placed skill areas; landing on the ground, K306; the pet's name at the first summon); Phase 4 Task 19 steps 1 to 7 and its skill tree box (points at level 80, activation, reset, tree gate); the pet at the owner's death, logout and zone change (G-P4-83); play rows 11 to 25 (audited, not played) and 32 to 58 not yet confirmed; the user's skill ticks (Phase 4 Task 38d); the play fixes of 2026-12-23 that no session ran (P9-312, closing audit D-1): (a) a place-chosen area skill (Stunning Bolt and every area skill whose place is chosen) lands at the chosen place (fix ecf4d400f, K287), (b) one right-click of a stacked chest uses exactly one chest on client 17.0.0 (the 0x29 right-click is routed to the chest's use; if a recording shows the client also sends its normal open, the server opens only one: test `a_right_click_and_a_wheel_request_for_one_chest_in_one_tick_use_one_chest`, `crates/ro-game/tests/loot/right_click.rs`), (c) the anvil shows its spark (`ShowAnvilFx`); the unplayed parts of play rows 8, 29 and 30 (P9-330, closing audit D-2): row 8, a premium with less than 3 hours left stays open to its end (the free-reset rule of K189 (4) and its time zone); row 29, after a gate and after a town return the character is still on the mount (Phase 4 Task 39 box 2, "Mount: survives a teleport"); row 30, a registered emote is used: the character makes the move, the item is used up, and the emote stays in the list | T20 |
+| P4-C37 | Gathering spawn points and respawn times from the recordings, kept by the statistics engine, in `content.gathering_point_seen` and `content.gathering_respawn_measured` (K285, K288); written on the Phase 5 side | T15b. **Closed** (verified 2026-12-25): the two tables are `migrations/content/0182_gathering_observed.sql` (636cce66b), filled by the generated `9007_gathering_observed.sql` of `tools/gathering-stats`; `ro_content::load::gathering` takes the median of `gathering_respawn_measured` where a sample exists (7bf09e460), else the level's `SpawnTime`; `gathering_point_seen` is evidence only, the server does not read it |
+| P4-C41 | P9-301 (Phase 4 closing audit): Register rows for c2s 0x33 `mount_change_type` and `ServerUprageItemBp.TypeValue`; `TypeValue` 1 marked verified (play) | Closed in T1: merged as `phase-5/audit-g4` (6cb3abdc7) |
+| P4-C42 | P9-302 (Phase 4 closing audit): `Expiration::Minutes` of a chest lot maps to the opening time + minutes in `loot::chest::expiry`; a test of a timed chest lot | Closed in T1: merged as `phase-5/audit-g1` (f7ba83674) |
+| P4-C43 | P9-303 (Phase 4 closing audit): The type-18 dash end grounded with `GroundGrids::player_stepped`; `NoDestination` refused before the charge; real-grid tests | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C44 | P9-305 (Phase 4 closing audit): Three tests: a trade ends with the no-room text on the gold cap, the weight and the slots; nothing written | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C46 | P9-307 (Phase 4 closing audit): The portal exit grounded at placement, an exit without ground refused before the charge; register row; real-grid test | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C47 | P9-308 (Phase 4 closing audit): `NO_TELEPORT` applied to the dash, the portal (cast and pulse) and the Swap target; tests | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C48 | P9-309 (Phase 4 closing audit): Escape's town-return refusals and the placed-actor cap judged before the MP and cooldown charge; same-pass tests | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C49 | P9-310 (Phase 4 closing audit): Instance-level real-grid tests for skill warps, Escape, the cross-zone gate, the GM zone transfer and the channel move | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C50 | P9-311 (Phase 4 closing audit): A missing ground grid for a level with town or arrival points is a boot error; boot messages; boot test | Closed in T1: merged as `phase-5/audit-g2` (ac556130e) |
+| P4-C51 | P9-312 (Phase 4 closing audit): (a) to (c) added to P4-C33; a test of 0x29 and `Server_ExchangeItemRun` for one slot in one tick | The test: closed in T1, merged as `phase-5/audit-g4` (6cb3abdc7). The play part stays with T20 (P4-C33) |
+| P4-C52 | P9-313 (Phase 4 closing audit): Register rows 39 and 104 rewritten or struck to K294; the opening and `ChestOpening` doc comments fixed | Closed in T1: merged as `phase-5/audit-g1` (f7ba83674) |
+| P4-C53 | P9-314 (Phase 4 closing audit): The 17.0.0 played marks entered; the 55 wrong and 64 text-against-data verdicts judged again after the `p4-skills` merge | T1 with P4-C32: **open**, it waits for the skill-matrix job |
+| P4-C57 | P9-318 (Phase 4 closing audit): `IsResetQuest` renamed `IsOnlyGradeUpdate` in the RE note and the register row | Closed in T1: merged as `phase-5/audit-g4` (6cb3abdc7) |
+| P4-C58 | P9-319 (Phase 4 closing audit): A Rearrange with `weight_in` > 0 that does not fit at apply is refused; a test of two moves in one tick | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C59 | P9-320 (Phase 4 closing audit): The stale serial holder is kicked or reloaded, not the committer; a test that the owner enters again | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C60 | P9-321 (Phase 4 closing audit): One test per trade offer refusal: `StackFull`, `Full`, refused items, gold | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C61 | P9-322 (Phase 4 closing audit): Zone transfer, stall, gathering and enemy-nation cases in the trade-end test | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C62 | P9-323 (Phase 4 closing audit): A test of the bank's `inventory_full` refusal and its order against `too_heavy` | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C64 | P9-325 (Phase 4 closing audit): Refused expiry serials remembered until the next entry; test | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C65 | P9-326 (Phase 4 closing audit): The injected clock passed to the start-item expiry and the deletion of an animal entry; fake-clock test | Closed in T1: merged as `phase-5/audit-g3` (9304050ca) |
+| P4-C66 | P9-327 (Phase 4 closing audit): The anvil's paid chance in exact integer arithmetic; boundary tests | Closed in T1: merged as `phase-5/audit-g1` (f7ba83674) |
+| P4-C67 | P9-328 (Phase 4 closing audit): `is_busy` and the zone-transfer check applied in `open_chest`, answered `BusyOrDead`; test | Closed in T1: merged as `phase-5/audit-g1` (f7ba83674) |
+| P4-C69 | P9-330 (Phase 4 closing audit): The unplayed parts of play rows 8, 29 and 30 added to P4-C33 | The list: closed in T1, merged as `phase-5/audit-g4` (6cb3abdc7; P4-C33 holds them). The play part stays with T20 |
 
 ### Task 1c: Switch the server to client 17.0.0 (P4-C1)
 
@@ -997,20 +1051,16 @@ Task 1 step 1 works through this list too; where each line comes from: [`docs/ph
 | `game.quest_progress` | `owed_experience`, `owed_battle_points`: `bigint not null default 0`, check `>= 0` | points of a turn-in survive a crash or an unknown outcome (T11). Additive: may be built, shown to the user in the morning (K213 (2)) |
 | economy log | nothing new: the client's own reasons (T3's table) | K133 |
 | `content.zone_map`, `zone_spawn_group`, `npc_stat`, drops, `spawn_group` | rows only | T5, T6, T15 |
+| `content.zone_map.landing_level_number` | `integer NULL` (NULL = the zone's own number), appended by content 0300; **not approved yet** | T5b package 0: the `LevelNumber` of the town points a zone lands on, where a level's points carry another zone's number (`docs/phase-5/maps.md` section 6, `zone_map.md` decision 8) |
 | Settings | script limits (T4); party vitals interval; accepted quest limit; party size, invite and disconnect time; credit ranges (2, read values); `daily_reset_minute_utc`; `quest.wire_utc_offset_minutes`; the wheel conditions of T14 (5); removed rune bonuses | every guessed value stays changeable |
 
 ## RE questions for the peer
 
-| Id | Question | Blocks |
-|---|---|---|
-| **R16** (rest) | `ClinetCoplateAcceptQuest(Index)`: the catalog has only `Index`, but the quoted body stores a `NewQuestDurum`. Where does it come from, and does the official server send this record after `ClinetNewAcceptQuest`, instead of it, or only for some quests? | nothing: `ClinetNewAcceptQuest` alone is sent |
-| **R17** (rest) | `SocialSystemComponent_C.ClinetPartyInviteUI(Name)`: the answer describes `NativePlayerState.ClinetStatePartyInvite`, another record (name **and** party id). Is `ClinetPartyInviteUI` ever sent by the official server? | nothing: the popup comes from `ClinetStatePartyInvite` |
-| **R19** (rest) | The right click on a skill book: all 140 skill quests cost the same two books (389044000, 389045000). Does the client open its window by itself, and how does the player choose the skill there? Or does the click send an item-use record that the server answers with `OpenClinetPlayerSkillQuest(SkillId)`, and with which skill? | sending `OpenClinetPlayerSkillQuest`; **if the window waits for the server, players cannot open a skill** (step 12 of the in-game list) |
-| R20 | Where do monsters 20112 (Frost Fist) and 20113 (Fire Fist) spawn? Narun Tower has 30009 and 30014 with the same names: do they count for the wheel quests? | 8 wheel quests, switched off |
+None is open.
 
 Only a capture or the official server can answer, and nothing waits for it: which monsters credit every damager and how `IsParty` and `IsOnlySolo` act (R9, G-P5-03); the failure codes of the skill transfer (R8); what fills the disabled hash list (R12, G-P5-06); the units of the gathering times (R7).
 
-Answered and worked in: R1, R2, R3, R4, R5 to R15, R18, the distance unit.
+Answered and worked in: R1, R2, R3, R4, R5 to R18, R20, the distance unit. R19 is answered too: the skill is chosen in the skill tree, the book is only the price.
 
 ## Questions only the user can answer
 
@@ -1093,7 +1143,7 @@ Moved out: Collection Race Plus (10) → Phase 7; the 8 `NPC_C` copies → Phase
 | G-P5-05 slot positions | T18 |
 | G-P5-06 disabled hashes | T9a checks the list; what fills it needs a capture |
 | G-P5-07 data errors | T2, T19 |
-| sponsor letters without a source (15 quests off), wheel monsters without a place (8 quests off), `VisitThroktheMiner` without an end NPC (new, from T2's report) | T2; reopened by a source or a place |
+| sponsor letters without a source (33 quests off), wheel monsters placed under another number (8 quests, with Narun Tower), `VisitThroktheMiner` without an end NPC (new, from T2's report) | T2; reopened by a source or a place |
 | G-P5-08 who opens a skill quest: the book, no NPC | T16 (closed; the window: rest of R19) |
 | G-P3-140 Death Valley's monsters | T6 |
 | G-P4-06 item 120110001 | T2, T19 |

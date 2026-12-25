@@ -5,6 +5,7 @@ use std::net::SocketAddr;
 use std::num::{NonZeroU32, NonZeroU64, NonZeroUsize};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
+use std::time::Duration;
 
 use anyhow::{Context, bail};
 use confique::Config as _;
@@ -12,13 +13,16 @@ use ro_game::equipment::ItemsConfig;
 use ro_game::instance::{ActorIdRange, InstanceConfig};
 use ro_game::movement::{MovementSettings, SpeedCheckConfig};
 use ro_game::npc::NpcConfig;
+use ro_game::party::PartyRules;
 use ro_game::persist::PersistConfig;
+use ro_game::quest::rules::QuestSettings;
 use ro_game::server_zone::ServerZone;
 use ro_game::world::WorldConfig;
 use ro_game::zone::EndpointLimits;
 use ro_game::zone::remote_actors::InterestTuning;
 use ro_net_tcp::TcpLimits;
 use ro_protocol::facts;
+use ro_script::ScriptLimits;
 use ro_util::ClientBuild;
 use serde::{Deserialize, Deserializer};
 
@@ -177,6 +181,11 @@ pub struct Config {
     /// height, logged at boot). Relative paths start at the working directory, like `log.dir`.
     #[config(default = "data/zones")]
     pub zones_dir: PathBuf,
+    /// The folder of the quest scripts (Phase 5 Task 12b, `docs/tools/scripts.md`). It must register every
+    /// quest of the content exactly once, or the boot stops. Read again by the admin command `reloadlua`.
+    /// Relative paths start at the working directory.
+    #[config(default = "scripts/lua/quests")]
+    pub quest_scripts_dir: PathBuf,
     /// The folder of the web shop's design (Phase 4 Task 28, K203): the local copy of the official
     /// shop, whose styles and pictures the shop's page serves at run time (never committed). Empty, the
     /// default: the shop is off (a boot line says so) and its host gets the login API's 404. A folder
@@ -243,6 +252,186 @@ pub struct Config {
     /// must name an enabled channel row of this server (checked at boot,
     /// `network::channel_capacities`).
     pub channel_capacity: Option<Vec<ChannelCapacity>>,
+    /// `[quest]`: our own rules of the quests (Phase 5, P9-294; `guessed`).
+    pub quest: QuestSection,
+    /// `[party]`: the numbers of the party rules (Phase 5 Task 7, P9-294).
+    pub party: PartySection,
+    /// `[quest_script_limits]`: the limits of the quest scripts' host (Phase 5 Task 4, P9-294; `guessed`).
+    pub quest_script_limits: QuestScriptLimitsSection,
+}
+
+/// The `[quest]` section: our own rules of the quests ([`QuestSettings`], P9-294). Every value is
+/// `guessed`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestSection {
+    /// The most accepted quests. No client code enforces a limit; the quest list has the text "You can have 5
+    /// quest at max".
+    pub maximum_accepted: usize,
+    /// How long an accept waits for the scripts of an instance that has no script time left, in
+    /// milliseconds.
+    pub script_wait_ms: u64,
+}
+
+/// Whole milliseconds of `duration`; a duration beyond `u64` milliseconds is the largest.
+fn whole_ms(duration: Duration) -> u64 {
+    u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
+}
+
+impl Default for QuestSection {
+    /// The values of the committed configuration files: [`QuestSettings::default`] (`config.rs` tests hold
+    /// them equal). For code that builds a [`Config`] by hand, such as tests.
+    fn default() -> Self {
+        let rules = QuestSettings::default();
+        Self {
+            maximum_accepted: rules.maximum_accepted,
+            script_wait_ms: whole_ms(rules.script_wait),
+        }
+    }
+}
+
+impl QuestSection {
+    /// The rules of the instances.
+    pub fn settings(&self) -> QuestSettings {
+        QuestSettings {
+            maximum_accepted: self.maximum_accepted,
+            script_wait: Duration::from_millis(self.script_wait_ms),
+        }
+    }
+
+    fn validate(&self) -> anyhow::Result<()> {
+        if self.maximum_accepted == 0 {
+            bail!("quest.maximum_accepted must be greater than 0");
+        }
+        if self.script_wait_ms == 0 {
+            bail!("quest.script_wait_ms must be greater than 0");
+        }
+        Ok(())
+    }
+}
+
+/// The `[party]` section: the numbers of the party rules ([`PartyRules`], P9-294). The size is the official
+/// one; every other value is `guessed` (`docs/phase-6/re-party.md`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartySection {
+    /// The most members of a party (8 on the official server).
+    pub maximum_members: usize,
+    /// How long an invite can be accepted, in seconds.
+    pub invite_lifetime_s: u64,
+    /// How long a member that is not in the game keeps its place, in seconds (K223 (3)).
+    pub absence_grace_s: u64,
+    /// The least time between two reports of one member's health and mana to World, in milliseconds.
+    pub vitals_interval_ms: u64,
+}
+
+impl Default for PartySection {
+    /// The values of the committed configuration files: [`PartyRules::default`].
+    fn default() -> Self {
+        let rules = PartyRules::default();
+        Self {
+            maximum_members: rules.maximum_members,
+            invite_lifetime_s: rules.invite_lifetime.as_secs(),
+            absence_grace_s: rules.absence_grace.as_secs(),
+            vitals_interval_ms: whole_ms(rules.vitals_interval),
+        }
+    }
+}
+
+impl PartySection {
+    /// The rules of World's party book.
+    pub fn rules(&self) -> PartyRules {
+        PartyRules {
+            maximum_members: self.maximum_members,
+            invite_lifetime: Duration::from_secs(self.invite_lifetime_s),
+            absence_grace: Duration::from_secs(self.absence_grace_s),
+            vitals_interval: Duration::from_millis(self.vitals_interval_ms),
+        }
+    }
+
+    fn validate(&self) -> anyhow::Result<()> {
+        if self.maximum_members < 2 {
+            bail!(
+                "party.maximum_members {} is below 2: a party has two members at least",
+                self.maximum_members
+            );
+        }
+        for (key, value) in [
+            ("party.invite_lifetime_s", self.invite_lifetime_s),
+            ("party.absence_grace_s", self.absence_grace_s),
+            ("party.vitals_interval_ms", self.vitals_interval_ms),
+        ] {
+            if value == 0 {
+                bail!("{key} must be greater than 0");
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The `[quest_script_limits]` section: the limits of the quest scripts' host ([`ScriptLimits`], P9-294).
+/// Every value is ours (`guessed`); a step is one interrupt of Luau.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestScriptLimitsSection {
+    /// The steps of one call.
+    pub call_steps: u64,
+    /// The steps of one instance per tick.
+    pub tick_steps: u64,
+    /// When the calls of a tick have taken this long, the next ones wait for the next tick, in
+    /// milliseconds.
+    pub tick_time_ms: u64,
+    /// Ends a call that ran this long although it did not use up its steps, in milliseconds.
+    pub call_backstop_ms: u64,
+    /// The memory one call may add, in bytes.
+    pub call_bytes: usize,
+    /// The memory of one VM, in bytes.
+    pub vm_bytes: usize,
+    /// The steps of one file while it is loaded and checked.
+    pub load_steps: u64,
+    /// The backstop of one file while it is loaded, in milliseconds.
+    pub load_backstop_ms: u64,
+    /// The most requests of one hook.
+    pub call_actions: usize,
+    /// The cost units one hook may spend on API functions.
+    pub call_cost: u32,
+}
+
+impl Default for QuestScriptLimitsSection {
+    /// The values of the committed configuration files: [`ScriptLimits::default`].
+    fn default() -> Self {
+        let limits = ScriptLimits::default();
+        Self {
+            call_steps: limits.call_steps,
+            tick_steps: limits.tick_steps,
+            tick_time_ms: whole_ms(limits.tick_time),
+            call_backstop_ms: whole_ms(limits.call_backstop),
+            call_bytes: limits.call_bytes,
+            vm_bytes: limits.vm_bytes,
+            load_steps: limits.load_steps,
+            load_backstop_ms: whole_ms(limits.load_backstop),
+            call_actions: limits.call_actions,
+            call_cost: limits.call_cost,
+        }
+    }
+}
+
+impl QuestScriptLimitsSection {
+    /// The limits of the script host.
+    pub fn limits(&self) -> ScriptLimits {
+        ScriptLimits {
+            call_steps: self.call_steps,
+            tick_steps: self.tick_steps,
+            tick_time: Duration::from_millis(self.tick_time_ms),
+            call_backstop: Duration::from_millis(self.call_backstop_ms),
+            call_bytes: self.call_bytes,
+            vm_bytes: self.vm_bytes,
+            load_steps: self.load_steps,
+            load_backstop: Duration::from_millis(self.load_backstop_ms),
+            call_actions: self.call_actions,
+            call_cost: self.call_cost,
+        }
+    }
 }
 
 /// One `[[channel_capacity]]` entry: the seats of channel `channel` of zone `zone`.
@@ -428,6 +617,12 @@ impl Config {
         }
         self.movement.config().map_err(|e| anyhow::anyhow!(e))?;
         self.server_zone()?;
+        self.quest.validate()?;
+        self.party.validate()?;
+        self.quest_script_limits
+            .limits()
+            .validate()
+            .map_err(|e| anyhow::anyhow!("quest_script_limits: {e}"))?;
         if !(1..=tokio::sync::Semaphore::MAX_PERMITS).contains(&self.social.max_connections) {
             bail!(
                 "social.max_connections {} is not between 1 and the semaphore limit",

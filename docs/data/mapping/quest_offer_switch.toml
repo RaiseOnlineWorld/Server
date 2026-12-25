@@ -1,0 +1,35 @@
+target = "content.quest_offer_switch"
+kind = "server_owned"
+status = "guessed"
+basis = "server: new (K219 (3)); an operator's switch over content.quest_registration, no Rise source"
+origin = "none"
+
+[[column]]
+target = "quest_id"
+ty = "integer"
+note = "content.quest_map"
+
+[[column]]
+target = "quest_type"
+ty = "smallint"
+note = "as content.quest_registration.quest_type: 1 start, 2 end, 10 wheel solo, 11 wheel party"
+
+[[column]]
+target = "npc_id"
+ty = "integer"
+note = "the NPC that starts or ends the quest; 0 = the wheel"
+
+[[column]]
+target = "zone_base_id"
+ty = "integer"
+note = "zone / 1000 * 1000, as in content.quest_registration; 0 = every zone"
+
+[[column]]
+target = "is_offered"
+ty = "boolean"
+note = "default false"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+note = "default now()"

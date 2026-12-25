@@ -133,7 +133,7 @@ none: every source column is mapped.
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
 | 1 | Every value column | combat, drops, shops (Phases 3-4) | observation list in the 14f report; Phase 3 monsters: section 7 (a later observation replaces a guessed value with its status row) |
-| 2 | The Death Valley monsters (38) | Death Valley has no spawned monster in Phase 3 | K161: stored with their level group disabled (content 0037); enabling the group after observations; gap G-P3-140 |
+| 2 | The Death Valley monsters (38): on since Phase 5 (K219 (1), content 0111) with guessed values | – | observations replace the values; gap G-P3-140 |
 
 ## 6. Verification
 
@@ -179,3 +179,34 @@ Approved 2026-12-15 (K161, and K162 for `attack_delay`; the approval table `.sup
 Not written: `name`, `npc_type`, `selling_group` (no `InitNpcClinet` seed), `attack`, `loyalty`, `action_point`, the speeds and ranges, the three skills and the unresolved columns of section 2a. The register (`docs/phase-3/guessed-values.md`) has one row per rule; a later observation replaces a guessed value together with its status row (a later content migration).
 
 **M1's Θ, scanned in full.** The approval's analytic mirror of the ported bodies (Task 35 step A, `tmp/t35/theta.py` of the task worktree) scanned every defence 0 … 1499 with every poison resistance −249 … 1499 and found Θ inside defences 335 … 352 and resistances 174 … 325 (819 pairs), the same set the Rust port's sweep of 330 … 357 × 160 … 340 gives (`ro-game::npc_spawn_real::the_middle_of_m1_theta_is_the_stored_row`); the middle is the lower middle of each even count, defence 343 of 18, then resistance 233 of the 72 that fit at 343.
+
+## 8. The Phase 5 monster rows (content 0111, K219)
+
+54 rows × 31 values by the rule of section 7, 20 observed: 33 monsters of the Haddar and Hagard maps (70001 to 70036 without the two of section 7, 70028, 70033 and 70035, which do not stand there; Bear 55003 and Elephant 55004, which the plan had not counted), Oakenna 84101 (the dead-spawner slots of Death Valley, a class that does not spawn yet), the quest wheel's targets 20112 and 20113 (no spawn point in any level) and the 18 monsters of Narun Tower. Death Valley's level group is switched on by the same migration.
+
+- **Observed:** level, maximum HP and MP and box drop type of Tyrant (72, 54400, 5492), Gloomgong (68, 37900, 641), Venom Golem (65, 13870, 5492), Lizardman (61, 21200, 5491) and Ogre 70021 (70, 51820, 5491), the "fit anchors" of the approval table.
+- **Own fits** (guessed form): Gloomgong damage 2579 (2445 … 2713) and defence 371; Ogre damage 4374 (3331 … 5418) and defence 834 (two hits each way, so a weak fit). The same arithmetic gives the six stored fits of section 7 again.
+- **r12** is 0 (no limit) in the Haddar and Hagard maps: a level-82 character was rewarded by both observed monsters of the map; level + 10 would stop a level-85 player at most monsters of a map for levels 59 to 85. The other rows have level + 10.
+- **The highest levels are extrapolated:** the rule was fitted on levels 4 to 72. Monsters above that (79 to 88 here, up to 93 in Death Valley) get 70,000 to 270,000 HP and an attack term that kills a level-82 character in one or two hits.
+- **Drops:** `ro-import copy-drops` gives them their client drop lists with the K172 placeholder chances, as every monster; it needs no migration. 70036 has no client list, so it drops nothing.
+
+`crates/ro-content/tests/phase5_zones/monsters.rs` recomputes every row from the quests and the rule.
+
+Since content 9005 (K268, 2026-12-23) the generated migrations give these rows the attack and defence of K244 (3) (`tools/capture-content/rules.py`), but for Ogre 70021, whose own fit stands, and Gloomgong 70009, whose attack, defence, poison resistance and attack delay its recorded hits gave (the monster fit of K268). The test takes those values from `data/official-values/monster-values.csv`.
+
+**The quests of client build 2026-12-17** (content 0332, Phase 5 Task 1c): since the switch the rule reads the quests of the served build. Their Haddar quests ask for other levels, so rule r1 gives six castle monsters another level: 70004 71 (SweepingHarpies 67 + 4), 70005 69 (DefeatWingedMaidens 65), 70010 and 70016 74 (DefeatUndeadKings, DefeatGravecrawlers 70), 70029 and 70032 80 (RepeatableXA, RepeatablePD 76); content 0332 writes their level and the values r2, r3 and r6 to r10 derive from it (only where the row still holds 0111's level), content 9008 attack and defence by K244 (3). 70011 keeps its observed 65; 70034 has a kill quest now (RepeatableUD, 60): rule r1 instead of r1a, the same 64.
+
+## 9. Sevenfold's monsters (content 0304, Phase 5 T5b)
+
+8 rows × 31 values, all guessed: Oakenna 84001, Slythera 84002, Aqualon 84003, Nightwatcher 84004, Nysira 84005, Kalemor 84006, Lightwarden 84007 and DarKhan 84008, one body in each of the 47 field slots of `L_SevenFold`.
+
+- **Level 88, rule r1z** (new): no monster of the map is a kill target, so r1a ("the lowest r1 level of its map") has no level to take. The level is the lowest `MinLevel` of the quests that need the zone (`NeedZones` 7500: AyazAtaLunaskar and AyazAtaProtean, both 84) + 4, r1's offset. The client gives no other hint: the monster table has no level, the eight differ only in scale (1.0 to 2.0). The same monster Oakenna stands in Death Valley as 84101 with 64 (r1a of that map).
+- **Attack and defence by K244 (3)** (trunc(0.227 × L^2.10) = 2750, trunc(7.99 × L^0.98) = 642), not r4 and r5: the rule since K244, written directly, so the official-values generator finds no r4 or r5 cell here.
+- **Drop level limits 0** (K242 (5), content 0161), the rest by section 7 (HP 166812, MP 12468, resistances 341, experience 58217, gold 2424, attack delay 1240 ms).
+- **Drops:** 84001 to 84007 have three client list entries each (an own item 385071000 to 385077000, group 2003 and item 389020000); `ro-import copy-drops` copies them with the K172 placeholder chances, no migration. DarKhan 84008 has no client list, so it drops nothing.
+
+`crates/ro-content/tests/phase5_zones/maps.rs` (`the_sevenfold_monsters_follow_the_fill_rule`) recomputes every row.
+
+## 10. The Christmas monsters (content 0177, K268)
+
+Snowman 62002 and Chestmunch 62006 of client 17.0.0: level 70, HP 200 and MP 25 observed (the server's monster entries of the official recording of 2026-12-22, 15 each); the rest by the rule of section 7 (title, family type and rank from the client template: 0, 0, 0 and 0, 13, 0). Content 9005 gives them K244 (3)'s attack and defence and the Snowman its measured swing interval (3090 ms, rough). The Snowman takes a fixed 20 per hit officially (`docs/phase-5/monster-stats-measured.md` section 2.1); no column here expresses it, so our server computes its damage from the defence until a family type does.

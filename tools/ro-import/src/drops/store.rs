@@ -44,6 +44,23 @@ pub(crate) async fn require_imported(conn: &mut PgConnection) -> Result<(), Drop
     }
 }
 
+/// The client build the display lists were imported from (`content.import_meta`), after
+/// [`require_imported`]: all four must name the same one.
+pub(crate) async fn display_build(conn: &mut PgConnection) -> Result<String, DropError> {
+    let names: Vec<String> = DISPLAY_TABLES.iter().map(|t| (*t).to_owned()).collect();
+    let builds = sqlx::query_scalar!(
+        r#"SELECT DISTINCT client_build AS "client_build!" FROM content.import_meta
+           WHERE table_name = ANY($1) ORDER BY 1"#,
+        &names[..]
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    match <[String; 1]>::try_from(builds) {
+        Ok([build]) => Ok(build),
+        Err(builds) => Err(DropError::MixedBuilds(builds)),
+    }
+}
+
 /// Takes [`LOCK_OPERATOR_TABLES`].
 pub(crate) async fn lock_operator_tables(conn: &mut PgConnection) -> Result<(), DropError> {
     // runtime: a lock statement (K81)

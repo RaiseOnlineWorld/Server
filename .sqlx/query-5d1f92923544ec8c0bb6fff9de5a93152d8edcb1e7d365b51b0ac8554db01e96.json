@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_skill_quest (character_id, magic_id, unlocked_at, unlock_source)\n         VALUES ($1, $2, TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond', $4)\n         ON CONFLICT (character_id, magic_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5d1f92923544ec8c0bb6fff9de5a93152d8edcb1e7d365b51b0ac8554db01e96"
+}

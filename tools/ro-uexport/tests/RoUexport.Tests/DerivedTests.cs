@@ -103,6 +103,7 @@ public sealed class DerivedTests
     [Theory]
     [InlineData("PlayerTown_C", true)]
     [InlineData("GateActor_Child2_C", true)]
+    [InlineData("AbysActor_C", true)]
     [InlineData("ChatAreaMaradon_C", true)]
     [InlineData("EventRoomDeathMatch_C", true)]
     [InlineData("bossSpawner_C", true)]

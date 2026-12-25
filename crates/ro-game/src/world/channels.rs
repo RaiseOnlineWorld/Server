@@ -68,8 +68,13 @@ impl ChannelKey {
 }
 
 /// The wire zone number of channel `channel` of `zone`: `zone + channel − 1` (K113 Q2; 0x35
-/// `zoneNumber`, `zoneChannelInfo.m_nZoneNumber`); `None` when it does not fit an `i32`.
+/// `zoneNumber`, `zoneChannelInfo.m_nZoneNumber`); `None` when it does not fit an `i32`, and for a
+/// provisional zone number ([`ZoneId::is_provisional`], Phase 5 Task 5b): such a number is ours, never the
+/// client's, so it never goes on the wire.
 pub fn wire_zone_number(zone: ZoneId, channel: ChannelNo) -> Option<ZoneId> {
+    if zone.is_provisional() {
+        return None;
+    }
     // channel >= 1, so `channel - 1` cannot underflow; only the addition can overflow
     let offset = i32::from(channel.get()) - 1;
     zone.0.checked_add(offset).map(ZoneId)

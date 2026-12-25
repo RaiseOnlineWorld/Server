@@ -56,6 +56,7 @@ pub mod reason;
 mod record;
 pub mod registry;
 pub mod request;
+pub mod rune;
 pub mod rune_expiry;
 pub mod serial;
 pub mod service;

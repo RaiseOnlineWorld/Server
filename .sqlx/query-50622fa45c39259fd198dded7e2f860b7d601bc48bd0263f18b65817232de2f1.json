@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT magic_id, asset_path, quest_nation, quest_class_player, quest_player_level, gold_cost, secondary_gold_cost FROM content.skill_quest ORDER BY magic_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "asset_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "asset_path"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "quest_nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "quest_nation"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "quest_class_player",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "quest_class_player"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "quest_player_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "quest_player_level"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gold_cost",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "gold_cost"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "secondary_gold_cost",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "content.skill_quest",
+            "name": "secondary_gold_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "50622fa45c39259fd198dded7e2f860b7d601bc48bd0263f18b65817232de2f1"
+}

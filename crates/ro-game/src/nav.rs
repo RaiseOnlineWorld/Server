@@ -62,7 +62,7 @@ impl GroundHeight for ro_content::GroundGrids {
 
 /// A whole-cm height as `f32`; a magnitude of 2^24 cm or more (in no file of build 2026-12-04) is
 /// refused rather than rounded.
-fn exact_f32(height: i32) -> Option<f32> {
+pub(crate) fn exact_f32(height: i32) -> Option<f32> {
     #[expect(
         clippy::cast_precision_loss,
         reason = "below 2^24 in magnitude, exact in f32"

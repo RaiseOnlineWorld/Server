@@ -184,6 +184,12 @@ impl Instance {
         if self.stand_up(id) {
             tracing::debug!(?id, "stood up by a teleport");
         }
+        // Gathering waits after a teleport skill (Phase 5 Task 15b).
+        if kind == TeleportKind::Skill
+            && let Some(placed) = self.players.get_mut(id)
+        {
+            placed.gathering.teleport_skill_at = Some(self.tick_at);
+        }
         let Some(placed) = self.players.get(id) else {
             return;
         };

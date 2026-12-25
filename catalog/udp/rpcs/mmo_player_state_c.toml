@@ -413,8 +413,8 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetRemovePartFrame"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -424,7 +424,10 @@ status = "verified"
 [[rpc.params]]
 name = "ID"
 type = "i32"
-meaning = ""
+meaning = "the character id of the member whose frame goes (MMOPartyFrame.PlayerID)"
+unit = "id"
+range = "1..=i32::MAX"
+value_source = "character id of the member"
 
 [[rpc]]
 class = "MMOPlayerState_C"
@@ -459,8 +462,8 @@ note = "the sources do not give the element type of this array"
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetSendInsertPartFrame"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -470,18 +473,22 @@ status = "verified"
 [[rpc.params]]
 name = "PartyID"
 type = "i32"
-meaning = ""
+meaning = "the party's id (NativePlayerState.PlayerPartId)"
+unit = "id"
+range = "1..=i32::MAX"
+value_source = "server party id"
 
 [[rpc.params]]
 name = "PartyFrame"
 type = "struct:MMOPartyFrame"
-meaning = ""
+meaning = "the member that joined"
+value_source = "server party member"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetSendPartFrame"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -491,35 +498,43 @@ status = "verified"
 [[rpc.params]]
 name = "PartyID"
 type = "i32"
-meaning = ""
+meaning = "the party's id (NativePlayerState.PlayerPartId)"
+unit = "id"
+range = "1..=i32::MAX"
+value_source = "server party id"
 
 [[rpc.params]]
 name = "LeaderID"
 type = "i32"
-meaning = ""
+meaning = "the character id of the party's leader"
+unit = "id"
+range = "1..=i32::MAX"
+value_source = "character id of the leader"
 
 [[rpc.params]]
 name = "PartyFrame"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:MMOPartyFrame"
+meaning = "every member of the party, the receiver included"
+range = "at most 8 elements (official party size)"
+value_source = "server party members"
+status = "observed"
+note = "element type: docs/phase-6/re-party.md, R2, and the capture full-proxy-20261206-190608, frame 22140 (Phase 5 Task 7): the roster of a new party of two, the leader first; PlayerID is the id the c2s party_invite named, RepID the actor_id of the members' 0x27/0x06 records"
 
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetSendPlayerLevel"
 phase = 8
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID."
+source = "class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID. Implemented by Phase 5 Task 7 (its phase number stays until the triage documents follow): the handler was read (docs/phase-8/re-combat-records.md, RE8-11): OnClinetSendPlayerLevel calls PartFrameMain.PartFrameUpdatePlayerLevel(UserID, level, awake), so it updates a member of the party frame."
 status = "verified"
 
 [[rpc.params]]
 name = "ID"
 type = "i32"
-meaning = "the id of the player whose level is sent"
+meaning = "the character id of the party member whose frame gets the level (MMOPartyFrame.PlayerID)"
 unit = "id"
 range = "any i32 (not bounded by evidence)"
 value_source = "character: the player's id"
@@ -603,8 +618,8 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerState_C"
 name = "ClinetStatePartyInvite"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -614,12 +629,16 @@ status = "verified"
 [[rpc.params]]
 name = "LeaderName"
 type = "fstring"
-meaning = ""
+meaning = "the name of the player that invites, shown in the popup"
+value_source = "party: the inviter's character name"
 
 [[rpc.params]]
 name = "UserId"
 type = "i32"
-meaning = ""
+meaning = "the id of the party the invited player would join, not a user id: 0x14551A010 stores it as NativePlayerState.InvitePartID (0x3FC), and the accept and the decline send it back"
+unit = "id"
+range = "1..=i32::MAX"
+value_source = "server party id"
 
 [[rpc]]
 class = "MMOPlayerState_C"

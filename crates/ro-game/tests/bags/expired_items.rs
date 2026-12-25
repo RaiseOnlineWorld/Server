@@ -284,7 +284,9 @@ async fn an_expired_worn_item_takes_its_bonus_and_its_looks_along() {
 
 /// A removal the database refused changes nothing. From then on every item is asked for in a removal of
 /// its own, a second later, so one the database goes on refusing (its stack there is another one after a
-/// lost save, anti-dupe.md section 7) holds back no other.
+/// lost save, anti-dupe.md section 7) holds back no other. An item whose own removal the database refuses
+/// as a conflict stays until the next entry and is not asked for again (Phase 4 closing audit A-13,
+/// P9-325, K171); an item that ends later is still removed.
 #[tokio::test]
 async fn an_item_the_database_refuses_holds_back_no_other() {
     let mut w = wire().await;
@@ -293,6 +295,8 @@ async fn an_item_the_database_refuses_holds_back_no_other() {
         (inv(0), ends(potions(1, 4), end)),
         (inv(3), ends(potions(3, 4), end)),
         (bag(0, 0), ends(sword(2), end)),
+        // Ends after the refusals below.
+        (inv(5), ends(sword(4), end + SignedDuration::from_secs(20))),
     ]);
     let before = w.state();
     w.pass(Duration::from_secs(2));
@@ -318,12 +322,46 @@ async fn an_item_the_database_refuses_holds_back_no_other() {
             w.no_job();
             w.h.tick();
             let left: Vec<i64> = w.state().iter().map(|s| s.2).collect();
-            assert_eq!(left, vec![3]);
+            assert_eq!(left, vec![3, 4]);
         } else {
-            assert_eq!(deleted(&w.next_job()), vec![3], "asked for again");
             w.no_job();
         }
     }
+    // Every second until the sword ends: the refused stack is not asked for again.
+    for _ in 0..8 {
+        w.pass(Duration::from_secs(1));
+        w.no_job();
+    }
+    w.pass(Duration::from_secs(6));
+    assert_eq!(
+        deleted(&w.next_job()),
+        vec![4],
+        "vacuum guard: the sweep runs, the refused stack stays out"
+    );
+    w.no_job();
+    let left: Vec<i64> = w.state().iter().map(|s| s.2).collect();
+    assert_eq!(
+        left,
+        vec![3, 4],
+        "the refused stack stays until the next entry"
+    );
+}
+
+/// A removal of one expired item that the database fails to write (not a conflict) is asked for again a
+/// second later: only a conflict is remembered (P9-325).
+#[tokio::test]
+async fn an_item_whose_removal_failed_is_asked_for_again() {
+    let mut w = wire().await;
+    let end = w.now();
+    w.set_items(&[(inv(0), ends(potions(1, 4), end))]);
+    w.pass(Duration::from_secs(2));
+    let job = w.next_job();
+    assert_eq!(deleted(&job), vec![1]);
+    job.done.send(Err(ItemTxnFailure::Database)).unwrap();
+    w.h.tick();
+    w.pass(Duration::from_secs(2));
+    assert_eq!(deleted(&w.next_job()), vec![1], "asked for again");
+    w.no_job();
 }
 
 /// The entry point every store of items calls: from what the store holds, the one Exchange that removes

@@ -102,7 +102,9 @@ pub(crate) fn smoothsync_state(
         movement: instance.movement(),
         nav: instance.nav(),
     };
+    let first = out.len();
     movement(placed, unit, state, &check, out);
+    crate::teleport::floor::catch_fall(instance, placed, unit, first, now, out);
 }
 
 /// Whether `actor_id` is the player's own; records a violation otherwise.

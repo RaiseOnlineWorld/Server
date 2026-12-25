@@ -1,0 +1,310 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29951237, 29951239, 29951240, 29951241, 29951242]
+finding = "missing"
+what = "never runs: placed actors are refused, nothing casts their inner skill"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [30148246, 30155134, 30156118, 30313526, 30320798, 30321910]
+finding = "text-against-data"
+what = "text: 60 HP per second for 15 s, row 60 HP in total over 30 s. The server follows the row"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30148247, 30148252, 30155076, 30155125, 30155135, 30156109, 30156119, 30156124, 30313527, 30313532, 30320789, 30320799, 30320868, 30321901, 30321911, 30321916]
+finding = "correct"
+what = "text, row and code agree | note: damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30148248, 30148249, 30148250, 30148251, 30148253, 30155072, 30155073, 30155074, 30155075, 30155077, 30155123, 30155549, 30155585, 30155593, 30155594, 30155603, 30155617, 30155622, 30155631, 30155638, 30155640, 30156107, 30156120, 30156121, 30156122, 30156123, 30156125, 30156612, 30156615, 30156621, 30156622, 30156624, 30156629, 30156630, 30156633, 30156639, 30156661, 30156665, 30156667, 30156670, 30156705, 30156706, 30156712, 30156715, 30313528, 30313529, 30313530, 30313531, 30313533, 30320787, 30320864, 30320865, 30320866, 30320867, 30320869, 30321281, 30321283, 30321286, 30321295, 30321302, 30321304, 30321341, 30321377, 30321385, 30321386, 30321395, 30321899, 30321912, 30321913, 30321914, 30321915, 30321917, 30322325, 30322329, 30322331, 30322334, 30322369, 30322370, 30322376, 30322379, 30322404, 30322407, 30322413, 30322414, 30322416, 30322421, 30322422, 30322425, 30322431]
+finding = "correct"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30148254, 30155078, 30156126, 30313534, 30320870, 30321918]
+finding = "text-against-data"
+what = "the text says 75 %, the row 70 %; the server follows the row"
+where = "content.magic_type_1"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155542, 30155588, 30156636, 30156654, 30321334, 30321380, 30322318, 30322428]
+finding = "missing"
+what = "missing: reaches only the caster, not the party members near; missing: the MP regeneration does not rise: BuffType 172 has no columns"
+where = "crates/ro-game/src/magic/gates.rs:274; crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155546, 30155590, 30156638, 30156647, 30156655, 30156658, 30321338, 30321382, 30322311, 30322319, 30322322, 30322430]
+finding = "missing"
+what = "reaches only the caster, not the party members near"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155589, 30156637, 30321381, 30322429]
+finding = "missing"
+what = "missing: reaches only the caster, not the party members near; missing: the MP regeneration does not rise: BuffType 172 has no columns | note: its unnamed type-3 row (960) is not used"
+where = "crates/ro-game/src/magic/gates.rs:274; crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155591, 30321383]
+finding = "text-against-data"
+what = "text: restores 400 HP, row 500; 20 s, row 30 s. The server follows the row | note: gives 495 of 500 HP: 15 ticks of 33, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155592, 30156704, 30321384, 30322368]
+finding = "text-against-data"
+what = "the text says 125 %, the row 120 %; the server follows the row"
+where = "content.magic_type_1"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155600, 30321392]
+finding = "text-against-data"
+what = "text: 20 s, row 30 s. The server follows the row | note: gives 90 of 100 HP: 15 ticks of 6, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155616, 30156664, 30321280, 30322328]
+finding = "wrong"
+what = "the server deals 200 % and never reads the additional damage of 50; the text says 200 % + 50 damage"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155619]
+finding = "text-against-data"
+what = "text: restores 2000 HP, row 2500; 20 s, row 30 s. The server follows the row | note: gives 2490 of 2500 HP: 15 ticks of 166, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155625, 30156609, 30321289, 30322401]
+finding = "wrong"
+what = "the server deals 150 % and never reads the additional damage of 50; the text says 200 %"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155628, 30321292]
+finding = "text-against-data"
+what = "text: restores 1500 HP, row 2000; 20 s, row 30 s. The server follows the row | note: gives 1995 of 2000 HP: 15 ticks of 133, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155637, 30321301]
+finding = "text-against-data"
+what = "text: restores 1000 HP, row 1500; 20 s, row 30 s. The server follows the row"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155642, 30156626, 30321306, 30322418]
+finding = "correct"
+what = "text, row and code agree | note: takes the debuffs of enemies and monsters and damage over time; the official scope is open; works on any friend, the text says party member"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155645, 30321309]
+finding = "text-against-data"
+what = "text: 20 s, row 15 s. The server follows the row | note: gives 497 of 500 HP: 7 ticks of 71, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155646, 30321310]
+finding = "text-against-data"
+what = "text: restores 750 HP, row 1000; 20 s, row 30 s. The server follows the row | note: gives 990 of 1000 HP: 15 ticks of 66, the rest is cut"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155647, 30156631, 30321311, 30322423]
+finding = "text-against-data"
+what = "the text says 150 %, the row 140 %; the server follows the row"
+where = "content.magic_type_1"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156570, 30156571, 30322362, 30322363]
+finding = "missing"
+what = "reaches only the caster, not the party members near | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156642, 30322306]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (removes debuffs from the party near for 10 s) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156643, 30322307]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (heals the party inside the circle) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156645, 30322309]
+finding = "missing"
+what = "reaches only the caster, not the party members near | note: takes the debuffs of enemies and monsters and damage over time; the official scope is open; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156902, 30322566]
+finding = "missing"
+what = "the weapon defences do not change: BuffType 252 has no columns | note: awakening skill: the awakening level is asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156903, 30322567]
+finding = "wrong"
+what = "wrong: the server deals 260 % and never reads the additional damage of 100; the text says 400 %; missing: it is the extra hit of Keen Strike, and nothing casts it"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee); crates/ro-game/src/instance/magic.rs:475"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156904, 30322568]
+finding = "wrong"
+what = "wrong: the server deals 320 % (340 % to players) and never reads the additional damage of 100; the text says 400 %; missing: the extra hit after 6 hits never comes; hits on monsters are counted too | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee); crates/ro-game/src/instance/magic.rs:475"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156905, 30322569]
+finding = "wrong"
+what = "wrong: cast on a party member it lands on the caster and takes the MP; the member gets nothing; missing: debuffs still land and none goes back: BuffType 30 is only an icon | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274; crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/buff/plan.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156906, 30322570]
+finding = "missing"
+what = "reaches only the caster, not the party members near | note: a move, a cast and damage end it; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156912, 30322576]
+finding = "wrong"
+what = "the server deals 290 % (300 % to players) and never reads the additional damage of 50; the text says 350 % | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156915, 30322579]
+finding = "correct"
+what = "text, row and code agree | note: -15 % with 10 master points from level 70, in place of the 10 %"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156916, 30322580]
+finding = "missing"
+what = "no immortality after a kill"
+where = "crates/ro-game/src/instance/death.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156917, 30322581]
+finding = "correct"
+what = "text, row and code agree | note: -10 % with 5 to 9 master points from level 65, on every damage"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156925, 30322589]
+finding = "wrong"
+what = "the server deals 240 % and never reads the additional damage of 50; the text says 250 %"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156927, 30322591]
+finding = "missing"
+what = "the defence never rises: nothing starts the passive at 30 % HP; the +20 % itself is built"
+where = "crates/ro-game/src/combat/hp_change.rs; crates/ro-game/src/buff/columns.rs:71"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"

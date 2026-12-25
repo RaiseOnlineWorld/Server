@@ -205,8 +205,9 @@ async fn the_spawn_tables_refuse_what_the_documents_forbid() {
     )
     .await;
     // vacuum guard: the accepted rows are there
-    assert_eq!(count(pool, "content.spawn_point").await, 3);
-    assert_eq!(count(pool, "content.spawn_point_entry").await, 3);
+    // and the two event NPCs of content migration 0240
+    assert_eq!(count(pool, "content.spawn_point").await, 3 + 2);
+    assert_eq!(count(pool, "content.spawn_point_entry").await, 3 + 2);
 }
 
 /// An event definition with the columns of case 2 (time boss) and `set` (column, value) applied.

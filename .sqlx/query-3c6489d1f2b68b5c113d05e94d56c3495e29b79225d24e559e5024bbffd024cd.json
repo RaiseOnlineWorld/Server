@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT magic_id, npc_id, trigger_info, health_threshold, trigger_wait_seconds, trigger_radius FROM content.npc_agree_mode WHERE magic_id <> 0 ORDER BY magic_id, npc_id, trigger_info, health_threshold, trigger_wait_seconds, trigger_radius",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "magic_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "magic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "trigger_info",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_info"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "health_threshold",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "health_threshold"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "trigger_wait_seconds",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_wait_seconds"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "trigger_radius",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_agree_mode",
+            "name": "trigger_radius"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3c6489d1f2b68b5c113d05e94d56c3495e29b79225d24e559e5024bbffd024cd"
+}

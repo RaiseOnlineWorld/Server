@@ -10,6 +10,7 @@ pub mod game_server_admin;
 pub mod logging;
 pub mod monitor;
 pub mod network;
+pub mod quest_scripts;
 pub mod shutdown;
 pub mod tasks;
 #[cfg(test)]

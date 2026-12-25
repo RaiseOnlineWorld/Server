@@ -20,6 +20,9 @@
 //! of the roll is drawn only then. A rolled item without a duration gets its row's
 //! ([`super::pickup::received_duration`]). A reward of an item that counts its uses in its duration is one
 //! piece with as many uses as the row has pieces ([`ro_content::reward_pieces`], guessed).
+//! A reward whose `item_expiration` counts minutes (`exchange_reward.md`, verified: below 10,000,000)
+//! ends that many minutes after the opening's time, as a picked-up item's does
+//! ([`super::pickup::expiry_of`]); a Unix time is kept (P9-302).
 //!
 //! **A protected chest** is refused and kept (K198 (2)); nothing is drawn, and the player is told.
 //!
@@ -39,6 +42,7 @@ use ro_protocol::structs::ExchangeItemGroup;
 use ro_protocol::{FString, facts};
 use ro_util::ItemId;
 
+use super::pickup::expiry_of;
 use crate::item::protection::is_protected;
 use crate::item::weight::weight_of;
 use crate::item::{
@@ -137,8 +141,13 @@ fn weighted(weights: &[u32], stream: &mut FRandomStream) -> Option<usize> {
     None
 }
 
-/// The item a lot (or its group's drawn member) gives.
-fn reward(lot: &ChestLot, table: &ChestTable, stream: &mut FRandomStream) -> Option<NewItem> {
+/// The item a lot (or its group's drawn member) gives, received at `now`.
+fn reward(
+    lot: &ChestLot,
+    table: &ChestTable,
+    now: Timestamp,
+    stream: &mut FRandomStream,
+) -> Option<NewItem> {
     match lot.reward {
         DropReward::Item(item) => {
             let mut new = NewItem::plain(
@@ -147,7 +156,9 @@ fn reward(lot: &ChestLot, table: &ChestTable, stream: &mut FRandomStream) -> Opt
                 lot.duration.unwrap_or(0),
             );
             new.flag = lot.item_flag;
-            new.expires_at = lot.expiration.and_then(expiry);
+            new.expires_at = lot
+                .expiration
+                .and_then(|expiration| expiry_of(expiration, now));
             Some(new)
         }
         DropReward::Group(group) => {
@@ -156,18 +167,9 @@ fn reward(lot: &ChestLot, table: &ChestTable, stream: &mut FRandomStream) -> Opt
             let m = members.get(weighted(&weights, stream)?)?;
             let mut new = NewItem::plain(m.item, m.amount, m.duration);
             new.flag = lot.item_flag;
-            new.expires_at = expiry(m.expiration);
+            new.expires_at = expiry_of(m.expiration, now);
             Some(new)
         }
-    }
-}
-
-/// An absolute expiry; a relative one (minutes) is set when the item is received, which a chest
-/// reward has no record of here, so only a Unix time is carried (guessed).
-fn expiry(expiration: Expiration) -> Option<Timestamp> {
-    match expiration {
-        Expiration::UnixSeconds(s) => Timestamp::from_second(i64::from(s)).ok(),
-        Expiration::Never | Expiration::Minutes(_) => None,
     }
 }
 
@@ -260,12 +262,13 @@ pub struct WonLot {
     pub droprate: i32,
 }
 
-/// The one lot opening `chest` gives `opener` and the item it makes (module documentation, K294);
-/// `None` when no lot takes part, or a group lot's member is missing.
+/// The one lot opening `chest` gives `opener` at `now` and the item it makes (module documentation,
+/// K294); `None` when no lot takes part, or a group lot's member is missing.
 pub fn roll_lot(
     chest: ItemId,
     content: &Content,
     opener: Opener,
+    now: Timestamp,
     stream: &mut FRandomStream,
 ) -> Option<(WonLot, NewItem)> {
     let table = &content.chests;
@@ -277,7 +280,7 @@ pub fn roll_lot(
         .collect();
     let weights: Vec<u32> = lots.iter().map(|(_, w)| *w).collect();
     let (lot, weight) = lots.get(weighted(&weights, stream)?)?;
-    let item = reward(lot, table, stream)?;
+    let item = reward(lot, table, now, stream)?;
     let total: u64 = weights.iter().map(|w| u64::from(*w)).sum();
     let share = u64::from(*weight)
         .saturating_mul(DROPRATE_SCALE)
@@ -372,12 +375,14 @@ fn check_room(player: &Player, need: RewardRoom, content: &Content) -> Result<()
     Ok(())
 }
 
-/// The Exchange of opening the chest `chest` in `slot`: one piece given, the rolled rewards
-/// received (`EGiveItemType::ExchangeSystem` and `EItemDeleteOperationType::DeleteOperationItemExchange`
-/// rows); a chest whose lots took part but gave nothing on their rolls is consumed alone
-/// (`exchange_reward.md` 2d step 4). A chest without a lot that takes part is refused and kept
-/// (step 2); then the room of the largest reward set is checked; `seed` (the roll's stream) is
-/// drawn only when both pass.
+/// The Exchange of opening the chest `chest` in `slot`: one piece given, the one reward its drawn lot
+/// gives received (K294; `EGiveItemType::ExchangeSystem` and
+/// `EItemDeleteOperationType::DeleteOperationItemExchange` rows). A chest without a lot that takes
+/// part is refused and kept (`exchange_reward.md` 2d step 2); then the room of the largest reward set
+/// is checked; `seed` (the roll's stream) is drawn only when both pass. A lot that takes part always
+/// gives (a group lot names a group with a member, whose weights the load checks to be at least 1),
+/// so a chest is used up without a reward only by a server fault. `now` is the opening's time, from
+/// which a reward's minutes of life count.
 ///
 /// # Errors
 /// [`TxnError`]: the slot does not hold the chest, it is protected, no lot takes part
@@ -388,13 +393,14 @@ pub fn open(
     chest: ItemId,
     slot: SlotRef,
     content: &Content,
+    now: Timestamp,
     seed: impl FnOnce() -> u32,
 ) -> Result<ItemTxn, TxnError> {
-    opening(player, chest, slot, content, seed).map(|o| o.txn)
+    opening(player, chest, slot, content, now, seed).map(|o| o.txn)
 }
 
-/// A chest opening ready to start: its Exchange and the lot it gives (`None`: a lot took part but its
-/// group gave nothing; the chest is consumed alone).
+/// A chest opening ready to start: its Exchange and the lot it gives (K294: always one; `None` only on
+/// a server fault, a drawn group without a member to give, when the chest is used up alone).
 #[derive(Debug, Clone)]
 pub struct ChestOpening {
     /// The Exchange.
@@ -412,6 +418,7 @@ pub fn opening(
     chest: ItemId,
     slot: SlotRef,
     content: &Content,
+    now: Timestamp,
     seed: impl FnOnce() -> u32,
 ) -> Result<ChestOpening, TxnError> {
     let held = player
@@ -438,7 +445,7 @@ pub fn opening(
     }
     check_room(player, largest_rewards(chest, content, opener), content)?;
     let mut stream = FRandomStream::with_seed(seed());
-    let rolled = roll_lot(chest, content, opener, &mut stream);
+    let rolled = roll_lot(chest, content, opener, now, &mut stream);
     let won = rolled.as_ref().map(|(won, _)| won.clone());
     let mut rewards: Vec<NewItem> = rolled.into_iter().map(|(_, item)| item).collect();
     for reward in &mut rewards {

@@ -50,6 +50,9 @@ impl AntiDupeSim {
                 self.stub.jobs.iter().any(|j| {
                     !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
                 }) || self.stub.saves.iter().any(|j| !j.finished)
+                    || self.stub.quest_jobs.iter().any(|j| {
+                        !j.finished || matches!(j.reply, Reply::Waiting | Reply::HeldUntil(_))
+                    })
                     || self
                         .chars
                         .iter()
@@ -138,7 +141,8 @@ impl AntiDupeSim {
                             trade: None,
                         });
                     }
-                    PersistJob::Trade(job) => self.take_trade(job),
+                    PersistJob::Trade(job) => self.take_trade(*job),
+                    PersistJob::Quest(job) => self.take_quest_job(job),
                     // A save carries the pieces used in memory (K173 (1)): written in its
                     // character's order, as the writer does.
                     PersistJob::Snapshot(snapshot)
@@ -244,7 +248,15 @@ impl AntiDupeSim {
             player_entry.items = entry.items;
             player_entry.bank_money = Gold(entry.bank_money);
             player_entry.seal_password = entry.seal_password;
+            // What the entry of a connected player reads besides (`zone::tcp_session::enter`, Phase 5):
+            // the quest rows, the premiums, the unlocked skills and the wheel's wait.
+            player_entry.quests = entry.quests;
+            let now_s = self.clock.unix_millis() / 1000;
+            player_entry.premiums = ro_game::premium::Premiums::from_stored(&entry.premiums, now_s);
             let mut player = Player::from_row(&entry.row, player_entry, &self.content).unwrap();
+            player.skill_unlocks =
+                ro_game::quest::unlocks::SkillUnlocks::from_stored(&entry.unlocked_skills);
+            player.quests.set_next_spin(entry.next_wheel_spin);
             player.abnormal_type = AbnormalType::Normal;
             player.weight.maximum = MAX_WEIGHT;
             self.next_admission += 1;
@@ -328,6 +340,14 @@ impl AntiDupeSim {
         self.stub.jobs.retain(|j| j.finished);
         // A save not written is lost with the process (its pieces come back: K173's rollback).
         self.stub.saves.retain(|j| j.finished);
+        // So is a quest job not written.
+        self.stub.quest_jobs.retain(|j| j.finished);
+        for job in &mut self.stub.quest_jobs {
+            job.done = None;
+            if matches!(job.reply, Reply::Waiting | Reply::HeldUntil(_)) {
+                job.reply = Reply::Delivered(self.step_no);
+            }
+        }
         for job in &mut self.stub.jobs {
             job.done = None;
             if matches!(job.reply, Reply::Waiting | Reply::HeldUntil(_)) {

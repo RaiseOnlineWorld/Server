@@ -1,0 +1,176 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, quest_hash, completed, task1, task2, task3, task4, task5, count,\n                  (extract(epoch FROM accepted_at) * 1000000)::bigint AS \"accepted_us!\",\n                  (extract(epoch FROM completed_at) * 1000000)::bigint AS \"completed_us?\",\n                  (extract(epoch FROM repeatable_at) * 1000000)::bigint AS \"repeatable_us?\",\n                  (extract(epoch FROM expires_at) * 1000000)::bigint AS \"expires_us?\",\n                  owed_experience, owed_battle_points\n           FROM game.quest_progress WHERE character_id = $1 ORDER BY quest_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "quest_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "quest_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "completed",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "completed"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "task1",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "task1"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "task2",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "task2"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "task3",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "task3"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "task4",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "task4"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "task5",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "task5"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "accepted_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "completed_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "repeatable_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "expires_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "owed_experience",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "owed_experience"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "owed_battle_points",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "owed_battle_points"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "ef081999832666d08cb30872bd0c8a61df93070b9e902a60d4e6248ff3d21004"
+}

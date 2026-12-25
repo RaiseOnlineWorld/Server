@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT exchange_item_id AS \"exchange_item_id!\" FROM content.exchange_reward_info ORDER BY exchange_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exchange_item_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.exchange_reward_info",
+            "name": "exchange_item_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a88ccde391c3e4758589cb5604ed93dfa4ea49d7691cfff47b20fa2ed8515898"
+}

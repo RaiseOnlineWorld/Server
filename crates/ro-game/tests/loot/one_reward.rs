@@ -90,7 +90,14 @@ fn the_fortune_tellers_chest_draws_one_of_its_28_rows_each_reachable() {
     let mut hits = [0_u32; 28];
     for seed in 0..2_800_u32 {
         let mut stream = FRandomStream::with_seed(seed);
-        let (won, _) = roll_lot(WHEEL, &content, opener, &mut stream).expect("one lot each time");
+        let (won, _) = roll_lot(
+            WHEEL,
+            &content,
+            opener,
+            jiff::Timestamp::UNIX_EPOCH,
+            &mut stream,
+        )
+        .expect("one lot each time");
         let index = usize::from(won.lot.slot_number - 1);
         hits[index] += 1;
         // 10000 / 28, in ten-thousandths (guessed scale).
@@ -115,7 +122,15 @@ fn an_opening_of_the_fortune_tellers_chest_creates_exactly_one_item() {
         .place(at, ItemInstance::plain(ItemSerial(9), WHEEL, 1, 0), true)
         .unwrap();
     for seed in 0..50_u32 {
-        let txn = ro_game::loot::chest::open(&player, WHEEL, at, &content, || seed).unwrap();
+        let txn = ro_game::loot::chest::open(
+            &player,
+            WHEEL,
+            at,
+            &content,
+            jiff::Timestamp::UNIX_EPOCH,
+            || seed,
+        )
+        .unwrap();
         let created = txn
             .ops()
             .iter()

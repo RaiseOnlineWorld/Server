@@ -4318,13 +4318,13 @@ impl crate::bits::BitCodec for Kmonsteritemtable {
 /// Struct `LinearColor`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/CoreUObject/LinearColor (4 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LinearColor {
-    /// Client name: `R`, type `f32`.
+    /// the red channel of a linear colour Client name: `R`, type `f32`. Unit: fraction. Range: 0.0 to 1.0. Value source: server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8).
     pub r: f32,
-    /// Client name: `G`, type `f32`.
+    /// the green channel of a linear colour Client name: `G`, type `f32`. Unit: fraction. Range: 0.0 to 1.0. Value source: server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8).
     pub g: f32,
-    /// Client name: `B`, type `f32`.
+    /// the blue channel of a linear colour Client name: `B`, type `f32`. Unit: fraction. Range: 0.0 to 1.0. Value source: server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8).
     pub b: f32,
-    /// Client name: `A`, type `f32`.
+    /// the alpha (opacity) channel of a linear colour Client name: `A`, type `f32`. Unit: fraction. Range: 0.0 to 1.0. Value source: server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8).
     pub a: f32,
 }
 impl crate::bits::BitCodec for LinearColor {
@@ -6479,29 +6479,29 @@ impl crate::bits::BitCodec for MagicType9 {
 /// Struct `MMOPartyFrame`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MMOPartyFrame (12 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MmoPartyFrame {
-    /// Client name: `PlayerName`, type `fstring`.
+    /// the member's name Client name: `PlayerName`, type `fstring`. Value source: server: the member's character.
     pub player_name: crate::FString,
-    /// Client name: `PlayerID`, type `i32`.
+    /// the member's character id, the key the client finds a frame by Client name: `PlayerID`, type `i32`. Unit: id. Range: i32. Value source: server: the member's character.
     pub player_id: i32,
-    /// Client name: `PlayerClass`, type `i32`.
+    /// the member's class (EPlayerClass) Client name: `PlayerClass`, type `i32`. Unit: enum. Range: EPlayerClass values. Value source: server: the member's character.
     pub player_class: i32,
-    /// Client name: `PlayerLevel`, type `i32`.
+    /// the member's level Client name: `PlayerLevel`, type `i32`. Unit: level. Range: 1 and up. Value source: server: the member's character.
     pub player_level: i32,
-    /// Client name: `MaxHp`, type `i32`.
+    /// the member's maximum HP Client name: `MaxHp`, type `i32`. Unit: HP. Range: 1 and up. Value source: server: the member's unit.
     pub max_hp: i32,
-    /// Client name: `hp`, type `i32`.
+    /// the member's current HP Client name: `hp`, type `i32`. Unit: HP. Range: 0 to MaxHp. Value source: server: the member's unit.
     pub hp: i32,
-    /// Client name: `MaxMP`, type `i32`.
+    /// the member's maximum MP Client name: `MaxMP`, type `i32`. Unit: MP. Range: 0 and up. Value source: server: the member's unit.
     pub max_mp: i32,
-    /// Client name: `mp`, type `i32`.
+    /// the member's current MP Client name: `mp`, type `i32`. Unit: MP. Range: 0 to MaxMP. Value source: server: the member's unit.
     pub mp: i32,
-    /// Client name: `RepID`, type `i64`.
+    /// the replication id of the member's pawn (MMORelplicationComponet.IRep, the actor_id of its TCP records; both members of the captured party of two carry it); 0 when the viewer does not see it Client name: `RepID`, type `i64`. Unit: id. Range: 0 or an actor id. Value source: server: the viewer's replication of the member's pawn.
     pub rep_id: i64,
-    /// Client name: `NeedEquipRepair`, type `bool`.
+    /// the member's armour needs a repair Client name: `NeedEquipRepair`, type `bool`. Value source: server: the durability of the member's armour.
     pub need_equip_repair: bool,
-    /// Client name: `NeedWeaponRepair`, type `bool`.
+    /// the member's weapon needs a repair Client name: `NeedWeaponRepair`, type `bool`. Value source: server: the durability of the member's weapon.
     pub need_weapon_repair: bool,
-    /// Client name: `PlayerAwakeLevel`, type `i32`.
+    /// the member's awakening level Client name: `PlayerAwakeLevel`, type `i32`. Unit: level. Range: 0 and up. Value source: server: the member's character.
     pub player_awake_level: i32,
 }
 impl crate::bits::BitCodec for MmoPartyFrame {
@@ -7854,9 +7854,9 @@ impl crate::bits::BitCodec for PunishmentDetails {
 /// Struct `QuestStatusCPP`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/QuestStatusCPP (2 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct QuestStatusCpp {
-    /// Client name: `Quest`, type `object`.
+    /// the quest: the quest asset (class Quest), named by its object path Client name: `Quest`, type `object`. Value source: content.quest_map.asset_path.
     pub quest: crate::ue::ObjectRef,
-    /// Client name: `TaskProgress`, type `struct:QuestTaskStatus`.
+    /// its counters, dates and hash Client name: `TaskProgress`, type `struct:QuestTaskStatus`.
     pub task_progress: crate::generated::structs::QuestTaskStatus,
 }
 impl crate::bits::BitCodec for QuestStatusCpp {
@@ -7895,71 +7895,71 @@ impl crate::bits::BitCodec for QuestStatusCpp {
 /// Struct `QuestTaskStatus`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/QuestTaskStatus (33 members); array elements and byte enums from SDK-Ingame.h (verified).
 #[derive(Debug, Clone, PartialEq)]
 pub struct QuestTaskStatus {
-    /// Client name: `completed`, type `i32`.
+    /// 0 = accepted, 1 = completed Client name: `completed`, type `i32`. Unit: flag. Range: 0..=1. Value source: game.quest_progress.completed.
     pub completed: i32,
-    /// Client name: `task1`, type `i32`.
+    /// the kills counted for kill task 0 Client name: `task1`, type `i32`. Unit: count. Range: 0..=the number of kills of the task. Value source: game.quest_progress.task1.
     pub task1: i32,
-    /// Client name: `task2`, type `i32`.
+    /// the kills counted for kill task 1 Client name: `task2`, type `i32`. Unit: count. Range: 0..=the number of kills of the task. Value source: game.quest_progress.task2.
     pub task2: i32,
-    /// Client name: `task3`, type `i32`.
+    /// the kills counted for kill task 2 Client name: `task3`, type `i32`. Unit: count. Range: 0..=the number of kills of the task. Value source: game.quest_progress.task3.
     pub task3: i32,
-    /// Client name: `task4`, type `i32`.
+    /// the kills counted for kill task 3 Client name: `task4`, type `i32`. Unit: count. Range: 0..=the number of kills of the task. Value source: game.quest_progress.task4.
     pub task4: i32,
-    /// Client name: `task5`, type `i32`.
+    /// the kills counted for kill task 4 Client name: `task5`, type `i32`. Unit: count. Range: 0..=the number of kills of the task. Value source: game.quest_progress.task5.
     pub task5: i32,
-    /// Client name: `task1_mg_sh`, type `i32`.
+    /// the kills a mage with a shield counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 Client name: `task1_mg_sh`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task1_mg_sh: i32,
-    /// Client name: `task2_mg_sh`, type `i32`.
+    /// the kills a mage with a shield counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 Client name: `task2_mg_sh`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task2_mg_sh: i32,
-    /// Client name: `task3_mg_sh`, type `i32`.
+    /// the kills a mage with a shield counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 Client name: `task3_mg_sh`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task3_mg_sh: i32,
-    /// Client name: `task4_mg_sh`, type `i32`.
+    /// the kills a mage with a shield counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 Client name: `task4_mg_sh`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task4_mg_sh: i32,
-    /// Client name: `task5_mg_sh`, type `i32`.
+    /// the kills a mage with a shield counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 Client name: `task5_mg_sh`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task5_mg_sh: i32,
-    /// Client name: `task1_mg_st`, type `i32`.
+    /// the kills a mage with a staff counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 Client name: `task1_mg_st`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task1_mg_st: i32,
-    /// Client name: `task2_mg_st`, type `i32`.
+    /// the kills a mage with a staff counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 Client name: `task2_mg_st`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task2_mg_st: i32,
-    /// Client name: `task3_mg_st`, type `i32`.
+    /// the kills a mage with a staff counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 Client name: `task3_mg_st`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task3_mg_st: i32,
-    /// Client name: `task4_mg_st`, type `i32`.
+    /// the kills a mage with a staff counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 Client name: `task4_mg_st`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task4_mg_st: i32,
-    /// Client name: `task5_mg_st`, type `i32`.
+    /// the kills a mage with a staff counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 Client name: `task5_mg_st`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task5_mg_st: i32,
-    /// Client name: `task1_rg_ar`, type `i32`.
+    /// the kills an archer rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 Client name: `task1_rg_ar`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task1_rg_ar: i32,
-    /// Client name: `task2_rg_ar`, type `i32`.
+    /// the kills an archer rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 Client name: `task2_rg_ar`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task2_rg_ar: i32,
-    /// Client name: `task3_rg_ar`, type `i32`.
+    /// the kills an archer rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 Client name: `task3_rg_ar`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task3_rg_ar: i32,
-    /// Client name: `task4_rg_ar`, type `i32`.
+    /// the kills an archer rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 Client name: `task4_rg_ar`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task4_rg_ar: i32,
-    /// Client name: `task5_rg_ar`, type `i32`.
+    /// the kills an archer rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 Client name: `task5_rg_ar`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task5_rg_ar: i32,
-    /// Client name: `task1_rg_as`, type `i32`.
+    /// the kills an assassin rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 Client name: `task1_rg_as`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task1_rg_as: i32,
-    /// Client name: `task2_rg_as`, type `i32`.
+    /// the kills an assassin rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 Client name: `task2_rg_as`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task2_rg_as: i32,
-    /// Client name: `task3_rg_as`, type `i32`.
+    /// the kills an assassin rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 Client name: `task3_rg_as`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task3_rg_as: i32,
-    /// Client name: `task4_rg_as`, type `i32`.
+    /// the kills an assassin rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 Client name: `task4_rg_as`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task4_rg_as: i32,
-    /// Client name: `task5_rg_as`, type `i32`.
+    /// the kills an assassin rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 Client name: `task5_rg_as`, type `i32`. Unit: count. Range: 0..=0. Value source: server: 0. Status: guessed.
     pub task5_rg_as: i32,
-    /// Client name: `AccepDate`, type `date_time`.
+    /// when the quest was accepted Client name: `AccepDate`, type `date_time`. Unit: ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone). Range: any date. Value source: game.quest_progress.accepted_at. Status: guessed.
     pub accep_date: crate::ue::DateTime,
-    /// Client name: `ComplateDate`, type `date_time`.
+    /// when the quest was completed last; 0 = never Client name: `ComplateDate`, type `date_time`. Unit: ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone). Range: 0 or a date. Value source: game.quest_progress.completed_at. Status: guessed.
     pub complate_date: crate::ue::DateTime,
-    /// Client name: `Count`, type `i32`.
+    /// how many times the character has completed the quest Client name: `Count`, type `i32`. Unit: count. Range: 0..=i32::MAX. Value source: game.quest_progress.count.
     pub count: i32,
-    /// Client name: `RepeatableDate`, type `date_time`.
+    /// from when on the quest can be accepted again; 0 = not set Client name: `RepeatableDate`, type `date_time`. Unit: ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone). Range: 0 or a date. Value source: game.quest_progress.repeatable_at. Status: guessed.
     pub repeatable_date: crate::ue::DateTime,
-    /// Client name: `QuestExpirationDate`, type `date_time`.
+    /// when the accepted quest ends unfinished; 0 = never Client name: `QuestExpirationDate`, type `date_time`. Unit: ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone). Range: 0 or a date. Value source: game.quest_progress.expires_at. Status: guessed.
     pub quest_expiration_date: crate::ue::DateTime,
-    /// Client name: `QuestHash`, type `i32`.
+    /// the quest's QuestHash, which the client's rules compare; not QUEST_MANAGER.ID Client name: `QuestHash`, type `i32`. Unit: hash. Range: any i32. Value source: content.quest_map.quest_hash.
     pub quest_hash: i32,
-    /// Client name: `QuestGroup`, type `u8`.
+    /// 1 = a quest of the account (IsAccountQuest), 2 = a quest of the character; not the registration type Client name: `QuestGroup`, type `u8`. Unit: code. Range: 1..=2. Value source: content.quest.is_account_quest.
     pub quest_group: u8,
 }
 impl crate::bits::BitCodec for QuestTaskStatus {
@@ -9541,6 +9541,103 @@ impl crate::bits::BitCodec for Transform {
         {
             let x = &self.scale3_d;
             crate::bits::BitCodec::write(x, w, "Transform.Scale3D")?;
+        }
+        Ok(())
+    }
+}
+/// Struct `UpdateLevelStreamingLevelStatus`. Source: dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/UpdateLevelStreamingLevelStatus (4 flags, a name and a number, 6 members in this order); Phase 5 Task 1. The struct has no net serializer (UE 5.8.2 PlayerController.h:150-178), so its members are the wire. (verified).
+#[derive(Debug, Clone, PartialEq)]
+pub struct UpdateLevelStreamingLevelStatus {
+    /// the package of the sublevel Client name: `PackageName`, type `fname`. Value source: content: the streaming sublevels of the level (level export).
+    pub package_name: crate::ue::Name,
+    /// the LOD level of the sublevel Client name: `LODIndex`, type `i32`. Unit: index. Range: 0..=i32::MAX; 0 for a level without LOD levels. Value source: server: 0.
+    pub lod_index: i32,
+    /// 1 = the client is to load the sublevel Client name: `bNewShouldBeLoaded`, type `bool`. Value source: server: the floor the player may see.
+    pub b_new_should_be_loaded: bool,
+    /// 1 = the client is to show the sublevel once it is loaded Client name: `bNewShouldBeVisible`, type `bool`. Value source: server: the floor the player may see.
+    pub b_new_should_be_visible: bool,
+    /// 1 = the client waits for the load to finish Client name: `bNewShouldBlockOnLoad`, type `bool`. Value source: server: the floor the player may see.
+    pub b_new_should_block_on_load: bool,
+    /// 1 = the client waits for the unload to finish Client name: `bNewShouldBlockOnUnload`, type `bool`. Value source: server: the floor the player may see.
+    pub b_new_should_block_on_unload: bool,
+}
+impl crate::bits::BitCodec for UpdateLevelStreamingLevelStatus {
+    fn read(
+        r: &mut ::ro_bitstream::BitReader<'_>,
+        _field: &'static str,
+    ) -> Result<Self, crate::DecodeError> {
+        Ok(Self {
+            package_name: <crate::ue::Name as crate::bits::BitCodec>::read(
+                r,
+                "UpdateLevelStreamingLevelStatus.PackageName",
+            )?,
+            lod_index: crate::bits::read_int::<i32>(
+                r,
+                None,
+                "UpdateLevelStreamingLevelStatus.LODIndex",
+            )?,
+            b_new_should_be_loaded: <bool as crate::bits::BitCodec>::read(
+                r,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBeLoaded",
+            )?,
+            b_new_should_be_visible: <bool as crate::bits::BitCodec>::read(
+                r,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBeVisible",
+            )?,
+            b_new_should_block_on_load: <bool as crate::bits::BitCodec>::read(
+                r,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBlockOnLoad",
+            )?,
+            b_new_should_block_on_unload: <bool as crate::bits::BitCodec>::read(
+                r,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBlockOnUnload",
+            )?,
+        })
+    }
+    fn write(
+        &self,
+        w: &mut ::ro_bitstream::BitWriter,
+        _field: &'static str,
+    ) -> Result<(), crate::EncodeError> {
+        {
+            let x = &self.package_name;
+            crate::bits::BitCodec::write(x, w, "UpdateLevelStreamingLevelStatus.PackageName")?;
+        }
+        {
+            let x = &self.lod_index;
+            crate::bits::write_int(w, *x, None, "UpdateLevelStreamingLevelStatus.LODIndex")?;
+        }
+        {
+            let x = &self.b_new_should_be_loaded;
+            crate::bits::BitCodec::write(
+                x,
+                w,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBeLoaded",
+            )?;
+        }
+        {
+            let x = &self.b_new_should_be_visible;
+            crate::bits::BitCodec::write(
+                x,
+                w,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBeVisible",
+            )?;
+        }
+        {
+            let x = &self.b_new_should_block_on_load;
+            crate::bits::BitCodec::write(
+                x,
+                w,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBlockOnLoad",
+            )?;
+        }
+        {
+            let x = &self.b_new_should_block_on_unload;
+            crate::bits::BitCodec::write(
+                x,
+                w,
+                "UpdateLevelStreamingLevelStatus.bNewShouldBlockOnUnload",
+            )?;
         }
         Ok(())
     }

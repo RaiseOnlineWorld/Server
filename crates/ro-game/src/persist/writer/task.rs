@@ -4,8 +4,8 @@
 use super::{Metrics, Shared, wait};
 use crate::item::ItemTxnFailure;
 use crate::persist::queue::{Pushed, Queues, Work};
-use crate::persist::{JobKind, LOG_TARGET, PersistJob};
-use ro_db::{CharacterRepo, DbError, Failure, ItemRepo, ItemRepoError};
+use crate::persist::{JobKind, LOG_TARGET, PersistJob, QuestJobFailure};
+use ro_db::{CharacterRepo, DbError, Failure, ItemRepo, ItemRepoError, QuestJobError, SaveReport};
 use ro_util::{CharacterId, Clock, ItemSerial};
 use std::pin::Pin;
 use std::sync::Arc;
@@ -44,6 +44,21 @@ pub(super) enum JobError {
     /// The commit of an item transaction failed: the database may hold it or not. Never retried,
     /// since its gold and decrements are relative (Task 15 review C1).
     OutcomeUnknown(ItemRepoError),
+    /// The database refused a quest job: its answer, never retried.
+    QuestRefused(QuestJobFailure, QuestJobError),
+}
+
+impl From<QuestJobError> for JobError {
+    fn from(error: QuestJobError) -> Self {
+        match error {
+            // Also a lost commit answer: the job may run twice (`ro_db::QuestJobRecord`).
+            QuestJobError::Db(error) => Self::Db(error),
+            QuestJobError::Owed(_) => Self::QuestRefused(QuestJobFailure::Owed, error),
+            QuestJobError::Conflict(_) | QuestJobError::NoQuests => {
+                Self::QuestRefused(QuestJobFailure::Refused, error)
+            }
+        }
+    }
 }
 
 impl From<ItemRepoError> for JobError {
@@ -53,6 +68,7 @@ impl From<ItemRepoError> for JobError {
             ItemRepoError::OutcomeUnknown(_) => Self::OutcomeUnknown(error),
             ItemRepoError::Conflict(_) => Self::Refused(ItemTxnFailure::Conflict, error),
             ItemRepoError::NameTaken => Self::Refused(ItemTxnFailure::NameTaken, error),
+            ItemRepoError::AccountQuests => Self::Refused(ItemTxnFailure::AccountQuests, error),
             ItemRepoError::SerialTaken(serial) => {
                 Self::Refused(ItemTxnFailure::SerialTaken(ItemSerial(serial)), error)
             }
@@ -246,14 +262,22 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         let mut save = tokio::spawn(async move {
             match work {
                 Work::Save(snapshot) => repo.save_snapshot(&snapshot).await.map_err(JobError::Db),
-                Work::Items(record) => items.apply_txn(&record).await.map_err(JobError::from),
-                Work::Trade { record, .. } => {
-                    items.apply_trade(&record).await.map_err(JobError::from)
-                }
+                Work::Items(record) => match items.apply_txn(&record).await {
+                    Ok(()) => Ok(SaveReport::default()),
+                    Err(error) => Err(JobError::from(error)),
+                },
+                Work::Trade { record, .. } => match items.apply_trade(&record).await {
+                    Ok(()) => Ok(SaveReport::default()),
+                    Err(error) => Err(JobError::from(error)),
+                },
+                Work::Quest(record) => match repo.run_quest_job(&record).await {
+                    Ok(()) => Ok(SaveReport::default()),
+                    Err(error) => Err(JobError::from(error)),
+                },
                 // Never the next job (`Queues::next`); nothing to write.
-                Work::Follow { .. } => Ok(()),
+                Work::Follow { .. } => Ok(SaveReport::default()),
                 // A fence writes nothing: it ends once every earlier job of its character did.
-                Work::Barrier(_) => Ok(()),
+                Work::Barrier(_) => Ok(SaveReport::default()),
             }
         });
         let joined = loop {
@@ -276,11 +300,34 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
         let took = self.clock.now().saturating_duration_since(started);
         self.metrics.latency.record(took.as_secs_f64());
         let error = match joined {
-            Ok(Ok(())) => {
+            Ok(Ok(report)) => {
                 self.reachable();
                 self.backoff.reset();
                 if let Some(job) = self.queues.pop_head(id) {
-                    job.report_committed();
+                    job.report_committed(report);
+                }
+                return;
+            }
+            Ok(Err(JobError::QuestRefused(failure, error))) => {
+                self.reachable();
+                self.backoff.reset();
+                if failure == QuestJobFailure::Owed {
+                    tracing::info!(
+                        target: LOG_TARGET,
+                        character_id,
+                        %error,
+                        "quest reset waits for the save of a quest's points"
+                    );
+                } else {
+                    tracing::error!(
+                        target: LOG_TARGET,
+                        character_id,
+                        %error,
+                        "quest job refused as a conflict, nothing was written"
+                    );
+                }
+                if let Some(job) = self.queues.pop_head(id) {
+                    job.report_quest_refused(failure);
                 }
                 return;
             }
@@ -304,6 +351,12 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                         target: LOG_TARGET,
                         character_id,
                         "name change refused: another character has the name"
+                    );
+                } else if matches!(failure, ItemTxnFailure::AccountQuests) {
+                    tracing::info!(
+                        target: LOG_TARGET,
+                        character_id,
+                        "nation change refused: another character of the account has an unfinished quest"
                     );
                 } else {
                     tracing::error!(

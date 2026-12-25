@@ -465,6 +465,7 @@ fn a_rejuvenation_row_with_the_potions_recast_time_keeps_its_own_lock() {
 /// o-1: `Superior Rejuvenation Potion` (`FirstDamage` 0, `TimeDamage` 1500 over 20 s) restores
 /// nothing at once and 1500 HP and 1500 MP over 20 s in `DotStepMs` (2 s) steps of 150; its piece
 /// is consumed at the landing, which starts the 60 s rejuvenation lock (n-10).
+// covers-skill: restore-over-time
 #[test]
 fn the_superior_rejuvenation_potion_restores_over_time() {
     let mut c = potions();

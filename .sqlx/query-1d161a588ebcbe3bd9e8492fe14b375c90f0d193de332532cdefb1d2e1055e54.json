@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, gate_guid, location_x, location_y, location_z, nation, click_distance FROM content.map_floor_gate ORDER BY level_path, actor_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "gate_guid",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "gate_guid"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "nation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "nation"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "click_distance",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "content.map_floor_gate",
+            "name": "click_distance"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1d161a588ebcbe3bd9e8492fe14b375c90f0d193de332532cdefb1d2e1055e54"
+}

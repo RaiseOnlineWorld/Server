@@ -12,6 +12,8 @@ pub(super) const PERCENT_NEUTRAL: i32 = 100;
 /// A column of `content.magic_type_4`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Column {
+    /// `AttackSpeed`: with the professions' speed kinds their speed (`magic_type_4.md` 4.1 decision 3).
+    AttackSpeed,
     Speed,
     Defence,
     DefencePercent,
@@ -33,6 +35,8 @@ pub(super) enum Column {
     Poison,
     Special,
     Experience,
+    /// `HitRate`: with kind 196 the fishing success.
+    HitRate,
     /// No column: the kind alone is the effect.
     Kind,
 }
@@ -40,6 +44,7 @@ pub(super) enum Column {
 impl Column {
     pub(super) fn of(self, row: &MagicType4) -> i32 {
         match self {
+            Self::AttackSpeed => row.attack_speed_percent,
             Self::Speed => row.movement_speed_percent,
             Self::Defence => row.defense,
             Self::DefencePercent => row.defense_percent,
@@ -61,6 +66,7 @@ impl Column {
             Self::Poison => row.resistances.poison,
             Self::Special => row.special_amount,
             Self::Experience => row.experience_percent,
+            Self::HitRate => row.hit_rate,
             Self::Kind => 1,
         }
     }
@@ -119,6 +125,8 @@ pub(super) enum Input {
     Experience,
     Gold,
     BattlePoints,
+    /// The percent a profession's food or scroll adds; its kind says to what ([`super::profession`]).
+    Profession,
     /// By element: fire, cold, lightning, magic, disease, poison.
     Resistance(usize),
     /// By element, as above.
@@ -160,6 +168,7 @@ impl Input {
             Self::Experience => Some(&mut a.experience_percent),
             Self::Gold => Some(&mut a.gold_percent),
             Self::BattlePoints => Some(&mut a.battle_points),
+            Self::Profession => Some(&mut a.profession_percent),
             Self::Resistance(index) => a.resistances.get_mut(index),
             Self::ResistancePercent(index) => a.resistance_percent.get_mut(index),
             Self::WeaponDefence(index) => a.weapon_defence.get_mut(index),
@@ -195,6 +204,30 @@ pub(super) struct Kind {
 
 /// The feeds of a kind whose entry another system reads.
 const ENTRY: &[Feed] = &[Feed(Column::Kind, Form::Flat, Input::Entry)];
+
+/// A profession's experience kind: `ExpPct` is 100 + the bonus (115 = +15 %; the number of 20 of 20 rows is
+/// the one of their texts, build 2026-12-04).
+const PROFESSION_EXPERIENCE: &[Feed] =
+    &[Feed(Column::Experience, Form::Percent, Input::Profession)];
+
+/// A profession's speed kind: `AttackSpeed` is 100 + the bonus (120 = +20 %; 23 of 26 rows beside their
+/// texts). The three `Gathering Speed Scroll`s name the number itself and take the percent of their texts
+/// instead (K269 (1), `super::profession::TEXT_WINS`; register section "The foods and scrolls of the
+/// professions").
+const PROFESSION_SPEED: &[Feed] = &[Feed(Column::AttackSpeed, Form::Percent, Input::Profession)];
+
+/// The fishing success kind: `HitRate` is 100 + the bonus (`Swordfish` 150, "by 50%"; `Mystic Leviathan`
+/// holds 150 too and names 100 %).
+const PROFESSION_SUCCESS: &[Feed] = &[Feed(Column::HitRate, Form::Percent, Input::Profession)];
+
+/// One row of a profession's kind: always the player's own buff.
+const fn profession(kind: BuffType, feeds: &'static [Feed]) -> Kind {
+    Kind {
+        kind,
+        nature: Nature::Buff,
+        feeds,
+    }
+}
 
 /// The table (module documentation). A kind without a row, and one without a feed, changes nothing.
 pub(super) static KINDS: &[Kind] = {
@@ -580,5 +613,27 @@ pub(super) static KINDS: &[Kind] = {
             nature: Debuff,
             feeds: &[Feed(C::Special, Flat, I::WeaponDefenceReduction)],
         },
+        // The foods and scrolls of the professions (Phase 5, after Task 15b): read where a turn, a catch or a
+        // craft adds its percents (`super::profession`).
+        profession(BuffType::WOODCUTTING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::WOODCUTTING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::QUARRYING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::QUARRYING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::MINING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::MINING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::ARCHAEOLOGY_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::ARCHAEOLOGY_SPEED, PROFESSION_SPEED),
+        profession(BuffType::FISHING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::FISHING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::FISHING_SUCCESS, PROFESSION_SUCCESS),
+        profession(BuffType::HARVESTING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::HARVESTING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::SKINNING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::SKINNING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::HERBALISM_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::HERBALISM_SPEED, PROFESSION_SPEED),
+        profession(BuffType::GATHERING_SPEED, PROFESSION_SPEED),
+        profession(BuffType::CRAFTING_EXPERIENCE, PROFESSION_EXPERIENCE),
+        profession(BuffType::CRAFTING_SPEED, PROFESSION_SPEED),
     ]
 };

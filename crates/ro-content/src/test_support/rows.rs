@@ -53,6 +53,16 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a field slot that the quests know by `name`, without a spawn point of its own.
+    pub fn named_slot(mut self, level_path: &str, name: &str, location_cm: glam::Vec3) -> Self {
+        let slot = crate::NamedSlot {
+            name: name.to_owned(),
+            location_cm,
+        };
+        self.named_slots.push((level_path.to_owned(), slot));
+        self
+    }
+
     /// Adds the AI profile of template `npc`.
     pub fn ai_profile(mut self, npc: NpcId, profile: AiProfile) -> Self {
         self.ai_profiles.push((npc, profile));
@@ -96,6 +106,17 @@ impl ContentBuilder {
     /// Adds a `content.costume_rune` row.
     pub fn costume_rune(mut self, row: crate::CostumeRune) -> Self {
         self.costume_runes.push(row);
+        self
+    }
+
+    /// Adds a bonus the rune stone `stone` can write in `table` (`content.rune_stone_type`).
+    pub fn rune_bonus(
+        mut self,
+        table: crate::RuneBonusTable,
+        stone: i32,
+        row: crate::RuneBonusRow,
+    ) -> Self {
+        self.rune_bonuses.push((table, stone, row));
         self
     }
 
@@ -337,6 +358,12 @@ impl ContentBuilder {
         self
     }
 
+    /// Sets the gathering tools, the nodes and the operator's chances (Phase 5 Task 15b).
+    pub fn gathering(mut self, rows: crate::gathering::GatheringRows) -> Self {
+        self.gathering = rows;
+        self
+    }
+
     /// Sets the professions: level lists, recipes, dismantle rules (Phase 4 Task 32).
     pub fn professions(mut self, rows: crate::profession::ProfessionRows) -> Self {
         self.professions = rows;
@@ -361,6 +388,16 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a `content.zone_entry_closed` row: the entry of `zone` is closed until `opened_by` (Phase 5
+    /// Task 5b).
+    pub fn closed_zone(mut self, zone: ZoneId, opened_by: &str) -> Self {
+        self.closed_zones.push(crate::zone::ClosedZone {
+            zone_id: zone,
+            opened_by: opened_by.to_owned(),
+        });
+        self
+    }
+
     /// Adds a `content.map_gate` row with its destination names (`content.map_gate_destination`).
     pub fn gate(mut self, actor: GateActor) -> Self {
         self.gate_actors.push(actor);
@@ -370,6 +407,26 @@ impl ContentBuilder {
     /// Adds a `content.teleport_gate` row (a `DT_TeleportGateInfoDB` destination).
     pub fn teleport_gate(mut self, row: TeleportGate) -> Self {
         self.teleport_gates.push(row);
+        self
+    }
+
+    /// Adds a `content.map_floor_gate` row with its menu (`content.map_floor_gate_destination`).
+    pub fn floor_gate(mut self, actor: crate::FloorGateActor) -> Self {
+        self.floor_gates.push(actor);
+        self
+    }
+
+    /// Adds a `content.map_sublevel` row.
+    pub fn sublevel(mut self, level_path: &str, package_name: &str) -> Self {
+        self.sublevels
+            .push((level_path.to_owned(), package_name.to_owned()));
+        self
+    }
+
+    /// Adds a `content.map_level_setting` row of the level `level_name` whose `isTeleportSkill` is false.
+    pub fn level_without_teleport_skills(mut self, level_name: &str) -> Self {
+        self.levels_without_teleport_skills
+            .push(level_name.to_owned());
         self
     }
 
@@ -488,6 +545,12 @@ impl ContentBuilder {
     /// Adds a lot to `chest`; lots keep the order they are given in.
     pub fn chest_lot(mut self, chest: ItemId, lot: ChestLot) -> Self {
         self.chest_lots.push((chest, lot));
+        self
+    }
+
+    /// Puts `chest` into the client's wheel list (`content.exchange_reward_info`, K313).
+    pub fn wheel_chest(mut self, chest: ItemId) -> Self {
+        self.wheel_chests.push(chest);
         self
     }
 

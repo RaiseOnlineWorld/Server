@@ -45,7 +45,8 @@
 //!    25b, `guessed (HDKO)`); a placed actor of a caster at its live cap (Task 31); a warp to the
 //!    resurrection point the town return's rules refuse (Phase 4 Task 38c);
 //! 10. the target relationship: one router maps `SkillMoral` to a test; an area cast skips it and
-//!     filters each candidate at the landing ([`super::area`]);
+//!     filters each candidate at the landing ([`super::area`]); a swap's target under `TP Block`
+//!     (P9-308);
 //! 11. the required item is present, as many pieces as the release takes (`FlySkillConsume`: a
 //!     `Type1` 2 skill's `NeedArrow`, judged at its open and at its release, Task 25b; the six
 //!     arrow-area skills of `Type1` 3 land on c2s 0x19 and are judged here, review I-2); the landing's
@@ -57,7 +58,9 @@
 //!     `ArrowReachCm`; a moral the gate does not measure (the corpse of a friend) within the
 //!     server's own reach (Task 31, `guessed (HDKO)`);
 //! 14. the ground point of an area cast within the range plus `CastGroundSlackCm` of the caster
-//!     (R-PROTO-7: a client point is never trusted).
+//!     (R-PROTO-7: a client point is never trusted); and (14b) no place the skill puts its caster
+//!     (a forward or backward warp, a dash, a portal's exit) without ground under it (K306,
+//!     `gates::destination`).
 //!
 //! **Not taken** (`magst` §7): `use_standing`, the stamina and HP costs (constant 0), KO's potion gates
 //! on `ItemGroup` 9, the per-type throttle, event targets, transform prerequisites, and `SuccessRate`
@@ -66,7 +69,7 @@
 use std::time::{Duration, Instant};
 
 use glam::Vec3;
-use ro_content::{CastRange, MagicDef, MagicEffect};
+use ro_content::{CastRange, MagicDef, MagicEffect, MagicTable, MagicType4};
 use ro_protocol::enums::SkillMoral;
 
 pub use super::refusal::CastRefusal;
@@ -249,19 +252,9 @@ pub fn validate(
 ) -> Result<CastPlan, CastRefusal> {
     let content = view.content();
     let settings = MagicSettings::from_mechanics(&content.mechanics);
-    if magic.base.first_effect_type == 0 || magic.lacks_first_row() {
-        return Err(CastRefusal::NoEffect);
-    }
-    // 0. A leg that is not built.
-    if leg_not_built(
-        magic,
-        content.magic.type2_row_of(magic.base.magic_id).is_some(),
-    ) {
-        return Err(CastRefusal::LegNotBuilt);
-    }
-    // 0. A row of types 5 to 9 or 18 this server does not execute (Task 31).
-    if let Some(unbuilt) = super::unbuilt::first(magic, &content.magic) {
-        return Err(CastRefusal::NotBuilt(unbuilt));
+    // 0. A skill this server never casts, whoever asks.
+    if let Some(refusal) = never_cast(magic, &content.magic) {
+        return Err(refusal);
     }
     let base = &magic.base;
     let cast_bar = has_cast_bar(magic, &settings);
@@ -333,7 +326,7 @@ pub fn validate(
     if caster.unit.is_frozen(now) {
         return Err(CastRefusal::CannotAct);
     }
-    gates::debuffed(caster.unit, magic, now)?;
+    gates::debuffed(caster.unit, magic, &content.magic, now)?;
     // A self revive (Task 31, type-5 kind 4) wants its caster dead; every other skill a living one.
     let dead = matches!(caster.unit.life, Life::Dead { .. }) || caster.unit.health <= 0;
     if dead != super::types::revives_caster(magic) {
@@ -383,6 +376,8 @@ pub fn validate(
     let resolved = gates::relationship(caster, magic, target, view)?;
     // 10b. A boss is spared by a percent drain.
     gates::boss(magic, resolved, view)?;
+    // 10c. A swap's target that cannot teleport (P9-308).
+    gates::target_teleport(magic, resolved, view, now)?;
     // 8. A buff of the skill's kind already active on the single target (it needs the target).
     gates::active_buff(caster, magic, resolved, view)?;
     // 8b. One consumable heal over time on the target (K168).
@@ -461,16 +456,32 @@ pub fn validate(
             }
         }
     }
+    let point = match target {
+        CastTarget::Ground(point) => Some(point),
+        _ => None,
+    };
+    // 14b. A destination of the caster without ground (K306).
+    gates::destination(caster, magic, resolved, point, view)?;
     Ok(CastPlan {
         target: resolved,
         cast_bar,
         timing,
         opened_at,
-        point: match target {
-            CastTarget::Ground(point) => Some(point),
-            _ => None,
-        },
+        point,
     })
+}
+
+/// Why no cast of `def` ever passes, whatever the caster and the target (gate 0): no first effect,
+/// a leg that is not built, or a first row of types 5 to 9 or 18 this server does not execute (Task 31).
+/// [`validate`] asks it first, and the skill matrix reads it ([`crate::audit`], K224).
+pub fn never_cast(def: &MagicDef, magic: &MagicTable) -> Option<CastRefusal> {
+    if def.base.first_effect_type == 0 || def.lacks_first_row() {
+        return Some(CastRefusal::NoEffect);
+    }
+    if leg_not_built(def, magic.type2_row_of(def.base.magic_id).is_some()) {
+        return Some(CastRefusal::LegNotBuilt);
+    }
+    super::unbuilt::first(def, magic).map(CastRefusal::NotBuilt)
 }
 
 /// Whether the leg of `def` is not built (gate 0, review I-6): a first effect that is a type-3 row
@@ -489,13 +500,18 @@ pub fn leg_not_built(def: &MagicDef, has_type2_row: bool) -> bool {
 }
 
 /// Whether `def` is an item's own magic (a scroll, a food) whose every effect is a buff that changes
-/// nothing here ([`crate::buff::has_effect`]): refused, so that no use is taken for nothing (K222).
+/// nothing here ([`crate::buff::has_effect`]), or a profession's buff that adds 0 %
+/// ([`crate::buff::profession::adds_nothing`]): refused, so that no use is taken for nothing (K222).
 pub fn uses_an_item_for_nothing(def: &MagicDef) -> bool {
+    let for_nothing = |row: &MagicType4| {
+        !crate::buff::has_effect(crate::buff::BuffType(row.buff_type))
+            || crate::buff::profession::adds_nothing(row)
+    };
     crate::buff::saved::item_buff(&def.base)
         && [&def.first, &def.second]
             .into_iter()
             .flatten()
-            .all(|row| matches!(row, MagicEffect::Buff(row) if !crate::buff::has_effect(crate::buff::BuffType(row.buff_type))))
+            .all(|row| matches!(row, MagicEffect::Buff(row) if for_nothing(row)))
 }
 
 /// Whether `def` deals magic damage at once or over time (a type-3 row with a negative amount): the

@@ -42,7 +42,7 @@ pub fn helper_items() -> [Item; 2] {
     [row(MAGIC_PUPPET, 7), row(POWER_UP, 3)]
 }
 
-fn premium(s: &Services, kind: i16) -> Premiums {
+pub fn premium(s: &Services, kind: i16) -> Premiums {
     let row = AccountPremium {
         premium_type: kind,
         active_server: 0,
@@ -471,6 +471,8 @@ async fn an_unknown_outcome_and_the_final_save_neither_lose_nor_double_the_time(
                 counterpart: None,
                 shop_order: None,
                 occurred_at: s.now(),
+                skill_unlock: None,
+                quest: None,
             };
             repo.apply_txn(&record).await.unwrap();
         }

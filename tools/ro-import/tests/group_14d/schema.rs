@@ -10,7 +10,7 @@ use super::common::{add_owners, exec, texts, violated};
 use super::{GROUP, mapping};
 
 /// Table comments (N-24).
-const TABLE_COMMENTS: [(&str, &str); 21] = [
+const TABLE_COMMENTS: [(&str, &str); 23] = [
     (
         "content.quest_map",
         "server: new; our quest number and its Rise identities (K50), written only by the registry step",
@@ -73,6 +73,14 @@ const TABLE_COMMENTS: [(&str, &str); 21] = [
     (
         "content.quest_disabled_hash",
         "Rise: client list of disabled quest hashes (0x14C33F8E8); no rows (K27)",
+    ),
+    (
+        "content.quest_offer_switch",
+        "server: switches a quest on or off at an NPC or on the wheel, over content.quest_registration; never changed by the import",
+    ),
+    (
+        "content.quest_rule_override",
+        "server: rules of a quest changed against content.quest, with the reason; never changed by the import",
     ),
 ];
 
@@ -148,8 +156,8 @@ async fn every_table_and_column_is_as_its_mapping_says_with_its_rise_name() {
         assert_eq!(stored, designed, "{table}");
         columns += designed.len();
     }
-    // vacuum guard: 8 + 3 + 43 + 8 + 18 + 4 + 5 + 4 + 9 + 4 + 2 + 2 + 7 + 5 + 14 + 2 + 6 + 2 + 2 + 1 + 1
-    assert_eq!(columns, 150);
+    // vacuum guard: 8 + 3 + 43 + 8 + 18 + 4 + 5 + 4 + 9 + 4 + 2 + 2 + 7 + 5 + 16 + 4 + 6 + 2 + 2 + 1 + 1 + 6 + 3
+    assert_eq!(columns, 163);
 }
 
 async fn constraints(pool: &PgPool, table: &str) -> Vec<String> {
@@ -246,10 +254,27 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
         ]),
         ("content.quest_reset_hash", vec!["quest_reset_hash_pkey PRIMARY KEY (quest_hash)".to_owned()]),
         ("content.quest_disabled_hash", vec!["quest_disabled_hash_pkey PRIMARY KEY (quest_hash)".to_owned()]),
+        // migration content 0200 (Phase 5 Task 2)
+        ("content.quest_offer_switch", vec![
+            "quest_offer_switch_npc_id_check CHECK (((npc_id >= 0) AND ((npc_id = 0) = (quest_type >= 10))))".to_owned(),
+            "quest_offer_switch_pkey PRIMARY KEY (quest_id, quest_type, npc_id, zone_base_id)".to_owned(),
+            fk("quest_offer_switch_quest_id_fkey", "quest_id", "content.quest_map(quest_id)"),
+            "quest_offer_switch_quest_type_check CHECK ((quest_type = ANY (ARRAY[1, 2, 10, 11])))".to_owned(),
+            "quest_offer_switch_zone_base_id_check CHECK (((zone_base_id >= 0) AND ((zone_base_id % 1000) = 0)))".to_owned(),
+        ]),
+        // migration content 0201 (Phase 5 Task 2)
+        ("content.quest_rule_override", vec![
+            "quest_rule_override_pkey PRIMARY KEY (quest_id)".to_owned(),
+            fk("quest_rule_override_quest_id_fkey", "quest_id", "content.quest_map(quest_id)"),
+            "quest_rule_override_reason_check CHECK ((reason <> ''::text))".to_owned(),
+            "quest_rule_override_repeat_hours_check CHECK ((repeat_hours > 0))".to_owned(),
+        ]),
         // the keys to game.character and game.account come with the cross-group migration (game 0010, P64)
         ("game.quest_progress", vec![
             fk("quest_progress_character_id_fkey", "character_id", "game.\"character\"(character_id)"),
             "quest_progress_count_check CHECK ((count >= 0))".to_owned(),
+            "quest_progress_owed_battle_points_check CHECK ((owed_battle_points >= 0))".to_owned(),
+            "quest_progress_owed_experience_check CHECK ((owed_experience >= 0))".to_owned(),
             "quest_progress_pkey PRIMARY KEY (character_id, quest_id)".to_owned(),
             fk("quest_progress_quest_id_fkey", "quest_id", "content.quest_map(quest_id)"),
             "quest_progress_task1_check CHECK ((task1 >= 0))".to_owned(),
@@ -262,6 +287,7 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
             fk("character_skill_quest_character_id_fkey", "character_id", "game.\"character\"(character_id)"),
             fk("character_skill_quest_magic_id_fkey", "magic_id", "content.skill_quest(magic_id)"),
             "character_skill_quest_pkey PRIMARY KEY (character_id, magic_id)".to_owned(),
+            "character_skill_quest_unlock_source_check CHECK (((unlock_source >= 1) AND (unlock_source <= 3)))".to_owned(),
         ]),
         ("game.player_event_timing", vec![
             fk("player_event_timing_account_id_fkey", "account_id", "game.account(account_id)"),
@@ -356,6 +382,7 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
             vec![
                 "CREATE INDEX player_event_timing_account_id_idx ON game.player_event_timing USING btree (account_id)",
                 "CREATE INDEX player_event_timing_character_id_idx ON game.player_event_timing USING btree (character_id)",
+                "CREATE UNIQUE INDEX player_event_timing_character_id_data_type_key ON game.player_event_timing USING btree (character_id, data_type) WHERE (character_id IS NOT NULL)",
             ],
         ),
     ];
@@ -370,8 +397,9 @@ async fn keys_checks_and_indexes_are_as_the_table_documents_say() {
         assert_eq!(indexes(pool, table).await, designed, "{table}");
         checked += designed.len();
     }
-    // vacuum guard: 15 designed with the tables, 2 covering indexes of foreign keys (K109)
-    assert_eq!(checked, 17);
+    // vacuum guard: 15 designed with the tables, 2 covering indexes of foreign keys (K109), and the one wheel
+    // record per character of game 0220 (Phase 5 Task 8, player_event_timing.md)
+    assert_eq!(checked, 17 + 1);
     let identity = texts(
         pool,
         "SELECT attidentity::text FROM pg_attribute WHERE attrelid = 'game.player_event_timing'::regclass AND attname = 'player_event_timing_id'",
@@ -487,7 +515,7 @@ async fn the_game_tables_refuse_what_breaks_the_quest_rules() {
     assert_eq!(
         refusal(
             pool,
-            "INSERT INTO game.character_skill_quest VALUES (7, 30162744)"
+            "INSERT INTO game.character_skill_quest (character_id, magic_id, unlock_source) VALUES (7, 30162744, 1)"
         )
         .await
         .as_deref(),
@@ -517,7 +545,7 @@ async fn the_game_tables_refuse_what_breaks_the_quest_rules() {
     assert_eq!(
         violated(
             pool,
-            "INSERT INTO game.character_skill_quest VALUES (99, 30162744)"
+            "INSERT INTO game.character_skill_quest (character_id, magic_id, unlock_source) VALUES (99, 30162744, 1)"
         )
         .await
         .as_deref(),
@@ -525,7 +553,7 @@ async fn the_game_tables_refuse_what_breaks_the_quest_rules() {
     );
     exec(
         pool,
-        "INSERT INTO game.character_skill_quest VALUES (9, 30162744)",
+        "INSERT INTO game.character_skill_quest (character_id, magic_id, unlock_source) VALUES (9, 30162744, 1)",
     )
     .await;
     assert_eq!(

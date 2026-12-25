@@ -100,7 +100,7 @@ None.
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | How placed nodes and random points work together (GameObjectSpawnType vs ObjeSpawnType; FirstSpawnLocation, SpawmRadius 50000) | spawn logic of Phase 4 | observation; Node peer |
+| 1 | How placed nodes and random points work together (GameObjectSpawnType vs ObjeSpawnType; FirstSpawnLocation, SpawmRadius 50000) | spawn logic of Phase 4 | **answered 2026-12-22** (`docs/phase-5/re-gathering.md` section 3): a node moves to a random point of its spawn type at the start and at every respawn (confirmed by captures) |
 | 2 | Unit of spawn_time (seconds?) | unit unresolved | observation |
 | 3 | Objects 3005 / 3007 | FK | observation |
 

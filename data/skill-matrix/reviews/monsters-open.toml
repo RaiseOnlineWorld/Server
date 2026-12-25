@@ -1,0 +1,271 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29951062, 29951150, 29951153]
+finding = "correct"
+what = "values, area, target and duration as the text and the data"
+where = "p4-mobs crates/ro-game/src/magic/monster.rs:155"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951063]
+finding = "text-against-data"
+what = "text against data: the text promises a stun, the data holds none (its twin 29951061 did not stun on the official server)"
+where = "content.magic / magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951071]
+finding = "correct"
+what = "note: the developers note \"mini slow\", neither text nor data has one"
+where = "p4-mobs crates/ro-game/src/magic/monster.rs:155"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951075]
+finding = "missing"
+what = "missing: never cast: the row has is_debuff_agree_mode set, whose meaning is open, so it is held; missing: its second effect (type 4) has no row in the data, so the stun of the text never comes"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:217; content.magic_type_4 (no row); crates/ro-game/src/magic/landing.rs second effect skipped"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951076]
+finding = "missing"
+what = "missing: never cast: the mode RangeAgree is held: when it fires is not resolved; missing: its second effect (type 4) has no row in the data, so the stun of the text never comes; text against data: the text says damage to nearby players too, the row has no radius: only the target is hit"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:214; content.magic_type_4 (no row); crates/ro-game/src/magic/landing.rs second effect skipped"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951077]
+finding = "missing"
+what = "missing: its second effect (type 4) has no row in the data, so the stun of the text never comes"
+where = "content.magic_type_4 (no row); crates/ro-game/src/magic/landing.rs second effect skipped"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951078, 29951079]
+finding = "text-against-data"
+what = "text against data: the text says lightning, the element is fire: fire resistance protects, not lightning"
+where = "content.magic / magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951136]
+finding = "correct"
+what = "note: some of its rows are held: DebuffMode 9"
+where = "p4-mobs crates/ro-game/src/magic/monster.rs:155"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951137]
+finding = "correct"
+what = "note: some of its rows are held: NoWait 1"
+where = "p4-mobs crates/ro-game/src/magic/monster.rs:155"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951138]
+finding = "wrong"
+what = "wrong: the skill cooldown (16.5 s after the grace) is longer than the shortest wait of its rows (15 s) and delays the turn; the one recorded monster is not held by its cooldown"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951139]
+finding = "missing"
+what = "missing: never cast: the mode RangeAgree is held: when it fires is not resolved; note: the text is only a name: checked against the data alone"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:214"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951140]
+finding = "missing"
+what = "missing: never cast: the row has is_debuff_agree_mode set, whose meaning is open, so it is held; missing: its second effect (type 4) has no row in the data, so the poison effect of the text never comes; text against data: the text says poison or venom, the element is ice, so the damage over time is shown as burning (DOT) and poison resistance does nothing"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:217; content.magic_type_4 (no row); crates/ro-game/src/magic/landing.rs second effect skipped"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951141]
+finding = "text-against-data"
+what = "text against data: the text says poison or venom, the element is fire, so the damage over time is shown as burning (DOT) and poison resistance does nothing; note: text: \"to the players in it\"; ours gives the damage over time to whoever stood there at the landing, also after leaving"
+where = "content.magic / magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951142]
+finding = "missing"
+what = "missing: never cast: the mode RangeAgree is held: when it fires is not resolved; text against data: the text says poison or venom, the element is fire, so the damage over time is shown as burning (DOT) and poison resistance does nothing"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:214"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951143, 29951144]
+finding = "missing"
+what = "missing: no mark on the ground: its call (MultiCastAlanEmiter) is not served; text against data: the developers note a mild slow for this kind (speed 500 to 400), the row slows to 30 %; the text names no slow"
+where = "docs/phase-4/monster-skills.md section 6"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951145]
+finding = "text-against-data"
+what = "text against data: the text says venom, the element is fire (as above)"
+where = "content.magic / magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951146, 29951147]
+finding = "text-against-data"
+what = "text against data: the text says poison or venom, the element is fire, so the damage over time is shown as burning (DOT) and poison resistance does nothing"
+where = "content.magic / magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951148]
+finding = "wrong"
+what = "wrong: the skill cooldown (3.9 s after the grace) is longer than the shortest wait of its rows (3 s) and delays the turn; the one recorded monster is not held by its cooldown; note: some of its rows are held: DebuffMode 4"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951149]
+finding = "missing"
+what = "missing: never cast: 10 areas without a trigger radius, so the row is held"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:196"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951151]
+finding = "missing"
+what = "missing: the victim is held by the server, but the client is told by s2c 0x23 only; its stun event (ClinetType3Stun) is not triggered, so a stunned player sees no stun; note: the stun always lands: no resistance roll without an operator rate, while the official chance falls with lightning resistance (PN 10.0.4)"
+where = "tcp:0x25/0x02 and 0x03 not sent (G-P3-87); crates/ro-game/src/instance/buffs.rs land_buff"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951154]
+finding = "missing"
+what = "missing: the victim is held by the server, but the client is told by s2c 0x23 only; its stun event (ClinetType3Stun) is not triggered, so a stunned player sees no stun; missing: no mark on the ground: its call (MultiCastAlanEmiter) is not served; wrong: the skill cooldown (2.2 s after the grace) is longer than the shortest wait of its rows (0 s) and delays the turn; the one recorded monster is not held by its cooldown; note: the stun always lands: no resistance roll without an operator rate, while the official chance falls with lightning resistance (PN 10.0.4)"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325; tcp:0x25/0x02 and 0x03 not sent (G-P3-87); crates/ro-game/src/instance/buffs.rs land_buff; docs/phase-4/monster-skills.md section 6"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951155]
+finding = "missing"
+what = "missing: no mark on the ground: its call (MultiCastAlanEmiter) is not served"
+where = "docs/phase-4/monster-skills.md section 6"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951156]
+finding = "missing"
+what = "missing: never cast: the row has is_debuff_agree_mode set, whose meaning is open, so it is held; missing: never cast: no usable wait, so the row is held; text against data: the text says it slows, it has no slow row; the row stands on the unused 29951152 (speed 44 %, 10 s)"
+where = "p4-mobs crates/ro-content/src/ai/turn.rs:217; p4-mobs crates/ro-content/src/ai/turn.rs:253"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951159, 29951160, 29979296, 29979297]
+finding = "correct"
+what = "note: the text is only a name: checked against the data alone"
+where = "p4-mobs crates/ro-game/src/magic/monster.rs:155"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951407]
+finding = "wrong"
+what = "wrong: the skill cooldown (16.5 s after the grace) is longer than the shortest wait of its rows (10 s) and delays the turn; the one recorded monster is not held by its cooldown"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:325"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29979224]
+finding = "correct"
+what = "lands instead of the hit, 20 % of the swings (46 of 237, 4 of 25), steps of 23 to 25 every 2 s, several side by side, ends with the monster; note: about one curse in eleven steps by 1 on the official server, ours never; its unnamed BuffType 5 row is not applied, as the official records show"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:332"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29979225]
+finding = "correct"
+what = "lands instead of the hit, 20 % of the swings (46 of 237, 4 of 25), steps of 11 to 13 every 2 s, several side by side, ends with the monster; note: about one curse in eleven steps by 1 on the official server, ours never; its unnamed BuffType 5 row is not applied, as the official records show"
+where = "p4-mobs crates/ro-game/src/ai/turns.rs:332"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951158, 29979212, 29979213, 29979218, 29979223, 29979314, 29979315, 29979316, 29979610, 29979644]
+finding = "cannot-judge"
+what = "no source ties it to the monster; the proposal is a row that is off"
+where = "p4-mobs migrations/content/0131_npc_swing_skill.sql"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29951107, 29951108, 29979229]
+finding = "cannot-judge"
+what = "no source ties it to the monster; the proposal is a row that is off; success_rate 30 is not read"
+where = "p4-mobs migrations/content/0131_npc_swing_skill.sql"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"
+
+[[check]]
+ids = [29979300]
+finding = "cannot-judge"
+what = "no source ties it to the monster; the proposal is a row that is off; success_rate 30 is not read, and the name says stun without a stun row"
+where = "p4-mobs migrations/content/0131_npc_swing_skill.sql"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, monsters-buffs"

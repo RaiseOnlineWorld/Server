@@ -7,23 +7,45 @@ use jiff::Timestamp;
 use ro_content::{ChannelRule, CountKey};
 use ro_protocol::enums::CraftSytemType;
 use ro_protocol::facts;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::ObjectRef;
 
 use super::Instance;
+use crate::buff::BuffType;
 use crate::craft::dismantle::{self, DismantleNotice, DismantleRefusal};
 use crate::craft::exchange::{self, CraftNotice, CraftRefusal};
-use crate::craft::wire::{CraftCall, craft_result, craft_status, dismantle_result, gathering_off};
+use crate::craft::wire::{CraftCall, craft_result, craft_status, dismantle_result};
 use crate::effect::Effect;
 use crate::gm::is_full_gm;
 use crate::item::service::{asset_path, may_act};
 use crate::item::{ItemCall, TxnNotice};
-use crate::unit::PlayerId;
+use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 
 impl Instance {
     pub(super) fn craft_call(&mut self, id: PlayerId, call: CraftCall) {
         self.queue_item_call(id, ItemCall::Craft(Box::new(call)));
+    }
+
+    /// A buff of `kind` started or ended on `unit`: for a crafting speed potion the player's client is told
+    /// the process speed byte, 100 + the potion's percent at its start and 100 at its end
+    /// (`Client_CraftingProcessSpeedChange`, `+0xACA`, K269 RE; that the potion is its cause is `guessed`).
+    pub(super) fn tell_process_speed(&mut self, unit: UnitRef, kind: BuffType) {
+        if kind != BuffType::CRAFTING_SPEED {
+            return;
+        }
+        let UnitRef::Player(id) = unit else {
+            return;
+        };
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let speed = placed.player.crafting_process_speed(self.content());
+        let call = pawn::ClientCraftingProcessSpeedChangeParams {
+            speed_value: Some(speed),
+        };
+        self.craft_call(id, CraftCall::ProcessSpeed(call));
     }
 
     /// The rules of this channel; none while its row is off.
@@ -205,12 +227,6 @@ impl Instance {
             }
             _ => {}
         }
-    }
-
-    /// `Server_PossesObject`: gathering is switched off (G-P4-112), and the body's own answer for that is
-    /// given.
-    pub(super) fn on_gather_object(&mut self, id: PlayerId) {
-        self.craft_call(id, gathering_off());
     }
 
     /// `Server_RunDismantle`.

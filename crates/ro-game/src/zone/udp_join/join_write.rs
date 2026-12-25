@@ -205,7 +205,8 @@ impl UdpSession {
 
     /// Opens the channel of the level actor at `index`, its default sub-objects after its
     /// properties: stably named and without spawn information, or, for an NPC the client takes as a
-    /// spawned actor, with its archetype, the level, its place and its facing.
+    /// spawned actor (an event NPC, or every NPC with client build 2026-12-17), with its archetype, the
+    /// level, its place and its facing.
     pub(super) fn write_level_open(
         &mut self,
         index: usize,
@@ -324,7 +325,7 @@ impl UdpSession {
                 )
             }),
             Reply::QuestState => {
-                let (quests, animals, craft, skills) = player.quest_state();
+                let (quests, animals, craft, skills) = player.quest_state(&zone.quest_assets);
                 self.write_calls(ActorKey::Pawn, true, zone, |ctx, w| {
                     rpc_block(&wire, &quests, &target, pawn_class, ctx, w)?;
                     rpc_block(&wire, &animals, &target, pawn_class, ctx, w)?;

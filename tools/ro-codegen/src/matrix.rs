@@ -558,6 +558,12 @@ impl TestEvidence {
     /// Scans the test binaries registered in `root/.config/nextest.toml`. A root without that file
     /// has no evidence (a test catalog in a temporary directory).
     pub fn scan(root: &Path) -> Result<Self, EvidenceError> {
+        Self::scan_tag(root, COVERS)
+    }
+
+    /// [`Self::scan`] for the markers that start with `tag` instead of `covers:` (the skill matrix, K224,
+    /// uses `covers-skill:`).
+    pub fn scan_tag(root: &Path, tag: &str) -> Result<Self, EvidenceError> {
         let registry = root.join(REGISTRY_FILE);
         let text = match std::fs::read_to_string(&registry) {
             Ok(text) => text,
@@ -581,7 +587,7 @@ impl TestEvidence {
                         source,
                     })?;
                 let rel = relative(root, &file);
-                evidence.add_markers(&binary, &rel, &content);
+                evidence.add_tagged(tag, &binary, &rel, &content);
             }
             evidence.binaries.insert(binary);
         }
@@ -598,13 +604,18 @@ impl TestEvidence {
     /// (`#[test]`, `#[tokio::test]`, `#[sqlx::test]`, … any attribute whose path ends in `test`)
     /// without `#[ignore]`. Any other marker is recorded in [`Self::misplaced`].
     pub fn add_markers(&mut self, binary: &str, file: &str, content: &str) {
+        self.add_tagged(COVERS, binary, file, content);
+    }
+
+    /// [`Self::add_markers`] for the markers that start with `tag`.
+    fn add_tagged(&mut self, tag: &str, binary: &str, file: &str, content: &str) {
         let lines: Vec<&str> = content.lines().collect();
         let in_code = line_starts_in_code(content);
         for (index, line) in lines.iter().enumerate() {
             if !in_code.get(index).copied().unwrap_or(true) {
                 continue;
             }
-            let ids = marker_ids(line);
+            let ids = tagged_ids(line, tag);
             if ids.is_empty() {
                 continue;
             }
@@ -637,6 +648,14 @@ impl TestEvidence {
 
 /// The record ids of a coverage marker line, or none.
 pub fn marker_ids(line: &str) -> Vec<&str> {
+    tagged_ids(line, COVERS)
+}
+
+/// The start of a coverage marker of the protocol matrix.
+const COVERS: &str = "covers:";
+
+/// The ids of a marker line that starts with `tag`, or none.
+fn tagged_ids<'a>(line: &'a str, tag: &str) -> Vec<&'a str> {
     let Some(comment) = line.trim_start().strip_prefix("//") else {
         return Vec::new();
     };
@@ -644,7 +663,7 @@ pub fn marker_ids(line: &str) -> Vec<&str> {
         .strip_prefix('/')
         .or_else(|| comment.strip_prefix('!'))
         .unwrap_or(comment);
-    let Some(ids) = comment.trim_start().strip_prefix("covers:") else {
+    let Some(ids) = comment.trim_start().strip_prefix(tag) else {
         return Vec::new();
     };
     ids.split(|c: char| c.is_whitespace() || c == ',')

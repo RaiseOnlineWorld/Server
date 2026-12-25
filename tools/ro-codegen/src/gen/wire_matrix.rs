@@ -295,7 +295,8 @@ fn element_label(ty: &RepTy) -> &'static str {
         | RepTy::RootMotionSourceGroup
         | RepTy::ServerMovePackedBits
         | RepTy::MoveResponsePackedBits
-        | RepTy::LevelVisibilityTransactionId => "StructProperty",
+        | RepTy::LevelVisibilityTransactionId
+        | RepTy::LevelVisibilityInfo => "StructProperty",
         RepTy::Unresolved(_) | RepTy::Unknown(_) => "UnknownProperty",
     }
 }

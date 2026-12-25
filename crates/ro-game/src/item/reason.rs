@@ -1,5 +1,19 @@
 //! Why items or gold change and who the other side is, as the economy log names them
 //! (`docs/data/tables/economy_log.md` section 2, K133).
+//!
+//! **The reasons of Phase 5** (its plan, Task 3 step 3b), one place for the five tasks that use them. The
+//! client's own enums name every one of them, so no server reason was added:
+//!
+//! | Use | Reason | Gain | Removal | Gold |
+//! |---|---|---|---|---|
+//! | Quest: the accept (T9b) and the turn-in (T11) | [`EconomyReason::Quest`] | `QuestDrop` | `DeleteOperationQuest` | `Guest`, either way (read as "Quest", `guessed`) |
+//! | Rune socket (T3) | [`EconomyReason::RUNE`] | `ChangeItemModule` | `DeleteOperationItemExchange` | `RuneCost`, a loss |
+//! | Skill quest (T16) | [`EconomyReason::SkillQuest`] | – | `DeleteOperationQuest` (`guessed`) | `Skill`, a loss (`guessed`) |
+//! | Quest slot teleport (T18) | `ItemRemoval`, or `Gold` when it costs coins | – | `DeleteOperationQuest` (2, the official body's) | `GateTeleport` (15, the official body's), a loss |
+//! | Gathering (T15b) | [`EconomyReason::GATHERING`] | `ObjectDrop` | – | – |
+//!
+//! A quest or skill quest that moves neither item nor gold writes no row and carries no reason
+//! ([`EconomyReason::fits`] refuses it).
 
 use ro_content::CashShopProductId;
 use ro_db::LogCounterpart;
@@ -110,6 +124,14 @@ pub enum EconomyReason {
     /// (`DeleteOperationAwakeningLevelChange`) and its fee is paid (`EGoldLossType::AwakeningLevelChange`);
     /// nothing is received.
     Awakening,
+    /// A quest, at its accept (the item to deliver) or its turn-in (Phase 5 Tasks 9b and 11): what is
+    /// received is `EGiveItemType::QuestDrop`, what is given
+    /// `EItemDeleteOperationType::DeleteOperationQuest`, the gold of either direction
+    /// `EGoldLossType::Guest` (read as "Quest", `guessed`). Any one of the three is enough.
+    Quest,
+    /// A skill opened by its quest (Phase 5 Task 16): its items are removed (`DeleteOperationQuest`) and
+    /// its gold is paid (`EGoldLossType::Skill`), both `guessed`; nothing is received.
+    SkillQuest,
 }
 
 /// Which way gold may move under a gold reason.
@@ -147,6 +169,18 @@ fn gold_flow(reason: EGoldLossType) -> Flow {
 }
 
 impl EconomyReason {
+    /// The rune socket (Phase 5 Task 3, [`super::rune`]): the stone is used up and the item is replaced
+    /// by itself with the changed socket, for the fee. The item reasons are those of the costume bonus
+    /// ([`super::service::costume_rune`], `guessed`: no member names the window).
+    pub const RUNE: Self = Self::ItemService {
+        gain: EGiveItemType::ChangeItemModule,
+        removal: EItemDeleteOperationType::DeleteOperationItemExchange,
+        fee: Some(EGoldLossType::RuneCost),
+    };
+
+    /// What a gathering node gives (Phase 5 Task 15b).
+    pub const GATHERING: Self = Self::ItemGain(EGiveItemType::ObjectDrop);
+
     /// The gold reason of the gold row an item exchange with this reason writes: a purchase pays
     /// (`NpcBuy`), a sale is paid (`NpcSell`); the sample rows of `economy_log.md` section 6. No
     /// other item reason moves gold in Phase 3.
@@ -159,6 +193,8 @@ impl EconomyReason {
             Self::Upgrade => Some(EGoldLossType::ItemUpgrade),
             Self::Trade => Some(EGoldLossType::TradeGold),
             Self::Awakening => Some(EGoldLossType::AwakeningLevelChange),
+            Self::Quest => Some(EGoldLossType::Guest),
+            Self::SkillQuest => Some(EGoldLossType::Skill),
             _ => None,
         }
     }
@@ -190,14 +226,16 @@ impl EconomyReason {
                 false
             }
             // Either side may give nothing (a gift).
-            Self::Trade => gained || removed || gold_delta != 0,
+            Self::Trade | Self::Quest => gained || removed || gold_delta != 0,
             Self::CashShop => gained && !removed && gold_delta <= 0,
             Self::Server(
                 ServerEconomyReason::CashShopPurchase | ServerEconomyReason::CashShopGift,
             ) => false,
             Self::Upgrade => removed && gold_delta <= 0,
             Self::Profession { .. } => gained && gold_delta <= 0,
-            Self::Awakening => !gained && gold_delta <= 0 && (removed || gold_delta < 0),
+            Self::Awakening | Self::SkillQuest => {
+                !gained && gold_delta <= 0 && (removed || gold_delta < 0)
+            }
             Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
             Self::Server(ServerEconomyReason::CharacterService) => {
                 // Its item, or the gold of battle points (K220 (1)), never both.
@@ -251,6 +289,14 @@ impl EconomyReason {
                 u16::from(ServerEconomyReason::TradeGiven)
             }),
             Self::CashShop => Some(u16::from(u8::from(EGiveItemType::ShopingMall))),
+            Self::Quest => Some(if amount > 0 {
+                u16::from(u8::from(EGiveItemType::QuestDrop))
+            } else {
+                u16::from(u8::from(EItemDeleteOperationType::DeleteOperationQuest))
+            }),
+            Self::SkillQuest => Some(u16::from(u8::from(
+                EItemDeleteOperationType::DeleteOperationQuest,
+            ))),
         }
     }
 
@@ -355,6 +401,60 @@ mod tests {
             (false, false, 0, false),
         ] {
             assert_eq!(reason.fits(gained, removed, gold), fits);
+        }
+    }
+
+    /// The whole table of Phase 5 (module documentation): the codes, and which changes each reason fits.
+    #[test]
+    fn the_reasons_of_phase_5_carry_the_clients_own_codes() {
+        use ro_protocol::enums::EGoldLossType;
+        let gain = |code: EGiveItemType| Some(u16::from(u8::from(code)));
+        let removal = |code: EItemDeleteOperationType| Some(u16::from(u8::from(code)));
+        let gold = |code: EGoldLossType| Some(u16::from(u8::from(code)));
+
+        let quest = EconomyReason::Quest;
+        assert_eq!(quest.item_code(2), gain(EGiveItemType::QuestDrop));
+        assert_eq!(
+            quest.item_code(-2),
+            removal(EItemDeleteOperationType::DeleteOperationQuest)
+        );
+        assert_eq!(quest.gold_code(), gold(EGoldLossType::Guest));
+
+        let rune = EconomyReason::RUNE;
+        assert_eq!(rune.item_code(1), gain(EGiveItemType::ChangeItemModule));
+        assert_eq!(
+            rune.item_code(-1),
+            removal(EItemDeleteOperationType::DeleteOperationItemExchange)
+        );
+        assert_eq!(rune.gold_code(), gold(EGoldLossType::RuneCost));
+
+        let skill = EconomyReason::SkillQuest;
+        assert_eq!(
+            skill.item_code(-1),
+            removal(EItemDeleteOperationType::DeleteOperationQuest)
+        );
+        assert_eq!(skill.gold_code(), gold(EGoldLossType::Skill));
+
+        let gathering = EconomyReason::GATHERING;
+        assert_eq!(gathering.item_code(3), gain(EGiveItemType::ObjectDrop));
+        assert_eq!(gathering.gold_code(), None);
+
+        // (received, given, gold): quest, rune, skill quest, gathering.
+        for (gained, removed, delta, fits) in [
+            (false, false, 0, [false, false, false, false]),
+            (true, false, 0, [true, false, false, true]),
+            (false, true, 0, [true, true, true, false]),
+            (true, true, 0, [true, true, false, false]),
+            (false, false, 5, [true, false, false, false]),
+            (false, false, -5, [true, false, true, false]),
+            (true, true, 5, [true, false, false, false]),
+            (true, true, -5, [true, true, false, false]),
+            (false, true, -5, [true, true, true, false]),
+            (true, false, -5, [true, false, false, false]),
+        ] {
+            let found =
+                [quest, rune, skill, gathering].map(|reason| reason.fits(gained, removed, delta));
+            assert_eq!(found, fits, "{gained} {removed} {delta}");
         }
     }
 }

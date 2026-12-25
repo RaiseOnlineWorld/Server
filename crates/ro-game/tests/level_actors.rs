@@ -119,6 +119,7 @@ fn content() -> Content {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Verified,
         })
         .level_actor(LEVEL, placed(UNSEEDED, udp::NPC_C.name, Some(UNSEEDED_NPC)))
@@ -864,7 +865,9 @@ async fn a_level_actor_without_a_model_is_refused() {
         "WorldSettings is not a level actor of the setup"
     );
     s.level_actors.push(LevelActorSetup {
+        is_spawned: false,
         presentation: None,
+        blueprint_class: None,
         actor: placed("GatheringNode_3", "GatheringNode_C", None),
         seed: None,
     });

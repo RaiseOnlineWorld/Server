@@ -164,6 +164,8 @@ async fn a_character_service_during_a_trade_is_refused() {
     for request in [
         CharacterRequest::Name(Some("Newname".to_owned())),
         CharacterRequest::JobIndex(3),
+        // The Skill Recovery Scroll: `item_services/skill_quest/recovery_scroll.rs` proves its other checks.
+        CharacterRequest::SkillTransfer,
         CharacterRequest::Coupon(ServerExchangePremiumCouponParams {
             item_id: Some(810_410_100),
             itemslot: Some(0),
@@ -197,4 +199,186 @@ async fn an_offer_of_a_slot_outside_the_inventory_is_a_violation() {
     }
     let refused = t.calls::<pawn::ServerTradeItemFailedClinetParams>(mark);
     assert_eq!(refused.len(), 3);
+}
+
+/// Phase 4 closing audit A-9 (P9-321): a stack offer the partner could not hold beside its own pieces
+/// (`inventory.stack_maximum`) is refused with `ServerTradeItemFailedClinet` and changes nothing; one piece
+/// fewer is taken (vacuum guard).
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn a_stack_the_partner_cannot_hold_is_refused() {
+    const TAKEN: i64 = 39;
+    let mut t = beside_a_partner().await;
+    let partner = t.partner;
+    // The partner holds what fits beside the 39 the viewer offers first, and not one piece more.
+    let partner_pieces =
+        u32::try_from(ro_protocol::facts::INVENTORY_STACK_MAXIMUM - TAKEN).unwrap();
+    t.set_items(partner, &[(inv(0), potions(21, partner_pieces))], 500);
+    // So many potions pass the test's weight: only the stack maximum may refuse here.
+    t.h.instance.player_mut(partner).unwrap().weight.maximum = i32::MAX;
+    t.open();
+    let mark = t.mark();
+    t.offer(0, i32::try_from(TAKEN).unwrap());
+    assert!(
+        t.viewer().inventory.is_offered(inv(0)),
+        "vacuum guard: the stack fits"
+    );
+    assert!(
+        t.calls::<pawn::ServerTradeItemFailedClinetParams>(mark)
+            .is_empty(),
+        "vacuum guard: taken"
+    );
+    let mark = t.mark();
+    t.offer(0, 1);
+    assert_eq!(
+        t.calls::<pawn::ServerTradeItemFailedClinetParams>(mark)
+            .len(),
+        1,
+        "one piece above the stack maximum"
+    );
+    t.partner(TradeRpc::Decide { kind: NORMAL });
+    t.decide();
+    let job = t
+        .trade_job()
+        .expect("the offer as it was before the refusal");
+    let given: u32 = job.record.sides[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            ItemOpRecord::SetAmount { from, to, .. } => u32::try_from(from - to).ok(),
+            _ => None,
+        })
+        .sum();
+    assert_eq!(i64::from(given), TAKEN, "the refused piece is not offered");
+}
+
+/// Phase 4 closing audit A-9 (P9-321): with every offer slot taken (`udp.trade.offer_slots`) one more item
+/// is not answered at all, as the official body does, and is not held.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn an_item_beyond_the_offer_slots_is_not_answered() {
+    use ro_game::trade::offer::OFFER_SLOTS;
+    let mut t = beside_a_partner().await;
+    let slots = u16::try_from(OFFER_SLOTS).unwrap();
+    let held: Vec<(SlotRef, ItemInstance)> = (0..=slots)
+        .map(|n| (inv(n), sword(30 + i64::from(n))))
+        .collect();
+    let viewer = t.h.viewer;
+    t.set_items(viewer, &held, 100);
+    t.open();
+    for n in 0..slots {
+        t.offer(i32::from(n), 1);
+    }
+    t.h.ack();
+    assert!(
+        (0..slots).all(|n| t.viewer().inventory.is_offered(inv(n))),
+        "vacuum guard: every offer slot is taken"
+    );
+    let mark = t.mark();
+    t.offer(i32::from(slots), 1);
+    t.h.ack();
+    assert!(
+        t.calls::<pawn::ServerTradeItemFailedClinetParams>(mark)
+            .is_empty(),
+        "no refusal"
+    );
+    assert!(
+        t.calls::<pawn::ClinetTradeItemSuccesOwnerParams>(mark)
+            .is_empty(),
+        "no offer"
+    );
+    assert!(!t.viewer().inventory.is_offered(inv(slots)), "not held");
+}
+
+/// Phase 4 closing audit A-9 (P9-321): the two item numbers the official body refuses
+/// (`udp.trade.refused_item_a`, `_b`) may not be offered, whatever else the item is; another number may.
+#[test]
+fn the_two_refused_item_numbers_are_not_offered() {
+    use ro_game::trade::offer::OfferRefusal;
+    use ro_game::trade::{Offer, Refusal, may_not_be_traded};
+    let content = content();
+    // The definition only answers whether the item stacks; the refusal is the item number's.
+    let def = content.items.get(SWORD).unwrap();
+    for number in [
+        ro_protocol::facts::UDP_TRADE_REFUSED_ITEM_A,
+        ro_protocol::facts::UDP_TRADE_REFUSED_ITEM_B,
+    ] {
+        let held = ItemInstance {
+            item: ItemId(i32::try_from(number).unwrap()),
+            ..sword(30)
+        };
+        assert_eq!(may_not_be_traded(&held), Some(Refusal::Item), "{number}");
+        let mut offer = Offer::default();
+        assert_eq!(
+            offer.add_item(inv(0), &held, def, 1, 0),
+            Err(OfferRefusal::Item(Refusal::Item)),
+            "{number}"
+        );
+        assert!(offer.is_empty(), "{number}: nothing offered");
+    }
+    let mut offer = Offer::default();
+    assert_eq!(may_not_be_traded(&sword(30)), None, "vacuum guard");
+    assert_eq!(offer.add_item(inv(0), &sword(30), def, 1, 0), Ok(0));
+}
+
+/// Phase 4 closing audit A-9 (P9-321): gold beyond the balance beside what is offered already is refused
+/// (`TradeRecvGoldChangeSuccesClinet` with `udp.trade.side.refused` and 0) and holds nothing more; the rest
+/// of the balance is taken.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn gold_beyond_the_balance_is_refused() {
+    use ro_game::trade::wire::SIDE_REFUSED;
+    let mut t = beside_a_partner().await;
+    let gold = |t: &mut Trade, amount: u64| {
+        t.rpc(&pawn::ServerTradeGoldParams {
+            new_exchange_gold: Some(amount),
+        });
+    };
+    let refused = |t: &Trade, mark| {
+        t.calls::<pawn::TradeRecvGoldChangeSuccesClinetParams>(mark)
+            .iter()
+            .filter(|c| {
+                c.type_value.unwrap_or(0) == SIDE_REFUSED && c.new_exchange_gold.unwrap_or(0) == 0
+            })
+            .count()
+    };
+    t.open();
+    let mark = t.mark();
+    gold(&mut t, 60);
+    assert_eq!(refused(&t, mark), 0, "vacuum guard: 60 of 100 taken");
+    assert_eq!(t.viewer().inventory.reserve().gold_out, 60);
+    let mark = t.mark();
+    gold(&mut t, 41);
+    assert_eq!(refused(&t, mark), 1, "60 and 41 pass the balance of 100");
+    assert_eq!(
+        t.viewer().inventory.reserve().gold_out,
+        60,
+        "nothing more held"
+    );
+    let mark = t.mark();
+    gold(&mut t, 40);
+    assert_eq!(refused(&t, mark), 0, "the whole balance is taken");
+    assert_eq!(t.viewer().inventory.reserve().gold_out, 100);
+}
+
+/// Phase 4 closing audit A-9 (P9-321): an offer's gold never passes the carry cap, even beside a balance
+/// above it, and an amount of 0 is no offer.
+#[test]
+fn gold_above_the_cap_or_zero_is_refused() {
+    use ro_game::trade::Offer;
+    use ro_game::trade::offer::OfferRefusal;
+    let cap = CAP.0;
+    let above = u64::try_from(cap).unwrap() + 1;
+    let mut offer = Offer::default();
+    assert_eq!(offer.add_gold(above, cap + 1, cap), Err(OfferRefusal::Gold));
+    assert_eq!(offer.add_gold(0, cap, cap), Err(OfferRefusal::Gold));
+    assert_eq!(offer.gold(), 0, "nothing offered");
+    assert_eq!(
+        offer.add_gold(u64::try_from(cap).unwrap(), cap + 1, cap),
+        Ok(()),
+        "vacuum guard: the cap itself is taken"
+    );
+    assert_eq!(
+        offer.add_gold(1, cap + 1, cap),
+        Err(OfferRefusal::Gold),
+        "one more passes it"
+    );
+    assert_eq!(offer.gold(), cap);
 }

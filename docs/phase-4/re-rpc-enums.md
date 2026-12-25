@@ -24,7 +24,7 @@ NoGmMode=0, HideGmMode=1, FxGmMode=2, GmMode=3, _MAX=4.
 NONE=0, EXPERIENCE=1, COIN=2, BATTLEPOINT=3, GATHERINGXP=4, CRAFTINGXP=5, _MAX=6. (The GM-startable bonus-event kinds.)
 
 ### `EQuestOperationType` (`/Script/RiseOnline/EQuestOperationType`) @0x7FE8DE1B0328
-None=0, **UpdateKillCounters=1**, **ResetQuests=2**, _MAX=3. (Ties to the quest task update + the `IsResetQuest` flag in `GetUpgradeRequiredDatas_Server`, see `re-quest-awake-structs.md`.)
+None=0, **UpdateKillCounters=1**, **ResetQuests=2**, _MAX=3. (Ties to the quest task update. The third parameter of `GetUpgradeRequiredDatas_Server` is `IsOnlyGradeUpdate`, not an `IsResetQuest` flag, so it does not tie to this enum; see `re-quest-awake-structs.md`, P9-318.)
 
 ### `CraftSytemType` (`/Script/RiseOnline/CraftSytemType`) @0x7FE8DE1AA518
 None=0, FishCraft=1, WoodCutter=2, FarmCraft=3, MineCraft=4, Archaeology=5, Stonemasonry=6, Skinning=7, Alchemy=8, ArmorSmithing=9, Blacksmithing=10, Carpentry=11, Cooking=12, Harvesting=13, JewelCrafting=14, Tailoring=15, WeaponCrafting=16, Leatherworking=17, Herbalism=18, MaxCraft=19, _MAX=20.

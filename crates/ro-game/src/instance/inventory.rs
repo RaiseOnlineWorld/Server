@@ -168,6 +168,11 @@ impl Instance {
         }
     }
 
+    /// The id the next transaction gets, for a caller that has to hold something under it first.
+    pub(super) fn upcoming_txn_id(&self) -> TxnId {
+        TxnId(self.next_txn_id.saturating_add(1))
+    }
+
     /// The first half of [`Self::start_noticed_txn`]: starts `txn` (a Consume or a Rearrange is
     /// carried out on the inventory here, an exchange is locked) and keeps its announcement for
     /// [`Self::finish_noticed_txn`], so that a caller can judge it before anything else changes and
@@ -381,6 +386,12 @@ impl Instance {
         if let TxnNotice::Crafted(craft) = notice {
             self.crafted(player, craft);
         }
+        if let TxnNotice::Gathered(gathered) = notice {
+            self.turn_committed(player, gathered);
+        }
+        if let TxnNotice::SlotTeleport(trip) = notice {
+            self.slot_trip(player, trip);
+        }
     }
 
     /// Apply phase: the transaction a notice belongs to was refused; nothing changed.
@@ -390,6 +401,12 @@ impl Instance {
         }
         if let TxnNotice::Crafted(craft) = notice {
             self.craft_failed(player, craft);
+        }
+        if let TxnNotice::Quest(quest) = notice {
+            self.quest_txn_refused(player, quest);
+        }
+        if let TxnNotice::Gathered(gathered) = notice {
+            self.turn_refused(gathered);
         }
         let Some(placed) = self.players.get_mut(player) else {
             return;

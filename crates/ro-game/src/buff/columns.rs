@@ -77,6 +77,10 @@ pub fn amounts(set: ColumnSet, row: &MagicType4, base: Unbuffed) -> AppliedAmoun
             *slot = slot.saturating_add(amount);
         }
     }
+    // K269 (1): the rows whose text wins over their column.
+    if let Some(percent) = super::profession::text_percent(row.magic_id) {
+        a.profession_percent = percent;
+    }
     a
 }
 

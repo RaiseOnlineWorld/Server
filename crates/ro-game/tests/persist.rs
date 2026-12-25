@@ -164,10 +164,17 @@ impl CharacterRepo for Flaky {
         self.inner.change_identity(change)
     }
 
+    fn run_quest_job(
+        &self,
+        job: &ro_db::QuestJobRecord,
+    ) -> impl Future<Output = Result<(), ro_db::QuestJobError>> + Send {
+        self.inner.run_quest_job(job)
+    }
+
     fn save_snapshot(
         &self,
         snapshot: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send {
+    ) -> impl Future<Output = Result<ro_db::SaveReport, DbError>> + Send {
         let fault = if self.down.load(Ordering::SeqCst) {
             Some(Fault::Unreachable)
         } else {
@@ -386,6 +393,7 @@ fn snapshot(id: CharacterId, version: i32) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     }
 }
 
@@ -623,6 +631,8 @@ async fn potion_stacks(repo: &Flaky, id: CharacterId, base: i64) {
             counterpart: None,
             occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
             shop_order: None,
+            skill_unlock: None,
+            quest: None,
         })
         .await
         .unwrap();
@@ -806,6 +816,7 @@ fn try_enqueue_on_full_queue_returns_full_without_waiting() {
             PersistJob::ItemTxn(_) => panic!("the final save came back as an item transaction"),
             PersistJob::Barrier { .. } => panic!("the final save came back as a fence"),
             PersistJob::Trade(_) => panic!("the final save came back as a trade"),
+            PersistJob::Quest(_) => panic!("the final save came back as a quest job"),
         }
     });
     let rendered = metrics.render();
@@ -1191,6 +1202,8 @@ fn item_job(
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(i64::from(mark)).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     (
         PersistJob::ItemTxn(ro_game::persist::ItemTxnJob { record, done }),

@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, location_x, location_y, location_z, spawn_type, maximum_object_spawn FROM content.map_gathering_point ORDER BY level_path, actor_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "spawn_type",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "spawn_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "maximum_object_spawn",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.map_gathering_point",
+            "name": "maximum_object_spawn"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "21eaa14b300741bfa0583deaa73fad6c1499ff0fc830895f0e8646d60d91cdc3"
+}

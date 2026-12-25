@@ -4,8 +4,8 @@
 /// catalog: tcp `0x40/0x00 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuneSocketResultFailure {
-    /// OnRuinUpdatePacket.ErrrorCode (widened to int32) Value source: server rune failure reason.
-    pub error_code: u8,
+    /// OnRuinUpdatePacket.ErrrorCode (widened to int32): the text the rune window shows (enum RuneErrorCode) Value source: server rune failure reason.
+    pub error_code: crate::generated::enums::RuneErrorCode,
 }
 impl RuneSocketResultFailure {
     /// The opcode byte.
@@ -30,7 +30,15 @@ impl RuneSocketResultFailure {
                 message: "RuneSocketResultFailure",
             });
         }
-        let v0_error_code = reader.u8("RuneSocketResultFailure.error_code")?;
+        let v0_error_code = {
+            let raw = reader.u8("RuneSocketResultFailure.error_code")?;
+            crate::generated::enums::RuneErrorCode::try_from(raw).map_err(|value| {
+                crate::DecodeError::InvalidEnum {
+                    field: "RuneSocketResultFailure.error_code",
+                    value: i128::from(value),
+                }
+            })?
+        };
         reader.finish("RuneSocketResultFailure")?;
         Ok(Self {
             error_code: v0_error_code,
@@ -50,7 +58,7 @@ impl RuneSocketResultFailure {
         out.push(Self::SUB_OPCODE);
         {
             let x = &self.error_code;
-            out.extend_from_slice(&x.to_le_bytes());
+            out.extend_from_slice(&u8::from(*x).to_le_bytes());
         }
         Ok(())
     }
@@ -59,11 +67,11 @@ impl RuneSocketResultFailure {
 /// catalog: tcp `0x40/0x01 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuneSocketResultSuccess {
-    /// InventoryArray index of the item receiving the rune (skipped if >= count +0x1E18) Value source: character inventory slot of the socketed item.
+    /// InventoryArray index of the item receiving the rune (skipped if >= count +0x1E18) Unit: slot. Range: an inventory slot of the character. Value source: character inventory slot of the socketed item.
     pub target_inventory_slot: u8,
-    /// InventoryArray index of the consumed rune stone: its item row (FUN_145739BA0) decides clear-slot vs Amount-- (+0x04), slot reset when Amount <= 0 Value source: character inventory slot of the rune stone.
+    /// InventoryArray index of the consumed rune stone: its item row (FUN_145739BA0) decides clear-slot vs Amount-- (+0x04), slot reset when Amount <= 0 Unit: slot. Range: an inventory slot of the character. Value source: character inventory slot of the rune stone.
     pub rune_stone_inventory_slot: u8,
-    /// 1..4 selects Ruin.Slot1..Slot4 (+0x18/+0x28/+0x38/+0x48 in InventorySlotInfo); other values write nothing Value source: rune socket index on the item.
+    /// 1..4 selects Ruin.Slot1..Slot4 (+0x18/+0x28/+0x38/+0x48 in InventorySlotInfo); other values write nothing Unit: rune slot. Range: 1..=4. Value source: rune socket index on the item.
     pub rune_slot_number: u8,
     /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.isSlotEmpty Value source: rune slot state after the operation.
     pub rune_is_slot_empty: bool,
@@ -71,15 +79,15 @@ pub struct RuneSocketResultSuccess {
     pub rune_is_slot_open: bool,
     /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.SlotType (enum ERuinType: 0 LOCK, 1 UNLOCK, 2 ACBONUS, 3 HPBONUS... 42 BOOSTEVERYDAMAGE) Value source: rune bonus type.
     pub rune_type: crate::generated::enums::ERuinType,
-    /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.SlotValue (bonus amount) Value source: rune bonus value.
+    /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.SlotValue (bonus amount) Unit: points. Range: i32. Value source: rune bonus value.
     pub rune_value: i32,
-    /// OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the material/stone was burned. Not copied into the slot struct Value source: server rune operation outcome.
+    /// OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the stone is used up and the rune did not take, the window says "Failed to upgrading rune."; 0 = the rune slot changed as asked. Not copied into the slot struct Value source: server rune operation outcome.
     pub is_burn_material: bool,
     /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.LimitedSlot (enum ERuinLimitedSlotType: 0 None, 1 LeftEarring... 6 RightRing) Value source: rune equip-slot restriction.
     pub rune_limited_slot: crate::generated::enums::ERuinLimitedSlotType,
     /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.RuinFlag (enum ERuinFlagType: 0 None, 1 Expirated, 2 Reforgable) Value source: rune flag.
     pub rune_flag: crate::generated::enums::ERuinFlagType,
-    /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.RuinExpirationTime Value source: rune expiry time.
+    /// RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.RuinExpirationTime Unit: s. Range: i32; 0 = permanent. Value source: rune expiry time.
     pub rune_expiration_time: i32,
 }
 impl RuneSocketResultSuccess {
@@ -221,11 +229,11 @@ impl RuneSocketResultSuccess {
 /// catalog: tcp `0x40/0x01 c2s`
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuneSocketRequest {
-    /// SendRuneSystemPacket.InventorySlot (item to socket) Value source: client BP arg InventorySlot.
+    /// SendRuneSystemPacket.InventorySlot: the inventory slot of the item whose rune slot is worked on Unit: slot. Range: an inventory slot of the character. Value source: client BP arg InventorySlot.
     pub inventory_slot: u8,
-    /// SendRuneSystemPacket.RuneSlot (rune socket 1..4) Value source: client BP arg RuneSlot.
+    /// SendRuneSystemPacket.RuneSlot: the rune slot of the item Unit: rune slot. Range: 1..=4. Value source: client BP arg RuneSlot.
     pub rune_slot: u8,
-    /// SendRuneSystemPacket.RuneStoneSlot (inventory slot of the rune stone) Value source: client BP arg RuneStoneSlot.
+    /// SendRuneSystemPacket.RuneStoneSlot: the inventory slot of the rune stone. The stone decides what is done (create, unlock, clear or write a rune); the request has no operation byte Unit: slot. Range: an inventory slot of the character. Value source: client BP arg RuneStoneSlot.
     pub rune_stone_slot: u8,
 }
 impl RuneSocketRequest {

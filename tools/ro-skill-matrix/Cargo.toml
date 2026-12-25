@@ -1,0 +1,31 @@
+[package]
+name = "ro-skill-matrix"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "ro_skill_matrix"
+path = "src/lib.rs"
+
+[dependencies]
+# The coverage markers of the registered tests (the same scanner as the protocol matrix).
+ro-codegen = { workspace = true }
+ro-content = { workspace = true }
+# What the server does with a skill comes from the engine itself (`ro_game::audit`).
+ro-game = { workspace = true }
+ro-protocol = { workspace = true }
+ro-util = { workspace = true }
+serde = { workspace = true }
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+ro-db = { workspace = true, features = ["test-support"] }
+ro-import = { workspace = true, features = ["test-support"] }
+tokio = { workspace = true }
+
+[lints]
+workspace = true

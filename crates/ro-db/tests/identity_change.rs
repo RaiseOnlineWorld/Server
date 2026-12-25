@@ -316,6 +316,8 @@ async fn a_service_is_written_with_its_payment_or_not_at_all() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let refill = || async {
         sqlx::query("UPDATE game.character SET gold = 100")
@@ -414,6 +416,122 @@ async fn a_service_is_written_with_its_payment_or_not_at_all() {
     assert_eq!(gold().await, 40);
 }
 
+/// K252 (2): an unfinished quest of another character of the account refuses the nation change with its
+/// payment, judged in the transaction. Another account's quest, a finished one, one whose time is over and
+/// one of a deleted character do not.
+#[tokio::test]
+async fn a_nation_change_waits_for_the_quests_of_the_other_characters() {
+    let (db, accounts, repo, account_id) = account("quests").await;
+    let warrior = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account_id, "Mirel", 16, 110).await;
+    let gone = karus(&repo, account_id, "Gone", 16, 110).await;
+    let hash =
+        PasswordHash::new("$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU")
+            .unwrap();
+    let stranger = accounts.create("stranger", &hash).await.unwrap().id;
+    let stranger = karus(&repo, stranger, "Stranger", 8, 106).await;
+    let exec = |sql: String| {
+        let pool = db.pool().clone();
+        async move {
+            sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
+                .execute(&pool)
+                .await
+                .unwrap_or_else(|e| panic!("{sql}: {e}"));
+        }
+    };
+    exec(
+        "INSERT INTO content.quest_map (quest_id, quest_path, quest_hash, first_build, \
+         last_seen_build) VALUES (1, '/Game/Test/Quest1.Quest1', 10, 'test', 'test') \
+         ON CONFLICT DO NOTHING; UPDATE game.character SET gold = 100"
+            .to_owned(),
+    )
+    .await;
+    // The transaction below happens at second 1,800,000,000.
+    let quest = |of: &CharacterRow, completed: i32, expires: &str| {
+        format!(
+            "INSERT INTO game.quest_progress (character_id, quest_id, quest_hash, completed, task1, \
+             task2, task3, task4, task5, accepted_at, completed_at, count, expires_at) VALUES ({}, \
+             1, 10, {completed}, 0, 0, 0, 0, 0, to_timestamp(1799999000), \
+             CASE WHEN {completed} = 1 THEN to_timestamp(1799999500) END, {completed}, {expires}) \
+             ON CONFLICT (character_id, quest_id) DO UPDATE SET completed = EXCLUDED.completed, \
+             completed_at = EXCLUDED.completed_at, count = EXCLUDED.count, \
+             expires_at = EXCLUDED.expires_at",
+            of.id.0
+        )
+    };
+    exec(quest(&stranger, 0, "NULL")).await;
+    exec(quest(&gone, 0, "NULL")).await;
+    exec(format!(
+        "UPDATE game.character SET deleted_at = now() WHERE character_id = {}",
+        gone.id.0
+    ))
+    .await;
+    let items = PgItemRepo::new(db.pool().clone());
+    let change = |from: StoredIdentity, nation, races| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Identity {
+            from,
+            change: IdentityChange::Nation {
+                account: account_id,
+                nation,
+                races,
+                trees: Vec::new(),
+            },
+        })),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: warrior.id,
+        ops: Vec::new(),
+        gold: Some(GoldChange {
+            delta: std::num::NonZeroI64::new(-60).unwrap(),
+            cap: 1000,
+        }),
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+        skill_unlock: None,
+        quest: None,
+    };
+    let of = |nation, race, class| StoredIdentity {
+        nation,
+        race,
+        class,
+    };
+    let to_the_others = change(of(KARUS, 8, 106), ELMORAD, to_elmorad());
+    let gold = || async { repo.load(warrior.id).await.unwrap().unwrap().gold };
+    for expires in ["NULL", "to_timestamp(1800000001)"] {
+        exec(quest(&mage, 0, expires)).await;
+        let refused = items.apply_txn(&to_the_others).await;
+        assert!(
+            matches!(refused, Err(ItemRepoError::AccountQuests)),
+            "{expires}: {refused:?}"
+        );
+        assert_eq!(gold().await, 100, "{expires}: nothing is paid");
+        assert_eq!(identity_of(&repo, &warrior).await, (KARUS, 8, 106));
+        assert_eq!(identity_of(&repo, &mage).await, (KARUS, 16, 110));
+        assert_eq!(account_nation(&accounts, "quests").await, Some(KARUS));
+    }
+    exec(quest(&mage, 0, "to_timestamp(1800000000)")).await;
+    items
+        .apply_txn(&to_the_others)
+        .await
+        .expect("its time is over");
+    assert_eq!(identity_of(&repo, &mage).await, (ELMORAD, 5, 210));
+    assert_eq!(gold().await, 40);
+
+    exec(quest(&mage, 1, "NULL")).await;
+    exec("UPDATE game.character SET gold = 100".to_owned()).await;
+    let back = [(10, 8, 106), (5, 16, 110)];
+    let back = back.map(|(from, race, class)| RaceMapping { from, race, class });
+    let home = change(of(ELMORAD, 10, 206), KARUS, back.to_vec());
+    items.apply_txn(&home).await.expect("a finished quest");
+    assert_eq!(identity_of(&repo, &mage).await, (KARUS, 16, 110));
+}
+
 /// K220 (1): battle points and their gold are written together, only for a character that has none. A
 /// purchase written twice pays once, and a save without points leaves them.
 #[tokio::test]
@@ -428,6 +546,8 @@ async fn battle_points_are_written_with_their_gold_or_not_at_all() {
     let items = PgItemRepo::new(db.pool().clone());
     let purchase = |delta| ItemTxnRecord {
         helper: None,
+        skill_unlock: None,
+        quest: None,
         bank_gold: None,
         seal_password: None,
         service: Some(Box::new(ServiceChange::BattlePoints(100))),
@@ -519,6 +639,8 @@ async fn a_coupons_premium_is_written_with_its_payment_or_not_at_all() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let stored = || async { repo.load_entry(warrior.id).await.unwrap().unwrap().premiums };
     assert!(items.apply_txn(&paid(-1)).await.is_err(), "no gold to pay");
@@ -570,6 +692,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         premiums: None,
         professions: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     let stored = || async {
         let r = repo.load(row.id).await.unwrap().unwrap();
@@ -616,6 +739,8 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     PgItemRepo::new(db.pool().clone())
         .apply_txn(&change)
@@ -787,5 +912,6 @@ fn snapshot(row: &CharacterRow, class: i32) -> CharacterSnapshot {
         professions: None,
         auto_loot: None,
         helper: None,
+        quests: ro_db::QuestSave::default(),
     }
 }

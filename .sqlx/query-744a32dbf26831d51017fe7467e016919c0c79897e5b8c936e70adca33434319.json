@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, task_number, slot_name FROM content.quest_kill_task_slot ORDER BY quest_id, task_number, slot_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task_slot",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "task_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task_slot",
+            "name": "task_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slot_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task_slot",
+            "name": "slot_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "744a32dbf26831d51017fe7467e016919c0c79897e5b8c936e70adca33434319"
+}

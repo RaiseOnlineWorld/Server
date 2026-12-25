@@ -150,6 +150,13 @@ pub fn class_relevancy(class: &str) -> Option<ClassRelevancy> {
             facts::UDP_RELEVANCY_DROP_BOX_C_ONLY_RELEVANT_TO_OWNER,
             facts::UDP_RELEVANCY_DROP_BOX_C_NET_UPDATE_FREQUENCY,
         ),
+        // The gathering nodes (Phase 5 Task 15b).
+        c if c == udp::NATIVE_OBJECT_BASE_ACTOR_C.name => measured(
+            facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_NET_CULL_DISTANCE_SQ,
+            facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_ALWAYS_RELEVANT,
+            facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_ONLY_RELEVANT_TO_OWNER,
+            facts::UDP_RELEVANCY_NATIVE_OBJECT_BASE_ACTOR_C_NET_UPDATE_FREQUENCY,
+        ),
         c if c == udp::PET_C.name => measured(
             facts::UDP_RELEVANCY_PET_C_NET_CULL_DISTANCE_SQ,
             facts::UDP_RELEVANCY_PET_C_ALWAYS_RELEVANT,

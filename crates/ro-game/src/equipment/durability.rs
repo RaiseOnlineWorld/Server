@@ -32,7 +32,8 @@ const WEAR_FACTOR: f32 = 0.05;
 const WEAR_SLOTS: [u16; 14] = [6, 8, 1, 4, 10, 12, 13, 24, 25, 26, 27, 28, 29, 30];
 /// How many of [`WEAR_SLOTS`] a dealt hit visits (type 1: the weapons).
 const DEALT_SLOTS: usize = 2;
-/// The gathering-tool slots: no wear touches them (`fsd` §8.2).
+/// The gathering-tool slots: a hit touches none of them (`fsd` §8.2), a turn at a node wears one
+/// ([`wear_tool`]).
 const TOOL_SLOTS: std::ops::RangeInclusive<u16> = 24..=30;
 /// The weapon slots.
 const WEAPON_SLOTS: [u16; 2] = [6, 8];
@@ -151,24 +152,42 @@ pub fn wear(
                 WearKind::Taken => !tool && (!weapon || shield),
             }
         })
-        .filter(|(_, item, _)| item.duration > 0)
-        .map(|(at, item, def)| {
-            let old = item.duration;
-            let (to, notify) = if amount < old {
-                let new = old - amount;
-                (new, notice(old, new, def.item.duration))
-            } else {
-                (0, old > 0)
-            };
-            DurabilityChange {
-                at,
-                serial: item.serial,
-                from: old,
-                to,
-                notify,
-            }
-        })
+        .filter_map(|(at, item, def)| worn(at, item, def, amount))
         .collect()
+}
+
+/// The wear of the gathering tool `serial` by one turn, as a hit of `damage` wears a weapon.
+pub fn wear_tool(
+    inventory: &Inventory,
+    items: &ItemTable,
+    serial: ItemSerial,
+    damage: i32,
+) -> Option<DurabilityChange> {
+    let amount = wear_amount(damage);
+    let (at, item, def) = visited(inventory, items, WEAR_SLOTS.len())
+        .find(|(at, item, _)| TOOL_SLOTS.contains(&at.index()) && item.serial == serial)?;
+    (amount > 0).then(|| worn(at, item, def, amount)).flatten()
+}
+
+/// `item` worn by `amount`; `None` for one that is broken already.
+fn worn(
+    at: SlotRef,
+    item: &crate::item::ItemInstance,
+    def: &ItemDef,
+    amount: i32,
+) -> Option<DurabilityChange> {
+    let old = item.duration;
+    if old <= 0 {
+        return None;
+    }
+    let to = old.saturating_sub(amount).max(0);
+    Some(DurabilityChange {
+        at,
+        serial: item.serial,
+        from: old,
+        to,
+        notify: to == 0 || notice(old, to, def.item.duration),
+    })
 }
 
 /// The changes a restore makes on the worn items of `inventory`: every visited slot (all 14) with an

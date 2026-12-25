@@ -21,6 +21,7 @@ use crate::rows::{self, GREAT_HEALTH_POTION, HEALTH_POTION_ITEM};
 /// its `FirstDamage` up to the maximum and consumes one piece; an item's use
 /// ([`Effect::CastItemMagic`] naming the stack) casts the magic in the next tick, whose landing
 /// consumes one piece of that stack, once.
+// covers-skill: heal
 #[test]
 fn potion_use_heals_through_its_magic() {
     let mut c = Cast::new(every_skill(), 20_000);
@@ -91,6 +92,7 @@ fn potion_inside_its_cooldown_is_refused_as_captured() {
 
 /// A damage-over-time row: the slot steps first after 0.5 s, then every `DotStepMs` (2 s) on the server's
 /// clock, with the owner's credit; the last step removes it.
+// covers-skill: damage-over-time
 #[test]
 fn heal_and_dot_tick_on_the_server_clock() {
     // A curse of the caster: TimeDamage −1000 over 10 s (5 steps), element 0, instant, enemy.
@@ -187,6 +189,7 @@ fn dot_kill_credits_the_slot_owner() {
 /// The type-4 stun row a type-3 skill does not name is found by `magic_id`; with its chance (the
 /// skill's `SuccessRate` as a percent) it puts a stun entry on the victim (Task 28) that fills its
 /// freeze slot for its duration; a frozen caster cannot cast (review m-3).
+// covers-skill: hidden-stun
 #[test]
 fn stun_row_is_found_by_magic_id_and_stops_casts_for_its_duration() {
     let id = 30_900_003;
@@ -488,6 +491,7 @@ fn landing_without_a_paid_arrow_deals_nothing() {
 
 /// A monster's cast takes the same path as a player's (`owner = None`): queued by the AI's
 /// [`Effect::NpcCast`], judged and landed in the next tick.
+// covers-skill: damage
 #[test]
 fn monster_cast_takes_the_same_path() {
     let id = 30_900_005;

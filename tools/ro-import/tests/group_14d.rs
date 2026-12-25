@@ -35,7 +35,7 @@ use sqlx::AssertSqlSafe;
 use tempfile::TempDir;
 
 /// The mappings of the group, in approval order.
-const GROUP: [&str; 21] = [
+const GROUP: [&str; 23] = [
     "quest_map",
     "quest_map_former_path",
     "quest",
@@ -57,6 +57,8 @@ const GROUP: [&str; 21] = [
     "account_quest_reset",
     "quest_reset_hash",
     "quest_disabled_hash",
+    "quest_offer_switch",
+    "quest_rule_override",
 ];
 
 /// The imported tables of the group and their rows (table documents, field "Rows").
@@ -83,11 +85,13 @@ const REFERRED: [(&str, &str, i64); 3] = [
     ("npc_template", "content.npc_template", 1098),
 ];
 
-/// The tables without rows: registry history, dynamic and schema-only tables.
-const EMPTY: [&str; 8] = [
+/// The tables without rows: registry history, dynamic, schema-only and the operator's tables.
+const EMPTY: [&str; 10] = [
     "content.quest_map_former_path",
     "content.quest_reset_hash",
     "content.quest_disabled_hash",
+    "content.quest_offer_switch",
+    "content.quest_rule_override",
     "game.quest_progress",
     "game.character_skill_quest",
     "game.player_event_timing",

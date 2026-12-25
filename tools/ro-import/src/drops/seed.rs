@@ -4,8 +4,9 @@
 //! - one drop table per monster with a list, number = monster number (the client finds a monster's
 //!   table by its number, `monster_drop_table.md` decision 2; K143);
 //! - one slot per `monster_drop_info` row, numbered 1, 2, ... per monster in `id` order; the mixed
-//!   `item_or_pool_id` becomes `item_id` or `drop_group_id` (K55, K56); the chance of
-//!   `data/official-values/drop-chances.csv`, else [`UNMEASURED_DROP_RATE`] (K238), rune type none;
+//!   `item_or_pool_id` becomes `item_id` or `drop_group_id` (K55, K56); the chance of the chance file
+//!   of the lists' build ([`OfficialChances::for_build`]), else [`UNMEASURED_DROP_RATE`] (K238), rune
+//!   type none;
 //! - one group per Rise pool (group number = pool number), members numbered in `id` order with their
 //!   attributes; a monster group's members share its 10,000 lottery cells as placeholder weights
 //!   ([`placeholder_member_weight`], K172), a chest group's members get [`EQUAL_WEIGHT`]; a pool that
@@ -122,10 +123,9 @@ pub(crate) struct Seed {
 }
 
 /// The rows the client lists translate to, in key order of each table.
-pub(crate) fn seed(lists: &DisplayLists) -> Result<Seed, DropError> {
+pub(crate) fn seed(lists: &DisplayLists, official: &OfficialChances) -> Result<Seed, DropError> {
     let mut rows = OperatorRows::default();
     let mut limited = ServerLimited::default();
-    let official = OfficialChances::tracked()?;
     let monster_pools = group_rows(
         "content.monster_drop_info",
         &lists.monster_rows,

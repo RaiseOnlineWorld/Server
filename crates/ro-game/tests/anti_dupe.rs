@@ -61,6 +61,8 @@ mod common;
 mod mixed;
 #[path = "anti_dupe/professions.rs"]
 mod professions;
+#[path = "anti_dupe/quests.rs"]
+mod quests;
 #[path = "anti_dupe/services.rs"]
 mod services;
 #[path = "anti_dupe/sim.rs"]

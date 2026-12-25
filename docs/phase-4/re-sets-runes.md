@@ -241,17 +241,17 @@ Client-side gates before sending (`MMOUtility`): `IsRuneStoneItem` @0x145546180 
 - A costume rune is socketed via the same 0x40 path (the target item is a costume, `IsRuneableItem` true), and the result comes back on `OnClinetKostumRuneItem` (costume) vs `OnRuinUpdatePacket` (gear).
 
 ### Server part (for the reimpl)
-Accept TCP **0x40** `(opByte, slotByteA, slotByteB)`: validate per the client gates (rune stone item, runeable target, free/!duplicate socket, scroll not expired), apply the socket/remove/upgrade to the item's `ItemRuinSlot[n].SlotType` (ERuinType), consume the rune stone / scroll, and push the update — `OnRuinUpdatePacket` for a gear item, `ClinetKostumRuneItem` for a costume item; the socket registry re-binds via `OnRep_SocketRepID` (B5). Timed runes expire server-side (the rune-end push is still open, B5 remainder / capture-only).
+~~Accept TCP **0x40** `(opByte, slotByteA, slotByteB)`: validate per the client gates (rune stone item, runeable target, free/!duplicate socket, scroll not expired), apply the socket/remove/upgrade to the item's `ItemRuinSlot[n].SlotType` (ERuinType), consume the rune stone / scroll, and push the update — `OnRuinUpdatePacket` for a gear item, `ClinetKostumRuneItem` for a costume item; the socket registry re-binds via `OnRep_SocketRepID` (B5). Timed runes expire server-side (the rune-end push is still open, B5 remainder / capture-only).~~ **Withdrawn:** the request has no operation byte; its three bytes are the item's inventory slot, the rune slot and the stone's inventory slot (section "Rune socket 0x40: what the client proves").
 
-**Open:** the exact 3-byte roles of 0x40 (operation vs slot indices) and the `ERuinType` value set — pin from the 0x40 builder decompile or a capture; the rune-expiry s2c (timed rune end) stays open (R-PROTO-1, capture-only).
+~~**Open:** the exact 3-byte roles of 0x40 (operation vs slot indices) and the `ERuinType` value set — pin from the 0x40 builder decompile or a capture; the rune-expiry s2c (timed rune end) stays open (R-PROTO-1, capture-only).~~
 
 ## #4 resolved (static, 2026-12-22) — ERuinType, the 0x40 three bytes, DT tables, costume rune window
 **`ERuinType`** (catalog `enums/rise/item.toml`, verified) — the socketed-rune kind: LOCK 0, UNLOCK 1, ACBONUS 2, HPBONUS 3, MPBONUS 4, STRSTAT 5, HEALTHSTAT 6, DEXSTAT 7, INTSTAT 8, MPSTAT 9, FLAMERESISTANCE 10, GLACIERRESISTANCE 11, LIGHTNINGRESISTANCE 12, POISONRESISTANCE 13, MAGICRESISTANCE 14, CURSERESISTANCE 15, ATTACKBONUS 16, EXPBONUS 17, COINBONUS 18, ATTACKBONUSBY{WARRIOR 19,ROGUE 20,MAGE 21,PRIEST 22}, ACBONUSBY{WARRIOR 23,ROGUE 24,MAGE 25,PRIEST 26}, MAXWEIGHTBONUS 27, BATTLEPOINTBONUS 28, DAGGERAC 29, SWORDAC 30, … (continues for weapon types). `RuinSlotDetails.SlotType` is this enum; `LimitedSlot` restricts a socket to a subset.
 
-**The 0x40 three bytes** (from the rune window `RuneUpgrade/RuneUpgradeSystem` + `prepareAndsendCreateRuneSlotRequest`): `SendRuneSystemPacket(opByte, RuneSlot, selectorByte)` →
-- **arg1 `opByte`** = the action (create-slot / socket / upgrade; `IntToByte` of the op).
-- **arg2 `RuneSlot`** = the **socket index** (0-3, which of the item's `ItemRuinSlot.Slot1..4`) — confirmed (passed as `RuneSlot` / `self.LastRuneIndex`, or a literal for a fixed slot).
-- **arg3 `selectorByte`** = the item/rune inventory selector (`IntToByte`).
+~~**The 0x40 three bytes** (from the rune window `RuneUpgrade/RuneUpgradeSystem` + `prepareAndsendCreateRuneSlotRequest`): `SendRuneSystemPacket(opByte, RuneSlot, selectorByte)` →~~ **Withdrawn:** the request has no operation byte; its three bytes are the item's inventory slot, the rune slot and the stone's inventory slot (section "Rune socket 0x40: what the client proves").
+- ~~**arg1 `opByte`** = the action (create-slot / socket / upgrade; `IntToByte` of the op).~~
+- **arg2 `RuneSlot`** = the **socket index** (0-3, which of the item's `ItemRuinSlot.Slot1..4`) — confirmed (passed as `RuneSlot` / `self.LastRuneIndex`, or a literal for a fixed slot). (Correction: the wire carries 1 to 4, as the answer's switch at 0x145641F40 reads it.)
+- ~~**arg3 `selectorByte`** = the item/rune inventory selector (`IntToByte`).~~
 
 **DT tables (#4 "which DT a kind/slot takes"):** per-equipment-piece `DT_*RuneValue` under `DataTables/RuneSystem/` (e.g. `Armor/DT_ArmorBootRuneValue`, `…GloveRuneValue`, + `_Expirated` variants for timed runes). Each maps `ERuinType` → the stat value for that slot/piece; the `_Expirated` table is the timed-rune value set. (Export the `DT_*RuneValue` tables from the PAK for the numbers.)
 
@@ -379,3 +379,13 @@ With the live controller vtable base in hand (`MMOPlayerController_C` object+0x0
 `0x1412B41B0` is an **empty no-op** (`return;` — an asio no-op folded by identical-code-folding; it also fills slot 1). So **both** awaken and sign-in Impl slots are empty in the shipping client. That is the expected shape for a client→server (`Server_*`) RPC: the client-side Impl does nothing, the client only marshals + sends over the net driver, and the real body runs **server-side**. 
 
 Consequence: A6's awaken (+0xFF8) and sign-in (+0x1088) have **no client body to read, live or static** — they are confirmed server-authoritative sends. These two drop off the live list. Still open and genuinely live (need each instance's own vtable base, one read each, in-world): pawn **+0xFA0** (`CanAttack` — a query, likely a real body) and SocialSystem **+0x838** (animal exchange — likely another empty `Server_*` stub, to be confirmed).
+
+## Phase 5 Task 3: what the tables and the window add (2026-12-22)
+
+Read from the snapshot of build 2026-12-04 and the cooked `RuneUpgradeSystem`; code: `ro_content::rune`, `ro_game::item::rune`.
+- **An Arcstone carries its bonus in its duration.** The monster pools hand out 508150115 with the durations 3001, 4001, 5001 ... 42001 and 508150116 with 2001 ... 42001 (`monster_drop_pool_item`). A row of the `_Expirated` tables has the number `item class x 1,000,000 + bonus type x 1000 + level`: 3003001 is "HPBONUS_Epic_+1". So class of the stone x 1,000,000 + its duration is the row it writes (`guessed`: three number systems that fit, not read from code). The `+1` to `+7` is the level of the stone, not the upgrade step of the item: rows exist up to +5 (epic) and +7 (unique), while a temporary socket needs step 9 or 8.
+- **What is rolled for an Arcstone** is the lifetime: every filled row has three entries, 43,200, 86,400 and 129,600 minutes with the weights 5,000, 3,000 and 2,000. Only weapons and shields have filled rows, only for the classes 3 and 33; an epic shield has the Magic Bonus alone.
+- **The kinds without a temporary socket are the four armour kinds** 0xD2, 0xDC, 0xE6 and **0xF0** (210, 220, 230, 240): `T + 0x2E` = 30 is 0xF0. The list in `docs/phase-5/re-peer-answers.md` R6 and the plan write 0xF6, which is no item kind.
+- **Jewellery has fee classes too.** The rings, earrings, necklaces and belts of the classes 1 to 3 (kinds 91 to 94) stand in the client's fee table, so K216 (1) has to be decided by the kind, not by the class.
+- **States of a socket:** `isSlotOpen` false = it does not exist; type `LOCK` = locked, `UNLOCK` = empty, else the rune (drop generator `0x14579D730`; the rows of 508160000 and 508162000 write `UNLOCK`, 0).
+- **`RuneSlot` of the request** is chosen by the window (`LastRuneIndex` from the event's `RuneIndex`, the function's own parameter for an opening, the constant 1 for the third call). It counts from 1, as the catalog has it.

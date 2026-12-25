@@ -1384,10 +1384,10 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R |  | f32 |  |  |  |  |  | verified | base |
-| G |  | f32 |  |  |  |  |  | verified | base |
-| B |  | f32 |  |  |  |  |  | verified | base |
-| A |  | f32 |  |  |  |  |  | verified | base |
+| R |  | f32 |  | fraction | 0.0 to 1.0 | the red channel of a linear colour | server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8) | verified | base |
+| G |  | f32 |  | fraction | 0.0 to 1.0 | the green channel of a linear colour | server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8) | verified | base |
+| B |  | f32 |  | fraction | 0.0 to 1.0 | the blue channel of a linear colour | server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8) | verified | base |
+| A |  | f32 |  | fraction | 0.0 to 1.0 | the alpha (opacity) channel of a linear colour | server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8) | verified | base |
 
 ## LuckyDrawParticipantInfo
 
@@ -1727,18 +1727,18 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PlayerName |  | fstring |  |  |  |  |  | verified | base |
-| PlayerID |  | i32 |  |  |  |  |  | verified | base |
-| PlayerClass |  | i32 |  |  |  |  |  | verified | base |
-| PlayerLevel |  | i32 |  |  |  |  |  | verified | base |
-| MaxHp |  | i32 |  |  |  |  |  | verified | base |
-| hp |  | i32 |  |  |  |  |  | verified | base |
-| MaxMP |  | i32 |  |  |  |  |  | verified | base |
-| mp |  | i32 |  |  |  |  |  | verified | base |
-| RepID |  | i64 |  |  |  |  |  | verified | base |
-| NeedEquipRepair |  | bool |  |  |  |  |  | verified | base |
-| NeedWeaponRepair |  | bool |  |  |  |  |  | verified | base |
-| PlayerAwakeLevel |  | i32 |  |  |  |  |  | verified | base |
+| PlayerName |  | fstring |  |  |  | the member's name | server: the member's character | verified | base |
+| PlayerID |  | i32 |  | id | i32 | the member's character id, the key the client finds a frame by | server: the member's character | verified | base |
+| PlayerClass |  | i32 |  | enum | EPlayerClass values | the member's class (EPlayerClass) | server: the member's character | verified | base |
+| PlayerLevel |  | i32 |  | level | 1 and up | the member's level | server: the member's character | verified | base |
+| MaxHp |  | i32 |  | HP | 1 and up | the member's maximum HP | server: the member's unit | verified | base |
+| hp |  | i32 |  | HP | 0 to MaxHp | the member's current HP | server: the member's unit | verified | base |
+| MaxMP |  | i32 |  | MP | 0 and up | the member's maximum MP | server: the member's unit | verified | base |
+| mp |  | i32 |  | MP | 0 to MaxMP | the member's current MP | server: the member's unit | verified | base |
+| RepID |  | i64 |  | id | 0 or an actor id | the replication id of the member's pawn (MMORelplicationComponet.IRep, the actor\_id of its TCP records; both members of the captured party of two carry it); 0 when the viewer does not see it | server: the viewer's replication of the member's pawn | verified | base |
+| NeedEquipRepair |  | bool |  |  |  | the member's armour needs a repair | server: the durability of the member's armour | verified | base |
+| NeedWeaponRepair |  | bool |  |  |  | the member's weapon needs a repair | server: the durability of the member's weapon | verified | base |
+| PlayerAwakeLevel |  | i32 |  | level | 0 and up | the member's awakening level | server: the member's character | verified | base |
 
 ## MMOPlayerHelperDb
 
@@ -1909,8 +1909,8 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Quest |  | object |  |  |  |  |  | verified | base |
-| TaskProgress |  | struct:QuestTaskStatus |  |  |  |  |  | verified | base |
+| Quest |  | object |  |  |  | the quest: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
+| TaskProgress |  | struct:QuestTaskStatus |  |  |  | its counters, dates and hash |  | verified | base |
 
 ## QuestTaskStatus
 
@@ -1918,39 +1918,39 @@
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| completed |  | i32 |  |  |  |  |  | verified | base |
-| task1 |  | i32 |  |  |  |  |  | verified | base |
-| task2 |  | i32 |  |  |  |  |  | verified | base |
-| task3 |  | i32 |  |  |  |  |  | verified | base |
-| task4 |  | i32 |  |  |  |  |  | verified | base |
-| task5 |  | i32 |  |  |  |  |  | verified | base |
-| task1\_mg\_sh |  | i32 |  |  |  |  |  | verified | base |
-| task2\_mg\_sh |  | i32 |  |  |  |  |  | verified | base |
-| task3\_mg\_sh |  | i32 |  |  |  |  |  | verified | base |
-| task4\_mg\_sh |  | i32 |  |  |  |  |  | verified | base |
-| task5\_mg\_sh |  | i32 |  |  |  |  |  | verified | base |
-| task1\_mg\_st |  | i32 |  |  |  |  |  | verified | base |
-| task2\_mg\_st |  | i32 |  |  |  |  |  | verified | base |
-| task3\_mg\_st |  | i32 |  |  |  |  |  | verified | base |
-| task4\_mg\_st |  | i32 |  |  |  |  |  | verified | base |
-| task5\_mg\_st |  | i32 |  |  |  |  |  | verified | base |
-| task1\_rg\_ar |  | i32 |  |  |  |  |  | verified | base |
-| task2\_rg\_ar |  | i32 |  |  |  |  |  | verified | base |
-| task3\_rg\_ar |  | i32 |  |  |  |  |  | verified | base |
-| task4\_rg\_ar |  | i32 |  |  |  |  |  | verified | base |
-| task5\_rg\_ar |  | i32 |  |  |  |  |  | verified | base |
-| task1\_rg\_as |  | i32 |  |  |  |  |  | verified | base |
-| task2\_rg\_as |  | i32 |  |  |  |  |  | verified | base |
-| task3\_rg\_as |  | i32 |  |  |  |  |  | verified | base |
-| task4\_rg\_as |  | i32 |  |  |  |  |  | verified | base |
-| task5\_rg\_as |  | i32 |  |  |  |  |  | verified | base |
-| AccepDate |  | date\_time |  |  |  |  |  | verified | base |
-| ComplateDate |  | date\_time |  |  |  |  |  | verified | base |
-| Count |  | i32 |  |  |  |  |  | verified | base |
-| RepeatableDate |  | date\_time |  |  |  |  |  | verified | base |
-| QuestExpirationDate |  | date\_time |  |  |  |  |  | verified | base |
-| QuestHash |  | i32 |  |  |  |  |  | verified | base |
-| QuestGroup |  | u8 |  |  |  |  |  | verified | base |
+| completed |  | i32 |  | flag | 0..=1 | 0 = accepted, 1 = completed | game.quest\_progress.completed | verified | base |
+| task1 |  | i32 |  | count | 0..=the number of kills of the task | the kills counted for kill task 0 | game.quest\_progress.task1 | verified | base |
+| task2 |  | i32 |  | count | 0..=the number of kills of the task | the kills counted for kill task 1 | game.quest\_progress.task2 | verified | base |
+| task3 |  | i32 |  | count | 0..=the number of kills of the task | the kills counted for kill task 2 | game.quest\_progress.task3 | verified | base |
+| task4 |  | i32 |  | count | 0..=the number of kills of the task | the kills counted for kill task 3 | game.quest\_progress.task4 | verified | base |
+| task5 |  | i32 |  | count | 0..=the number of kills of the task | the kills counted for kill task 4 | game.quest\_progress.task5 | verified | base |
+| task1\_mg\_sh |  | i32 |  | count | 0..=0 | the kills a mage with a shield counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 | server: 0 | guessed | base |
+| task2\_mg\_sh |  | i32 |  | count | 0..=0 | the kills a mage with a shield counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 | server: 0 | guessed | base |
+| task3\_mg\_sh |  | i32 |  | count | 0..=0 | the kills a mage with a shield counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 | server: 0 | guessed | base |
+| task4\_mg\_sh |  | i32 |  | count | 0..=0 | the kills a mage with a shield counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 | server: 0 | guessed | base |
+| task5\_mg\_sh |  | i32 |  | count | 0..=0 | the kills a mage with a shield counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 | server: 0 | guessed | base |
+| task1\_mg\_st |  | i32 |  | count | 0..=0 | the kills a mage with a staff counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 | server: 0 | guessed | base |
+| task2\_mg\_st |  | i32 |  | count | 0..=0 | the kills a mage with a staff counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 | server: 0 | guessed | base |
+| task3\_mg\_st |  | i32 |  | count | 0..=0 | the kills a mage with a staff counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 | server: 0 | guessed | base |
+| task4\_mg\_st |  | i32 |  | count | 0..=0 | the kills a mage with a staff counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 | server: 0 | guessed | base |
+| task5\_mg\_st |  | i32 |  | count | 0..=0 | the kills a mage with a staff counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 | server: 0 | guessed | base |
+| task1\_rg\_ar |  | i32 |  | count | 0..=0 | the kills an archer rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 | server: 0 | guessed | base |
+| task2\_rg\_ar |  | i32 |  | count | 0..=0 | the kills an archer rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 | server: 0 | guessed | base |
+| task3\_rg\_ar |  | i32 |  | count | 0..=0 | the kills an archer rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 | server: 0 | guessed | base |
+| task4\_rg\_ar |  | i32 |  | count | 0..=0 | the kills an archer rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 | server: 0 | guessed | base |
+| task5\_rg\_ar |  | i32 |  | count | 0..=0 | the kills an archer rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 | server: 0 | guessed | base |
+| task1\_rg\_as |  | i32 |  | count | 0..=0 | the kills an assassin rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0 | server: 0 | guessed | base |
+| task2\_rg\_as |  | i32 |  | count | 0..=0 | the kills an assassin rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0 | server: 0 | guessed | base |
+| task3\_rg\_as |  | i32 |  | count | 0..=0 | the kills an assassin rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0 | server: 0 | guessed | base |
+| task4\_rg\_as |  | i32 |  | count | 0..=0 | the kills an assassin rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0 | server: 0 | guessed | base |
+| task5\_rg\_as |  | i32 |  | count | 0..=0 | the kills an assassin rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0 | server: 0 | guessed | base |
+| AccepDate |  | date\_time |  | ticks\_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone) | any date | when the quest was accepted | game.quest\_progress.accepted\_at | guessed | base |
+| ComplateDate |  | date\_time |  | ticks\_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone) | 0 or a date | when the quest was completed last; 0 = never | game.quest\_progress.completed\_at | guessed | base |
+| Count |  | i32 |  | count | 0..=i32::MAX | how many times the character has completed the quest | game.quest\_progress.count | verified | base |
+| RepeatableDate |  | date\_time |  | ticks\_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone) | 0 or a date | from when on the quest can be accepted again; 0 = not set | game.quest\_progress.repeatable\_at | guessed | base |
+| QuestExpirationDate |  | date\_time |  | ticks\_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone) | 0 or a date | when the accepted quest ends unfinished; 0 = never | game.quest\_progress.expires\_at | guessed | base |
+| QuestHash |  | i32 |  | hash | any i32 | the quest's QuestHash, which the client's rules compare; not QUEST\_MANAGER.ID | content.quest\_map.quest\_hash | verified | base |
+| QuestGroup |  | u8 |  | code | 1..=2 | 1 = a quest of the account (IsAccountQuest), 2 = a quest of the character; not the registration type | content.quest.is\_account\_quest | verified | base |
 
 ## RuinSlotDetails
 
@@ -2150,6 +2150,19 @@
 | Rotation |  | quat |  | quaternion | unit quaternion (any finite f64 per component) | rotation as a quaternion |  | verified | base |
 | Translation |  | vector |  | uu | any finite f64 per component | location (translation) |  | verified | base |
 | Scale3D |  | vector |  | factor | any finite f64 per component | 3D scale factor per axis (1 = unscaled) |  | verified | base |
+
+## UpdateLevelStreamingLevelStatus
+
+- Source: dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/UpdateLevelStreamingLevelStatus (4 flags, a name and a number, 6 members in this order); Phase 5 Task 1. The struct has no net serializer (UE 5.8.2 PlayerController.h:150-178), so its members are the wire. (status `verified`)
+
+| Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PackageName |  | fname |  |  |  | the package of the sublevel | content: the streaming sublevels of the level (level export) | verified | base |
+| LODIndex |  | i32 |  | index | 0..=i32::MAX; 0 for a level without LOD levels | the LOD level of the sublevel | server: 0 | verified | base |
+| bNewShouldBeLoaded |  | bool |  |  |  | 1 = the client is to load the sublevel | server: the floor the player may see | verified | base |
+| bNewShouldBeVisible |  | bool |  |  |  | 1 = the client is to show the sublevel once it is loaded | server: the floor the player may see | verified | base |
+| bNewShouldBlockOnLoad |  | bool |  |  |  | 1 = the client waits for the load to finish | server: the floor the player may see | verified | base |
+| bNewShouldBlockOnUnload |  | bool |  |  |  | 1 = the client waits for the unload to finish | server: the floor the player may see | verified | base |
 
 ## UpgradeRequiredItemInfo
 

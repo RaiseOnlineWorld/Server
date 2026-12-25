@@ -47,7 +47,7 @@ const PICKET: bool = false;
 pub enum GoldChangeKind {
     /// Gold spent: a purchase or a gate cost (Type 1).
     Spent,
-    /// Gold paid for a sale (Type 2).
+    /// Gold paid for a sale, and the gold of a finished quest (Type 2; both observed).
     Sale,
     /// Gold picked up from a loot box (Type 3, Task 30).
     Loot,

@@ -21,8 +21,8 @@ pub enum NameCode {
     Failed = 6,
 }
 
-/// `Client_CharacterNationChangeResult.iResultCode`. 2 (a clan) and 4 (quests) have client texts and no
-/// system behind them yet.
+/// `Client_CharacterNationChangeResult.iResultCode`. 2 (a clan) has a client text and no system behind it
+/// yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
 pub enum NationCode {
@@ -32,6 +32,9 @@ pub enum NationCode {
     Same = 1,
     /// "You must need Faction change item to change your faction."
     NoScroll = 3,
+    /// "You must cancel quests to change your faction.": the character's own, or those of another character
+    /// of the account ([`super::records::ACCOUNT_QUESTS`]; Phase 5 Task 9b, G-P4-152, K252 (2)).
+    Quests = 4,
     /// "You need to remove your equipments for faction change."
     Worn = 5,
     /// The player is in no state for a service (`guessed`).
@@ -86,8 +89,30 @@ pub enum JobCode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
 pub enum SkillTransferCode {
-    /// The service is not served: any code but 0 shows "Skill Transfer error ({code})" (`guessed`).
-    NotServed = 1,
+    /// Done: the client replaces its unlocked skills with the list of the record (`0x1456C2F10`).
+    Done = 0,
+    /// No Skill Recovery Scroll. This and the codes below are ours (`guessed`): the client shows the bare
+    /// number, so a chat line says it in words.
+    NoScroll = 1,
+    /// No skill of the other nation that is not open here too: the scroll stays.
+    NothingToMove = 2,
+    /// The player is in no state for a service.
+    Busy = 3,
+    /// The change was not written.
+    Failed = 4,
+}
+
+impl SkillTransferCode {
+    /// The chat line beside the record (our own text, `guessed`).
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::Done => "Your skills of the other nation have been recovered.",
+            Self::NoScroll => "You need a Skill Recovery Scroll.",
+            Self::NothingToMove => "You have no skills of the other nation to recover.",
+            Self::Busy => "You are busy right now!",
+            Self::Failed => "The skills could not be recovered.",
+        }
+    }
 }
 
 /// `Client_BuyBattlePointsStatus.errCode`. 1, 2 and 4 show "You can't use it now!"; which of them says

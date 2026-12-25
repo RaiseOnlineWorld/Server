@@ -7,7 +7,7 @@
 | Table status | guessed (only the columns in 2a; all others verified) |
 | Approval | approved 2026-12-07 (K63; group decisions D1-D5 K62), recorded in `docs/data/tables/_approvals.md` |
 | Extractor | none (server_owned; seed in Step 4) |
-| Rows | seed: 34 rows (one per level with a ChatArea zone number); content migration 0016 (K122) sets the default level of 2000, 1000 and 6000 |
+| Rows | seed: 34 rows (one per level with a ChatArea zone number); content migration 0016 (K122) sets the default level of 2000, 1000 and 6000, 0110 (K219) of 3000 and 4000; 0300 adds `landing_level_number`, 0302 to 0304 set it for 3500, 5500 and 7500 (Phase 5 T5b) |
 
 ## 1. Sources
 
@@ -32,14 +32,16 @@ none.
 | `level_path` | — | text | level package the client loads (NMT_Welcome LevelName), e.g. /Game/Maps/Dorion/L_Dorion | — | — | no | verified |  |
 | `map_name` | — | text | world map of the level (content.map); NULL for levels without one (L_JailIsland, the REMAKE/New levels) | — | — | yes | verified |  |
 | `level_selection` | — | text | how the zone uses this level: only (the single level of the zone), event (the event run picks the level; 14h event definitions reference (zone_id, level_path), e.g. 18000 DeathMatch / SnowBall), rotation (the server alternates levels, e.g. war maps), candidate (which of several is live is unresolved) | — | — | no | guessed | only, for 7000 (L_Dorion), is observed; event and rotation follow from levels sharing one zone number; the rest is unresolved |
-| `is_default` | — | boolean | level used when nothing else selects one (one per zone) | — | — | no | guessed | observed for 7000, 2000 and 6000, verified for 1000 (decision 5); the other zones with several levels have none |
+| `is_default` | — | boolean | level used when nothing else selects one (one per zone) | — | — | no | guessed | observed for 7000, 2000, 3000 and 6000, verified for 1000 (decision 5) and 4000 (decision 7); 18000 has none |
 | `row_status` | — | text | observed / verified / guessed | — | — | no | verified |  |
 | `row_basis` | — | text | evidence | — | — | no | verified |  |
+| `landing_level_number` | — | integer | `PlayerTown_C.LevelNumber` of the town points the zone lands a player on in this level (gate arrival with the zone start, GM transfer without a position, town return, revive); NULL = the zone's own number. Added last (content 0300) | — | — | yes | guessed | decision 8 |
 
 ### 2a. Guessed columns
 
 - `level_selection`: only, for 7000 (L_Dorion), is observed; event and rotation follow from levels sharing one zone number; the rest is unresolved
-- `is_default`: observed for 7000, 2000 and 6000, verified for 1000 (decision 5); the other zones with several levels have none
+- `is_default`: observed for 7000, 2000, 3000 and 6000, verified for 1000 (decision 5) and 4000 (decision 7); 18000 has none
+- `landing_level_number`: decision 8; no landing in a level whose points carry another number was recorded
 
 ### 2b. Source columns not imported
 
@@ -62,15 +64,17 @@ none: every source column is mapped.
 | 1 | No NPC data per level (K62) | levels hold placement geometry only; NPCs are referenced by npc_id elsewhere | data / SDK |
 | 2 | Keyed by level_path, not map_name | content.map is keyed by world map; one level has up to 20 world maps (Narun Tower) and some levels have none, so map_name cannot be the zone-level key 14h asked for | data / SDK |
 | 4 | Seed map names | map_name is the single world map of the level; NULL for levels without one and for L_NarunTower, whose one level has 20 world maps (NarunTower_Kat1..20), so none of them is the level's map | data / SDK |
-| 5 | A default for a candidate zone only with proof (rewritten 2026-12-10, K122 G8) | is_default is true where the zone has one level (level_selection only), and on one candidate level where a capture or the client data proves the live level; the other candidates keep `candidate` without a default. Migration 0016: 2000 L_LunaskarKingdom and 6000 L_IsleOfConquest_Revize observed (the c2s 0x05/0x03 gate request of each capture carries the GateGUID of a gate only that level holds; the GUID is the one of the gate clicked in the current level, map_gate.md decision 3), 1000 L_ProteanKingdom verified (its world map DA_WorldMap_ProteanKingdomNew points to this level, WorldGlobalSettings lists only it, the gates of L_ProteanKingdomNew have no destination). Zones 3000, 4000 (candidates) and 18000 (event) still have no default level; the server cannot open such a zone without one. Whether 6000 rotates its levels is not known | capture; data / SDK |
-| 6 | L_HaddarLighlands belongs to zone 3000 (K190, 2026-12-20) | migration 0051 moves the row (and its `zone_spawn_group` row) from the guessed 4000 to 3000, `observed`: the official session of 2026-12-12 sent `ZoneNumber` 3000, "Haddar Lighlands 1", with the NPCs of this level. It stays `candidate` without a default, so zone 3000 does not open; zone 4000 has no known level | observation |
+| 5 | A default for a candidate zone only with proof (rewritten 2026-12-10, K122 G8) | is_default is true where the zone has one level (level_selection only), and on one candidate level where a capture or the client data proves the live level; the other candidates keep `candidate` without a default. Migration 0016: 2000 L_LunaskarKingdom and 6000 L_IsleOfConquest_Revize observed (the c2s 0x05/0x03 gate request of each capture carries the GateGUID of a gate only that level holds; the GUID is the one of the gate clicked in the current level, map_gate.md decision 3), 1000 L_ProteanKingdom verified (its world map DA_WorldMap_ProteanKingdomNew points to this level, WorldGlobalSettings lists only it, the gates of L_ProteanKingdomNew have no destination). Zone 18000 (event) still has no default level (3000 and 4000: decision 7); the server cannot open such a zone without one. Whether 6000 rotates its levels is not known | capture; data / SDK |
+| 6 | L_HaddarLighlands belongs to zone 3000 (K190, 2026-12-20) | migration 0051 moves the row (and its `zone_spawn_group` row) from the guessed 4000 to 3000, `observed`: the official session of 2026-12-12 sent `ZoneNumber` 3000, "Haddar Lighlands 1", with the NPCs of this level. It got its default with decision 7 | observation |
+| 7 | Haddar and Hagard open (K219, 2026-12-22) | migration 0110: L_HaddarLighlands is the only level and the default of 3000. L_HagardCastle and L_HagardCastleNew move from 3000 to **4000, verified**: the client's gate table (DT_TeleportGateInfoDB) names Hagard 4000 and the town points of both levels have LevelNumber 4000; the levels' own Zone Info says 3000, as Haddar's says 4000 where the server sent 3000. L_HagardCastle is the default, as the old levels of the kingdoms are; which one is live was not observed (the candidate row stays guessed) | data / observation |
+| 8 | The landing rule (Phase 5 T5b package 0, K219 (2), `docs/phase-5/maps.md`; the column awaits the user's approval) | `ZoneTable::town_points` takes the points whose `LevelNumber` is the zone's landing number and whose `TownNation` is the player's nation **or 0** (both nations). 21 of the 34 levels carry another zone's number (21, 5000, 6000, 8000, 9000, 22000) or 0 on their town points, so without the column those zones boot but land nobody. Set by the package of each zone: 3500, 5500 and 7500 take 21 (content 0302 to 0304); the dungeons and arenas are packages 3 and 4. A gate arrival by name (`gate_arrival_points`) keeps the exact nation | data |
 | 3 | level_selection instead of a live flag | a zone may load one level (only), let the event pick one (event: 18000 DeathMatch / SnowBall), alternate levels (rotation: war maps) or be unresolved (candidate: Protean/Lunaskar/Hagard old vs New, the three zone-6000 levels). A boolean cannot say this; 14h event definitions reference (zone_id, level_path) for event selection (approval D4) | data / SDK |
 
 ## 5. Open questions
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Live level of each zone: settled for 7000, 2000, 6000 (observed) and 1000 (verified, decision 5); open for 4000 (no known level since K190), for the role of the two Hagard levels that are still candidates of 3000, and whether 6000 rotates | spawns (14h), teleport | capture NMT_Welcome or a gate request per zone |
+| 1 | Live level of each zone: settled for 7000, 2000, 6000 (observed) and 1000 (verified, decision 5); settled for 3000 (observed); verified for 4000 (decision 7), open whether 6000 rotates | spawns (14h), teleport | capture NMT_Welcome or a gate request per zone |
 
 ## 6. Verification
 

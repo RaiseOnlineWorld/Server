@@ -9,7 +9,7 @@ Params: `(player, item, mode)` → out `*param_3` = count. `mode` (the second un
 - **mode 1** (temporary slot): **1 if allowed, else 0** (see gate below).
 
 **mode 1 temporary-slot gate — the 8/9 is a MINIMUM upgrade step ("at least"), not "below":**
-1. Early reject: if `(T + 0x2E)` ∈ {0,10,20,30} (i.e. T ∈ {0xD2,0xDC,0xE6,0xF6}) → **0** (these item types never get a temporary slot).
+1. Early reject: if `(T + 0x2E)` ∈ {0,10,20,30} (i.e. T ∈ {0xD2,0xDC,0xE6,0xF0}) → **0** (these item types never get a temporary slot).
 2. Else read the item's upgrade step and branch on category C:
    - **C == 3 or C == 5:** allowed (→ **1**) iff upgrade step **≥ 9**.
    - **C ∈ {0x21,0x23,0x24,0x26,0x27,0x29}:** allowed (→ **1**) iff upgrade step **≥ 8**.
@@ -61,6 +61,8 @@ The user's memory is correct: there is **no NPC**. A quest skill is opened by **
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 
 ## R15 (2026-12-22) — `EQuestTurnStatus` + what tells the client a turn-in failed
+**Completed later the same day:** the official caller tells it with `AddInfoLogWindow`, one text for each of the statuses 1 to 5 (`re-turn-in-refusal.md`). The system message advised below is used only where that line is empty.
+
 `EQuestTurnStatus` is the out-param `TurnStatus` of the native **`QuestGiveItemPlayer`** (exec-thunk `Quest.QuestGiveItemPlayer` 0x1455E6EF0 → core **`FUN_1455cda00`**). (This CORRECTS the Q2 note, which pointed at `PlayerCanTurnInQuest` — that's a separate turnable-list check. The real status source is `QuestGiveItemPlayer`.) Values (plan): **0 success, 1 inventory full, 2 weight, 3 unknown/default, 4 reward-selection/class, 5 disabled, 6 requirement failed.**
 
 **What the core does with each (client-side body = prediction; the server runs the same logic authoritatively):**
@@ -83,6 +85,8 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 ## R16 / R17 / R20 (2026-12-22)
 
 ### R16 — where `NewQuestDurum` comes from (corrects the Q3 trace)
+**Corrected by the capture of 2026-12-22:** `ClinetCoplateAcceptQuest(Index)` belongs to the turn-in: it says that the quest at that place is finished (`re-turn-in-answers.md`).
+
 There are **two separate accept RPCs** on `MMOPlayerCharacter`, and they **share the same accept-commit ubergraph region** — my Q3 trace mixed them:
 - **`ClinetNewAcceptQuest(NewQuestDurum)`** (E36, Client Reliable) — **this is the record that CARRIES the quest status**: its parameter `NewQuestDurum` is the full `QuestStatusCPP` (Quest + TaskProgress + dates…). Its body `Array_Add(self.AcceptedQuests, NewQuestDurum)` + `QuestSubsystem.NotifyQuestAccepted(NewQuestDurum.Quest, NewQuestDurum.TaskProgress)` — i.e. **"a new quest was accepted, here is its whole record."**
 - **`ClinetCoplateAcceptQuest(Index)`** (E33, Client Reliable) — carries **only `Index`**; it finalises/overwrites the slot: `Array_Set(self.AcceptedQuests, Index, NewQuestDurum)`. The `NewQuestDurum` it writes is the one already delivered by `ClinetNewAcceptQuest` (shared ubergraph var), not a field of its own record.

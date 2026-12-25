@@ -256,6 +256,7 @@ async fn final_save(f: &Fixture, character: CharacterId, experience: i64) {
             premiums: None,
             helper: None,
             auto_loot: None,
+            quests: ro_db::QuestSave::default(),
         })
         .await
         .unwrap();

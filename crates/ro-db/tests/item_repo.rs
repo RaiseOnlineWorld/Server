@@ -211,6 +211,8 @@ fn txn(row: &CharacterRow, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     }
 }
 
@@ -268,6 +270,8 @@ fn purchase(row: &CharacterRow, serial: i64, slot: i32, amount: i32, price: i64)
         }),
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     }
 }
 
@@ -807,6 +811,8 @@ async fn log_row_carries_counterpart_kind_and_id() {
         }),
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     })
     .await
     .unwrap();
@@ -826,6 +832,8 @@ async fn log_row_carries_counterpart_kind_and_id() {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     })
     .await
     .unwrap();
@@ -874,6 +882,8 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         }),
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     })
     .await
     .unwrap();
@@ -892,6 +902,8 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     })
     .await
     .unwrap();
@@ -1077,6 +1089,8 @@ async fn gold_update_refuses_beyond_the_cap() {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     // Exactly the cap is allowed.
     repo.apply_txn(&pay(50, 150)).await.unwrap();
@@ -1111,6 +1125,8 @@ async fn gold_update_refuses_below_zero() {
             counterpart: None,
             occurred_at: at_time(),
             shop_order: None,
+            skill_unlock: None,
+            quest: None,
         })
         .await,
     );
@@ -1179,6 +1195,7 @@ async fn snapshot_save_never_touches_item_rows() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     // Then an exchange commits: 5 potions for 60 gold.
     repo.apply_txn(&purchase(&row, 111, 0, 5, 60))
@@ -1270,6 +1287,7 @@ async fn a_save_writes_the_item_durations_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())
         .save_snapshot(&snapshot)
@@ -1418,6 +1436,7 @@ async fn a_save_writes_its_decrements_and_skips_one_that_does_not_fit() {
             take(141, 0, 99),
             take(999_999, 3, 1),
         ],
+        quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())
         .save_snapshot(&snapshot)
@@ -1558,6 +1577,8 @@ async fn a_balance_above_the_cap_can_still_pay_but_not_gain() {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     repo.apply_txn(&change(-100, 15)).await.unwrap();
     assert_eq!(stored_gold(pool, &rich).await, 2_900);
@@ -1600,6 +1621,8 @@ async fn gold_above_two_to_the_thirty_one_is_written_and_read_whole() {
         counterpart: None,
         occurred_at: at_time(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     repo.apply_txn(&change(NINE_BILLION, 6)).await.unwrap();
     assert_eq!(stored_gold(pool, &row).await, 100 + NINE_BILLION);
@@ -1718,6 +1741,7 @@ async fn a_save_built_before_an_awakening_leaves_its_level_and_experience() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     let characters = PgCharacterRepo::new(pool.clone());
     characters.save_snapshot(&save(0, 1_007)).await.unwrap();
@@ -1776,6 +1800,7 @@ async fn helper_time_is_bought_by_the_item_transaction_and_used_by_the_save() {
         auto_loot: None,
         professions: None,
         helper: None,
+        quests: ro_db::QuestSave::default(),
     };
     let empty = txn(&row, Vec::new());
     let refused = ItemTxnRecord {
@@ -1866,6 +1891,7 @@ async fn a_save_writes_the_rune_flags_of_its_own_items_only() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     PgCharacterRepo::new(pool.clone())
         .save_snapshot(&snapshot)
@@ -2003,4 +2029,47 @@ async fn an_ended_entry_is_deleted_at_the_next_entry() {
     let entry = characters.load_entry(row.id).await.unwrap().unwrap();
     assert!(entry.animals.is_empty());
     assert!(animals(pool, &row).await.is_empty(), "deleted");
+}
+
+/// Phase 4 closing audit A-14 (P9-326): an entry's end is judged by the repository's injected clock, not
+/// the database's own time (R-ARCH-8). With the clock past an end that the database's time has not
+/// reached, the entry is deleted at the entry; one whose end the clock has not reached stays.
+#[tokio::test]
+async fn an_entry_ends_by_the_injected_clock() {
+    use ro_util::ManualClock;
+    use std::sync::Arc;
+    // Ends after the database's time of today (2026), before the clock's.
+    const PASSED: i64 = 1_900_000_000;
+    const CLOCK: i64 = 2_000_000_000;
+    const LATER: i64 = 2_100_000_000;
+    let (db, repo, row) = setup().await;
+    let pool = db.pool();
+    for (serial, end) in [(93, PASSED), (94, LATER)] {
+        repo.apply_txn(&txn(
+            &row,
+            vec![ItemOpRecord::Create {
+                at: inventory(0),
+                item: item(serial, SWORD, 1),
+            }],
+        ))
+        .await
+        .unwrap();
+        let mut registered = registration(&row, serial);
+        if let Some(animal) = registered.animal.as_mut() {
+            animal.expires_at = Some(Timestamp::from_second(end).unwrap());
+        }
+        repo.apply_txn(&registered).await.unwrap();
+    }
+    assert_eq!(animals(pool, &row).await.len(), 2, "vacuum guard: stored");
+    let clock = Arc::new(ManualClock::new(CLOCK * 1000));
+    let characters = PgCharacterRepo::with_clock(pool.clone(), clock);
+    let entry = characters.load_entry(row.id).await.unwrap().unwrap();
+    let read: Vec<i64> = entry.animals.iter().map(|animal| animal.serial).collect();
+    assert_eq!(read, [94], "the clock passed the first end");
+    let stored: Vec<i64> = animals(pool, &row)
+        .await
+        .into_iter()
+        .map(|(serial, ..)| serial)
+        .collect();
+    assert_eq!(stored, [94], "deleted by the clock's time");
 }

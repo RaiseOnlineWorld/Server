@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, requirement_number, equipment_slot, item_id FROM content.quest_required_equipment ORDER BY quest_id, requirement_number, equipment_slot, item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_required_equipment",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "requirement_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_required_equipment",
+            "name": "requirement_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "equipment_slot",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_required_equipment",
+            "name": "equipment_slot"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_required_equipment",
+            "name": "item_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ca1c3274a2f748eaf7a9b680f0be9af9b0791bf0e1131da213454a67f7ffbece"
+}

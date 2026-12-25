@@ -92,3 +92,13 @@ original = "QuestExpirationDate"
 ty = "timestamptz"
 nullable = true
 note = "client code 0x145534110"
+
+[[column]]
+target = "owed_experience"
+ty = "bigint"
+note = "server: new; K230 (3), game 0220"
+
+[[column]]
+target = "owed_battle_points"
+ty = "bigint"
+note = "server: new; K230 (3), game 0220"

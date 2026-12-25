@@ -78,20 +78,68 @@ fn an_item_another_player_holds_is_not_received() {
     assert_eq!(w.holder(71), Some(w.hero));
 }
 
-/// The database committed an item for a player while another player's memory holds it by now: the
-/// player does not become the second holder, it is disconnected and loads what is stored.
+/// Phase 4 closing audit A-7 (P9-320): the database committed an item for a player while another player's
+/// memory holds it by now. The database is right, so the other holder's memory is wrong: that one is
+/// disconnected (its next entry loads what is stored) and the owner receives the item and stays. Both
+/// enter again afterwards: the other one without the item, the owner with it.
 #[test]
-fn a_committed_item_that_another_player_holds_disconnects_its_new_owner() {
+fn a_committed_item_that_another_player_holds_disconnects_the_stale_holder() {
     let (logs, _guard) = capture_logs();
     let mut w = world();
     w.start(take_over(sword(70)));
     let other = w.second(&[(0, sword(70))]).unwrap();
+    assert_eq!(
+        w.holder(70),
+        Some(other),
+        "vacuum guard: the other one holds it"
+    );
     w.next_job().done.send(Ok(())).unwrap();
     w.tick();
-    assert!(w.instance.player(w.hero).is_none());
-    assert_eq!(w.instance.serials().len(), 1);
-    assert_eq!(w.holder(70), Some(other));
+    assert!(
+        w.instance.player(other).is_none(),
+        "the stale holder is disconnected"
+    );
+    assert!(w.instance.player(w.hero).is_some(), "the owner stays");
+    assert!(
+        w.player()
+            .inventory
+            .all()
+            .any(|e| e.item.serial == ItemSerial(70)),
+        "the owner holds the item"
+    );
+    assert_eq!(w.holder(70), Some(w.hero));
     assert_eq!(logs.lines("ERROR", "dupe signal").len(), 1);
+    // The stale holder enters again with what is stored for it: not the item.
+    let other = w.second(&[(0, potions(80, 1))]).unwrap();
+    assert_eq!(w.holder(80), Some(other));
+    // The owner leaves and enters again with the item, as stored.
+    let held = w.player().inventory.clone();
+    w.tx.try_send(InstanceInput::PlayerLeave {
+        character: HERO,
+        admission: AdmissionId::new(10),
+        reason: LeaveReason::Logout,
+    })
+    .unwrap();
+    w.tick();
+    assert!(
+        w.instance.player(w.hero).is_none(),
+        "vacuum guard: the owner left"
+    );
+    let mut player = common::player(&common::warrior_row(), 1);
+    player.character = HERO;
+    player.gold = Gold(100);
+    player.weight.maximum = i32::try_from(MAX_WEIGHT).unwrap();
+    player.inventory = held;
+    let hero = w
+        .instance
+        .add_player(player, AdmissionId::new(12))
+        .expect("the owner enters again");
+    assert_eq!(w.holder(70), Some(hero), "with its item");
+    assert_eq!(
+        logs.lines("ERROR", "dupe signal").len(),
+        1,
+        "no second signal"
+    );
 }
 
 /// A new item whose drawn serial a player holds is drawn again before anything is queued.

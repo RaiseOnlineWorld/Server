@@ -19,8 +19,7 @@ use ro_bitstream::{BitReader, BitWriter};
 use ro_pcap::{assert_non_vacuous, load_fixture_from};
 use ro_protocol::bits::BitCodec;
 use ro_protocol::rep::{RepContext, Rpc};
-use ro_protocol::rpcs::{RPCS, modular_player_character_c as pawn};
-use ro_protocol::tables::RpcInfo;
+use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::ue::{ObjectRef, SoftObjectPath, SourceText};
 use ro_protocol::{DecodeError, EncodeError, FString};
 
@@ -57,12 +56,6 @@ fn bits_of(bytes: &[u8], n: usize) -> Vec<bool> {
     (0..n).map(|_| r.read_bit().unwrap()).collect()
 }
 
-fn pawn_row(name: &str) -> &'static RpcInfo {
-    let mut rows = RPCS.iter().filter(|r| r.name == name);
-    rows.find(|r| r.class == "ModularPlayerCharacter_C")
-        .unwrap()
-}
-
 fn roundtrip<T: Rpc>(bytes: &[u8], n: usize, source: &str) -> &'static str {
     let mut r = BitReader::new(bytes, n);
     let call = T::read_params(&mut r, &mut AnyRefs).unwrap_or_else(|e| panic!("{source}: {e}"));
@@ -96,12 +89,8 @@ fn the_recorded_calls_of_the_new_build_read_and_write_back() {
         let name = record["rpc"].as_str().unwrap();
         let read: fn(&[u8], usize, &str) -> &'static str = match name {
             "AcceptQuest" => roundtrip::<pawn::AcceptQuestParams>,
-            // Its text parameter has no codec yet. When it gets one, this fails: add the reader here.
-            "AddInfoLogWindow" => |_: &[u8], _: usize, source: &str| {
-                let row = pawn_row("AddInfoLogWindow");
-                assert!(!row.has_codec, "{source}: read it");
-                row.name
-            },
+            // The four refusal lines of the turn-in, with their FText (Phase 5, `ftext_source`).
+            "AddInfoLogWindow" => roundtrip::<pawn::AddInfoLogWindowParams>,
             "ChangePlayerLvlClinet" => roundtrip::<pawn::ChangePlayerLvlClinetParams>,
             "ClinetCoplateAcceptQuest" => roundtrip::<pawn::ClinetCoplateAcceptQuestParams>,
             "ClinetNewAcceptQuest" => roundtrip::<pawn::ClinetNewAcceptQuestParams>,

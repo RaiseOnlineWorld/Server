@@ -103,6 +103,9 @@ pub enum CastRefusal {
     OutOfRange,
     /// Gate 14: the ground point lies beyond the range and its slack.
     GroundTooFar,
+    /// Gate 14b (K306): the caster's destination (a forward or backward warp's, a dash's end, a
+    /// portal's exit) has no ground under it.
+    NoDestination,
 }
 
 impl CastRefusal {
@@ -183,6 +186,7 @@ impl CastRefusal {
             Self::NotEnoughHealth => "not_enough_health",
             Self::OutOfRange => "out_of_range",
             Self::GroundTooFar => "ground_too_far",
+            Self::NoDestination => "no_destination",
         }
     }
 }

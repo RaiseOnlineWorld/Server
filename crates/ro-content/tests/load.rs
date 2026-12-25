@@ -166,13 +166,14 @@ async fn every_loaded_table_holds_the_rows_of_the_snapshot() {
     assert_eq!(counts.class_coefficients, 30);
     assert_eq!(counts.levels, 100);
     assert_eq!(counts.zone_definitions, 30);
-    assert_eq!(counts.zone_levels, 34);
+    // the 34 seed rows and the renewed Lunaskar and Haddar levels of content 0171 (client build 2026-12-17)
+    assert_eq!(counts.zone_levels, 36);
     assert_eq!(counts.start_points, 188);
     assert_eq!(counts.npc_templates, 1098);
     // 14j: the 31 Dorion NPCs seeded by content migration 0014 and the 72 town NPCs of the other
-    // levels of 0039 (npc_init_seed.md), and the placed actors of every level
-    // (map_replicated_actor.md)
-    assert_eq!(counts.npc_init_seeds, 31 + 72);
+    // levels of 0039 (npc_init_seed.md), the two event NPCs of 0240, Ayaz Ata of 0330, and the placed actors of
+    // every level (map_replicated_actor.md)
+    assert_eq!(counts.npc_init_seeds, 31 + 72 + 2 + 1);
     assert_eq!(counts.level_actors, 492);
     assert_eq!(counts.items, 27682);
     assert_eq!(counts.appearance_options, 632);
@@ -371,7 +372,9 @@ async fn dorion_npc_init_seeds_hold_the_capture_values() {
         .into_iter()
         .filter_map(|id| c.npcs.init_seed(NpcId(id)))
         .collect();
-    assert_eq!(seeds.len(), 31 + 72);
+    // the 31 of Dorion (0014), the 72 of the other levels (0039) and the two event NPCs of Dorion (0240, guessed)
+    // ... and Ayaz Ata of 0330 (guessed)
+    assert_eq!(seeds.len(), 31 + 72 + 2 + 1);
     assert_eq!(
         seeds
             .iter()

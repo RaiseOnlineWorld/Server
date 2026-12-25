@@ -9,12 +9,13 @@
 //!
 //! Not loaded, because their meaning is unresolved (npc_stat.md 2a, R-PROTO-1): `picture_id`, `size`,
 //! `weapon_1`, `weapon_2`, `npc_group`, `act_type`, `bulk`, `direct_attack`, `magic_attack`,
-//! `group_special`, `summoned`, `quest_task_up_type`; `stand_time` (unit open, not needed). The AI
+//! `group_special`, `summoned`; `stand_time` (unit open, not needed). The AI
 //! never reads `search_range` or `tracing_range` (their values are absent and the AI triggers take
 //! their place, `npcst` §2 rows 1 and 11).
 
 use std::collections::BTreeMap;
 
+use ro_protocol::enums::EQuestTaskUpValueTypes;
 use ro_util::NpcId;
 
 use crate::ValueStatus;
@@ -173,6 +174,10 @@ pub struct NpcStat {
     pub action_point: Option<Stat<i32>>,
     /// `box_drop_type` (`m_BoxDropType`, plain u8; derived from `title` at spawn, `fpl` §5.2).
     pub box_drop_type: Option<Stat<u8>>,
+    /// `quest_task_up_type` (`m_sQuestTaskupType`): whom a kill counts for in a quest. NULL in every
+    /// row, and no source of the client has a value (`re-quests.md` R9): read it through
+    /// [`NpcStat::quest_task_up`].
+    pub quest_task_up_type: Option<Stat<EQuestTaskUpValueTypes>>,
 }
 
 impl NpcStat {
@@ -209,6 +214,7 @@ impl NpcStat {
             maximum_experience_drop_level: None,
             action_point: None,
             box_drop_type: None,
+            quest_task_up_type: None,
         }
     }
 
@@ -219,6 +225,13 @@ impl NpcStat {
             && self.maximum_health.is_some()
             && self.damage.is_some()
             && self.defense.is_some()
+    }
+
+    /// Whom a kill of this monster counts for in a quest. A NULL is 0, `DefaultTaskUp`: the top
+    /// damager and the party (`guessed`; the field's zero value).
+    pub fn quest_task_up(&self) -> EQuestTaskUpValueTypes {
+        self.quest_task_up_type
+            .map_or(EQuestTaskUpValueTypes::DefaultTaskUp, |stat| stat.value)
     }
 
     /// The attack term of the damage formulas: `damage` (`m_sDamage` → `m_sTotalHit`, `fpl` §9.2),
@@ -309,6 +322,17 @@ mod tests {
         row.attack = None;
         assert!(row.is_combat_ready(), "attack is no input");
         assert_eq!(row.attack_term().map(|s| s.value), Some(20));
+    }
+
+    #[test]
+    fn a_missing_task_up_type_is_the_default() {
+        let mut row = NpcStat::empty(NpcId(1));
+        assert_eq!(row.quest_task_up(), EQuestTaskUpValueTypes::DefaultTaskUp);
+        row.quest_task_up_type = stat(EQuestTaskUpValueTypes::EveryDamagedUser);
+        assert_eq!(
+            row.quest_task_up(),
+            EQuestTaskUpValueTypes::EveryDamagedUser
+        );
     }
 
     #[test]

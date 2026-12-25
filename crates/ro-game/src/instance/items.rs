@@ -71,6 +71,7 @@ use ro_util::Gold;
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
 
+mod rune;
 pub(super) mod settle;
 
 use settle::{durations_set_by, outcome_of};
@@ -167,6 +168,20 @@ fn gold_allows(gold: Gold, reserve: crate::item::Reserve, delta: i64, cap: Gold)
             .and_then(|held| held.checked_add(delta))
             .is_some_and(|after| after <= cap.0)
     }
+}
+
+/// The weight `inventory` carries once the Rearrange `txn` is carried out on a copy of it; `None` when an
+/// op does not fit or the weight cannot be computed (the transaction is refused then).
+fn rearranged_weight(
+    inventory: &crate::item::Inventory,
+    txn: &ItemTxn,
+    items: &ro_content::ItemTable,
+) -> Option<u32> {
+    let mut next = inventory.clone();
+    for op in txn.ops() {
+        next.step(op, items).ok()?;
+    }
+    next.total_weight(items).ok()
 }
 
 impl Instance {
@@ -320,12 +335,25 @@ impl Instance {
             let carried = inventory
                 .total_weight(items)
                 .map_err(|_| ItemTxnFailure::Stale)?;
-            let fits = carried
-                .checked_add(inventory.reserve().weight_in)
-                .and_then(|held| held.checked_add(weight_in))
-                .is_some_and(|after| after <= limit);
-            // A Rearrange only moves weight between the owner's slots (a split, a merge).
-            if !fits && txn.class() == TxnClass::Exchange {
+            let reserved = inventory.reserve().weight_in;
+            let fits = if txn.class() == TxnClass::Exchange {
+                carried
+                    .checked_add(reserved)
+                    .and_then(|held| held.checked_add(weight_in))
+                    .is_some_and(|after| after <= limit)
+            } else {
+                // A Rearrange moves weight between the owner's slots: a split or a merge keeps the
+                // carried weight, a move out of a bag adds the moved item's. Only what it adds is judged
+                // (Phase 4 closing audit A-6, P9-319): two moves out of bags in one tick pass compute
+                // against the same weight, so the second is judged again here beside the first.
+                rearranged_weight(inventory, &txn, items).is_some_and(|after| {
+                    after <= carried
+                        || after
+                            .checked_add(reserved)
+                            .is_some_and(|after| after <= limit)
+                })
+            };
+            if !fits {
                 return Err(ItemTxnFailure::Stale);
             }
         }
@@ -524,10 +552,14 @@ impl Instance {
     /// Changes the inventory and the balance by the committed exchange `txn` and names the change
     /// to announce.
     fn carry_out(&mut self, player: PlayerId, txn: &ItemTxn) -> Result<Effect, ItemTxnFailure> {
-        let items = &self.session.content.items;
+        let content = &self.session.content;
         let placed = self.players.get_mut(player).ok_or(ItemTxnFailure::Stale)?;
-        let outcome = outcome_of(&placed.player, txn, items)?;
+        let outcome = outcome_of(&placed.player, txn, &content.items)?;
         let effect = outcome.carry_out(&mut placed.player, player);
+        if txn.skill_unlock().is_some() {
+            // Phase 5 Task 16: before the notice, which tells the client the list.
+            placed.player.refresh_unlocked_skills(content);
+        }
         self.note_holders(player, txn);
         Ok(effect)
     }

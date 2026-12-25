@@ -154,7 +154,8 @@ impl Instance {
 
     /// The loot owner of the monster `key` dying now by `killer` (`fpl` §5.1, D-4): the port of the
     /// owner selection over its damage list ([`crate::loot::owner::select`]), drawing from the
-    /// monster's stream A in the modes that draw.
+    /// monster's stream A in the modes that draw. Players of one party count together, by the party of this
+    /// moment (Phase 5 Task 10); the owner also earns the kill for its quests.
     pub(super) fn loot_owner(&mut self, key: NpcKey, killer: Option<UnitRef>) -> Option<PlayerId> {
         let flag_on =
             LootSettings::from_mechanics(&self.session.content.mechanics).box_drop_type_on;
@@ -169,18 +170,17 @@ impl Instance {
                 let UnitRef::Player(player) = entry.by else {
                     return None;
                 };
-                let placed = self.players.get(player);
+                // A player that left can neither open the box nor finish a quest (`guessed`).
+                let p = &self.players.get(player)?.player;
                 Some(Damager {
                     player,
-                    id: placed.map_or(0, |p| p.player.character.0),
+                    id: p.character.0,
                     damage: entry.sum,
-                    party: None,
+                    party: self.party_of(p.character).map(|party| party.id.0),
                     clan: None,
-                    nation: placed.map_or(ro_content::Nation::None, |p| p.player.nation),
-                    distance_m: placed.map_or(f32::INFINITY, |p| {
-                        crate::combat::validate::distance_m(npc_pos, p.player.unit.position)
-                    }),
-                    valid: placed.is_some_and(|p| !p.player.is_dead()),
+                    nation: p.nation,
+                    distance_m: crate::combat::validate::distance_m(npc_pos, p.unit.position),
+                    valid: !p.is_dead(),
                 })
             })
             .collect();

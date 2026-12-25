@@ -179,6 +179,12 @@ pub trait TransferPort: Send + Sync + std::fmt::Debug {
     fn player_changed(&self, changed: super::PlayerChanged) {
         let _ = changed;
     }
+
+    /// Where the instance sends its party commands (Phase 5 Task 7): World, or `None` without it (the
+    /// players of the instance are in no party then).
+    fn parties(&self) -> Option<&dyn crate::party::PartyPort> {
+        None
+    }
 }
 
 /// The server's [`TransferPort`]: World, and the zones the server's configuration opens channels
@@ -204,7 +210,17 @@ impl WorldTransfers {
     }
 }
 
+impl crate::party::PartyPort for WorldTransfers {
+    fn send(&self, by: crate::party::PartyMember, command: crate::party::PartyCommand) -> bool {
+        self.world.send_party_command(by, command)
+    }
+}
+
 impl TransferPort for WorldTransfers {
+    fn parties(&self) -> Option<&dyn crate::party::PartyPort> {
+        Some(self)
+    }
+
     fn serves(&self, zone: ZoneId) -> bool {
         self.served.contains(&zone)
     }

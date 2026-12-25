@@ -74,8 +74,12 @@ fn generate_removes_stale_files_and_touches_nothing_else() {
         dir.path().join("crates/ro-protocol/src/lib.rs"),
         dir.path().join("docs/README.md"),
         dir.path().join("docs/protocol-notes.md"),
+        // The skill matrix has its own tool and check (K224).
+        dir.path().join("docs/protocol/skill-matrix.md"),
+        dir.path().join("docs/protocol/skills/warrior.md"),
     ];
     for path in &outside {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, "hand-written").unwrap();
     }
     let written = write_generated(dir.path(), &generate_to_string(&mini()).unwrap()).unwrap();

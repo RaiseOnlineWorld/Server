@@ -39,6 +39,12 @@ mod fishing_ends;
 mod fishing_stance;
 #[path = "item_services/fortune_teller.rs"]
 mod fortune_teller;
+#[path = "item_services/gathering.rs"]
+mod gathering;
+#[path = "item_services/gathering_ends.rs"]
+mod gathering_ends;
+#[path = "item_services/gathering_shown.rs"]
+mod gathering_shown;
 #[path = "item_services/helper.rs"]
 mod helper;
 #[path = "item_services/link.rs"]
@@ -55,6 +61,8 @@ mod recovery;
 mod refusals;
 #[path = "common/remote.rs"]
 mod remote;
+#[path = "item_services/rune.rs"]
+mod rune;
 #[path = "item_services/skill_quest.rs"]
 mod skill_quest;
 #[path = "common/ue_client.rs"]
@@ -217,6 +225,8 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
             slot: 17,
             ..item(awake::SKILL_BOOK, 97, 1, 1, 0)
         },
+        item(skill_quest::TOME, 97, 1, 1, 0),
+        item(skill_quest::RECOVERY_SCROLL, 97, 0, 1, 0),
         item(character::NAME_SCROLL, 255, 0, 0, 0),
         item(character::NATION_SCROLL, 255, 0, 0, 0),
         item(character::RACE_SCROLL, 255, 0, 0, 0),
@@ -241,7 +251,9 @@ fn content(rule: Option<ChannelRule>, free_minutes: u32) -> Content {
         builder = builder.item(row);
     }
     builder = fortune_teller::wheel_rows(character::content_rows(awake::awake_rows(builder)));
+    builder = skill_quest::skill_quests(builder);
     builder = profession_rows::profession_rows(builder);
+    builder = rune::rune_rows(builder);
     builder
         .cross_exchange(group(
             CLOAKS,

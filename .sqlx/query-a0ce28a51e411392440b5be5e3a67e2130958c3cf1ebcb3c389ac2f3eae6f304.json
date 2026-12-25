@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_animal WHERE character_id = $1\n             AND expires_at <= TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a0ce28a51e411392440b5be5e3a67e2130958c3cf1ebcb3c389ac2f3eae6f304"
+}

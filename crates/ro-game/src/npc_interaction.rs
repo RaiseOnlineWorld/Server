@@ -1,6 +1,7 @@
 //! The NPC interaction gate (plan Phase 3 Task 23, study S15; `docs/phase-3/hdko-npc-ai.md` §7.3):
 //! one gate for every request that names an NPC. Buy, sell and the repair of Task 22 pass it now; a
-//! chest request that names an NPC (Task 30) passes it too (study S16), and the bank (Phase 4 Task 8);
+//! chest request that names an NPC (Task 30) passes it too (study S16), the bank (Phase 4 Task 8) and
+//! the quest requests (Phase 5 Task 9a);
 //! the other NPC functions join it in their phases.
 //!
 //! Rise opens an NPC's window on the client alone, from `InitNpcClinet.NpcType`; the server only
@@ -63,6 +64,8 @@ pub enum NpcFunction {
     Chest,
     /// The bank of the account (`ServerBankaIslem`, `BankaGoldIslemServer`; Phase 4 Task 8).
     Bank,
+    /// Accepting or turning in a quest (`AcceptQuest`, `TurnInQuest`; Phase 5 Task 9a).
+    Quest,
 }
 
 impl NpcFunction {
@@ -75,6 +78,8 @@ impl NpcFunction {
         match self {
             // Which NPC opens a chest was not read: every NPC type serves it (guessed, Task 30).
             Self::Chest => true,
+            // Which NPC starts or ends which quest is in the registrations, not in its type.
+            Self::Quest => true,
             Self::Bank => i64::from(npc_type) == NPC_TYPE_BANKER,
             Self::Shop | Self::Repair => {
                 let npc_type = i64::from(npc_type);
@@ -90,7 +95,7 @@ impl NpcFunction {
         match self {
             Self::Chest => settings.cm(CmKey::LootRangeCm),
             Self::Bank => BANK_RANGE_CM,
-            Self::Shop | Self::Repair => settings.cm(CmKey::NpcInteractionRangeCm),
+            Self::Shop | Self::Repair | Self::Quest => settings.cm(CmKey::NpcInteractionRangeCm),
         }
     }
 }

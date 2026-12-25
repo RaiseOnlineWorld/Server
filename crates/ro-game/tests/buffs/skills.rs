@@ -26,7 +26,7 @@ pub const DEF_300: i32 = 30_028_186;
 pub const SLOW_40: i32 = 30_900_040;
 /// A stun of `BuffType` 47 (3 s) on an enemy (test row).
 pub const STUN_47: i32 = 30_900_047;
-/// A food of Rise's own `BuffType` 209 (`Stuffed Eggplant`, 600 s; test columns).
+/// A food of Rise's own `BuffType` 209 (`Stuffed Eggplant`: crafting experience, `ExpPct` 115, 600 s).
 pub const EGGPLANT: i32 = 30_029_200;
 /// A maximum-HP debuff of 80 % on an enemy (test row of `BuffType` 1).
 pub const WITHER: i32 = 30_900_001;
@@ -102,7 +102,10 @@ pub fn every_buff() -> Vec<(MagicBase, Vec<MagicEffect>)> {
             SkillMoral::MoralEnemy,
         ),
         skill(row(STUN_47, 47, 3, |_| {}), SkillMoral::MoralEnemy),
-        skill(row(EGGPLANT, 209, 600, |_| {}), SkillMoral::MoralSelf),
+        skill(
+            row(EGGPLANT, 209, 600, |r| r.experience_percent = 115),
+            SkillMoral::MoralSelf,
+        ),
         skill(
             row(WITHER, 1, 60, |r| r.maximum_health_percent = 80),
             SkillMoral::MoralEnemy,

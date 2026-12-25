@@ -86,6 +86,7 @@ impl Instance {
                 "the database may hold the item transaction or not, so memory can follow neither \
                  way; the player is disconnected and loads the stored state next"
             );
+            self.quest_txn_unknown(player, pending.as_ref().map(|pending| &pending.txn));
             // A repair or restore whose commit is unknown may not hold its gold: the final save
             // writes no duration of memory (final re-review N-2) but what a use repaired.
             if let Some(placed) = self.players.get_mut(player) {
@@ -115,14 +116,13 @@ impl Instance {
             .player
             .inventory
             .unlock(&pending.txn, pending.weight_in);
-        // The database holds it, so another player's memory is wrong: this one loads the stored state
-        // instead of becoming the second holder (Phase 4 Task 9).
-        let held = self.serials.taken_by_another(player, &pending.txn);
-        if let (Ok(()), Some(held)) = (result, held) {
+        // The database holds it, so another player's memory is wrong: that one is disconnected and loads
+        // the stored state, this one receives the item (Phase 4 Task 9; closing audit A-7, P9-320). Only
+        // a registry out of step leaves no other way than disconnecting this one.
+        if result.is_ok() && !self.send_stale_holders_away(player, character, &pending.txn) {
             if let TxnNotice::Looted { claim, .. } = &pending.notice {
                 self.loot_settled(*claim, true);
             }
-            self.report_second_holder(character, held);
             self.remove_player(player, LeaveReason::Kicked);
             return;
         }
@@ -138,6 +138,8 @@ impl Instance {
                     self.tell_applied(player, &pending.notice, &changes, &[]);
                     // Phase 4 Task 28: a web shop order delivered with it.
                     self.shop_txn_applied(player, &pending.txn);
+                    // Phase 5 Tasks 9b and 11: the quest it accepted or finished.
+                    self.quest_txn_applied(player, &pending.txn, &pending.notice);
                 }
                 Err(failure) => {
                     // Its slots and gold were locked, so this is a bug: the database holds the
@@ -190,6 +192,7 @@ impl Instance {
                 }
             }
             Err(failure) => {
+                self.note_refused_expiry(player, &pending.txn, &pending.notice, failure);
                 self.apply_effect(Effect::ItemTxnRefused {
                     player,
                     txn,
@@ -259,6 +262,8 @@ pub(in crate::instance) struct Outcome {
     pub(super) used: Vec<ro_util::ItemSerial>,
     /// The time it adds to the player helper (Phase 4 Task 33).
     pub(super) helper: Option<ro_db::HelperCharge>,
+    /// What it changes of the unlocked quest skills (Phase 5 Task 16).
+    pub(super) skill_unlock: Option<ro_db::SkillUnlockChange>,
 }
 
 impl Outcome {
@@ -288,6 +293,9 @@ impl Outcome {
         }
         if let Some(charge) = self.helper {
             player.helper.charge(charge);
+        }
+        if let Some(change) = &self.skill_unlock {
+            player.skill_unlocks.apply(change);
         }
         Effect::InventoryChanged {
             player: id,
@@ -354,5 +362,6 @@ pub(in crate::instance) fn outcome_of(
             })
             .collect(),
         helper: txn.helper(),
+        skill_unlock: txn.skill_unlock().cloned(),
     })
 }

@@ -4,7 +4,8 @@
 //!
 //! | Item | Use |
 //! |---|---|
-//! | a skill book ([`super::skill_quest::SKILL_BOOKS`]) | the skill quest's refusal line until Phase 5 Task 16 |
+//! | a skill book ([`SKILL_BOOKS`]) | nothing: a skill is opened from the skill window, whose request is `NativeServerPlayerSkillQuest` (Phase 5 Task 16, `skill_quest.rs`), as on the official server (K293 (2)) |
+//! | a Fortune Teller chest (in the client's wheel list, whatever its kind: K313 (2); [`ro_content::ChestTable::is_wheel`]) | nothing (K313): it opens only at the Fortune Teller's window (`Server_ExchangeItemRun`); the official server refuses the equip, commits nothing and sends nothing (RE 79d247862), so no answer is sent |
 //! | a chest (`content.chests` has its lots) | the opening of `Server_ExchangeItemRun` without an NPC ([`crate::loot::chest`]) |
 //! | an item whose own magic uses it up (a scroll, a potion: [`crate::buff::saved::item_buff`]) | the bag use, the cast of that magic naming the stack ([`crate::item::consume::use_item`]); the cast's gates (cooldown, a buff that runs) refuse a second one |
 //! | anything else (a material, a coupon) | nothing, logged at `info` |
@@ -18,10 +19,18 @@ use ro_protocol::ue::ObjectRef;
 use ro_util::ItemId;
 
 use super::Instance;
-use super::skill_quest::{NOT_OPEN_TEXT, SKILL_BOOKS};
 use crate::effect::Effect;
 use crate::item::SlotRef;
 use crate::unit::PlayerId;
+
+/// The skill books: the two items `content.skill_quest_cost_item` names (`Skill book` 389044000 and
+/// 389045000, `docs/data/tables/skill_quest_cost_item.md` §3) and their sibling 389046000 (`Skill book 2`,
+/// kind 97 as the two, `ITEMEXT_22` of build 2026-12-17).
+const SKILL_BOOKS: [ItemId; 3] = [
+    ItemId(389_044_000),
+    ItemId(389_045_000),
+    ItemId(389_046_000),
+];
 
 /// An NPC reference that names no NPC: the chest is opened from the bag (`Server_ExchangeItemRun`'s
 /// `pTargetNpc` 0).
@@ -44,7 +53,21 @@ impl Instance {
             return;
         }
         if SKILL_BOOKS.contains(&item) {
-            self.service_line(id, NOT_OPEN_TEXT, false);
+            tracing::debug!(
+                character_id = character.0,
+                item_id = item.0,
+                "right-click of a skill book: the skill window opens skills"
+            );
+            return;
+        }
+        // K313 (2): every chest with wheel rows (`RATE_INFO_EXCHANGE`), whatever its kind.
+        if content.chests.is_wheel(item) {
+            // K313: the official server refuses this equip and sends nothing; the chest stays closed.
+            tracing::info!(
+                character_id = character.0,
+                item_id = item.0,
+                "right-click of a Fortune Teller chest: it opens only at the Fortune Teller (K313)"
+            );
             return;
         }
         if content.chests.lots(item).is_some() {

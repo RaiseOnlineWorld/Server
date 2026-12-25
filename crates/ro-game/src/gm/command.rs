@@ -177,6 +177,14 @@ pub enum GmCommand {
         /// What to do.
         order: super::PremiumOrder,
     },
+    /// Phase 5 Task 17: an operation on the quests of `character` ([`super::QuestOrder`]); an offline
+    /// character is refused.
+    Quests {
+        /// The character.
+        character: CharacterId,
+        /// What to do.
+        order: super::QuestOrder,
+    },
     /// Phase 3: the values of `target` ([`super::UnitReport`]).
     InspectTarget {
         /// The unit.
@@ -213,6 +221,7 @@ impl GmCommand {
             Self::GiveGold { .. } => "gold",
             Self::ForceDamage { .. } => "force_damage",
             Self::Premium { order, .. } => order.name(),
+            Self::Quests { order, .. } => order.name(),
             Self::InspectTarget { .. } => "inspect",
             Self::UserInventory { .. } => "inventory",
         }
@@ -264,6 +273,7 @@ impl GmCommand {
             Self::Premium { character, order } => {
                 change(character, CharacterChange::Premium(order))
             }
+            Self::Quests { character, order } => change(character, CharacterChange::Quests(order)),
             Self::GiveItem {
                 character,
                 item,

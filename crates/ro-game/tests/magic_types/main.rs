@@ -47,4 +47,5 @@ mod skill_actors;
 mod stealth;
 mod stealth_wire;
 mod swallowed;
+mod teleports;
 mod warp;

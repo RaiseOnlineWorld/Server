@@ -43,6 +43,8 @@
 //!   admission's load comes after every write the lost instance queued (final review B I-1).
 //! - **Presence** (`presence.rs`, Phase 2 Task 30): every admission to a channel and every leave is
 //!   announced on a broadcast channel ([`WorldHandle::subscribe_presence`]) without waiting.
+//! - **Parties** (`party.rs`, Phase 5 Task 7): World owns every party of the server and tells each
+//!   change to the instances that hold a member ([`crate::party`]).
 
 mod admission;
 pub mod channel_change;
@@ -53,6 +55,7 @@ mod identity;
 mod join;
 mod lifecycle;
 mod overview;
+mod party;
 mod presence;
 mod requests;
 mod routing;
@@ -80,18 +83,20 @@ use self::credential::{CredentialStore, Ticket};
 use self::routing::Registry;
 use self::session::{InGame, Sessions};
 use crate::instance::{InstanceClosed, InstanceId};
+use crate::party::{PartyBook, PartyRules, PartyUpdate};
 use rand::CryptoRng;
 use ro_db::{CharacterEntry, CharacterRepo, CharacterRow, DbError};
 use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
 use ro_util::{AccountId, CharacterId, Clock, ZoneId};
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::net::IpAddr;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{broadcast, mpsc, oneshot};
 use tokio::task::JoinHandle;
+use tokio::time::MissedTickBehavior;
 
 use admission::LeaveGuard;
 pub(super) use admission::LeaveReport;
@@ -224,8 +229,20 @@ pub struct SpawnedWorld {
 /// Metric of the leaves whose final save failed (R-RUST-8: `ro_` prefix).
 const FAILED_FINAL_SAVES: &str = "ro_world_failed_final_saves_total";
 
-/// Starts the World task.
+/// Starts the World task with the default party rules.
 pub fn spawn_world<C>(config: WorldConfig, deps: WorldDeps<C>) -> SpawnedWorld
+where
+    C: CharacterRepo + 'static,
+{
+    spawn_world_with(config, deps, PartyRules::default())
+}
+
+/// Starts the World task.
+pub fn spawn_world_with<C>(
+    config: WorldConfig,
+    deps: WorldDeps<C>,
+    party_rules: PartyRules,
+) -> SpawnedWorld
 where
     C: CharacterRepo + 'static,
 {
@@ -235,6 +252,7 @@ where
     let (loads_tx, loads) = mpsc::channel(capacity);
     let (leaves_tx, leaves) = mpsc::unbounded_channel();
     let (presence, _) = broadcast::channel(capacity);
+    let (party_updates, _) = broadcast::channel(capacity);
     let credential_ttl = Duration::from_millis(config.credential_ttl_ms);
     let world = World {
         capacity: config.instance_capacity,
@@ -258,10 +276,13 @@ where
         leaves_tx: leaves_tx.clone(),
         failed_final_saves: ::metrics::counter!(FAILED_FINAL_SAVES),
         presence: presence.clone(),
+        parties: PartyBook::new(party_rules),
+        party_behind: BTreeMap::new(),
+        party_updates: party_updates.clone(),
     };
     let task = tokio::spawn(world.run(requests, closed, loads, leaves));
     SpawnedWorld {
-        handle: WorldHandle::new(tx, leaves_tx, presence),
+        handle: WorldHandle::new(tx, leaves_tx, presence, party_updates),
         instance_closed,
         task,
     }
@@ -377,6 +398,12 @@ struct World<C> {
     failed_final_saves: ::metrics::Counter,
     /// Where admissions and leaves are announced (Task 30); sending never waits.
     presence: broadcast::Sender<PresenceUpdate>,
+    /// Every party of the server (Phase 5 Task 7).
+    parties: PartyBook,
+    /// The instances whose full queue lost a party change, with the characters it was about.
+    party_behind: BTreeMap<InstanceId, BTreeSet<CharacterId>>,
+    /// Where party changes are announced to the services; sending never waits.
+    party_updates: broadcast::Sender<PartyUpdate>,
 }
 
 impl<C: CharacterRepo + 'static> World<C> {
@@ -388,6 +415,8 @@ impl<C: CharacterRepo + 'static> World<C> {
         mut leaves: mpsc::UnboundedReceiver<LeaveReport>,
     ) {
         tracing::info!("world started");
+        let mut party_clock = tokio::time::interval(party::PARTY_CLOCK);
+        party_clock.set_missed_tick_behavior(MissedTickBehavior::Delay);
         loop {
             // Leave reports before requests: a report sent before a request is applied first.
             tokio::select! {
@@ -395,6 +424,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 Some(loaded) = loads.recv() => self.on_loaded(loaded),
                 Some(closed) = closed.recv() => self.on_instance_closed(closed),
                 Some(leave) = leaves.recv() => self.on_leave(leave),
+                _ = party_clock.tick(), if self.party_clock_runs() => self.on_party_clock(),
                 request = requests.recv() => match request {
                     Some(WorldRequest(request)) => self.on_request(request),
                     None => break,

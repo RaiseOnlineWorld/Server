@@ -18,6 +18,7 @@ use ro_import::drops::{CopyOptions, DropError, run_drop_copy, run_drop_coverage}
 use ro_import::extract::ExtractorRegistry;
 use ro_import::game_server_rows::{parse_rows, write_rows};
 use ro_import::level_spawner::{SpawnerOptions, run_level_spawner};
+use ro_import::quest_decisions::seed_quest_decisions;
 use ro_import::registry::RegistrySteps;
 use ro_import::seed::{DEVELOPMENT_SERVER_ID, seed_game_server};
 use ro_import::snapshot::{
@@ -352,6 +353,14 @@ async fn import(args: DataArgs, skip_game_server_seed: bool) -> anyhow::Result<E
         );
     }
     println!("{} tables imported", report.tables.len());
+    let decisions = seed_quest_decisions(&pool).await?;
+    println!(
+        "decided quest rows: {} switches and {} overrides added (existing rows are never changed)",
+        decisions.switches, decisions.overrides
+    );
+    for key in &decisions.unknown {
+        println!("decided quest rows: the build has no quest {key}; its decision has no effect");
+    }
     if report.build_info_updated {
         println!("build of the whole content: {}", options.build);
     } else {

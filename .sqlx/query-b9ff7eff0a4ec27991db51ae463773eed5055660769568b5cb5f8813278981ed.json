@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT (extract(epoch FROM reset_at) * 1000000)::bigint\n                   FROM game.character_quest_reset WHERE character_id = $1) AS \"character_us?\",\n                  (SELECT (extract(epoch FROM reset_at) * 1000000)::bigint\n                   FROM game.account_quest_reset WHERE account_id = $2) AS \"account_us?\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "account_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "b9ff7eff0a4ec27991db51ae463773eed5055660769568b5cb5f8813278981ed"
+}

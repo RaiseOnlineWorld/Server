@@ -174,6 +174,8 @@ For build 2026-12-04 the numbers change only `AnimType` of the gathering nodes a
 
 **Export v7 (2026-12-24, K297).** Every export of a level line carries `package` (section 4d): the level's own package or the World Partition cell it is stored in. Before v7 nothing in the output named a cell: `ObjectPath`s into a cell are rewritten into the level, `ObjectName` starts at the cell's world (`L_Dorion:PersistentLevel...`), and the report counts the cells without their names, so the cell of an actor could not be derived from an export of v6. Only `data/levels/level-actors.jsonl` changes, by that one field; every other file is byte-identical to v6. The import reads it for `content.map_anvil.cell` (client 17.0.0 puts `DorionAnvil_2` into a cell of L_Dorion). The snapshot of build 2026-12-17 takes it from the export root `2026-12-17-v7`; build 2026-12-04 stays on v6 (no level of that build has cells, so its anvil has no cell).
 
+**Selection change (2026-12-25, Z1, RE 4290f1cee; not exported yet).** The levels export also selects `Bdv_MapV001.umap` wherever the pak stores it (`PackageExport.Levels`): the level of zone 15000 "Land of Despair" (`DT_DungeonInfoDB`), which no package under `Maps/` holds, so no export up to v7 has it. The next export of build 2026-12-17 brings its actors; until then zone 15000 keeps its definition row with no spawns or ground (open list, Phase 9). The ground grids (`heightmap`, section 10) still take the levels under `Maps/` only: once the package's path is known from that export, extend `HeightmapExporter.LevelRoot` handling to it, or the zone stays without ground.
+
 ## 10. Ground heights (`heightmap`, Phase 4 Task 4a, K178, K182)
 
 ```

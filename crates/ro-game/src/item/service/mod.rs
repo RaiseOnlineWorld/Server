@@ -83,8 +83,8 @@ pub enum ServiceRpc {
     AwakeWindow,
     /// `Server_UpgradeAwakeLevel()` (Phase 4 Task 27, [`crate::awake`]).
     AwakeUpgrade,
-    /// `NativeServerPlayerSkillQuest(OpenGuest, ItemGroup)`: a skill quest is to be opened with the
-    /// skill book (refused until Phase 5 Task 16).
+    /// `NativeServerPlayerSkillQuest(OpenGuest, ItemGroup)`: the skill book is used (Phase 5 Task 16,
+    /// [`crate::quest::skill`]).
     OpenSkill(pc::NativeServerPlayerSkillQuestParams),
     /// A character service (Phase 4 Task 34, [`crate::character_service`]).
     Character(crate::character_service::CharacterRequest),
@@ -101,7 +101,7 @@ pub enum ServiceRpc {
     /// `Server_PossesFishSlot(PossesObject)`.
     FishSlot(social::ServerPossesFishSlotParams),
     /// `Server_PossesObject(PossesObject)`: a gathering node.
-    GatherObject,
+    GatherObject(social::ServerPossesObjectParams),
 }
 
 /// Why no service is given now, whatever was asked.

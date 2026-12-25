@@ -4,17 +4,19 @@
 use std::time::{Duration, Instant};
 
 use ro_content::{
-    ClassStart, Content, CountKey, GoldKey, MsKey, Nation, PlayerClass, PremiumKind, Race,
+    ClassStart, Content, CountKey, GoldKey, MagicId, MsKey, Nation, PlayerClass, PremiumKind, Race,
 };
 use ro_db::{
-    IdentityChange, ResetPoints, ServiceChange, SkillTreeMapping, StoredIdentity,
-    valid_character_name,
+    IdentityChange, ResetPoints, ServiceChange, SkillMove, SkillTreeMapping, SkillUnlockChange,
+    StoredIdentity, valid_character_name,
 };
 use ro_protocol::enums::{EPremiumType, ServerEconomyReason};
 use ro_util::{Gold, ItemId};
 
-use super::codes::{BattlePointCode, JobCode, NameCode, NationCode, RaceCode};
-use super::{CharacterService, NAME_SCROLL, NATION_SCROLL, RACE_SCROLL, job as buttons};
+use super::codes::{BattlePointCode, JobCode, NameCode, NationCode, RaceCode, SkillTransferCode};
+use super::{
+    CharacterService, NAME_SCROLL, NATION_SCROLL, RACE_SCROLL, SKILL_SCROLL, job as buttons,
+};
 use crate::gm::character::{self, Identity, is_playable};
 use crate::item::protection::is_protected;
 use crate::item::request::{Exchange, Give, TxnAction, TxnLimits, TxnRequest};
@@ -90,6 +92,11 @@ fn scroll(player: &Player, item: ItemId) -> Option<SlotRef> {
 /// The Exchange that takes one piece of the slot `at` and carries `change`; `None` when the planner
 /// refuses it (logged).
 fn pay(player: &Player, content: &Content, at: SlotRef, change: ServiceChange) -> Option<ItemTxn> {
+    take_one(player, content, at).map(|txn| txn.with_service(change))
+}
+
+/// The Exchange that takes one piece of the slot `at`; `None` when the planner refuses it (logged).
+fn take_one(player: &Player, content: &Content, at: SlotRef) -> Option<ItemTxn> {
     let action = TxnAction::Exchange(Exchange {
         receive: Vec::new(),
         give: vec![Give { at, count: 1 }],
@@ -110,7 +117,7 @@ fn pay(player: &Player, content: &Content, at: SlotRef, change: ServiceChange) -
         &limits,
         request,
     ) {
-        Ok(txn) => Some(txn.with_service(change)),
+        Ok(txn) => Some(txn),
         Err(error) => {
             tracing::debug!(character_id = player.character.0, %error, "service item refused");
             None
@@ -171,6 +178,10 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
     if wears_anything(player) {
         return Err(NationCode::Worn);
     }
+    // Every accepted quest belongs to the old nation, one whose accept or spin still waits too.
+    if !player.quests.accepted().is_empty() || !player.quests.pending_accepts().is_empty() {
+        return Err(NationCode::Quests);
+    }
     let change = nation_change(player, content, to);
     let IdentityChange::Nation { races, .. } = &change else {
         return Err(NationCode::Failed);
@@ -197,6 +208,7 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
         service: CharacterService::Nation {
             to: identity,
             used: i32::from(at.index()),
+            account_quests: false,
         },
     })
 }
@@ -405,9 +417,37 @@ pub fn job(
         .filter(|to| character::recalc_allows(player, content, to.class, to.race))
         .ok_or(JobCode::Failed)?;
     let change = one_character(player, identity).ok_or(JobCode::Failed)?;
+    let txn = ItemTxn::of_service(player.character, change);
+    // K232 (2): the new class has as many quest skills open as the old one had.
+    let txn = match player.skills_for_class(to, content) {
+        Some(skills) => txn.with_skill_unlock(skills),
+        None => txn,
+    };
     Ok(Planned {
-        txn: ItemTxn::of_service(player.character, change),
+        txn,
         service: CharacterService::Job { to: identity },
+    })
+}
+
+/// The Skill Recovery Scroll (K232 (1)): every quest skill unlocked in the other nation, of whatever class,
+/// becomes its counterpart of the present one, and the scroll is used up.
+///
+/// # Errors
+/// [`SkillTransferCode`]. A scroll that would open nothing is kept.
+pub fn skill_transfer(player: &Player, content: &Content) -> Result<Planned, SkillTransferCode> {
+    let at = scroll(player, SKILL_SCROLL).ok_or(SkillTransferCode::NoScroll)?;
+    let moves = player
+        .skills_from_other_nation(content)
+        .ok_or(SkillTransferCode::Failed)?;
+    let opens = |step: &SkillMove| player.skill_unlocks.source(MagicId(step.to)).is_none();
+    if !moves.iter().any(opens) {
+        return Err(SkillTransferCode::NothingToMove);
+    }
+    let moved = moves.len();
+    let txn = take_one(player, content, at).ok_or(SkillTransferCode::Failed)?;
+    Ok(Planned {
+        txn: txn.with_skill_unlock(SkillUnlockChange::Move(moves)),
+        service: CharacterService::SkillTransfer { moved },
     })
 }
 
@@ -454,7 +494,7 @@ pub fn battle_points(
 }
 
 /// The premium of the coupon `item`.
-fn coupon_kind(item: ItemId) -> Option<PremiumKind> {
+pub(crate) fn coupon_kind(item: ItemId) -> Option<PremiumKind> {
     COUPONS
         .iter()
         .find(|(coupon, _)| *coupon == item)

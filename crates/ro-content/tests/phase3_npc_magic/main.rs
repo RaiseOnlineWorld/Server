@@ -29,14 +29,18 @@ const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
 const LEVEL_GROUP: &str = "L_Dorion/level";
 const EVENT_GROUP: &str = "L_Dorion/time_boss_09";
 
-/// A database with the build row and the migrations' seeds, without the Phase 3 monster rows and the
-/// disabled Death Valley group of content 0035 … 0037 (K161, K162; [`phase3_rows`]): these tests
+/// A database with the build row and the migrations' seeds, without the monster rows of content
+/// 0035 … 0037, 0111, 0175 and 0177, the Death Valley group (K161, K162, K219; [`phase3_rows`]) and the points of the
+/// event NPCs (0240): these tests
 /// write their own `npc_stat` rows, some with the same monster numbers, and their own spawn groups.
 async fn empty() -> TestDb {
     let db = TestDb::pooled().await;
     let ids = phase3_rows::PHASE3_MONSTERS
         .iter()
         .chain(phase3_rows::DEATH_VALLEY_MONSTERS.iter())
+        .chain(phase3_rows::PHASE5_MONSTERS.iter())
+        .chain(phase3_rows::BUILD_17_MONSTERS.iter())
+        .chain(phase3_rows::CHRISTMAS_MONSTERS.iter())
         .map(i32::to_string)
         .collect::<Vec<_>>()
         .join(", ");
@@ -46,10 +50,12 @@ async fn empty() -> TestDb {
             "INSERT INTO content.build_info VALUES (1, '{BUILD}'); \
              DELETE FROM content.npc_stat_value_status WHERE npc_id IN ({ids}); \
              DELETE FROM content.npc_stat WHERE npc_id IN ({ids}); \
+             DELETE FROM content.spawn_point_entry; \
+             DELETE FROM content.spawn_point; \
              DELETE FROM content.zone_spawn_group \
-             WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'; \
+             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_Dorion/event_npc'); \
              DELETE FROM content.spawn_group \
-             WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'; {}",
+             WHERE spawn_group_code IN ('L_IsleOfConquest_Revize/level', 'L_Dorion/event_npc'); {}",
             ro_content::test_support::NO_PREMIUM_OVERRIDES
         ),
     )

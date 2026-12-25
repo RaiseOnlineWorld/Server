@@ -134,6 +134,7 @@ fn snapshot(row: &CharacterRow, premiums: Option<AccountPremiumSave>) -> Charact
         premiums,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     }
 }
 

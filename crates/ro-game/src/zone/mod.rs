@@ -55,6 +55,7 @@ pub mod level_actors;
 mod metrics;
 mod options;
 pub mod remote_actors;
+mod streaming;
 pub(crate) mod tcp_session;
 mod udp_conn;
 pub mod udp_join;

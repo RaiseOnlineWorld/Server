@@ -181,6 +181,9 @@ pub(crate) fn level_report(points: &[SpawnPointDef], stats: &NpcStatTable) -> Le
         if verdict == ClassVerdict::ListedNotSpawned {
             detail.push(SpawnReportLine::DungeonPoint(point.id.clone()));
         }
+        if verdict == ClassVerdict::Stands && !point.untimed_entries.is_empty() {
+            counts.1 += 1;
+        }
         if verdict != ClassVerdict::Spawned {
             continue;
         }

@@ -267,13 +267,14 @@ JOIN content.npc_stat AS s USING (npc_id);
 
     def test_the_rule_fills_what_nobody_measured_and_nothing_else(self):
         self.put(generate.MIGRATIONS + "/0036_more.sql", """INSERT INTO content.npc_stat (npc_id, level, damage, defense) VALUES
-    (1, 20, 24, 105), (2, 20, 24, 105), (3, 20, 24, 105);
+    (1, 20, 24, 105), (2, 20, 24, 105), (3, 20, 24, 105), (4, 20, 24, 105);
 INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis, recorded_at)
 SELECT r.npc_id, c.column_name, b.value_status, b.value_basis, TIMESTAMPTZ '2026-12-15 00:00:00+00'
-FROM (VALUES (1, ARRAY['a', 'b', 'c']), (2, ARRAY['a', 'b', 'c']), (3, ARRAY['a', 'd', 'd'])) AS r (npc_id, codes)
+FROM (VALUES (1, ARRAY['a', 'b', 'c']), (2, ARRAY['a', 'b', 'c']), (3, ARRAY['a', 'd', 'd']), (4, ARRAY['a', 'e', 'f'])) AS r (npc_id, codes)
 CROSS JOIN LATERAL unnest(ARRAY['level', 'damage', 'defense'], r.codes) AS c (column_name, code)
 JOIN (VALUES ('a', 'guessed', 'level'), ('b', 'guessed', 'K161 guessed, rule r4 (x)'), ('c', 'guessed', 'K161 guessed, rule r5 (x)'),
-      ('d', 'guessed', 'K161 guessed (fit)')) AS b (code, value_status, value_basis) ON b.code = c.code;
+      ('d', 'guessed', 'K161 guessed (fit)'), ('e', 'guessed', 'K161 guessed, rule r4 (x): own fit: the middle of 1 .. 2'),
+      ('f', 'guessed', 'K161 guessed, rule r5 (x): own fit of 2 recorded hits dealt')) AS b (code, value_status, value_basis) ON b.code = c.code;
 """)
         self.run_it(monsters=[stat(npc=1, column="level", value="16"), stat(npc=1, column="defense", value="174"),
                               stat(npc=2, column="damage", value="9", confidence="only seen")])
@@ -282,6 +283,9 @@ JOIN (VALUES ('a', 'guessed', 'level'), ('b', 'guessed', 'K161 guessed, rule r4 
         self.assertEqual(rows["1", "defense"], ("174", "observed", "good"))
         self.assertEqual(rows["2", "damage"], (str(rules.value("damage", 20)), "guessed", "rule"))
         self.assertNotIn(("3", "damage"), rows)  # fitted to recorded hits
+        # content 0111 names a fit to recorded hits under rule r4 or r5 ("own fit"): it is no rule value either
+        self.assertNotIn(("4", "damage"), rows)
+        self.assertNotIn(("4", "defense"), rows)
         self.assertIn("(2, 'defense', 105, 150, 'guessed', 'K244 (3), rule: 7.99 x level^0.98 at level 20')", self.migration())
         self.assertEqual(self.run_it(), [])
         self.run_it(monsters=[stat(npc=2, column="damage", value="150")])

@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, reward_number, item_id, amount, duration, player_class_type, give_flag, expiration_time FROM content.quest_reward_item ORDER BY quest_id, reward_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reward_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "reward_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "duration",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "duration"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "player_class_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "player_class_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "give_flag",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "give_flag"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "expiration_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reward_item",
+            "name": "expiration_time"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9f35d48c2a3fcc8c4559096847f4e78e7c465d17baf93d6025f12f7c06faeffb"
+}

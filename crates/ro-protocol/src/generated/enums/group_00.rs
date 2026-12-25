@@ -6824,6 +6824,89 @@ impl From<MmoBagInvOpr> for u64 {
         }
     }
 }
+/// `RuneErrorCode`. Source: RuneUpgradeSystem.OnRecivePacket (cooked UserInterface/RuneUpgrade, refusal branch 0x3E1D): 0 and 2 'You used the wrong stone!', 1 'You have the wrong item.', 3 'This item is not suitable.', 4 'You don't have enough gold.', 5 'You can't upgrade this slot.', 6 'You can only use this slot to clear runes.', 7 'Please try again.', 8 'Invalid rune slot.', 9 'It is not suitable for this operation.', 10 'invalid rune stone.', 11 'Generic Error. (11)', 12 'Missing or incorrect rune stone.', 13 to 15 'Generic Error (13)' to '(15)' (verified).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum RuneErrorCode {
+    /// `RuneErrorCode::WrongStone`
+    WrongStone = 0,
+    /// `RuneErrorCode::WrongItem`
+    WrongItem = 1,
+    /// `RuneErrorCode::WrongStoneAgain`
+    WrongStoneAgain = 2,
+    /// `RuneErrorCode::ItemNotSuitable`
+    ItemNotSuitable = 3,
+    /// `RuneErrorCode::NotEnoughGold`
+    NotEnoughGold = 4,
+    /// `RuneErrorCode::SocketNotUpgradeable`
+    SocketNotUpgradeable = 5,
+    /// `RuneErrorCode::SocketOnlyCleared`
+    SocketOnlyCleared = 6,
+    /// `RuneErrorCode::TryAgain`
+    TryAgain = 7,
+    /// `RuneErrorCode::InvalidSocket`
+    InvalidSocket = 8,
+    /// `RuneErrorCode::NotSuitableForOperation`
+    NotSuitableForOperation = 9,
+    /// `RuneErrorCode::InvalidStone`
+    InvalidStone = 10,
+    /// `RuneErrorCode::Generic11`
+    Generic11 = 11,
+    /// `RuneErrorCode::MissingStone`
+    MissingStone = 12,
+    /// `RuneErrorCode::Generic13`
+    Generic13 = 13,
+    /// `RuneErrorCode::Generic14`
+    Generic14 = 14,
+    /// `RuneErrorCode::Generic15`
+    Generic15 = 15,
+}
+impl TryFrom<u8> for RuneErrorCode {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            0 => Ok(Self::WrongStone),
+            1 => Ok(Self::WrongItem),
+            2 => Ok(Self::WrongStoneAgain),
+            3 => Ok(Self::ItemNotSuitable),
+            4 => Ok(Self::NotEnoughGold),
+            5 => Ok(Self::SocketNotUpgradeable),
+            6 => Ok(Self::SocketOnlyCleared),
+            7 => Ok(Self::TryAgain),
+            8 => Ok(Self::InvalidSocket),
+            9 => Ok(Self::NotSuitableForOperation),
+            10 => Ok(Self::InvalidStone),
+            11 => Ok(Self::Generic11),
+            12 => Ok(Self::MissingStone),
+            13 => Ok(Self::Generic13),
+            14 => Ok(Self::Generic14),
+            15 => Ok(Self::Generic15),
+            other => Err(other),
+        }
+    }
+}
+impl From<RuneErrorCode> for u8 {
+    fn from(value: RuneErrorCode) -> Self {
+        match value {
+            RuneErrorCode::WrongStone => 0,
+            RuneErrorCode::WrongItem => 1,
+            RuneErrorCode::WrongStoneAgain => 2,
+            RuneErrorCode::ItemNotSuitable => 3,
+            RuneErrorCode::NotEnoughGold => 4,
+            RuneErrorCode::SocketNotUpgradeable => 5,
+            RuneErrorCode::SocketOnlyCleared => 6,
+            RuneErrorCode::TryAgain => 7,
+            RuneErrorCode::InvalidSocket => 8,
+            RuneErrorCode::NotSuitableForOperation => 9,
+            RuneErrorCode::InvalidStone => 10,
+            RuneErrorCode::Generic11 => 11,
+            RuneErrorCode::MissingStone => 12,
+            RuneErrorCode::Generic13 => 13,
+            RuneErrorCode::Generic14 => 14,
+            RuneErrorCode::Generic15 => 15,
+        }
+    }
+}
 /// `SequentialFlag`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

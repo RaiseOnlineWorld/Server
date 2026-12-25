@@ -15,6 +15,10 @@ const NO_SLOT: i32 = -1;
 /// The text of a refused coupon: our own English line, `guessed` (the client has no result record).
 pub const COUPON_REFUSED: &str = "You cannot use this premium coupon now.";
 
+/// The chat line beside [`NationCode::Quests`] when the quest is another character's: the client's text does
+/// not say whose it is. Our own English line, `guessed`.
+pub const ACCOUNT_QUESTS: &str = "Another character of your account has an unfinished quest.";
+
 /// `NeedGold` of an amount that is no package.
 const NO_PRICE: &str = "";
 
@@ -89,12 +93,13 @@ impl Player {
         })
     }
 
-    /// The refused skill transfer (built in Phase 5, K209). Never code 0: the client would replace its
-    /// unlocked skills with the empty list (`0x1456C2F10`).
-    pub fn skill_transfer_refused(&self) -> ServiceCall {
+    /// The skill transfer's result with the skills open now, the list of the gate. The client takes the list
+    /// only with code 0 (`0x1456C2F10`).
+    pub fn skill_transfer_result(&self, code: SkillTransferCode) -> ServiceCall {
+        let open = self.unlocked_skills.iter().map(|magic| magic.0).collect();
         ServiceCall::SkillTransfer(social::ClientCharacterSkillTransferRequestResultParams {
-            i_result_code: Some(SkillTransferCode::NotServed as i32),
-            result_skill_quest_arr: Some(Vec::new()),
+            i_result_code: Some(code as i32),
+            result_skill_quest_arr: Some(open),
         })
     }
 
@@ -113,9 +118,16 @@ impl Player {
         Some(match service {
             CharacterService::Name { taken: true, .. } => self.name_result(NameCode::Taken, None),
             CharacterService::Name { .. } => self.name_result(NameCode::Failed, None),
+            CharacterService::Nation {
+                account_quests: true,
+                ..
+            } => self.nation_result(NationCode::Quests, None),
             CharacterService::Nation { .. } => self.nation_result(NationCode::Failed, None),
             CharacterService::Race { .. } => self.race_result(RaceCode::Failed, None),
             CharacterService::Job { .. } => self.job_result(JobCode::Failed),
+            CharacterService::SkillTransfer { .. } => {
+                self.skill_transfer_result(SkillTransferCode::Failed)
+            }
             CharacterService::BattlePoints { cost, .. } => {
                 self.battle_points_result(BattlePointCode::Failed, Some(*cost))
             }

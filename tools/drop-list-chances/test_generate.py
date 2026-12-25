@@ -265,6 +265,34 @@ class GenerateTest(unittest.TestCase):
         self.assertIn("200, 2, 620000000, NULL, 5, 0, 5000, NULL, 'placeholder', NULL, NULL, NULL, NULL, NULL, NULL, NULL, "
                       "NULL, 'moved from slot 3 of the 2026-12-04 list'", rows)
 
+    def stale_rows(self, result):
+        text = result["files"]["migrations/build-%s/content/%s" % (BUILD, generate.NAME)]
+        block = text.split("INSERT INTO old_list_slot VALUES\n", 1)
+        return [] if len(block) < 2 else re.findall(r"^    \((.*)\)[,;]$", block[1].split(";\n", 1)[0] + ";",
+                                                   re.MULTILINE)
+
+    def test_an_old_slot_the_new_list_no_longer_has_is_deleted_where_the_copy_left_it(self):
+        _, result = self.plan([box(100)])
+        # 200: ITEM_B moved from slot 3 to slot 2, and the new list has 2 entries: on a database that held the older
+        # list the copy keeps slot 3 as an extra row, and ITEM_B would roll twice. 100's slot 3 is still in its list.
+        self.assertEqual(self.stale_rows(result), ["200, 3, 620000000, NULL, 2"])
+        text = result["files"]["migrations/build-%s/content/%s" % (BUILD, generate.NAME)]
+        self.assertIn("DELETE FROM content.monster_drop_slot AS s\nUSING old_list_slot AS v", text)
+
+    def test_every_slot_beyond_the_new_list_is_deleted_moved_or_not(self):
+        """K308 (2): only the new lists stay; a slot of the older list beyond the new one goes whatever it held, and
+        a monster the new lists do not have keeps none of its older slots (its list length is 0)."""
+        c = Checkout()
+        self.addCleanup(c.close)
+        write_snapshot(c.root, [
+            monster_row(1, 100, ITEM_A), monster_row(2, 100, GROUP), monster_row(3, 100, ITEM_D),
+            monster_row(4, 200, ITEM_C), monster_row(5, 200, ITEM_A), monster_row(6, 200, ITEM_B),
+            monster_row(7, 300, ITEM_A), monster_row(8, 300, GROUP),
+        ], [pool_row(0, GROUP, ITEM_B), pool_row(1, GROUP, ITEM_C)], OLD_BUILD)
+        result = generate.plan(c.root, generate.read_summary(self.write(c, summary([box(100)])), BUILD), BUILD)
+        self.assertEqual(self.stale_rows(result), ["200, 3, 620000000, NULL, 2", "300, 1, 610000000, NULL, 0",
+                                                   "300, 2, NULL, 7, 0"])
+
     def test_a_hand_set_chance_whose_item_left_the_list_is_named_as_lost(self):
         c = Checkout()
         self.addCleanup(c.close)
@@ -326,6 +354,23 @@ class TrackedTest(unittest.TestCase):
             self.assertEqual((e.item_id, e.group_id), (None if item == "NULL" else int(item),
                                                        None if group == "NULL" else int(group)), row)
             self.assertTrue(0 < int(new) <= measure.SCALE and (day == "NULL" or re.fullmatch(r"'\d{4}-\d{2}-\d{2}'", day)), row)
+
+    def test_every_old_slot_the_migration_deletes_is_beyond_its_new_list(self):
+        rows = self.block("old_list_slot")
+        older = lists_mod.load(ROOT / "data/builds" / OLD_BUILD)
+        # K308 (2): every slot of the 2026-12-04 lists beyond the 2026-12-17 ones (524), among them the 18 quest
+        # slots of Narun Tower's monsters, Spider 50036's slot 4 (the Phase 4 audit) and Narun's group 11001
+        self.assertEqual(len(rows), 524)
+        tables = {int(r[0]) for r in rows}
+        self.assertTrue({30001, 30003, 30013, 30022, 50036} <= tables, tables)
+        self.assertIn(["30013", "8", "NULL", "11001", "6"], rows)
+        for monster, slot, item, group, length in rows:
+            entries = self.lists.entries.get(int(monster), [])
+            self.assertEqual(int(length), len(entries), monster)
+            self.assertGreater(int(slot), int(length), monster)
+            was = older.entries[int(monster)][int(slot) - 1]
+            self.assertEqual((was.item_id, was.group_id), (None if item == "NULL" else int(item),
+                                                           None if group == "NULL" else int(group)), monster)
 
     def test_every_weight_of_the_migration_is_a_member_of_the_lists_and_fills_its_group(self):
         rows = self.block("measured_member_weight")

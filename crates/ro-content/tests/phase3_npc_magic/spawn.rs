@@ -127,6 +127,24 @@ async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
     assert!(!time_boss.group.is_level_group);
 }
 
+/// The client looks a slot up by its stored `SlotName` and never by the name of the actor
+/// (`docs/phase-5/re-quests.md`, "The name of a slot"). The two differ in 109 slots of build 2026-12-04.
+#[tokio::test]
+async fn a_slot_is_named_by_its_slot_name_and_not_by_its_actor() {
+    let db = empty().await;
+    let pool = db.pool();
+    group(pool, LEVEL_GROUP, true, true).await;
+    let field = "BP_SpawnerSlot_C";
+    let named = [("slot_name", "'Tyrant2'")];
+    point(pool, "Tyrant2_1", LEVEL_GROUP, field, &named).await;
+    point(pool, "Nameless", LEVEL_GROUP, field, &[]).await;
+    let c = load_content(pool).await.unwrap();
+    assert_eq!(c.spawns.for_level(DORION).len(), 2, "vacuum guard");
+    let slots = c.spawns.named_slots(DORION);
+    let names: Vec<&str> = slots.iter().map(|slot| slot.name.as_str()).collect();
+    assert_eq!(names, ["Tyrant2"]);
+}
+
 #[tokio::test]
 async fn boss_points_load_with_their_locations() {
     let db = empty().await;

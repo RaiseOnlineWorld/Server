@@ -108,28 +108,31 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientAckUpdateLevelVisibility"
-phase = 7
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32"
+source = "class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2)"
 status = "verified"
 
 [[rpc.params]]
 name = "PackageName"
 type = "fname"
-meaning = ""
+meaning = "the package of the sublevel the client asked about"
+value_source = "content: the streaming sublevels of the level (level export)"
 
 [[rpc.params]]
 name = "TransactionId"
 type = "level_visibility_transaction_id"
-meaning = ""
+meaning = "the transaction id of the request, repeated"
+value_source = "client: VisibilityRequestId of its request"
 
 [[rpc.params]]
 name = "bClientAckCanMakeVisible"
 type = "bool"
-meaning = ""
+meaning = "1 = the client may make the level visible now"
+value_source = "server: whether the player may see the sublevel"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -240,12 +243,12 @@ status = "verified"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientFlushLevelStreaming"
-phase = 7
+phase = 5
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30"
+source = "class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
 status = "verified"
 
 [[rpc]]
@@ -1145,66 +1148,76 @@ status = "observed"
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientUpdateLevelStreamingStatus"
-phase = 7
+phase = 5
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7."
+source = "class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
 status = "verified"
 
 [[rpc.params]]
 name = "PackageName"
 type = "fname"
-meaning = ""
+meaning = "the package of the sublevel"
+value_source = "content: the streaming sublevels of the level (level export)"
 
 [[rpc.params]]
 name = "bNewShouldBeLoaded"
 type = "bool"
-meaning = ""
+meaning = "1 = the client is to load the sublevel"
+value_source = "server: the floor the player may see"
 
 [[rpc.params]]
 name = "bNewShouldBeVisible"
 type = "bool"
-meaning = ""
+meaning = "1 = the client is to show the sublevel once it is loaded"
+value_source = "server: the floor the player may see"
 
 [[rpc.params]]
 name = "bNewShouldBlockOnLoad"
 type = "bool"
-meaning = ""
+meaning = "1 = the client waits for the load to finish"
+value_source = "server: the floor the player may see"
 
 [[rpc.params]]
 name = "LODIndex"
 type = "i32"
-meaning = ""
+meaning = "the LOD level of the sublevel"
+unit = "index"
+range = "0..=i32::MAX; 0 for a level without LOD levels"
+value_source = "server: 0"
 
 [[rpc.params]]
 name = "TransactionId"
 type = "level_visibility_transaction_id"
-meaning = ""
+meaning = "the server's transaction id of this change"
+value_source = "server: a counter per connection"
 
 [[rpc.params]]
 name = "bNewShouldBlockOnUnload"
 type = "bool"
-meaning = ""
+meaning = "1 = the client waits for the unload to finish"
+value_source = "server: the floor the player may see"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ClientUpdateMultipleLevelsStreamingStatus"
-phase = 7
+phase = 5
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30"
+source = "class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged"
 status = "verified"
 
 [[rpc.params]]
 name = "LevelStatuses"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:struct:UpdateLevelStreamingLevelStatus"
+meaning = "the new state of several sublevels at once"
+value_source = "server: the floors the player may see"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "element type: the engine declaration (UE 5.8.2 PlayerController.h:1446); the dump names the property only as an array"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1271,7 +1284,7 @@ note = "Phase 4 Task 27. 8 bits on the wire, no enum. The dump names no enum on 
 class = "MMOPlayerController_C"
 name = "Client_CanSpinRandomDynamicQuestStatus"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1282,12 +1295,16 @@ status = "verified"
 name = "QuestSystemType"
 type = "enum:EQuestSystemType"
 bits = 3
-meaning = ""
+meaning = "the quest system that was asked about"
+unit = "enum"
+range = "an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest"
+value_source = "the wheel window: always 2"
 
 [[rpc.params]]
 name = "bIsSuccess"
 type = "bool"
-meaning = ""
+meaning = "1 = the player may spin and the wheel opens, 0 = it does not"
+value_source = "server: the wheel conditions (K227 (4))"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -1416,7 +1433,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Client_GetRandomDynamicQuestRequest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -1426,18 +1443,24 @@ status = "verified"
 [[rpc.params]]
 name = "bIsParty"
 type = "bool"
-meaning = ""
+meaning = "1 = a quest for a party, 0 = a quest for one player"
+value_source = "server: the kind that was asked for"
 
 [[rpc.params]]
 name = "QuestSystemType"
 type = "enum:EQuestSystemType"
 bits = 3
-meaning = ""
+meaning = "the quest system the quest was drawn from"
+unit = "enum"
+range = "an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest"
+value_source = "the wheel window: always 2"
 
 [[rpc.params]]
 name = "QuestAssetPtr"
 type = "object"
-meaning = ""
+meaning = "the quest that was drawn: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
+note = "the client adds it to its accepted quests itself (docs/phase-5/re-quests.md, Q5)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2250,7 +2273,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "NativeServerPlayerSkillQuest"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -2260,14 +2283,18 @@ status = "verified"
 [[rpc.params]]
 name = "OpenGuest"
 type = "object"
-meaning = ""
+meaning = "the skill quest whose skill is to be unlocked: the SkillQuest asset, named by its object path"
+value_source = "content.skill_quest.asset_path"
 
 [[rpc.params]]
 name = "ItemGroup"
 type = "u8"
-meaning = ""
+meaning = "how the player pays: 1 = the first list of items and GoldReward, 2 = the second list and SecondaryGoldReward"
+unit = "payment"
+range = "1..=2"
+value_source = "client: the payment chosen in the skill window (content.skill_quest_cost_item.item_group)"
 status = "verified"
-note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04"
+note = "8 bits on the wire: the registered ByteProperty (0x149E11A10, second parameter of the function record 0x14BEDA1D8) has no enum getter (the pointer at +0x38 is null); the values: docs/phase-5/re-quests.md, Q7; a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2300,7 +2327,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "OpenClinetPlayerSkillQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2310,7 +2337,11 @@ status = "verified"
 [[rpc.params]]
 name = "SkillId"
 type = "i32"
-meaning = ""
+meaning = "the skill whose unlock window the client shows"
+unit = "skill id"
+range = "content.skill_quest.magic_id"
+value_source = "content.skill_quest.magic_id"
+note = "0x145555C20. The player chooses the skill in the skill menu (docs/phase-5/re-peer-answers.md, skill book, missing step); when the official server opens the window is not known (R19), so it is built and tested and never sent (Player::skill_quest_window)"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3031,38 +3062,40 @@ meaning = ""
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerUpdateLevelVisibility"
-phase = 7
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ServerUpdateLevelVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 904 times, 600..1409 bits, first at 20:11:32"
+source = "class-net-field-tables.json: PlayerController.ServerUpdateLevelVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 904 times, 600..1409 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2)"
 status = "verified"
 
 [[rpc.params]]
 name = "LevelVisibility"
-type = "unresolved:UpdateLevelVisibilityLevelInfo"
-meaning = ""
+type = "level_visibility_info"
+meaning = "the sublevel whose state changed on the client, with the id of the request"
+value_source = "client: its streaming levels"
 status = "guessed"
-note = "UpdateLevelVisibilityLevelInfo has its own net serializer, which the catalog has no type for"
+note = "wire form: FUpdateLevelVisibilityLevelInfo::NetSerialize (UE 5.8.2 UpdateLevelVisibilityLevelInfo.cpp); never captured"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerUpdateMultipleLevelsVisibility"
-phase = 7
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerController.ServerUpdateMultipleLevelsVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7."
+source = "class-net-field-tables.json: PlayerController.ServerUpdateMultipleLevelsVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2)"
 status = "verified"
 
 [[rpc.params]]
 name = "LevelVisibilities"
-type = "unresolved:ArrayProperty"
-meaning = ""
+type = "array:level_visibility_info"
+meaning = "several sublevels whose state changed on the client"
+value_source = "client: its streaming levels"
 status = "guessed"
-note = "the sources do not give the element type of this array"
+note = "element type: the engine declaration (UE 5.8.2 PlayerController.h:1542); never captured"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3156,7 +3189,7 @@ status = "verified"
 class = "MMOPlayerController_C"
 name = "Server_CanSpinRandomDynamicQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3167,39 +3200,42 @@ status = "verified"
 name = "QuestSystemType"
 type = "enum:EQuestSystemType"
 bits = 3
-meaning = ""
+meaning = "the quest system the player wants to draw from"
+unit = "enum"
+range = "an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest"
+value_source = "the wheel window: always 2"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusAcceptRequest"
-phase = 5
+phase = 7
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusComplete"
-phase = 5
+phase = 7
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "Server_CollectionRacePlusGetStatusAll"
-phase = 5
+phase = 7
 impl = "none"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer"
+source = "class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc]]
@@ -3268,7 +3304,7 @@ meaning = ""
 class = "MMOPlayerController_C"
 name = "Server_GetRandomDynamicQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3278,13 +3314,17 @@ status = "verified"
 [[rpc.params]]
 name = "bIsParty"
 type = "bool"
-meaning = ""
+meaning = "1 = a quest for a party, 0 = a quest for one player"
+value_source = "client: the choice in the wheel's list"
 
 [[rpc.params]]
 name = "QuestSystemType"
 type = "enum:EQuestSystemType"
 bits = 3
-meaning = ""
+meaning = "the quest system the quest is drawn from"
+unit = "enum"
+range = "an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest"
+value_source = "the wheel window: always 2"
 
 [[rpc]]
 class = "MMOPlayerController_C"

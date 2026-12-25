@@ -33,15 +33,13 @@ none: the table is fully defined by Rise.
 | `amount` | `Amount` | integer | amount given | — | — | no | verified |  |
 | `duration` | `Duration` | integer | Duration value of the new item; 0 = take ITEMTABLE.Duration of the item | unresolved | — | no | verified | client code 0x1455CDA00; same meaning as ITEMTABLE.Duration (group 14b) |
 | `player_class_type` | `PlayerClassType` | integer | class that gets the item: 0 all, 1 warrior, 2 rogue, 3 mage, 4 priest; above 100 an exact EPlayerClass value (none in the data) | — | — | no | verified | enum unresolved: class group without SDK enum; client code 0x1455CDA00 |
-| `give_flag` | `GiveFlag` | smallint | item flag of the new item (0, 10, 21 in the data) | — | ItemFlag | no | guessed | field and values verified; enum inferred: the value is passed on when the item is created, and 10 and 21 are no-trade members of ItemFlag; ByteProperty |
+| `give_flag` | `GiveFlag` | smallint | item flag of the new item (0, 10, 21 in the data) | — | ItemFlag | no | verified | recording of 2026-12-22 (`docs/phase-5/re-turn-in-answers.md`) |
 | `give_hours` | `GiveHours` | integer | not used by the turn-in code; 0 in all rows | hours | — | no | guessed | field and values verified; unit taken from the source name, effect unknown |
-| `expiration_time` | `ExpirationTime` | integer | lifetime of the new item; 0 = unlimited (1440, 4320, 10080, 43200 in the data: 1, 3, 7, 30 days if minutes) | unresolved | — | no | guessed | field and values verified; meaning and unit inferred from name and round values |
+| `expiration_time` | `ExpirationTime` | integer | lifetime of the new item; 0 = unlimited (1440, 4320, 10080, 43200 in the data: 1, 3, 7, 30 days) | minutes | — | no | verified | recording of 2026-12-22 (`docs/phase-5/re-turn-in-answers.md`) |
 
 ### 2a. Guessed columns
 
-- `give_flag`: field and values verified; enum inferred: the value is passed on when the item is created, and 10 and 21 are no-trade members of ItemFlag.
 - `give_hours`: field and values verified; unit taken from the source name, effect unknown.
-- `expiration_time`: field and values verified; meaning and unit inferred from name and round values.
 
 ### 2b. Source columns not imported
 
@@ -67,8 +65,8 @@ none
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Unit of `expiration_time` | item lifetime | observation of a timed reward |
-| 2 | Is `give_flag` the `ItemFlag` of the new item? | trade lock of quest items | group 14b / observation |
+| 1 | Unit of `expiration_time` | item lifetime | **answered 2026-12-22: minutes** (10080 gave seven days, `docs/phase-5/re-turn-in-answers.md`) |
+| 2 | Is `give_flag` the `ItemFlag` of the new item? | trade lock of quest items | **answered 2026-12-22: yes** (rows with 10 gave items of flag 10, rows with 0 flag 0, `docs/phase-5/re-turn-in-answers.md`) |
 | 3 | `player_class_type` has no value for the Kurian class | rewards for Kurian | observation; 114 quests have only class-specific rewards |
 
 ## 6. Verification

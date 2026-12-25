@@ -239,6 +239,7 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snap).await.unwrap();
     let loaded = characters.load(row.id).await.unwrap().unwrap();
@@ -547,6 +548,8 @@ async fn memory_item_transactions_follow_the_rules_of_the_postgres_repository() 
         }),
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let conflict = |result: Result<(), ItemRepoError>| {
         assert!(
@@ -748,6 +751,8 @@ async fn memory_deletes_name_their_amount_and_only_a_gain_is_held_to_the_cap() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     characters
         .apply_txn(&txn(
@@ -887,6 +892,8 @@ async fn memory_injected_faults_refuse_or_lose_the_answer_of_one_transaction() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
 
     characters.inject_txn_fault(TxnFault::Refuse);
@@ -983,6 +990,8 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let take = |serial, slot, by| ItemDecrement {
         at: at(slot),
@@ -1074,6 +1083,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
             take(14, 2, 2),
             take(999, 3, 1),
         ],
+        quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snapshot).await.unwrap();
     assert_eq!(
@@ -1131,6 +1141,8 @@ async fn memory_become_follows_the_postgres_repository() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let mut runes = [ItemRune::default(); 4];
     runes[1].value = 7;
@@ -1226,6 +1238,8 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let awakening = |from, action_points| {
         Some(AwakeChange {
@@ -1312,6 +1326,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     characters.save_snapshot(&snapshot).await.unwrap();
     let entry = characters.load_entry(row.id).await.unwrap().unwrap();
@@ -1370,6 +1385,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     };
     let stored = || async {
         let r = characters.load(row.id).await.unwrap().unwrap();
@@ -1398,6 +1414,8 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
             counterpart: None,
             occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
             shop_order: None,
+            skill_unlock: None,
+            quest: None,
         })
         .await
         .unwrap();
@@ -1449,6 +1467,8 @@ async fn memory_services_follow_the_postgres_repository() {
         counterpart: None,
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
+        skill_unlock: None,
+        quest: None,
     };
     let name = |from: &str, to: &str| ServiceChange::Name {
         from: from.to_owned(),
@@ -1556,6 +1576,102 @@ async fn memory_services_follow_the_postgres_repository() {
     assert_eq!(characters.gold(row.id), Some(gold - 1), "paid once");
 }
 
+/// K252 (2), as in Postgres (`tests/identity_change.rs`): an unfinished quest of another character of the
+/// account refuses the nation change with its payment.
+#[tokio::test]
+async fn memory_nation_change_waits_for_the_quests_of_the_other_characters() {
+    use ro_db::{
+        GoldChange, IdentityChange, ItemRepo, ItemRepoError, ItemTxnRecord, OwedPoints, QuestRow,
+        RaceMapping, ServiceChange, StoredIdentity,
+    };
+    let (accounts, characters) = repos();
+    let ali = accounts.create("Ali", &hash()).await.unwrap();
+    let kaan = accounts.create("Kaan", &hash()).await.unwrap();
+    let mut rows = Vec::new();
+    for (account, name) in [(ali.id, "Dabrin"), (ali.id, "Mirel"), (kaan.id, "Stranger")] {
+        let new = new_character(account, name, 1);
+        rows.push(characters.create(&new).await.unwrap());
+    }
+    let [own, other, stranger] = rows.as_slice() else {
+        panic!("three characters");
+    };
+    let at = |second: i64| jiff::Timestamp::from_second(1_800_000_000 + second).unwrap();
+    let change = ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Identity {
+            from: StoredIdentity {
+                nation: own.nation,
+                race: own.race,
+                class: own.class,
+            },
+            change: IdentityChange::Nation {
+                account: ali.id,
+                nation: 2,
+                races: vec![RaceMapping {
+                    from: own.race,
+                    race: 10,
+                    class: 206,
+                }],
+                trees: Vec::new(),
+            },
+        })),
+        awake: None,
+        animal: None,
+        character: own.id,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: std::num::NonZeroI64::new(1).map(|delta| GoldChange { delta, cap: 1000 }),
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: at(0),
+        shop_order: None,
+        skill_unlock: None,
+        quest: None,
+    };
+    let open = QuestRow {
+        quest: ro_util::QuestId(1),
+        hash: ro_util::QuestHash(1),
+        completed: false,
+        tasks: [0; 5],
+        accepted_at: at(-60),
+        completed_at: None,
+        count: 0,
+        repeatable_at: None,
+        expires_at: None,
+        owed: OwedPoints::default(),
+    };
+    characters.set_quest(stranger.id, open.clone());
+    let gold = characters.gold(own.id);
+    let running = QuestRow {
+        expires_at: Some(at(1)),
+        ..open.clone()
+    };
+    for quest in [open.clone(), running] {
+        characters.set_quest(other.id, quest);
+        let refused = characters.apply_txn(&change).await;
+        assert!(
+            matches!(refused, Err(ItemRepoError::AccountQuests)),
+            "{refused:?}"
+        );
+        assert_eq!(characters.gold(own.id), gold, "nothing is paid");
+        for row in [own, other] {
+            let stored = characters.load(row.id).await.unwrap().unwrap();
+            assert_eq!(stored.nation, row.nation);
+        }
+    }
+    // Its time is over: it ends at the next entry of that character, whatever happens.
+    let over = QuestRow {
+        expires_at: Some(at(0)),
+        ..open
+    };
+    characters.set_quest(other.id, over);
+    characters.apply_txn(&change).await.unwrap();
+    let stored = characters.load(other.id).await.unwrap().unwrap();
+    assert_eq!(stored.nation, 2, "the whole account");
+}
+
 /// Phase 4 Task 20: the skill bars follow a change of the class as in Postgres
 /// (`tests/identity_change.rs`).
 #[tokio::test]
@@ -1645,6 +1761,7 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         auto_loot: None,
         professions: None,
         helper: None,
+        quests: ro_db::QuestSave::default(),
     };
     let txn = ItemTxnRecord {
         service: None,
@@ -1661,6 +1778,8 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         counterpart: None,
         shop_order: None,
         occurred_at: jiff::Timestamp::UNIX_EPOCH,
+        skill_unlock: None,
+        quest: None,
     };
     helper_time::steps(&characters, &characters, save, txn).await;
 }

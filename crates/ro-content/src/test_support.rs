@@ -45,6 +45,7 @@ use crate::npc::{LevelActor, NpcInitSeed, NpcTable, NpcTemplate};
 use crate::npc_stat::{NpcStat, NpcStatTable};
 use crate::pet::{Pet, PetTable, valid_radius};
 use crate::premium::{PremiumExpBand, PremiumKind, PremiumRow, PremiumTable};
+use crate::quest::{QuestCatalog, QuestRows};
 use crate::rune_score::{RuneScore, RuneScoreTable};
 use crate::set_bonus::{SetBonus, SetBonusTable};
 use crate::shop::{SellingGroupId, ShopTable, check_sell_back};
@@ -56,12 +57,14 @@ use crate::zone::{StartPoint, ZoneDefinition, ZoneLevel, ZoneTable};
 use crate::{Content, ContentError, InvalidValue, Race};
 
 mod premiums;
+mod quests;
 mod rows;
 
 pub use premiums::{
     NO_PREMIUM_OVERRIDES, client_premium_bands, client_premiums, server_premium_bands,
     server_premiums,
 };
+pub use quests::{bring_quest, kill_quest};
 
 /// The `content.bonus_max_limit` rows of build 2026-12-04 the recalc reads (`(limit_type, value)`): a
 /// missing row is a limit of 0 there, so the builder starts with them; a later row of the same id
@@ -99,10 +102,15 @@ pub struct ContentBuilder {
     awake_rows: Vec<(i32, AwakeRow)>,
     professions: crate::profession::ProfessionRows,
     fishing: crate::fishing::FishingTable,
+    gathering: crate::gathering::GatheringRows,
     zone_definitions: Vec<ZoneDefinition>,
     channel_rules: Vec<(ZoneId, i32, ChannelRule)>,
     zone_levels: Vec<ZoneLevel>,
+    closed_zones: Vec<crate::zone::ClosedZone>,
     start_points: Vec<StartPoint>,
+    floor_gates: Vec<crate::FloorGateActor>,
+    sublevels: Vec<(String, String)>,
+    levels_without_teleport_skills: Vec<String>,
     gate_actors: Vec<GateActor>,
     teleport_gates: Vec<TeleportGate>,
     npc_templates: Vec<NpcTemplate>,
@@ -113,6 +121,7 @@ pub struct ContentBuilder {
     item_bases: Vec<ItemBase>,
     cross_exchanges: Vec<CrossExchangeGroup>,
     costume_runes: Vec<crate::CostumeRune>,
+    rune_bonuses: Vec<(crate::RuneBonusTable, i32, crate::RuneBonusRow)>,
     item_recoveries: Vec<ItemRecovery>,
     item_changes: Vec<ItemChange>,
     shop_rows: Vec<(SellingGroupId, ItemId, u32)>,
@@ -125,6 +134,7 @@ pub struct ContentBuilder {
     drop_limits: Vec<(ItemId, DropLimit)>,
     chest_lots: Vec<(ItemId, ChestLot)>,
     chest_groups: BTreeMap<DropGroupId, Vec<DropMember>>,
+    wheel_chests: Vec<ItemId>,
     appearance_options: Vec<(Race, AppearanceList, AppearanceOption)>,
     tattoos: Vec<(Race, TattooOption)>,
     morph_limits: Vec<(String, MorphLimit)>,
@@ -144,6 +154,7 @@ pub struct ContentBuilder {
     npc_stats: Vec<NpcStat>,
     swing_skills: Vec<(NpcId, crate::SwingSkill)>,
     spawn_points: Vec<SpawnPointDef>,
+    named_slots: Vec<(String, crate::NamedSlot)>,
     ai_profiles: Vec<(NpcId, AiProfile)>,
     mechanics: Vec<MechanicRow>,
     class_reduce: Vec<(crate::CharacterClass, i32)>,
@@ -156,6 +167,8 @@ pub struct ContentBuilder {
     upgrades: UpgradeRows,
     anvils: Vec<(String, crate::Anvil)>,
     cash_shop: Vec<crate::CashShopProduct>,
+    quests: QuestRows,
+    quest_areas: Vec<(String, crate::QuestArea)>,
 }
 
 /// The bounds of the drop rows' stored numbers that the loaded types do not express (the loader's
@@ -388,10 +401,15 @@ impl ContentBuilder {
             awake_rows: Vec::new(),
             professions: crate::profession::ProfessionRows::default(),
             fishing: crate::fishing::FishingTable::default(),
+            gathering: crate::gathering::GatheringRows::default(),
             zone_definitions: Vec::new(),
             channel_rules: Vec::new(),
             zone_levels: Vec::new(),
+            closed_zones: Vec::new(),
             start_points: Vec::new(),
+            floor_gates: Vec::new(),
+            sublevels: Vec::new(),
+            levels_without_teleport_skills: Vec::new(),
             gate_actors: Vec::new(),
             teleport_gates: Vec::new(),
             npc_templates: Vec::new(),
@@ -402,6 +420,7 @@ impl ContentBuilder {
             item_bases: Vec::new(),
             cross_exchanges: Vec::new(),
             costume_runes: Vec::new(),
+            rune_bonuses: Vec::new(),
             item_recoveries: Vec::new(),
             item_changes: Vec::new(),
             shop_rows: Vec::new(),
@@ -414,6 +433,7 @@ impl ContentBuilder {
             drop_limits: Vec::new(),
             chest_lots: Vec::new(),
             chest_groups: BTreeMap::new(),
+            wheel_chests: Vec::new(),
             appearance_options: Vec::new(),
             tattoos: Vec::new(),
             morph_limits: Vec::new(),
@@ -433,6 +453,7 @@ impl ContentBuilder {
             npc_stats: Vec::new(),
             swing_skills: Vec::new(),
             spawn_points: Vec::new(),
+            named_slots: Vec::new(),
             ai_profiles: Vec::new(),
             mechanics: seeded_mechanics(),
             class_reduce: Vec::new(),
@@ -445,6 +466,8 @@ impl ContentBuilder {
             upgrades: UpgradeRows::default(),
             anvils: Vec::new(),
             cash_shop: Vec::new(),
+            quests: QuestRows::default(),
+            quest_areas: Vec::new(),
         }
     }
 
@@ -531,25 +554,30 @@ impl ContentBuilder {
             (a.level_path.as_str(), a.actor_name.as_str())
                 .cmp(&(b.level_path.as_str(), b.actor_name.as_str()))
         });
-        let zones = ZoneTable::new(self.zone_definitions, self.zone_levels, self.start_points);
-        let gates = GateTable::new(self.gate_actors, &self.teleport_gates, &zones)?;
+        let zones = ZoneTable::new(self.zone_definitions, self.zone_levels, self.start_points)
+            .with_closed(self.closed_zones);
+        let mut gates = GateTable::new(self.gate_actors, &self.teleport_gates, &zones)?;
+        gates.add_floor_gates(self.floor_gates, &self.teleport_gates, &zones)?;
         let premiums = PremiumTable::new(self.premiums, self.premium_bands);
         let highest_sell_percent = self
             .highest_sell_percent
             .max(premiums.highest_sell_percent());
         let items = ItemTable::new(self.items, self.item_bases);
         let upgrades = UpgradeTable::new(self.upgrades, &items)?;
+        let npcs = NpcTable::new(self.npc_templates, level_actors, self.npc_init_seeds)
+            .with_presentations(self.npc_presentations);
+        let quests = QuestCatalog::new(self.quests, &items, &npcs)?;
         let content = Content {
             classes: ClassTable::new(self.class_starts, self.class_coefficients),
             levels: LevelTable::new(self.levels).with_awake(self.awake_levels),
             awake: AwakeTable::new(self.awake_rows),
             professions: crate::profession::ProfessionTable::new(self.professions),
             fishing: self.fishing,
+            gathering: crate::gathering::GatheringTable::new(self.gathering),
             zones,
             channel_rules: ChannelRuleTable::new(self.channel_rules),
             gates,
-            npcs: NpcTable::new(self.npc_templates, level_actors, self.npc_init_seeds)
-                .with_presentations(self.npc_presentations),
+            npcs,
             items,
             item_services: ItemServiceTable::new(
                 self.cross_exchanges,
@@ -560,7 +588,8 @@ impl ContentBuilder {
             shops: ShopTable::new(self.shop_rows, highest_sell_percent),
             drops: DropTables::new(self.drop_links, self.drop_slots, self.drop_groups)?,
             drop_limits: ItemDropLimits::new(self.drop_limits),
-            chests: ChestTable::new(self.chest_lots, self.chest_groups),
+            chests: ChestTable::new(self.chest_lots, self.chest_groups)
+                .with_wheel(self.wheel_chests),
             appearance: AppearanceTable::new(
                 self.appearance_options,
                 self.tattoos,
@@ -601,7 +630,7 @@ impl ContentBuilder {
             skill_tree: SkillTreeTable::default(),
             npc_stats: NpcStatTable::new(self.npc_stats),
             swing_skills: crate::SwingSkillTable::new(self.swing_skills),
-            spawns: SpawnTable::new(self.spawn_points),
+            spawns: SpawnTable::new(self.spawn_points).with_named_slots(self.named_slots),
             ai: AiProfileTable::new(self.ai_profiles),
             mechanics: MechanicSettings::from_rows(&self.mechanics)
                 .map_err(|(key, problem)| ContentError::MechanicSetting { key, problem })?,
@@ -609,11 +638,18 @@ impl ContentBuilder {
             bonus_limits: BonusLimitTable::new(self.bonus_limits),
             set_bonuses: SetBonusTable::new(self.set_bonuses, self.extra_set_bonuses),
             rune_scores: RuneScoreTable::new(self.rune_scores),
+            runes: crate::RuneTable::new(self.rune_bonuses, &[])?,
             title_bonuses: TitleBonusTable::new(self.title_bonuses, self.bonus_clamps),
             upgrades,
             anvils: crate::AnvilTable::new(self.anvils),
+            level_rules: crate::LevelRuleTable::new(
+                self.sublevels,
+                self.levels_without_teleport_skills,
+            ),
             cash_shop: crate::CashShopTable::new(self.cash_shop),
             skill_areas: SkillAreaTable::new(self.skill_areas),
+            quests,
+            quest_areas: crate::QuestAreaTable::new(self.quest_areas),
             build: self.build,
             ground: self.ground,
         };

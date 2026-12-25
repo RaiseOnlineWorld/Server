@@ -25,6 +25,8 @@ mod ends;
 mod flood;
 #[path = "trade/flow.rs"]
 mod flow;
+#[path = "trade/no_room.rs"]
+mod no_room;
 #[path = "trade/refusals.rs"]
 mod refusals;
 #[path = "common/remote.rs"]
@@ -361,7 +363,7 @@ impl Trade {
     fn trade_job(&mut self) -> Option<TradeJob> {
         while let Ok(job) = self.jobs.try_recv() {
             if let PersistJob::Trade(job) = job {
-                return Some(job);
+                return Some(*job);
             }
         }
         None

@@ -396,7 +396,7 @@ pub fn plan(
     let lost = (recipe.lost_experience != 0 && recipe.lost_crafting_type != CraftSytemType::None)
         .then_some((recipe.lost_crafting_type, recipe.lost_experience));
     let gained = (recipe.gained_experience != 0 && has_profession)
-        .then(|| player.craft_experience(recipe.gained_experience, content, stream))
+        .then(|| player.craft_experience(kind, recipe.gained_experience, content, stream))
         .filter(|gained| *gained != 0)
         .map(|gained| (kind, gained));
     let cost = player.craft_cost(recipe.price, content);

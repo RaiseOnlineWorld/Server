@@ -1221,7 +1221,7 @@ No fields.
 ### 0x27/0x01 c2s party\_leave
 
 - Source: tcp-field-matrix.json: PARTY\_LEAVE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A600. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyLeave`
 
 No fields.
@@ -1243,7 +1243,7 @@ No fields.
 ### 0x27/0x03 c2s party\_invite
 
 - Source: tcp-field-matrix.json: PARTY\_INVITE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B200. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 1). (status `verified`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyInvite`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -1253,7 +1253,7 @@ No fields.
 ### 0x27/0x04 c2s party\_invite\_accept
 
 - Source: tcp-field-matrix.json: PARTY\_INVITE\_ACCEPT (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B340. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyInviteAccept`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -1263,7 +1263,7 @@ No fields.
 ### 0x27/0x05 c2s party\_invite\_decline
 
 - Source: tcp-field-matrix.json: PARTY\_INVITE\_DECLINE (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566B4F0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyInviteDecline`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -1273,7 +1273,7 @@ No fields.
 ### 0x27/0x06 s2c party\_membership\_set
 
 - Source: tcp-field-matrix.json: PARTY\_MEMBERSHIP\_SET (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456432C0. Status: decoded byte-exactly with exact consumption from real frames (frames per capture: proxy-26000 5). (status `verified`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyMembershipSet`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -1285,7 +1285,7 @@ No fields.
 ### 0x27/0x07 c2s party\_disband
 
 - Source: tcp-field-matrix.json: PARTY\_DISBAND (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456692D0. Status: never captured (D1); client disassembly at the handler address, 2/2 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyDisband`
 
 No fields.
@@ -1293,7 +1293,7 @@ No fields.
 ### 0x27/0x08 c2s party\_kick\_member
 
 - Source: tcp-field-matrix.json: PARTY\_KICK\_MEMBER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x1456693F0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyKickMember`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -1303,7 +1303,7 @@ No fields.
 ### 0x27/0x09 c2s party\_change\_leader
 
 - Source: tcp-field-matrix.json: PARTY\_CHANGE\_LEADER (data/tcp-field-layouts/op20-op30-combat-chat-time.json), handler 0x14566A730. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. (status `guessed`)
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::tcp::PartyChangeLeader`
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
@@ -2251,7 +2251,7 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mount\_change\_type |  | u8 |  |  | Type argument of MMOClinetObjectMng::SendPlayerChangeMount(Type: ByteProperty) passed through unchanged from Blueprint | client BP call SendPlayerChangeMount(Type) |  | guessed | base | unresolved: the Type argument of SendPlayerChangeMount is passed through from Blueprint unchanged; its values are not established, and no shipped Blueprint calls SendPlayerChangeMount (docs/phase-4/RE.md P4-RE-16): the server decodes it and refuses it with a violation (Phase 4 Task 13). Gap list. Evidence (captured values removed): sender FUN\_145668120 writes \[0x33\]\[param\_2\]; only caller is exec SendPlayerChangeMount 0x14555E8E0 (native table entry name "\<text\>", class MMOClinetObjectMng). |
+| mount\_change\_type |  | u8 |  |  | Type argument of MMOClinetObjectMng::SendPlayerChangeMount(Type: ByteProperty) passed through unchanged from Blueprint | client BP call SendPlayerChangeMount(Type) |  | guessed | base | unresolved: the Type argument of SendPlayerChangeMount is passed through from Blueprint unchanged; its values are not established, and no shipped Blueprint calls SendPlayerChangeMount (docs/phase-4/RE.md P4-RE-16): the server decodes it and refuses it with a violation (Phase 4 Task 13). Gap list. Evidence (captured values removed): sender FUN\_145668120 writes \[0x33\]\[param\_2\]; only caller is exec SendPlayerChangeMount 0x14555E8E0 (native table entry name "\<text\>", class MMOClinetObjectMng). Register row: docs/phase-3/guessed-values.md, Mounts and pets (P9-301). |
 
 ## 0x34 item\_durability (group inventory)
 
@@ -2429,7 +2429,7 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| error\_code |  | u8 |  |  | OnRuinUpdatePacket.ErrrorCode (widened to int32) | server rune failure reason |  | guessed | base | Evidence (captured values removed): 0x145641A6D -\> \[rbp+0x150\] -\> lambda arg 2. |
+| error\_code |  | u8, enum RuneErrorCode |  |  | OnRuinUpdatePacket.ErrrorCode (widened to int32): the text the rune window shows (enum RuneErrorCode) | server rune failure reason |  | guessed | base | Evidence (captured values removed): 0x145641A6D -\> \[rbp+0x150\] -\> lambda arg 2. |
 
 ### 0x40/0x01 s2c rune\_socket\_result\_success
 
@@ -2439,17 +2439,17 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| target\_inventory\_slot |  | u8 |  |  | InventoryArray index of the item receiving the rune (skipped if \>= count +0x1E18) | character inventory slot of the socketed item |  | guessed | base | Evidence (captured values removed): 0x145641A93 sil; 0x145641F30 cmp vs +0x1E18. |
-| rune\_stone\_inventory\_slot |  | u8 |  |  | InventoryArray index of the consumed rune stone: its item row (FUN\_145739BA0) decides clear-slot vs Amount-- (+0x04), slot reset when Amount \<= 0 | character inventory slot of the rune stone |  | guessed | base | Evidence (captured values removed): 0x145641AB0 r15b; 0x145641BED..0x145641EDD. |
-| rune\_slot\_number |  | u8 |  |  | 1..4 selects Ruin.Slot1..Slot4 (+0x18/+0x28/+0x38/+0x48 in InventorySlotInfo); other values write nothing | rune socket index on the item |  | guessed | base | Evidence (captured values removed): 0x145641ACE r13b; switch at 0x145641F40. |
+| target\_inventory\_slot |  | u8 | slot | an inventory slot of the character | InventoryArray index of the item receiving the rune (skipped if \>= count +0x1E18) | character inventory slot of the socketed item |  | guessed | base | Evidence (captured values removed): 0x145641A93 sil; 0x145641F30 cmp vs +0x1E18. |
+| rune\_stone\_inventory\_slot |  | u8 | slot | an inventory slot of the character | InventoryArray index of the consumed rune stone: its item row (FUN\_145739BA0) decides clear-slot vs Amount-- (+0x04), slot reset when Amount \<= 0 | character inventory slot of the rune stone |  | guessed | base | Evidence (captured values removed): 0x145641AB0 r15b; 0x145641BED..0x145641EDD. |
+| rune\_slot\_number |  | u8 | rune slot | 1..=4 | 1..4 selects Ruin.Slot1..Slot4 (+0x18/+0x28/+0x38/+0x48 in InventorySlotInfo); other values write nothing | rune socket index on the item |  | guessed | base | Evidence (captured values removed): 0x145641ACE r13b; switch at 0x145641F40. |
 | rune\_is\_slot\_empty |  | bool8 |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.isSlotEmpty | rune slot state after the operation |  | guessed | base | Evidence (captured values removed): 0x145641AF6 setg -\> \[rsp+0x20\]. |
 | rune\_is\_slot\_open |  | bool8 |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.isSlotOpen | rune slot state after the operation |  | guessed | base | Evidence (captured values removed): 0x145641B1A setg -\> \[rsp+0x21\]. |
 | rune\_type |  | u8, enum ERuinType |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.SlotType (enum ERuinType: 0 LOCK, 1 UNLOCK, 2 ACBONUS, 3 HPBONUS... 42 BOOSTEVERYDAMAGE) | rune bonus type |  | guessed | base | Evidence (captured values removed): 0x145641B34 r12b -\> \[rsp+0x22\]. |
-| rune\_value |  | i32 |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.SlotValue (bonus amount) | rune bonus value |  | guessed | base | Evidence (captured values removed): 0x145641B51 -\> \[rsp+0x24\]. |
-| is\_burn\_material |  | bool8 |  |  | OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the material/stone was burned. Not copied into the slot struct | server rune operation outcome |  | guessed | base | Evidence (captured values removed): 0x145641B6D r14b; cmp r14b,1; sete; passed to lambda 0x145633E00 -\> FUN\_14562E4E0 -\> FUN\_1455014B0 ProcessEvent FName 0x14C334CF0 = "\<text\>"(succes, ErrrorCode, IsBurnMaterial). |
+| rune\_value |  | i32 | points | i32 | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.SlotValue (bonus amount) | rune bonus value |  | guessed | base | Evidence (captured values removed): 0x145641B51 -\> \[rsp+0x24\]. |
+| is\_burn\_material |  | bool8 |  |  | OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the stone is used up and the rune did not take, the window says "Failed to upgrading rune."; 0 = the rune slot changed as asked. Not copied into the slot struct | server rune operation outcome |  | guessed | base | Evidence (captured values removed): 0x145641B6D r14b; cmp r14b,1; sete; passed to lambda 0x145633E00 -\> FUN\_14562E4E0 -\> FUN\_1455014B0 ProcessEvent FName 0x14C334CF0 = "\<text\>"(succes, ErrrorCode, IsBurnMaterial). |
 | rune\_limited\_slot |  | u8, enum ERuinLimitedSlotType |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.LimitedSlot (enum ERuinLimitedSlotType: 0 None, 1 LeftEarring... 6 RightRing) | rune equip-slot restriction |  | guessed | base | Evidence (captured values removed): 0x145641B8B r10b -\> \[rsp+0x28\]. |
 | rune\_flag |  | u8, enum ERuinFlagType |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.RuinFlag (enum ERuinFlagType: 0 None, 1 Expirated, 2 Reforgable) | rune flag |  | guessed | base | Evidence (captured values removed): 0x145641BA9 r8b -\> \[rsp+0x29\]. |
-| rune\_expiration\_time |  | i32 |  |  | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.RuinExpirationTime | rune expiry time |  | guessed | base | Evidence (captured values removed): 0x145641BC6 -\> \[rsp+0x2C\]; 16-byte struct copied by movups to slot +0x18/+0x28/+0x38/+0x48. |
+| rune\_expiration\_time |  | i32 | s | i32; 0 = permanent | RuinSlotDetails (SDK line 86679) written to InventoryArray\[targetInventorySlot\].Ruin.SlotN.RuinExpirationTime | rune expiry time |  | guessed | base | Evidence (captured values removed): 0x145641BC6 -\> \[rsp+0x2C\]; 16-byte struct copied by movups to slot +0x18/+0x28/+0x38/+0x48. |
 
 ### 0x40/0x01 c2s rune\_socket\_request
 
@@ -2459,9 +2459,9 @@ No fields.
 
 | Field | Client name | Type | Unit | Range | Meaning | Value source | Condition | Status | Provenance | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| inventory\_slot |  | u8 |  |  | SendRuneSystemPacket.InventorySlot (item to socket) | client BP arg InventorySlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 dl -\> r14b. |
-| rune\_slot |  | u8 |  |  | SendRuneSystemPacket.RuneSlot (rune socket 1..4) | client BP arg RuneSlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 r8b -\> sil. |
-| rune\_stone\_slot |  | u8 |  |  | SendRuneSystemPacket.RuneStoneSlot (inventory slot of the rune stone) | client BP arg RuneStoneSlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 r9b -\> dil. |
+| inventory\_slot |  | u8 | slot | an inventory slot of the character | SendRuneSystemPacket.InventorySlot: the inventory slot of the item whose rune slot is worked on | client BP arg InventorySlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 dl -\> r14b. |
+| rune\_slot |  | u8 | rune slot | 1..=4 | SendRuneSystemPacket.RuneSlot: the rune slot of the item | client BP arg RuneSlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 r8b -\> sil. |
+| rune\_stone\_slot |  | u8 | slot | an inventory slot of the character | SendRuneSystemPacket.RuneStoneSlot: the inventory slot of the rune stone. The stone decides what is done (create, unlock, clear or write a rune); the request has no operation byte | client BP arg RuneStoneSlot |  | guessed | base | Evidence (captured values removed): FUN\_145668650 r9b -\> dil. |
 
 ## 0x41 squad\_game (group other)
 

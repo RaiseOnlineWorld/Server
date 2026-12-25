@@ -12,6 +12,7 @@ use ro_protocol::enums::ReplicationType;
 use crate::harness::{CASTING, Types, at_point, capture_logs, on_self, result_of, targeted};
 use crate::rows;
 
+// covers-skill: warp-20 warp-26
 #[test]
 fn teleport_skill_uses_the_teleport_path_and_reseeds_the_anchor() {
     let mut t = Types::new(vec![rows::blink_mount()], None);
@@ -70,6 +71,7 @@ fn client_point_of_a_forward_jump_is_bounded() {
     );
 }
 
+// covers-skill: warp-25
 #[test]
 fn dead_target_is_not_warped() {
     let mut t = Types::new(vec![rows::friend_teleport(), rows::swap_item()], None);
@@ -122,6 +124,48 @@ fn dead_target_is_not_warped() {
     t.cast_monster(rows::SWAP_ITEM);
     assert_eq!(t.me().position, here);
     assert_eq!(t.w.monster().unit.position, corpse_at);
+}
+
+/// Phase 5 Task 5c: a level whose `isTeleportSkill` is off (Narun Tower) refuses the jump to a friend, who
+/// may stand on a floor above the caster's level; a blink stays allowed.
+#[test]
+fn a_level_without_teleport_skills_refuses_the_jump_to_a_friend_and_allows_a_blink() {
+    for off in [false, true] {
+        let mut t = Types::with_content(
+            vec![rows::friend_teleport(), rows::blink_mount()],
+            None,
+            |builder| {
+                if off {
+                    builder.level_without_teleport_skills("L_Dorion")
+                } else {
+                    builder
+                }
+            },
+        );
+        let friend = t.friend(8, 5000.0);
+        t.give(0, rows::FRIEND_TELEPORT_USE, 1);
+        let from = t.me().position;
+        let actor = t.player(friend).actor_id.get();
+        t.send(targeted(
+            CASTING,
+            rows::FRIEND_TELEPORT,
+            actor,
+            ReplicationType::PlayerRep,
+        ));
+        if off {
+            assert_eq!(t.me().position, from, "no jump");
+            assert_eq!(t.count(rows::FRIEND_TELEPORT_USE), 1, "nothing charged");
+            t.w.run(Duration::from_secs(2));
+            t.cast_self(rows::BLINK_MOUNT);
+            assert_ne!(t.me().position, from, "a blink stays in sight");
+        } else {
+            assert_eq!(
+                t.me().position,
+                t.player(friend).unit.position,
+                "vacuum guard: elsewhere it goes"
+            );
+        }
+    }
 }
 
 #[test]

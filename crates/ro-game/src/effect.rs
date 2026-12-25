@@ -51,6 +51,23 @@ pub enum Effect {
     /// The zone's channel list World sent becomes the game state's `zoneChannelInfo`
     /// ([`crate::instance::InstanceInput::ChannelList`]).
     ChannelList(ChannelListUpdate),
+    /// A party input of World or a client's party request (Phase 5 Task 7, [`crate::party`]).
+    Party(crate::party::PartyEffect),
+    /// A quest is taken or given up (Phase 5 Task 9a, [`crate::quest`]).
+    Quest {
+        /// Whose quest.
+        player: PlayerId,
+        /// What happens.
+        effect: crate::quest::QuestEffect,
+    },
+    /// c2s 0x40 `rune_socket_request` (Phase 5 Task 3, [`crate::item::rune`]): checked, rolled and
+    /// started in apply.
+    RuneRequest {
+        /// Who asked.
+        player: PlayerId,
+        /// The item, the socket and the stone.
+        request: crate::item::rune::RuneRequest,
+    },
     /// Place a unit at a new position, and turn it when `yaw_deg` is set. A client move reaches it
     /// only through the speed check (`zone::tcp_session`, K96); a server-side position set comes
     /// with an [`Effect::SpeedAnchor`] that restarts the speed check there (K94 P7,
@@ -912,6 +929,9 @@ pub enum Effect {
         opened_at: Instant,
         /// When the tick closes the cast if no landing came.
         expires_at: Instant,
+        /// The ground point the phase-1 request aimed at (a place-chosen area skill), which its landing
+        /// falls at when the landing names none.
+        aimed: Option<glam::Vec3>,
     },
     /// The open cast of a unit ends (its landing request, landed or refused; the tick's timeout).
     CloseCast {

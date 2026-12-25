@@ -75,6 +75,58 @@ fn wire_number_overflow_is_refused() {
     assert_eq!(ChannelNo::new(0), None, "channels count from 1");
 }
 
+/// Phase 5 Task 5b, package 6: a provisional (negative) zone number, as the clan dungeon's -5, gets no wire
+/// number, no channel entry and no world, so it can reach no client; the content keeps the zone prepared.
+#[test]
+fn a_provisional_zone_number_never_reaches_the_wire() {
+    for provisional in [ZoneId(-1), ZoneId(-2), ZoneId(-4), ZoneId(-5)] {
+        assert_eq!(wire_zone_number(provisional, ChannelNo::FIRST), None);
+        assert_eq!(wire_zone_number(provisional, ch(2)), None);
+        assert!(
+            ChannelEntry::new(
+                ChannelKey::new(provisional, ChannelNo::FIRST),
+                "Clan Dungeon",
+                ChannelRules::default()
+            )
+            .is_none()
+        );
+        // Dorion stays: the class starts of the common content land there.
+        let content = common::content_builder(common::dorion())
+            .zone(ro_content::ZoneDefinition {
+                zone_id: provisional,
+                ..common::dorion()
+            })
+            .build()
+            .unwrap();
+        let setup = ro_game::zone::world_actors::ZoneSetup::from_content(
+            &content,
+            provisional,
+            1,
+            None,
+            ro_game::instance::ActorIdRange {
+                first: 257,
+                last: 999,
+            },
+            ro_game::instance::ActorIdRange {
+                first: 1_000_000,
+                last: 1_000_999,
+            },
+        );
+        assert!(
+            matches!(
+                setup,
+                Err(ro_game::zone::world_actors::ZoneSetupError::Provisional(zone)) if zone == provisional.0
+            ),
+            "{setup:?}"
+        );
+    }
+    // vacuum guard: a real number keeps its wire number
+    assert_eq!(
+        wire_zone_number(ZoneId(1), ChannelNo::FIRST),
+        Some(ZoneId(1))
+    );
+}
+
 // ------------------------------------------------------------------------------------------------
 // World: registry, selection, open/close, channel list
 // ------------------------------------------------------------------------------------------------
@@ -510,6 +562,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                quests: ro_db::QuestSave::default(),
             })
             .await
             .unwrap();
@@ -688,6 +741,7 @@ fn channel_rules_come_from_the_rule_row_and_set_only_true_flags() {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Verified,
         })
         .channel_rule(DORION, 2, rule)

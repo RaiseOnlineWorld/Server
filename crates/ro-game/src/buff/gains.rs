@@ -37,7 +37,7 @@ pub fn level_admits(magic: &MagicDef, level: i32, content: &Content) -> bool {
 
 impl Player {
     /// The running buff of `kind` whose item admits the player's level.
-    fn gain_buff(&self, kind: BuffType, content: &Content) -> Option<&Buff> {
+    pub(super) fn gain_buff(&self, kind: BuffType, content: &Content) -> Option<&Buff> {
         self.unit.buffs.get(kind).filter(|buff| {
             content
                 .magic

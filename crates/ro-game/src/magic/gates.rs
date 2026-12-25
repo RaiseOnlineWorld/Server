@@ -6,7 +6,7 @@
 use std::time::Instant;
 
 use glam::Vec3;
-use ro_content::{MagicDef, SkillRuleList};
+use ro_content::{MagicDef, MagicTable, SkillRuleList};
 use ro_protocol::enums::SkillMoral;
 
 use super::cast::{CastRefusal, CastTarget, Caster, Resolved, TYPE_ARROW, TYPE_MELEE, is_area};
@@ -63,7 +63,7 @@ pub(super) fn area_rule(
 }
 
 /// The rule lists' class (`CharacterClass`) of a `PlayerClass` byte.
-pub(super) fn character_class(class: u8) -> Option<ro_content::CharacterClass> {
+pub(crate) fn character_class(class: u8) -> Option<ro_content::CharacterClass> {
     use ro_content::CharacterClass;
     match ClassCategory::of(class) {
         ClassCategory::Warrior => Some(CharacterClass::Warrior),
@@ -100,12 +100,17 @@ pub(super) fn weapon(fields: &CombatFields, item_group: i32) -> Result<(), CastR
 /// Gate 3, the entries that forbid skills: `Meditate` every one ("Cannot use any skill on meditation
 /// mode"); a silenced caster uses no weapon skill (`Kaleb's Silence`:
 /// "not let him to use any melee skill for 5 seconds. Doesn't affect spells"; `Type1` 1, an arrow is no
-/// melee skill, guessed), and one that cannot teleport no warp (`TP Block`: "Blocks players in the selected
-/// area from teleporting"; that this holds for every type-8 skill is guessed). A blinded caster uses no skill
-/// until the blind ends (K281), refused as a stunned one (no official reply is known: guessed), and judged
-/// again at the landing's apply like the others; the use of an item (a potion, a scroll) still goes through
-/// (K282).
-pub(crate) fn debuffed(unit: &Unit, magic: &MagicDef, now: Instant) -> Result<(), CastRefusal> {
+/// melee skill, guessed), and one that cannot teleport no skill that teleports it ([`teleports_caster`];
+/// `TP Block`: "Blocks players in the selected area from teleporting"; that this holds for every such skill
+/// is guessed). A blinded caster uses no skill until the blind ends (K281), refused as a stunned one (no
+/// official reply is known: guessed), and judged again at the landing's apply like the others; the use of
+/// an item (a potion, a scroll) still goes through (K282).
+pub(crate) fn debuffed(
+    unit: &Unit,
+    magic: &MagicDef,
+    table: &MagicTable,
+    now: Instant,
+) -> Result<(), CastRefusal> {
     if unit.buffs.get(BuffType::MEDITATE).is_some() {
         return Err(CastRefusal::CannotAct);
     }
@@ -115,12 +120,52 @@ pub(crate) fn debuffed(unit: &Unit, magic: &MagicDef, now: Instant) -> Result<()
     if magic.base.first_effect_type == TYPE_MELEE && unit.holds_buff(BuffType::SILENCE, now) {
         return Err(CastRefusal::Silenced);
     }
-    if matches!(&magic.first, Some(ro_content::MagicEffect::Warp(_)))
-        && unit.holds_buff(BuffType::NO_TELEPORT, now)
-    {
+    if teleports_caster(magic, table) && unit.holds_buff(BuffType::NO_TELEPORT, now) {
         return Err(CastRefusal::NoTeleport);
     }
     Ok(())
+}
+
+/// Whether `magic` moves its caster through a server teleport (s2c 0x05, P9-308): a warp (type 8), a dash
+/// (type 18 action 5) or a portal (a gate actor, [`super::type18::Placement::Gate`]). `TP Block` stops each
+/// (guessed, registered: every server teleport of a player).
+pub(crate) fn teleports_caster(magic: &MagicDef, table: &MagicTable) -> bool {
+    use super::type18::{Action, Placement, placement};
+    match &magic.first {
+        Some(ro_content::MagicEffect::Warp(_)) => true,
+        Some(ro_content::MagicEffect::Actor(row)) => match Action::of(row) {
+            Ok(Action::Dash) => true,
+            Ok(Action::PlacedActor) => placement(magic, row, table) == Ok(Placement::Gate),
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// Gate 10c (P9-308): a swap (`warp_type` 26) whose single target cannot teleport (`TP Block`) is
+/// refused before anything is charged, as the caster's own block is (gate 3); the landing's apply judges
+/// every unit it places again.
+pub(super) fn target_teleport(
+    magic: &MagicDef,
+    resolved: Resolved,
+    view: &InstanceView<'_>,
+    now: Instant,
+) -> Result<(), CastRefusal> {
+    let (Some(ro_content::MagicEffect::Warp(row)), Resolved::Single(target)) =
+        (&magic.first, resolved)
+    else {
+        return Ok(());
+    };
+    let swap = super::type8::Warp::of(row, magic.base.target) == Ok(super::type8::Warp::Swap);
+    if swap
+        && view
+            .unit(target)
+            .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, now))
+    {
+        Err(CastRefusal::NoTeleport)
+    } else {
+        Ok(())
+    }
 }
 
 /// Gate 7b: `Camouflage` is no archer's (official forum guide 18366 and patch notes; its `item_group` 9
@@ -255,6 +300,93 @@ pub(super) fn town_warp(
     }
 }
 
+/// Gate 14b (K306): a skill that puts its caster somewhere it chooses (a forward or backward warp,
+/// a dash, a portal's exit) is refused before anything is charged when that place has no ground for
+/// the caster ([`super::type8::grounded_step`]); the landing computes it again.
+pub(super) fn destination(
+    caster: &Caster<'_>,
+    magic: &MagicDef,
+    resolved: Resolved,
+    point: Option<Vec3>,
+    view: &InstanceView<'_>,
+) -> Result<(), CastRefusal> {
+    use super::type8::Warp;
+    use super::type18::Action;
+    let found = match &magic.first {
+        Some(ro_content::MagicEffect::Warp(row)) => match Warp::of(row, magic.base.target) {
+            Ok(warp @ (Warp::Forward | Warp::StepBack)) => {
+                super::type8::step_end(view, caster, warp, row, point).map(|_| ())
+            }
+            _ => Ok(()),
+        },
+        Some(ro_content::MagicEffect::Actor(row)) if Action::of(row) == Ok(Action::Dash) => {
+            super::type18::dash_end(view, caster, magic, resolved, point).map(|_| ())
+        }
+        Some(ro_content::MagicEffect::Actor(row)) if is_portal(magic, row, view) => {
+            match resolved {
+                Resolved::Area(aimed) => {
+                    super::type18::portal_exit(view, caster, magic, aimed).map(|_| ())
+                }
+                Resolved::Single(_) | Resolved::Aimless => Ok(()),
+            }
+        }
+        _ => Ok(()),
+    };
+    match found {
+        Err(super::landing::EffectRefusal::NoDestination) => Err(CastRefusal::NoDestination),
+        // Every other refusal is another gate's, or the landing's.
+        _ => Ok(()),
+    }
+}
+
+/// Whether `magic`, whose first row is the type-18 `row`, places a gate (`Teleporting Portal`,
+/// [`super::type18::Placement::Gate`]).
+fn is_portal(magic: &MagicDef, row: &ro_content::MagicType18, view: &InstanceView<'_>) -> bool {
+    super::type18::Action::of(row) == Ok(super::type18::Action::PlacedActor)
+        && super::type18::placement(magic, row, &view.content().magic)
+            == Ok(super::type18::Placement::Gate)
+}
+
+/// Whom a single-target `Moral` reaches ([`single_rule`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SingleRule {
+    /// The caster itself.
+    Caster,
+    /// The party: only the caster until parties exist (Phase 6).
+    Party,
+    /// A living player of the caster's side, the caster included.
+    FriendOrSelf,
+    /// A living player of the caster's side but the caster.
+    OtherFriend,
+    /// An enemy.
+    Enemy,
+    /// An enemy player, no monster (`Empathy`, Phase 4 Task 38c).
+    EnemyPlayer,
+    /// A dead player of the caster's side.
+    Corpse,
+    /// The caster outside a party.
+    Solo,
+    /// Any living unit.
+    Anyone,
+}
+
+/// The rule of a `Moral` that is no area ([`is_area`]); `None` for one this server does not build.
+/// [`relationship`] applies it and the skill matrix reads it ([`crate::audit`], K224).
+pub fn single_rule(moral: SkillMoral) -> Option<SingleRule> {
+    match moral {
+        SkillMoral::MoralSelf => Some(SingleRule::Caster),
+        SkillMoral::MoralParty | SkillMoral::MoralPartyAll => Some(SingleRule::Party),
+        SkillMoral::MoralFriendWithme => Some(SingleRule::FriendOrSelf),
+        SkillMoral::MoralFriendExceptme => Some(SingleRule::OtherFriend),
+        SkillMoral::MoralEnemy => Some(SingleRule::Enemy),
+        SkillMoral::MoralCorpseFriend => Some(SingleRule::Corpse),
+        SkillMoral::MoralForceSoloonly => Some(SingleRule::Solo),
+        SkillMoral::MoralAll => Some(SingleRule::Anyone),
+        SkillMoral::MoralAnimal1 => Some(SingleRule::EnemyPlayer),
+        _ => None,
+    }
+}
+
 /// Gate 10: the relationship router (`magst` §2.2 row 14). Self, party (parties are Phase 6: the
 /// caster) and the friend morals test the side of a player; the enemy moral is Task 24's target rule
 /// (which skips a stealthed unit the caster does not detect, Task 31); the corpse of a friend (Task
@@ -315,16 +447,17 @@ pub(super) fn relationship(
             return Err(CastRefusal::WrongTarget(TargetRefusal::Gone));
         }
     };
-    match moral {
-        // A party skill at somebody else is refused before any charge: parties are Phase 6 (Task 7b),
-        // and landing it on the caster would take the MP for the wrong unit (Phase 4 Task 38c).
-        SkillMoral::MoralParty if unit != caster.who => Err(CastRefusal::PartyNotBuilt),
-        SkillMoral::MoralSelf | SkillMoral::MoralParty | SkillMoral::MoralPartyAll => {
-            Ok(Resolved::Single(caster.who))
-        }
-        SkillMoral::MoralFriendWithme | SkillMoral::MoralFriendExceptme => {
+    let rule = single_rule(moral).ok_or(CastRefusal::MoralNotBuilt)?;
+    // A party skill at somebody else is refused before any charge: parties are Phase 6 (Task 7b), and
+    // landing it on the caster would take the MP for the wrong unit (Phase 4 Task 38c).
+    if moral == SkillMoral::MoralParty && unit != caster.who {
+        return Err(CastRefusal::PartyNotBuilt);
+    }
+    match rule {
+        SingleRule::Caster | SingleRule::Party => Ok(Resolved::Single(caster.who)),
+        rule @ (SingleRule::FriendOrSelf | SingleRule::OtherFriend) => {
             if unit == caster.who {
-                return if moral == SkillMoral::MoralFriendWithme {
+                return if rule == SingleRule::FriendOrSelf {
                     Ok(Resolved::Single(unit))
                 } else {
                     Err(CastRefusal::WrongTarget(TargetRefusal::Itself))
@@ -333,13 +466,13 @@ pub(super) fn relationship(
             friend(caster, unit, view)?;
             Ok(Resolved::Single(unit))
         }
-        SkillMoral::MoralEnemy => {
+        SingleRule::Enemy => {
             enemy(caster, unit, view)?;
             Ok(Resolved::Single(unit))
         }
         // `Empathy` alone has this moral ("Removes HP buffs from an enemy. Doesn't work on monsters"):
         // an enemy player (Phase 4 Task 38c, guessed from the text).
-        SkillMoral::MoralAnimal1 => {
+        SingleRule::EnemyPlayer => {
             enemy(caster, unit, view)?;
             if !matches!(unit, UnitRef::Player(_)) {
                 return Err(CastRefusal::WrongTarget(TargetRefusal::Friendly));
@@ -348,12 +481,12 @@ pub(super) fn relationship(
         }
         // Task 31: `Resurrect`, `Revive` (a dead friend); `Concentration` ("doesn't work in party":
         // parties are Phase 6, so the caster).
-        SkillMoral::MoralCorpseFriend => {
+        SingleRule::Corpse => {
             corpse_friend(caster, unit, view)?;
             Ok(Resolved::Single(unit))
         }
-        SkillMoral::MoralForceSoloonly => Ok(Resolved::Single(caster.who)),
-        SkillMoral::MoralAll => {
+        SingleRule::Solo => Ok(Resolved::Single(caster.who)),
+        SingleRule::Anyone => {
             let alive = view
                 .unit(unit)
                 .is_some_and(|u| !matches!(u.life, Life::Dead { .. }) && u.health > 0);
@@ -363,7 +496,6 @@ pub(super) fn relationship(
                 Err(CastRefusal::WrongTarget(TargetRefusal::Dead))
             }
         }
-        _ => Err(CastRefusal::MoralNotBuilt),
     }
 }
 

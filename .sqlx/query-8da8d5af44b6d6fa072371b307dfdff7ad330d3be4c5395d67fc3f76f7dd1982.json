@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.quest_progress\n                 SET completed = 1, count = count + 1,\n                     task1 = 0, task2 = 0, task3 = 0, task4 = 0, task5 = 0,\n                     accepted_at = TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond',\n                     completed_at = TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond',\n                     repeatable_at = TIMESTAMPTZ 'epoch' + $6::bigint * INTERVAL '1 microsecond',\n                     expires_at = NULL, owed_experience = $7, owed_battle_points = $8\n                 WHERE character_id = $1 AND quest_id = $2 AND count = $3\n                   AND owed_experience = 0 AND owed_battle_points = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8da8d5af44b6d6fa072371b307dfdff7ad330d3be4c5395d67fc3f76f7dd1982"
+}

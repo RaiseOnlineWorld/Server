@@ -357,6 +357,13 @@ Per level:
   (`ground grid refused`). The counts are kept in tiles of 8 x 8 cells, only the tiles with a layer (L_NarunTower's 61
   million cells are 99.85 % empty). The server reads `<zones_dir>/<client_build>/` (config `zones_dir`, default
   `data/zones`).
+- **Boot check (K306, P9-311).** After the load the boot names every level a zone loads that holds start points (town,
+  revive or gate arrival points) but has no loaded grid (`GroundGrids::player_levels_without_ground`): players would land
+  there at their points' height. **Production refuses to boot** (`BootError::GroundMissing`, naming the levels: a missing or
+  refused grid, a wrong `zones_dir` or a manifest of another build); **development** logs each level at `error` and goes
+  on, as with an incomplete import, since a development machine may run a build whose grids were not exported yet. All
+  190 `PlayerTown_C` points of build 2026-12-17 lie in levels with a grid (section 9a), so that build passes. A content
+  given to the boot (the tests) keeps its own grids and is not checked.
 - **Rules.** `nav::GroundHeight::ground_at` applies the placement rule of section 7c (a slot's own point, a GM's spawn, a
   skill's placement), `step_at` the movement rule (wander, chase, flee, the walk home, and the way from a slot's own point to
   the spot drawn for a spawn or a respawn); `ro_game::instance::ground` calls them. Both take the height of the **feet**: the slot's Z, the body's own feet, or, when a warp puts a monster in another
@@ -436,7 +443,7 @@ player goes through one of three rules:
 |---|---|---|
 | `player_placed(level, at)` | a GM's place (panel, admin API), a GM's zone transfer to a position, a GM's channel move, the check that a town or arrival point has ground | the placement rule of section 7c at `at`'s own height |
 | `player_landing(level, center, radius, spot)` | town return, town revive, the skill warp to the resurrection point, a same-zone gate, a zone arrival (gate, GM transfer without a position), a new character's start spot | the point's own ground by the placement rule; at the spot (K122's random spot, its draw unchanged) the layer nearest to that ground, if it lies within `radius` of it; else the point's own ground at the point's centre |
-| `player_stepped(level, at, feet, reach)` | a player's forward (`warp_type` 20) and backward (30) skill warp | the layer nearest to the feet (the movement rule) within `reach` (the warp's distance) of them |
+| `player_stepped(level, at, feet, reach)` | a player's forward (`warp_type` 20) and backward (30) skill warp, a dash (type 18 action 5: `Slide`, `Fast as Lightning`), the exit of `Teleporting Portal` (from the caster's feet) | the layer nearest to the feet (the movement rule) within `reach` (the warp's distance, the dash's length, the portal's `Range`) of them |
 
 The radius bound reads the point's area as its `Sphere` component (radius `RandomRadius`, the level export): a layer
 farther above or below the point's ground than the radius is not in the town. It drops exactly the deep-floor cells of 9a.
@@ -448,7 +455,8 @@ nothing is put in the air:
   points answers s2c 0x38 reason 12, a gate reason 11 (K126), a revive revives where the player lies, the skill warp is
   refused as without a destination;
 - a GM's place, zone transfer to a position or channel move is refused with "no ground at the position";
-- a forward or backward warp is refused;
+- a forward or backward warp, a dash and a portal whose exit has no ground are refused before anything is charged (the
+  cast's gate 14b);
 - a new character's start point without ground makes the class not creatable (a content gap).
 
 In a level without ground data at all (none that holds a town point in build 2026-12-17) every position stays as given.

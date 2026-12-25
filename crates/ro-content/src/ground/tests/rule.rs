@@ -151,3 +151,35 @@ fn a_grid_larger_than_one_tile_reads_every_cell() {
         cells.iter().filter(|c| !c.is_empty()).count() as u64
     );
 }
+
+/// `highest_within`: every cell the disk touches counts, none beyond it, each with the layer nearest to the
+/// centre's ground.
+#[test]
+fn the_highest_surface_of_a_disk_is_found_in_the_cells_it_touches() {
+    let spec = GridSpec::new(0.0, 0.0, 200.0, 5, 5).unwrap();
+    let mut cells = vec![vec![10]; 25];
+    cells[2 * 5 + 4] = vec![70, 900]; // two cells east of the centre: x 800 .. 1000
+    cells[0] = vec![500]; // the corner cell: its near corner is 424 cm from the centre
+    let mut grounds = GroundGrids::new();
+    let grid = LayeredGrid::from_cells(spec, &cells).unwrap();
+    grounds.insert("/L", grid, 35.0).unwrap();
+    let level = grounds.level("/L").unwrap();
+    let highest = |radius| level.highest_within(500.0, 500.0, 50.0, radius);
+    assert_eq!(highest(0.0), Some(10));
+    assert_eq!(highest(299.0), Some(10));
+    assert_eq!(
+        highest(301.0),
+        Some(70),
+        "the layer near the ground, not the roof"
+    );
+    assert_eq!(highest(424.0), Some(70));
+    assert_eq!(highest(425.0), Some(500));
+    // never outside the grid, and no endless search
+    for radius in [1e30, f64::MAX] {
+        assert_eq!(highest(radius), Some(500));
+    }
+    for radius in [f64::NAN, f64::INFINITY, -5.0] {
+        assert_eq!(highest(radius), Some(10), "{radius}");
+    }
+    assert_eq!(level.highest_within(-900.0, 500.0, 50.0, 5000.0), None);
+}

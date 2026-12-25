@@ -150,7 +150,8 @@ pub struct MagicType4 {
     pub radius_cm: u32,
     /// `duration_seconds`.
     pub duration_seconds: u32,
-    /// `attack_speed_percent`: 100 = unchanged.
+    /// `attack_speed_percent`: 100 = unchanged; with the professions' speed kinds (183 … 206, 225) their
+    /// speed, read by `ro_game::buff::profession`.
     pub attack_speed_percent: i32,
     /// `movement_speed_percent`: 100 = unchanged.
     pub movement_speed_percent: i32,
@@ -192,14 +193,14 @@ pub struct MagicType4 {
     /// 18, 223, 224, 226 to 232, 234 and 252 (Phase 4 Task 38c).
     pub special_amount: i32,
     /// `hit_rate` (`HitRate`): with the critical kinds 177 and 178 the percent a critical hit deals (150,
-    /// 200; guessed from the texts), else 100.
+    /// 200; guessed from the texts), with kind 196 100 + the fishing success bonus, else 100.
     pub hit_rate: i32,
     /// `avoid_rate` (`AvoidRate`): with kinds 177 and 178 the chance of a critical hit in percent ("by
     /// 5%", "%20 crit rate"); its meaning is its kind's.
     pub avoid_rate: i32,
     /// `experience_percent` (`ExpPct`): with `buff_type` 11 the experience bonus itself, 20 = +20 % (7 of
-    /// 7 descriptions), as with 16 and 213; the gathering kinds hold 100 + bonus (115 = +15 %) and are not
-    /// read yet (Phase 4 Tasks 37 and 38c).
+    /// 7 descriptions), as with 16 and 213; the professions' experience kinds hold 100 + bonus (115 =
+    /// +15 %), read by `ro_game::buff::profession` (Phase 4 Tasks 37 and 38c, Phase 5).
     pub experience_percent: i32,
     /// `magic_type_4_server_setting.is_passive_ability`; `None` = Rise behaviour.
     pub is_passive_ability: Option<bool>,

@@ -5,7 +5,7 @@
 class = "ModularPlayerCharacter_C"
 name = "AcceptQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -16,12 +16,15 @@ status = "verified"
 [[rpc.params]]
 name = "Quest"
 type = "object"
-meaning = ""
+meaning = "the quest to accept: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
 
 [[rpc.params]]
 name = "QuestNpc"
 type = "object"
-meaning = ""
+meaning = "the NPC that offers the quest"
+value_source = "client: the NPC actor the player talks to, a placed one or one the server spawned"
+note = "docs/phase-5/re-peer-answers.md, Q5: the client keeps a pointer to the live NPC_C actor and names that actor"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -81,25 +84,29 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "AddInfoLogWindow"
-phase = 8
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
-source = "class-net-field-tables.json: MMOPlayerCharacter_C.AddInfoLogWindow, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): info-log line with a TextProperty parameter (no codec); which systems write it is unknown; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 4 times, 986 bits, first at 20:44:19"
+source = "class-net-field-tables.json: MMOPlayerCharacter_C.AddInfoLogWindow, flags 0xD000040, net NetClient Phase 5 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md: taken back from phase 8 by Phase 5 Task 11): the official server body of the turn-in (MMOPlayerCharacter.uexp 0x33973 and 0x35cbe, after QuestGiveRewardPlusPlayer and QuestGiveItemPlayer return false) selects the text by TurnStatus and calls it; no other blueprint body calls it (docs/phase-5/re-turn-in-refusal.md).; recorded on 2026-12-22 (official, build 2026-12-17): 4 times, 986 bits, first at 20:44:19"
 status = "verified"
 
 [[rpc.params]]
 name = "LogString"
-type = "unresolved:TextProperty"
-meaning = ""
-status = "guessed"
-note = "FText is replicated by its own serializer, which the catalog has no type for"
+type = "ftext_source"
+meaning = "the line the client adds to its combat log: why a quest was not turned in, one text per EQuestTurnStatus 1 to 5; empty (not sent) for 0 and 6"
+value_source = "server: the refused turn-in"
+status = "verified"
+note = "MMOPlayerCharacter.uexp: the Select on TurnStatus at 0x33cfe; the client body at 0x25b80 passes both parameters to GameLogsAddToCombatLog"
 
 [[rpc.params]]
 name = "LogColor"
 type = "struct:LinearColor"
-meaning = ""
+meaning = "the colour of the line: always the red (1.0, 0.000304, 0.000304, 1.0)"
+value_source = "server: constant"
+status = "verified"
+note = "MMOPlayerCharacter.uexp: the struct constant at 0x33dc8"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -1572,12 +1579,12 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "Client_CraftingProcessSpeedChange"
-phase = 8
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.Client_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): pending evidence: only OnCraftingProcessSpeedBonus 0x1457825C0 sends it and nothing calls that (G-P4-111); it comes back when a craft speed bonus is found."
+source = "class-net-field-tables.json: MMO_Native_Player.Client_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable|NetClient Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): moved on to phase 5 by K269 (the profession foods): sent when a crafting speed potion (BuffType 225) starts (100 + its percent, at most 150) and ends (100); it carries one byte, which the client's OnCraftingProcessSpeedBonus stores in m_CraftingProcessSpeedBonus at +0xACA (RE C7, docs/phase-4/re-c7-profession-buffs.md Q2 and Q3); that the potion is the bonus's cause is guessed (G-P4-111; the server body that sends it is Phase 9 P9-108)."
 status = "verified"
 
 [[rpc.params]]
@@ -2094,7 +2101,7 @@ note = "ServerBagProcess_Impl 0x1457B52A0 and ClinetBagProcess_Implementation 0x
 class = "ModularPlayerCharacter_C"
 name = "ClinetCoplateAcceptQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2104,8 +2111,11 @@ status = "verified"
 [[rpc.params]]
 name = "Index"
 type = "i32"
-meaning = "completed quest id/hash (reply to c2s TurnInQuest); rpc-interaction-handlers.js onTurnInQuest"
-value_source = "arg:index"
+meaning = "the place in AcceptedQuests of the quest that was finished; not a quest id"
+unit = "index"
+range = "an index of the accepted list, from 0"
+value_source = "server: the place of the quest in the character's accepted quests"
+note = "captured: the official server answers every turn-in with it, after the items and before the gold (docs/phase-5/re-turn-in-answers.md); the client moves the entry to CompletedQuests itself (MMOPlayerCharacter.uexp 0x33680 to 0x338dd)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2175,7 +2185,7 @@ note = "Live read of our own client (blockers.md, R3-11 batch): an EnumProperty 
 class = "ModularPlayerCharacter_C"
 name = "ClinetGiveQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2185,8 +2195,11 @@ status = "verified"
 [[rpc.params]]
 name = "Index"
 type = "i32"
-meaning = "given quest id (reply to c2s ServerGiveQuest); rpc-interaction-handlers.js onServerGiveQuest"
-value_source = "arg:index"
+meaning = "the place the given-up quest had in AcceptedQuests, before it was removed; not a quest id"
+unit = "index"
+range = "an index of the accepted list, from 0"
+value_source = "server: the place of the quest in the character's accepted quests"
+note = "ServerGiveQuest body: the index HasQuest found goes to Array_Remove and into this record (docs/phase-4/re-blueprint-server-bodies.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2277,7 +2290,7 @@ note = "live read (R3-08)"
 class = "ModularPlayerCharacter_C"
 name = "ClinetNewAcceptQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2287,8 +2300,8 @@ status = "verified"
 [[rpc.params]]
 name = "NewQuestDurum"
 type = "struct:QuestStatusCPP"
-meaning = "QuestStatusCPP for the just-accepted quest (reply to c2s AcceptQuest): Quest echoed from the request, TaskProgress fresh with AccepDate=now, QuestHash/QuestGroup from data/quests when the quest id is known; rpc-interaction-handlers.js onAcceptQuest"
-value_source = "arg:newQuestDurum"
+meaning = "the state of the quest just accepted, which the client adds to its list"
+value_source = "server: the character's quest state"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2386,7 +2399,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "ClinetRecvSkillOpen"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2396,10 +2409,11 @@ status = "verified"
 [[rpc.params]]
 name = "NewSkillQuest"
 type = "array:i32"
-meaning = "opened skill quests"
-unit = "id"
-range = "0..=i32::MAX"
-value_source = "character:skillQuests"
+meaning = "the ids of every skill the character has unlocked for its present class and nation, in place of the client's list; IsOpenSkill reads it"
+unit = "skill ids"
+range = "content.skill_quest.magic_id"
+value_source = "character: unlocked skills (game.character_skill_quest)"
+note = "element type: the inner property in the cooked MMOPlayerCharacter_C is an IntProperty (MMOPlayerCharacter.uexp 0x3DFD)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -2512,7 +2526,7 @@ note = "P4-RE-2 (live read): TArray<InventorySlotInfo>; the client clears its in
 class = "ModularPlayerCharacter_C"
 name = "ClinetUpdateAcceptedQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -2522,12 +2536,17 @@ status = "verified"
 [[rpc.params]]
 name = "Index"
 type = "i32"
-meaning = ""
+meaning = "the place in AcceptedQuests of the entry to replace; not a quest id"
+unit = "index"
+range = "an index of the accepted list, from 0"
+value_source = "server: the place of the quest in the character's accepted quests"
+note = "body: Array_Set(AcceptedQuests, Index, NewQuestDurum) (docs/phase-5/re-quests.md, R4)"
 
 [[rpc.params]]
 name = "NewQuestDurum"
 type = "struct:QuestStatusCPP"
-meaning = ""
+meaning = "the new state of that quest"
+value_source = "server: the character's quest state"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -3092,7 +3111,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "GetServerQuest"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -4019,7 +4038,7 @@ note = "8 bits: a ByteProperty without an enum in the cooked ModularPlayerCharac
 class = "ModularPlayerCharacter_C"
 name = "RandomizeQuestAccept_Client"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -4029,7 +4048,10 @@ status = "verified"
 [[rpc.params]]
 name = "QuestAssetData"
 type = "object"
-meaning = ""
+meaning = "the quest of the random pool that was accepted: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
+status = "guessed"
+note = "belongs to the IsRandomizePoolQuest system, which is off in all 727 quests (docs/phase-5/re-quests.md, Q5): nothing sends it"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4256,12 +4278,12 @@ note = "SendClinetBankaIslem_Implementation 0x1457B1760 (pawn vtable +0xA30); fo
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusAcceptResult"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4278,12 +4300,12 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusCompleteResult"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4307,12 +4329,12 @@ note = "the sources do not give the element type of this array"
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetCollectionRacePlusPartyCountChange"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4376,12 +4398,12 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusAll"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4392,12 +4414,12 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusFish"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4413,12 +4435,12 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusGather"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4434,12 +4456,12 @@ meaning = ""
 [[rpc]]
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateCollectionRacePlusTask"
-phase = 5
+phase = 7
 impl = "none"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events"
 status = "verified"
 
 [[rpc.params]]
@@ -4456,7 +4478,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "SendClinetUpdateQuestTask"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -4466,12 +4488,17 @@ status = "verified"
 [[rpc.params]]
 name = "Index"
 type = "i32"
-meaning = ""
+meaning = "the place in AcceptedQuests of the quest whose counters changed; not a quest id"
+unit = "index"
+range = "an index of the accepted list, from 0"
+value_source = "server: the place of the quest in the character's accepted quests"
+note = "exec 0x14555DA30 calls OnSendClinetUpdateQuestTask, whose body does Array_Set(AcceptedQuests, Index, …) (docs/phase-5/re-quests.md, R4)"
 
 [[rpc.params]]
 name = "UpdsteQuests"
 type = "struct:QuestStatusCPP"
-meaning = ""
+meaning = "the new state of that quest, with the raised counter"
+value_source = "server: the character's quest state"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5016,7 +5043,7 @@ status = "verified"
 class = "ModularPlayerCharacter_C"
 name = "ServerGiveQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -5027,7 +5054,9 @@ status = "verified"
 [[rpc.params]]
 name = "Quest"
 type = "object"
-meaning = ""
+meaning = "the accepted quest the player gives up; the name is misleading, nothing is granted: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
+note = "the body removes it from AcceptedQuests, logs type 2 and answers ClinetGiveQuest (docs/phase-4/re-blueprint-server-bodies.md)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -5826,7 +5855,7 @@ unit = "code"
 range = "udp.upgrade.type_commit or udp.upgrade.type_preview; anything else is refused"
 value_source = "client: AnvilUprageUI_C.UprageType"
 status = "guessed"
-note = "The Confirm button sets 1 (ubergraph 0x139E) and the Preview button 2 (0x1132); ServerUprageItemBp of ModularPlayerCharacter_C (cooked Blueprint, ubergraph 0x24DB4; docs/phase-4/RE.md P4-RE-11) answers a success with ClinetUprageItemSonuc only for 1 and with ClinetUprageItemPreview for every other value. Neither EUpgradeType (1 = AccessoryUpgrade) nor EUpgradeRequestType (1 = PreviewNextItem) names the values so; docs/phase-4/upgrade-parity.md section 6 settles it. 8 bits on the wire: the registered ByteProperty has no enum (live read of 2026-12-19, docs/phase-4/RE.md LIVE PASS). Width: a ByteProperty without an enum in the cooked ModularPlayerCharacter (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md"
+note = "The Confirm button sets 1 (ubergraph 0x139E) and the Preview button 2 (0x1132); ServerUprageItemBp of ModularPlayerCharacter_C (cooked Blueprint, ubergraph 0x24DB4; docs/phase-4/RE.md P4-RE-11) answers a success with ClinetUprageItemSonuc only for 1 and with ClinetUprageItemPreview for every other value. Neither EUpgradeType (1 = AccessoryUpgrade) nor EUpgradeRequestType (1 = PreviewNextItem) names the values so; docs/phase-4/upgrade-parity.md section 6 settles it. 8 bits on the wire: the registered ByteProperty has no enum (live read of 2026-12-19, docs/phase-4/RE.md LIVE PASS). Width: a ByteProperty without an enum in the cooked ModularPlayerCharacter (2026-12-04 and 17.0.0 builds); docs/phase-4/enum-widths.md. Value 1 (Confirm) is verified (play): anvil upgrades went through in the game on 2026-12-21 (Phase 4 plan Task 19) and on 2026-12-23 at the Dorion anvil (client 17.0.0; play-test ledger PLAY-TEST-PHASE-4.md). Value 2 (Preview) is not played yet: the recorded upgrade session of K304 (5) (P4-C34, Phase 8 T28b) settles it, so the field stays guessed (register row: docs/phase-3/guessed-values.md, Item upgrade; P9-301)."
 
 [[rpc.params]]
 name = "itemslot"
@@ -6231,7 +6260,7 @@ note = "captured twice"
 class = "ModularPlayerCharacter_C"
 name = "Server_TeleportQuestSlot"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
@@ -6241,17 +6270,24 @@ status = "verified"
 [[rpc.params]]
 name = "QuestData"
 type = "object"
-meaning = ""
+meaning = "the quest whose target the player wants to be taken to: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
 
 [[rpc.params]]
 name = "QuestIndex"
 type = "i32"
-meaning = ""
+meaning = "the task of the quest: the index in KillTasks when MonsterId is above 0, else in BringTasks"
+unit = "index"
+range = "0..=10"
+value_source = "client: the task chosen in the quest window (content.quest_kill_task.task_number or content.quest_bring_task.task_number)"
 
 [[rpc.params]]
 name = "MonsterId"
 type = "i32"
-meaning = ""
+meaning = "the monster of that kill task the player chose; 0 for a bring task"
+unit = "npc id"
+range = "the monsters of the kill task, or 0"
+value_source = "client: the target chosen in the quest window (content.npc_template.npc_id)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6643,7 +6679,7 @@ note = "meaning read from the parameter name and type only (dump); no body, capt
 class = "ModularPlayerCharacter_C"
 name = "TurnInQuest"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -6654,22 +6690,29 @@ status = "verified"
 [[rpc.params]]
 name = "Quest"
 type = "object"
-meaning = ""
+meaning = "the accepted quest to turn in: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
 
 [[rpc.params]]
 name = "RewardIndex"
 type = "i32"
-meaning = ""
+meaning = "the reward the player chose, for a quest that gives one of its rewards; without a choice it says nothing"
+unit = "index"
+range = "-1 = no choice (all eleven captured turn-ins); otherwise the reward numbers of the quest, from 0"
+value_source = "client: the reward chosen in the quest window (content.quest_reward_item.reward_number)"
 
 [[rpc.params]]
 name = "QuestNpc"
 type = "object"
-meaning = ""
+meaning = "the NPC the quest is turned in at; not used when IsRemote is set"
+value_source = "client: the NPC actor the player talks to, a placed one or one the server spawned"
+note = "docs/phase-5/re-peer-answers.md, Q5: the client keeps a pointer to the live NPC_C actor and names that actor"
 
 [[rpc.params]]
 name = "IsRemote"
 type = "bool"
-meaning = ""
+meaning = "1 = turned in from the quest list without an NPC, possible for a quest with IsAutoCompleteQuest"
+value_source = "client: the way the player turns in"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -6708,7 +6751,7 @@ meaning = ""
 class = "ModularPlayerCharacter_C"
 name = "UpdateAcceptedCompletedQuests"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
@@ -6731,7 +6774,7 @@ value_source = "character:completedQuests"
 class = "ModularPlayerCharacter_C"
 name = "UpdateCompletedQuestInfo"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = false
@@ -6740,10 +6783,11 @@ status = "verified"
 
 [[rpc.params]]
 name = "CompletedQuestsData"
-type = "unresolved:ArrayProperty"
-meaning = ""
-status = "guessed"
-note = "the sources do not give the element type of this array"
+type = "array:struct:QuestStatusCPP"
+meaning = "all completed quests of the character, in place of the client's list"
+value_source = "character: completed quests"
+status = "verified"
+note = "element type: the inner property of CompletedQuestsData in the cooked MMOPlayerCharacter_C is a StructProperty of 0xA8 bytes with the same struct import as NewQuestDurum of ClinetNewAcceptQuest (MMOPlayerCharacter.uexp 0x5559F and 0x3D4B)"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"

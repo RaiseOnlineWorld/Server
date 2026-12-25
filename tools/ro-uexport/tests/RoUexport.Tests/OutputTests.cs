@@ -25,6 +25,16 @@ public sealed class OutputTests : IDisposable
     public void Data_asset_selection_takes_the_upgrade_assets_and_not_their_widgets(string path, bool selected) =>
         Assert.Equal(selected, PackageExport.DataAssets().IsMatch("RiseOnline/Content/" + path));
 
+    [Theory]
+    [InlineData("Maps/Dorion/L_Dorion.umap", true)]
+    [InlineData("Maps/L_SoloDungeon.umap", true)]
+    [InlineData("Dungeons/Bdv/Bdv_MapV001.umap", true)]
+    [InlineData("Bdv_MapV001.umap", true)]
+    [InlineData("Dungeons/Bdv/Bdv_MapV002.umap", false)]
+    [InlineData("MMO/Blueprints/Bdv_MapV001.uasset", false)]
+    public void Level_selection_takes_the_maps_and_land_of_despair(string path, bool selected) =>
+        Assert.Equal(selected, PackageExport.Levels().IsMatch("RiseOnline/Content/" + path));
+
     [Fact]
     public void Jsonl_lines_end_with_lf_and_have_no_bom()
     {

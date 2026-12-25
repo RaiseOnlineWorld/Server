@@ -477,6 +477,35 @@ async fn a_nation_is_refused_with_the_clients_codes() {
     s.no_job();
 }
 
+/// K252 (2): the database finds an unfinished quest of another character of the account. The scroll stays, the
+/// client shows its own text about quests, and a line says whose quest it is.
+#[tokio::test]
+async fn a_nation_is_refused_while_another_character_has_a_quest() {
+    let theirs = "Another character of your account has an unfinished quest.".to_owned();
+    for (failure, code, said) in [
+        (ItemTxnFailure::AccountQuests, 4, vec![(theirs, false)]),
+        (ItemTxnFailure::Conflict, 7, Vec::new()),
+    ] {
+        let mut s = with(NATION_SCROLL).await;
+        let before = (state(s.player()), s.items());
+        let _ = s.lines().await;
+        let mark = s.mark();
+        ask_nation(&mut s, Nation::Elmorad);
+        s.answer(Err(failure));
+        let told = nations(&s, mark);
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert_eq!((told[0].0, told[0].4), (code, -1));
+        assert_eq!(s.lines().await, said);
+        assert_eq!((state(s.player()), s.items()), before, "the scroll is kept");
+        assert!(s.told_world.changes.lock().unwrap().is_empty());
+        // Nothing holds the scroll any more: the next request pays with it.
+        s.h.clock.advance(std::time::Duration::from_secs(2));
+        ask_nation(&mut s, Nation::Elmorad);
+        s.answer(Ok(()));
+        assert_eq!((s.player().nation, s.items()), (Nation::Elmorad, vec![]));
+    }
+}
+
 // covers: rpc:SocialSystemComponent_C.Server_CharacterRaceChangeRequest rpc:SocialSystemComponent_C.Client_CharacterRaceChangeResult
 #[tokio::test]
 async fn a_new_race_keeps_the_job() {

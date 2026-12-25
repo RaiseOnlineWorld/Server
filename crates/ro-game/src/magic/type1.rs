@@ -68,12 +68,12 @@ pub fn hit(
     Ok(outcome)
 }
 
-/// `Type` 10 and 12: the attacker gains HP.
-const RETURNS_HEALTH: [u8; 2] = [10, 12];
-/// `Type` 11: stronger against a target with low HP.
-const FINISHER: u8 = 11;
+/// `Type` 10 and 12: the attacker gains HP (the skill matrix reads it, [`crate::audit`]).
+pub(crate) const RETURNS_HEALTH: [u8; 2] = [10, 12];
+/// `Type` 11: stronger against a target with low HP (the skill matrix reads it, [`crate::audit`]).
+pub(crate) const FINISHER: u8 = 11;
 /// The percent base.
-const PERCENT: i32 = 100;
+pub(crate) const PERCENT: i32 = 100;
 
 /// The stripped apply of the type-1 row `row` on the hit `outcome` of `target` (module documentation).
 fn apply(

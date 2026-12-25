@@ -49,9 +49,13 @@ pub fn fold(set: &BuffSet, last_change: SpeedChange) -> SpeedSlot {
             .map_or(SpeedSlot::Neutral, |_| SpeedSlot::Percent(0)),
         SpeedChange::Assigned(kind) => set
             .get(kind)
-            .and_then(|buff| u16::try_from(buff.speed_percent).ok())
-            .map_or(SpeedSlot::Neutral, SpeedSlot::Percent),
+            .map_or(SpeedSlot::Neutral, |buff| slot_of(buff.speed_percent)),
     }
+}
+
+/// The slot of a `Speed`: no `u16` leaves it neutral ([`fold`]).
+pub fn slot_of(speed_percent: i32) -> SpeedSlot {
+    u16::try_from(speed_percent).map_or(SpeedSlot::Neutral, SpeedSlot::Percent)
 }
 
 /// The movement layer of `set` written into `modifiers`: the slot's [`fold`].

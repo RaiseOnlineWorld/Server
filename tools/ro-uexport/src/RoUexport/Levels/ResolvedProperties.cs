@@ -164,6 +164,9 @@ internal static class LevelClasses
         "SafetyAreaRegion_C", "BP_SpecialRegionArea_C", "BP_SpecialSkillArea_C", "QuestAreaRegion_C",
         "BP_AntiAllianceArea_C", "LocationPoint_C",
 
+        // Phase 5 Task 5c: the floor gates of L_NarunTower (content.map_floor_gate)
+        "AbysActor_C",
+
         // 14i (the gathering nodes are selected through their parent chain)
         "ObjetRandomPoint_C", "ObjectSpawner_C", "FishArea_C",
 

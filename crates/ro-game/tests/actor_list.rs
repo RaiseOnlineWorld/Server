@@ -92,6 +92,7 @@ fn content(agatha_mana: Option<i32>) -> Content {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Verified,
         })
         .level_actor(LEVEL, placed("NPC17", udp::NPC_C.name, Some(999_001)))

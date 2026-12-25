@@ -16,6 +16,7 @@
 use std::time::Instant;
 
 use ro_content::{ItemTable, NpcStat};
+use ro_db::SKILL_POINT_COLUMNS;
 use ro_protocol::enums::{SkillPointCategory, UnitType};
 
 pub use super::parts::{
@@ -68,6 +69,18 @@ pub struct HpInputs {
     /// OPEN(`+0xAF8 == source`): the pointer field `+0xAF8` names the source of the hit, so a lethal
     /// hit leaves 101 HP (`fsd` §7.4 step 9; its writer was not read, O-7). Neutral false.
     pub keeps_alive_against_source: bool,
+}
+
+impl HpInputs {
+    /// The neutral inputs with the counters of the class passives a character with the skill points
+    /// `points` has. The skill matrix probes the passives with it ([`crate::audit`], K224).
+    pub fn with_points(points: &[i32; SKILL_POINT_COLUMNS]) -> Self {
+        Self {
+            rogue_passive_points: skill_point(points, SkillPointCategory::SkillPointCat3),
+            defence_passive_points: skill_point(points, SkillPointCategory::SkillPointMaster),
+            ..Self::default()
+        }
+    }
 }
 
 /// `PartID` of a unit without a party.
@@ -458,15 +471,13 @@ pub fn player_fields(player: &Player, items: &ItemTable) -> CombatFields {
         flat_add: gear.rune.every_damage,
         equipment,
         hp_inputs: HpInputs {
-            rogue_passive_points: skill_point(player, SkillPointCategory::SkillPointCat3),
-            defence_passive_points: skill_point(player, SkillPointCategory::SkillPointMaster),
             res_hp_type: u8::from(player.activity.posture),
             mana_first: player
                 .unit
                 .buffs
                 .get(crate::buff::BuffType::MANA_FIRST)
                 .is_some(),
-            ..HpInputs::default()
+            ..HpInputs::with_points(&player.skill_points)
         },
         ..CombatFields::default()
     };
@@ -481,9 +492,8 @@ pub fn player_fields(player: &Player, items: &ItemTable) -> CombatFields {
 /// the character's `skill_point{index}`, whose columns follow the client's array 0-based (index 0 the
 /// unspent points, 5 … 8 the categories of `SkillPointCategory`; the golden
 /// `captured_skill_point_columns_follow_the_clients_array`), clamped to the byte's `0 ..= 255`.
-fn skill_point(player: &Player, category: SkillPointCategory) -> u8 {
-    let points = player
-        .skill_points
+fn skill_point(points: &[i32; SKILL_POINT_COLUMNS], category: SkillPointCategory) -> u8 {
+    let points = points
         .get(usize::from(u8::from(category)))
         .copied()
         .unwrap_or(0);

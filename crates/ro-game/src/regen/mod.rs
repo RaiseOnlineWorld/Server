@@ -46,7 +46,7 @@ use crate::unit::{Life, Unit};
 
 mod triggers;
 
-pub use triggers::{LowHpInputs, LowHpOutcome, LowHpStamps, low_hp_triggers};
+pub use triggers::{LowHpInputs, LowHpOutcome, LowHpStamps, casts_skill, low_hp_triggers};
 
 /// `1/300` of the standing MP term: f64 `0x3F6B4E81B4E81B4F` (`fpl` §4.1).
 const MP_LEVEL_FACTOR: f64 = f64::from_bits(0x3F6B_4E81_B4E8_1B4F);

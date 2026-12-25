@@ -77,6 +77,8 @@ mod commands;
 mod economy;
 #[path = "gm_phase3/identity.rs"]
 mod identity;
+#[path = "gm_phase3/quests.rs"]
+mod quests;
 #[path = "gm_phase3/rpcs.rs"]
 mod rpcs;
 
@@ -163,6 +165,8 @@ fn content() -> ContentBuilder {
             ..world::stat(world::MAX_HEALTH)
         })
         .npc(world::template())
+        .quest(quests::hunt(quests::WOLVES))
+        .quest(quests::hunt(quests::BEARS))
         .drop_link(world::MONSTER, world::MONSTER.0)
         .drop_slot(
             world::MONSTER.0,

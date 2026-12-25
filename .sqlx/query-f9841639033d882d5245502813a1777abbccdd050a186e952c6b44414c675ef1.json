@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT dynamic_wheel_time FROM game.player_event_timing\n         WHERE character_id = $1 AND data_type = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dynamic_wheel_time",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.player_event_timing",
+            "name": "dynamic_wheel_time"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f9841639033d882d5245502813a1777abbccdd050a186e952c6b44414c675ef1"
+}

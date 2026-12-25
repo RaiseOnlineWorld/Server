@@ -132,7 +132,7 @@ none. RAM keys, SDK fields and schema columns are all mapped.
 | 173 | 4 | damage taken from MP |
 | 175 - 180 | 2, 6, 6, 2, 4, 3 | passive skills: attack after a kill, defense at low HP, critical chance (177, 178), less damage, immortal after a kill |
 | 181 | 11 | resistances down |
-| 182 - 206, 209, 225 | 48 | experience, speed or success of gathering and crafting |
+| 182 - 206, 209, 225 | 48 | experience (`experience_percent`), speed (`attack_speed_percent`) or fishing success (`hit_rate`, 196) of gathering, fishing and crafting, each 100 + the bonus; per profession: 182/183 woodcutting, 185/186 quarrying, 188/189 mining, 191/192 archaeology, 194/195/196 fishing, 197/198 harvesting, 200/201 skinning, 203/204 herbalism; 206 every gathering profession's speed, 209/225 crafting experience/speed (`ro_game::buff::profession`). The three `Gathering Speed Scroll`s hold the bonus itself (100, 200, 400) and follow their texts (K269 (1)) |
 | 210 | 2 | "Meditate" (SDK `BUFF_TYPE_PROTECTIONMODE`) |
 | 213 | 4 | experience from monsters |
 | 215 | 2 | shuffles the skill bar |

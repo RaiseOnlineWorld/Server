@@ -139,8 +139,12 @@ mod bank;
 mod cases;
 #[path = "udp_phase3/item_services.rs"]
 mod item_services;
+#[path = "udp_phase3/level_info.rs"]
+mod level_info;
 #[path = "udp_phase3/moved.rs"]
 mod moved;
+#[path = "udp_phase3/party.rs"]
+mod party;
 #[path = "udp_phase3/player_helper.rs"]
 mod player_helper;
 #[path = "udp_phase3/round_trips.rs"]

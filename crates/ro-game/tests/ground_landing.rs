@@ -8,6 +8,10 @@
 //! of the whole-cm layers of the 200 cm cell under it (the grid's own resolution). The Karus town
 //! point (`LunaskarCastleTown1_0`, unchanged in 2026-12-17) lies 232 cm above its terrain, so a
 //! landing at the point's own height, as before K306, fails every one of these checks.
+//!
+//! A move into another zone or channel is read from the player's final save at World's issued
+//! transfer. The skill paths (a forward or backward warp, a dash, a portal, `Escape`) are tested on the
+//! same grid in `magic_types/teleports.rs`, where the skill harness is.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -21,10 +25,14 @@ use ro_content::{GroundGrids, Nation, StartPoint};
 use ro_game::effect::Effect;
 use ro_game::gm::{GmAction, GmOrder, GmReply};
 use ro_game::instance::{ActorIdRange, InstanceInput};
+use ro_game::persist::PersistJob;
 use ro_game::teleport::town::TOWN_RETURN_WINDOW;
 use ro_game::teleport::{RejectReason, TeleportKind};
 use ro_game::unit::{Life, PlayerId, UnitRef};
-use ro_game::world::{TransferPort, TransferRequest};
+use ro_game::world::{
+    ChannelEntry, ChannelKey, ChannelListUpdate, ChannelNo, ChannelRules, TransferKind,
+    TransferPort, TransferRequest,
+};
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_net_ue::NetGuidCache;
 use ro_protocol::rep::FieldMask;
@@ -33,7 +41,7 @@ use ro_protocol::text::AnsiString;
 use ro_protocol::udp::SocialGameStateCRep;
 use ro_protocol::{TcpMessage, facts};
 use ro_util::{ClientBuild, Clock, Gold, ZoneId};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::oneshot;
 use zone_join::Zone;
@@ -55,6 +63,18 @@ const ORC_CAMP_ON_GROUND: Vec3 = Vec3::new(-101_500.0, -2891.3936, 0.0);
 const ORC_CAMP_ON_GROUND_RADIUS: f32 = 500.0;
 /// The gold the player carries: ten gate costs.
 const GOLD: Gold = Gold(10 * common::GATE_COST);
+/// The menu index of LunaskarKingdom (another zone) at the test gate (`common::GATE_MENU`).
+const TO_LUNASKAR: u8 = 0;
+/// The terrain under Lunaskar's Karus town point of the test content (`common::LUNASKAR_TOWN`, 178000,
+/// 13000, 2100) in the 2026-12-17 `L_LunaskarKingdom` grid: its cell holds the one layer 1945 (read
+/// independently from `L_LunaskarKingdom.rozh`); the cells of its 800 cm radius hold one layer each,
+/// 1923 to 1987.
+const LUNASKAR_GROUND: f32 = 1945.0;
+/// A cell of the 2026-12-17 `L_LunaskarKingdom` grid without a layer, 25 km east of the town point
+/// (read independently from `L_LunaskarKingdom.rozh`).
+const LUNASKAR_BARE: Vec3 = Vec3::new(203_300.0, 12_900.0, 2_000.0);
+/// What a GM's move to a position without ground is answered (`instance::gm`).
+const NO_GROUND: &str = "no ground at the position";
 
 /// The committed grids of build 2026-12-17; none is refused.
 fn grids_17() -> GroundGrids {
@@ -94,6 +114,46 @@ fn setup() -> ZoneSetup {
     }
 }
 
+/// A transfer port that serves Dorion and Lunaskar and records what it is asked (a move into another
+/// zone or channel).
+#[derive(Debug, Default)]
+struct Recorder(Mutex<Vec<TransferRequest>>);
+
+impl Recorder {
+    fn requests(&self) -> Vec<TransferRequest> {
+        self.0.lock().unwrap().clone()
+    }
+}
+
+impl TransferPort for Recorder {
+    fn serves(&self, zone: ZoneId) -> bool {
+        zone == ZoneId(common::DORION) || zone == ZoneId(common::LUNASKAR)
+    }
+
+    fn request(&self, request: TransferRequest) {
+        self.0.lock().unwrap().push(request);
+    }
+}
+
+/// The zone's channel list World sends: Dorion channels 1 and 2.
+fn two_channels() -> InstanceInput {
+    let list = [1, 2]
+        .into_iter()
+        .map(|c| {
+            ChannelEntry::new(
+                ChannelKey::new(ZoneId(common::DORION), ChannelNo::new(c).unwrap()),
+                "Dorion",
+                ChannelRules::default(),
+            )
+            .unwrap()
+        })
+        .collect();
+    InstanceInput::ChannelList(ChannelListUpdate {
+        generation: 1,
+        list,
+    })
+}
+
 /// A transfer port that serves Dorion; a same-zone gate asks it for nothing.
 #[derive(Debug, Default)]
 struct ServesDorion;
@@ -115,15 +175,23 @@ struct Ground {
     id: PlayerId,
     grids: GroundGrids,
     /// The persistence queue of the instance: a gate's cost is a Consume of gold, which needs an
-    /// open queue to start (no writer: nothing reads it).
-    _jobs: tokio::sync::mpsc::Receiver<ro_game::persist::PersistJob>,
+    /// open queue to start (no writer: the tests read the final save of a transfer).
+    _jobs: tokio::sync::mpsc::Receiver<PersistJob>,
 }
 
 impl Ground {
     /// The test content on the 2026-12-17 grids; `orc_camp_on_ground` adds the second OrcCamp
     /// arrival point.
     async fn new(orc_camp_on_ground: bool) -> Self {
-        let grids = grids_17();
+        Self::with(orc_camp_on_ground, grids_17(), Arc::new(ServesDorion)).await
+    }
+
+    /// [`Self::new`] on `grids`, World's transfers through `port`.
+    async fn with(
+        orc_camp_on_ground: bool,
+        grids: GroundGrids,
+        port: Arc<dyn TransferPort>,
+    ) -> Self {
         let mut builder = common::content_builder(common::dorion()).ground(grids.clone());
         if orc_camp_on_ground {
             builder = builder.start_point(StartPoint {
@@ -151,7 +219,7 @@ impl Ground {
             START_MS,
             None,
             move |deps| {
-                deps.session.transfers = Arc::new(ServesDorion);
+                deps.session.transfers = port;
                 deps.session.content = content;
                 deps.persist = persist;
             },
@@ -166,6 +234,45 @@ impl Ground {
             grids,
             _jobs: jobs,
         }
+    }
+
+    /// Where the started transfer puts the player: the arrival spot drawn when it started, which the
+    /// final save writes once World issued it. (World's issued answer is not fed in: the harness's
+    /// player has no joined UDP session to be told by, so an issued transfer would not be sent.)
+    fn arrival(&self) -> Vec3 {
+        let player = self.z.instance.player(self.id).unwrap();
+        assert!(player.transfer_pending(), "the transfer started");
+        player
+            .transfer_arrival()
+            .expect("the arrival spot drawn at the start of the transfer")
+    }
+
+    /// World's GM order `action` and one tick; the receiver of the instance's answer (a move into
+    /// another channel is answered with World's answer).
+    fn order(&mut self, action: GmAction) -> oneshot::Receiver<GmReply> {
+        let (reply, answer) = oneshot::channel();
+        self.z
+            .inbound
+            .try_send(InstanceInput::Gm(Box::new(GmOrder { action, reply })))
+            .unwrap();
+        self.tick_after(Duration::from_millis(33));
+        answer
+    }
+
+    fn pending(&self) -> bool {
+        self.z.instance.player(self.id).unwrap().transfer_pending()
+    }
+
+    /// The layers of the `L_LunaskarKingdom` cell under `at`, whole cm.
+    fn lunaskar_layers(&self, at: Vec3) -> Vec<i32> {
+        self.grids
+            .level(common::LUNASKAR_LEVEL)
+            .unwrap()
+            .grid()
+            .layers_at(f64::from(at.x), f64::from(at.y))
+            .unwrap()
+            .iter()
+            .collect()
     }
 
     fn tick_after(&mut self, elapsed: Duration) {
@@ -478,4 +585,148 @@ async fn without_ground_data_a_town_return_keeps_the_points_height() {
             <= common::KARUS_TOWN_RADIUS + rounding(common::KARUS_TOWN)
     );
     assert_eq!(landing.z, common::KARUS_TOWN.z);
+}
+
+/// P9-310: a gate into another zone (LunaskarKingdom) arrives on the ground of the destination's level:
+/// World is asked for the transfer, and the final save holds a spot within the town point's radius on a
+/// layer of the 2026-12-17 `L_LunaskarKingdom` cell under it, not at the point's own height.
+// covers: tcp:0x05:gate_teleport_request
+#[tokio::test]
+async fn a_gate_into_another_zone_on_17_arrives_on_the_ground_of_its_level() {
+    let port = Arc::new(Recorder::default());
+    let mut g = Ground::with(false, grids_17(), port.clone()).await;
+    g.send(TcpMessage::GateTeleportRequest(GateTeleportRequest {
+        destination_index: TO_LUNASKAR,
+        gate_guid: AnsiString::from_bytes(common::GATE_GUID.as_bytes().to_vec()),
+    }));
+    let requests = port.requests();
+    assert_eq!(requests.len(), 1, "World is asked");
+    assert_eq!(requests[0].zone, ZoneId(common::LUNASKAR));
+    assert_eq!(requests[0].kind, TransferKind::Zone);
+    let (center, radius) = (common::LUNASKAR_TOWN, common::LUNASKAR_TOWN_RADIUS);
+    let at = g.arrival();
+    assert!(horizontal(at, center) <= radius + rounding(center), "{at}");
+    let surface = at.z - PLAYER_HALF_HEIGHT_CM;
+    assert_eq!(surface.fract(), 0.0, "{at}: whole cm");
+    #[allow(clippy::cast_possible_truncation, reason = "whole cm")]
+    let whole = surface as i32;
+    let layers = g.lunaskar_layers(at);
+    assert!(layers.contains(&whole), "{at}: {whole} not in {layers:?}");
+    assert!(
+        (surface - LUNASKAR_GROUND).abs() <= radius,
+        "{at}: within the radius of the point's ground"
+    );
+    assert_ne!(at.z, center.z, "not the point's own height");
+}
+
+/// P9-310: a gate into another zone whose town points have no ground in the destination's level (here
+/// `L_LunaskarKingdom` given Dorion's grid, which does not reach them) is refused with s2c 0x38
+/// [`RejectReason::GateZoneNotServed`]: World is asked nothing and nothing is charged.
+#[tokio::test]
+async fn a_gate_into_another_zone_without_ground_at_its_points_is_refused() {
+    let mut grids = grids_17();
+    let dorion = grids.level(common::DORION_LEVEL).unwrap().grid().clone();
+    grids.insert(common::LUNASKAR_LEVEL, dorion, 35.0).unwrap();
+    assert!(
+        grids
+            .player_placed(Some(common::LUNASKAR_LEVEL), common::LUNASKAR_TOWN)
+            .is_none(),
+        "vacuum guard: no ground under Lunaskar's town point"
+    );
+    let port = Arc::new(Recorder::default());
+    let mut g = Ground::with(false, grids, port.clone()).await;
+    let before = g.position();
+    g.send(TcpMessage::GateTeleportRequest(GateTeleportRequest {
+        destination_index: TO_LUNASKAR,
+        gate_guid: AnsiString::from_bytes(common::GATE_GUID.as_bytes().to_vec()),
+    }));
+    assert!(port.requests().is_empty(), "World is asked nothing");
+    assert!(!g.pending());
+    assert_eq!(g.position(), before);
+    assert_eq!(
+        g.z.instance.player(g.id).unwrap().player.gold,
+        GOLD,
+        "nothing charged"
+    );
+    assert_eq!(g.rejects().await, [RejectReason::GateZoneNotServed as u8]);
+}
+
+/// P9-310: a GM's zone transfer to a position over a cell of the destination's level without a layer is
+/// refused ("no ground at the position") and World is asked nothing; to a position 30 m above the
+/// Lunaskar town point it arrives on the terrain under it.
+#[tokio::test]
+async fn a_gm_zone_transfer_on_17_is_refused_over_no_ground_and_arrives_on_the_ground() {
+    let port = Arc::new(Recorder::default());
+    let mut g = Ground::with(false, grids_17(), port.clone()).await;
+    assert!(
+        g.lunaskar_layers(LUNASKAR_BARE).is_empty(),
+        "vacuum guard: no layer there"
+    );
+    let character = g.z.character;
+    let lunaskar = ZoneId(common::LUNASKAR);
+    assert_eq!(
+        g.gm(GmAction::Transfer {
+            character,
+            zone: lunaskar,
+            position: Some(LUNASKAR_BARE),
+        }),
+        GmReply::TransferRefused { reason: NO_GROUND }
+    );
+    assert!(port.requests().is_empty(), "World is asked nothing");
+    assert!(!g.pending());
+    let high = common::LUNASKAR_TOWN + Vec3::Z * 3000.0;
+    assert_eq!(
+        g.gm(GmAction::Transfer {
+            character,
+            zone: lunaskar,
+            position: Some(high),
+        }),
+        GmReply::Done
+    );
+    assert_eq!(port.requests().len(), 1);
+    let at = g.arrival();
+    assert!(horizontal(at, high) <= rounding(high), "{at}");
+    assert_eq!(at.z, LUNASKAR_GROUND + PLAYER_HALF_HEIGHT_CM, "{at}");
+    assert_eq!(
+        g.lunaskar_layers(at),
+        [1945],
+        "vacuum guard: the layer was read"
+    );
+}
+
+/// P9-310: a GM's move into another channel of the zone to a position over a cell without a layer is
+/// refused ("no ground at the position") and World is asked nothing; to a position 30 m above the
+/// Karus town it is asked of World and arrives on the terrain under it.
+#[tokio::test]
+async fn a_gm_channel_move_on_17_is_refused_over_no_ground_and_arrives_on_the_ground() {
+    let port = Arc::new(Recorder::default());
+    let mut g = Ground::with(false, grids_17(), port.clone()).await;
+    g.z.inbound.try_send(two_channels()).unwrap();
+    g.tick_after(Duration::from_millis(33));
+    let character = g.z.character;
+    let channel = ChannelNo::new(2).unwrap();
+    assert!(g.layers(common::ORC_CAMP).is_empty(), "vacuum guard");
+    assert_eq!(
+        g.gm(GmAction::ChannelMove {
+            character,
+            channel,
+            position: common::ORC_CAMP,
+        }),
+        GmReply::TransferRefused { reason: NO_GROUND }
+    );
+    assert!(port.requests().is_empty(), "World is asked nothing");
+    assert!(!g.pending());
+    let high = common::KARUS_TOWN + Vec3::new(500.0, 0.0, 3000.0);
+    let mut asked = g.order(GmAction::ChannelMove {
+        character,
+        channel,
+        position: high,
+    });
+    let requests = port.requests();
+    assert_eq!(requests.len(), 1, "World is asked");
+    assert_eq!(requests[0].kind, TransferKind::GmChannelMove);
+    assert!(asked.try_recv().is_err(), "answered with World's answer");
+    let at = g.arrival();
+    assert_eq!(at, high.with_z(KARUS_GROUND + PLAYER_HALF_HEIGHT_CM));
+    assert_eq!(g.surface(at), -289, "vacuum guard: the layer was read");
 }

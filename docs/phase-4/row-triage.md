@@ -268,7 +268,7 @@ A row Task 35 moved carries the note `Owning phase n (K121 U-1, Phase 4 Task 35,
 | `tcp:0x11:actor_flag_update` | phase 4 | phase 8 | rule 9: what it reports is not known (K210 (5)); take-back: a capture, or a read of the sender's callers | K210; catalog |
 | `rpc:NPC_C.ChangeCapeSkinBonusType` | phase 4 | phase 8 | rule 8 and rule 2: an `NPC_C` copy of a server RPC (K207 (1)) | K207 |
 | `rpc:NPC_C.Client_CraftingProcessSpeedChange` | phase 4 | phase 8 | rule 8 and rule 2: an `NPC_C` copy of an owner-only RPC (K207 (1)) | K207 |
-| `rpc:ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange` | phase 4 | phase 8 | rule 10: no caller of its sender is known (G-P4-111) | `review-coverage.md` C2 |
+| `rpc:ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange` | phase 4 | phase 5 | rule 10: no caller of its sender is known (G-P4-111), so Task 35 moved it to phase 8. **Taken to phase 5 by K269** (the profession foods): sent at a crafting speed potion's start and end; RE C7 (`docs/phase-4/re-c7-profession-buffs.md`) confirms the one byte and its field | `review-coverage.md` C2; K269 |
 | `rpc:SocialSystemComponent_C.Server_PossesObject` | phase 4 | phase 5 | rule 10: gathering is a phase 5 system (Phase 5 Task 15, G-P4-112) | `review-coverage.md` C2 |
 
 ## Notes, guessed-value rows and gap rows that name another phase

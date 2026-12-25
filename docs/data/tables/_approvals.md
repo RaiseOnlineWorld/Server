@@ -85,9 +85,9 @@ All 21 tables approved by the user on 2026-12-07 (K61), in approval order:
 | `content.quest_required_zone` | approved 2026-12-07 (K61) | as designed |
 | `content.skill_quest` | approved 2026-12-07 (K61) | as designed |
 | `content.skill_quest_cost_item` | approved 2026-12-07 (K61) | as designed |
-| `game.quest_progress` | approved 2026-12-07 (K61) | as designed |
-| `game.character_skill_quest` | approved 2026-12-07 (K61) | as designed |
-| `game.player_event_timing` | approved 2026-12-07 (K61) | as designed |
+| `game.quest_progress` | approved 2026-12-07 (K61); 2026-12-22 (K230 (3)) | as designed; K230 (3) adds `owed_experience` and `owed_battle_points` (game 0220) |
+| `game.character_skill_quest` | approved 2026-12-07 (K61); 2026-12-22 (K230 (3)) | as designed; K230 (3) adds `unlocked_at` and `unlock_source` (game 0221) |
+| `game.player_event_timing` | approved 2026-12-07 (K61); 2026-12-22 (K230 (3)) | as designed; K230 (3) adds a unique index on character and kind (game 0220) |
 | `game.character_quest_reset` | approved 2026-12-07 (K61) | as designed |
 | `game.account_quest_reset` | approved 2026-12-07 (K61) | as designed |
 | `content.quest_reset_hash` | approved 2026-12-07 (K61) | as designed |
@@ -507,6 +507,20 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | `content.mechanic_setting` `CraftingRecipeListServer` | server-owned row | the setting: 2026-12-07 (K65 27-A); the value: K213 (2), **the user is told** | 1, the number of our game server: the client shows a player on server 1 the AArvad list ([`crafting_recipe_list.md`](crafting_recipe_list.md) 1c). Migration content/0102 |
 | `content.mechanic_setting` `PremiumSwitchCooldownMs` | server-owned row | K213 (2), **the user is told** | 60000 ms, guessed; until now a constant of the server. Migration content/0102 |
 
+## Phase 5 (Quest)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.quest_offer_switch` | server_owned | 2026-12-22 (K230 (3)) | which quest is on or off; the 33 sponsor quests are off (K230 (2), K236 (2)). Migration content/0200 |
+| `content.rune_excluded_bonus` | server_owned | 2026-12-22 (K234 (1)) | the rune bonuses the official patch 10.0.4 removed. Migration content/0230 |
+| `content.quest_rule_override` | server_owned | 2026-12-22 (K230 (3)) | the two elite quests repeat once a week (K228 (3)). Migration content/0201 |
+
+## Phase 5 (gathering chances, K239)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.gathering_item_group.verified_on` | server-owned column | 2026-12-22 (K239 (1), (4); user) | the day of the recording a chance was measured in; NULL for every other row. Migration content/0290 |
+
 ## Phase 4 (Task 31, K249)
 
 | Table | Kind | Approved | User's choices |
@@ -550,3 +564,16 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
 | `content.map_npc_presentation` | imported | 2026-12-23 (K253 (1); user) | what a placed NPC shows beside its state; only client 17.0.0 needs it ([`map_npc_presentation.md`](map_npc_presentation.md)). Migration content/0170 |
+
+## Phase 5 Task 5b, maps stage 2 (K271)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.zone_entry_closed` | server_owned (new table) | 2026-12-23 (K271; user, via AskUserQuestion) | 20 rows: the dungeons, arenas, Sevenfold, Exile Island and the provisional zones only a GM enters until the named task opens them ([`zone_entry_closed.md`](zone_entry_closed.md)); the 13 served ones get endpoints in production too. Migration content/0310 |
+
+## Phase 5 (gathering in the recordings, K285)
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `content.gathering_point_seen` | server_owned (new table) | 2026-12-23 (K288; user, via AskUserQuestion) | the random points a recording showed in use, how often, first and last day ([`gathering_point_seen.md`](gathering_point_seen.md)). Migration content 0182 |
+| `content.gathering_respawn_measured` | server_owned (new table) | 2026-12-23 (K288; user, via AskUserQuestion) | the respawn of a node class as the recordings measured it; the server takes the median where a sample exists, else the level's SpawnTime ([`gathering_respawn_measured.md`](gathering_respawn_measured.md)). Migration content 0182 |

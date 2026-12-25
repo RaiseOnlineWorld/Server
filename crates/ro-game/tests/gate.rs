@@ -18,6 +18,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
+#[path = "gate/floors.rs"]
+mod floors;
 #[path = "common/zone_join.rs"]
 mod zone_join;
 
@@ -116,6 +118,15 @@ struct Gates {
 
 impl Gates {
     async fn new() -> Self {
+        let content = common::content_builder(common::dorion())
+            .with_premiums()
+            .build()
+            .unwrap();
+        Self::with(content).await
+    }
+
+    /// [`Gates::new`] in an instance with `content`.
+    async fn with(content: ro_content::Content) -> Self {
         let port = Arc::new(Recorder {
             served: [ZoneId(common::DORION), ZoneId(common::LUNASKAR)].into(),
             requests: Mutex::default(),
@@ -131,12 +142,7 @@ impl Gates {
             Some(&recorder),
             move |deps| {
                 deps.session.transfers = edit_port;
-                deps.session.content = Arc::new(
-                    common::content_builder(common::dorion())
-                        .with_premiums()
-                        .build()
-                        .unwrap(),
-                );
+                deps.session.content = Arc::new(content);
                 deps.persist = persist;
             },
         )
@@ -574,6 +580,84 @@ async fn other_nation_and_unserved_zone_are_refused_with_their_codes() {
     assert_eq!(g.violations(), 0.0, "refusals, not violations");
     assert_eq!(RejectReason::GateOtherNation as u8, 10);
     assert_eq!(RejectReason::GateZoneNotServed as u8, 11);
+}
+
+/// Phase 5 Task 5b: Lunaskar's entry closed (`content.zone_entry_closed`), as a dungeon or an event arena is
+/// until its Phase 7 task. A player's gate into it is refused like an unserved zone (s2c 0x38 Err-11, ours:
+/// the official server has no gate into such a zone), World is asked nothing and nothing is charged; a full GM
+/// passes the same gate.
+#[tokio::test]
+async fn a_closed_zone_refuses_a_gate_and_a_teleport() {
+    let closed = || {
+        common::content_builder(common::dorion())
+            .with_premiums()
+            .closed_zone(ZoneId(common::LUNASKAR), "Phase 7 Task 11a")
+            .build()
+            .unwrap()
+    };
+    let mut g = Gates::with(closed()).await;
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    refused(&g.answers().await, RejectReason::GateZoneNotServed);
+    assert!(g.requests().is_empty(), "World is not asked");
+    assert!(!g.pending());
+    assert_eq!(g.gold(), GOLD, "nothing is charged");
+    assert!(g.charged().is_empty());
+    assert_eq!(g.violations(), 0.0, "a refusal, not a violation");
+    // a destination inside the player's own zone is no entry into another zone: not refused
+    g.request(TO_ORC_CAMP, common::GATE_GUID);
+    assert!(g.requests().is_empty());
+    assert!(
+        !g.answers()
+            .await
+            .iter()
+            .any(|m| matches!(m, TcpMessage::TownTeleportReject(_)))
+    );
+    // the same gate takes a full GM in
+    let mut g = Gates::with(closed()).await;
+    g.z.instance.player_mut(g.id).unwrap().authority =
+        ro_game::player::Authority::AuthorityGameMaster;
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    assert_eq!(g.requests().len(), 1, "a GM goes in");
+    assert!(g.pending());
+    // vacuum guard: without the row the player goes in too
+    let mut g = Gates::new().await;
+    g.request(TO_LUNASKAR, common::GATE_GUID);
+    assert_eq!(g.requests().len(), 1);
+}
+
+/// Phase 5 Task 5b: a GM's order moves a player into a closed zone (K219 (2): "a closed zone is reached only
+/// by a GM"), as into an open one: the pending zone transfer of a gate, asked of World.
+#[tokio::test]
+async fn a_gm_reaches_a_closed_zone() {
+    let content = common::content_builder(common::dorion())
+        .with_premiums()
+        .closed_zone(ZoneId(common::LUNASKAR), "Phase 7 Task 11a")
+        .build()
+        .unwrap();
+    assert!(content.zones.is_entry_closed(ZoneId(common::LUNASKAR)));
+    let mut g = Gates::with(content).await;
+    let character = g.z.character;
+    for position in [None, Some(common::LUNASKAR_ELMORAD_TOWN)] {
+        if position.is_some() {
+            g.refusal(ZoneId(common::LUNASKAR));
+            assert!(!g.pending(), "World's refusal ends the first transfer");
+        }
+        assert_eq!(
+            g.gm(GmAction::Transfer {
+                character,
+                zone: ZoneId(common::LUNASKAR),
+                position,
+            }),
+            GmReply::Done,
+            "{position:?}"
+        );
+        assert!(g.pending());
+    }
+    let requests = g.requests();
+    assert_eq!(requests.len(), 2);
+    assert!(requests.iter().all(
+        |r| r.zone == ZoneId(common::LUNASKAR) && r.kind == ro_game::world::TransferKind::Zone
+    ));
 }
 
 #[tokio::test]

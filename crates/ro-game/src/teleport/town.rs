@@ -61,7 +61,7 @@ use crate::buff::BuffType;
 use crate::effect::Effect;
 use crate::instance::{Instance, InstancePlayer};
 use crate::player::Player;
-use crate::teleport::{RejectReason, TeleportKind, random_yaw, teleport_within_zone};
+use crate::teleport::{RejectReason, TeleportKind, floor, random_yaw, teleport_within_zone};
 use crate::unit::UnitRef;
 use crate::violation::{Severity, Violation, ViolationContext, ViolationKind};
 use glam::Vec3;
@@ -259,9 +259,9 @@ pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> 
         .zone()
         .map(|zone| {
             let content = instance.content();
-            TownPoint::on_ground(
-                &content.ground,
+            floor::landing_disks(
                 content.zones.town_points(&zone.level_path, player.nation),
+                content,
             )
         })
         .unwrap_or_default()

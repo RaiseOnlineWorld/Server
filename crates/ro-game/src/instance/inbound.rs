@@ -32,8 +32,8 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::{
     ActorListRequest, ActorSelfCompactRequest, ActorSelfFullRequest, ActorSelfSetupComplete,
     BasicAttackRequest, BuffCancelRequest, ChannelChangeRequest, ClientCleanStatusReport,
-    GateTeleportRequest, PlayerChangeMountRequest, PositionSmoothsyncState, SendEquipItem,
-    SendRemoveSkillLock, SendUnequipItem, ServerMoveInventoryStack, SkillCast,
+    GateTeleportRequest, PlayerChangeMountRequest, PositionSmoothsyncState, RuneSocketRequest,
+    SendEquipItem, SendRemoveSkillLock, SendUnequipItem, ServerMoveInventoryStack, SkillCast,
     StatPairWeightReport,
 };
 use std::time::Instant;
@@ -99,6 +99,11 @@ pub enum InboundTcp<'m> {
     /// byte has no known meaning (`docs/phase-4/RE.md` P4-RE-16, R-PROTO-1), so it is refused with a
     /// violation; a mount is ridden and left through its skill ([`crate::animal`]).
     ChangeMount(&'m PlayerChangeMountRequest),
+    /// c2s 0x27/0x01, 0x03 to 0x05 and 0x07 to 0x09: a party request (Phase 5 Task 7,
+    /// [`crate::party`]).
+    Party(crate::party::PartyRequest),
+    /// c2s 0x40: a rune stone is used on an item (Phase 5 Task 3, [`crate::item::rune`]).
+    RuneSocket(&'m RuneSocketRequest),
 }
 
 /// A UDP RPC of a player's client that the instance serves, in arrival order.
@@ -131,6 +136,8 @@ pub enum InboundRpc {
     Options(crate::options::OptionRpc),
     /// An appearance request (Phase 4 Task 31, [`crate::appearance`]).
     Appearance(crate::appearance::AppearanceRpc),
+    /// A quest request (Phase 5 Task 9a, [`crate::quest`]).
+    Quest(crate::quest::QuestRpc),
 }
 
 /// Dispatches one zone TCP request of the player `id` to its handler (compute phase, read-only).
@@ -265,6 +272,18 @@ pub(crate) fn dispatch_tcp(
                 "c2s 0x33 that no shipped client sends",
             )));
         }
+        InboundTcp::Party(request) => {
+            out.push(Effect::Party(crate::party::PartyEffect::Request {
+                player: id,
+                request,
+            }));
+        }
+        InboundTcp::RuneSocket(request) => {
+            out.push(Effect::RuneRequest {
+                player: id,
+                request: request.into(),
+            });
+        }
         InboundTcp::Unequip(request) => {
             if let Some(limits) = instance.txn_limits(id) {
                 out.extend(equipment::unequip_request(
@@ -366,6 +385,7 @@ impl Instance {
                 InboundRpc::Options(request) => self.on_option_rpc(id, request),
                 InboundRpc::Appearance(request) => self.on_appearance_rpc(id, &request),
                 InboundRpc::Helper(request) => self.on_helper_rpc(id, request),
+                InboundRpc::Quest(request) => self.on_quest_rpc(id, request),
                 InboundRpc::SwitchPremium(index) => {
                     self.apply_effect(Effect::SwitchPremium { player: id, index });
                 }

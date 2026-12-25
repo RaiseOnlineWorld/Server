@@ -25,9 +25,9 @@ use ro_protocol::ue::ObjectRef;
 pub(super) fn outcome(request: &ItemRpc) -> Outcome {
     match request {
         ItemRpc::BagExpansion { .. }
-        | ItemRpc::Service(ServiceRpc::Character(
-            CharacterRequest::SkillTransfer | CharacterRequest::EngineRename,
-        )) => Outcome::NotServed,
+        | ItemRpc::Service(ServiceRpc::Character(CharacterRequest::EngineRename)) => {
+            Outcome::NotServed
+        }
         _ => Outcome::Handled,
     }
 }
@@ -166,10 +166,9 @@ pub(super) fn decode_item_rpc(which: ItemRpcName, payload: &Bits) -> Result<Item
         ItemRpcName::FishSlot => ItemRpc::Service(ServiceRpc::FishSlot(params::<
             social::ServerPossesFishSlotParams,
         >(payload)?)),
-        ItemRpcName::GatherObject => {
-            params::<social::ServerPossesObjectParams>(payload)?;
-            ItemRpc::Service(ServiceRpc::GatherObject)
-        }
+        ItemRpcName::GatherObject => ItemRpc::Service(ServiceRpc::GatherObject(params::<
+            social::ServerPossesObjectParams,
+        >(payload)?)),
         ItemRpcName::BagExpansion => ItemRpc::BagExpansion {
             index: params::<pawn::RobBagExpansionSlotsParams>(payload)?
                 .i_bag_index
@@ -302,6 +301,8 @@ impl UdpSession {
             ItemCall::BankGold(p) => self.write_pawn_call(&p, zone),
             ItemCall::Protection(p) => self.write_controller_call(&p, zone),
             ItemCall::AwakeWindow(p) => self.write_controller_call(&p, zone),
+            ItemCall::OpenedSkills(p) => self.write_pawn_call(&p, zone),
+            ItemCall::Quest(call) => self.write_quest_call(*call, zone),
             ItemCall::CostumeRuneEnd => {
                 self.write_controller_call(&pc::ClinetKostumRuneItemParams {}, zone)
             }
@@ -317,6 +318,7 @@ impl UdpSession {
                 CraftCall::FishMessage(p) => self.write_social_call(&p, zone),
                 CraftCall::WatchFish(p) => self.write_social_call(&p, zone),
                 CraftCall::Gathering(p) => self.write_social_call(&p, zone),
+                CraftCall::ProcessSpeed(p) => self.write_pawn_call(&p, zone),
             },
             ItemCall::AnimalsInfo(p) => self.write_pawn_call(&p, zone),
             ItemCall::AnimalAdded(p) => self.write_controller_call(&p, zone),

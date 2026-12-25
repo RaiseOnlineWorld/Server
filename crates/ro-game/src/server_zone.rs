@@ -45,6 +45,12 @@ impl ServerZone {
         utc_s.saturating_add(self.ahead_s)
     }
 
+    /// The moment `utc_ms` (Unix milliseconds) as the wire carries it, like [`Self::wire_s`]: the quest dates
+    /// keep their milliseconds (Phase 5, `docs/phase-5/re-turn-in-answers.md`).
+    pub const fn wire_ms(self, utc_ms: i64) -> i64 {
+        utc_ms.saturating_add(self.ahead_s.saturating_mul(1_000))
+    }
+
     /// The end `utc_s` (Unix seconds) in the client's `i32`: an end beyond the field is its last second, as
     /// "never" may be stored, and no record fails for it.
     pub fn wire_end(self, utc_s: i64) -> i32 {
@@ -60,6 +66,7 @@ mod tests {
     fn the_official_zone_is_three_hours_ahead() {
         assert_eq!(ServerZone::default().wire_s(1_000), 11_800);
         assert_eq!(ServerZone::from_hours(3), Some(ServerZone::default()));
+        assert_eq!(ServerZone::default().wire_ms(1_000), 10_801_000);
     }
 
     #[test]

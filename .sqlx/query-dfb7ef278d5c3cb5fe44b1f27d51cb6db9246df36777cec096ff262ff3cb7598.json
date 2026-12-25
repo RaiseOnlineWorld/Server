@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, repeat_hours FROM content.quest_rule_override ORDER BY quest_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_rule_override",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "repeat_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_rule_override",
+            "name": "repeat_hours"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "dfb7ef278d5c3cb5fe44b1f27d51cb6db9246df36777cec096ff262ff3cb7598"
+}

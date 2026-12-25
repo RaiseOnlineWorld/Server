@@ -118,15 +118,23 @@ impl Instance {
         );
         placed.last_premium_switch_at = handed.last_premium_switch;
         placed.last_job_change_at = handed.last_job_change;
+        // Gathering waits after a channel change too (Phase 5 Task 15b).
+        placed.gathering.channel_change_at = handed.last_channel_change;
+        placed.quest_resets = handed.quest_resets;
         let inserted = self.insert_player(placed, now);
         match inserted {
-            Ok(_) => tracing::info!(
-                character_id = character.0,
-                admission = admission_id.get(),
-                actor_id = actor_id.get(),
-                session_idx = session_slot,
-                "player entered the instance"
-            ),
+            Ok(id) => {
+                tracing::info!(
+                    character_id = character.0,
+                    admission = admission_id.get(),
+                    actor_id = actor_id.get(),
+                    session_idx = session_slot,
+                    "player entered the instance"
+                );
+                self.settle_loaded_quests(id);
+                // A quest may have run out, or the day of the reset passed, while the player was away.
+                self.quest_times(id);
+            }
             // Checked above; nothing ran in between. Should it happen, the dropped leave reporter
             // reports the admission (`Failed`).
             Err(error) => tracing::error!(character_id = character.0, %error, "join refused"),
@@ -264,6 +272,8 @@ impl Instance {
         if let Some(old) = old {
             self.end_session(&old, true);
         }
+        // The lists the client asks for after its join name the quests by these ids.
+        self.learn_quests(id);
         // A new client connection sees nothing yet: it views once its join is written.
         self.reset_viewer(id);
         tracing::info!(

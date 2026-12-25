@@ -320,3 +320,60 @@ fn a_place_chosen_area_skill_sent_with_a_target_block_falls_at_its_location() {
     );
     assert!(!effects.iter().any(|e| matches!(e, Effect::OpenCast { .. })));
 }
+
+/// Play test 2026-12-25 (build 7dd978a3e): `Stunning Bolt` aimed at a marked point still fell where the
+/// caster stood. The phase-1 request carries the aimed point; the client's phase-3 landing, sent when its
+/// cast bar ends, need not (the target block without its Location vector, or mode 2's zero point). The
+/// area falls at the point the open aimed at, 10 m from the caster, in both forms.
+#[test]
+fn a_stunning_bolt_lands_at_the_point_its_open_aimed_at() {
+    for zero_point_landing in [false, true] {
+        let mut c = archer(stunning_bolt());
+        let point = c.w.monster().unit.position;
+        // The caster 10 m from the point: an area at the caster (7.5 m) would miss the monster.
+        c.player_mut().unit.position = point + Vec3::X * 1000.0;
+        assert!(
+            c.unit().position.distance(point) > 750.0,
+            "vacuum guard: the caster stands outside the area"
+        );
+        c.send(aimed(
+            CASTING,
+            STUNNING_BOLT,
+            0,
+            ReplicationType::AiRep,
+            point,
+        ));
+        assert!(c.unit().combat.open_cast.is_some(), "the cast opened");
+        c.wait(Duration::from_millis(1300));
+        let land = if zero_point_landing {
+            at_point(EFFECTING, STUNNING_BOLT, Vec3::ZERO)
+        } else {
+            aimed(
+                EFFECTING,
+                STUNNING_BOLT,
+                0,
+                ReplicationType::AiRep,
+                Vec3::ZERO,
+            )
+        };
+        let announced: Vec<_> = flatten(&c.judge(&land))
+            .into_iter()
+            .filter_map(|e| match e {
+                Effect::AnnounceCast {
+                    phase, location, ..
+                } => Some((phase, location)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            announced,
+            [(EFFECTING, point)],
+            "zero-point landing: {zero_point_landing}"
+        );
+        c.send(land);
+        assert!(
+            c.monster_hp() < 1_000_000,
+            "zero-point landing: {zero_point_landing}: the monster at the point is hit"
+        );
+    }
+}

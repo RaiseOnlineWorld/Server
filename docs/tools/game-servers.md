@@ -83,7 +83,7 @@ content cannot open:
 
 `ro-import import` writes the development row set when `game.game_server` has **no row at all**:
 server 1 "Rizeonline", every listener above on `127.0.0.1` with its development port, advertised
-hosts NULL, and the zone endpoints of the Phase 2 zones (K113 Q6, Task 24) on `127.0.0.1`,
+hosts NULL, and the zone endpoints of the Phase 2 zones (K113 Q6, Task 24), of Haddar, Hagard, Narungard, Arden Valley and Narun Tower (K219) and of the closed dungeons and arenas (Phase 5 Task 5b) on `127.0.0.1`,
 advertised as `127.0.0.1` (`tools/ro-import/src/seed.rs`, `DEVELOPMENT_ZONES`):
 
 | Endpoint | Zone | Channel | UDP / TCP | Basis |
@@ -93,6 +93,26 @@ advertised as `127.0.0.1` (`tools/ro-import/src/seed.rs`, `DEVELOPMENT_ZONES`):
 | 3 | 2000 Lunaskar Kingdom | 1 | 2000 / 22000 | official session 2 (there on another server address) |
 | 4 | 1000 Protean Kingdom | 1 | 1000 / 21000 | the ZonePort rule (`zone_definition.md` decision 3); not observed, guessed |
 | 5 | 6000 Death Valley | 1 | 6000 / 26000 | proxy captures |
+| 6 | 3000 Haddar Lighlands | 1 | 3000 / 23000 | official session of 2026-12-12 (K190, K219) |
+| 7 | 4000 Hagard Castle | 1 | 4000 / 24000 | number: the client's gate table (verified); port: the ZonePort rule, not observed (K219) |
+| 8 | 5000 Narungard | 1 | 5000 / 25000 | number: the client's gate table and the level (verified); port: the ZonePort rule, not observed (K219, Phase 5 T5b) |
+| 9 | 3500 Arden Valley | 1 | 3500 / 23500 | number: the client's gate table and the level (verified); port: the ZonePort rule, not observed (K219, Phase 5 T5b). No gate leads there: a GM's way in only |
+| 10 | 19000 Narun Tower | 1 | 19000 / 39000 | number: the client's gate table (verified); port: the ZonePort rule, not observed (K219) |
+| 11 | 5500 Exile Island | 1 | 5500 / 25500 | **entry closed** (`content.zone_entry_closed`, content 0310; K271 (2)): only a GM goes in (Phase 8 Q15). Number: the level (guessed); port: the ZonePort rule, not observed |
+| 12 | 7500 Sevenfold | 1 | 7500 / 27500 | **entry closed** (`content.zone_entry_closed`, content 0310; K271 (2)): only a GM goes in (Phase 7). Number: the spawner slots and quests (verified); port: the ZonePort rule, not observed |
+| 20 | 2500 Titan's Arena | 1 | 2500 / 22500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 21 | 8000 Clan Boss | 1 | 8000 / 28000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 22 | 8500 Svaland | 1 | 8500 / 28500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 23 | 9000 Kaleb's Dungeon | 1 | 9000 / 29000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 24 | 16000 Solo Dungeon | 1 | 16000 / 36000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 25 | 16500 Arachne's Den | 1 | 16500 / 36500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 26 | 17000 Darkness Cavern | 1 | 17000 / 37000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 27 | 17500 Abandoners Cave | 1 | 17500 / 37500 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the client dungeon table (verified); port: the ZonePort rule, not observed |
+| 28 | 10000 Crystal Fortress | 1 | 10000 / 30000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 29 | 11000 Mount Race | 1 | 11000 / 31000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 30 | 12000 Inferno Temple | 1 | 12000 / 32000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 31 | 13000 8v8 Arena | 1 | 13000 / 33000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
+| 32 | 18000 Death Match | 1 | 18000 / 38000 | **entry closed** (`content.zone_entry_closed`, Phase 5 Task 5b): only a GM goes in. Number: the level only (guessed); port: the ZonePort rule, not observed |
 
 The official server runs the zones on separate server addresses; locally every zone runs in this
 one process. Each instance opens its zone's default level (`content.zone_map`, Task 9). In
@@ -135,6 +155,122 @@ COMMIT;
 Check the result with `GET /game-servers` on the admin API (or restart: the boot names any row it
 refuses). Alternatively delete every game-server row and run `ro-import import` again, which
 writes the whole development row set.
+
+## Haddar and Hagard in an existing development database
+
+The migrations give both zones their level, but a zone is served only with an endpoint. A database seeded
+before Phase 5 gets them with this SQL, which adds only what is missing and may run again. As above, use the
+addresses of endpoint 1; in production too (there the ports UDP 3000 and 4000 and TCP 23000 and 24000 must be
+open to the players).
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
+FROM game.game_server_zone_endpoint e, (VALUES (6, 3000), (7, 4000)) AS z (endpoint_id, udp_port)
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 6, 3000, 1), (1, 7, 4000, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+Check the result with `GET /game-servers`, then restart the server. Without the migrations of Phase 5
+(content 0110) the boot refuses the two rows: the zones have no default level.
+
+## Narun Tower in an existing development database
+
+As above, after the migration content 0280 (without it a player finds no way up). In production UDP 19000 and
+TCP 39000 must be open to the players.
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, 10, listen_ip, advertised_ip, 19000, 4096, true
+FROM game.game_server_zone_endpoint
+WHERE game_server_id = 1 AND endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 10, 19000, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+## Narungard and Arden Valley in an existing development database
+
+As above, after the migrations content 0300 to 0302 (without 0300 the content loader refuses the database: the
+landing column is missing; without 0302 Arden Valley has no landing). In production UDP 5000 and 3500 and TCP 25000
+and 23500 must be open to the players.
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
+FROM game.game_server_zone_endpoint e, (VALUES (8, 5000), (9, 3500)) AS z (endpoint_id, udp_port)
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 8, 5000, 1), (1, 9, 3500, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+## Exile Island and Sevenfold in an existing development database
+
+Both zones are prepared (level, ground, landing, Sevenfold's monsters: content 0303 and 0304) and their entry is
+**closed** (`content.zone_entry_closed`, content 0310): the official way in is a GM's jail (Exile Island, Phase 8 Q15)
+and a world event (Sevenfold, Phase 7); until then only a GM goes in. Like the other closed zones they are served in
+development and production (K271 (2), 2026-12-23): in production open UDP 5500 and 7500 and TCP 25500 and 27500 to the
+players, with the block of the production template below.
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
+FROM game.game_server_zone_endpoint e, (VALUES (11, 5500), (12, 7500)) AS z (endpoint_id, udp_port)
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 11, 5500, 1), (1, 12, 7500, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+## The closed zones in an existing development database
+
+The dungeons and event arenas of Phase 5 Task 5b (packages 3 and 4), after the migrations content 0310 to 0319. Their
+entry is closed (`content.zone_entry_closed`): a gate refuses every player but a full GM, and a GM's order moves anyone
+in, until the Phase 7 task named in the row opens the zone. **Production serves them too** (K271, 2026-12-23): add them
+there with the block of the production template below. The provisional
+zones (−1 to −5) cannot be added: the database refuses a zone number below 1, the boot refuses it too.
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
+FROM game.game_server_zone_endpoint e,
+    (VALUES (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 16000), (25, 16500), (26, 17000), (27, 17500),
+            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000)) AS z (endpoint_id, udp_port)
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 16000, 1), (1, 25, 16500, 1),
+       (1, 26, 17000, 1), (1, 27, 17500, 1), (1, 28, 10000, 1), (1, 29, 11000, 1), (1, 30, 12000, 1), (1, 31, 13000, 1),
+       (1, 32, 18000, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+
+To close a zone's door again without a migration, disable its endpoint (`UPDATE game.game_server_zone_endpoint SET
+enabled = false WHERE game_server_id = 1 AND endpoint_id = …`); to open its entry, delete its row of
+`content.zone_entry_closed` (that is the opening task's migration, not an operator's edit).
 
 ## Ports below 1024
 
@@ -245,3 +381,33 @@ INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id
 VALUES (1, 1, 7000, 1);
 COMMIT;
 ```
+
+### The closed zones on a production server (K271)
+
+Phase 5 Task 5b, after the migrations content 0300 to 0319: the 15 zones whose entry is closed
+(`content.zone_entry_closed`) are served in production as in development, on the same endpoint ids (11, 12 and 20 to
+32) and the ZonePort rule (UDP = the zone number, TCP + 20000; guessed, never recorded). Only a full GM goes in until
+the task of each row opens it. Open UDP 2500, 5500, 7500, 8000, 8500, 9000, 10000, 11000, 12000, 13000, 16000, 16500,
+17000, 17500, 18000 and TCP 22500, 25500, 27500, 28000, 28500, 29000, 30000, 31000, 32000, 33000, 36000, 36500, 37000,
+37500, 38000 to the players. The addresses are those of endpoint 1; the block may run again (it adds only what is missing).
+
+```sql
+BEGIN;
+INSERT INTO game.game_server_zone_endpoint
+    (game_server_id, endpoint_id, listen_ip, advertised_ip, udp_port, max_connections, enabled)
+SELECT 1, z.endpoint_id, e.listen_ip, e.advertised_ip, z.udp_port, 4096, true
+FROM game.game_server_zone_endpoint e,
+    (VALUES (11, 5500), (12, 7500), (20, 2500), (21, 8000), (22, 8500), (23, 9000), (24, 16000), (25, 16500), (26, 17000), (27, 17500),
+            (28, 10000), (29, 11000), (30, 12000), (31, 13000), (32, 18000)) AS z (endpoint_id, udp_port)
+WHERE e.game_server_id = 1 AND e.endpoint_id = 1
+ON CONFLICT (game_server_id, endpoint_id) DO NOTHING;
+INSERT INTO game.game_server_endpoint_zone (game_server_id, endpoint_id, zone_id, channel)
+VALUES (1, 11, 5500, 1), (1, 12, 7500, 1), (1, 20, 2500, 1), (1, 21, 8000, 1), (1, 22, 8500, 1), (1, 23, 9000, 1), (1, 24, 16000, 1), (1, 25, 16500, 1),
+       (1, 26, 17000, 1), (1, 27, 17500, 1), (1, 28, 10000, 1), (1, 29, 11000, 1), (1, 30, 12000, 1), (1, 31, 13000, 1),
+       (1, 32, 18000, 1)
+ON CONFLICT DO NOTHING;
+COMMIT;
+```
+
+The same rows in a row file (`ro-import game-server-rows`) are 15 `[[zone_endpoint]]` blocks with these ids, ports and
+`channels = [{ zone_id = <zone>, channel = 1 }]`.

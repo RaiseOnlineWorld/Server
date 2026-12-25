@@ -1,0 +1,433 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29960742]
+finding = "correct"
+what = "engine right: debuffs and damage over time leave the caster; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960744]
+finding = "correct"
+what = "engine right: 20 m forward, cooldown 20 s; no UseItem in the data: the K221 branch refuses it from everyone (not_a_player_skill); cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960747]
+finding = "correct"
+what = "engine right: the two change places; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30024803, 30024805, 30024806, 30024807, 30024808, 30024809, 30024810, 30024811, 30024812, 30024813]
+finding = "cannot-judge"
+what = "no effect row, no text, item not obtainable; a cast is refused (no_effect)"
+where = "crates/ro-game/src/magic/cast.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30024817]
+finding = "missing"
+what = "warp 59 is refused; no text, item not obtainable"
+where = "crates/ro-game/src/magic/type8.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028185]
+finding = "missing"
+what = "the jump works on any living player of the own side in the same instance; the limit \"on PVE zones\" is not checked, and \"friend\" (friend list) is not either; item not obtainable today"
+where = "crates/ro-game/src/magic/type8.rs:93, magic/gates.rs:341"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029282, 30029283]
+finding = "correct"
+what = "60 s, target or 12 m area, not on bosses, players never; a hit wakes it (guessed). Gap: nobody sees a sign on the sleeping monster (G-P3-133)"
+where = "crates/ro-game/src/magic/type7.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040832, 30040833, 30040834, 30040835, 30040836, 30040837, 30040838, 30040839, 30040840, 30040841, 30040842, 30040843, 30040844, 30040845, 30040846, 30040847, 30040848, 30040849, 30040850, 30040851, 30040852, 30040853, 30040854, 30040855, 30040856, 30040857, 30040858, 30040859, 30040860, 30040861, 30040862, 30040863, 30040879, 30040880, 30040881, 30040882, 30040883, 30040884, 30040885, 30040886, 30040887, 30040888, 30040889, 30040890, 30040891, 30040892, 30040893, 30040894, 30040895, 30040928, 30040929, 30040930, 30040931, 30040932, 30040933, 30040934, 30040935, 30040936, 30040937, 30040938, 30040939, 30040940, 30040941, 30040942, 30040943, 30040944, 30040945, 30040946, 30040947, 30040948, 30040949, 30040950, 30040951, 30040952, 30040953, 30040954, 30040955, 30040956]
+finding = "missing"
+what = "placeholder, not obtainable; and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040896]
+finding = "missing"
+what = "ON SALE (web shop:224) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040897]
+finding = "missing"
+what = "ON SALE (web shop:223) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040898]
+finding = "missing"
+what = "ON SALE (web shop:222) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040899]
+finding = "missing"
+what = "ON SALE (web shop:221) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040900]
+finding = "missing"
+what = "ON SALE (web shop:220) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040901]
+finding = "missing"
+what = "ON SALE (web shop:219) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040902]
+finding = "missing"
+what = "ON SALE (web shop:218) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040903]
+finding = "missing"
+what = "ON SALE (web shop:217) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040904]
+finding = "missing"
+what = "ON SALE (web shop:216) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040905]
+finding = "missing"
+what = "ON SALE (web shop:215) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040906]
+finding = "missing"
+what = "ON SALE (web shop:214) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040907]
+finding = "missing"
+what = "ON SALE (web shop:213) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040908]
+finding = "missing"
+what = "ON SALE (web shop:212) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040909]
+finding = "missing"
+what = "ON SALE (web shop:211) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040910]
+finding = "missing"
+what = "ON SALE (web shop:210) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040911]
+finding = "missing"
+what = "ON SALE (web shop:209) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040912]
+finding = "missing"
+what = "ON SALE (web shop:208) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040913]
+finding = "missing"
+what = "ON SALE (web shop:207) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040914]
+finding = "missing"
+what = "ON SALE (web shop:228) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040957]
+finding = "missing"
+what = "ON SALE (web shop:227) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040958]
+finding = "missing"
+what = "ON SALE (web shop:226) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30040959]
+finding = "missing"
+what = "ON SALE (web shop:225) and cannot be registered: ServerPlayerAnimalExchange refuses items of Kind 223; the cast itself is accepted without owning it on phase-4-item (if it stands on the bar) and refused for everyone on p4-helper"
+where = "crates/ro-game/src/animal/register.rs:201, magic/type18.rs (Emote)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30065628]
+finding = "missing"
+what = "refused before any charge: the request of the dead dialog reaches no server (G-P3-134); text \"no penalty\", data gives back 99 % of the lost experience; the item names 30075643 Great mana potion as its own effect, not this skill; item not obtainable"
+where = "crates/ro-game/src/magic/unbuilt.rs (SelfRevive)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075549]
+finding = "missing"
+what = "warp 35 brings the party: refused until parties exist; the text calls it a reagent of the mages (\"magicians need it\"), so a direct use may never happen"
+where = "crates/ro-game/src/magic/type8.rs:89"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075636]
+finding = "text-against-data"
+what = "skill text 15 s, data and item text 30 s; 30 s, cooldown 60 s, an attack ends it and so does damage: as the item text and the client body say"
+where = "crates/ro-game/src/magic/type9.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076197, 30076544, 30076545, 30076546, 30076582, 30076583, 30076585, 30076586, 30076587, 30076588, 30076590, 30076592, 30076593, 30076594, 30076595, 30076596, 30076598, 30076604, 30076605, 30076606, 30076607, 30076608, 30076609]
+finding = "correct-on-branch"
+what = "comes out, follows, loots within 60 m of itself (K238), goes with the same skill; on phase-4-item no pet is seen, only the reach grows; not obtainable today"
+where = "branch phase-4/p4-pet: pet/rules.rs, instance/pets.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076511, 30076576, 30076577, 30076578, 30076579, 30076580]
+finding = "missing"
+what = "its only item has no row in the pet table and shares no skill with one: no pet comes out; item not obtainable"
+where = "branch phase-4/p4-pet: content.pet (open question 2 of pet.md)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076581, 30076584, 30076589, 30076591, 30076599, 30076600, 30076601, 30076602, 30076603, 30076610]
+finding = "correct-on-branch"
+what = "comes out, follows, loots within 60 m of itself (K238), goes with the same skill; on phase-4-item no pet is seen, only the reach grows; obtainable"
+where = "branch phase-4/p4-pet: pet/rules.rs, instance/pets.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076814]
+finding = "missing"
+what = "refused before any charge: which monsters is in no table; item not obtainable; no text on how many or how long"
+where = "crates/ro-game/src/magic/unbuilt.rs (Summon)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076815, 30076825, 30076828, 30076829, 30076897, 30076898, 30076899, 30076901, 30076902, 30076904, 30076907, 30076909, 30076911, 30076920, 30076922]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 900 cm/s; time is the item Duration in hours; obtainable"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076816, 30076831, 30076908, 30076919, 30076921]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 900 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076817, 30076818, 30076819, 30076820, 30076821, 30076822, 30076823, 30076826, 30076896, 30076914, 30076915]
+finding = "cannot-judge"
+what = "none of its items has a row in the mount table: the registration is refused; no item obtainable, placeholder or older copy"
+where = "crates/ro-game/src/animal/register.rs (NoMountRow)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076824]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 1100 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076827]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 920 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076830, 30076912]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 940 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076900, 30076905]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 1050 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076903, 30076910]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 960 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076906]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 900/920 cm/s; time is the item Duration in hours; obtainable"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076913, 30076916]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 1000 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076917, 30076918]
+finding = "correct"
+what = "registered, ridden and left by the same skill; speed 980 cm/s; time is the item Duration in hours; not obtainable today"
+where = "crates/ro-game/src/animal/ride.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"

@@ -377,5 +377,15 @@ pub(super) async fn read_chests(conn: &mut PgConnection) -> Result<ChestTable, C
                 r.weight,
             )?);
     }
-    Ok(ChestTable::new(lots, groups))
+    // K313: the items of the client's wheel list, which the Fortune Teller's window opens.
+    let wheel: Vec<ItemId> = sqlx::query_scalar!(
+        "SELECT DISTINCT exchange_item_id AS \"exchange_item_id!\" FROM content.exchange_reward_info \
+         ORDER BY exchange_item_id"
+    )
+    .fetch_all(&mut *conn)
+    .await?
+    .into_iter()
+    .map(ItemId)
+    .collect();
+    Ok(ChestTable::new(lots, groups).with_wheel(wheel))
 }

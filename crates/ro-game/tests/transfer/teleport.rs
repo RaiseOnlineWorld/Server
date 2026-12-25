@@ -193,6 +193,37 @@ async fn arrival_waits_for_the_old_final_save() {
     assert_eq!(arrived.instance.id, InstanceId(2));
 }
 
+/// Haddar, Hagard and Narun Tower (Phase 5 Tasks 5 and 5c): a character saved there is selected into that
+/// zone's channel at its saved spot, with the zone's own wire number.
+#[tokio::test]
+async fn a_character_saved_there_loads_there() {
+    for (zone, name) in [
+        (3000, "Haddar Lighlands"),
+        (4000, "Hagard Castle"),
+        (19_000, "Narun Tower"),
+    ] {
+        let zone = ZoneId(zone);
+        let f = fixture(10);
+        let _dorion = f
+            .channel(1, DORION, "Dorion", 1, DORION_ENDPOINT, None, None)
+            .await;
+        let endpoint = EndpointId(6);
+        let _castle = f.channel(2, zone, name, 1, endpoint, None, None).await;
+        let (account, character) = f.account_with_character("Ali").await;
+        let key = f.session(&account).await;
+        f.leave_for_zone_of(character, zone).await;
+        let selection = f.world.select(account.id, &key, character).await.unwrap();
+        assert_eq!((selection.zone, selection.instance), (zone, InstanceId(2)));
+        let arrived = f
+            .world
+            .resolve_tcp_login(endpoint, key.as_str(), character)
+            .await
+            .unwrap();
+        assert_eq!(arrived.row.zone_id, zone.0);
+        assert_eq!(arrived.row.position.as_vec3(), ARRIVAL);
+    }
+}
+
 #[tokio::test]
 async fn arrival_is_not_saved_before_the_load_completes() {
     // Controller addition (2): a character is never saved before it is fully loaded. The arrival

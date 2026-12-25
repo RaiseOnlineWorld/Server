@@ -787,6 +787,7 @@ Task 1 works through this list; where each line comes from: [`docs/phase-4/closi
 | P4-C12 | Friend Teleport and Summoning Scroll (items): the party, and the zone limit "PVE", which is not checked | T7b |
 | P4-C13 | `BuffType` 55 (battle points) is **built** (Phase 4 T37): the step `buff_55_raises_battle_points` of T7b only checks it | T7b |
 | P4-C14 | An awakening takes Action Points without telling the client (G-P4-96) | T18, listed there already |
+| P4-C36 | Clan points in the member window: `ClinetGetGuildMemberInfo.Points` carries the clan's ranking points and `ClanPointFund` the pool donated with /guildDonatePoint, both `guessed` until a recording (K292). A GM's nation change of a clan member removes it from the clan; a clan leader must hand over the leadership first, else the change is refused (K306 (4)) | T10 |
 
 ---
 

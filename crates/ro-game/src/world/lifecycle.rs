@@ -133,7 +133,7 @@ impl<C: CharacterRepo + 'static> World<C> {
     }
 
     pub(super) fn on_leave(&mut self, leave: LeaveReport) {
-        self.maintain();
+        let now = self.maintain();
         let account = self
             .in_game
             .iter()
@@ -158,6 +158,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             character: leave.character,
             presence: Presence::Offline,
         });
+        self.party_left(leave.character, now);
         self.guid_hashes.remove_account(account);
         if self
             .player_facts

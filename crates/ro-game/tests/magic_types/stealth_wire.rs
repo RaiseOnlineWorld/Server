@@ -149,6 +149,7 @@ fn notice(init_type: SteahSkillInitTye, skill: i32) -> TcpMessage {
 /// `Vanish` right after running, as the user casts it: the last state before the cast says that it
 /// runs, the next one that it stands. The cast bar runs 1.5 s and hides nobody before its landing.
 // covers: tcp:0x09:actor_state_delta tcp:0x10:stealth_skill_notice
+// covers-skill: stealth-1
 #[tokio::test]
 async fn a_cast_vanish_reaches_its_caster_a_friend_and_an_enemy() {
     let mut s = Seen::new().await;

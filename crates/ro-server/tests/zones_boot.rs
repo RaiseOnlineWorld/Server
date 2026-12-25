@@ -1,6 +1,7 @@
 //! The Phase 2 zones at boot (Task 24, K113 Q6): the development game-server rows (`ro-import`'s
-//! seed, K116) serve Dorion channels 1 and 2, Lunaskar, Protean and Death Valley, each on its own
-//! endpoint. The boot plans one instance per channel row with its zone's default level (Task 9,
+//! seed, K116) serve Dorion channels 1 and 2, Lunaskar, Protean and Death Valley, and since Phase 5
+//! Haddar, Hagard, Narungard, Arden Valley and Narun Tower (K219) and the closed zones of Task 5b (Exile Island,
+//! Sevenfold, the dungeons and arenas; K271 (2)), each on its own endpoint. The boot plans one instance per channel row with its zone's default level (Task 9,
 //! K122) and opens every endpoint; each instance's NMT_Welcome names its level and its 0x35 its zone
 //! row and channel; a zone the content cannot open stops the boot. In-memory content (the imported
 //! levels are `ro-game::zone_setup_db`'s), no database.
@@ -38,25 +39,30 @@ use ro_util::{Clock, Gold, ManualClock, ZoneId};
 const LUNASKAR: ZoneId = ZoneId(2000);
 const PROTEAN: ZoneId = ZoneId(1000);
 const DEATH_VALLEY: ZoneId = ZoneId(6000);
+const HADDAR: ZoneId = ZoneId(3000);
+const HAGARD: ZoneId = ZoneId(4000);
+const NARUN_TOWER: ZoneId = ZoneId(19000);
+const NARUNGARD: ZoneId = ZoneId(5000);
+const ARDEN_VALLEY: ZoneId = ZoneId(3500);
 /// The level actor every level of the build has (`content.map_replicated_actor`).
 const WORLD_SETTINGS: &str = "WorldSettings_1";
 
-/// The zones besides Dorion: number, name, package name, default level (in-memory paths; the
-/// imported ones are checked by `ro-game::zone_setup_db`) and the player-kill flag (a value that
+/// The zones besides Dorion: number, name, package name, default level (in-memory, the levels of client
+/// build 2026-12-17, content 0171; the imported ones are checked by `ro-game::zone_setup_db`) and the player-kill flag (a value that
 /// differs from Dorion's, so the 0x35 check cannot pass on Dorion's row).
-const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 3] = [
+const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 23] = [
     (
         LUNASKAR,
         "Lunaskar Kingdom",
         "Map_Luferson",
-        "/Game/Maps/Lunaskar/L_LunaskarKingdom",
+        "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew",
         false,
     ),
     (
         PROTEAN,
         "Protean Kingdom",
         "Map_Elmorad",
-        "/Game/Maps/Protean/L_ProteanKingdom",
+        "/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew",
         false,
     ),
     (
@@ -64,6 +70,148 @@ const OTHER_ZONES: [(ZoneId, &str, &str, &str, bool); 3] = [
         "Death Valley",
         "Death_Valley",
         "/Game/Maps/DeathValley/L_IsleOfConquest_Revize",
+        true,
+    ),
+    (
+        HADDAR,
+        "Haddar Lighlands",
+        "Eslant_Karuss",
+        "/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew",
+        false,
+    ),
+    (
+        HAGARD,
+        "Hagard Castle",
+        "Eslant_Human",
+        "/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew",
+        false,
+    ),
+    (
+        NARUNGARD,
+        "Narungard",
+        "Narungard_Map",
+        "/Game/Maps/Narungard/L_Narungard",
+        true,
+    ),
+    (
+        ARDEN_VALLEY,
+        "Arden Valley",
+        "L_ArdenValley",
+        "/Game/Maps/ArdenValley/L_ArdenValley",
+        true,
+    ),
+    (
+        NARUN_TOWER,
+        "Narun Tower",
+        "AbysAna",
+        "/Game/Maps/NarunTower/L_NarunTower",
+        false,
+    ),
+    // Phase 5 Task 5b: Exile Island and Sevenfold, closed (K271 (2); their pk flag as the baseline's row)
+    (
+        ZoneId(5500),
+        "Exile Island",
+        "Jail_Island",
+        "/Game/Maps/JailIsland/L_JailIsland",
+        true,
+    ),
+    (
+        ZoneId(7500),
+        "Sevenfold",
+        "L_SevenFold",
+        "/Game/Maps/SevenFold/L_SevenFold",
+        false,
+    ),
+    // Phase 5 Task 5b: the closed dungeons and arenas (their pk flag as their level's Zone Info)
+    (
+        ZoneId(2500),
+        "Titan's Arena",
+        "L_ClanBoss_5v5",
+        "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5",
+        true,
+    ),
+    (
+        ZoneId(8000),
+        "Clan Boss",
+        "clan_boss",
+        "/Game/Maps/ClanBoss/L_ClanBoss",
+        true,
+    ),
+    (
+        ZoneId(8500),
+        "Svaland",
+        "Svaland",
+        "/Game/Maps/Svaland/L_Svaland",
+        true,
+    ),
+    (
+        ZoneId(9000),
+        "Kaleb's Dungeon",
+        "Kaleb_Dungeon",
+        "/Game/Maps/KalebDungeon/L_KalebDungeon",
+        true,
+    ),
+    (
+        ZoneId(10_000),
+        "Crystal Fortress",
+        "Crystal_Fortress",
+        "/Game/Maps/CrystalFortress/L_CrystalFortress",
+        true,
+    ),
+    (
+        ZoneId(11_000),
+        "Mount Race",
+        "Mount_Run",
+        "/Game/Maps/MountRace/L_MountRace",
+        true,
+    ),
+    (
+        ZoneId(12_000),
+        "Chateau Of Malignant",
+        "Chateau_Of_Malignant",
+        "/Game/Maps/Inferno/L_InfernoTemple",
+        true,
+    ),
+    (
+        ZoneId(13_000),
+        "PartyArena",
+        "Pvp_BigArena_Party",
+        "/Game/Maps/8v8/L_8v8Arena",
+        true,
+    ),
+    (
+        ZoneId(16_000),
+        "MonsterStone3",
+        "Bdv_Zone3",
+        "/Game/Maps/L_SoloDungeon",
+        true,
+    ),
+    (
+        ZoneId(16_500),
+        "Arachne's Den",
+        "L_LavaDungeon",
+        "/Game/Maps/LavaDungeon/L_LavaDungeon",
+        true,
+    ),
+    (
+        ZoneId(17_000),
+        "Darkness Cavern",
+        "Swamp Dungeon",
+        "/Game/Maps/SwampDungeon/L_SwampDungeon",
+        true,
+    ),
+    (
+        ZoneId(17_500),
+        "Abandoners Cave",
+        "L_AbondenersCaveDungeon",
+        "/Game/Maps/AbondenersCave/MAP/L_AbondenersCaveDungeon",
+        true,
+    ),
+    (
+        ZoneId(18_000),
+        "DeathMatch",
+        "DeathMatch",
+        "/Game/Maps/Deathmatch/MAP/L_DeathMatch",
         true,
     ),
 ];
@@ -77,7 +225,7 @@ fn world_settings() -> LevelActor {
     }
 }
 
-/// Dorion of the common content plus the three other Phase 2 zones; `protean_level` and
+/// Dorion of the common content plus [`OTHER_ZONES`]; `protean_level` and
 /// `protean_actors` say whether Protean has its default level and its level actors.
 fn content_with(protean_level: bool, protean_actors: bool) -> Content {
     let mut builder = common::content_builder();
@@ -100,6 +248,7 @@ fn content_with(protean_level: bool, protean_actors: bool) -> Content {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         });
         if zone == PROTEAN && !protean_actors {
@@ -176,8 +325,9 @@ fn plans() -> Vec<PlannedInstance> {
     let plans = plan(&content()).unwrap();
     assert_eq!(
         plans.len(),
-        5,
-        "Dorion 1 and 2, Lunaskar, Protean, Death Valley"
+        25,
+        "Dorion 1 and 2, Lunaskar, Protean, Haddar, Arden Valley, Hagard, Narungard, Death Valley, Narun Tower and \
+         the 15 closed zones"
     );
     plans
 }
@@ -208,7 +358,7 @@ async fn boot_opens_every_configured_channel_endpoint() {
         };
     }
     let network = network_of(&rows);
-    assert_eq!(network.zone_endpoints.len(), 5);
+    assert_eq!(network.zone_endpoints.len(), 25);
     // Every endpoint binds its TCP and UDP socket, all at once.
     let mut open = Vec::new();
     for endpoint in &network.zone_endpoints {
@@ -246,9 +396,29 @@ async fn boot_opens_every_configured_channel_endpoint() {
         [
             (4, 1000, 1, "Protean Kingdom 1", 500),
             (3, 2000, 1, "Lunaskar Kingdom 1", 500),
+            (20, 2500, 1, "Titan's Arena 1", 500),
+            (6, 3000, 1, "Haddar Lighlands 1", 500),
+            (9, 3500, 1, "Arden Valley 1", 500),
+            (7, 4000, 1, "Hagard Castle 1", 500),
+            (8, 5000, 1, "Narungard 1", 500),
+            (11, 5500, 1, "Exile Island 1", 500),
             (5, 6000, 1, "Death Valley 1", 500),
             (1, 7000, 1, "Dorion 1", 2),
             (2, 7000, 2, "Dorion 2", 2),
+            (12, 7500, 1, "Sevenfold 1", 500),
+            (21, 8000, 1, "Clan Boss 1", 500),
+            (22, 8500, 1, "Svaland 1", 500),
+            (23, 9000, 1, "Kaleb's Dungeon 1", 500),
+            (28, 10_000, 1, "Crystal Fortress 1", 500),
+            (29, 11_000, 1, "Mount Race 1", 500),
+            (30, 12_000, 1, "Chateau Of Malignant 1", 500),
+            (31, 13_000, 1, "PartyArena 1", 500),
+            (24, 16_000, 1, "MonsterStone3 1", 500),
+            (25, 16_500, 1, "Arachne's Den 1", 500),
+            (26, 17_000, 1, "Darkness Cavern 1", 500),
+            (27, 17_500, 1, "Abandoners Cave 1", 500),
+            (32, 18_000, 1, "DeathMatch 1", 500),
+            (10, 19_000, 1, "Narun Tower 1", 500),
         ]
     );
 }
@@ -265,8 +435,8 @@ fn each_instance_uses_its_zone_default_level() {
         assert_eq!(plan.setup.world_settings.as_deref(), Some(WORLD_SETTINGS));
         levels.insert(expected);
     }
-    // vacuum guard: four zones, four levels (both Dorion channels share L_Dorion)
-    assert_eq!(levels.len(), 4);
+    // vacuum guard: twenty-four zones, twenty-four levels (both Dorion channels share L_Dorion)
+    assert_eq!(levels.len(), 24);
     assert!(levels.contains(common::LEVEL_PATH));
 }
 
@@ -334,7 +504,7 @@ async fn zone_info_matches_the_zone_row_and_channel() {
         animals: Vec::new(),
         helper: ro_db::CharacterHelper::default(),
         auto_loot: None,
-        unlocked_skills: Vec::new(),
+        quests: Vec::new(),
     };
     let player = Player::from_row(&row, entry, &content).unwrap();
     let social = SocialPorts {
@@ -363,9 +533,29 @@ async fn zone_info_matches_the_zone_row_and_channel() {
         [
             (1000, "Protean Kingdom 1".to_owned(), false),
             (2000, "Lunaskar Kingdom 1".to_owned(), false),
+            (2500, "Titan's Arena 1".to_owned(), true),
+            (3000, "Haddar Lighlands 1".to_owned(), false),
+            (3500, "Arden Valley 1".to_owned(), true),
+            (4000, "Hagard Castle 1".to_owned(), false),
+            (5000, "Narungard 1".to_owned(), true),
+            (5500, "Exile Island 1".to_owned(), true),
             (6000, "Death Valley 1".to_owned(), true),
             (7000, "Dorion 1".to_owned(), false),
             (7001, "Dorion 2".to_owned(), false),
+            (7500, "Sevenfold 1".to_owned(), false),
+            (8000, "Clan Boss 1".to_owned(), true),
+            (8500, "Svaland 1".to_owned(), true),
+            (9000, "Kaleb's Dungeon 1".to_owned(), true),
+            (10_000, "Crystal Fortress 1".to_owned(), true),
+            (11_000, "Mount Race 1".to_owned(), true),
+            (12_000, "Chateau Of Malignant 1".to_owned(), true),
+            (13_000, "PartyArena 1".to_owned(), true),
+            (16_000, "MonsterStone3 1".to_owned(), true),
+            (16_500, "Arachne's Den 1".to_owned(), true),
+            (17_000, "Darkness Cavern 1".to_owned(), true),
+            (17_500, "Abandoners Cave 1".to_owned(), true),
+            (18_000, "DeathMatch 1".to_owned(), true),
+            (19_000, "Narun Tower 1".to_owned(), false),
         ]
     );
 }
@@ -389,7 +579,7 @@ fn boot_refuses_a_zone_without_level_actors() {
     match plan(&content_with(true, false)) {
         Err(BootError::Config(text)) => assert!(
             text.contains(
-                "zone 1000 default level /Game/Maps/Protean/L_ProteanKingdom has no WorldSettings or placed actor"
+                "zone 1000 default level /Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew has no WorldSettings or placed actor"
             ),
             "{text}"
         ),

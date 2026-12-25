@@ -16,6 +16,7 @@
 //! - [`speed`]: the one pure fold from the buff set to the movement layer's speed slot, and the
 //!   separate freeze slot (K96; `blk3` R3-07);
 //! - [`gains`]: the buffs that raise what a kill gives (experience, battle points);
+//! - [`profession`]: the foods and scrolls that speed up or raise gathering, fishing and crafting;
 //! - [`entry`]: the kinds that write no amount and are read from their entry where they act;
 //! - [`records`]: s2c 0x23, the buff end s2c 0x11 and s2c 0x08/0x03;
 //! - [`cancel`]: the player's cancel of one of its buffs (c2s 0x22);
@@ -28,6 +29,7 @@ pub mod fields;
 pub mod gains;
 mod kinds;
 pub mod plan;
+pub mod profession;
 pub mod records;
 pub mod saved;
 mod set;
@@ -118,6 +120,46 @@ impl BuffType {
     pub const IMMORTAL: Self = Self(180);
     /// 181: resistances down, by percent.
     pub const RESISTANCES_DOWN: Self = Self(181);
+    /// 182: woodcutting experience (`Fish Soup`; [`profession`] for the professions' kinds up to 225).
+    pub const WOODCUTTING_EXPERIENCE: Self = Self(182);
+    /// 183: woodcutting speed (`Carrot Soup`).
+    pub const WOODCUTTING_SPEED: Self = Self(183);
+    /// 185: quarrying experience (`Bacon Wrapped Asparagus`).
+    pub const QUARRYING_EXPERIENCE: Self = Self(185);
+    /// 186: quarrying speed (`Omelette`).
+    pub const QUARRYING_SPEED: Self = Self(186);
+    /// 188: mining experience (`Filet Mignon`).
+    pub const MINING_EXPERIENCE: Self = Self(188);
+    /// 189: mining speed (`Tomato Soup`).
+    pub const MINING_SPEED: Self = Self(189);
+    /// 191: archaeology experience (`Cream of Asparagus Soup`).
+    pub const ARCHAEOLOGY_EXPERIENCE: Self = Self(191);
+    /// 192: archaeology speed (`Salmon Steak`).
+    pub const ARCHAEOLOGY_SPEED: Self = Self(192);
+    /// 194: fishing experience (`Puffer`).
+    pub const FISHING_EXPERIENCE: Self = Self(194);
+    /// 195: fishing speed (`Blue Marlin`).
+    pub const FISHING_SPEED: Self = Self(195);
+    /// 196: fishing success (`Swordfish`, `Mystic Leviathan`).
+    pub const FISHING_SUCCESS: Self = Self(196);
+    /// 197: harvesting experience (`Sweet Corn Soup`).
+    pub const HARVESTING_EXPERIENCE: Self = Self(197);
+    /// 198: harvesting speed (`Baked Bonito`).
+    pub const HARVESTING_SPEED: Self = Self(198);
+    /// 200: skinning experience (`Roast Chicken`).
+    pub const SKINNING_EXPERIENCE: Self = Self(200);
+    /// 201: skinning speed (`Asparagus with Poached Egg`).
+    pub const SKINNING_SPEED: Self = Self(201);
+    /// 203: herbalism experience (`Cream of Mushroom Soup`).
+    pub const HERBALISM_EXPERIENCE: Self = Self(203);
+    /// 204: herbalism speed (`Grilled Perch`).
+    pub const HERBALISM_SPEED: Self = Self(204);
+    /// 206: the speed of every gathering profession (`Gathering Speed Scroll`, `Zucchini with Sauce`).
+    pub const GATHERING_SPEED: Self = Self(206);
+    /// 209: crafting experience (`Stuffed Eggplant`).
+    pub const CRAFTING_EXPERIENCE: Self = Self(209);
+    /// 225: crafting speed (`Crafting Speed Potion`).
+    pub const CRAFTING_SPEED: Self = Self(225);
     /// 215: shuffles the skill bar (`Confuse`).
     pub const CONFUSE: Self = Self(215);
     /// 217: less healing and energy gain (`Missing Recovery`).

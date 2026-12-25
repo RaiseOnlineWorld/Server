@@ -1,0 +1,9614 @@
+{
+ "build": "2026-12-17",
+ "recordings": [
+  {
+   "day": "2026-12-22",
+   "build": "2026-12-17",
+   "lives": [
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 2,
+     "place": [
+      -175226,
+      -39080,
+      -227
+     ],
+     "opened": 0.08,
+     "closed": 1.11,
+     "tapes": [
+      [
+       0.08,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 3,
+     "place": [
+      -176016,
+      -39984,
+      -274
+     ],
+     "opened": 0.08,
+     "closed": 1.11,
+     "tapes": [
+      [
+       0.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 4,
+     "place": [
+      -173910,
+      -34737,
+      81
+     ],
+     "opened": 0.08,
+     "closed": 1.11,
+     "tapes": [
+      [
+       0.08,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 5,
+     "place": [
+      -172929,
+      -33480,
+      139
+     ],
+     "opened": 0.17,
+     "closed": 1.2,
+     "tapes": [
+      [
+       0.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -172374,
+      -33455,
+      138
+     ],
+     "opened": 0.17,
+     "closed": 1.2,
+     "tapes": [
+      [
+       0.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 7,
+     "place": [
+      -172882,
+      -33312,
+      149
+     ],
+     "opened": 0.17,
+     "closed": 1.2,
+     "tapes": [
+      [
+       0.17,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 8,
+     "place": [
+      -169157,
+      -34494,
+      113
+     ],
+     "opened": 0.17,
+     "closed": 1.2,
+     "tapes": [
+      [
+       0.17,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 9,
+     "place": [
+      -173988,
+      -34879,
+      72
+     ],
+     "opened": 0.26,
+     "closed": 1.28,
+     "tapes": [
+      [
+       0.26,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 10,
+     "place": [
+      -175633,
+      -33121,
+      209
+     ],
+     "opened": 0.36,
+     "closed": 1.37,
+     "tapes": [
+      [
+       0.36,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 11,
+     "place": [
+      -169279,
+      -34424,
+      106
+     ],
+     "opened": 0.36,
+     "closed": 1.37,
+     "tapes": [
+      [
+       0.36,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 0,
+     "place": [
+      -173578,
+      -38050,
+      -13
+     ],
+     "opened": 0.0,
+     "closed": 1.56,
+     "tapes": [
+      [
+       0.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 1,
+     "place": [
+      -172037,
+      -37027,
+      11
+     ],
+     "opened": 0.0,
+     "closed": 1.56,
+     "tapes": [
+      [
+       0.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 12,
+     "place": [
+      -172040,
+      -32238,
+      241
+     ],
+     "opened": 23.33,
+     "closed": 25.89,
+     "tapes": [
+      [
+       23.33,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 8,
+     "place": [
+      -169157,
+      -34494,
+      113
+     ],
+     "opened": 2.92,
+     "closed": 26.15,
+     "tapes": [
+      [
+       2.92,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 11,
+     "place": [
+      -169279,
+      -34424,
+      106
+     ],
+     "opened": 2.83,
+     "closed": 26.32,
+     "tapes": [
+      [
+       2.83,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 13,
+     "place": [
+      -172793,
+      -31024,
+      199
+     ],
+     "opened": 35.37,
+     "closed": 37.48,
+     "tapes": [
+      [
+       35.37,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 12,
+     "place": [
+      -172040,
+      -32238,
+      241
+     ],
+     "opened": 34.21,
+     "closed": 44.79,
+     "tapes": [
+      [
+       34.21,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 10,
+     "place": [
+      -175633,
+      -33121,
+      209
+     ],
+     "opened": 2.83,
+     "closed": 45.24,
+     "tapes": [
+      [
+       2.83,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 8,
+     "place": [
+      -169157,
+      -34494,
+      113
+     ],
+     "opened": 27.31,
+     "closed": 46.16,
+     "tapes": [
+      [
+       27.31,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 11,
+     "place": [
+      -169279,
+      -34424,
+      106
+     ],
+     "opened": 26.95,
+     "closed": 46.34,
+     "tapes": [
+      [
+       26.95,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 7,
+     "place": [
+      -172882,
+      -33312,
+      149
+     ],
+     "opened": 2.92,
+     "closed": 46.44,
+     "tapes": [
+      [
+       2.92,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -172374,
+      -33455,
+      138
+     ],
+     "opened": 2.92,
+     "closed": 46.44,
+     "tapes": [
+      [
+       2.92,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 5,
+     "place": [
+      -172929,
+      -33480,
+      139
+     ],
+     "opened": 2.92,
+     "closed": 46.44,
+     "tapes": [
+      [
+       2.92,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 0,
+     "place": [
+      -173578,
+      -38050,
+      -13
+     ],
+     "opened": 3.02,
+     "closed": 48.68,
+     "tapes": [
+      [
+       3.02,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 9,
+     "place": [
+      -173988,
+      -34879,
+      72
+     ],
+     "opened": 3.02,
+     "closed": 48.77,
+     "tapes": [
+      [
+       3.02,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 1,
+     "place": [
+      -172037,
+      -37027,
+      11
+     ],
+     "opened": 3.02,
+     "closed": 48.77,
+     "tapes": [
+      [
+       3.02,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 4,
+     "place": [
+      -173910,
+      -34737,
+      81
+     ],
+     "opened": 2.83,
+     "closed": 48.95,
+     "tapes": [
+      [
+       2.83,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 3,
+     "place": [
+      -176016,
+      -39984,
+      -274
+     ],
+     "opened": 2.83,
+     "closed": 48.95,
+     "tapes": [
+      [
+       2.83,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 2,
+     "place": [
+      -175226,
+      -39080,
+      -227
+     ],
+     "opened": 2.83,
+     "closed": 48.95,
+     "tapes": [
+      [
+       2.83,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 14,
+     "place": [
+      -190171,
+      -77614,
+      -1514
+     ],
+     "opened": 60.01,
+     "closed": 84.76,
+     "tapes": [
+      [
+       60.01,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 15,
+     "place": [
+      -189576,
+      -78452,
+      -1587
+     ],
+     "opened": 61.07,
+     "closed": 85.22,
+     "tapes": [
+      [
+       61.07,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 16,
+     "place": [
+      -189399,
+      -78674,
+      -1601
+     ],
+     "opened": 61.16,
+     "closed": 85.31,
+     "tapes": [
+      [
+       61.16,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 17,
+     "place": [
+      -181373,
+      -74364,
+      -2188
+     ],
+     "opened": 80.57,
+     "closed": 104.28,
+     "tapes": [
+      [
+       80.57,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 18,
+     "place": [
+      -181279,
+      -74096,
+      -2192
+     ],
+     "opened": 80.65,
+     "closed": 104.93,
+     "tapes": [
+      [
+       80.65,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 31,
+     "place": [
+      -179810,
+      -63568,
+      -2572
+     ],
+     "opened": 101.92,
+     "closed": 107.66,
+     "tapes": [
+      [
+       101.92,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 35,
+     "place": [
+      -181032,
+      -63080,
+      -2680
+     ],
+     "opened": 102.87,
+     "closed": 196.98,
+     "tapes": [
+      [
+       102.87,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 21,
+     "place": [
+      -180793,
+      -72525,
+      -2191
+     ],
+     "opened": 82.66,
+     "closed": 327.86,
+     "tapes": [
+      [
+       82.66,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 20,
+     "place": [
+      -180780,
+      -72558,
+      -2189
+     ],
+     "opened": 82.66,
+     "closed": 327.86,
+     "tapes": [
+      [
+       82.66,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 22,
+     "place": [
+      -180707,
+      -71742,
+      -2181
+     ],
+     "opened": 83.43,
+     "closed": 329.62,
+     "tapes": [
+      [
+       83.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 29,
+     "place": [
+      -176620,
+      -65939,
+      -2378
+     ],
+     "opened": 100.97,
+     "closed": 331.59,
+     "tapes": [
+      [
+       100.97,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 19,
+     "place": [
+      -183935,
+      -70999,
+      -2002
+     ],
+     "opened": 81.55,
+     "closed": 351.45,
+     "tapes": [
+      [
+       81.55,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 47,
+     "place": [
+      -186952,
+      -60953,
+      -2715
+     ],
+     "opened": 349.5,
+     "closed": 435.39,
+     "tapes": [
+      [
+       349.5,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 43,
+     "place": [
+      -187451,
+      -62128,
+      -2697
+     ],
+     "opened": 331.03,
+     "closed": 435.78,
+     "tapes": [
+      [
+       331.03,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 45,
+     "place": [
+      -186970,
+      -61209,
+      -2704
+     ],
+     "opened": 332.06,
+     "closed": 436.82,
+     "tapes": [
+      [
+       332.06,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 23,
+     "place": [
+      -181839,
+      -69678,
+      -2032
+     ],
+     "opened": 86.15,
+     "closed": 437.39,
+     "tapes": [
+      [
+       86.15,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 44,
+     "place": [
+      -186635,
+      -61005,
+      -2729
+     ],
+     "opened": 331.68,
+     "closed": 437.58,
+     "tapes": [
+      [
+       331.68,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 41,
+     "place": [
+      -186926,
+      -62768,
+      -2694
+     ],
+     "opened": 329.44,
+     "closed": 438.15,
+     "tapes": [
+      [
+       329.44,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 44,
+     "place": [
+      -186635,
+      -61005,
+      -2729
+     ],
+     "opened": 439.08,
+     "closed": 441.21,
+     "tapes": [
+      [
+       439.08,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 42,
+     "place": [
+      -185870,
+      -61100,
+      -2724
+     ],
+     "opened": 329.71,
+     "closed": 442.36,
+     "tapes": [
+      [
+       329.71,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 49,
+     "place": [
+      -183605,
+      -58099,
+      -2656
+     ],
+     "opened": 437.3,
+     "closed": 442.84,
+     "tapes": [
+      [
+       437.3,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 48,
+     "place": [
+      -183800,
+      -58462,
+      -2661
+     ],
+     "opened": 436.26,
+     "closed": 442.94,
+     "tapes": [
+      [
+       436.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 50,
+     "place": [
+      -175769,
+      -59159,
+      -1870
+     ],
+     "opened": 439.08,
+     "closed": 445.2,
+     "tapes": [
+      [
+       439.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 40,
+     "place": [
+      -182478,
+      -62555,
+      -2686
+     ],
+     "opened": 105.81,
+     "closed": 446.76,
+     "tapes": [
+      [
+       105.81,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 39,
+     "place": [
+      -181973,
+      -62709,
+      -2692
+     ],
+     "opened": 104.28,
+     "closed": 447.41,
+     "tapes": [
+      [
+       104.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 33,
+     "place": [
+      -182014,
+      -63690,
+      -2683
+     ],
+     "opened": 102.1,
+     "closed": 448.45,
+     "tapes": [
+      [
+       102.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 32,
+     "place": [
+      -181306,
+      -63469,
+      -2632
+     ],
+     "opened": 102.01,
+     "closed": 448.91,
+     "tapes": [
+      [
+       102.01,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 37,
+     "place": [
+      -179998,
+      -62561,
+      -2691
+     ],
+     "opened": 103.67,
+     "closed": 449.01,
+     "tapes": [
+      [
+       103.67,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 34,
+     "place": [
+      -180367,
+      -63054,
+      -2673
+     ],
+     "opened": 102.79,
+     "closed": 449.2,
+     "tapes": [
+      [
+       102.79,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 36,
+     "place": [
+      -180239,
+      -62738,
+      -2681
+     ],
+     "opened": 103.32,
+     "closed": 449.2,
+     "tapes": [
+      [
+       103.32,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 38,
+     "place": [
+      -179801,
+      -62584,
+      -2689
+     ],
+     "opened": 103.84,
+     "closed": 449.2,
+     "tapes": [
+      [
+       103.84,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 24,
+     "place": [
+      -181745,
+      -66904,
+      -2366
+     ],
+     "opened": 90.49,
+     "closed": 449.77,
+     "tapes": [
+      [
+       90.49,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 26,
+     "place": [
+      -181068,
+      -66671,
+      -2348
+     ],
+     "opened": 91.05,
+     "closed": 450.78,
+     "tapes": [
+      [
+       91.05,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 46,
+     "place": [
+      -177737,
+      -64283,
+      -2411
+     ],
+     "opened": 346.14,
+     "closed": 452.88,
+     "tapes": [
+      [
+       346.14,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 55,
+     "place": [
+      -172871,
+      -74125,
+      -2632
+     ],
+     "opened": 450.52,
+     "closed": 453.69,
+     "tapes": [
+      [
+       450.52,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 25,
+     "place": [
+      -178821,
+      -67295,
+      -2288
+     ],
+     "opened": 90.88,
+     "closed": 453.87,
+     "tapes": [
+      [
+       90.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 28,
+     "place": [
+      -178515,
+      -65734,
+      -2367
+     ],
+     "opened": 93.11,
+     "closed": 454.5,
+     "tapes": [
+      [
+       93.11,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 27,
+     "place": [
+      -178222,
+      -66848,
+      -2366
+     ],
+     "opened": 91.96,
+     "closed": 455.48,
+     "tapes": [
+      [
+       91.96,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 7,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 46,
+     "place": [
+      -177737,
+      -64283,
+      -2411
+     ],
+     "opened": 453.25,
+     "closed": 456.38,
+     "tapes": [
+      [
+       453.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 30,
+     "place": [
+      -177380,
+      -64615,
+      -2406
+     ],
+     "opened": 101.75,
+     "closed": 457.89,
+     "tapes": [
+      [
+       101.75,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 53,
+     "place": [
+      -172580,
+      -70385,
+      -2664
+     ],
+     "opened": 447.23,
+     "closed": 458.07,
+     "tapes": [
+      [
+       447.23,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 7
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 29,
+     "place": [
+      -176620,
+      -65939,
+      -2378
+     ],
+     "opened": 355.3,
+     "closed": 458.63,
+     "tapes": [
+      [
+       355.3,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 52,
+     "place": [
+      -173338,
+      -69781,
+      -2578
+     ],
+     "opened": 446.12,
+     "closed": 458.63,
+     "tapes": [
+      [
+       446.12,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 50,
+     "place": [
+      -175769,
+      -59159,
+      -1870
+     ],
+     "opened": 463.94,
+     "closed": 468.02,
+     "tapes": [
+      [
+       463.94,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 67,
+     "place": [
+      -172867,
+      -58682,
+      -1871
+     ],
+     "opened": 457.45,
+     "closed": 585.34,
+     "tapes": [
+      [
+       457.45,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 66,
+     "place": [
+      -173070,
+      -58924,
+      -1866
+     ],
+     "opened": 457.45,
+     "closed": 585.34,
+     "tapes": [
+      [
+       457.45,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 65,
+     "place": [
+      -172113,
+      -59526,
+      -1868
+     ],
+     "opened": 456.38,
+     "closed": 586.4,
+     "tapes": [
+      [
+       456.38,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 64,
+     "place": [
+      -170040,
+      -60064,
+      -1834
+     ],
+     "opened": 455.84,
+     "closed": 586.4,
+     "tapes": [
+      [
+       455.84,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 63,
+     "place": [
+      -170091,
+      -60074,
+      -1830
+     ],
+     "opened": 455.75,
+     "closed": 586.84,
+     "tapes": [
+      [
+       455.75,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 62,
+     "place": [
+      -169292,
+      -62029,
+      -1861
+     ],
+     "opened": 454.33,
+     "closed": 588.36,
+     "tapes": [
+      [
+       454.33,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 61,
+     "place": [
+      -172598,
+      -61673,
+      -1872
+     ],
+     "opened": 453.52,
+     "closed": 588.9,
+     "tapes": [
+      [
+       453.52,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 60,
+     "place": [
+      -167842,
+      -64781,
+      -1527
+     ],
+     "opened": 453.25,
+     "closed": 589.19,
+     "tapes": [
+      [
+       453.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 59,
+     "place": [
+      -169808,
+      -63026,
+      -1868
+     ],
+     "opened": 452.97,
+     "closed": 589.44,
+     "tapes": [
+      [
+       452.97,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 58,
+     "place": [
+      -169660,
+      -63281,
+      -1871
+     ],
+     "opened": 452.6,
+     "closed": 589.64,
+     "tapes": [
+      [
+       452.6,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 46,
+     "place": [
+      -177737,
+      -64283,
+      -2411
+     ],
+     "opened": 586.05,
+     "closed": 589.71,
+     "tapes": [
+      [
+       586.05,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 57,
+     "place": [
+      -168818,
+      -64300,
+      -1794
+     ],
+     "opened": 452.51,
+     "closed": 589.8,
+     "tapes": [
+      [
+       452.51,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 56,
+     "place": [
+      -169738,
+      -63845,
+      -1862
+     ],
+     "opened": 452.24,
+     "closed": 590.34,
+     "tapes": [
+      [
+       452.24,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 55,
+     "place": [
+      -172871,
+      -74125,
+      -2632
+     ],
+     "opened": 589.02,
+     "closed": 591.59,
+     "tapes": [
+      [
+       589.02,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 54,
+     "place": [
+      -170244,
+      -65674,
+      -1996
+     ],
+     "opened": 448.36,
+     "closed": 593.62,
+     "tapes": [
+      [
+       448.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 53,
+     "place": [
+      -172580,
+      -70385,
+      -2664
+     ],
+     "opened": 584.53,
+     "closed": 595.26,
+     "tapes": [
+      [
+       584.53,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 7
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 52,
+     "place": [
+      -173338,
+      -69781,
+      -2578
+     ],
+     "opened": 584.27,
+     "closed": 596.07,
+     "tapes": [
+      [
+       584.27,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 51,
+     "place": [
+      -174105,
+      -62618,
+      -1841
+     ],
+     "opened": 441.78,
+     "closed": 600.36,
+     "tapes": [
+      [
+       441.78,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 2,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 25,
+     "place": [
+      -178821,
+      -67295,
+      -2288
+     ],
+     "opened": 588.36,
+     "closed": 601.88,
+     "tapes": [
+      [
+       588.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 29,
+     "place": [
+      -176620,
+      -65939,
+      -2378
+     ],
+     "opened": 583.72,
+     "closed": 602.05,
+     "tapes": [
+      [
+       583.72,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 27,
+     "place": [
+      -178222,
+      -66848,
+      -2366
+     ],
+     "opened": 587.01,
+     "closed": 602.14,
+     "tapes": [
+      [
+       587.01,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 7,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 50,
+     "place": [
+      -175769,
+      -59159,
+      -1870
+     ],
+     "opened": 596.99,
+     "closed": 602.85,
+     "tapes": [
+      [
+       596.99,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 24,
+     "place": [
+      -181745,
+      -66904,
+      -2366
+     ],
+     "opened": 592.69,
+     "closed": 602.94,
+     "tapes": [
+      [
+       592.69,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 26,
+     "place": [
+      -181068,
+      -66671,
+      -2348
+     ],
+     "opened": 592.04,
+     "closed": 603.4,
+     "tapes": [
+      [
+       592.04,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 28,
+     "place": [
+      -178515,
+      -65734,
+      -2367
+     ],
+     "opened": 588.44,
+     "closed": 603.59,
+     "tapes": [
+      [
+       588.44,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 30,
+     "place": [
+      -177380,
+      -64615,
+      -2406
+     ],
+     "opened": 584.89,
+     "closed": 603.77,
+     "tapes": [
+      [
+       584.89,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 68,
+     "place": [
+      -178227,
+      -65417,
+      -2381
+     ],
+     "opened": 587.1,
+     "closed": 603.86,
+     "tapes": [
+      [
+       587.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 46,
+     "place": [
+      -177737,
+      -64283,
+      -2411
+     ],
+     "opened": 590.08,
+     "closed": 604.13,
+     "tapes": [
+      [
+       590.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 33,
+     "place": [
+      -182014,
+      -63690,
+      -2683
+     ],
+     "opened": 594.17,
+     "closed": 607.17,
+     "tapes": [
+      [
+       594.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 34,
+     "place": [
+      -180367,
+      -63054,
+      -2673
+     ],
+     "opened": 593.25,
+     "closed": 607.35,
+     "tapes": [
+      [
+       593.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 32,
+     "place": [
+      -181306,
+      -63469,
+      -2632
+     ],
+     "opened": 593.8,
+     "closed": 607.35,
+     "tapes": [
+      [
+       593.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 36,
+     "place": [
+      -180239,
+      -62738,
+      -2681
+     ],
+     "opened": 593.25,
+     "closed": 607.35,
+     "tapes": [
+      [
+       593.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 38,
+     "place": [
+      -179801,
+      -62584,
+      -2689
+     ],
+     "opened": 593.25,
+     "closed": 607.44,
+     "tapes": [
+      [
+       593.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 37,
+     "place": [
+      -179998,
+      -62561,
+      -2691
+     ],
+     "opened": 593.35,
+     "closed": 607.44,
+     "tapes": [
+      [
+       593.35,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 41,
+     "place": [
+      -186926,
+      -62768,
+      -2694
+     ],
+     "opened": 601.88,
+     "closed": 607.73,
+     "tapes": [
+      [
+       601.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 39,
+     "place": [
+      -181973,
+      -62709,
+      -2692
+     ],
+     "opened": 594.81,
+     "closed": 608.4,
+     "tapes": [
+      [
+       594.81,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 43,
+     "place": [
+      -187451,
+      -62128,
+      -2697
+     ],
+     "opened": 602.59,
+     "closed": 608.69,
+     "tapes": [
+      [
+       602.59,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 40,
+     "place": [
+      -182478,
+      -62555,
+      -2686
+     ],
+     "opened": 595.26,
+     "closed": 608.88,
+     "tapes": [
+      [
+       595.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 45,
+     "place": [
+      -186970,
+      -61209,
+      -2704
+     ],
+     "opened": 601.43,
+     "closed": 610.22,
+     "tapes": [
+      [
+       601.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 70,
+     "place": [
+      -187234,
+      -61038,
+      -2701
+     ],
+     "opened": 602.05,
+     "closed": 610.41,
+     "tapes": [
+      [
+       602.05,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 44,
+     "place": [
+      -186635,
+      -61005,
+      -2729
+     ],
+     "opened": 601.08,
+     "closed": 610.5,
+     "tapes": [
+      [
+       601.08,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 47,
+     "place": [
+      -186952,
+      -60953,
+      -2715
+     ],
+     "opened": 601.43,
+     "closed": 610.79,
+     "tapes": [
+      [
+       601.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 42,
+     "place": [
+      -185870,
+      -61100,
+      -2724
+     ],
+     "opened": 600.0,
+     "closed": 610.98,
+     "tapes": [
+      [
+       600.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 73,
+     "place": [
+      -182245,
+      -50070,
+      -1322
+     ],
+     "opened": 610.12,
+     "closed": 611.17,
+     "tapes": [
+      [
+       610.12,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaMoss3_7_C",
+     "node": 69,
+     "place": [
+      -187089,
+      -60662,
+      -2704
+     ],
+     "opened": 601.88,
+     "closed": 614.61,
+     "tapes": [
+      [
+       601.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 71,
+     "place": [
+      -184542,
+      -49843,
+      -1324
+     ],
+     "opened": 609.43,
+     "closed": 614.98,
+     "tapes": [
+      [
+       609.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 48,
+     "place": [
+      -183800,
+      -58462,
+      -2661
+     ],
+     "opened": 599.45,
+     "closed": 615.46,
+     "tapes": [
+      [
+       599.45,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_SeaShell3_4_C",
+     "node": 49,
+     "place": [
+      -183605,
+      -58099,
+      -2656
+     ],
+     "opened": 599.63,
+     "closed": 615.65,
+     "tapes": [
+      [
+       599.63,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 72,
+     "place": [
+      -185354,
+      -49891,
+      -1316
+     ],
+     "opened": 609.63,
+     "closed": 616.3,
+     "tapes": [
+      [
+       609.63,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 78,
+     "place": [
+      -189312,
+      -48542,
+      -1218
+     ],
+     "opened": 615.46,
+     "closed": 619.76,
+     "tapes": [
+      [
+       615.46,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 74,
+     "place": [
+      -192484,
+      -58773,
+      -1322
+     ],
+     "opened": 614.44,
+     "closed": 624.19,
+     "tapes": [
+      [
+       614.44,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 75,
+     "place": [
+      -192831,
+      -58329,
+      -1322
+     ],
+     "opened": 614.61,
+     "closed": 631.58,
+     "tapes": [
+      [
+       614.61,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 80,
+     "place": [
+      -191928,
+      -48729,
+      -1302
+     ],
+     "opened": 616.61,
+     "closed": 632.95,
+     "tapes": [
+      [
+       616.61,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 82,
+     "place": [
+      -192368,
+      -48592,
+      -1296
+     ],
+     "opened": 617.25,
+     "closed": 633.04,
+     "tapes": [
+      [
+       617.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 79,
+     "place": [
+      -191948,
+      -49317,
+      -1302
+     ],
+     "opened": 615.65,
+     "closed": 633.65,
+     "tapes": [
+      [
+       615.65,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 77,
+     "place": [
+      -193788,
+      -57669,
+      -1321
+     ],
+     "opened": 615.26,
+     "closed": 634.36,
+     "tapes": [
+      [
+       615.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 76,
+     "place": [
+      -193758,
+      -57113,
+      -1318
+     ],
+     "opened": 614.8,
+     "closed": 635.49,
+     "tapes": [
+      [
+       614.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 81,
+     "place": [
+      -195453,
+      -51842,
+      -1279
+     ],
+     "opened": 616.8,
+     "closed": 644.06,
+     "tapes": [
+      [
+       616.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 94,
+     "place": [
+      -198222,
+      -44331,
+      -1222
+     ],
+     "opened": 643.07,
+     "closed": 644.62,
+     "tapes": [
+      [
+       643.07,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 93,
+     "place": [
+      -198978,
+      -44059,
+      -1264
+     ],
+     "opened": 642.98,
+     "closed": 645.63,
+     "tapes": [
+      [
+       642.98,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 84,
+     "place": [
+      -198206,
+      -53067,
+      -1297
+     ],
+     "opened": 619.85,
+     "closed": 645.98,
+     "tapes": [
+      [
+       619.85,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 83,
+     "place": [
+      -197247,
+      -50771,
+      -1332
+     ],
+     "opened": 619.67,
+     "closed": 646.89,
+     "tapes": [
+      [
+       619.67,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 85,
+     "place": [
+      -197414,
+      -50863,
+      -1332
+     ],
+     "opened": 620.03,
+     "closed": 647.16,
+     "tapes": [
+      [
+       620.03,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 86,
+     "place": [
+      -197606,
+      -48337,
+      -1332
+     ],
+     "opened": 623.08,
+     "closed": 651.94,
+     "tapes": [
+      [
+       623.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 89,
+     "place": [
+      -202533,
+      -49450,
+      -1312
+     ],
+     "opened": 634.8,
+     "closed": 776.0,
+     "tapes": [
+      [
+       634.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 91,
+     "place": [
+      -203210,
+      -44805,
+      -1203
+     ],
+     "opened": 641.98,
+     "closed": 785.84,
+     "tapes": [
+      [
+       641.98,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 79,
+     "place": [
+      -191948,
+      -49317,
+      -1302
+     ],
+     "opened": 785.28,
+     "closed": 787.94,
+     "tapes": [
+      [
+       785.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 80,
+     "place": [
+      -191928,
+      -48729,
+      -1302
+     ],
+     "opened": 784.91,
+     "closed": 788.66,
+     "tapes": [
+      [
+       784.91,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 82,
+     "place": [
+      -192368,
+      -48592,
+      -1296
+     ],
+     "opened": 783.47,
+     "closed": 790.47,
+     "tapes": [
+      [
+       783.47,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 92,
+     "place": [
+      -200948,
+      -43851,
+      -1209
+     ],
+     "opened": 642.71,
+     "closed": 793.2,
+     "tapes": [
+      [
+       642.71,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 95,
+     "place": [
+      -197716,
+      -43570,
+      -1294
+     ],
+     "opened": 650.99,
+     "closed": 793.74,
+     "tapes": [
+      [
+       650.99,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 90,
+     "place": [
+      -202168,
+      -45190,
+      -1180
+     ],
+     "opened": 640.77,
+     "closed": 794.14,
+     "tapes": [
+      [
+       640.77,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 93,
+     "place": [
+      -198978,
+      -44059,
+      -1264
+     ],
+     "opened": 648.15,
+     "closed": 794.33,
+     "tapes": [
+      [
+       648.15,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 94,
+     "place": [
+      -198222,
+      -44331,
+      -1222
+     ],
+     "opened": 649.1,
+     "closed": 795.93,
+     "tapes": [
+      [
+       649.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 82,
+     "place": [
+      -192368,
+      -48592,
+      -1296
+     ],
+     "opened": 792.47,
+     "closed": 796.41,
+     "tapes": [
+      [
+       792.47,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 89,
+     "place": [
+      -202533,
+      -49450,
+      -1312
+     ],
+     "opened": 783.2,
+     "closed": 801.42,
+     "tapes": [
+      [
+       783.2,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 88,
+     "place": [
+      -201904,
+      -49071,
+      -1318
+     ],
+     "opened": 633.57,
+     "closed": 801.82,
+     "tapes": [
+      [
+       633.57,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 87,
+     "place": [
+      -197996,
+      -48290,
+      -1332
+     ],
+     "opened": 623.54,
+     "closed": 806.45,
+     "tapes": [
+      [
+       623.54,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 86,
+     "place": [
+      -197606,
+      -48337,
+      -1332
+     ],
+     "opened": 670.46,
+     "closed": 806.83,
+     "tapes": [
+      [
+       670.46,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 74,
+     "place": [
+      -192484,
+      -58773,
+      -1322
+     ],
+     "opened": 805.58,
+     "closed": 812.44,
+     "tapes": [
+      [
+       805.58,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 75,
+     "place": [
+      -192831,
+      -58329,
+      -1322
+     ],
+     "opened": 804.01,
+     "closed": 812.63,
+     "tapes": [
+      [
+       804.01,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 84,
+     "place": [
+      -198206,
+      -53067,
+      -1297
+     ],
+     "opened": 785.19,
+     "closed": 812.91,
+     "tapes": [
+      [
+       785.19,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 77,
+     "place": [
+      -193788,
+      -57669,
+      -1321
+     ],
+     "opened": 800.83,
+     "closed": 813.58,
+     "tapes": [
+      [
+       800.83,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 76,
+     "place": [
+      -193758,
+      -57113,
+      -1318
+     ],
+     "opened": 800.04,
+     "closed": 813.96,
+     "tapes": [
+      [
+       800.04,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 85,
+     "place": [
+      -197414,
+      -50863,
+      -1332
+     ],
+     "opened": 776.28,
+     "closed": 815.1,
+     "tapes": [
+      [
+       776.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 83,
+     "place": [
+      -197247,
+      -50771,
+      -1332
+     ],
+     "opened": 776.28,
+     "closed": 815.56,
+     "tapes": [
+      [
+       776.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 81,
+     "place": [
+      -195453,
+      -51842,
+      -1279
+     ],
+     "opened": 783.83,
+     "closed": 817.28,
+     "tapes": [
+      [
+       783.83,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 82,
+     "place": [
+      -192368,
+      -48592,
+      -1296
+     ],
+     "opened": 803.51,
+     "closed": 822.25,
+     "tapes": [
+      [
+       803.51,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 80,
+     "place": [
+      -191928,
+      -48729,
+      -1302
+     ],
+     "opened": 803.72,
+     "closed": 822.63,
+     "tapes": [
+      [
+       803.72,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 79,
+     "place": [
+      -191948,
+      -49317,
+      -1302
+     ],
+     "opened": 802.12,
+     "closed": 822.71,
+     "tapes": [
+      [
+       802.12,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 96,
+     "place": [
+      -189810,
+      -48047,
+      -1212
+     ],
+     "opened": 810.43,
+     "closed": 825.14,
+     "tapes": [
+      [
+       810.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 78,
+     "place": [
+      -189312,
+      -48542,
+      -1218
+     ],
+     "opened": 810.14,
+     "closed": 825.97,
+     "tapes": [
+      [
+       810.14,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 102,
+     "place": [
+      -181134,
+      -50374,
+      -1322
+     ],
+     "opened": 821.49,
+     "closed": 827.58,
+     "tapes": [
+      [
+       821.49,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 100,
+     "place": [
+      -181134,
+      -49829,
+      -1322
+     ],
+     "opened": 821.13,
+     "closed": 828.32,
+     "tapes": [
+      [
+       821.13,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 71,
+     "place": [
+      -184542,
+      -49843,
+      -1324
+     ],
+     "opened": 816.8,
+     "closed": 828.5,
+     "tapes": [
+      [
+       816.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 73,
+     "place": [
+      -182245,
+      -50070,
+      -1322
+     ],
+     "opened": 819.71,
+     "closed": 828.59,
+     "tapes": [
+      [
+       819.71,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 97,
+     "place": [
+      -184541,
+      -49196,
+      -1327
+     ],
+     "opened": 816.71,
+     "closed": 828.97,
+     "tapes": [
+      [
+       816.71,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 98,
+     "place": [
+      -183635,
+      -44136,
+      -562
+     ],
+     "opened": 819.53,
+     "closed": 834.52,
+     "tapes": [
+      [
+       819.53,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 99,
+     "place": [
+      -182580,
+      -43718,
+      -571
+     ],
+     "opened": 821.13,
+     "closed": 835.54,
+     "tapes": [
+      [
+       821.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 101,
+     "place": [
+      -182666,
+      -43350,
+      -568
+     ],
+     "opened": 821.49,
+     "closed": 835.85,
+     "tapes": [
+      [
+       821.49,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 103,
+     "place": [
+      -181438,
+      -41586,
+      -518
+     ],
+     "opened": 824.11,
+     "closed": 838.63,
+     "tapes": [
+      [
+       824.11,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 12,
+     "place": [
+      -172040,
+      -32238,
+      241
+     ],
+     "opened": 845.36,
+     "closed": 849.8,
+     "tapes": [
+      [
+       845.36,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -172374,
+      -33455,
+      138
+     ],
+     "opened": 838.82,
+     "closed": 889.26,
+     "tapes": [
+      [
+       838.82,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 5,
+     "place": [
+      -172929,
+      -33480,
+      139
+     ],
+     "opened": 838.24,
+     "closed": 890.41,
+     "tapes": [
+      [
+       838.24,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 106,
+     "place": [
+      -172596,
+      -34341,
+      2
+     ],
+     "opened": 837.23,
+     "closed": 891.13,
+     "tapes": [
+      [
+       837.23,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 1,
+     "place": [
+      -172037,
+      -37027,
+      11
+     ],
+     "opened": 836.4,
+     "closed": 892.01,
+     "tapes": [
+      [
+       836.4,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 105,
+     "place": [
+      -173643,
+      -37621,
+      -29
+     ],
+     "opened": 834.34,
+     "closed": 893.87,
+     "tapes": [
+      [
+       834.34,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 0,
+     "place": [
+      -173578,
+      -38050,
+      -13
+     ],
+     "opened": 834.42,
+     "closed": 894.53,
+     "tapes": [
+      [
+       834.42,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 98,
+     "place": [
+      -183635,
+      -44136,
+      -562
+     ],
+     "opened": 893.97,
+     "closed": 902.43,
+     "tapes": [
+      [
+       893.97,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 101,
+     "place": [
+      -182666,
+      -43350,
+      -568
+     ],
+     "opened": 892.75,
+     "closed": 902.43,
+     "tapes": [
+      [
+       892.75,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 3,
+     "place": [
+      -176016,
+      -39984,
+      -274
+     ],
+     "opened": 830.54,
+     "closed": 902.52,
+     "tapes": [
+      [
+       830.54,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 103,
+     "place": [
+      -181438,
+      -41586,
+      -518
+     ],
+     "opened": 889.55,
+     "closed": 902.52,
+     "tapes": [
+      [
+       889.55,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 99,
+     "place": [
+      -182580,
+      -43718,
+      -571
+     ],
+     "opened": 893.03,
+     "closed": 902.62,
+     "tapes": [
+      [
+       893.03,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 104,
+     "place": [
+      -175989,
+      -42275,
+      -232
+     ],
+     "opened": 829.53,
+     "closed": 902.62,
+     "tapes": [
+      [
+       829.53,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 8,
+     "place": [
+      -176371,
+      -39400,
+      -202
+     ],
+     "opened": 830.26,
+     "closed": 902.82,
+     "tapes": [
+      [
+       830.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 103,
+     "place": [
+      -181438,
+      -41586,
+      -518
+     ],
+     "opened": 963.36,
+     "closed": 968.77,
+     "tapes": [
+      [
+       963.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -172374,
+      -33455,
+      138
+     ],
+     "opened": 1041.48,
+     "closed": 1048.27,
+     "tapes": [
+      [
+       1041.48,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 5,
+     "place": [
+      -172929,
+      -33480,
+      139
+     ],
+     "opened": 1041.21,
+     "closed": 1049.12,
+     "tapes": [
+      [
+       1041.21,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 106,
+     "place": [
+      -172596,
+      -34341,
+      2
+     ],
+     "opened": 1040.18,
+     "closed": 1050.31,
+     "tapes": [
+      [
+       1040.18,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 104,
+     "place": [
+      -175989,
+      -42275,
+      -232
+     ],
+     "opened": 963.47,
+     "closed": 1071.49,
+     "tapes": [
+      [
+       963.47,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 3,
+     "place": [
+      -176016,
+      -39984,
+      -274
+     ],
+     "opened": 963.36,
+     "closed": 1079.19,
+     "tapes": [
+      [
+       963.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 3,
+     "place": [
+      -176016,
+      -39984,
+      -274
+     ],
+     "opened": 1083.81,
+     "closed": 1088.36,
+     "tapes": [
+      [
+       1083.81,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 8,
+     "place": [
+      -176371,
+      -39400,
+      -202
+     ],
+     "opened": 963.36,
+     "closed": 1090.29,
+     "tapes": [
+      [
+       963.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 0,
+     "place": [
+      -173578,
+      -38050,
+      -13
+     ],
+     "opened": 963.36,
+     "closed": 1091.02,
+     "tapes": [
+      [
+       963.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 1,
+     "place": [
+      -172037,
+      -37027,
+      11
+     ],
+     "opened": 963.47,
+     "closed": 1091.02,
+     "tapes": [
+      [
+       963.47,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 105,
+     "place": [
+      -173643,
+      -37621,
+      -29
+     ],
+     "opened": 963.47,
+     "closed": 1092.15,
+     "tapes": [
+      [
+       963.47,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 106,
+     "place": [
+      -172596,
+      -34341,
+      2
+     ],
+     "opened": 1058.04,
+     "closed": 1182.31,
+     "tapes": [
+      [
+       1058.04,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 13,
+     "place": [
+      -172793,
+      -31024,
+      199
+     ],
+     "opened": 1070.59,
+     "closed": 1182.31,
+     "tapes": [
+      [
+       1070.59,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -172374,
+      -33455,
+      138
+     ],
+     "opened": 1060.52,
+     "closed": 1182.52,
+     "tapes": [
+      [
+       1060.52,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 12,
+     "place": [
+      -172040,
+      -32238,
+      241
+     ],
+     "opened": 1065.21,
+     "closed": 1182.52,
+     "tapes": [
+      [
+       1065.21,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 109,
+     "place": [
+      -179081,
+      -26526,
+      -4
+     ],
+     "opened": 1136.08,
+     "closed": 1182.52,
+     "tapes": [
+      [
+       1136.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 107,
+     "place": [
+      -177687,
+      -30590,
+      -72
+     ],
+     "opened": 1073.46,
+     "closed": 1182.86,
+     "tapes": [
+      [
+       1073.46,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 5,
+     "place": [
+      -172929,
+      -33480,
+      139
+     ],
+     "opened": 1060.24,
+     "closed": 1182.86,
+     "tapes": [
+      [
+       1060.24,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 108,
+     "place": [
+      -181814,
+      -29338,
+      -82
+     ],
+     "opened": 1090.69,
+     "closed": 1182.86,
+     "tapes": [
+      [
+       1090.69,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 110,
+     "place": [
+      -170127,
+      -24066,
+      198
+     ],
+     "opened": 1181.9,
+     "closed": 1217.85,
+     "tapes": [
+      [
+       1181.9,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 111,
+     "place": [
+      -170304,
+      -24686,
+      198
+     ],
+     "opened": 1181.9,
+     "closed": 1218.42,
+     "tapes": [
+      [
+       1181.9,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 120,
+     "place": [
+      -162597,
+      -37557,
+      554
+     ],
+     "opened": 1295.33,
+     "closed": 1302.4,
+     "tapes": [
+      [
+       1295.33,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 113,
+     "place": [
+      -165677,
+      -31455,
+      263
+     ],
+     "opened": 1199.63,
+     "closed": 1303.21,
+     "tapes": [
+      [
+       1199.63,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 10,
+     "place": [
+      -165623,
+      -31809,
+      268
+     ],
+     "opened": 1200.07,
+     "closed": 1303.71,
+     "tapes": [
+      [
+       1200.07,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 116,
+     "place": [
+      -161906,
+      -36854,
+      558
+     ],
+     "opened": 1291.81,
+     "closed": 1303.91,
+     "tapes": [
+      [
+       1291.81,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 118,
+     "place": [
+      -158131,
+      -37089,
+      831
+     ],
+     "opened": 1293.85,
+     "closed": 1304.61,
+     "tapes": [
+      [
+       1293.85,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 117,
+     "place": [
+      -158798,
+      -37145,
+      819
+     ],
+     "opened": 1293.42,
+     "closed": 1304.8,
+     "tapes": [
+      [
+       1293.42,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 119,
+     "place": [
+      -157122,
+      -36710,
+      773
+     ],
+     "opened": 1294.06,
+     "closed": 1304.8,
+     "tapes": [
+      [
+       1294.06,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 114,
+     "place": [
+      -165053,
+      -31467,
+      267
+     ],
+     "opened": 1199.82,
+     "closed": 1305.09,
+     "tapes": [
+      [
+       1199.82,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 121,
+     "place": [
+      -155295,
+      -35272,
+      739
+     ],
+     "opened": 1301.72,
+     "closed": 1305.79,
+     "tapes": [
+      [
+       1301.72,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 2,
+     "place": [
+      -159286,
+      -32904,
+      455
+     ],
+     "opened": 1287.5,
+     "closed": 1311.05,
+     "tapes": [
+      [
+       1287.5,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 112,
+     "place": [
+      -162709,
+      -30107,
+      241
+     ],
+     "opened": 1182.0,
+     "closed": 1311.89,
+     "tapes": [
+      [
+       1182.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 115,
+     "place": [
+      -159555,
+      -31779,
+      558
+     ],
+     "opened": 1278.84,
+     "closed": 1312.38,
+     "tapes": [
+      [
+       1278.84,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 124,
+     "place": [
+      -153324,
+      -27810,
+      -1229
+     ],
+     "opened": 1305.99,
+     "closed": 1320.77,
+     "tapes": [
+      [
+       1305.99,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 80,
+     "place": [
+      -158261,
+      -27174,
+      -384
+     ],
+     "opened": 1287.0,
+     "closed": 1321.26,
+     "tapes": [
+      [
+       1287.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 123,
+     "place": [
+      -153871,
+      -27586,
+      -1183
+     ],
+     "opened": 1305.29,
+     "closed": 1321.75,
+     "tapes": [
+      [
+       1305.29,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 128,
+     "place": [
+      -152816,
+      -23592,
+      -1252
+     ],
+     "opened": 1311.25,
+     "closed": 1340.34,
+     "tapes": [
+      [
+       1311.25,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 124,
+     "place": [
+      -153324,
+      -27810,
+      -1229
+     ],
+     "opened": 1336.02,
+     "closed": 1340.44,
+     "tapes": [
+      [
+       1336.02,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 126,
+     "place": [
+      -153028,
+      -23539,
+      -1227
+     ],
+     "opened": 1310.85,
+     "closed": 1340.53,
+     "tapes": [
+      [
+       1310.85,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 123,
+     "place": [
+      -153871,
+      -27586,
+      -1183
+     ],
+     "opened": 1335.54,
+     "closed": 1340.53,
+     "tapes": [
+      [
+       1335.54,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 80,
+     "place": [
+      -158261,
+      -27174,
+      -384
+     ],
+     "opened": 1336.2,
+     "closed": 1340.62,
+     "tapes": [
+      [
+       1336.2,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 122,
+     "place": [
+      -157777,
+      -25664,
+      -738
+     ],
+     "opened": 1303.51,
+     "closed": 1340.8,
+     "tapes": [
+      [
+       1303.51,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 134,
+     "place": [
+      -147481,
+      -29290,
+      -1496
+     ],
+     "opened": 1340.06,
+     "closed": 1535.59,
+     "tapes": [
+      [
+       1340.06,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 133,
+     "place": [
+      -147072,
+      -29026,
+      -1515
+     ],
+     "opened": 1340.06,
+     "closed": 1535.59,
+     "tapes": [
+      [
+       1340.06,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 125,
+     "place": [
+      -152816,
+      -26104,
+      -1206
+     ],
+     "opened": 1307.95,
+     "closed": 1535.67,
+     "tapes": [
+      [
+       1307.95,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 124,
+     "place": [
+      -153324,
+      -27810,
+      -1229
+     ],
+     "opened": 1343.05,
+     "closed": 1535.75,
+     "tapes": [
+      [
+       1343.05,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 127,
+     "place": [
+      -152185,
+      -25321,
+      -1229
+     ],
+     "opened": 1311.05,
+     "closed": 1535.75,
+     "tapes": [
+      [
+       1311.05,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 123,
+     "place": [
+      -153871,
+      -27586,
+      -1183
+     ],
+     "opened": 1343.7,
+     "closed": 1535.83,
+     "tapes": [
+      [
+       1343.7,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 131,
+     "place": [
+      -151354,
+      -29362,
+      -1461
+     ],
+     "opened": 1339.88,
+     "closed": 1535.91,
+     "tapes": [
+      [
+       1339.88,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 132,
+     "place": [
+      -148512,
+      -29189,
+      -1427
+     ],
+     "opened": 1339.97,
+     "closed": 1536.0,
+     "tapes": [
+      [
+       1339.97,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 135,
+     "place": [
+      -138532,
+      -25206,
+      -1752
+     ],
+     "opened": 1535.18,
+     "closed": 1560.75,
+     "tapes": [
+      [
+       1535.18,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 136,
+     "place": [
+      -138770,
+      -22752,
+      -1752
+     ],
+     "opened": 1535.26,
+     "closed": 1562.97,
+     "tapes": [
+      [
+       1535.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 134,
+     "place": [
+      -147481,
+      -29290,
+      -1496
+     ],
+     "opened": 1562.97,
+     "closed": 1785.16,
+     "tapes": [
+      [
+       1562.97,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 137,
+     "place": [
+      -143857,
+      -19184,
+      -1855
+     ],
+     "opened": 1535.35,
+     "closed": 1785.34,
+     "tapes": [
+      [
+       1535.35,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 3,
+        "TurnItemMaxCount": 6
+       }
+      ],
+      [
+       1540.24,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       1553.28,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       1566.7,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       1571.81,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 133,
+     "place": [
+      -147072,
+      -29026,
+      -1515
+     ],
+     "opened": 1562.16,
+     "closed": 1785.43,
+     "tapes": [
+      [
+       1562.16,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 129,
+     "place": [
+      -146370,
+      -25198,
+      -1458
+     ],
+     "opened": 1339.88,
+     "closed": 1785.51,
+     "tapes": [
+      [
+       1339.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 138,
+     "place": [
+      -145112,
+      -29182,
+      -1423
+     ],
+     "opened": 1710.19,
+     "closed": 1785.51,
+     "tapes": [
+      [
+       1710.19,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 130,
+     "place": [
+      -146352,
+      -23668,
+      -1766
+     ],
+     "opened": 1339.88,
+     "closed": 1785.51,
+     "tapes": [
+      [
+       1339.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ],
+      [
+       1591.01,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       1604.54,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       1618.01,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       1631.33,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       1644.58,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       1658.34,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       1663.43,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 141,
+     "place": [
+      -138806,
+      -27693,
+      -1587
+     ],
+     "opened": 1784.8,
+     "closed": 1825.16,
+     "tapes": [
+      [
+       1784.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 140,
+     "place": [
+      -138111,
+      -27296,
+      -1752
+     ],
+     "opened": 1784.8,
+     "closed": 1826.91,
+     "tapes": [
+      [
+       1784.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 2,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 144,
+     "place": [
+      -141218,
+      -15397,
+      -1752
+     ],
+     "opened": 1827.0,
+     "closed": 1832.84,
+     "tapes": [
+      [
+       1827.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 140,
+     "place": [
+      -138111,
+      -27296,
+      -1752
+     ],
+     "opened": 1832.93,
+     "closed": 1834.6,
+     "tapes": [
+      [
+       1832.93,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 2,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 139,
+     "place": [
+      -133556,
+      -22914,
+      -1744
+     ],
+     "opened": 1784.62,
+     "closed": 1853.63,
+     "tapes": [
+      [
+       1784.62,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 135,
+     "place": [
+      -138532,
+      -25206,
+      -1752
+     ],
+     "opened": 1784.62,
+     "closed": 1854.12,
+     "tapes": [
+      [
+       1784.62,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 142,
+     "place": [
+      -133610,
+      -22335,
+      -1752
+     ],
+     "opened": 1784.8,
+     "closed": 1854.38,
+     "tapes": [
+      [
+       1784.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 136,
+     "place": [
+      -138770,
+      -22752,
+      -1752
+     ],
+     "opened": 1784.62,
+     "closed": 1858.0,
+     "tapes": [
+      [
+       1784.62,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ],
+      [
+       1793.91,
+       {
+        "TurnItemCurrentCount": 7
+       }
+      ],
+      [
+       1800.09,
+       {
+        "TurnItemCurrentCount": 6
+       }
+      ],
+      [
+       1806.81,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       1813.29,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       1820.23,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       1826.82,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       1839.31,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       1847.25,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       1852.07,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 137,
+     "place": [
+      -143857,
+      -19184,
+      -1855
+     ],
+     "opened": 1820.23,
+     "closed": 1861.34,
+     "tapes": [
+      [
+       1820.23,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 151,
+     "place": [
+      -141007,
+      -7747,
+      -1850
+     ],
+     "opened": 1869.19,
+     "closed": 1904.34,
+     "tapes": [
+      [
+       1869.19,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 150,
+     "place": [
+      -140849,
+      -8625,
+      -1831
+     ],
+     "opened": 1868.03,
+     "closed": 1906.92,
+     "tapes": [
+      [
+       1868.03,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 149,
+     "place": [
+      -140505,
+      -9033,
+      -1730
+     ],
+     "opened": 1861.43,
+     "closed": 1908.16,
+     "tapes": [
+      [
+       1861.43,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 147,
+     "place": [
+      -136720,
+      -11337,
+      -1684
+     ],
+     "opened": 1856.92,
+     "closed": 1909.2,
+     "tapes": [
+      [
+       1856.92,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 148,
+     "place": [
+      -138701,
+      -9792,
+      -1593
+     ],
+     "opened": 1859.42,
+     "closed": 1909.39,
+     "tapes": [
+      [
+       1859.42,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 7,
+     "place": [
+      -137811,
+      -10970,
+      -1684
+     ],
+     "opened": 1857.2,
+     "closed": 1911.55,
+     "tapes": [
+      [
+       1857.2,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 152,
+     "place": [
+      -147241,
+      -16004,
+      -1855
+     ],
+     "opened": 1907.69,
+     "closed": 1918.74,
+     "tapes": [
+      [
+       1907.69,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 137,
+     "place": [
+      -143857,
+      -19184,
+      -1855
+     ],
+     "opened": 1904.53,
+     "closed": 1920.76,
+     "tapes": [
+      [
+       1904.53,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 9,
+     "place": [
+      -140999,
+      -16857,
+      -1751
+     ],
+     "opened": 1820.53,
+     "closed": 1924.65,
+     "tapes": [
+      [
+       1820.53,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 143,
+     "place": [
+      -140805,
+      -16608,
+      -1752
+     ],
+     "opened": 1822.45,
+     "closed": 1924.94,
+     "tapes": [
+      [
+       1822.45,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 145,
+     "place": [
+      -141259,
+      -15275,
+      -1752
+     ],
+     "opened": 1851.07,
+     "closed": 1925.66,
+     "tapes": [
+      [
+       1851.07,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 144,
+     "place": [
+      -141218,
+      -15397,
+      -1752
+     ],
+     "opened": 1850.63,
+     "closed": 1925.97,
+     "tapes": [
+      [
+       1850.63,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 157,
+     "place": [
+      -136594,
+      -4623,
+      -1569
+     ],
+     "opened": 1925.54,
+     "closed": 1933.1,
+     "tapes": [
+      [
+       1925.54,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 155,
+     "place": [
+      -131566,
+      -10264,
+      -1782
+     ],
+     "opened": 1924.56,
+     "closed": 1933.82,
+     "tapes": [
+      [
+       1924.56,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 156,
+     "place": [
+      -132141,
+      -8579,
+      -1639
+     ],
+     "opened": 1924.75,
+     "closed": 1934.0,
+     "tapes": [
+      [
+       1924.75,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 143,
+     "place": [
+      -140805,
+      -16608,
+      -1752
+     ],
+     "opened": 1934.93,
+     "closed": 1935.99,
+     "tapes": [
+      [
+       1934.93,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 144,
+     "place": [
+      -141218,
+      -15397,
+      -1752
+     ],
+     "opened": 1932.8,
+     "closed": 1938.35,
+     "tapes": [
+      [
+       1932.8,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 145,
+     "place": [
+      -141259,
+      -15275,
+      -1752
+     ],
+     "opened": 1932.8,
+     "closed": 1938.35,
+     "tapes": [
+      [
+       1932.8,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 155,
+     "place": [
+      -131566,
+      -10264,
+      -1782
+     ],
+     "opened": 1937.88,
+     "closed": 1943.28,
+     "tapes": [
+      [
+       1937.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 146,
+     "place": [
+      -139423,
+      -11237,
+      -1724
+     ],
+     "opened": 1856.65,
+     "closed": 1943.95,
+     "tapes": [
+      [
+       1856.65,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 147,
+     "place": [
+      -136720,
+      -11337,
+      -1684
+     ],
+     "opened": 1918.48,
+     "closed": 1945.18,
+     "tapes": [
+      [
+       1918.48,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 7,
+     "place": [
+      -137811,
+      -10970,
+      -1684
+     ],
+     "opened": 1917.46,
+     "closed": 1945.48,
+     "tapes": [
+      [
+       1917.46,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 149,
+     "place": [
+      -140505,
+      -9033,
+      -1730
+     ],
+     "opened": 1919.37,
+     "closed": 1946.13,
+     "tapes": [
+      [
+       1919.37,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 156,
+     "place": [
+      -132141,
+      -8579,
+      -1639
+     ],
+     "opened": 1937.5,
+     "closed": 1946.31,
+     "tapes": [
+      [
+       1937.5,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 150,
+     "place": [
+      -140849,
+      -8625,
+      -1831
+     ],
+     "opened": 1920.02,
+     "closed": 1946.41,
+     "tapes": [
+      [
+       1920.02,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 148,
+     "place": [
+      -138701,
+      -9792,
+      -1593
+     ],
+     "opened": 1918.65,
+     "closed": 1946.69,
+     "tapes": [
+      [
+       1918.65,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 165,
+     "place": [
+      -140246,
+      691,
+      -1708
+     ],
+     "opened": 1946.5,
+     "closed": 1950.93,
+     "tapes": [
+      [
+       1946.5,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 151,
+     "place": [
+      -141007,
+      -7747,
+      -1850
+     ],
+     "opened": 1921.71,
+     "closed": 1951.31,
+     "tapes": [
+      [
+       1921.71,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 164,
+     "place": [
+      -140080,
+      104,
+      -1743
+     ],
+     "opened": 1945.76,
+     "closed": 1951.84,
+     "tapes": [
+      [
+       1945.76,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 158,
+     "place": [
+      -138034,
+      -3343,
+      -1686
+     ],
+     "opened": 1939.74,
+     "closed": 1955.38,
+     "tapes": [
+      [
+       1939.74,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 156,
+     "place": [
+      -132141,
+      -8579,
+      -1639
+     ],
+     "opened": 1951.21,
+     "closed": 1956.11,
+     "tapes": [
+      [
+       1951.21,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 70,
+     "place": [
+      -138377,
+      1914,
+      -1572
+     ],
+     "opened": 1956.02,
+     "closed": 1957.02,
+     "tapes": [
+      [
+       1956.02,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 164,
+     "place": [
+      -140080,
+      104,
+      -1743
+     ],
+     "opened": 1955.83,
+     "closed": 1957.39,
+     "tapes": [
+      [
+       1955.83,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 166,
+     "place": [
+      -137182,
+      2097,
+      -1544
+     ],
+     "opened": 1955.2,
+     "closed": 1958.38,
+     "tapes": [
+      [
+       1955.2,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 156,
+     "place": [
+      -132141,
+      -8579,
+      -1639
+     ],
+     "opened": 1957.02,
+     "closed": 2064.68,
+     "tapes": [
+      [
+       1957.02,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 154,
+     "place": [
+      -133718,
+      -7131,
+      -1581
+     ],
+     "opened": 1924.26,
+     "closed": 2070.43,
+     "tapes": [
+      [
+       1924.26,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 153,
+     "place": [
+      -135962,
+      -6394,
+      -1626
+     ],
+     "opened": 1923.67,
+     "closed": 2072.62,
+     "tapes": [
+      [
+       1923.67,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 162,
+     "place": [
+      -134174,
+      -600,
+      -1542
+     ],
+     "opened": 1943.28,
+     "closed": 2073.16,
+     "tapes": [
+      [
+       1943.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 157,
+     "place": [
+      -136594,
+      -4623,
+      -1569
+     ],
+     "opened": 1937.69,
+     "closed": 2074.91,
+     "tapes": [
+      [
+       1937.69,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 174,
+     "place": [
+      -144915,
+      -3460,
+      -1822
+     ],
+     "opened": 2071.54,
+     "closed": 2075.49,
+     "tapes": [
+      [
+       2071.54,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 160,
+     "place": [
+      -135225,
+      -1254,
+      -1546
+     ],
+     "opened": 1942.36,
+     "closed": 2077.74,
+     "tapes": [
+      [
+       1942.36,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 159,
+     "place": [
+      -139284,
+      -3108,
+      -1863
+     ],
+     "opened": 1940.68,
+     "closed": 2078.46,
+     "tapes": [
+      [
+       1940.68,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 161,
+     "place": [
+      -139107,
+      -1457,
+      -1895
+     ],
+     "opened": 1942.54,
+     "closed": 2080.32,
+     "tapes": [
+      [
+       1942.54,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 163,
+     "place": [
+      -136698,
+      193,
+      -1579
+     ],
+     "opened": 1944.33,
+     "closed": 2081.08,
+     "tapes": [
+      [
+       1944.33,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 164,
+     "place": [
+      -140080,
+      104,
+      -1743
+     ],
+     "opened": 2064.42,
+     "closed": 2083.03,
+     "tapes": [
+      [
+       2064.42,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 166,
+     "place": [
+      -137182,
+      2097,
+      -1544
+     ],
+     "opened": 2063.77,
+     "closed": 2083.23,
+     "tapes": [
+      [
+       2063.77,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 165,
+     "place": [
+      -140246,
+      691,
+      -1708
+     ],
+     "opened": 2065.14,
+     "closed": 2083.42,
+     "tapes": [
+      [
+       2065.14,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 168,
+     "place": [
+      -136822,
+      2996,
+      -1537
+     ],
+     "opened": 2068.79,
+     "closed": 2083.61,
+     "tapes": [
+      [
+       2068.79,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 70,
+     "place": [
+      -138377,
+      1914,
+      -1572
+     ],
+     "opened": 2064.6,
+     "closed": 2083.8,
+     "tapes": [
+      [
+       2064.6,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 167,
+     "place": [
+      -140783,
+      889,
+      -1741
+     ],
+     "opened": 2066.42,
+     "closed": 2083.99,
+     "tapes": [
+      [
+       2066.42,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 173,
+     "place": [
+      -137770,
+      3685,
+      -1560
+     ],
+     "opened": 2070.7,
+     "closed": 2084.58,
+     "tapes": [
+      [
+       2070.7,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 171,
+     "place": [
+      -137888,
+      3385,
+      -1559
+     ],
+     "opened": 2069.61,
+     "closed": 2084.68,
+     "tapes": [
+      [
+       2069.61,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 170,
+     "place": [
+      -138706,
+      3181,
+      -1666
+     ],
+     "opened": 2069.43,
+     "closed": 2085.15,
+     "tapes": [
+      [
+       2069.43,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 169,
+     "place": [
+      -141332,
+      1716,
+      -1782
+     ],
+     "opened": 2069.34,
+     "closed": 2085.24,
+     "tapes": [
+      [
+       2069.34,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 172,
+     "place": [
+      -139167,
+      3433,
+      -1727
+     ],
+     "opened": 2070.23,
+     "closed": 2085.82,
+     "tapes": [
+      [
+       2070.23,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 176,
+     "place": [
+      -138853,
+      5439,
+      -1735
+     ],
+     "opened": 2074.07,
+     "closed": 2087.05,
+     "tapes": [
+      [
+       2074.07,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 179,
+     "place": [
+      -147534,
+      13761,
+      -1591
+     ],
+     "opened": 2086.76,
+     "closed": 2088.95,
+     "tapes": [
+      [
+       2086.76,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 178,
+     "place": [
+      -142295,
+      14168,
+      -1731
+     ],
+     "opened": 2086.28,
+     "closed": 2089.05,
+     "tapes": [
+      [
+       2086.28,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 177,
+     "place": [
+      -145605,
+      12479,
+      -1582
+     ],
+     "opened": 2084.2,
+     "closed": 2091.61,
+     "tapes": [
+      [
+       2084.2,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Havuc_Lv1_C",
+     "node": 73,
+     "place": [
+      -136349,
+      11124,
+      -1708
+     ],
+     "opened": 2093.38,
+     "closed": 2104.05,
+     "tapes": [
+      [
+       2093.38,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 101,
+     "place": [
+      -144268,
+      9025,
+      -1562
+     ],
+     "opened": 2080.22,
+     "closed": 2104.8,
+     "tapes": [
+      [
+       2080.22,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 175,
+     "place": [
+      -140392,
+      5582,
+      -1654
+     ],
+     "opened": 2073.88,
+     "closed": 2111.14,
+     "tapes": [
+      [
+       2073.88,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 176,
+     "place": [
+      -138853,
+      5439,
+      -1735
+     ],
+     "opened": 2088.85,
+     "closed": 2111.81,
+     "tapes": [
+      [
+       2088.85,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 173,
+     "place": [
+      -137770,
+      3685,
+      -1560
+     ],
+     "opened": 2090.75,
+     "closed": 2113.52,
+     "tapes": [
+      [
+       2090.75,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 168,
+     "place": [
+      -136822,
+      2996,
+      -1537
+     ],
+     "opened": 2092.08,
+     "closed": 2113.8,
+     "tapes": [
+      [
+       2092.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 171,
+     "place": [
+      -137888,
+      3385,
+      -1559
+     ],
+     "opened": 2090.85,
+     "closed": 2113.8,
+     "tapes": [
+      [
+       2090.85,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 172,
+     "place": [
+      -139167,
+      3433,
+      -1727
+     ],
+     "opened": 2089.96,
+     "closed": 2113.9,
+     "tapes": [
+      [
+       2089.96,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 170,
+     "place": [
+      -138706,
+      3181,
+      -1666
+     ],
+     "opened": 2090.45,
+     "closed": 2114.47,
+     "tapes": [
+      [
+       2090.45,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 162,
+     "place": [
+      -134174,
+      -600,
+      -1542
+     ],
+     "opened": 2107.32,
+     "closed": 2114.75,
+     "tapes": [
+      [
+       2107.32,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 166,
+     "place": [
+      -137182,
+      2097,
+      -1544
+     ],
+     "opened": 2092.82,
+     "closed": 2115.14,
+     "tapes": [
+      [
+       2092.82,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 70,
+     "place": [
+      -138377,
+      1914,
+      -1572
+     ],
+     "opened": 2091.99,
+     "closed": 2115.91,
+     "tapes": [
+      [
+       2091.99,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 160,
+     "place": [
+      -135225,
+      -1254,
+      -1546
+     ],
+     "opened": 2106.74,
+     "closed": 2116.29,
+     "tapes": [
+      [
+       2106.74,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 163,
+     "place": [
+      -136698,
+      193,
+      -1579
+     ],
+     "opened": 2104.05,
+     "closed": 2116.81,
+     "tapes": [
+      [
+       2104.05,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 153,
+     "place": [
+      -135962,
+      -6394,
+      -1626
+     ],
+     "opened": 2112.0,
+     "closed": 2117.12,
+     "tapes": [
+      [
+       2112.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 169,
+     "place": [
+      -141332,
+      1716,
+      -1782
+     ],
+     "opened": 2090.55,
+     "closed": 2118.14,
+     "tapes": [
+      [
+       2090.55,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 157,
+     "place": [
+      -136594,
+      -4623,
+      -1569
+     ],
+     "opened": 2109.39,
+     "closed": 2118.73,
+     "tapes": [
+      [
+       2109.39,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 149,
+     "place": [
+      -140505,
+      -9033,
+      -1730
+     ],
+     "opened": 2114.09,
+     "closed": 2119.43,
+     "tapes": [
+      [
+       2114.09,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 150,
+     "place": [
+      -140849,
+      -8625,
+      -1831
+     ],
+     "opened": 2113.52,
+     "closed": 2120.45,
+     "tapes": [
+      [
+       2113.52,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 165,
+     "place": [
+      -140246,
+      691,
+      -1708
+     ],
+     "opened": 2093.56,
+     "closed": 2120.54,
+     "tapes": [
+      [
+       2093.56,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 161,
+     "place": [
+      -139107,
+      -1457,
+      -1895
+     ],
+     "opened": 2104.89,
+     "closed": 2121.18,
+     "tapes": [
+      [
+       2104.89,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 151,
+     "place": [
+      -141007,
+      -7747,
+      -1850
+     ],
+     "opened": 2112.77,
+     "closed": 2121.48,
+     "tapes": [
+      [
+       2112.77,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 167,
+     "place": [
+      -140783,
+      889,
+      -1741
+     ],
+     "opened": 2092.45,
+     "closed": 2121.59,
+     "tapes": [
+      [
+       2092.45,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 164,
+     "place": [
+      -140080,
+      104,
+      -1743
+     ],
+     "opened": 2103.38,
+     "closed": 2121.59,
+     "tapes": [
+      [
+       2103.38,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_XmasTree_C",
+     "node": 159,
+     "place": [
+      -139284,
+      -3108,
+      -1863
+     ],
+     "opened": 2107.03,
+     "closed": 2121.81,
+     "tapes": [
+      [
+       2107.03,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 174,
+     "place": [
+      -144915,
+      -3460,
+      -1822
+     ],
+     "opened": 2112.47,
+     "closed": 2128.1,
+     "tapes": [
+      [
+       2112.47,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 6,
+     "place": [
+      -148547,
+      -2955,
+      -1808
+     ],
+     "opened": 2117.86,
+     "closed": 2132.04,
+     "tapes": [
+      [
+       2117.86,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 12,
+     "place": [
+      -148664,
+      -2919,
+      -1807
+     ],
+     "opened": 2118.14,
+     "closed": 2132.35,
+     "tapes": [
+      [
+       2118.14,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 180,
+     "place": [
+      -152470,
+      -5458,
+      -1837
+     ],
+     "opened": 2122.64,
+     "closed": 2135.63,
+     "tapes": [
+      [
+       2122.64,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Domates_Lv1_C",
+     "node": 181,
+     "place": [
+      -154651,
+      -5282,
+      -1725
+     ],
+     "opened": 2125.45,
+     "closed": 2138.25,
+     "tapes": [
+      [
+       2125.45,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 182,
+     "place": [
+      -155035,
+      -4913,
+      -1694
+     ],
+     "opened": 2125.68,
+     "closed": 2138.46,
+     "tapes": [
+      [
+       2125.68,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 183,
+     "place": [
+      -157392,
+      -5545,
+      -1675
+     ],
+     "opened": 2128.64,
+     "closed": 2140.53,
+     "tapes": [
+      [
+       2128.64,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 184,
+     "place": [
+      -158005,
+      -1103,
+      -1876
+     ],
+     "opened": 2128.95,
+     "closed": 2142.59,
+     "tapes": [
+      [
+       2128.95,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 185,
+     "place": [
+      -163852,
+      -1398,
+      -1862
+     ],
+     "opened": 2135.04,
+     "closed": 2149.09,
+     "tapes": [
+      [
+       2135.04,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 186,
+     "place": [
+      -166560,
+      -1075,
+      -1870
+     ],
+     "opened": 2138.35,
+     "closed": 2153.16,
+     "tapes": [
+      [
+       2138.35,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 187,
+     "place": [
+      -167069,
+      -1152,
+      -1882
+     ],
+     "opened": 2138.82,
+     "closed": 2154.15,
+     "tapes": [
+      [
+       2138.82,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 188,
+     "place": [
+      -173247,
+      612,
+      -2030
+     ],
+     "opened": 2146.15,
+     "closed": 2160.37,
+     "tapes": [
+      [
+       2146.15,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 189,
+     "place": [
+      -173908,
+      -5430,
+      -1992
+     ],
+     "opened": 2152.27,
+     "closed": 2165.33,
+     "tapes": [
+      [
+       2152.27,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 194,
+     "place": [
+      -174868,
+      -6867,
+      -1992
+     ],
+     "opened": 2154.34,
+     "closed": 2166.74,
+     "tapes": [
+      [
+       2154.34,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 190,
+     "place": [
+      -175537,
+      -4886,
+      -2031
+     ],
+     "opened": 2152.27,
+     "closed": 2167.13,
+     "tapes": [
+      [
+       2152.27,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 193,
+     "place": [
+      -175912,
+      -6234,
+      -2031
+     ],
+     "opened": 2153.94,
+     "closed": 2167.52,
+     "tapes": [
+      [
+       2153.94,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 192,
+     "place": [
+      -176024,
+      -4921,
+      -2042
+     ],
+     "opened": 2152.76,
+     "closed": 2167.52,
+     "tapes": [
+      [
+       2152.76,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 191,
+     "place": [
+      -176814,
+      -3895,
+      -1962
+     ],
+     "opened": 2152.56,
+     "closed": 2167.9,
+     "tapes": [
+      [
+       2152.56,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 195,
+     "place": [
+      -178219,
+      -5851,
+      -1933
+     ],
+     "opened": 2155.22,
+     "closed": 2169.95,
+     "tapes": [
+      [
+       2155.22,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 196,
+     "place": [
+      -177951,
+      -7314,
+      -1924
+     ],
+     "opened": 2156.31,
+     "closed": 2170.43,
+     "tapes": [
+      [
+       2156.31,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 200,
+     "place": [
+      -182055,
+      -1601,
+      -1271
+     ],
+     "opened": 2165.53,
+     "closed": 2170.74,
+     "tapes": [
+      [
+       2165.53,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 202,
+     "place": [
+      -183180,
+      -872,
+      -1031
+     ],
+     "opened": 2331.13,
+     "closed": 2334.64,
+     "tapes": [
+      [
+       2331.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 202,
+     "place": [
+      -183180,
+      -872,
+      -1031
+     ],
+     "opened": 2335.05,
+     "closed": 2341.97,
+     "tapes": [
+      [
+       2335.05,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 201,
+     "place": [
+      -188834,
+      -6170,
+      -962
+     ],
+     "opened": 2168.37,
+     "closed": 2347.72,
+     "tapes": [
+      [
+       2168.37,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Patates_Lv1_C",
+     "node": 193,
+     "place": [
+      -175912,
+      -6234,
+      -2031
+     ],
+     "opened": 2349.84,
+     "closed": 2353.09,
+     "tapes": [
+      [
+       2349.84,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Lv_1_Agac_1_C",
+     "node": 190,
+     "place": [
+      -175537,
+      -4886,
+      -2031
+     ],
+     "opened": 2350.02,
+     "closed": 2353.29,
+     "tapes": [
+      [
+       2350.02,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 197,
+     "place": [
+      -180283,
+      -8437,
+      -1620
+     ],
+     "opened": 2159.18,
+     "closed": 2354.14,
+     "tapes": [
+      [
+       2159.18,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 198,
+     "place": [
+      -180992,
+      -8532,
+      -1538
+     ],
+     "opened": 2159.76,
+     "closed": 2354.14,
+     "tapes": [
+      [
+       2159.76,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 192,
+     "place": [
+      -176024,
+      -4921,
+      -2042
+     ],
+     "opened": 2349.28,
+     "closed": 2354.23,
+     "tapes": [
+      [
+       2349.28,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 196,
+     "place": [
+      -177951,
+      -7314,
+      -1924
+     ],
+     "opened": 2345.94,
+     "closed": 2354.23,
+     "tapes": [
+      [
+       2345.94,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 195,
+     "place": [
+      -178219,
+      -5851,
+      -1933
+     ],
+     "opened": 2344.92,
+     "closed": 2356.05,
+     "tapes": [
+      [
+       2344.92,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 191,
+     "place": [
+      -176814,
+      -3895,
+      -1962
+     ],
+     "opened": 2348.27,
+     "closed": 2356.05,
+     "tapes": [
+      [
+       2348.27,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 199,
+     "place": [
+      -184976,
+      -6496,
+      -1209
+     ],
+     "opened": 2164.05,
+     "closed": 2356.51,
+     "tapes": [
+      [
+       2164.05,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 200,
+     "place": [
+      -182055,
+      -1601,
+      -1271
+     ],
+     "opened": 2330.44,
+     "closed": 2387.93,
+     "tapes": [
+      [
+       2330.44,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 204,
+     "place": [
+      -182200,
+      -484,
+      -1067
+     ],
+     "opened": 2345.01,
+     "closed": 2387.93,
+     "tapes": [
+      [
+       2345.01,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 202,
+     "place": [
+      -183180,
+      -872,
+      -1031
+     ],
+     "opened": 2342.35,
+     "closed": 2388.14,
+     "tapes": [
+      [
+       2342.35,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 208,
+     "place": [
+      -191006,
+      3437,
+      126
+     ],
+     "opened": 2360.68,
+     "closed": 2388.35,
+     "tapes": [
+      [
+       2360.68,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 207,
+     "place": [
+      -190222,
+      3484,
+      5
+     ],
+     "opened": 2359.54,
+     "closed": 2388.35,
+     "tapes": [
+      [
+       2359.54,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 206,
+     "place": [
+      -188642,
+      4129,
+      -249
+     ],
+     "opened": 2357.93,
+     "closed": 2388.44,
+     "tapes": [
+      [
+       2357.93,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 203,
+     "place": [
+      -182882,
+      -356,
+      -995
+     ],
+     "opened": 2345.01,
+     "closed": 2388.44,
+     "tapes": [
+      [
+       2345.01,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 205,
+     "place": [
+      -184673,
+      1056,
+      -849
+     ],
+     "opened": 2352.17,
+     "closed": 2388.44,
+     "tapes": [
+      [
+       2352.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 215,
+     "place": [
+      -195411,
+      16843,
+      -1147
+     ],
+     "opened": 2442.6,
+     "closed": 2444.78,
+     "tapes": [
+      [
+       2442.6,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Zebra_C",
+     "node": 217,
+     "place": [
+      -204109,
+      16369,
+      8
+     ],
+     "opened": 2449.93,
+     "closed": 2853.71,
+     "tapes": [
+      [
+       2449.93,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ],
+      [
+       2750.22,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       2760.99,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       2772.26,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       2783.13,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       2794.28,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       2805.3,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       2810.03,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 210,
+     "place": [
+      -199660,
+      11669,
+      251
+     ],
+     "opened": 2442.4,
+     "closed": 2889.38,
+     "tapes": [
+      [
+       2442.4,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 209,
+     "place": [
+      -199972,
+      12394,
+      238
+     ],
+     "opened": 2442.4,
+     "closed": 2889.38,
+     "tapes": [
+      [
+       2442.4,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 211,
+     "place": [
+      -202547,
+      14796,
+      51
+     ],
+     "opened": 2442.4,
+     "closed": 2889.38,
+     "tapes": [
+      [
+       2442.4,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 213,
+     "place": [
+      -203311,
+      14372,
+      36
+     ],
+     "opened": 2442.49,
+     "closed": 2889.47,
+     "tapes": [
+      [
+       2442.49,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 212,
+     "place": [
+      -201423,
+      11263,
+      251
+     ],
+     "opened": 2442.49,
+     "closed": 2889.47,
+     "tapes": [
+      [
+       2442.49,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 214,
+     "place": [
+      -204576,
+      12008,
+      568
+     ],
+     "opened": 2442.6,
+     "closed": 2889.56,
+     "tapes": [
+      [
+       2442.6,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Misir_Lv1_C",
+     "node": 216,
+     "place": [
+      -206061,
+      12121,
+      687
+     ],
+     "opened": 2444.29,
+     "closed": 2889.56,
+     "tapes": [
+      [
+       2444.29,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Zebra_C",
+     "node": 217,
+     "place": [
+      -204109,
+      16369,
+      8
+     ],
+     "opened": 2886.93,
+     "closed": 2889.66,
+     "tapes": [
+      [
+       2886.93,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Zebra_C",
+     "node": 218,
+     "place": [
+      -197626,
+      11005,
+      110
+     ],
+     "opened": 2468.76,
+     "closed": 2889.75,
+     "tapes": [
+      [
+       2468.76,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ],
+      [
+       2853.6,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       2865.01,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       2875.96,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       2887.02,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Zebra_C",
+     "node": 220,
+     "place": [
+      -193720,
+      17374,
+      -1149
+     ],
+     "opened": 2889.1,
+     "closed": 2895.15,
+     "tapes": [
+      [
+       2889.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 219,
+     "place": [
+      -195358,
+      17052,
+      -1149
+     ],
+     "opened": 2888.91,
+     "closed": 3166.34,
+     "tapes": [
+      [
+       2888.91,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Zebra_C",
+     "node": 217,
+     "place": [
+      -204109,
+      16369,
+      8
+     ],
+     "opened": 3166.52,
+     "closed": 3170.34,
+     "tapes": [
+      [
+       3166.52,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 222,
+     "place": [
+      -205262,
+      18073,
+      -4
+     ],
+     "opened": 3165.87,
+     "closed": 3171.95,
+     "tapes": [
+      [
+       3165.87,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "SandStone1_C",
+     "node": 221,
+     "place": [
+      -204706,
+      17972,
+      -15
+     ],
+     "opened": 3164.6,
+     "closed": 3172.88,
+     "tapes": [
+      [
+       3164.6,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 192,
+     "place": [
+      -198290,
+      18500,
+      -932
+     ],
+     "opened": 2889.1,
+     "closed": 3175.88,
+     "tapes": [
+      [
+       2889.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ],
+      [
+       3026.45,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       3036.95,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       3047.94,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       3059.21,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       3069.97,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       3080.9,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       3085.83,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 205,
+     "place": [
+      -184673,
+      1056,
+      -849
+     ],
+     "opened": 3175.08,
+     "closed": 3241.91,
+     "tapes": [
+      [
+       3175.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 198,
+     "place": [
+      -180992,
+      -8532,
+      -1538
+     ],
+     "opened": 3181.46,
+     "closed": 3242.27,
+     "tapes": [
+      [
+       3181.46,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "CopperMine1_C",
+     "node": 205,
+     "place": [
+      -184673,
+      1056,
+      -849
+     ],
+     "opened": 3256.14,
+     "closed": 3276.56,
+     "tapes": [
+      [
+       3256.14,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 5,
+        "TurnItemMaxCount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Excavation_Site_C",
+     "node": 191,
+     "place": [
+      -176814,
+      -3895,
+      -1962
+     ],
+     "opened": 3175.08,
+     "closed": 3279.01,
+     "tapes": [
+      [
+       3175.08,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 203,
+     "place": [
+      -182882,
+      -356,
+      -995
+     ],
+     "opened": 3175.17,
+     "closed": 3281.82,
+     "tapes": [
+      [
+       3175.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 204,
+     "place": [
+      -182200,
+      -484,
+      -1067
+     ],
+     "opened": 3175.17,
+     "closed": 3281.82,
+     "tapes": [
+      [
+       3175.17,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Toplama_Pamuk_Lv1_C",
+     "node": 202,
+     "place": [
+      -183180,
+      -872,
+      -1031
+     ],
+     "opened": 3175.08,
+     "closed": 3282.8,
+     "tapes": [
+      [
+       3175.08,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Skin_Geyik_C",
+     "node": 200,
+     "place": [
+      -182055,
+      -1601,
+      -1271
+     ],
+     "opened": 3174.99,
+     "closed": 3283.24,
+     "tapes": [
+      [
+       3174.99,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Rosehip_C",
+     "node": 201,
+     "place": [
+      -188834,
+      -6170,
+      -962
+     ],
+     "opened": 3278.64,
+     "closed": 3332.18,
+     "tapes": [
+      [
+       3278.64,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_Dorion",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 197,
+     "place": [
+      -180283,
+      -8437,
+      -1620
+     ],
+     "opened": 3181.73,
+     "closed": 3332.18,
+     "tapes": [
+      [
+       3181.73,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Herbalism_Lv1_Wormwood_C",
+     "node": 224,
+     "place": [
+      171256,
+      4904,
+      1517
+     ],
+     "opened": 3414.5,
+     "closed": 3422.41,
+     "tapes": [
+      [
+       3414.5,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Toplama_Sogan_Lv2_C",
+     "node": 225,
+     "place": [
+      170618,
+      4866,
+      1414
+     ],
+     "opened": 3415.44,
+     "closed": 3423.4,
+     "tapes": [
+      [
+       3415.44,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 227,
+     "place": [
+      166583,
+      6183,
+      1257
+     ],
+     "opened": 3417.87,
+     "closed": 3428.64,
+     "tapes": [
+      [
+       3417.87,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Lv_1_Agac_1_C",
+     "node": 223,
+     "place": [
+      168308,
+      9363,
+      1343
+     ],
+     "opened": 3411.85,
+     "closed": 3432.63,
+     "tapes": [
+      [
+       3411.85,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0,
+        "TurnItemMaxCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Skin_Geyik_C",
+     "node": 230,
+     "place": [
+      163100,
+      16545,
+      1187
+     ],
+     "opened": 3450.94,
+     "closed": 3451.22,
+     "tapes": [
+      [
+       3450.94,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Lv_2_Agac_1_C",
+     "node": 231,
+     "place": [
+      167662,
+      9564,
+      1292
+     ],
+     "opened": 3450.95,
+     "closed": 3451.23,
+     "tapes": [
+      [
+       3450.95,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 232,
+     "place": [
+      161459,
+      15708,
+      1310
+     ],
+     "opened": 3451.0,
+     "closed": 3451.25,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 233,
+     "place": [
+      164399,
+      11504,
+      1359
+     ],
+     "opened": 3451.0,
+     "closed": 3451.25,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Herbalism_Lv2_Dill_C",
+     "node": 234,
+     "place": [
+      162392,
+      10736,
+      1374
+     ],
+     "opened": 3451.0,
+     "closed": 3451.25,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Toplama_Kuskonmaz_Lv2_C",
+     "node": 235,
+     "place": [
+      161760,
+      10401,
+      1367
+     ],
+     "opened": 3451.0,
+     "closed": 3451.25,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 236,
+     "place": [
+      164325,
+      13933,
+      1227
+     ],
+     "opened": 3451.0,
+     "closed": 3451.27,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 237,
+     "place": [
+      164169,
+      18473,
+      1223
+     ],
+     "opened": 3451.0,
+     "closed": 3451.27,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 238,
+     "place": [
+      166333,
+      18346,
+      1250
+     ],
+     "opened": 3451.0,
+     "closed": 3451.27,
+     "tapes": [
+      [
+       3451.0,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Lv_2_Agac_1_C",
+     "node": 231,
+     "place": [
+      167662,
+      9564,
+      1292
+     ],
+     "opened": 3455.11,
+     "closed": 3493.66,
+     "tapes": [
+      [
+       3455.11,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 226,
+     "place": [
+      165125,
+      16219,
+      1251
+     ],
+     "opened": 3417.05,
+     "closed": null,
+     "tapes": [
+      [
+       3417.05,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Skin_Geyik_C",
+     "node": 228,
+     "place": [
+      163241,
+      16990,
+      1195
+     ],
+     "opened": 3420.34,
+     "closed": null,
+     "tapes": [
+      [
+       3420.34,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Herbalism_Lv2_RosePetals_C",
+     "node": 229,
+     "place": [
+      162077,
+      10634,
+      1368
+     ],
+     "opened": 3420.54,
+     "closed": null,
+     "tapes": [
+      [
+       3420.54,
+       {
+        "ObjeStatus": 1,
+        "TurnItemCurrentCount": 0
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Skin_Geyik_C",
+     "node": 230,
+     "place": [
+      163100,
+      16545,
+      1187
+     ],
+     "opened": 3455.1,
+     "closed": null,
+     "tapes": [
+      [
+       3455.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 236,
+     "place": [
+      164325,
+      13933,
+      1227
+     ],
+     "opened": 3455.1,
+     "closed": null,
+     "tapes": [
+      [
+       3455.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 237,
+     "place": [
+      164169,
+      18473,
+      1223
+     ],
+     "opened": 3455.1,
+     "closed": null,
+     "tapes": [
+      [
+       3455.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "SandStone2_C",
+     "node": 238,
+     "place": [
+      166333,
+      18346,
+      1250
+     ],
+     "opened": 3455.1,
+     "closed": null,
+     "tapes": [
+      [
+       3455.1,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 232,
+     "place": [
+      161459,
+      15708,
+      1310
+     ],
+     "opened": 3455.13,
+     "closed": null,
+     "tapes": [
+      [
+       3455.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Excavation_Site2_C",
+     "node": 233,
+     "place": [
+      164399,
+      11504,
+      1359
+     ],
+     "opened": 3455.13,
+     "closed": null,
+     "tapes": [
+      [
+       3455.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Herbalism_Lv2_Dill_C",
+     "node": 234,
+     "place": [
+      162392,
+      10736,
+      1374
+     ],
+     "opened": 3455.13,
+     "closed": null,
+     "tapes": [
+      [
+       3455.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "level": "L_ProteanKingdomNew",
+     "class": "Toplama_Kuskonmaz_Lv2_C",
+     "node": 235,
+     "place": [
+      161760,
+      10401,
+      1367
+     ],
+     "opened": 3455.13,
+     "closed": null,
+     "tapes": [
+      [
+       3455.13,
+       {
+        "ObjeStatus": 0,
+        "TurnItemCurrentCount": 6,
+        "TurnItemMaxCount": 6
+       }
+      ],
+      [
+       3561.16,
+       {
+        "TurnItemCurrentCount": 5
+       }
+      ],
+      [
+       3564.87,
+       {
+        "TurnItemCurrentCount": 4
+       }
+      ],
+      [
+       3568.67,
+       {
+        "TurnItemCurrentCount": 3
+       }
+      ],
+      [
+       3572.37,
+       {
+        "TurnItemCurrentCount": 2
+       }
+      ],
+      [
+       3576.08,
+       {
+        "TurnItemCurrentCount": 1
+       }
+      ],
+      [
+       3579.79,
+       {
+        "ObjeStatus": 2,
+        "TurnItemCurrentCount": 0
+       }
+      ],
+      [
+       3584.89,
+       {
+        "ObjeStatus": 1
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unread_tapes": 0
+}

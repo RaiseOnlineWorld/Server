@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO content.quest_offer_switch (quest_id, quest_type, npc_id, zone_base_id, is_offered) SELECT quest_id, quest_type::smallint, npc_id, zone_base_id, true FROM content.quest_registration WHERE quest_type = $1 AND zone_base_id = $2 AND status = 0 AND server_id = '0' ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "16a02bd54332a2a1ed9fec90fbe9f42c7f3ff32972668da8dd2aab088050d57c"
+}

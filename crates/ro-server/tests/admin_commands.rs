@@ -1331,6 +1331,7 @@ async fn a_zone_change_is_no_end_of_the_shops_session() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            quests: ro_db::QuestSave::default(),
         })
         .await
         .unwrap();

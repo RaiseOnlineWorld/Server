@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.quest_progress AS q SET\n               completed = 0,\n               task1 = CASE WHEN n.same THEN GREATEST(q.task1, $5) ELSE $5 END,\n               task2 = CASE WHEN n.same THEN GREATEST(q.task2, $6) ELSE $6 END,\n               task3 = CASE WHEN n.same THEN GREATEST(q.task3, $7) ELSE $7 END,\n               task4 = CASE WHEN n.same THEN GREATEST(q.task4, $8) ELSE $8 END,\n               task5 = CASE WHEN n.same THEN GREATEST(q.task5, $9) ELSE $9 END,\n               accepted_at = n.accepted_at,\n               expires_at = TIMESTAMPTZ 'epoch' + $10::bigint * INTERVAL '1 microsecond'\n           FROM (SELECT o.character_id, o.quest_id, t.accepted_at,\n                        o.completed = 0 AND o.accepted_at = t.accepted_at AS same\n                 FROM game.quest_progress AS o,\n                      (SELECT TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'\n                              AS accepted_at) AS t\n                 WHERE o.character_id = $1 AND o.quest_id = $2) AS n\n           WHERE q.character_id = n.character_id AND q.quest_id = n.quest_id AND q.count = $3\n             AND ((q.completed = 0 AND q.accepted_at <= n.accepted_at)\n                  OR (q.completed = 1 AND q.completed_at < n.accepted_at))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6c4886e9ea1f9a854c62fc0ccaa781664ca7c27cf4c5815bfb80eb6c48c95c2a"
+}

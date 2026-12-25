@@ -2234,23 +2234,34 @@ status = "verified"
 [[struct.fields]]
 name = "R"
 type = "f32"
-meaning = ""
+meaning = "the red channel of a linear colour"
+value_source = "server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8)"
+unit = "fraction"
+range = "0.0 to 1.0"
 
 [[struct.fields]]
 name = "G"
 type = "f32"
-meaning = ""
+meaning = "the green channel of a linear colour"
+value_source = "server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8)"
+unit = "fraction"
+range = "0.0 to 1.0"
 
 [[struct.fields]]
 name = "B"
 type = "f32"
-meaning = ""
+meaning = "the blue channel of a linear colour"
+value_source = "server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8)"
+unit = "fraction"
+range = "0.0 to 1.0"
 
 [[struct.fields]]
 name = "A"
 type = "f32"
-meaning = ""
-
+meaning = "the alpha (opacity) channel of a linear colour"
+value_source = "server: a constant of the official body that sends it (e.g. the refused turn-in line, MMOPlayerCharacter.uexp 0x33dc8)"
+unit = "fraction"
+range = "0.0 to 1.0"
 [[struct]]
 name = "LuckyDrawParticipantInfo"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/LuckyDrawParticipantInfo (5 members); array elements and byte enums from SDK-Ingame.h"
@@ -3412,63 +3423,92 @@ status = "verified"
 [[struct.fields]]
 name = "PlayerName"
 type = "fstring"
-meaning = ""
+meaning = "the member's name"
+value_source = "server: the member's character"
 
 [[struct.fields]]
 name = "PlayerID"
 type = "i32"
-meaning = ""
+meaning = "the member's character id, the key the client finds a frame by"
+value_source = "server: the member's character"
+unit = "id"
+range = "i32"
 
 [[struct.fields]]
 name = "PlayerClass"
 type = "i32"
-meaning = ""
+meaning = "the member's class (EPlayerClass)"
+value_source = "server: the member's character"
+unit = "enum"
+range = "EPlayerClass values"
 
 [[struct.fields]]
 name = "PlayerLevel"
 type = "i32"
-meaning = ""
+meaning = "the member's level"
+value_source = "server: the member's character"
+unit = "level"
+range = "1 and up"
 
 [[struct.fields]]
 name = "MaxHp"
 type = "i32"
-meaning = ""
+meaning = "the member's maximum HP"
+value_source = "server: the member's unit"
+unit = "HP"
+range = "1 and up"
 
 [[struct.fields]]
 name = "hp"
 type = "i32"
-meaning = ""
+meaning = "the member's current HP"
+value_source = "server: the member's unit"
+unit = "HP"
+range = "0 to MaxHp"
 
 [[struct.fields]]
 name = "MaxMP"
 type = "i32"
-meaning = ""
+meaning = "the member's maximum MP"
+value_source = "server: the member's unit"
+unit = "MP"
+range = "0 and up"
 
 [[struct.fields]]
 name = "mp"
 type = "i32"
-meaning = ""
+meaning = "the member's current MP"
+value_source = "server: the member's unit"
+unit = "MP"
+range = "0 to MaxMP"
 
 [[struct.fields]]
 name = "RepID"
 type = "i64"
-meaning = ""
+meaning = "the replication id of the member's pawn (MMORelplicationComponet.IRep, the actor_id of its TCP records; both members of the captured party of two carry it); 0 when the viewer does not see it"
+value_source = "server: the viewer's replication of the member's pawn"
+unit = "id"
+range = "0 or an actor id"
 
 [[struct.fields]]
 name = "NeedEquipRepair"
 type = "bool"
-meaning = ""
+meaning = "the member's armour needs a repair"
+value_source = "server: the durability of the member's armour"
 
 [[struct.fields]]
 name = "NeedWeaponRepair"
 type = "bool"
-meaning = ""
+meaning = "the member's weapon needs a repair"
+value_source = "server: the durability of the member's weapon"
 
 [[struct.fields]]
 name = "PlayerAwakeLevel"
 type = "i32"
-meaning = ""
-
+meaning = "the member's awakening level"
+value_source = "server: the member's character"
+unit = "level"
+range = "0 and up"
 [[struct]]
 name = "MMOPlayerHelperDb"
 source = "dump-20261204-193545-Ingame.jsonl: struct //Script/RiseOnline/MMOPlayerHelperDb (13 members); array elements and byte enums from SDK-Ingame.h"
@@ -3796,12 +3836,13 @@ decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in 
 [[struct.fields]]
 name = "Quest"
 type = "object"
-meaning = ""
+meaning = "the quest: the quest asset (class Quest), named by its object path"
+value_source = "content.quest_map.asset_path"
 
 [[struct.fields]]
 name = "TaskProgress"
 type = "struct:QuestTaskStatus"
-meaning = ""
+meaning = "its counters, dates and hash"
 
 [[struct]]
 name = "QuestTaskStatus"
@@ -3813,167 +3854,318 @@ decision_reason = "G-P1-03: members of unknown meaning are sent empty (zero) in 
 [[struct.fields]]
 name = "completed"
 type = "i32"
-meaning = ""
+meaning = "0 = accepted, 1 = completed"
+unit = "flag"
+range = "0..=1"
+value_source = "game.quest_progress.completed"
+note = "accept writes 0, turn-in 1 (docs/phase-5/re-quests.md, Q3)"
 
 [[struct.fields]]
 name = "task1"
 type = "i32"
-meaning = ""
+meaning = "the kills counted for kill task 0"
+unit = "count"
+range = "0..=the number of kills of the task"
+value_source = "game.quest_progress.task1"
 
 [[struct.fields]]
 name = "task2"
 type = "i32"
-meaning = ""
+meaning = "the kills counted for kill task 1"
+unit = "count"
+range = "0..=the number of kills of the task"
+value_source = "game.quest_progress.task2"
 
 [[struct.fields]]
 name = "task3"
 type = "i32"
-meaning = ""
+meaning = "the kills counted for kill task 2"
+unit = "count"
+range = "0..=the number of kills of the task"
+value_source = "game.quest_progress.task3"
 
 [[struct.fields]]
 name = "task4"
 type = "i32"
-meaning = ""
+meaning = "the kills counted for kill task 3"
+unit = "count"
+range = "0..=the number of kills of the task"
+value_source = "game.quest_progress.task4"
 
 [[struct.fields]]
 name = "task5"
 type = "i32"
-meaning = ""
+meaning = "the kills counted for kill task 4"
+unit = "count"
+range = "0..=the number of kills of the task"
+value_source = "game.quest_progress.task5"
 
 [[struct.fields]]
 name = "task1_mg_sh"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a shield counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassShield and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task2_mg_sh"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a shield counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassShield and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task3_mg_sh"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a shield counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassShield and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task4_mg_sh"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a shield counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassShield and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task5_mg_sh"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a shield counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassShield and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task1_mg_st"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a staff counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassStaff and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task2_mg_st"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a staff counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassStaff and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task3_mg_st"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a staff counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassStaff and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task4_mg_st"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a staff counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassStaff and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task5_mg_st"
 type = "i32"
-meaning = ""
+meaning = "the kills a mage with a staff counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsMageClassStaff and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task1_rg_ar"
 type = "i32"
-meaning = ""
+meaning = "the kills an archer rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassArcher and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task2_rg_ar"
 type = "i32"
-meaning = ""
+meaning = "the kills an archer rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassArcher and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task3_rg_ar"
 type = "i32"
-meaning = ""
+meaning = "the kills an archer rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassArcher and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task4_rg_ar"
 type = "i32"
-meaning = ""
+meaning = "the kills an archer rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassArcher and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task5_rg_ar"
 type = "i32"
-meaning = ""
+meaning = "the kills an archer rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassArcher and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task1_rg_as"
 type = "i32"
-meaning = ""
+meaning = "the kills an assassin rogue counts for kill task 0, instead of task1; this build counts every kill in task1, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassAssassin and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task2_rg_as"
 type = "i32"
-meaning = ""
+meaning = "the kills an assassin rogue counts for kill task 1, instead of task2; this build counts every kill in task2, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassAssassin and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task3_rg_as"
 type = "i32"
-meaning = ""
+meaning = "the kills an assassin rogue counts for kill task 2, instead of task3; this build counts every kill in task3, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassAssassin and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task4_rg_as"
 type = "i32"
-meaning = ""
+meaning = "the kills an assassin rogue counts for kill task 3, instead of task4; this build counts every kill in task4, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassAssassin and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "task5_rg_as"
 type = "i32"
-meaning = ""
+meaning = "the kills an assassin rogue counts for kill task 4, instead of task5; this build counts every kill in task5, so it stays 0"
+unit = "count"
+range = "0..=0"
+value_source = "server: 0"
+status = "guessed"
+note = "read from the names: the kill task has the counts NumberOfKillsRogueClassAssassin and NumberOfKills beside each other (SDK); writer 0x145747800 raises one counter per kill, chosen by group and task, but 0x145533C60 returns the plain task index and 0x14573D370 the plain NumberOfKills"
 
 [[struct.fields]]
 name = "AccepDate"
 type = "date_time"
-meaning = ""
+meaning = "when the quest was accepted"
+unit = "ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone)"
+range = "any date"
+value_source = "game.quest_progress.accepted_at"
+status = "guessed"
+note = "the client compares it with its own local clock (0x141464850); the zone of the official server is not known (G-P1-25)"
 
 [[struct.fields]]
 name = "ComplateDate"
 type = "date_time"
-meaning = ""
+meaning = "when the quest was completed last; 0 = never"
+unit = "ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone)"
+range = "0 or a date"
+value_source = "game.quest_progress.completed_at"
+status = "guessed"
+note = "the client compares it with its own local clock (0x141464850); the zone of the official server is not known (G-P1-25)"
 
 [[struct.fields]]
 name = "Count"
 type = "i32"
-meaning = ""
+meaning = "how many times the character has completed the quest"
+unit = "count"
+range = "0..=i32::MAX"
+value_source = "game.quest_progress.count"
+note = "turn-in raises it by one (docs/phase-5/re-quests.md, Q3)"
 
 [[struct.fields]]
 name = "RepeatableDate"
 type = "date_time"
-meaning = ""
+meaning = "from when on the quest can be accepted again; 0 = not set"
+unit = "ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone)"
+range = "0 or a date"
+value_source = "game.quest_progress.repeatable_at"
+status = "guessed"
+note = "the client compares it with its own local clock (0x141464850); the zone of the official server is not known (G-P1-25)"
 
 [[struct.fields]]
 name = "QuestExpirationDate"
 type = "date_time"
-meaning = ""
+meaning = "when the accepted quest ends unfinished; 0 = never"
+unit = "ticks_100ns (FDateTime: 100 ns since 0001-01-01, in the server's time zone)"
+range = "0 or a date"
+value_source = "game.quest_progress.expires_at"
+status = "guessed"
+note = "the client compares it with its own local clock (0x141464850); the zone of the official server is not known (G-P1-25)"
 
 [[struct.fields]]
 name = "QuestHash"
 type = "i32"
-meaning = ""
+meaning = "the quest's QuestHash, which the client's rules compare; not QUEST_MANAGER.ID"
+unit = "hash"
+range = "any i32"
+value_source = "content.quest_map.quest_hash"
+note = "0x145747800 copies it from quest+0x198"
 
 [[struct.fields]]
 name = "QuestGroup"
 type = "u8"
-meaning = ""
+meaning = "1 = a quest of the account (IsAccountQuest), 2 = a quest of the character; not the registration type"
+unit = "code"
+range = "1..=2"
+value_source = "content.quest.is_account_quest"
+note = "0x145747978: the counter writer compares IsAccountQuest (quest+0x11A) with 0 and writes 2 when it is 0, else 1; the accept body does the same (docs/phase-5/re-quests.md, Q3)"
 
 [[struct]]
 name = "RuinSlotDetails"
@@ -4761,6 +4953,49 @@ type = "vector"
 meaning = "3D scale factor per axis (1 = unscaled)"
 unit = "factor"
 range = "any finite f64 per component"
+
+[[struct]]
+name = "UpdateLevelStreamingLevelStatus"
+source = "dump-20261204-193545-Ingame.jsonl: struct //Script/Engine/UpdateLevelStreamingLevelStatus (4 flags, a name and a number, 6 members in this order); Phase 5 Task 1. The struct has no net serializer (UE 5.8.2 PlayerController.h:150-178), so its members are the wire."
+status = "verified"
+
+[[struct.fields]]
+name = "PackageName"
+type = "fname"
+meaning = "the package of the sublevel"
+value_source = "content: the streaming sublevels of the level (level export)"
+
+[[struct.fields]]
+name = "LODIndex"
+type = "i32"
+meaning = "the LOD level of the sublevel"
+unit = "index"
+range = "0..=i32::MAX; 0 for a level without LOD levels"
+value_source = "server: 0"
+
+[[struct.fields]]
+name = "bNewShouldBeLoaded"
+type = "bool"
+meaning = "1 = the client is to load the sublevel"
+value_source = "server: the floor the player may see"
+
+[[struct.fields]]
+name = "bNewShouldBeVisible"
+type = "bool"
+meaning = "1 = the client is to show the sublevel once it is loaded"
+value_source = "server: the floor the player may see"
+
+[[struct.fields]]
+name = "bNewShouldBlockOnLoad"
+type = "bool"
+meaning = "1 = the client waits for the load to finish"
+value_source = "server: the floor the player may see"
+
+[[struct.fields]]
+name = "bNewShouldBlockOnUnload"
+type = "bool"
+meaning = "1 = the client waits for the unload to finish"
+value_source = "server: the floor the player may see"
 
 [[struct]]
 name = "UpgradeRequiredItemInfo"

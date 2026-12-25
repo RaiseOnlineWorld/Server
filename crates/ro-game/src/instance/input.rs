@@ -133,6 +133,9 @@ pub enum InstanceInput {
         /// instance's answer must not clear its pending item).
         own: bool,
     },
+    /// What World tells the instance about the parties of its players (Phase 5 Task 7,
+    /// [`crate::party`]). World queues it without waiting and in order.
+    Party(crate::party::PartyInput),
 }
 
 /// Asks for the characters whose players see `character`'s pawn now (the observer index, Task 14).
@@ -280,6 +283,7 @@ impl InstanceInput {
             Self::Shutdown
             | Self::ChannelList(_)
             | Self::Gm(_)
+            | Self::Party(_)
             | Self::DropLimitCounts { .. }
             | Self::TradeDone { .. } => None,
         }

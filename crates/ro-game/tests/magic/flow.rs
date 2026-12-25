@@ -16,6 +16,7 @@ const MS: fn(u64) -> Duration = Duration::from_millis;
 
 /// An instant skill lands on its only request (phase 1): `Superior Impact` damages the monster,
 /// costs its `Msp` and stamps its cooldown.
+// covers-skill: melee-hit
 #[test]
 fn instant_skill_lands_on_its_only_request() {
     let mut c = Cast::new(every_skill(), 50_000);

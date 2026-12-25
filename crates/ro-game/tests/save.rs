@@ -68,10 +68,16 @@ mod durability;
 mod packs;
 #[path = "save/premium.rs"]
 mod premium;
-#[path = "save/unlocks.rs"]
-mod unlocks;
+#[path = "save/quest_days.rs"]
+mod quest_days;
+#[path = "save/quests.rs"]
+mod quests;
+#[path = "save/turn_in.rs"]
+mod turn_in;
 #[path = "save/uses.rs"]
 mod uses;
+#[path = "save/wheel.rs"]
+mod wheel;
 
 const START_MILLIS: i64 = 1_765_000_000_000;
 const DORION: ZoneId = ZoneId(common::DORION);
@@ -158,10 +164,17 @@ impl CharacterRepo for Gated {
         self.inner.load(id)
     }
 
+    fn run_quest_job(
+        &self,
+        job: &ro_db::QuestJobRecord,
+    ) -> impl Future<Output = Result<(), ro_db::QuestJobError>> + Send {
+        self.inner.run_quest_job(job)
+    }
+
     fn save_snapshot(
         &self,
         snapshot: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send {
+    ) -> impl Future<Output = Result<ro_db::SaveReport, DbError>> + Send {
         let mut gate = self.open.subscribe();
         let snapshot = snapshot.clone();
         let inner = &self.inner;
@@ -465,6 +478,7 @@ impl Fixture {
             premiums: None,
             helper: None,
             auto_loot: None,
+            quests: ro_db::QuestSave::default(),
         })
     }
 

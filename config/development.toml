@@ -10,6 +10,8 @@ server_id = 1
 # The ground heights of the levels (Phase 4 Task 4b, docs/phase-4/ground-height.md): one folder per
 # client build. Relative paths start at the working directory.
 zones_dir = "data/zones"
+# The quest scripts (Phase 5 Task 12b, docs/tools/scripts.md); the admin command reloadlua reads them again.
+quest_scripts_dir = "scripts/lua/quests"
 # The web shop on the login listener (Phase 4 Task 28, docs/phase-4/web-shop.md): the folder of its
 # design and pictures, here the git-ignored local copy of the official shop. Empty: no shop.
 web_shop_dir = "docs/research/shop"
@@ -157,11 +159,43 @@ helper_every_channel = true
 # instance.spawned_actor_ids (K148); a body without an id left is not spawned (a warning).
 max_per_instance = 2000
 
+[quest]
+# P9-294: our own rules of the quests (Phase 5; guessed). No client code enforces a limit of accepted
+# quests; the quest list has the text "You can have 5 quest at max". An accept waits at most
+# script_wait_ms for the scripts of an instance that has no script time left.
+maximum_accepted = 5
+script_wait_ms = 2000
+
+[party]
+# P9-294: the party rules (Phase 5 Task 7, docs/phase-6/re-party.md). 8 members is official; the time an
+# invite can be accepted, the time a member out of the game keeps its place (K223 (3)) and the least time
+# between two reports of a member's health and mana to World are guessed.
+maximum_members = 8
+invite_lifetime_s = 30
+absence_grace_s = 60
+vitals_interval_ms = 2000
+
+[quest_script_limits]
+# P9-294: the limits of the quest scripts' host (Phase 5 Task 4, docs/tools/scripts.md; ours, guessed, not
+# measured). A step is one interrupt of Luau (a call, a return, a loop turn): steps limit a script, the
+# clock does not. call_steps must not exceed tick_steps; call_bytes must not exceed half of vm_bytes.
+call_steps = 10000
+tick_steps = 40000
+tick_time_ms = 4
+call_backstop_ms = 50
+call_bytes = 262144
+vm_bytes = 16777216
+load_steps = 100000
+load_backstop_ms = 1000
+call_actions = 8
+call_cost = 1000
+
 # Development seats of Dorion's two channels (Task 24, guessed): two players fill channel 1, the
 # third goes to channel 2 (fill-first), a fifth finds every channel full. The development rows
 # (`ro-import import`, docs/tools/game-servers.md) serve both channels; a database seeded before
 # Task 24 needs the Phase 2 rows first (docs/tools/game-servers.md, "Phase 2 zones in an existing
 # development database"). Production keeps world.instance_capacity (K34).
+
 [[channel_capacity]]
 zone = 7000
 channel = 1

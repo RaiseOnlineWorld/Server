@@ -202,12 +202,23 @@ impl Instance {
     }
 
     /// Apply of [`Effect::PlacePlayer`]: the living player `id` is teleported to `at` within the
-    /// zone; a player that died earlier in the pass stays where it fell (final review A M-1).
+    /// zone; a player that died earlier in the pass stays where it fell (final review A M-1), and one
+    /// that holds `TP Block` stays where it stands (P9-308: a block of this pass, or a portal's pulse).
     fn place_player(&mut self, id: PlayerId, at: Vec3) {
-        if self.died_in_this_pass(id, "type-8 warp") || self.players.get(id).is_none() {
+        if self.died_in_this_pass(id, "type-8 warp") {
             return;
         }
         let now = self.tick_at;
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        if placed.player.unit.holds_buff(BuffType::NO_TELEPORT, now) {
+            tracing::debug!(
+                character_id = placed.player.character.0,
+                "server teleport of a player under a teleport block: not moved"
+            );
+            return;
+        }
         for effect in crate::magic::type8::teleport_effects(UnitRef::Player(id), at, now) {
             self.apply_effect(effect);
         }

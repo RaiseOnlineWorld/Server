@@ -105,6 +105,9 @@ impl Instance {
                 InstanceInput::ChannelList(update) => {
                     out.push(Effect::ChannelList(update.clone()));
                 }
+                InstanceInput::Party(_) => out.push(Effect::Party(
+                    crate::party::PartyEffect::Input(InputIndex::new(index)),
+                )),
                 InstanceInput::Gm(order) => {
                     self.compute_gm(InputIndex::new(index), &order.action, now, out);
                 }

@@ -265,7 +265,15 @@ fn chest_opening_is_one_exchange_of_chest_for_rewards() {
             true,
         )
         .unwrap();
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let txn = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || 1,
+    )
+    .unwrap();
     assert_eq!(txn.class(), ro_game::item::TxnClass::Exchange);
     // One piece of the chest given, the sword received; the lot without a chance never gives.
     let ops = txn.ops();
@@ -280,6 +288,53 @@ fn chest_opening_is_one_exchange_of_chest_for_rewards() {
     assert!(!ops.iter().any(
         |op| matches!(op, ro_game::item::ItemOp::Create { instance, .. } if instance.item == POTION)
     ));
+}
+
+/// P9-165 (`docs/phase-9/re-p9-165-exchange-resultcode.md`): `Client_ExchangeItemRunResult.ResultCode`
+/// is a plain byte that `WBP_ExchangeItem.ExchangeResult` switches on over 0 to 5, one success and
+/// the failure texts. The number of each text is the bytecode trace of that switch (RE8-14,
+/// `docs/phase-4/re-fortune-teller-exchange.md`, re-traced 2026-12-24): 0 success, 1 "You are busy or
+/// dead, cannot use exchange system.", 2 "Your inventory was full or weight has maximum exceeded.",
+/// 3/4/5 "Item materials do not match!". "Item do not match!" is the client's own pre-check
+/// (`CanExchangeItem`) before any request, so no code of ours stands for it. Pinned: each outcome's
+/// byte, every byte inside the switch, and which refusal of the opening's plan gets which outcome
+/// (that choice is ours, `guessed`).
+#[test]
+fn chest_results_carry_the_codes_of_the_clients_exchange_result_switch() {
+    use ro_game::loot::chest::ChestResult;
+
+    let codes = [
+        (ChestResult::Success, 0_u8),
+        (ChestResult::BusyOrDead, 1),
+        (ChestResult::BagFullOrWeight, 2),
+        (ChestResult::Mismatch, 3),
+    ];
+    for (result, code) in codes {
+        assert_eq!(result.code(), code, "{result:?}");
+        assert!(code <= 5, "{result:?}: inside the client's 0..=5 switch");
+    }
+    assert_eq!(
+        codes.len(),
+        4,
+        "vacuum guard: success and three refusal texts"
+    );
+    let at = SlotRef::new(Container::Inventory, 0).unwrap();
+    let refusals = [
+        (TxnError::NoRoom, ChestResult::BagFullOrWeight),
+        (TxnError::Overweight, ChestResult::BagFullOrWeight),
+        (TxnError::SlotLocked(at), ChestResult::BusyOrDead),
+        (TxnError::EmptySlot(at), ChestResult::Mismatch),
+        (TxnError::NotEnough(at), ChestResult::Mismatch),
+        (TxnError::NotEnoughOf(CHEST), ChestResult::Mismatch),
+    ];
+    for (error, result) in refusals {
+        assert_eq!(ChestResult::of_refusal(error), result, "{error:?}");
+        assert_ne!(
+            ChestResult::of_refusal(error),
+            ChestResult::Success,
+            "{error:?}: a refusal is never code 0"
+        );
+    }
 }
 
 #[test]
@@ -310,17 +365,31 @@ fn a_chest_without_room_is_refused_before_its_seed_is_drawn() {
         .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
         .unwrap();
     let mut drawn = 0;
-    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
-        drawn += 1;
-        1
-    });
+    let refused = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    );
     assert!(matches!(refused, Err(TxnError::Overweight)), "{refused:?}");
     assert_eq!(drawn, 0, "no seed drawn for a refused opening");
     player.weight.maximum = 5000;
-    let opened = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
-        drawn += 1;
-        1
-    });
+    let opened = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    );
     assert!(opened.is_ok());
     assert_eq!(drawn, 1);
 }
@@ -339,6 +408,151 @@ async fn a_dead_player_opens_no_chest() {
         "nothing planned for a dead player"
     );
     h.instance.player_mut(viewer).unwrap().unit.life = ro_game::unit::Life::Alive;
+    open_chest(&mut h);
+    let _opened = next_job(&mut jobs);
+}
+
+/// P9-302 (audit B-1): a reward whose `item_expiration` counts minutes ends that many minutes after the
+/// opening (`exchange_reward.md`, verified: below 10,000,000 the minutes after the item is received, E-8),
+/// as a picked-up and a crafted item do; a lot's own expiry and a group member's alike. An absolute end (a
+/// Unix time) is kept as it is.
+#[tokio::test]
+async fn a_timed_chest_reward_ends_its_minutes_after_the_opening() {
+    // 21,600 minutes (15 days): 66 of the 86 timed rows of client 17.0.0.
+    const FIFTEEN_DAYS: u32 = 21_600;
+    const SECONDS_PER_MINUTE: i64 = 60;
+    // A Unix time in seconds (from 10,000,000 on, E-8).
+    const END: u32 = 1_900_000_000;
+    let always = Some(ChestChance::BasisPoints(10_000));
+    let timed = |expiration| ChestLot {
+        expiration: Some(expiration),
+        ..lot(1, DropReward::Item(SWORD), Some(1), always)
+    };
+    let timed_member = DropMember {
+        expiration: Expiration::Minutes(FIFTEEN_DAYS),
+        ..member(POTION, 2)
+    };
+    let after_minutes = Some(i64::from(FIFTEEN_DAYS) * SECONDS_PER_MINUTE);
+    let cases = [
+        (
+            "an item lot",
+            timed(Expiration::Minutes(FIFTEEN_DAYS)),
+            SWORD,
+            after_minutes,
+        ),
+        (
+            "a group member",
+            lot(1, DropReward::Group(GROUP), None, always),
+            POTION,
+            after_minutes,
+        ),
+        (
+            "an absolute end",
+            timed(Expiration::UnixSeconds(END)),
+            SWORD,
+            None,
+        ),
+    ];
+    let mut checked = 0;
+    for (case, chest_lot, reward, seconds_after) in cases {
+        let (mut h, _, mut jobs) = harness(content(|b| {
+            b.chest_group(GROUP, vec![timed_member])
+                .chest_lot(CHEST, chest_lot)
+        }))
+        .await;
+        hold_chests(&mut h);
+        let opened_at =
+            jiff::Timestamp::from_millisecond(ro_util::Clock::unix_millis(h.clock.as_ref()))
+                .unwrap();
+        open_chest(&mut h);
+        let created: Vec<(i32, Option<jiff::Timestamp>)> = next_job(&mut jobs)
+            .record
+            .ops
+            .iter()
+            .filter_map(|op| match op {
+                ro_db::ItemOpRecord::Create { item, .. } => Some((item.item_id, item.expires_at)),
+                _ => None,
+            })
+            .collect();
+        let expected = match seconds_after {
+            Some(seconds) => opened_at
+                .checked_add(jiff::SignedDuration::from_secs(seconds))
+                .unwrap(),
+            None => jiff::Timestamp::from_second(i64::from(END)).unwrap(),
+        };
+        assert_eq!(created, [(reward.0, Some(expected))], "{case}");
+        checked += 1;
+    }
+    assert_eq!(checked, 3, "vacuum guard");
+}
+
+/// The viewer's zone transfer starts (a GM's move, so nothing holds it back) and stays under way: the
+/// harness has no World to answer it.
+fn start_zone_transfer(h: &mut Harness) {
+    let viewer = h.viewer;
+    let at = ro_util::Clock::now(h.clock.as_ref());
+    let here = h.instance.player(viewer).unwrap().player.unit.position;
+    let mut effects = vec![ro_game::effect::Effect::StartTransfer {
+        unit: ro_game::unit::UnitRef::Player(viewer),
+        zone: ro_util::ZoneId(crate::common::DORION + 1),
+        points: vec![ro_game::teleport::town::TownPoint {
+            center: here,
+            radius_cm: 0.0,
+        }],
+        at,
+        cost: ro_util::Gold(0),
+        is_gm_order: true,
+    }];
+    h.instance.apply(&mut effects);
+    assert!(
+        h.instance.player(viewer).unwrap().transfer_pending(),
+        "vacuum guard: the transfer is under way"
+    );
+}
+
+/// P9-328 (audit B-5): a chest opened without an NPC (the wheel with no `pTargetNpc`, as here, and the
+/// right-click over c2s 0x29) is refused, as every other item service is, while the player keeps a stall,
+/// gathers or is on its way to another zone: nothing is planned and the wheel hears RE8-14's code 1 (busy
+/// or dead). A trade is the same predicate (`Player::is_busy`); only the trade window sets it.
+#[tokio::test]
+async fn a_busy_player_opens_no_chest_without_an_npc() {
+    use ro_protocol::enums::{MerchantState, PlayerResHpType};
+    type Busy = fn(&mut Harness);
+    let cases: [(&str, Busy); 3] = [
+        ("at a stall", |h| {
+            let viewer = h.viewer;
+            h.instance.player_mut(viewer).unwrap().activity.merchant =
+                MerchantState::MerchantStateSelling;
+        }),
+        ("gathering", |h| {
+            let viewer = h.viewer;
+            h.instance.player_mut(viewer).unwrap().activity.posture =
+                PlayerResHpType::PlayerUserIsMining;
+        }),
+        ("on its way to another zone", start_zone_transfer),
+    ];
+    let mut refused = 0;
+    for (case, make_busy) in cases {
+        let (mut h, _, mut jobs) = harness(chest_content()).await;
+        hold_chests(&mut h);
+        enter_game(&mut h);
+        h.tcp.drain().await;
+        make_busy(&mut h);
+        let mark = h.client.delivered.len();
+        open_chest(&mut h);
+        assert!(jobs.try_recv().is_err(), "{case}: nothing planned");
+        h.tick();
+        assert_eq!(
+            chest_results(&h, mark),
+            [ro_game::loot::chest::ChestResult::BusyOrDead.code()],
+            "{case}"
+        );
+        refused += 1;
+    }
+    assert_eq!(refused, 3, "vacuum guard");
+    // The same chest opens for a player who is none of these.
+    let (mut h, _, mut jobs) = harness(chest_content()).await;
+    hold_chests(&mut h);
     open_chest(&mut h);
     let _opened = next_job(&mut jobs);
 }
@@ -462,10 +676,17 @@ fn a_chest_without_free_slots_is_refused_as_no_room_before_its_seed_is_drawn() {
     }
     assert_eq!(player.inventory.free_slots(Container::Inventory), 0);
     let mut drawn = 0;
-    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
-        drawn += 1;
-        1
-    });
+    let refused = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    );
     assert!(matches!(refused, Err(TxnError::NoRoom)), "{refused:?}");
     assert_eq!(drawn, 0, "no seed drawn");
 }
@@ -491,7 +712,15 @@ fn a_chest_reward_without_a_duration_gets_its_rows() {
             .inventory
             .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
             .unwrap();
-        let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+        let txn = ro_game::loot::chest::open(
+            &player,
+            CHEST,
+            at,
+            &content,
+            jiff::Timestamp::UNIX_EPOCH,
+            || 1,
+        )
+        .unwrap();
         let made: Vec<(ItemId, i32)> = txn
             .ops()
             .iter()
@@ -551,10 +780,17 @@ fn a_chest_without_a_candidate_that_takes_part_is_refused_and_kept() {
         .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
         .unwrap();
     let mut drawn = 0;
-    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
-        drawn += 1;
-        1
-    });
+    let refused = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    );
     assert!(
         matches!(refused, Err(TxnError::NoCandidate(chest)) if chest == CHEST),
         "{refused:?}"
@@ -562,10 +798,17 @@ fn a_chest_without_a_candidate_that_takes_part_is_refused_and_kept() {
     assert_eq!(drawn, 0, "no seed drawn for a refused opening");
     // Vacuum guard: the same chest with one lot that takes part opens, and takes one chest piece.
     let content = super::item_content(|b| lots(b).chest_lot(CHEST, half_chance(5, SPECIAL)));
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || {
-        drawn += 1;
-        1
-    })
+    let txn = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || {
+            drawn += 1;
+            1
+        },
+    )
     .unwrap();
     assert_eq!(drawn, 1);
     assert!(
@@ -656,7 +899,15 @@ fn a_chest_gives_a_pack_of_uses_as_one_item() {
             .inventory
             .place(at, ItemInstance::plain(ItemSerial(9), CHEST, 2, 0), true)
             .unwrap();
-        let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+        let txn = ro_game::loot::chest::open(
+            &player,
+            CHEST,
+            at,
+            &content,
+            jiff::Timestamp::UNIX_EPOCH,
+            || 1,
+        )
+        .unwrap();
         let made: Vec<(ItemId, u32, i32)> = txn
             .ops()
             .iter()
@@ -702,7 +953,15 @@ fn a_lot_the_client_cannot_look_up_does_not_block_its_chest() {
         level: 1,
     };
     assert_eq!(largest_rewards(CHEST, &content, opener).slots, 1);
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let txn = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || 1,
+    )
+    .unwrap();
     let made: Vec<ItemId> = txn
         .ops()
         .iter()
@@ -714,7 +973,14 @@ fn a_lot_the_client_cannot_look_up_does_not_block_its_chest() {
     assert_eq!(made, [SWORD]);
     // Alone it leaves nothing to give: the chest is refused and kept.
     let content = super::item_content(with_lost);
-    let refused = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1);
+    let refused = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || 1,
+    );
     assert!(
         matches!(refused, Err(TxnError::NoCandidate(chest)) if chest == CHEST),
         "{refused:?}"

@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_registration_id, server_id, zone_base_id, npc_id, quest_type, quest_id, status FROM content.quest_registration ORDER BY quest_registration_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_registration_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "quest_registration_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "server_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "server_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "zone_base_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "zone_base_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "quest_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "quest_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_registration",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e263a3d34fd856660fe3fead9c88870510dc1383ca0a4d8c13082854313da259"
+}

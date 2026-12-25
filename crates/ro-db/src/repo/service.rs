@@ -6,6 +6,7 @@ use super::AccountPremiumSave;
 use super::identity::{self, IdentityChange, IdentityError};
 use super::item::ItemRepoError;
 use super::violated_constraint;
+use jiff::Timestamp;
 use ro_util::CharacterId;
 
 /// The identity the server read before it planned a change.
@@ -69,10 +70,12 @@ impl From<IdentityError> for ItemRepoError {
 
 /// Carries out `change` for `character` in the caller's transaction. Runs before the transaction's
 /// other statements: a nation change locks the account and then its characters, the order of creation.
+/// `at` is the time of the transaction.
 pub(super) async fn apply(
     tx: &mut sqlx::PgConnection,
     character: CharacterId,
     change: &ServiceChange,
+    at: Timestamp,
 ) -> Result<(), ItemRepoError> {
     match change {
         ServiceChange::Name { from, to } => {
@@ -116,6 +119,12 @@ pub(super) async fn apply(
             });
             if !same {
                 return Err(ItemRepoError::Conflict(SERVICE_STALE));
+            }
+            // A quest belongs to one nation (K252 (2)). The player's own quests were judged in memory.
+            if let IdentityChange::Nation { account, .. } = change
+                && super::quest::others_have_open(tx, *account, character, at).await?
+            {
+                return Err(ItemRepoError::AccountQuests);
             }
             identity::change_in(tx, change).await?;
             Ok(())

@@ -1,0 +1,514 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29961180]
+finding = "text-against-data"
+what = "engine right: 100 damage and a stun of 1 s; an older copy, no event names it; item text (660001290) says freeze for 3 s, skill text and data stun 1 s; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019894, 30075647]
+finding = "correct"
+what = "120 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019895]
+finding = "correct"
+what = "250 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019896]
+finding = "correct"
+what = "500 MP at once, lock 2 s shared by its family; cast seen 13 times"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019897, 30075644]
+finding = "correct"
+what = "1000 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019898, 30075642, 30075643]
+finding = "correct"
+what = "2000 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019899]
+finding = "correct"
+what = "200 HP at once, lock 2 s shared by its family; +200 seen 3 times"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019900]
+finding = "correct"
+what = "100 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019901, 30075586]
+finding = "correct"
+what = "400 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30019902, 30075585]
+finding = "correct"
+what = "800 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028708, 30028710, 30028717, 30028720, 30028734, 30028736]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets"
+where = "content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028709, 30028715, 30028718, 30028719]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets | note: the text has a tick each second, our step is 2 s"
+where = "content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028741]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its blind (BuffType 20) is only partly built"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028742]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets | note: the text names no damage, the row has -1000"
+where = "content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028743]
+finding = "missing"
+what = "the proc never fires: no set casts its skill; 25 sets name it; UseItem is 379068000 Golden Bar: when a proc casts it, no bar may be taken"
+where = "crates/ro-game/src/regen (casts_skill false on phase-4/p4-skills); magic/type3.rs:132 (direct type 51 not built)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028744]
+finding = "missing"
+what = "the proc never fires: no set casts its skill; 17 sets name it; UseItem is 379068000 Golden Bar: when a proc casts it, no bar may be taken"
+where = "crates/ro-game/src/regen (casts_skill false on phase-4/p4-skills); magic/type3.rs:132 (direct type 51 not built)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028745]
+finding = "missing"
+what = "the same row as Last Rage for monsters; no set names it; UseItem is 379068000 Golden Bar: when a proc casts it, no bar may be taken"
+where = "crates/ro-game/src/regen (casts_skill false on phase-4/p4-skills); magic/type3.rs:132 (direct type 51 not built)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029098]
+finding = "correct-on-branch"
+what = "40 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused"
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029196]
+finding = "missing"
+what = "effect right: 1500 HP and MP over 20 s in steps of 2 s, lock 60 s shared by its family; the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029258]
+finding = "missing"
+what = "1000 MP over 10 s is not built: the use is refused, the item stays"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029262, 30029868]
+finding = "correct"
+what = "800 HP over 10 s: 5 steps of 2 s (the text of Catfish names the 2 s); one such item at a time"
+where = "crates/ro-game/src/magic/type3.rs over_time, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029263]
+finding = "correct"
+what = "600 MP at once, lock 2.5 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029265]
+finding = "missing"
+what = "500 MP over 10 s is not built: the use is refused, the item stays"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029267]
+finding = "correct"
+what = "500 HP over 10 s: 5 steps of 2 s (the text of Catfish names the 2 s); one such item at a time"
+where = "crates/ro-game/src/magic/type3.rs over_time, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029268]
+finding = "correct"
+what = "320 HP at once, lock 2.5 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029269]
+finding = "correct"
+what = "240 HP at once, lock 2.5 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029270]
+finding = "correct"
+what = "120 HP at once, lock 2.5 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029291]
+finding = "correct-on-branch"
+what = "100 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused; skill text \"an item\", item text \"your equipped items\""
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029292]
+finding = "correct-on-branch"
+what = "65 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused; skill text \"an item\", item text \"your equipped items\""
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029293]
+finding = "correct-on-branch"
+what = "50 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused; text and item text \"of an item\", data one percent for the worn items as in the dishes that say \"your equipped items\""
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029295]
+finding = "correct-on-branch"
+what = "20 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused"
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029296]
+finding = "correct-on-branch"
+what = "25 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused"
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029298]
+finding = "correct-on-branch"
+what = "10 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused; text and item text \"of an item\", data one percent for the worn items as in the dishes that say \"your equipped items\""
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029859]
+finding = "missing"
+what = "effect right: 1200 HP and MP at once, lock 60 s shared by its family; the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029860]
+finding = "correct"
+what = "800 HP and MP at once, lock 60 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029861]
+finding = "correct"
+what = "400 HP and MP at once, lock 60 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029862]
+finding = "correct"
+what = "200 HP and MP at once, lock 60 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029863]
+finding = "missing"
+what = "2400 MP over 10 s is not built: the use is refused, the item stays; skill text says CD 1 min, data and item text 30 s (the item text is what a player reads)"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029864]
+finding = "missing"
+what = "1600 MP over 10 s is not built: the use is refused, the item stays"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029865]
+finding = "missing"
+what = "800 MP over 10 s is not built: the use is refused, the item stays"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029866]
+finding = "missing"
+what = "400 MP over 10 s is not built: the use is refused, the item stays; skill text says CD 1 min, data and item text 30 s (the item text is what a player reads)"
+where = "crates/ro-game/src/magic/type3.rs:139"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029867]
+finding = "text-against-data"
+what = "1200 HP over 10 s: 5 steps of 2 s (the text of Catfish names the 2 s); one such item at a time; skill text says CD 1 min, data and item text 30 s (the item text is what a player reads)"
+where = "crates/ro-game/src/magic/type3.rs over_time, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029869]
+finding = "correct"
+what = "400 HP over 10 s: 5 steps of 2 s (the text of Catfish names the 2 s); one such item at a time"
+where = "crates/ro-game/src/magic/type3.rs over_time, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029870]
+finding = "text-against-data"
+what = "200 HP over 10 s: 5 steps of 2 s (the text of Catfish names the 2 s); one such item at a time; skill text says CD 1 min, data and item text 30 s (the item text is what a player reads)"
+where = "crates/ro-game/src/magic/type3.rs over_time, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075397]
+finding = "correct-on-branch"
+what = "100 % of the maximum on every worn item, refused when nothing is worn down; on phase-4-item the use is refused"
+where = "branch phase-4/p4-effects (Task 37): equipment/mod.rs repair_worn, magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075538, 30075540, 30075640]
+finding = "correct"
+what = "3000 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075539, 30075541]
+finding = "correct"
+what = "1000 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075584]
+finding = "correct"
+what = "800 HP at once, lock 2 s shared by its family; +800 seen 7 times, 1 use each"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075587]
+finding = "missing"
+what = "effect right: 200 HP at once, lock 2 s shared by its family; the item level 0 to 60 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075588]
+finding = "missing"
+what = "effect right: 100 HP at once, lock 2 s shared by its family; +100 seen; the item level 0 to 40 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075619]
+finding = "wrong"
+what = "the data deal 10; ours deals about 100 to 110 to a monster (less than 10 from the row, plus the constant 100 of the guessed formula F9; half of it for a Warrior, a third on players). The monster does turn to the thrower; item not obtainable"
+where = "crates/ro-game/src/magic/type3.rs:367 (checked_sub(MAGIC_POWER_NEUTRAL))"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075620]
+finding = "wrong"
+what = "the data deal 10; ours deals about 100 to 110 to a monster (less than 10 from the row, plus the constant 100 of the guessed formula F9; half of it for a Warrior, a third on players). The monster does turn to the thrower"
+where = "crates/ro-game/src/magic/type3.rs:367 (checked_sub(MAGIC_POWER_NEUTRAL))"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075637]
+finding = "correct"
+what = "2200 MP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075638]
+finding = "correct"
+what = "880 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075641]
+finding = "correct"
+what = "1200 HP at once, lock 2 s shared by its family"
+where = "crates/ro-game/src/magic/type3.rs, magic/potion.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075645]
+finding = "missing"
+what = "effect right: 500 MP at once, lock 2 s shared by its family; the item level 0 to 60 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075646]
+finding = "missing"
+what = "effect right: 250 MP at once, lock 2 s shared by its family; cast seen 6 times; the item level 0 to 40 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"

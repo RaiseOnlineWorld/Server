@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM game.quest_progress AS q\n               JOIN game.character AS c USING (character_id)\n               WHERE c.account_id = $1 AND c.character_id <> $2 AND c.deleted_at IS NULL\n                 AND q.completed = 0\n                 AND (q.expires_at IS NULL\n                      OR q.expires_at > TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond')\n           ) AS \"open!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "open!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0e45ab5ccd784a0b7b25551ecc7c4988487f7e05f4d5829ad1056e0f3679278c"
+}

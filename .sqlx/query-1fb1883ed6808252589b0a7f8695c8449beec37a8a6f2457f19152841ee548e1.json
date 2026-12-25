@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT completed, count,\n                  (owed_experience > 0 OR owed_battle_points > 0) AS \"owed!\"\n           FROM game.quest_progress WHERE character_id = $1 AND quest_id = $2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "completed"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "owed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1fb1883ed6808252589b0a7f8695c8449beec37a8a6f2457f19152841ee548e1"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.quest_progress\n                     (character_id, quest_id, quest_hash, completed, task1, task2, task3, task4,\n                      task5, accepted_at, completed_at, count, repeatable_at,\n                      owed_experience, owed_battle_points)\n                 VALUES ($1, $2, $3, 1, 0, 0, 0, 0, 0,\n                         TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond',\n                         TIMESTAMPTZ 'epoch' + $5::bigint * INTERVAL '1 microsecond', 1,\n                         TIMESTAMPTZ 'epoch' + $6::bigint * INTERVAL '1 microsecond', $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "62f61200f4de5056af9f9bf52065703d9107f0a3a2a95e4be18461886e7709e8"
+}

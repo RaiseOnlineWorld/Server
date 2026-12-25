@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT gathering_object_id, equip_item_id, item_group_id FROM content.gathering_item ORDER BY gathering_item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gathering_object_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_item",
+            "name": "gathering_object_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "equip_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_item",
+            "name": "equip_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_item",
+            "name": "item_group_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "99e4dc73b2a2d740a0942d9b641f83ce11b208ac4537ca74ed873ab7644defea"
+}

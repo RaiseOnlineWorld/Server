@@ -441,3 +441,72 @@ async fn a_stored_waiting_process_flag_is_cleared_at_load() {
     .unwrap();
     assert_eq!(stored, 0);
 }
+
+/// A quest skill of `content.skill_quest` (the row is not seeded: its key to the skill quest is dropped).
+const UNLOCKED_MAGIC: i32 = 30_162_744;
+
+/// Plan Phase 5 Task 16: the unlocked skills are read with the entry, and when they cannot be read the entry
+/// fails: never a skill open that is closed, never one closed in silence. A stored source no code writes
+/// stands for the row that cannot be read; the table's check is dropped for it (DDL: a pooled database,
+/// rebuilt at its next lease).
+#[tokio::test]
+async fn a_failed_unlock_load_refuses_the_entry() {
+    let db = TestDb::pooled().await;
+    seed(&db).await;
+    let (account, character) = account(&db).await;
+    sqlx::query(
+        "ALTER TABLE game.character_skill_quest \
+         DROP CONSTRAINT character_skill_quest_unlock_source_check, \
+         DROP CONSTRAINT character_skill_quest_magic_id_fkey",
+    )
+    .execute(db.pool())
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO game.character_skill_quest (character_id, magic_id, unlock_source) \
+         VALUES ($1, $2, 1)",
+    )
+    .bind(character.0)
+    .bind(UNLOCKED_MAGIC)
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let repo = PgCharacterRepo::new(db.pool().clone());
+    let entry = repo.load_entry(character).await.unwrap().unwrap();
+    assert_eq!(
+        entry.unlocked_skills,
+        [ro_db::SkillUnlock {
+            magic: UNLOCKED_MAGIC,
+            source: ro_db::SkillUnlockSource::PrimaryCost,
+        }],
+        "vacuum guard: a readable row is read"
+    );
+    sqlx::query("UPDATE game.character_skill_quest SET unlock_source = 9 WHERE character_id = $1")
+        .bind(character.0)
+        .execute(db.pool())
+        .await
+        .unwrap();
+
+    let clock = Arc::new(ManualClock::new(START_MILLIS));
+    let run = start(&db, &clock).await;
+    let key = run
+        .world
+        .open_session(SessionAccount::from(&account))
+        .await
+        .unwrap();
+    run.world.select(account.id, &key, character).await.unwrap();
+    let login = tokio::time::timeout(
+        LOGIN_GUARD,
+        run.world
+            .resolve_tcp_login(ENDPOINT, key.as_str(), character),
+    )
+    .await
+    .expect("the zone login never completed");
+    match login {
+        Err(ro_game::world::WorldError::Db(ro_db::DbError::StoredValue(column))) => {
+            assert_eq!(column, "unlock_source");
+        }
+        Err(other) => panic!("refused for another reason: {other}"),
+        Ok(_) => panic!("entered with an unlock that cannot be read"),
+    }
+}

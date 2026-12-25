@@ -10,8 +10,8 @@ use sqlx::PgConnection;
 use super::invalid_text;
 use crate::npc::{Placement, Rotation};
 use crate::spawn::{
-    SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef, SpawnPointId, SpawnTable,
-    SpawnerClass,
+    NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef, SpawnPointId,
+    SpawnTable, SpawnerClass,
 };
 use crate::{ContentError, InvalidValue};
 
@@ -131,7 +131,7 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     }
 
     let rows = sqlx::query!(
-        "SELECT level_path, slot_object_name, spawn_group_code, spawner_class, position_x, \
+        "SELECT level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, position_x, \
          position_y, position_z, yaw, radius, is_enabled, is_map_npc, is_dungeon \
          FROM content.spawn_point \
          ORDER BY level_path COLLATE \"C\", slot_object_name COLLATE \"C\""
@@ -139,10 +139,17 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     .fetch_all(&mut *conn)
     .await?;
     let mut points = Vec::with_capacity(rows.len());
+    let mut named = Vec::new();
     for r in rows {
         let class = SpawnerClass::parse(&r.spawner_class)
             .ok_or_else(|| invalid_text(POINT, "spawner_class", &r.spawner_class))?;
         let key = (r.level_path, r.slot_object_name);
+        if class == SpawnerClass::FieldSlot
+            && let Some(name) = r.slot_name.filter(|name| !name.is_empty())
+        {
+            let location_cm = Vec3::new(r.position_x, r.position_y, r.position_z);
+            named.push((key.0.clone(), NamedSlot { name, location_cm }));
+        }
         let (timed, untimed) = entries.remove(&key).unwrap_or_default();
         let group = SpawnGroupRef {
             is_enabled: groups.get(&r.spawn_group_code).copied().unwrap_or(false),
@@ -179,5 +186,5 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
         });
     }
     // The foreign keys guarantee that every entry and location has its point.
-    Ok(SpawnTable::new(points))
+    Ok(SpawnTable::new(points).with_named_slots(named))
 }

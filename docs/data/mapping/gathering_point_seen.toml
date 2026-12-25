@@ -1,0 +1,38 @@
+target = "content.gathering_point_seen"
+kind = "server_owned"
+status = "observed"
+basis = "the official recordings, read by tools/gathering-stats (K285, K288); written only by its generated migrations"
+origin = "none"
+
+[[column]]
+target = "level_path"
+ty = "text"
+note = "a level of content.map_gathering_point"
+
+[[column]]
+target = "actor_name"
+ty = "text"
+note = "its ObjetRandomPoint_C actor; the generator checks that the point exists"
+
+[[column]]
+target = "times_seen"
+ty = "integer"
+note = "node appearances of the point's spawn type within its 10 m sphere"
+
+[[column]]
+target = "first_seen_on"
+ty = "date"
+
+[[column]]
+target = "last_seen_on"
+ty = "date"
+
+[[column]]
+target = "client_build"
+ty = "text"
+note = "the client build of the recordings"
+
+[[column]]
+target = "row_basis"
+ty = "text"
+note = "which recordings"

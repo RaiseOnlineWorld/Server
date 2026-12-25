@@ -58,7 +58,7 @@ none: the table is fully defined by Rise.
 | `regional_limit` | `RegionalLimit` | smallint | type of the quest area (MMOQuestAreaRegion) the quest is bound to; 0 = none | — | EQuestAreaType | no | verified | enum name converted by the extractor |
 | `quest_system_type` | `QuestSystemType` | smallint | NPC quest (1) or dynamic wheel quest (2) | — | EQuestSystemType | no | verified | enum name converted by the extractor |
 | `quest_expiration_minute` | `QuestExpirationMinute` | integer | minutes until an accepted quest expires; 0 = never (240 for the 40 wheel quests) | — | — | no | verified | unit: minutes (client code 0x145534110: * 600000000 ticks); _format.md has no unit value for minutes |
-| `is_auto_complete_quest` | `IsAutoCompleteQuest` | boolean | quest can be completed without visiting the NPC (`IsRemote` of TurnInQuest) | — | — | no | guessed | field and values verified; link to IsRemote inferred from the names |
+| `is_auto_complete_quest` | `IsAutoCompleteQuest` | boolean | quest can be completed without visiting the NPC (`IsRemote` of TurnInQuest) | — | — | no | verified | 8 remote turn-ins of the recording of 2026-12-22, all of quests with the flag (`docs/phase-5/re-turn-in-answers.md`) |
 | `minimum_gear_score` | `MinGearScore` | integer | lowest gear score; 0 = no limit | — | — | no | verified | client code 0x1455E1D90 (Quest.IsQuestLevel) |
 | `maximum_gear_score` | `MaxGearScore` | integer | highest gear score; 0 = no limit | — | — | no | verified | client code 0x1455E1D90 (Quest.IsQuestLevel) |
 | `minimum_action_points` | `MinActionPoints` | integer | lowest action points; 0 = no limit | — | — | no | verified | client code 0x1455E1D90 (Quest.IsQuestLevel) |
@@ -77,7 +77,6 @@ none: the table is fully defined by Rise.
 
 - `is_party`: field and values verified (class default true, constructor 0x1455B1B60); how party kills count is inferred from the name only.
 - `is_only_solo`: field and values verified; effect inferred from the name only.
-- `is_auto_complete_quest`: field and values verified; link to IsRemote inferred from the names.
 
 ### 2b. Source columns not imported
 
@@ -146,7 +145,7 @@ none: the table is fully defined by Rise.
 |---|---|---|---|
 | 1 | Unit of `slot_teleport_add_cooldown` (30 everywhere) | quest teleport (Phase 5) | observation or client code of Server_TeleportQuestSlot |
 | 2 | Do kills of party members count when `is_party` is true, and what does `is_only_solo` block? | party quests | observation |
-| 3 | Does `is_auto_complete_quest` allow turn-in from anywhere? | turn-in check | observation of TurnInQuest with IsRemote |
+| 3 | Does `is_auto_complete_quest` allow turn-in from anywhere? | turn-in check | **answered 2026-12-22: yes** (`docs/phase-5/re-turn-in-answers.md`); a remote request for a quest without the flag was not seen |
 | 4 | A patch could set `is_account_quest` on a quest (false in all 727 today). Progress is stored per character; account quests would need an account progress table, and the registry step reports such a change | account quests | report of the registry step; design when it happens |
 
 ## 6. Verification

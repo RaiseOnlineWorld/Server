@@ -19,6 +19,10 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 20106,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
 20109,damage,2750,guessed,,,rule,0,,,0.227 x level^2.10 at level 88,18280,guessed
 20109,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
+20112,damage,2750,guessed,,,rule,0,,,0.227 x level^2.10 at level 88,18280,guessed
+20112,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
+20113,damage,2750,guessed,,,rule,0,,,0.227 x level^2.10 at level 88,18280,guessed
+20113,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
 20114,damage,1600,guessed,,,rule,0,,,0.227 x level^2.10 at level 68,2697,guessed
 20114,defense,499,guessed,,,rule,0,,,7.99 x level^0.98 at level 68,377,guessed
 20115,damage,1600,guessed,,,rule,0,,,0.227 x level^2.10 at level 68,2697,guessed
@@ -31,6 +35,42 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 20208,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
 20209,damage,2750,guessed,,,rule,0,,,0.227 x level^2.10 at level 88,18280,guessed
 20209,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
+30001,damage,373,guessed,,,rule,0,,,0.227 x level^2.10 at level 34,104,guessed
+30001,defense,253,guessed,,,rule,0,,,7.99 x level^0.98 at level 34,188,guessed
+30003,damage,498,guessed,,,rule,0,,,0.227 x level^2.10 at level 39,168,guessed
+30003,defense,289,guessed,,,rule,0,,,7.99 x level^0.98 at level 39,216,guessed
+30004,damage,804,guessed,,,rule,0,,,0.227 x level^2.10 at level 49,437,guessed
+30004,defense,362,guessed,,,rule,0,,,7.99 x level^0.98 at level 49,272,guessed
+30005,damage,498,guessed,,,rule,0,,,0.227 x level^2.10 at level 39,168,guessed
+30005,defense,289,guessed,,,rule,0,,,7.99 x level^0.98 at level 39,216,guessed
+30006,damage,804,guessed,,,rule,0,,,0.227 x level^2.10 at level 49,437,guessed
+30006,defense,362,guessed,,,rule,0,,,7.99 x level^0.98 at level 49,272,guessed
+30008,damage,1187,guessed,,,rule,0,,,0.227 x level^2.10 at level 59,1140,guessed
+30008,defense,434,guessed,,,rule,0,,,7.99 x level^0.98 at level 59,327,guessed
+30009,damage,986,guessed,,,rule,0,,,0.227 x level^2.10 at level 54,706,guessed
+30009,defense,398,guessed,,,rule,0,,,7.99 x level^0.98 at level 54,299,guessed
+30011,damage,641,guessed,,,rule,0,,,0.227 x level^2.10 at level 44,271,guessed
+30011,defense,325,guessed,,,rule,0,,,7.99 x level^0.98 at level 44,244,guessed
+30012,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+30012,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+30013,damage,1650,guessed,,,rule,0,,,0.227 x level^2.10 at level 69,2968,guessed
+30013,defense,506,guessed,,,rule,0,,,7.99 x level^0.98 at level 69,383,guessed
+30014,damage,986,guessed,,,rule,0,,,0.227 x level^2.10 at level 54,706,guessed
+30014,defense,398,guessed,,,rule,0,,,7.99 x level^0.98 at level 54,299,guessed
+30015,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+30015,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+30016,damage,804,guessed,,,rule,0,,,0.227 x level^2.10 at level 49,437,guessed
+30016,defense,362,guessed,,,rule,0,,,7.99 x level^0.98 at level 49,272,guessed
+30017,damage,1187,guessed,,,rule,0,,,0.227 x level^2.10 at level 59,1140,guessed
+30017,defense,434,guessed,,,rule,0,,,7.99 x level^0.98 at level 59,327,guessed
+30018,damage,373,guessed,,,rule,0,,,0.227 x level^2.10 at level 34,104,guessed
+30018,defense,253,guessed,,,rule,0,,,7.99 x level^0.98 at level 34,188,guessed
+30019,damage,641,guessed,,,rule,0,,,0.227 x level^2.10 at level 44,271,guessed
+30019,defense,325,guessed,,,rule,0,,,7.99 x level^0.98 at level 44,244,guessed
+30021,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+30021,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+30022,damage,1650,guessed,,,rule,0,,,0.227 x level^2.10 at level 69,2968,guessed
+30022,defense,506,guessed,,,rule,0,,,7.99 x level^0.98 at level 69,383,guessed
 40001,attack_delay,2769,guessed,2050,3440,rough,460,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation,1240,guessed
 40001,damage,151,observed,151,151,good,495,2026-12-22,2026-12-17,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit",64,guessed
 40001,defense,160,observed,159,161,good,447,2026-12-22,2026-12-17,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit,160,guessed
@@ -390,6 +430,10 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 55001,defense,216,guessed,,,rule,0,,,7.99 x level^0.98 at level 29,160,guessed
 55002,damage,267,guessed,,,rule,0,,,0.227 x level^2.10 at level 29,64,guessed
 55002,defense,216,guessed,,,rule,0,,,7.99 x level^0.98 at level 29,160,guessed
+55003,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+55003,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+55004,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+55004,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
 55005,damage,267,guessed,,,rule,0,,,0.227 x level^2.10 at level 29,64,guessed
 55005,defense,216,guessed,,,rule,0,,,7.99 x level^0.98 at level 29,160,guessed
 55006,damage,4,guessed,,,rule,0,,,0.227 x level^2.10 at level 4,2,guessed
@@ -443,14 +487,18 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 61001,defense,642,guessed,,,rule,0,,,7.99 x level^0.98 at level 88,488,guessed
 62001,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
 62001,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
-62002,attack_delay,3090,no row,1390,3490,rough,8,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation,,no row
-62002,experience,6,listed,6,6,only seen,1,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off",,no row
-62002,level,70,no row,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
-62002,maximum_health,200,no row,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
-62002,maximum_mana,25,no row,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
-62006,level,70,no row,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
-62006,maximum_health,200,no row,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
-62006,maximum_mana,25,no row,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,,no row
+62002,attack_delay,3090,guessed,1390,3490,rough,8,2026-12-22,2026-12-17,mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation,1240,guessed
+62002,damage,1701,guessed,,,rule,0,,,0.227 x level^2.10 at level 70,21,guessed
+62002,defense,513,guessed,,,rule,0,,,7.99 x level^0.98 at level 70,388,guessed
+62002,experience,6,listed,6,6,only seen,1,2026-12-22,2026-12-17,"solved from the experience per kill, all bonuses taken off",69,guessed
+62002,level,70,confirmed,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,70,observed
+62002,maximum_health,200,confirmed,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,200,observed
+62002,maximum_mana,25,confirmed,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,25,observed
+62006,damage,1701,guessed,,,rule,0,,,0.227 x level^2.10 at level 70,21,guessed
+62006,defense,513,guessed,,,rule,0,,,7.99 x level^0.98 at level 70,388,guessed
+62006,level,70,confirmed,70,70,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,70,observed
+62006,maximum_health,200,confirmed,200,200,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,200,observed
+62006,maximum_mana,25,confirmed,25,25,good,15,2026-12-22,2026-12-17,read from the server's spawn entry,25,observed
 62007,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
 62007,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
 62010,damage,3089,guessed,,,rule,0,,,0.227 x level^2.10 at level 93,29495,guessed
@@ -463,9 +511,11 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 62013,defense,678,guessed,,,rule,0,,,7.99 x level^0.98 at level 93,516,guessed
 62015,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
 62015,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
-70001,level,72,no row,72,72,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70001,maximum_health,54400,no row,54400,54400,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70001,maximum_mana,5492,no row,5492,5492,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
+70001,damage,1804,guessed,,,rule,0,,,0.227 x level^2.10 at level 72,5961,guessed
+70001,defense,528,guessed,,,rule,0,,,7.99 x level^0.98 at level 72,399,guessed
+70001,level,72,confirmed,72,72,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,72,observed
+70001,maximum_health,54400,confirmed,54400,54400,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,54400,observed
+70001,maximum_mana,5492,confirmed,5492,5492,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
 70002,attack_delay,2077,conflict,1590,2205,rough,209,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,observed
 70002,damage,1812,guessed,1812,1814,rough,133,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 2 hits do not fit; measured before patch 17.0.0",1806,guessed
 70002,defense,377,observed,,,decision,0,,,"K267: fitted to the 144 hits recorded on 2026-12-12 (six groups, the flat part of Superior Impact included); ro-game npc_spawn_real",343,observed
@@ -484,27 +534,85 @@ npc_id,column_name,value,status,low,high,confidence,observations,capture_dates,b
 70003,maximum_mana,5492,confirmed,5492,5492,good,20,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
 70003,money,1460,listed,1460,2098,only seen,1,2026-12-12,2026-12-04,"solved from the gold per box, the gold premium of 0 % taken off",1779,observed
 70003,poison_resistance,306,listed,116,400,rough,24,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,244,guessed
-70009,attack_delay,2820,no row,2175,4290,rough,7,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
-70009,damage,2561,no row,2543,2709,rough,8,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",,no row
-70009,defense,440,no row,383,453,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
-70009,level,68,no row,68,68,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70009,maximum_health,37900,no row,37900,37900,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70009,maximum_mana,641,no row,641,641,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70009,poison_resistance,27,no row,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
-70011,attack_delay,2595,listed,2595,2595,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
-70011,level,65,no row,65,65,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70011,maximum_health,13870,listed,13870,13870,outdated,9,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,,no row
-70011,maximum_mana,5492,no row,5492,5492,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70020,attack_delay,2182,listed,2130,2235,only seen,2,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
-70020,level,61,no row,61,61,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70020,maximum_health,21200,listed,21200,21200,outdated,5,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,,no row
-70020,maximum_mana,5491,no row,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70021,attack_delay,2475,listed,2475,2475,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",,no row
-70021,damage,4996,listed,3331,5416,only seen,2,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",,no row
-70021,defense,1116,listed,866,1140,only seen,2,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,,no row
-70021,level,70,no row,70,70,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70021,maximum_health,51820,no row,51820,51820,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70021,maximum_mana,5491,no row,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,,no row
-70021,poison_resistance,7,listed,0,400,only seen,2,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,,no row
+70004,damage,1752,guessed,,,rule,0,,,0.227 x level^2.10 at level 71,1839,guessed
+70004,defense,520,guessed,,,rule,0,,,7.99 x level^0.98 at level 71,355,guessed
+70005,damage,1650,guessed,,,rule,0,,,0.227 x level^2.10 at level 69,1839,guessed
+70005,defense,506,guessed,,,rule,0,,,7.99 x level^0.98 at level 69,355,guessed
+70006,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+70006,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+70007,damage,1503,guessed,,,rule,0,,,0.227 x level^2.10 at level 66,2227,guessed
+70007,defense,484,guessed,,,rule,0,,,7.99 x level^0.98 at level 66,366,guessed
+70008,damage,1857,guessed,,,rule,0,,,0.227 x level^2.10 at level 73,4351,guessed
+70008,defense,535,guessed,,,rule,0,,,7.99 x level^0.98 at level 73,405,guessed
+70009,attack_delay,2820,guessed,2175,4290,rough,7,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
+70009,damage,2561,guessed,2543,2709,rough,8,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",2579,guessed
+70009,defense,440,guessed,383,453,rough,10,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,371,guessed
+70009,level,68,confirmed,68,68,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,68,observed
+70009,maximum_health,37900,confirmed,37900,37900,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,37900,observed
+70009,maximum_mana,641,confirmed,641,641,good,10,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,641,observed
+70009,poison_resistance,27,guessed,0,400,rough,10,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,264,guessed
+70010,damage,1911,guessed,,,rule,0,,,0.227 x level^2.10 at level 74,1839,guessed
+70010,defense,542,guessed,,,rule,0,,,7.99 x level^0.98 at level 74,355,guessed
+70011,attack_delay,2595,listed,2595,2595,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
+70011,damage,1455,guessed,,,rule,0,,,0.227 x level^2.10 at level 65,1519,guessed
+70011,defense,477,guessed,,,rule,0,,,7.99 x level^0.98 at level 65,360,guessed
+70011,level,65,confirmed,65,65,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,65,observed
+70011,maximum_health,13870,listed,13870,13870,outdated,9,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,13870,observed
+70011,maximum_mana,5492,confirmed,5492,5492,good,9,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5492,observed
+70012,damage,1551,guessed,,,rule,0,,,0.227 x level^2.10 at level 67,2451,guessed
+70012,defense,492,guessed,,,rule,0,,,7.99 x level^0.98 at level 67,371,guessed
+70013,damage,1804,guessed,,,rule,0,,,0.227 x level^2.10 at level 72,3954,guessed
+70013,defense,528,guessed,,,rule,0,,,7.99 x level^0.98 at level 72,399,guessed
+70014,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+70014,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+70015,damage,1455,guessed,,,rule,0,,,0.227 x level^2.10 at level 65,2024,guessed
+70015,defense,477,guessed,,,rule,0,,,7.99 x level^0.98 at level 65,360,guessed
+70016,damage,1911,guessed,,,rule,0,,,0.227 x level^2.10 at level 74,2968,guessed
+70016,defense,542,guessed,,,rule,0,,,7.99 x level^0.98 at level 74,383,guessed
+70017,damage,1600,guessed,,,rule,0,,,0.227 x level^2.10 at level 68,2697,guessed
+70017,defense,499,guessed,,,rule,0,,,7.99 x level^0.98 at level 68,377,guessed
+70018,damage,2193,guessed,,,rule,0,,,0.227 x level^2.10 at level 79,7726,guessed
+70018,defense,578,guessed,,,rule,0,,,7.99 x level^0.98 at level 79,438,guessed
+70019,damage,1650,guessed,,,rule,0,,,0.227 x level^2.10 at level 69,2968,guessed
+70019,defense,506,guessed,,,rule,0,,,7.99 x level^0.98 at level 69,383,guessed
+70020,attack_delay,2182,listed,2130,2235,only seen,2,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
+70020,damage,1274,guessed,,,rule,0,,,0.227 x level^2.10 at level 61,2323,guessed
+70020,defense,448,guessed,,,rule,0,,,7.99 x level^0.98 at level 61,338,guessed
+70020,level,61,confirmed,61,61,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,61,observed
+70020,maximum_health,21200,listed,21200,21200,outdated,5,2026-12-12,2026-12-04,read from the server's spawn entry; patch 17.0.0 changed this monster's HP and defence afterwards,21200,observed
+70020,maximum_mana,5491,confirmed,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5491,observed
+70021,attack_delay,2475,listed,2475,2475,only seen,1,2026-12-12,2026-12-04,"mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation; the measured time x 1.5, as the patch notes say; measured before patch 17.0.0",1240,guessed
+70021,damage,4996,listed,3331,5416,only seen,2,2026-12-12,2026-12-04,"solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit; measured before patch 17.0.0",4374,guessed
+70021,defense,1116,listed,866,1140,only seen,2,2026-12-12,2026-12-04,solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit; measured before patch 17.0.0,834,guessed
+70021,level,70,confirmed,70,70,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,70,observed
+70021,maximum_health,51820,confirmed,51820,51820,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,51820,observed
+70021,maximum_mana,5491,confirmed,5491,5491,good,5,2026-12-12,2026-12-04,read from the server's spawn entry; measured before patch 17.0.0,5491,observed
+70021,poison_resistance,7,listed,0,400,only seen,2,2026-12-12,2026-12-04,solved together with the defence from the weapon's elemental damage; measured before patch 17.0.0,271,guessed
+70022,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+70022,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+70023,damage,2193,guessed,,,rule,0,,,0.227 x level^2.10 at level 79,7726,guessed
+70023,defense,578,guessed,,,rule,0,,,7.99 x level^0.98 at level 79,438,guessed
+70024,damage,2135,guessed,,,rule,0,,,0.227 x level^2.10 at level 78,7021,guessed
+70024,defense,571,guessed,,,rule,0,,,7.99 x level^0.98 at level 78,432,guessed
+70025,damage,2078,guessed,,,rule,0,,,0.227 x level^2.10 at level 77,6381,guessed
+70025,defense,564,guessed,,,rule,0,,,7.99 x level^0.98 at level 77,427,guessed
+70026,damage,2021,guessed,,,rule,0,,,0.227 x level^2.10 at level 76,5798,guessed
+70026,defense,556,guessed,,,rule,0,,,7.99 x level^0.98 at level 76,421,guessed
+70027,damage,1966,guessed,,,rule,0,,,0.227 x level^2.10 at level 75,5269,guessed
+70027,defense,549,guessed,,,rule,0,,,7.99 x level^0.98 at level 75,416,guessed
+70029,damage,2251,guessed,,,rule,0,,,0.227 x level^2.10 at level 80,4788,guessed
+70029,defense,585,guessed,,,rule,0,,,7.99 x level^0.98 at level 80,410,guessed
+70030,damage,2557,guessed,,,rule,0,,,0.227 x level^2.10 at level 85,13719,guessed
+70030,defense,621,guessed,,,rule,0,,,7.99 x level^0.98 at level 85,471,guessed
+70031,damage,2621,guessed,,,rule,0,,,0.227 x level^2.10 at level 86,15096,guessed
+70031,defense,628,guessed,,,rule,0,,,7.99 x level^0.98 at level 86,477,guessed
+70032,damage,2251,guessed,,,rule,0,,,0.227 x level^2.10 at level 80,4788,guessed
+70032,defense,585,guessed,,,rule,0,,,7.99 x level^0.98 at level 80,410,guessed
 70033,damage,2193,guessed,,,rule,0,,,0.227 x level^2.10 at level 79,7726,guessed
 70033,defense,578,guessed,,,rule,0,,,7.99 x level^0.98 at level 79,438,guessed
+70034,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+70034,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed
+70036,damage,2685,guessed,,,rule,0,,,0.227 x level^2.10 at level 87,16612,guessed
+70036,defense,635,guessed,,,rule,0,,,7.99 x level^0.98 at level 87,482,guessed
+84101,damage,1409,guessed,,,rule,0,,,0.227 x level^2.10 at level 64,1839,guessed
+84101,defense,470,guessed,,,rule,0,,,7.99 x level^0.98 at level 64,355,guessed

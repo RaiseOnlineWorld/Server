@@ -10,7 +10,9 @@ use ro_util::ItemId;
 
 use super::{Instance, InstancePlayer};
 use crate::buff::BuffEnd;
-use crate::character_service::codes::{BattlePointCode, JobCode, NameCode, NationCode, RaceCode};
+use crate::character_service::codes::{
+    BattlePointCode, JobCode, NameCode, NationCode, RaceCode, SkillTransferCode,
+};
 use crate::character_service::plan::{self, Planned};
 use crate::character_service::records::{COUPON_REFUSED, ServiceCall};
 use crate::character_service::{CharacterRequest, CharacterService, job};
@@ -78,7 +80,10 @@ impl Instance {
                 plan_job(placed, &content, to, now)
             }
             CharacterRequest::JobClass(p) => plan_job(placed, &content, p.new_character_class, now),
-            CharacterRequest::SkillTransfer => Err(player.skill_transfer_refused()),
+            CharacterRequest::SkillTransfer => {
+                self.recover_skills(id, ready);
+                return;
+            }
             CharacterRequest::BuyBattlePoints { package, target } => {
                 self.buy_battle_points(id, package, target.as_ref(), ready);
                 return;
@@ -166,6 +171,31 @@ impl Instance {
         }
     }
 
+    /// `Server_CharacterSkillTransferRequest` (K232 (1)): the Skill Recovery Scroll. `ready` is false while
+    /// another exchange, a trade or a zone transfer is under way, so a second request in the same tick finds
+    /// the first one waiting, and a nation change is either done or not begun.
+    fn recover_skills(&mut self, id: PlayerId, ready: bool) {
+        let content = Arc::clone(&self.session.content);
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let player = &placed.player;
+        let planned = if ready {
+            plan::skill_transfer(player, &content)
+        } else {
+            Err(SkillTransferCode::Busy)
+        };
+        match planned {
+            Ok(planned) => self.start_service(id, planned),
+            Err(code) => {
+                tracing::debug!(?id, ?code, "skill recovery refused");
+                let refusal = player.skill_transfer_result(code);
+                self.queue_item_call(id, ItemCall::CharacterService(Box::new(refusal)));
+                self.service_line(id, code.text(), false);
+            }
+        }
+    }
+
     /// `Server_ExchangePremiumCoupon`. While its transaction waits, no save writes the premiums
     /// (`Player::premium_write_pending`).
     fn use_coupon(&mut self, id: PlayerId, item: ItemId, slot: i32, ready: bool) {
@@ -202,6 +232,11 @@ impl Instance {
                 self.apply_identity(id, *to);
             }
             CharacterService::Job { to } => self.job_changed(id, *to),
+            // The rows went with the transaction, and the list with its commit.
+            CharacterService::SkillTransfer { moved } => {
+                tracing::info!(?id, moved, "quest skills moved to the present nation");
+                self.service_line(id, SkillTransferCode::Done.text(), true);
+            }
             CharacterService::Coupon {
                 kind,
                 seconds,
@@ -235,6 +270,9 @@ impl Instance {
             }
             CharacterService::Race { used, .. } => player.race_result(RaceCode::Done, Some(*used)),
             CharacterService::Job { .. } => player.job_result(JobCode::Done),
+            CharacterService::SkillTransfer { .. } => {
+                player.skill_transfer_result(SkillTransferCode::Done)
+            }
             CharacterService::BattlePoints { cost, .. } => {
                 player.battle_points_result(BattlePointCode::Done, Some(*cost))
             }

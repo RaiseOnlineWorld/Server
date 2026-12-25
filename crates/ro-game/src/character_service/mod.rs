@@ -14,6 +14,7 @@
 //! | race | 810411700 | the same race, the nation, the job, the scroll, worn equipment |
 //! | job | nothing | the class is one the client's job buttons lead to, another job, the wait, the level |
 //! | coupon | the coupon | one of the four coupons, held in the named slot |
+//! | skill recovery | 389046000 | the scroll, a skill of the other nation to move (Phase 5 Task 16, K232 (1)) |
 //! | battle points | gold (K220 (1)) | one of the three packages, for oneself, no battle points held, the gold |
 //!
 //! The codes with a text are the client's; the order of the checks and the codes without a text are ours
@@ -37,6 +38,9 @@ use ro_content::PremiumKind;
 pub const NAME_SCROLL: ItemId = ItemId(810_410_200);
 /// "Faction Change Scroll": pays for a new nation.
 pub const NATION_SCROLL: ItemId = ItemId(810_410_500);
+/// "Skill Recovery Scroll" ("Recovers unlocked skills from other nation."): moves the quest skills to the
+/// present nation.
+pub const SKILL_SCROLL: ItemId = ItemId(389_046_000);
 /// "Gender Change": pays for a new race.
 pub const RACE_SCROLL: ItemId = ItemId(810_411_700);
 
@@ -54,7 +58,8 @@ pub enum CharacterRequest {
     JobIndex(i32),
     /// `Server_CharacterJobChangeRequest`.
     JobClass(social::ServerCharacterJobChangeRequestParams),
-    /// `Server_CharacterSkillTransferRequest()`.
+    /// `Server_CharacterSkillTransferRequest()`: the OK of the client's dialog 31, its only sender. It names
+    /// nothing, so the server looks for the scroll.
     SkillTransfer,
     /// `Server_BuyBattlePoints`.
     BuyBattlePoints {
@@ -89,6 +94,8 @@ pub enum CharacterService {
         to: Identity,
         /// The scroll's slot.
         used: i32,
+        /// The database refused it: another character of the account has an unfinished quest (K252 (2)).
+        account_quests: bool,
     },
     /// The new race.
     Race {
@@ -101,6 +108,11 @@ pub enum CharacterService {
     Job {
         /// The identity.
         to: Identity,
+    },
+    /// The quest skills of the other nation moved to the present one.
+    SkillTransfer {
+        /// How many.
+        moved: usize,
     },
     /// More time of a premium.
     Coupon {
@@ -131,8 +143,13 @@ impl CharacterService {
     /// The service after its transaction failed with `failure`.
     #[must_use]
     pub fn after(mut self, failure: crate::item::ItemTxnFailure) -> Self {
-        if let Self::Name { taken, .. } = &mut self {
-            *taken = failure == crate::item::ItemTxnFailure::NameTaken;
+        use crate::item::ItemTxnFailure;
+        match &mut self {
+            Self::Name { taken, .. } => *taken = failure == ItemTxnFailure::NameTaken,
+            Self::Nation { account_quests, .. } => {
+                *account_quests = failure == ItemTxnFailure::AccountQuests;
+            }
+            _ => {}
         }
         self
     }

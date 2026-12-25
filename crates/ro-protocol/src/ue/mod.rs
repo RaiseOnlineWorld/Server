@@ -231,8 +231,8 @@ impl BitCodec for Rotator {
 /// The empty `FText` (catalog type `ftext_empty`, Phase 3 Task 30 ruling on G-P3-35): the only
 /// text value the catalog can write. As an RPC parameter it is the engine's zero value and is never
 /// sent (`FRepLayout::SendPropertiesForRPC` writes its send bit 0; every captured
-/// `OpenLootContainer.Name` is the empty text). The net form of a sent `FText` is not resolved
-/// (G-X-01), so a sent one is refused when read and cannot be written.
+/// `OpenLootContainer.Name` is the empty text). A sent one is refused when read and cannot be
+/// written; a parameter that carries text has the type [`SourceText`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct EmptyText;
 
@@ -300,6 +300,34 @@ pub struct SourceText {
 impl SourceText {
     /// `ETextHistoryType::Base`.
     const HISTORY_BASE: u32 = 0;
+    /// `ETextFlag::Immutable` (`Text.h:40`), which `FTextCache::FindOrCache` gives every literal: the flags of
+    /// the four `AddInfoLogWindow` texts the official server sent (Phase 5, `docs/phase-5/re-turn-in-refusal.md`).
+    pub const IMMUTABLE: u32 = 1 << 3;
+
+    /// A text literal of a Blueprint, whose namespace is empty (`FText::AsLocalizable_Advanced`).
+    pub fn literal(key: &str, source: &str) -> Self {
+        Self {
+            flags: Self::IMMUTABLE,
+            namespace: Self::key_string(""),
+            key: Self::key_string(key),
+            source: crate::FString::new(source),
+        }
+    }
+
+    /// A key as `SaveKeyString` writes it: an `FString` that has its terminator also when it is empty
+    /// (`TextKey.cpp:612`).
+    fn key_string(text: &str) -> crate::FString {
+        if text.is_empty() {
+            crate::FString::from_ansi_units(vec![0])
+        } else {
+            crate::FString::new(text)
+        }
+    }
+
+    /// Whether the text is empty: the zero value of an RPC parameter, which is not sent.
+    pub fn is_empty(&self) -> bool {
+        self.source.is_empty()
+    }
 }
 
 impl BitCodec for SourceText {
@@ -354,6 +382,82 @@ impl BitCodec for LevelVisibilityTransactionId {
         w.write_bit(self.is_client_instigator);
         w.write_int_packed(self.transaction_index);
         Ok(())
+    }
+}
+
+/// The cook package of a [`LevelVisibilityInfo`].
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum CookPackageName {
+    /// There is none: what a client outside the editor sends.
+    None,
+    /// The package itself.
+    SameAsPackage,
+    /// Another name.
+    Named(Name),
+}
+
+/// `FUpdateLevelVisibilityLevelInfo` (`UpdateLevelVisibilityLevelInfo.cpp`): five flag bits, the
+/// package name, the names the flags do not replace, and the transaction id.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct LevelVisibilityInfo {
+    /// The package of the level whose state changed.
+    pub package_name: Name,
+    /// The asset file of the level; absent when it is the package name.
+    pub file_name: Option<Name>,
+    /// The cook package.
+    pub cook_package_name: CookPackageName,
+    /// Whether the level is visible now.
+    pub is_visible: bool,
+    /// Whether the client waits for the server's word to make the level visible.
+    pub try_make_visible: bool,
+    /// The request, which the answer repeats.
+    pub visibility_request_id: LevelVisibilityTransactionId,
+}
+
+impl BitCodec for LevelVisibilityInfo {
+    fn read(r: &mut BitReader<'_>, field: &'static str) -> Result<Self, DecodeError> {
+        let file_is_package = r.read_bit().map_err(read_err(field))?;
+        let is_visible = r.read_bit().map_err(read_err(field))?;
+        let try_make_visible = r.read_bit().map_err(read_err(field))?;
+        let cook_is_package = r.read_bit().map_err(read_err(field))?;
+        let no_cook_package = r.read_bit().map_err(read_err(field))?;
+        let package_name = Name::read(r, field)?;
+        let file_name = if file_is_package {
+            None
+        } else {
+            Some(Name::read(r, field)?)
+        };
+        let cook_package_name = match (no_cook_package, cook_is_package) {
+            (true, false) => CookPackageName::None,
+            (false, true) => CookPackageName::SameAsPackage,
+            (false, false) => CookPackageName::Named(Name::read(r, field)?),
+            // Both only for a level without a package, which does not exist.
+            (true, true) => return Err(DecodeError::NonCanonical { field }),
+        };
+        Ok(Self {
+            package_name,
+            file_name,
+            cook_package_name,
+            is_visible,
+            try_make_visible,
+            visibility_request_id: LevelVisibilityTransactionId::read(r, field)?,
+        })
+    }
+
+    fn write(&self, w: &mut BitWriter, field: &'static str) -> Result<(), EncodeError> {
+        w.write_bit(self.file_name.is_none());
+        w.write_bit(self.is_visible);
+        w.write_bit(self.try_make_visible);
+        w.write_bit(self.cook_package_name == CookPackageName::SameAsPackage);
+        w.write_bit(self.cook_package_name == CookPackageName::None);
+        self.package_name.write(w, field)?;
+        if let Some(file_name) = &self.file_name {
+            file_name.write(w, field)?;
+        }
+        if let CookPackageName::Named(name) = &self.cook_package_name {
+            name.write(w, field)?;
+        }
+        self.visibility_request_id.write(w, field)
     }
 }
 

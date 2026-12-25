@@ -433,5 +433,6 @@ impl AntiDupeSim {
                 ch.id
             );
         }
+        self.check_quests_quiet();
     }
 }

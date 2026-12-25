@@ -1,16 +1,21 @@
 # CI gate (Windows PowerShell 5.1 compatible). Stops at the first failing step.
 #
-# Usage: ./scripts/ci.ps1 [-Scope <name>[,<name>...]] [-Base <git ref>] [-DryRun]
-#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, full, parity, all (default), affected.
+# Usage: ./scripts/ci.ps1 [-Scope <name>[,<name>...]] [-Base <git ref>] [-NoDependents] [-DryRun]
+#   Scopes (docs/tools/ci.md): quick, db, heavy, golden, codegen, deny, uexport, full, parity, ciscripts, all (default), affected.
+#   `ciscripts` runs the tests of the `affected` mapping of this script and ci.sh (scripts/tests/test_ci_affected.py).
 #   `heavy` (DB tests that import the real build snapshot, K109) runs in `all` and on its own, never in `affected`.
 #   `parity` (the pre-registered parity tests that wait for their samples, Phase 3 Task 34) runs only on its own,
 #   at a phase acceptance: never in `all`, `affected` or `full`.
 #   -Base is the ref `affected` diffs against (default phase-3-combat).
 #   -DryRun (with affected): print the mapping and what would run, then stop; builds and tests nothing.
+#   -NoDependents (with affected, K315): test only the changed crates, without their reverse dependencies
+#   (clippy --workspace --all-targets still compiles them); a change of this script or ci.sh then runs
+#   `ciscripts` instead of `all`. The rounds of a phase use it; the phase close runs `all` (K314).
 # Test categories are nextest profiles in .config/nextest.toml; ci.sh implements the same scopes.
 param(
     [string[]]$Scope = @('all'),
     [string]$Base = 'phase-3-combat',
+    [switch]$NoDependents,
     [switch]$DryRun
 )
 
@@ -28,7 +33,7 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
 $env:SQLX_OFFLINE = 'true'
 
-$KnownScopes = @('quick', 'db', 'heavy', 'golden', 'codegen', 'deny', 'uexport', 'full', 'parity', 'all', 'affected')
+$KnownScopes = @('quick', 'db', 'heavy', 'golden', 'codegen', 'deny', 'uexport', 'full', 'parity', 'ciscripts', 'all', 'affected')
 # Test categories that are nextest profiles; together they must cover every non-ignored test.
 $TestCategories = @('quick', 'db', 'heavy', 'golden', 'parity')
 # Categories that `affected` never runs for the affected crates (K109): `heavy` runs in `all` and `-Scope heavy`;
@@ -578,6 +583,7 @@ function Get-AffectedPlan {
             if ($m.All) { $all = $true } else { $add += $m.Add }
             $note = $m.Detail
         }
+        elseif ($NoDependents -and $path -match '^scripts/(ci\.(ps1|sh)|tests/test_ci_affected\.py)$') { $wide += 'ciscripts' } # K315
         elseif ($path -match '^(rust-toolchain\.toml|clippy\.toml|\.config/|\.cargo/|scripts/ci\.(ps1|sh)$)') { $all = $true }
         elseif ($path -match '^(docs/|graphify-out/|\.claude/|release/|scripts/lua/|scripts/(build|start)\.(bat|sh)$|[^/]+\.md$|\.gitignore$|\.gitattributes$|\.env\.example$)') { }
         else { $all = $true } # unknown paths fail safe
@@ -592,9 +598,10 @@ function Get-AffectedPlan {
         foreach ($w in $wide) { if ($plan.Wide -notcontains $w) { $plan.Wide += $w } }
         foreach ($a in $add) { $pkgs[$a] = $true }
     }
-    # Reverse dependencies, transitively (all dependency kinds).
+    # Reverse dependencies, transitively (all dependency kinds); none with -NoDependents (K315: the
+    # rounds test only the changed crates, clippy still compiles the dependents, the phase close tests them).
     $queue = New-Object System.Collections.Queue
-    foreach ($k in @($pkgs.Keys)) { $queue.Enqueue($k) }
+    if (-not $NoDependents) { foreach ($k in @($pkgs.Keys)) { $queue.Enqueue($k) } }
     while ($queue.Count -gt 0) {
         $p = $queue.Dequeue()
         foreach ($r in $graph.RDeps[$p]) {
@@ -608,6 +615,12 @@ function Get-AffectedPlan {
 # ---------------------------------------------------------------- steps
 
 function Invoke-Fmt { Invoke-Step 'cargo fmt' { cargo fmt --all --check } }
+# The tests of the `affected` mapping of ci.ps1 and ci.sh (K315): Python, Windows PowerShell and the bash
+# of Git for Windows; nothing is built (a fake `cargo` answers `cargo metadata`).
+function Invoke-CiScriptTests {
+    Invoke-Step 'ci script tests' { python scripts/tests/test_ci_affected.py }
+    $script:CategoriesRun += 'ciscripts'
+}
 function Invoke-Clippy { Invoke-Step 'cargo clippy' { cargo clippy --workspace --all-targets -- -D warnings } }
 function Invoke-Deny {
     Invoke-Step 'cargo deny' { cargo deny check }
@@ -691,7 +704,8 @@ if ($want['affected']) {
     if ($plan.All) { $want['all'] = $true }
     foreach ($w in $plan.Wide) { $want[$w] = $true }
     $affectedPackages = $plan.Packages
-    Write-Host "    affected crates (with reverse dependencies): $(if ($affectedPackages.Count) { $affectedPackages -join ' ' } else { 'none' })"
+    $mode = if ($NoDependents) { 'changed only, no reverse dependencies' } else { 'with reverse dependencies' }
+    Write-Host "    affected crates ($mode): $(if ($affectedPackages.Count) { $affectedPackages -join ' ' } else { 'none' })"
 }
 if ($DryRun) {
     if (-not $want['affected']) { Write-Host 'dry run: -DryRun only prints the affected mapping; add -Scope affected'; exit 2 }
@@ -714,6 +728,7 @@ if ($want['all']) {
     Invoke-Deny
     Invoke-CodegenChecks
     Invoke-Uexport
+    Invoke-CiScriptTests
     if ($want['full']) { Invoke-TestCategory 'full' $null; Invoke-UexportFull }
     # `all` leaves out the parity category (the default profile's filter); a requested `parity`
     # still runs, after `full`: never dropped silently (R-TEST-2; acceptance: -Scope all,full,parity).
@@ -741,6 +756,7 @@ if ($want['codegen']) {
     $script:CategoriesRun += 'codegen'
 }
 if ($want['uexport']) { Invoke-Uexport }
+if ($want['ciscripts']) { Invoke-CiScriptTests }
 if ($want['quick'] -or $want['affected']) { if ($script:CategoriesRun -notcontains 'quick') { $script:CategoriesRun = @('fmt+clippy') + $script:CategoriesRun } }
 $script:CategoriesRun = @($script:CategoriesRun | Select-Object -Unique)
 Write-Summary 'OK'

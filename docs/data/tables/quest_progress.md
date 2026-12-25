@@ -5,7 +5,7 @@
 | Kind | dynamic |
 | Task group | 14d |
 | Table status | guessed (only the columns in 2a; all others verified) |
-| Approval | approved 2026-12-07 (K61); recorded in `docs/data/tables/_approvals.md` |
+| Approval | approved 2026-12-07 (K61), the two owed columns 2026-12-22 (K230 (3)); recorded in `docs/data/tables/_approvals.md` |
 | Extractor | — |
 | Rows | written by the server |
 
@@ -42,6 +42,8 @@ not used. HDKO has `user_quests` and `daily_quests`; the Rise struct already def
 | `count` | `Count` | integer | number of completions | — | — | no | guessed | int32 in QuestDb; meaning inferred from the name |
 | `repeatable_at` | `RepeatableDate` | timestamptz | from then on the quest may be taken again; NULL = not set | — | — | yes | verified | client code 0x145534110 |
 | `expires_at` | `QuestExpirationDate` | timestamptz | the accepted quest expires then; NULL = never | — | — | yes | verified | client code 0x145534110 |
+| `owed_experience` | — | bigint | experience of the last completion that no character save holds yet | experience | — | no | verified | server: new (game 0220); decision 7 |
+| `owed_battle_points` | — | bigint | battle points of the last completion that no character save holds yet; they count for the total and the month | battle points | — | no | verified | server: new (game 0220); decision 7 |
 
 ### 2a. Guessed columns
 
@@ -65,6 +67,7 @@ not used. HDKO has `user_quests` and `daily_quests`; the Rise struct already def
 | Foreign key | `quest_progress_character_id_fkey` | `character_id → game.character(character_id)` `ON DELETE RESTRICT` | owner, group 14a; created by the cross-group migration game 0010 (ruling P64) |
 | Foreign key | `quest_progress_quest_id_fkey` | `quest_id → content.quest_map(quest_id)` `ON DELETE RESTRICT` | points to the map, not to content.quest: a quest removed by a patch keeps its id and the progress survives; the registry step stops when a removed path is still referenced (quest_map.md) |
 | Index | `quest_progress_quest_id_idx` | `(quest_id)` | N-28 |
+| Check | `quest_progress_owed_experience_check`, `quest_progress_owed_battle_points_check` | `>= 0` | never negative |
 | Check | `quest_progress_task1_check` … `task5_check`, `quest_progress_count_check` | `>= 0` | never negative; they return to 0 when the quest is taken again |
 
 ## 4. Decisions
@@ -76,7 +79,21 @@ not used. HDKO has `user_quests` and `daily_quests`; the Rise struct already def
 | 3 | Counters stay five columns | same as the struct; a quest has at most 4 kill tasks today, the extractor stops at more than 5 | SDK, data |
 | 4 | No table for account quests | `is_account_quest` is false in all 727 quests | data |
 | 5 | No row-per-completion log | nothing in Rise reads one; `count` and the dates are the stored history | SDK |
-| 6 | Dates are UTC; 0 ticks = NULL | N-12. The client code uses the local time of the machine (`FDateTime::Now`), so the encoder converts to the server time zone | 0x141464850 |
+| 6 | Dates are UTC; 0 ticks = NULL | N-12. The client code uses the local time of the machine (`FDateTime::Now`), so the encoder converts to the server time zone (UTC+3: observed in `AccepDate`, `docs/phase-5/re-turn-in-answers.md`) | 0x141464850 |
+| 7 | What a turn-in gives beside items is stored as owed in the turn-in's transaction and set to 0 by the save that holds it | the experience and battle points of a character are written by its save, not by the turn-in. A crash or a lost answer between the two would lose or double them | server: Phase 5 Task 8 |
+
+### Who writes which part of a row (Phase 5 Task 8)
+
+| Writer | Writes | Never |
+|---|---|---|
+| character save | inserts an accepted quest with `count` 0; raises the counters of the same acceptance; reopens a finished row for an acceptance after its `completed_at`, with the same `count`; sets the owed values to 0 that it wrote | `count`, `quest_hash` and `completed_at` of an existing row, `completed` = 1, a delete |
+| abandon job | deletes a row with `count` 0; sets any other one back to `completed` = 1 with counters 0 and no `expires_at` | `completed_at`, `count`, `repeatable_at` |
+| reset job (GM, daily) | deletes rows, finished ones too; refused while one of them is owed something. The daily one writes its day in `character_quest_reset` and `account_quest_reset` in the same transaction; for a quest of the account it deletes the rows of the other characters as well, but those still owed something | anything of another quest |
+| accept with items (Task 9b, in the item transaction) | a new row, or a finished one with the same `count` reopened for an acceptance after its `completed_at`; anything else refuses the transaction | `count`, `quest_hash`, `completed_at` and `repeatable_at` of an existing row |
+| turn-in transaction (Task 11) | `completed` = 1, `count` + 1, counters 0, `accepted_at`, `completed_at`, `repeatable_at`, the owed values; only over a row with the same `count`, nothing owed, and open or finished before this acceptance; without a row it inserts one with `count` 1 | `quest_hash` of an existing row |
+| spin of the wheel (Task 14, a job of its own) | as the accept with items, and the next spin in `player_event_timing`; may run twice | as the accept with items |
+
+Each row of a save has its own savepoint: a row that breaks a constraint is left out, the save goes through. At the login a row that breaks the rules (`completed` other than 0 or 1, a finished row without `count` or `completed_at`) refuses the entry.
 
 ### Quest state: what is stored and what is computed
 
@@ -124,10 +141,10 @@ The client keys accepted and completed quests by `QuestHash`, not by the quest (
 The server applies the same rules to `quest_hash` of the rows of the character. Rule 1 is also a database constraint (partial unique index).
 
 **Rows of removed quests** (`content.quest_map.removed_in_build` set; proposal, Rise behaviour not observed):
-- They are not sent to the client, which could not load the asset. The server's rules use exactly the rows it sends, so the server and the client see the same accepted and completed sets: completed rows of removed quests stay in the table but no longer block or unlock anything.
+- They are not sent to the client, which could not load the asset. **Completed rows still count on the server, by their stored hash (K228 (1)):** a quest of the same name, or the same quest after it came back, cannot be done again. So the server may refuse a quest the client offers.
 - An open row of a removed quest would still hold its hash in the partial unique index and block a same-name quest that the client offers. When the character is loaded, the server therefore treats such a row like a cancellation: deleted if the quest was never completed (`completed_at` NULL), otherwise `completed` = 1 and the counters 0. The import never writes `game` tables; the registry step only reports how many open rows are affected.
 - If the quest comes back (same path, or a declared move), the kept completed rows count again.
-- A removed quest that is the `lock_quest_id` of another quest leaves that quest locked: its hash is no longer in the completed set the server uses, so rule 3 refuses the dependent quest. The server does not unlock it on its own; the import keeps the dependent quest (its `lock_quest_id` refers to `content.quest_map`, which keeps the removed quest, K74), the registry step reports every remaining quest whose lock quest has no asset in the build, and the operator declares a move back or accepts the lock. (No lock quest is removed in this build.)
+- A removed quest that is the `lock_quest_id` of another quest leaves that quest locked for everybody who has not finished it; who has finished it passes rule 3 on the server by the stored hash. The import keeps the dependent quest (its `lock_quest_id` refers to `content.quest_map`, which keeps the removed quest, K74), the registry step reports every remaining quest whose lock quest has no asset in the build, and the operator declares a move back or accepts the lock. (No lock quest is removed in this build.)
 
 Disabling works in two ways. The disabled lists of QUEST_MANAGER compare the **path** (0x145745870), per nation. A global list compares the **hash** (0x14C33F8E8, filled by a console command at 0x14570B760; table `content.quest_disabled_hash`); a hash entry also blocks every quest of the same name. Today 6 of the 113 disabled-only quests share their hash with an active quest.
 
@@ -161,7 +178,7 @@ The client shows "You can have 5 quest at max" (`WBP_QuestListMain`, `WBP_QuestQ
 | 3 | Time zone of the official server | dates on the wire | observation |
 | 4 | `Index` in ClinetCoplateAcceptQuest and ClinetGiveQuest: list position or something else? | catalog, not this table | observation |
 | 5 | Is a cancelled quest removed, and does the official server keep a completed row while the quest is active again? | re-accepting | observation |
-| 6 | Number of wheel spins per day, daily reset time and the list of reset quests | may need one more column or setting in Phase 5 | observation; not designed now |
+| 6 | Daily reset time and the list of reset quests (the wheel has waits instead of spins per day, K227 (4)) | may need one more column or setting in Phase 5 | observation; not designed now |
 
 ## 6. Verification
 

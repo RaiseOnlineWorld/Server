@@ -1,12 +1,12 @@
-//! The requests that change nothing yet: the skill transfer, the engine's rename.
+//! The requests that change nothing: a skill transfer without its scroll, the engine's rename.
 
 use super::*;
 use crate::log_lines::LogLines;
 
-/// K209 (2): Phase 5 builds it. Code 0 would make the client drop its unlocked skills.
+/// Code 0 would make the client replace its unlocked skills. With the scroll: `skill_quest/recovery_scroll.rs`.
 // covers: rpc:SocialSystemComponent_C.Server_CharacterSkillTransferRequest rpc:SocialSystemComponent_C.Client_CharacterSkillTransferRequestResult
 #[tokio::test]
-async fn a_skill_transfer_is_refused_with_a_code_other_than_done() {
+async fn a_skill_transfer_without_its_scroll_is_refused_with_a_code_other_than_done() {
     let mut s = with(NAME_SCROLL).await;
     let mark = s.mark();
     s.social_rpc(&social::ServerCharacterSkillTransferRequestParams {});

@@ -669,6 +669,11 @@ const PHASE_THREE_UDP_CLASSES: [&str; 2] = ["BP_NPC_Base_C", "DropBox_C"];
 /// record and the value; a value whose text says `open` is `guessed`; and a resolved type. One line
 /// per gap: `<record> <value>: <what>`.
 fn phase_three_udp_gaps(c: &ro_codegen::Catalog, register: &str) -> Vec<String> {
+    udp_gaps(c, register, 3, &PHASE_THREE_UDP_CLASSES)
+}
+
+/// [`phase_three_udp_gaps`] for the RPCs of any `phase` and the fields of `classes`.
+fn udp_gaps(c: &ro_codegen::Catalog, register: &str, phase: u8, classes: &[&str]) -> Vec<String> {
     use ro_codegen::model::{RepTy, RpcParam};
     struct Value<'a> {
         name: &'a str,
@@ -751,7 +756,7 @@ fn phase_three_udp_gaps(c: &ro_codegen::Catalog, register: &str) -> Vec<String> 
     }
     let mut out = Vec::new();
     let mut structs = std::collections::BTreeSet::new();
-    for r in c.rpcs.iter().filter(|r| r.phase == Some(3)) {
+    for r in c.rpcs.iter().filter(|r| r.phase == Some(phase)) {
         for p in &r.params {
             let record = format!("{}.{}", r.class, r.name);
             let v = Value::from(p);
@@ -766,7 +771,7 @@ fn phase_three_udp_gaps(c: &ro_codegen::Catalog, register: &str) -> Vec<String> 
     for class in c
         .udp_classes
         .iter()
-        .filter(|k| PHASE_THREE_UDP_CLASSES.contains(&k.name.as_str()))
+        .filter(|k| classes.contains(&k.name.as_str()))
     {
         for f in &class.fields {
             let v = Value {
@@ -887,5 +892,34 @@ fn phase_three_udp_values_are_complete_and_their_guesses_registered() {
             "ModularPlayerCharacter_C.ClientReceiveLoot Picket: guessed without a register row",
             "class DropBox_C BoxType: guessed without a register row",
         ]
+    );
+}
+
+/// Phase 5 Task 1: every parameter of a Phase 5 RPC and every member of a structure it carries has its
+/// meaning, source, unit and range, and each guess a register row.
+#[test]
+fn phase_five_udp_values_are_complete_and_their_guesses_registered() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let register = std::fs::read_to_string(root.join("docs/phase-3/guessed-values.md")).unwrap();
+    let mut c = committed().unwrap();
+    assert_eq!(udp_gaps(&c, &register, 5, &[]), [] as [&str; 0]);
+    // Vacuum guard: the quest, wheel, skill quest and level streaming RPCs (31 rows with 52
+    // parameters; Task 7 adds those of the party), and the quest state behind them.
+    let rows = c.rpcs.iter().filter(|r| r.phase == Some(5));
+    let (rows, params) = rows.fold((0, 0), |(n, p), r| (n + 1, p + r.params.len()));
+    assert!(
+        rows >= 31 && params >= 52,
+        "{rows} rows, {params} parameters"
+    );
+    // Red case: a counter of the quest state without its meaning.
+    let status = c
+        .structs
+        .iter_mut()
+        .find(|s| s.name == "QuestTaskStatus")
+        .unwrap();
+    status.fields[1].meaning.clear();
+    assert_eq!(
+        udp_gaps(&c, &register, 5, &[]),
+        ["struct QuestTaskStatus task1: meaning"]
     );
 }

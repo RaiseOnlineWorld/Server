@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH gone AS (\n                         DELETE FROM game.character_skill_quest\n                         WHERE character_id = $1 AND magic_id = $2\n                         RETURNING unlocked_at, unlock_source\n                     )\n                     INSERT INTO game.character_skill_quest AS s\n                         (character_id, magic_id, unlocked_at, unlock_source)\n                     SELECT $1, $3, unlocked_at, unlock_source FROM gone\n                     ON CONFLICT (character_id, magic_id) DO UPDATE\n                         SET unlock_source = LEAST(s.unlock_source, excluded.unlock_source)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c338fb7ee3cf10da3535f286441e4c7eca18ea5baa5377f3bce4f2fc6c03c91d"
+}

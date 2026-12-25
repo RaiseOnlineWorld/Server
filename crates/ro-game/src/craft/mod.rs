@@ -12,7 +12,7 @@
 //! | `Server_CraftingXPManupulation` | a full GM changes its own experience | `Client_CraftSytemXp` |
 //! | `Server_RunDismantle` | an item becomes a reward | `Client_DismantleResult` |
 //! | `Server_PossesFishSlot` | the player fishes in an area ([`fishing`]) | `Client_PossesFishMessage`, then `Client_WacthFish` for every bite and pull |
-//! | `Server_PossesObject` | nothing: gathering is switched off (G-P4-112) | `Client_ObjectEventLogMessage` with the body's "system is disabled" |
+//! | `Server_PossesObject` | the player gathers from a node ([`crate::gathering`]) | `Client_ObjectEventLogMessage` |
 //!
 //! **One transaction.** A craft and a dismantling are one Exchange each ([`crate::item::txn`]). The start
 //! is used up when the Exchange starts, so a request repeated before the commit finds none. The experience

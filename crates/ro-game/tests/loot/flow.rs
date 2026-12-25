@@ -323,6 +323,56 @@ async fn full_inventory_keeps_the_item_in_the_box_and_answers_loot_no_room() {
     assert_eq!(LootRefusal::NoRoom.code(), ELootErrorCodes::LootNoRoom);
 }
 
+/// P9-162 (`docs/phase-9/re-p9-162-loottext-ftext-netform.md`): the official server never calls
+/// `LootError` (0 calls in the recordings), so a refused loot is answered with nothing on the wire,
+/// as there. Pinned: a pick-up refused for a full inventory delivers no `LootError` on the pawn's
+/// channel. (The `FText` net form of its `Failed` parameter, and which history type a server would
+/// write, stay open: the RE names the engine serializer but not this build's bytes.)
+#[tokio::test]
+async fn a_refused_loot_is_answered_with_no_loot_error_call() {
+    let (mut h, npc, mut jobs) = harness(content(|b| b)).await;
+    kill(&mut h, npc);
+    {
+        let player = h.instance.player_mut(h.viewer).unwrap();
+        for index in 0..Container::Inventory.slot_count() {
+            let at = SlotRef::new(Container::Inventory, index).unwrap();
+            let sword = ro_game::item::ItemInstance::plain(
+                ro_util::ItemSerial(100 + i64::from(index)),
+                SWORD,
+                1,
+                0,
+            );
+            player.inventory.place(at, sword, false).unwrap();
+        }
+    }
+    let mark = h.client.delivered.len();
+    open(&mut h);
+    take(&mut h, 1);
+    assert!(jobs.try_recv().is_err(), "refused: nothing planned");
+    assert_eq!(entries(&h, h.viewer)[1].2, EntryState::Available);
+    let channel = h.pawn_channel();
+    let names: Vec<&'static str> = h.client.delivered[mark..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.open)
+        .flat_map(|d| crate::ue_client::items(d, &udp::MODULAR_PLAYER_CHARACTER_C))
+        .filter_map(|item| match item {
+            crate::ue_client::Item::Rpc(name, _) | crate::ue_client::Item::SubRpc(_, name, _) => {
+                Some(name)
+            }
+            _ => None,
+        })
+        .collect();
+    // Vacuum guard (R-TEST-3): the channel is read, the box's opening is on it.
+    assert!(
+        names.contains(&"OpenLootContainer"),
+        "the opening is delivered: {names:?}"
+    );
+    assert!(
+        !names.contains(&"LootError"),
+        "no LootError answers the refusal: {names:?}"
+    );
+}
+
 #[tokio::test]
 async fn loot_request_names_the_box_and_the_slot() {
     let recorder = metrics_exporter_prometheus::PrometheusBuilder::new().build_recorder();

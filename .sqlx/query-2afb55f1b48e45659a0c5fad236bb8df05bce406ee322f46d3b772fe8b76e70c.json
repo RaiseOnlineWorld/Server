@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT npc_id, name FROM content.npc_template",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.npc_template",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "2afb55f1b48e45659a0c5fad236bb8df05bce406ee322f46d3b772fe8b76e70c"
+}

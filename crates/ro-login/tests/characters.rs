@@ -312,6 +312,7 @@ fn content() -> ro_content::Content {
             map_name: Some("Dorion".to_owned()),
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         })
         .class_coefficient(archmage_coefficient());
@@ -1213,6 +1214,7 @@ async fn the_list_names_the_stored_channel_while_it_is_open() {
             premiums: None,
             helper: None,
             auto_loot: None,
+            quests: ro_db::QuestSave::default(),
         })
         .await
         .unwrap();

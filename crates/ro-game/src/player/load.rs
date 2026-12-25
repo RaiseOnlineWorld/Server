@@ -215,13 +215,9 @@ impl Player {
             stats,
             stat_points: repaired.points.stat_points,
             skill_points: repaired.points.skill_points,
-            // K295: the stored unlocks, kept in memory; a cast never reads the database (K171).
-            unlocked_skills: entry
-                .unlocked_skills
-                .iter()
-                .copied()
-                .map(ro_content::MagicId)
-                .collect(),
+            // K295: the stored unlocks are `skill_unlocks` (Phase 5 Task 16), loaded with the entry and kept in
+            // memory; the open part of them is set from it at the entry (`refresh_unlocked_skills`).
+            unlocked_skills: Vec::new(),
             base_max_mana: bare.max_mana,
             combat: combat_of(&derived),
             derived,
@@ -259,6 +255,12 @@ impl Player {
             premiums: entry.premiums,
             skill_bar: skill_bar_from_rows(row.id, &entry.shortcuts),
             auto_loot: crate::options::KeptAutoLoot::of_stored(row.id, entry.auto_loot.as_ref()),
+            quests: crate::quest::log::QuestLog::from_stored(
+                row.id,
+                &entry.quests,
+                &content.quests,
+            ),
+            skill_unlocks: crate::quest::unlocks::SkillUnlocks::default(),
             session: entry.session,
             game_total_seconds: row.game_total_seconds,
             logged_out_at: row.logged_out_at,
@@ -273,6 +275,7 @@ impl Player {
             premiums_in_doubt: false,
             battle_points_in_doubt: false,
             trading: false,
+            party: None,
             guessed,
         })
     }
@@ -469,6 +472,7 @@ impl Player {
             },
             helper: self.helper.save(),
             auto_loot: self.auto_loot.save(),
+            quests: self.quests.save(),
         }
     }
 

@@ -3,9 +3,11 @@
 
 use super::ZoneSetupError;
 use crate::instance::ActorIdRange;
+use crate::nav::GroundHeight;
+use crate::npc::half_height_cm;
 use crate::world::ChannelRules;
 use crate::zone::level_actors::LevelActorSetup;
-use ro_content::{Content, LevelActor};
+use ro_content::{Content, LevelActor, Placement};
 use ro_net_ue::netguid::{Load, NetworkChecksum, ObjectPath};
 use ro_net_ue::replication::ChangeVersions;
 use ro_net_ue::rpc::class_info;
@@ -59,6 +61,11 @@ pub struct ZoneSetup {
     pub netguids: NetGuidCache,
 }
 
+/// Placed replicated actors the server does not open (R-PROTO-1: their meaning is not resolved), so the client
+/// keeps the copy its level holds. `BP_JailEscape_C`: the new portal of `L_JailIsland` in client build
+/// 2026-12-17 (`docs/phase-5/maps.md` section 7), a way out of the GM's jail of Phase 8 Q15.
+const NOT_OPENED_CLASSES: [&str; 1] = ["BP_JailEscape_C"];
+
 impl ZoneSetup {
     /// The classes of the level's placed actors (`level_actors`), each once.
     pub fn level_classes(&self) -> std::collections::BTreeSet<&str> {
@@ -77,8 +84,8 @@ impl ZoneSetup {
     /// WorldSettings channel).
     ///
     /// # Errors
-    /// [`ZoneSetupError`] when the content lacks the zone's definition or default level, or
-    /// `world_settings` names another actor than the level's WorldSettings row.
+    /// [`ZoneSetupError`] when the zone number is provisional, the content lacks the zone's definition or
+    /// default level, or `world_settings` names another actor than the level's WorldSettings row.
     pub fn from_content(
         content: &Content,
         zone: ZoneId,
@@ -87,6 +94,9 @@ impl ZoneSetup {
         npc_actor_ids: ActorIdRange,
         spawned_actor_ids: ActorIdRange,
     ) -> Result<Self, ZoneSetupError> {
+        if zone.is_provisional() {
+            return Err(ZoneSetupError::Provisional(zone.0));
+        }
         let definition = content
             .zones
             .definition(zone)
@@ -111,6 +121,7 @@ impl ZoneSetup {
         let level_actors = placed
             .iter()
             .filter(|a| !is_world_settings(a))
+            .filter(|a| !NOT_OPENED_CLASSES.contains(&a.actor_class.as_str()))
             .map(|actor| LevelActorSetup {
                 presentation: content
                     .npcs
@@ -121,7 +132,30 @@ impl ZoneSetup {
                     .npc_id
                     .and_then(|npc| content.npcs.init_seed(npc))
                     .cloned(),
+                is_spawned: false,
+                blueprint_class: None,
             })
+            // The gathering nodes (Phase 5 Task 15b), under the record of their base class.
+            .chain(
+                content
+                    .gathering
+                    .nodes(&level.level_path)
+                    .map(|node| LevelActorSetup {
+                        actor: LevelActor {
+                            actor_name: node.actor_name.clone(),
+                            actor_class: ro_protocol::udp::NATIVE_OBJECT_BASE_ACTOR_C
+                                .name
+                                .to_owned(),
+                            npc_id: None,
+                            placement: Some(node.placement),
+                        },
+                        seed: None,
+                        is_spawned: false,
+                        presentation: None,
+                        blueprint_class: Some(node.class.clone()),
+                    }),
+            )
+            .chain(event_npcs(content, &level.level_path))
             .collect();
         let channel_rules = u16::try_from(channel)
             .ok()
@@ -146,6 +180,35 @@ impl ZoneSetup {
             netguids: NetGuidCache::new(),
         })
     }
+}
+
+/// The event NPCs that are switched on in `level_path`, each on the ground of its point (Phase 5 Task 15a).
+fn event_npcs<'c>(
+    content: &'c Content,
+    level_path: &'c str,
+) -> impl Iterator<Item = LevelActorSetup> + 'c {
+    let events = content.spawns.event_npcs(level_path);
+    events.map(move |(point, npc)| {
+        let at = point.placement.location_cm;
+        let ground = GroundHeight::ground_at(&content.ground, level_path, at.x, at.y, at.z);
+        let half_height = content.npcs.template(npc).map_or(0.0, half_height_cm);
+        LevelActorSetup {
+            actor: LevelActor {
+                actor_name: point.id.slot_object_name.clone(),
+                actor_class: ro_protocol::udp::NPC_C.name.to_owned(),
+                npc_id: Some(npc),
+                placement: Some(Placement {
+                    location_cm: at.with_z(ground.unwrap_or(at.z) + half_height),
+                    ..point.placement
+                }),
+            },
+            seed: content.npcs.init_seed(npc).cloned(),
+            is_spawned: true,
+            // `content.map_npc_presentation` holds what a level file gives its NPCs; an event NPC is in none.
+            presentation: None,
+            blueprint_class: None,
+        }
+    })
 }
 
 /// A replicated actor of the world: its NetGUID, its state and the change versions of its fields.
@@ -181,6 +244,33 @@ pub(crate) fn archetype(class: &'static ClassInfo) -> Result<ObjectPath, ZoneSet
         Load::Loadable,
         NetworkChecksum::Class(class),
     ))
+}
+
+/// The archetype of the gathering node `name` of the Blueprint class `node_class` (`<X>_C`), under the record
+/// `record` of its base class: the class default object `Default__<X>_C` in the package `<X>` of the folder
+/// `udp.gathering_node.class_package_dir`, with the record's checksum (the node classes add no replicated
+/// property; every archetype export of the recording of 2026-12-22 carries it, `docs/phase-5/re-gathering.md`
+/// section 1a).
+pub(crate) fn node_archetype(
+    name: &str,
+    node_class: Option<&str>,
+    record: &'static ClassInfo,
+) -> Result<ObjectPath, ZoneSetupError> {
+    let class = node_class
+        .filter(|class| !class.contains(['/', '.']))
+        .ok_or_else(|| ZoneSetupError::NodeWithoutClass(name.to_owned()))?;
+    let package = class
+        .strip_suffix("_C")
+        .filter(|package| !package.is_empty())
+        .ok_or_else(|| ZoneSetupError::NodeWithoutClass(name.to_owned()))?;
+    let dir = facts::UDP_GATHERING_NODE_CLASS_PACKAGE_DIR;
+    Ok(
+        ObjectPath::package(&format!("{dir}/{package}"), Load::Loadable).child(
+            &format!("{}{class}", facts::UDP_NETGUID_DEFAULT_OBJECT_PREFIX),
+            Load::Loadable,
+            NetworkChecksum::Class(record),
+        ),
+    )
 }
 
 /// A class of the build layer by the name a catalog fact gives.

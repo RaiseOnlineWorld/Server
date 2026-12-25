@@ -124,6 +124,17 @@ impl FishingArea {
     }
 }
 
+/// The turn of an `FRotator`: roll about X, pitch about Y, yaw about Z; UE's pitch and roll turn the other way
+/// round than the right-handed angles.
+pub(crate) fn turn_of(rotation: Rotation) -> Quat {
+    Quat::from_euler(
+        EulerRot::ZYX,
+        rotation.yaw_deg.to_radians(),
+        -rotation.pitch_deg.to_radians(),
+        -rotation.roll_deg.to_radians(),
+    )
+}
+
 /// The world points of a spline placed at `location` with `rotation` and `scale`.
 pub fn spline_line(
     points: &[SplinePoint],
@@ -131,14 +142,7 @@ pub fn spline_line(
     rotation: Rotation,
     scale: Vec3,
 ) -> Vec<Vec3> {
-    // FRotator: roll about X, pitch about Y, yaw about Z; UE's pitch and roll turn the other way round
-    // than the right-handed angles.
-    let turn = Quat::from_euler(
-        EulerRot::ZYX,
-        rotation.yaw_deg.to_radians(),
-        -rotation.pitch_deg.to_radians(),
-        -rotation.roll_deg.to_radians(),
-    );
+    let turn = turn_of(rotation);
     let world = |local: Vec3| location + turn * (local * scale);
     let mut line: Vec<Vec3> = points
         .first()

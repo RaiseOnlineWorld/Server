@@ -95,16 +95,17 @@ fn every_phase_four_first_wave_line_matches_the_catalog() {
     // phase 6, the 3 rune socket records and the gathering request to phase 5. It also moved the 34 `NPC_C`
     // copies of phases 5 to 7 to phase 8 and the 7 ranking rows to phase 7 (K207). Task 33 moved three rows of the player
     // helper: two to phase 8, the party target to phase 6. Task 31 took `ClientUpdateAnimal` back from phase 8, and
-    // the closing scan moved `ServerPremiumReloadShop` there.
+    // the closing scan moved `ServerPremiumReloadShop` there. Phase 5 (K269, the profession foods) took
+    // `Client_CraftingProcessSpeedChange` of the player's pawn from phase 8 to phase 5: its line is 4 to 5 now.
     assert_eq!(rows.len(), 172);
     let moves = |from: u8, to: u8| {
         rows.iter()
             .filter(|(_, o, n)| (*o, *n) == (from, to))
             .count()
     };
-    assert_eq!((moves(6, 4), moves(6, 8), moves(4, 8)), (18, 34, 33));
+    assert_eq!((moves(6, 4), moves(6, 8), moves(4, 8)), (18, 34, 32));
     assert_eq!((moves(6, 7), moves(4, 7), moves(4, 6)), (10, 1, 3));
-    assert_eq!((moves(5, 8), moves(7, 8), moves(4, 5)), (8, 3, 4));
+    assert_eq!((moves(5, 8), moves(7, 8), moves(4, 5)), (8, 3, 5));
     assert_eq!(rows.iter().filter(|(_, o, n)| o != n).count(), 114);
     assert_eq!(offenders(&c, &matrix, &rows), [] as [&str; 0]);
 

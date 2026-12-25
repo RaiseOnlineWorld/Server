@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_hash FROM content.quest_reset_hash",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_reset_hash",
+            "name": "quest_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6641cf5fea8a0a4df78a71393bb53e392deeb44f508df0c3119e019b8253c107"
+}

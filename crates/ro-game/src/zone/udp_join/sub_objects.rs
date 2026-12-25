@@ -387,6 +387,8 @@ impl UdpSession {
                 "GM client keepalive (no reply, R-14 #2)"
             ),
             Call::GetEventStatusMap => self.replies.push(Reply::EventStatusMap),
+            // One answer per tick carries the same lists, and they can be 60 KB long.
+            Call::GetServerQuest if self.replies.contains(&Reply::QuestState) => {}
             Call::GetServerQuest => {
                 self.replies
                     .extend([Reply::QuestState, Reply::ExternalBonus]);
@@ -403,6 +405,7 @@ impl UdpSession {
             Call::SwitchPremium(index) => received.rpcs.push(InboundRpc::SwitchPremium(index)),
             Call::Helper(request) => received.rpcs.push(InboundRpc::Helper(request)),
             Call::Options(request) => received.rpcs.push(InboundRpc::Options(request)),
+            Call::LevelVisibility(entries) => self.on_level_visibility(&entries, zone, received),
             Call::Unsent(rpc) => {
                 tracing::debug!(
                     character_id = self.character.0,
@@ -418,6 +421,7 @@ impl UdpSession {
             }
             Call::Gm(call) => received.rpcs.push(InboundRpc::Gm(call)),
             Call::Appearance(request) => received.rpcs.push(InboundRpc::Appearance(request)),
+            Call::Quest(request) => received.rpcs.push(InboundRpc::Quest(request)),
         }
     }
 

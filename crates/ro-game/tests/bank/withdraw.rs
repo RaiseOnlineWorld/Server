@@ -235,3 +235,39 @@ async fn two_bank_slots_change_places() {
         b.refused(ask, expected).await;
     }
 }
+
+/// Phase 4 closing audit A-11 (P9-323): "Your Inventory is full" (`udp.bank.text.inventory_full`) answers a
+/// withdrawal that passes the weight and the bag's room check but finds no slot: a full inventory whose
+/// stack of the kind does not stack with the bank's pieces (another flag). The weight is judged first: the
+/// same withdrawal one piece heavier is told "too heavy". With one slot free it is carried out (vacuum
+/// guard).
+#[tokio::test]
+async fn a_withdrawal_without_a_slot_is_told_the_inventory_is_full_after_the_weight() {
+    let mut b = at_the_bank().await;
+    let heavy = Some(ro_protocol::facts::UDP_BANK_TEXT_TOO_HEAVY);
+    let full = Some(ro_protocol::facts::UDP_BANK_TEXT_INVENTORY_FULL);
+    // 5 potions carried (10 of 500): 245 more reach 500, 246 pass it.
+    let (fits, too_many) = (245, 246);
+    let items = |free_slot: bool| {
+        let last = if free_slot { 31u16 } else { 32 };
+        let mut items: Vec<(SlotRef, ItemInstance)> = (1..last)
+            .map(|i| (inv(i), cape(100 + i64::from(i))))
+            .collect();
+        items.push((inv(0), potions(1, 5)));
+        items.push((
+            bank(0),
+            flagged(potions(2, 300), ItemFlag::ItemFlagNotSelling),
+        ));
+        items
+    };
+    b.set_items(&items(false));
+    b.refused((WITHDRAW, 0, 0, too_many), heavy).await;
+    b.refused((WITHDRAW, 0, 0, fits), full).await;
+    b.set_items(&items(true));
+    b.carried_out((WITHDRAW, 0, 0, fits)).await;
+    assert_eq!(
+        b.player().inventory.get(inv(31)).map(|held| held.amount),
+        Some(u32::try_from(fits).unwrap()),
+        "vacuum guard: the free slot takes the pieces"
+    );
+}

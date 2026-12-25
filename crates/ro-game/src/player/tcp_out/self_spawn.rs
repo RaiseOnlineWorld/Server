@@ -29,8 +29,11 @@ impl Player {
             clan_name: AnsiString::from_bytes(Vec::new()),
             is_player_clan_leader: u8::from(false),
             is_player_vice_chief: u8::from(false),
-            player_party_id: ID_NONE_U32,
-            is_player_party_leader: u8::from(false),
+            // The record's `u32` holds the bits of the client's `int32`.
+            player_party_id: self.party.map_or(ID_NONE_U32, |tag| {
+                u32::from_le_bytes(tag.id.0.to_le_bytes())
+            }),
+            is_player_party_leader: u8::from(self.leads_party()),
             session_idx: self.session.session_idx,
             personal_rank: self.ranks.personal,
             knights_rank: self.ranks.knights,

@@ -307,6 +307,8 @@ async fn a_final_save_after_an_unknown_outcome_never_undoes_the_awakening() {
                 log: Vec::new(),
                 counterpart: None,
                 occurred_at: s.now(),
+                skill_unlock: None,
+                quest: None,
             };
             repo.apply_txn(&record).await.unwrap();
         }

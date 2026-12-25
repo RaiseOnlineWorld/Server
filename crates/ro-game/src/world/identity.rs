@@ -119,7 +119,14 @@ impl<C: CharacterRepo + 'static> World<C> {
         ) = (&result, change)
             && let Some(facts) = self.player_facts.get_mut(account)
         {
+            let other = facts.nation != *nation;
+            let character = facts.character;
             facts.nation = *nation;
+            if other {
+                // A party holds one nation (Phase 5 Task 7).
+                let now = self.clock.now();
+                self.party_nation_changed(character, now);
+            }
         }
         let _ = reply.send(Ok(result));
         let subject = Subject::of(change);

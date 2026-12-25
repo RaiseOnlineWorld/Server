@@ -1845,7 +1845,6 @@ udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerView
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerViewPrevPlayer" "c2s"] | source | e35ca39
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerViewSelf" "c2s"] | source | e35ca39
 udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "SetClientType" "c2s"] | source | e35ca39
-udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"] | source | e35ca39
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChatWhoResponse" "s2c"] | source | e35ca39
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientAckGoodMove" "s2c"] | source | e35ca39
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClientAdjustRootMotionPosition" "s2c"] | source | e35ca39
@@ -5526,7 +5525,8 @@ udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_DismantleResult" "s2c"]/params["iResultCode"] | status | ff280faa
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_DismantleResult" "s2c"]/params["iResultCode"] | unit | ff280faa
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_DismantleResult" "s2c"]/params["iResultCode"] | value_source | ff280faa
-udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ObjectEventLogMessage" "s2c"] | source | ff280faa
+# commit c0b38868: Phase 5 Task 15b, the replicated record of the gathering nodes, and what Client_ObjectEventLogMessage answers since then (docs/phase-5/re-gathering.md)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ObjectEventLogMessage" "s2c"] | source | c0b38868
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ObjectEventLogMessage" "s2c"]/params["errType"] | meaning | ff280faa
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ObjectEventLogMessage" "s2c"]/params["errType"] | range | ff280faa
 udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Client_ObjectEventLogMessage" "s2c"]/params["errType"] | status | ff280faa
@@ -5776,6 +5776,420 @@ udp/structs.toml | /struct["PlayerCraftInfo"]/fields["cXP"] | value_source | ff2
 # commit fcf87afd: widths of byte parameters read from the cooked Blueprints (docs/phase-4/enum-widths.md)
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "MultiCastHideWing" "s2c"]/params["ItemId"] | meaning | f656c746
 udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerhideWing" "c2s"]/params["ItemId"] | meaning | f656c746
+# commit c6f6b90b: Phase 5 Task 7, the party calls and the party frame: meanings from docs/phase-6/re-party.md (R1, R2) and the one captured roster
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetRemovePartFrame" "s2c"]/params["ID"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetRemovePartFrame" "s2c"]/params["ID"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetRemovePartFrame" "s2c"]/params["ID"] | unit | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetRemovePartFrame" "s2c"]/params["ID"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyID"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyID"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyID"] | unit | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyID"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyFrame"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendInsertPartFrame" "s2c"]/params["PartyFrame"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyID"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyID"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyID"] | unit | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyID"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["LeaderID"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["LeaderID"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["LeaderID"] | unit | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["LeaderID"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | note | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | status | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | type | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetSendPartFrame" "s2c"]/params["PartyFrame"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["LeaderName"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["LeaderName"] | value_source | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["UserId"] | meaning | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["UserId"] | range | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["UserId"] | unit | c6f6b90b
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "ClinetStatePartyInvite" "s2c"]/params["UserId"] | value_source | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerName"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerID"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerClass"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerLevel"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxHp"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["hp"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxMP"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["RepID"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["NeedEquipRepair"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["NeedWeaponRepair"] | meaning | c6f6b90b
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerAwakeLevel"] | meaning | c6f6b90b
+# commit 206edcf9: Phase 5 Task 3, the error codes of the rune window as a server enum (docs/phase-4/re-sets-runes.md)
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_failure" 0x00 "s2c"]/fields["error_code"] | enum | 206edcf9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_failure" 0x00 "s2c"]/fields["error_code"] | meaning | 206edcf9
+# commit 1f43e2c9: Phase 5 Task 1, the catalog of the quest phase: the quest, wheel, skill quest, level streaming and rune socket records and their structs (meanings, units, ranges, sources, element types, the UpdateLevelStreamingLevelStatus struct)
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["inventory_slot"] | meaning | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["inventory_slot"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["inventory_slot"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_slot"] | meaning | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_slot"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_slot"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_stone_slot"] | meaning | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_stone_slot"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_request" 0x01 "c2s"]/fields["rune_stone_slot"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["is_burn_material"] | meaning | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_expiration_time"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_expiration_time"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_slot_number"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_slot_number"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_stone_inventory_slot"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_stone_inventory_slot"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_value"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["rune_value"] | unit | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["target_inventory_slot"] | range | 1f43e2c9
+tcp/opcodes/inventory.toml | /opcode["rune_socket" 0x40]/sub_opcodes["rune_socket_result_success" 0x01 "s2c"]/fields["target_inventory_slot"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["PackageName"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["PackageName"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["TransactionId"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["TransactionId"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["bClientAckCanMakeVisible"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientAckUpdateLevelVisibility" "s2c"]/params["bClientAckCanMakeVisible"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["LODIndex"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["LODIndex"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["LODIndex"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["LODIndex"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["PackageName"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["PackageName"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["TransactionId"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["TransactionId"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBeLoaded"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBeLoaded"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBeVisible"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBeVisible"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBlockOnLoad"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBlockOnLoad"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBlockOnUnload"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateLevelStreamingStatus" "s2c"]/params["bNewShouldBlockOnUnload"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateMultipleLevelsStreamingStatus" "s2c"]/params["LevelStatuses"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateMultipleLevelsStreamingStatus" "s2c"]/params["LevelStatuses"] | note | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateMultipleLevelsStreamingStatus" "s2c"]/params["LevelStatuses"] | type | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ClientUpdateMultipleLevelsStreamingStatus" "s2c"]/params["LevelStatuses"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["QuestSystemType"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["QuestSystemType"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["QuestSystemType"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["QuestSystemType"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["bIsSuccess"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_CanSpinRandomDynamicQuestStatus" "s2c"]/params["bIsSuccess"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestAssetPtr"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestAssetPtr"] | note | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestAssetPtr"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestSystemType"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestSystemType"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestSystemType"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["QuestSystemType"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["bIsParty"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Client_GetRandomDynamicQuestRequest" "s2c"]/params["bIsParty"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["ItemGroup"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["ItemGroup"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["ItemGroup"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["ItemGroup"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["OpenGuest"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "NativeServerPlayerSkillQuest" "c2s"]/params["OpenGuest"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "OpenClinetPlayerSkillQuest" "s2c"]/params["SkillId"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "OpenClinetPlayerSkillQuest" "s2c"]/params["SkillId"] | note | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "OpenClinetPlayerSkillQuest" "s2c"]/params["SkillId"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "OpenClinetPlayerSkillQuest" "s2c"]/params["SkillId"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "OpenClinetPlayerSkillQuest" "s2c"]/params["SkillId"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateLevelVisibility" "c2s"]/params["LevelVisibility"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateLevelVisibility" "c2s"]/params["LevelVisibility"] | note | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateLevelVisibility" "c2s"]/params["LevelVisibility"] | type | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateLevelVisibility" "c2s"]/params["LevelVisibility"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateMultipleLevelsVisibility" "c2s"]/params["LevelVisibilities"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateMultipleLevelsVisibility" "c2s"]/params["LevelVisibilities"] | note | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateMultipleLevelsVisibility" "c2s"]/params["LevelVisibilities"] | type | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerUpdateMultipleLevelsVisibility" "c2s"]/params["LevelVisibilities"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_CanSpinRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_CanSpinRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_CanSpinRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_CanSpinRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | range | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | unit | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["QuestSystemType"] | value_source | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["bIsParty"] | meaning | 1f43e2c9
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "Server_GetRandomDynamicQuest" "c2s"]/params["bIsParty"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AcceptQuest" "c2s"]/params["Quest"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AcceptQuest" "c2s"]/params["Quest"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AcceptQuest" "c2s"]/params["QuestNpc"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AcceptQuest" "c2s"]/params["QuestNpc"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AcceptQuest" "c2s"]/params["QuestNpc"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetCoplateAcceptQuest" "s2c"]/params["Index"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetCoplateAcceptQuest" "s2c"]/params["Index"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetCoplateAcceptQuest" "s2c"]/params["Index"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetCoplateAcceptQuest" "s2c"]/params["Index"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetCoplateAcceptQuest" "s2c"]/params["Index"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetGiveQuest" "s2c"]/params["Index"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetGiveQuest" "s2c"]/params["Index"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetGiveQuest" "s2c"]/params["Index"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetGiveQuest" "s2c"]/params["Index"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetGiveQuest" "s2c"]/params["Index"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetNewAcceptQuest" "s2c"]/params["NewQuestDurum"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetNewAcceptQuest" "s2c"]/params["NewQuestDurum"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetRecvSkillOpen" "s2c"]/params["NewSkillQuest"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetRecvSkillOpen" "s2c"]/params["NewSkillQuest"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetRecvSkillOpen" "s2c"]/params["NewSkillQuest"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["Index"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["Index"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["Index"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["Index"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["Index"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["NewQuestDurum"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ClinetUpdateAcceptedQuest" "s2c"]/params["NewQuestDurum"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "RandomizeQuestAccept_Client" "s2c"]/params["QuestAssetData"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "RandomizeQuestAccept_Client" "s2c"]/params["QuestAssetData"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "RandomizeQuestAccept_Client" "s2c"]/params["QuestAssetData"] | status | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "RandomizeQuestAccept_Client" "s2c"]/params["QuestAssetData"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["Index"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["Index"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["Index"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["Index"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["Index"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["UpdsteQuests"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "SendClinetUpdateQuestTask" "s2c"]/params["UpdsteQuests"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGiveQuest" "c2s"]/params["Quest"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGiveQuest" "c2s"]/params["Quest"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ServerGiveQuest" "c2s"]/params["Quest"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["MonsterId"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["MonsterId"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["MonsterId"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["MonsterId"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestData"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestData"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestIndex"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestIndex"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestIndex"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "Server_TeleportQuestSlot" "c2s"]/params["QuestIndex"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["IsRemote"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["IsRemote"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["Quest"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["Quest"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["QuestNpc"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["QuestNpc"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["QuestNpc"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["RewardIndex"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["RewardIndex"] | range | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["RewardIndex"] | unit | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "TurnInQuest" "c2s"]/params["RewardIndex"] | value_source | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateCompletedQuestInfo" "s2c"]/params["CompletedQuestsData"] | meaning | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateCompletedQuestInfo" "s2c"]/params["CompletedQuestsData"] | note | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateCompletedQuestInfo" "s2c"]/params["CompletedQuestsData"] | status | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateCompletedQuestInfo" "s2c"]/params["CompletedQuestsData"] | type | 1f43e2c9
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "UpdateCompletedQuestInfo" "s2c"]/params["CompletedQuestsData"] | value_source | 1f43e2c9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetPartyInviteUI" "s2c"]/params["Name"] | meaning | 1f43e2c9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetPartyInviteUI" "s2c"]/params["Name"] | note | 1f43e2c9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetPartyInviteUI" "s2c"]/params["Name"] | status | 1f43e2c9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "ClinetPartyInviteUI" "s2c"]/params["Name"] | value_source | 1f43e2c9
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GmQuestOperation" "c2s"]/params["OpType"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestStatusCPP"]/fields["Quest"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestStatusCPP"]/fields["Quest"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestStatusCPP"]/fields["TaskProgress"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["AccepDate"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["ComplateDate"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["Count"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["Count"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["Count"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["Count"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["Count"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestExpirationDate"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestGroup"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestGroup"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestGroup"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestGroup"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestGroup"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestHash"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestHash"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestHash"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestHash"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["QuestHash"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["RepeatableDate"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["completed"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["completed"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["completed"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["completed"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["completed"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_sh"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_mg_st"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_ar"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task1_rg_as"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_sh"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_mg_st"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_ar"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task2_rg_as"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_sh"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_mg_st"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_ar"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task3_rg_as"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_sh"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_mg_st"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_ar"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task4_rg_as"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_sh"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_mg_st"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_ar"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | meaning | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | note | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | range | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | status | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | unit | 1f43e2c9
+udp/structs.toml | /struct["QuestTaskStatus"]/fields["task5_rg_as"] | value_source | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["LODIndex"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["PackageName"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["bNewShouldBeLoaded"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["bNewShouldBeVisible"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["bNewShouldBlockOnLoad"] | <record> | 1f43e2c9
+udp/structs.toml | /struct["UpdateLevelStreamingLevelStatus"]/fields["bNewShouldBlockOnUnload"] | <record> | 1f43e2c9
+# commit 7262cd0b: Phase 5, the line about a refused turn-in: AddInfoLogWindow.LogString typed ftext, meanings and value sources from the official server body (docs/phase-5/re-turn-in-refusal.md)
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"] | source | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogColor"] | meaning | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogColor"] | note | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogColor"] | status | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogColor"] | value_source | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogString"] | meaning | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogString"] | note | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogString"] | status | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogString"] | type | 7262cd0b
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "AddInfoLogWindow" "s2c"]/params["LogString"] | value_source | 7262cd0b
 
 # commit 079cfecd: client build 2026-12-17, the byte after the login GUID, the pet's archetype and the gathering nodes (docs/phase-4/build-17-report.md)
 tcp/opcodes/login.toml | /opcode["login" 0x01]/sub_opcodes["login_result" "s2c"]/fields["trailing_null"] | <record> | 079cfecd
@@ -6199,3 +6613,51 @@ udp/rpcs/npc_c.toml | /rpc["NPC_C" "MultiCastAgreeAlanSkill" "s2c"]/params["Trin
 tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33] | status | 8e7dee73c
 tcp/opcodes/character.toml | /opcode["player_change_mount" 0x33]/sub_opcodes["player_change_mount" "s2c"] | status | 8e7dee73c
 tcp/opcodes/combat.toml | /opcode["magic_attack_arrow" 0x21]/sub_opcodes["server_player_magic_attack_arrow_targeted" 0x01 "c2s"] | status | 8e7dee73c
+
+# commit 7df7f51e: the Phase 5 join of maps-stage2b: the members of LinearColor (meaning, value source, unit, range from the refused turn-in line) and the value sources, units and ranges of the MMOPartyFrame members
+udp/structs.toml | /struct["LinearColor"]/fields["A"] | meaning | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["A"] | range | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["A"] | unit | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["A"] | value_source | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["B"] | meaning | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["B"] | range | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["B"] | unit | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["B"] | value_source | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["G"] | meaning | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["G"] | range | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["G"] | unit | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["G"] | value_source | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["R"] | meaning | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["R"] | range | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["R"] | unit | 7df7f51e
+udp/structs.toml | /struct["LinearColor"]/fields["R"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxHp"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxHp"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxHp"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxMP"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxMP"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["MaxMP"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["NeedEquipRepair"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["NeedWeaponRepair"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerAwakeLevel"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerAwakeLevel"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerAwakeLevel"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerClass"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerClass"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerClass"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerID"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerID"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerID"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerLevel"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerLevel"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerLevel"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["PlayerName"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["RepID"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["RepID"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["RepID"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["hp"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["hp"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["hp"] | value_source | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | range | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | unit | 7df7f51e
+udp/structs.toml | /struct["MMOPartyFrame"]/fields["mp"] | value_source | 7df7f51e

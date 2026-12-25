@@ -1,0 +1,235 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29951065]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 1500 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951104, 29951157]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 300 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951152]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 2185 damage, 1000 over 5 s, slow to 44 % for 10 s: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951161, 29951162, 29951164, 29951165, 29951166, 29951167]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 1000 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951163]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 100 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951232, 29951233, 29951295, 30320168]
+finding = "missing"
+what = "no cast of its own (no effect type); it is what the placed actor of the class skill of the same name does, and placed actors are refused (G-P3-135)"
+where = "crates/ro-game/src/magic/unbuilt.rs (PlacedActor)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951234]
+finding = "missing"
+what = "-500 maximum HP for 10 s would land as BuffType 1, but the aura that gives it is a placed actor (refused, G-P3-135); its minus sign has no text"
+where = "crates/ro-game/src/magic/unbuilt.rs (PlacedActor)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951235]
+finding = "missing"
+what = "+750 maximum HP for 10 s would land as BuffType 1, but the aura that gives it is a placed actor (refused, G-P3-135)"
+where = "crates/ro-game/src/magic/unbuilt.rs (PlacedActor)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951238]
+finding = "missing"
+what = "no cast of its own (no effect type); it is what the placed actor of the class skill of the same name does, and placed actors are refused (G-P3-135); text poisoned for 10 s, data 20 s"
+where = "crates/ro-game/src/magic/unbuilt.rs (PlacedActor)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951439, 29951441]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 21070 damage, within 20 m: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951715, 29951716, 29951717, 29951718]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 500 damage, 100 over 20 s, within 10 m: the engine would land it; text \"to stun players\", data holds no stun: 500 at once, 100 over 20 s, 10 m"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29951744, 29951807]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 800 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29961081]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 3000 over 200 s: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979187]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 4000 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979209]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 8000 damage: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979230]
+finding = "missing"
+what = "takes 200 MP at once; the 1600 MP over 30 s are dropped without a word; name says stun, data hold none; no known user"
+where = "crates/ro-game/src/magic/type3.rs:206"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979231]
+finding = "missing"
+what = "takes 100 MP at once; the 1200 MP over 30 s are dropped without a word; name says stun, data hold none; no known user"
+where = "crates/ro-game/src/magic/type3.rs:206"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979246]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 5000 MP: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979251]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 4000 damage, 10000 over 10 s, an empty BuffType 7 row: the engine would land it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979298]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 1800 damage: the engine would land it; name \"Stun\", data holds no stun row"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29979299]
+finding = "cannot-judge"
+what = "no item, set, event or monster table names it; 1400 damage: the engine would land it; name \"Stun\", data holds no stun row"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028141, 30028143, 30028144, 30028145, 30075459, 30075581]
+finding = "text-against-data"
+what = "text 2000 MP, data 1920; its item is not in the build, so nobody can use it"
+where = "crates/ro-game/src/magic/type3.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028206, 30028207]
+finding = "missing"
+what = "BuffType 236 has no column set; special_amount 80 or 90 percent for 10 s; no user in our tables"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028690]
+finding = "cannot-judge"
+what = "BuffType 4: attack 115 % would work; +1000 HP, +100 defence and +25 of each resistance in the same row are not read (one kind, one column set); no text, no user"
+where = "crates/ro-game/src/buff/columns.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30057246]
+finding = "cannot-judge"
+what = "its item 381001000 and its effect row are not in the build; no cast passes (no_effect); no transformation item can be had"
+where = "crates/ro-game/src/magic/cast.rs (no_effect); magic/type6.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30076646, 30076647, 30076648, 30076649, 30076650, 30076651, 30076652, 30076653, 30076654, 30076655, 30076656, 30076657, 30076658, 30076659, 30076660, 30076661, 30076662, 30076663, 30076664, 30076665, 30076666, 30076667, 30076668, 30076669, 30076670, 30076671]
+finding = "cannot-judge"
+what = "copy of \"Otto\" without an effect row, no item: a cast is refused (no_effect)"
+where = "crates/ro-game/src/magic/cast.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"

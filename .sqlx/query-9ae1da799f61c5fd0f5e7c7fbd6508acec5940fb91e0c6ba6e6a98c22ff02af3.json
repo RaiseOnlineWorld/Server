@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.account_quest_reset (account_id, reset_at)\n             VALUES ($1, TIMESTAMPTZ 'epoch' + $2::bigint * INTERVAL '1 microsecond')\n             ON CONFLICT (account_id) DO UPDATE SET reset_at = EXCLUDED.reset_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ae1da799f61c5fd0f5e7c7fbd6508acec5940fb91e0c6ba6e6a98c22ff02af3"
+}

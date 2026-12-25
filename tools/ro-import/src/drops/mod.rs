@@ -4,8 +4,8 @@
 //! The copy (`ro-import copy-drops`) translates the client's display lists into the operator tables
 //! once and can run again: it writes the rows of monsters, chests and groups the tables do not have
 //! yet, never changes an operator edit unless `--overwrite` says so, and reports every difference
-//! (see [`diff`]). A slot it inserts starts with the chance our recordings and decisions give it, else 0
-//! (K238; see [`official`]), a chest reward with the placeholder of K172 (see [`seed`]); a
+//! (see [`diff`]). A slot it inserts starts with the chance our recordings and decisions give it for the
+//! client build the lists were imported from, else 0 (K238; see [`official`]), a chest reward with the placeholder of K172 (see [`seed`]); a
 //! value the table holds is never changed, also not by `--overwrite`. It is an explicit operator
 //! command of its own; `ro-import import` never calls it and never writes an operator table
 //! (R-DATA-4).
@@ -56,6 +56,14 @@ pub enum DropError {
     /// A display list has never been imported: an empty list would look like a complete copy.
     #[error("not imported yet: {}; run `ro-import import` first", .0.join(", "))]
     NotImported(Vec<String>),
+    /// The display lists are of client builds that differ (`content.import_meta`): a slot number would
+    /// mean another row in each.
+    #[error("the display lists were imported from more than one client build: {}; import them again", .0.join(", "))]
+    MixedBuilds(Vec<String>),
+    /// No chance file of this client build is built in (`data/official-values`): the chances of another
+    /// build's lists would land on the wrong slots.
+    #[error("no chance file of client build {0} is built into ro-import (data/official-values)")]
+    NoChances(String),
     /// A row the copy cannot translate or read.
     #[error("{table}, {key}: {msg}")]
     Source {
@@ -91,9 +99,11 @@ async fn copy(conn: &mut PgConnection, options: &CopyOptions) -> Result<CopyRepo
         .execute(&mut *conn)
         .await?;
     store::require_imported(conn).await?;
+    let build = store::display_build(conn).await?;
+    let official = official::OfficialChances::for_build(&build)?;
     store::lock_operator_tables(conn).await?;
     let lists = store::display_lists(conn).await?;
-    let seed = seed::seed(&lists)?;
+    let seed = seed::seed(&lists, &official)?;
     let current = store::operator_rows(conn).await?;
     let rows = &seed.rows;
     let referred: BTreeSet<i32> = rows

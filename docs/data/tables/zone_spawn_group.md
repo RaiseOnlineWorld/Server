@@ -10,6 +10,7 @@ Mapping: [`../mapping/zone_spawn_group.toml`](../mapping/zone_spawn_group.toml).
 | Approval | approved 2026-12-07 (K64); recorded in `_approvals.md` |
 | Extractor | none; seed tool `level_spawner` (spawn_point.md section 7) |
 | Rows | seed: one row per (zone_id, level_path) of 14f zone_map whose level has a `<level>/level` group: 29 rows today (34 zone_map rows, 5 levels without spawners), for every level_selection value (an instance spawns only the groups of the level it loads) |
+| Bindings moved | content 0051: L_HaddarLighlands 4000 → 3000; content 0110: both Hagard levels 3000 → 4000 (K190, K219) |
 | Depends on | spawn_group; 14f content.zone_map |
 
 ## 1. Sources

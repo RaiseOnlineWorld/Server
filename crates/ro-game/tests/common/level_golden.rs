@@ -424,7 +424,9 @@ fn capture_level(
             status: ValueStatus::Observed,
         };
         level.push(LevelActorSetup {
+            is_spawned: false,
             presentation: None,
+            blueprint_class: None,
             actor: LevelActor {
                 actor_name: name,
                 actor_class: udp::NPC_C.name.to_owned(),
@@ -447,7 +449,9 @@ fn capture_level(
         }
     }
     level.push(LevelActorSetup {
+        is_spawned: false,
         presentation: None,
+        blueprint_class: None,
         actor: LevelActor {
             actor_name: names[&chat].0.clone(),
             actor_class: udp::CHAT_AREA_MARADON_C.name.to_owned(),

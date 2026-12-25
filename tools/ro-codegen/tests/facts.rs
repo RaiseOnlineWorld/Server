@@ -309,6 +309,12 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.world_settings.world_gravity_z", is(-980.0)),
         // Level NPCs (Phase 1 Task 35).
         ("udp.npc.placed_is_spawned", is(false)),
+        // Gathering nodes (Phase 5 Task 1c): placed in this build, spawned from 2026-12-17 on.
+        ("udp.gathering_node.placed_is_spawned", is(false)),
+        (
+            "udp.gathering_node.class_package_dir",
+            is("/Game/MMO/MMOObje/MineObjects"),
+        ),
         ("udp.npc.behavior_component_name", is("BehaviorComponent")),
         ("udp.npc.behavior_component_class", Rule::Name),
         // Phase 3 Task 1 (K136): the PlayerController's social component and the zone-entry text.
@@ -318,6 +324,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         // Phase 2 Task 25: the s2c 0x05 selectors of a town return and an in-zone gate (observed).
         ("tcp.teleport.town_selector", is(3)),
         ("tcp.teleport.gate_selector", is(1)),
+        // Phase 5 Task 18: the quest window's teleport (observed 2026-12-22).
+        ("tcp.teleport.quest_slot_selector", is(1)),
         // The level-range gate refusal's text (observed, official session 2 frame 20903).
         (
             "tcp.write_log.gate_level_text",
@@ -450,6 +458,23 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.relevancy.drop_box_c.net_update_frequency", is(100.0)),
         ("udp.relevancy.drop_box_c.always_relevant", is(false)),
         ("udp.relevancy.drop_box_c.only_relevant_to_owner", is(false)),
+        // The gathering nodes (Phase 5 Task 15b): 60 m observed, the rate the AActor default.
+        (
+            "udp.relevancy.native_object_base_actor_c.net_cull_distance_sq",
+            is(36000000),
+        ),
+        (
+            "udp.relevancy.native_object_base_actor_c.net_update_frequency",
+            is(100.0),
+        ),
+        (
+            "udp.relevancy.native_object_base_actor_c.always_relevant",
+            is(false),
+        ),
+        (
+            "udp.relevancy.native_object_base_actor_c.only_relevant_to_owner",
+            is(false),
+        ),
         // The pet (Phase 4 Task 13): its super class's values until a live read.
         ("udp.relevancy.pet_c.net_cull_distance_sq", is(64000000)),
         ("udp.relevancy.pet_c.net_update_frequency", is(5.0)),
@@ -897,7 +922,7 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
     // that later phases own (K112 implementation matrix, Task 39b) keep theirs. A later phase adds
     // the kind of a message it sends: guessed when no capture holds it, observed from a later
     // capture otherwise (ADDED_LATER).
-    const ADDED_LATER: [&str; 25] = [
+    const ADDED_LATER: [&str; 28] = [
         // Phase 2 gate level text: s2c 0x27/0x15 write_log_from_server, captured (observed: cipher).
         "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER",
         // Phase 2 Task 25: s2c 0x38 town_teleport_reject, never captured (guessed: cipher).
@@ -952,6 +977,11 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT",
         // Phase 4 Task 35: s2c 0x27/0x29 chat_item_link (never captured, guessed: cipher).
         "TCP_FRAME_TYPE_CHAT_ITEM_LINK",
+        // Phase 5 Task 7: s2c 0x08 party_membership_set (observed: plain).
+        "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET",
+        // Phase 5 Task 3: the two results of a rune socket (never captured, guessed: cipher).
+        "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE",
+        "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS",
     ];
     // Phase 3 Task 16 renamed two of them with their records (skill_damage_hit,
     // skill_use_actor_flag).

@@ -44,6 +44,9 @@ pub const RUST_DIR: &str = "crates/ro-protocol/src/generated";
 pub const DOCS_DIR: &str = "docs/protocol";
 /// The implementation matrix (K112) in [`DOCS_DIR`].
 pub const MATRIX_DOC: &str = "implementation-matrix.md";
+/// The pages in [`DOCS_DIR`] another tool writes and checks: the skill matrix (K224,
+/// `tools/ro-skill-matrix`). They are never stale here and never deleted.
+pub const OTHER_DOCS: [&str; 2] = ["docs/protocol/skill-matrix.md", "docs/protocol/skills/"];
 
 /// The generated files: paths relative to [`RUST_DIR`] and [`DOCS_DIR`], with `/` separators.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -397,7 +400,7 @@ fn remove_empty_dirs(root: &Path) -> Result<(), GenError> {
     Ok(())
 }
 
-/// Every file in the two generated folders, relative to `root`, sorted.
+/// Every file in the two generated folders but [`OTHER_DOCS`], relative to `root`, sorted.
 fn existing(root: &Path) -> Result<Vec<String>, GenError> {
     fn visit(root: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), GenError> {
         let Ok(entries) = std::fs::read_dir(dir) else {
@@ -416,7 +419,10 @@ fn existing(root: &Path) -> Result<Vec<String>, GenError> {
                     .components()
                     .map(|c| c.as_os_str().to_string_lossy().into_owned())
                     .collect();
-                out.push(parts.join("/"));
+                let rel = parts.join("/");
+                if !OTHER_DOCS.iter().any(|other| rel.starts_with(other)) {
+                    out.push(rel);
+                }
             }
         }
         Ok(())

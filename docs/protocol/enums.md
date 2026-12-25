@@ -41540,6 +41540,31 @@ The first name of a value is the Rust variant, later names are associated consta
 | RoomType::None |  | 5 | variant \`None\` |
 | RoomType::RoomType\_MAX |  | 6 | not generated (\`\_MAX\`) |
 
+## RuneErrorCode (`RuneErrorCode`)
+
+- Source: RuneUpgradeSystem.OnRecivePacket (cooked UserInterface/RuneUpgrade, refusal branch 0x3E1D): 0 and 2 'You used the wrong stone!', 1 'You have the wrong item.', 3 'This item is not suitable.', 4 'You don't have enough gold.', 5 'You can't upgrade this slot.', 6 'You can only use this slot to clear runes.', 7 'Please try again.', 8 'Invalid rune slot.', 9 'It is not suitable for this operation.', 10 'invalid rune stone.', 11 'Generic Error. (11)', 12 'Missing or incorrect rune stone.', 13 to 15 'Generic Error (13)' to '(15)' (status `verified`)
+- Client name: RuneErrorCode
+- Underlying: u8
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| RuneErrorCode::WrongStone |  | 0 | variant \`WrongStone\` |
+| RuneErrorCode::WrongItem |  | 1 | variant \`WrongItem\` |
+| RuneErrorCode::WrongStoneAgain |  | 2 | variant \`WrongStoneAgain\` |
+| RuneErrorCode::ItemNotSuitable |  | 3 | variant \`ItemNotSuitable\` |
+| RuneErrorCode::NotEnoughGold |  | 4 | variant \`NotEnoughGold\` |
+| RuneErrorCode::SocketNotUpgradeable |  | 5 | variant \`SocketNotUpgradeable\` |
+| RuneErrorCode::SocketOnlyCleared |  | 6 | variant \`SocketOnlyCleared\` |
+| RuneErrorCode::TryAgain |  | 7 | variant \`TryAgain\` |
+| RuneErrorCode::InvalidSocket |  | 8 | variant \`InvalidSocket\` |
+| RuneErrorCode::NotSuitableForOperation |  | 9 | variant \`NotSuitableForOperation\` |
+| RuneErrorCode::InvalidStone |  | 10 | variant \`InvalidStone\` |
+| RuneErrorCode::Generic11 |  | 11 | variant \`Generic11\` |
+| RuneErrorCode::MissingStone |  | 12 | variant \`MissingStone\` |
+| RuneErrorCode::Generic13 |  | 13 | variant \`Generic13\` |
+| RuneErrorCode::Generic14 |  | 14 | variant \`Generic14\` |
+| RuneErrorCode::Generic15 |  | 15 | variant \`Generic15\` |
+
 ## SPMessageBoxTypes (`SpMessageBoxTypes`)
 
 - Source: dump-20261204-193545-Ingame.jsonl; value names are the display names of the enum asset (zendecoded/Content/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset, zendecoded/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset, pakunpack/Content/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset, pakunpack/MMO/Blueprints/UserInterface/Emre/SPMessageBoxTypes.uasset) (status `verified`)

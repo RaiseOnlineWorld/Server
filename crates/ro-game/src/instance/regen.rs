@@ -183,7 +183,11 @@ impl Instance {
         if let Some(heal) = outcome.heal {
             self.apply_hp(Some(me), me, heal, DamageKind::Regeneration);
         }
-        for skill in [outcome.skill_20, outcome.skill_10].into_iter().flatten() {
+        for skill in [outcome.skill_20, outcome.skill_10]
+            .into_iter()
+            .flatten()
+            .filter(|_| !regen::casts_skill())
+        {
             tracing::debug!(
                 ?me,
                 magic_id = skill,

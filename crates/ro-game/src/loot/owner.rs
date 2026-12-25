@@ -65,7 +65,7 @@ pub struct Damager {
     pub id: i64,
     /// Its damage sum.
     pub damage: i64,
-    /// Its party (`PartID >= 0`); `None` alone (Phase 3).
+    /// Its party (`PartID >= 0`); `None` alone.
     pub party: Option<i32>,
     /// Its clan (`ClanID >= 0`); `None` (Phase 3).
     pub clan: Option<i32>,

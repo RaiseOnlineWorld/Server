@@ -213,18 +213,23 @@ fn replaced_debuff_is_removed_before_the_percent_is_read() {
     assert_eq!(u.buffs.terms().max_health, -200, "a refresh, not a stack");
 }
 
-/// R-PROTO-1: a buff type without a column set (Rise's own 209 and every type from 165 up, an
-/// unknown type) applies nothing: an entry with its duration, no amounts; never "all columns".
+/// R-PROTO-1: a buff type without a column set (a Rise type without a row in `buff::kinds`, as 211, an
+/// unknown type) applies nothing: an entry with its duration,
+/// no amounts; never "all columns".
 #[test]
 fn unknown_buff_type_applies_nothing() {
-    let eggplant = row(skills::EGGPLANT, 209, 600, |r| {
+    /// `Staff Defence Scroll` (its own `BuffType` 233 has a column set since Phase 4's skill gaps): here under
+    /// 211, which no column set names (test columns).
+    const STAFF_SCROLL: i32 = 30_028_429;
+    const UNKNOWN: i32 = 211;
+    let scroll = row(STAFF_SCROLL, UNKNOWN, 600, |r| {
         r.defense = 300;
         r.maximum_health = 2000;
         r.attack = 150;
         r.strength = 30;
         r.movement_speed_percent = 150;
     });
-    assert_eq!(columns(BuffType(209)), None);
+    assert_eq!(columns(BuffType(UNKNOWN)), None);
     assert_eq!(columns(BuffType(999)), None);
     let u = unit();
     let victim = Victim {
@@ -234,8 +239,8 @@ fn unknown_buff_type_applies_nothing() {
     };
     let now = Instant::now();
     let b = plan::victim(
-        &source(skills::EGGPLANT, false),
-        &eggplant,
+        &source(STAFF_SCROLL, false),
+        &scroll,
         &victim,
         Duration::from_secs(600),
         now,
@@ -256,7 +261,7 @@ fn unknown_buff_type_applies_nothing() {
     )
     .unwrap();
     assert_eq!(b.applied.defence, 300);
-    assert!(columns(BuffType(209)).is_none() && !b.applied.is_empty());
+    assert!(columns(BuffType(UNKNOWN)).is_none() && !b.applied.is_empty());
 }
 
 /// Study S23: the movement slot is one pure function of the set and its last speed change: an
@@ -453,6 +458,63 @@ fn unread_open_fields_keep_their_neutral_value() {
     assert_eq!(fields.player_attack_amount, before.player_attack_amount);
 }
 
+/// P9-169 (`docs/phase-9/re-p9-168-169-type4-buff-fields.md`, build 3794): the type-4 handler
+/// `FUN_14568b450` owns the field block `+0x14D4` (refusal), `+0x14D8` (absorb, `BuffType` 248),
+/// `+0x14DC` (attack percent) and `+0x14E4` (mana burn, `BuffType` 253); the types 10 (magic
+/// attack), 11 (experience) and 16 (gold) write their own gain fields, none of these four. Pinned:
+/// rows of the three types with every column filled write something (their own input) and leave
+/// the four fields as they were. Which offsets their own gain fields have is not resolved and is not
+/// pinned here.
+#[test]
+fn magic_attack_experience_and_gold_buffs_write_none_of_the_0x14d4_to_0x14e4_fields() {
+    let full = row(1, 10, 10, |r| {
+        r.attack = 150;
+        r.magic_attack = 120;
+        r.defense_percent = 80;
+        r.experience_percent = 20;
+        r.special_amount = 20;
+    });
+    let base = Unbuffed { max_health: 1000 };
+    let mut checked = 0_usize;
+    for kind in [BuffType::MAGIC_ATTACK, BuffType::EXPERIENCE, BuffType::GOLD] {
+        let a = amounts(set_of(kind), &full, base);
+        assert_ne!(
+            a,
+            AppliedAmounts::default(),
+            "vacuum guard: {kind:?} writes its own input"
+        );
+        assert_eq!(a.attack_percent, 0, "{kind:?}: no +0x14DC write");
+        let neutral = CombatInputs::new(RecalcTerms::neutral(true, 85));
+        let mut inputs = neutral;
+        write(&a, &mut inputs);
+        assert_eq!(
+            inputs.recalc.final_attack_percent, neutral.recalc.final_attack_percent,
+            "{kind:?}: +0x14DC"
+        );
+        assert_eq!(
+            inputs.fields.attack_percent, neutral.fields.attack_percent,
+            "{kind:?}: a monster's +0x14DC"
+        );
+        let mut fields = CombatFields::default();
+        let before = fields.clone();
+        ro_game::buff::fields::write_monster_fields(&inputs.fields, &mut fields);
+        assert_eq!(
+            fields.basic_attack_block, before.basic_attack_block,
+            "{kind:?}: +0x14D4"
+        );
+        assert_eq!(
+            fields.absorb_count, before.absorb_count,
+            "{kind:?}: +0x14D8"
+        );
+        assert_eq!(
+            fields.mana_burn_percent, before.mana_burn_percent,
+            "{kind:?}: +0x14E4"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 3, "vacuum guard: the three types");
+}
+
 /// The column sets of the observed buffs and HDKO's buff-or-debuff rule.
 #[test]
 fn the_column_sets_follow_the_observations_and_hdko() {
@@ -493,8 +555,8 @@ fn the_column_sets_follow_the_observations_and_hdko() {
         "a slow under type 6"
     );
     assert!(
-        !is_debuff(&row(1, 209, 10, |_| {})),
-        "a type without columns helps its holder (food)"
+        !is_debuff(&row(1, 211, 10, |_| {})),
+        "a type without columns and off the harmful list helps its holder"
     );
     // Every kind without a column set, by what its texts say (build 2026-12-04).
     let harmful = [5, 20, 32, 181, 215, 217, 218, 252];

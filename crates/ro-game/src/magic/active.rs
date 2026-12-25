@@ -13,7 +13,7 @@
 //! a weapon's proc, an event's) is no player's. In build 2026-12-04 no item names a skill of page 0
 //! without `UseItem`, except the mount race's `Blink`.
 
-use ro_content::{Content, MagicDef, MagicEffect, SkillPointCategory};
+use ro_content::{Content, MagicBase, MagicDef, MagicEffect, SkillPointCategory};
 use ro_protocol::enums::EMagicEtcTypes;
 
 use super::refusal::CastRefusal;
@@ -27,6 +27,18 @@ const MASTER_LEVEL_OFFSET: i32 = 60;
 const ITEM_SKILL_PAGE: i32 = 0;
 /// The category digit of a page id.
 const PAGE_CATEGORY_DIVISOR: i32 = 10;
+
+/// The level a tree skill needs: its points, and [`MASTER_LEVEL_OFFSET`] more in category 8 (a free skill
+/// needs its points as the level too). [`active`] asks it, and the skill matrix reads it ([`crate::audit`],
+/// K224).
+pub fn required_level(base: &MagicBase) -> i32 {
+    if base.category == Some(SkillPointCategory::SkillPointMaster) {
+        base.required_skill_points
+            .saturating_add(MASTER_LEVEL_OFFSET)
+    } else {
+        base.required_skill_points
+    }
+}
 
 /// Whether the class skill `magic` is active for `owner` (module documentation); a skill without a class
 /// passes, [`castable`] judges it.
@@ -48,12 +60,7 @@ pub(super) fn active(owner: &Player, magic: &MagicDef) -> Result<(), CastRefusal
             return Err(CastRefusal::LevelTooLow);
         }
     } else {
-        let level_needed = if base.category == Some(SkillPointCategory::SkillPointMaster) {
-            needed.saturating_add(MASTER_LEVEL_OFFSET)
-        } else {
-            needed
-        };
-        if owner.level < level_needed {
+        if owner.level < required_level(base) {
             return Err(CastRefusal::LevelTooLow);
         }
         // Category 9 has no enum name and gets no points, so its skills stay closed, as the client's.

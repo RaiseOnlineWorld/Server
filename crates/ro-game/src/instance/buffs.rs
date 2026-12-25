@@ -258,6 +258,7 @@ impl Instance {
             self.apply_heal(buff.caster, to, raise, 0, buff.magic);
         }
         self.announce_buff(to, &buff, now);
+        self.tell_process_speed(to, buff.kind);
         if buff.kind == BuffType::STUN {
             self.stun_landed(to, buff.magic);
         }
@@ -332,6 +333,7 @@ impl Instance {
             "buff ended"
         );
         self.buff_stats(unit, ended.applied.max_health.saturating_neg(), false);
+        self.tell_process_speed(unit, kind);
         let UnitRef::Player(id) = unit else {
             return;
         };
@@ -342,7 +344,9 @@ impl Instance {
             && let Some(placed) = self.players.get(id)
             && let Ok(character) = u32::try_from(placed.player.character.0)
         {
-            self.queue_tcp(id, records::speed_cured(character));
+            let cured = records::speed_cured(character);
+            self.tell_party_members(id, &cured);
+            self.queue_tcp(id, cured);
         }
     }
 

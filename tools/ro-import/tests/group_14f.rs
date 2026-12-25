@@ -746,9 +746,17 @@ async fn checked_references_reproduce_the_documented_counts(shared: &ImportedGro
     // map_gate_destination
     assert_eq!(declared, 6);
     assert_eq!(counted.len() + pending.len(), declared, "{report}");
-    for r in &counted {
+    // The npc_stat row of Hexcaller 70037 (content 0175) belongs to client build 2026-12-17, whose template this
+    // import of build 2026-12-04 does not hold: its one violation is the build's, not the data's (the mapping's
+    // 0 holds for the build the server serves).
+    for r in counted.iter().filter(|r| r.table != "content.npc_stat") {
         assert!(r.matches_expectation() && r.expected.is_some(), "{r:?}");
     }
+    let stat = counted
+        .iter()
+        .find(|r| r.table == "content.npc_stat")
+        .unwrap();
+    assert_eq!(stat.values, ["70037"]);
     let variant = counted
         .iter()
         .find(|r| r.table == "content.npc_template_variant")
@@ -768,14 +776,22 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
     let pool = shared.db.pool();
     for (table, rows) in [
         ("zone_definition", 30),
-        ("zone_map", 34),
+        // the 34 of the baseline; content 0171 (the levels of client build 2026-12-17) adds the renewed
+        // Lunaskar and Haddar levels and keeps every older row as a candidate
+        ("zone_map", 36),
         ("npc_server_template", 10),
         // the Dorion seed of content migration 0014 (npc_init_seed.md, K106), the 102 Phase 3
         // monsters of content migrations 0035 and 0036 and the 38 of Death Valley of 0037
         // (npc_stat.md section 7, K161, K162; 31 values each), the 72 town NPCs of 0039 (8 values
-        // each) and its 5 maximum MP of Dorion NPCs (npc_init_seed.md section 7)
-        ("npc_stat", 31 + 102 + 38 + 72),
-        ("npc_stat_value_status", 221 + (102 + 38) * 31 + 72 * 8 + 5),
+        // each) and its 5 maximum MP of Dorion NPCs (npc_init_seed.md section 7), the 54 monsters of
+        // 0111 (Phase 5 Task 6), the 2 event NPCs of 0240 (Phase 5 Task 15a; 8 values each), the 8 monsters of
+        // Sevenfold of 0304 and Balrog of 0311 (Phase 5 Task 5b; 31 values each), Hexcaller of 0175 (client build
+        // 2026-12-17, 31 values), the 2 Christmas monsters of 0177 (K268) and Ayaz Ata of 0330 (8 values)
+        ("npc_stat", 31 + 102 + 38 + 72 + 54 + 2 + 8 + 1 + 1 + 2 + 1),
+        (
+            "npc_stat_value_status",
+            221 + (102 + 38 + 54 + 8 + 1 + 1 + 2) * 31 + 72 * 8 + 5 + 2 * 8 + 8,
+        ),
         // the channels of the player helper, content migration 0090 (zone_channel_rule.md section 7)
         ("zone_channel_rule", 21),
         ("zone_requirement", 0),
@@ -809,7 +825,7 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
             "SELECT row_status || ' ' || count(*) FROM content.zone_definition GROUP BY row_status ORDER BY 1"
         )
         .await,
-        ["guessed 15", "observed 3", "verified 12"]
+        ["guessed 14", "observed 4", "verified 12"]
     );
     assert_eq!(
         texts(
@@ -819,14 +835,39 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
         .await,
         ["7000|/Game/Maps/Dorion/L_Dorion|Dorion|only|true|observed"]
     );
-    // every level of the export with a ChatArea is in zone_map once, and each has its start points
+    // every level of zone_map is there once; all but the two renewed levels of content 0171 have their
+    // start points in this build, which does not have those levels
+    // (REMAKE/LunaskarKingdom/L_LunaskarKingdomNew and REMAKE/HaddarHagard/L_HaddarLighlandsNew)
     assert_eq!(
         texts(
             pool,
             "SELECT count(*) || ' ' || count(DISTINCT level_path) || ' ' || count(*) FILTER (WHERE level_path IN (SELECT level_path FROM content.map_start_point)) FROM content.zone_map"
         )
         .await,
-        ["34 34 34"]
+        ["36 36 34"]
+    );
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT string_agg(level_path, ' ' ORDER BY level_path) FROM content.zone_map \
+             WHERE level_path NOT IN (SELECT level_path FROM content.map_start_point)"
+        )
+        .await,
+        [
+            "/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew /Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew"
+        ]
+    );
+    // the older Lunaskar remake, gone from client build 2026-12-17, stays a candidate of 2000 that nothing
+    // loads (content 0171): this build still has it, with its start points
+    assert_eq!(
+        texts(
+            pool,
+            "SELECT zone_id || '|' || is_default || '|' || level_selection || '|' \
+                 || (level_path IN (SELECT level_path FROM content.map_start_point)) \
+             FROM content.zone_map WHERE level_path = '/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew'"
+        )
+        .await,
+        ["2000|false|candidate|true"]
     );
     assert_eq!(
         texts(

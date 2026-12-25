@@ -2,7 +2,7 @@
 //! what an openable item gives. Not part of the monster drop generator; the chances are the design of
 //! `exchange_reward.md` (guessed).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use ro_protocol::enums::ItemFlag;
 use ro_util::ItemId;
@@ -96,6 +96,9 @@ impl ChestLot {
 pub struct ChestTable {
     pub(crate) chests: BTreeMap<ItemId, Vec<ChestLot>>,
     pub(crate) groups: BTreeMap<DropGroupId, Vec<DropMember>>,
+    /// The items of the client's wheel list (`content.exchange_reward_info`, the client's
+    /// `RATE_INFO_EXCHANGE` by `ExchangeID`): what the Fortune Teller's window opens (K313).
+    pub(crate) wheel: BTreeSet<ItemId>,
 }
 
 impl ChestTable {
@@ -108,7 +111,24 @@ impl ChestTable {
         for (chest, lot) in lots {
             chests.entry(chest).or_default().push(lot);
         }
-        Self { chests, groups }
+        Self {
+            chests,
+            groups,
+            wheel: BTreeSet::new(),
+        }
+    }
+
+    /// The table with `items` as the items of the client's wheel list (K313).
+    #[must_use]
+    pub fn with_wheel(mut self, items: impl IntoIterator<Item = ItemId>) -> Self {
+        self.wheel.extend(items);
+        self
+    }
+
+    /// Whether `item` stands in the client's wheel list (`RATE_INFO_EXCHANGE`): the Fortune Teller's
+    /// window opens it (K313).
+    pub fn is_wheel(&self, item: ItemId) -> bool {
+        self.wheel.contains(&item)
     }
 
     /// The lots of `chest`; `None` if none was entered: the chest gives nothing.
@@ -141,6 +161,16 @@ impl ChestTable {
 mod tests {
     use super::*;
     use crate::Item;
+
+    /// K313: a chest of the client's wheel list is marked, another chest is not.
+    #[test]
+    fn a_chest_of_the_wheel_list_is_marked() {
+        let wheel = ItemId(385_152_000);
+        let other = ItemId(810_021_000);
+        let table = ChestTable::new(Vec::new(), BTreeMap::new()).with_wheel([wheel]);
+        assert!(table.is_wheel(wheel));
+        assert!(!table.is_wheel(other));
+    }
 
     fn def(kind: i32, countable: i32) -> ItemDef {
         ItemDef::from_item(Item {

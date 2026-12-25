@@ -3,9 +3,10 @@
 
 use ro_content::Content;
 use ro_content::profession::CraftingRecipe;
-use ro_protocol::enums::EExternalBonusTypes;
+use ro_protocol::enums::{CraftSytemType, EExternalBonusTypes};
 use ro_util::Gold;
 
+use crate::buff::profession::Raised;
 use crate::player::Player;
 use crate::player::stats::class_category;
 use crate::random_stream::FRandomStream;
@@ -27,8 +28,10 @@ impl Player {
     }
 
     /// `getFinalSuccessTimeByCrafting` (`0x1457CA440`): the seconds the craft of `recipe` takes, never
-    /// below 1. The process speed buff of the body (`+0xACA`) has no source on this server and is neutral
-    /// (G-P4-111).
+    /// below 1. The process speed byte of the body (`+0xACA`, above 100) is taken as the crafting speed
+    /// potions' (kind 225, `AttackSpeed` 105 and 110; `guessed`, G-P4-111): its percent of the base, at most
+    /// [`crate::buff::profession::PROCESS_SPEED_MOST`]; the client is told the same byte
+    /// (`Client_CraftingProcessSpeedChange`, `Instance::tell_process_speed`).
     pub fn craft_seconds(&self, recipe: &CraftingRecipe, content: &Content) -> f32 {
         /// Below 2^24 (percents and seconds), so the conversion is exact.
         #[expect(clippy::cast_precision_loss, reason = "small percents and seconds")]
@@ -48,7 +51,11 @@ impl Player {
             .crafting_speed_percent();
         let title = self.title_bonus(EExternalBonusTypes::CraftingProcessTime, whole);
         let runes = self.derived.gear.rune.crafting_speed;
-        let percent = float(by_class.max(0)) + f32::from(premium) + float(runes.max(0));
+        let process = self
+            .profession_buff_percent(recipe.crafting_type, Raised::Speed, content)
+            .clamp(0, crate::buff::profession::PROCESS_SPEED_MOST);
+        let percent =
+            float(by_class.max(0)) + f32::from(premium) + float(runes.max(0)) + float(process);
         let time =
             base - base * percent * 0.01 - float(i32::try_from(title.max(0)).unwrap_or(i32::MAX));
         time.max(1.0)
@@ -84,10 +91,12 @@ impl Player {
         )
     }
 
-    /// The experience a craft of `base` experience gives (`0x1457CA030`, then the roll for the double).
-    /// The body's percentage `+0x12AA` and the clan's are neutral (G-P4-111).
+    /// The experience a craft of `base` experience of `kind` gives (`0x1457CA030`, then the roll for the
+    /// double). The body's percentage `+0x12AA` (above 100) is taken as the crafting experience foods' (kind
+    /// 209, `ExpPct` 110 and 115; `guessed`, G-P4-111); the clan's is neutral.
     pub(super) fn craft_experience(
         &self,
+        kind: CraftSytemType,
         base: i64,
         content: &Content,
         stream: &mut FRandomStream,
@@ -101,6 +110,10 @@ impl Player {
             .saturating_add(share(
                 base,
                 i64::from(self.derived.gear.rune.crafting_experience.max(0)),
+            ))
+            .saturating_add(share(
+                base,
+                i64::from(self.profession_buff_percent(kind, Raised::Experience, content)),
             ))
             .saturating_add(self.title_bonus(EExternalBonusTypes::CraftingXp, base));
         if gained == 0 {

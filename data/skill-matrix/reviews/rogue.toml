@@ -1,0 +1,602 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+# The record names the skill, not which of its four copies was played.
+[[played]]
+ids = [30159979, 30160963, 30325643, 30326755]
+date = "2026-12-21"
+record = "Phase 4 plan, Task 19: \"Vanish (stealth): confirmed in the game on 2026-12-21.\""
+
+[[check]]
+ids = [30154405, 30311877]
+finding = "missing"
+what = "the MAGIC_TYPE4 row is not in the data: every cast is refused"
+where = "crates/ro-game/src/magic/cast.rs:243"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154407, 30159136]
+finding = "text-against-data"
+what = "this nation's copy has 100 against monsters, the other nation's 125: Lunaskar beginners hit monsters a fifth weaker; text 125%, row 100 = 70% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154408, 30311880]
+finding = "missing"
+what = "flat extra damage 50 of the row is not dealt"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154410, 30159138, 30311882, 30324802]
+finding = "text-against-data"
+what = "text promises + 20 damage, AddDamage of this copy is 0"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154412, 30159140]
+finding = "text-against-data"
+what = "this nation's copy has 100 against monsters, the other nation's 125: Lunaskar beginners hit monsters a fifth weaker; text 100%, row 100 = 70% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154413, 30159141, 30159890, 30160189, 30161002, 30161076, 30311885, 30324805, 30325853, 30326666, 30326740]
+finding = "correct"
+what = "open: refused while a Dash or another speed buff runs (gate 8, guessed from HDKO; RE question 1)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30154414, 30159142, 30159879, 30159974, 30160000, 30160095, 30160127, 30160184, 30160185, 30160651, 30160675, 30160695, 30160703, 30160927, 30161022, 30161043, 30161057, 30161087, 30161093, 30161103, 30161106, 30161111, 30161127, 30161147, 30161363, 30161365, 30161373, 30311886, 30324806, 30325279, 30325280, 30325375, 30325638, 30325671, 30325848, 30325849, 30326279, 30326299, 30326323, 30326339, 30326359, 30326367, 30326373, 30326383, 30326386, 30326391, 30326443, 30326643, 30326645, 30326653, 30326686, 30326719, 30326721, 30326751]
+finding = "correct"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159137, 30324801]
+finding = "missing"
+what = "flat extra damage 50 of the row is not dealt; text 160%, row Hit 110 + 50 flat (the engine follows the row)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159561, 30160161, 30324841, 30325825]
+finding = "missing"
+what = "works on the caster only; the party members get nothing"
+where = "crates/ro-game/src/magic/gates.rs:274-276"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159581, 30160181, 30324861, 30325845]
+finding = "correct"
+what = "open: a slow that ends takes the Dash with it (client rule RE-15) and gate 8 then refuses a new Dash until it is cancelled or runs out"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159652, 30160700, 30325316, 30326364]
+finding = "cannot-judge"
+what = "all 3 arrows are rolled and land at any distance up to 55 m; the row has Range 10, which nothing reads. In the official session 6 of 16 Penta Shots landed only one arrow of five (Tripple Shot 3 of 3 in 6 of 6)"
+where = "crates/ro-game/src/magic/reach.rs:75-82; magic/type2.rs (volley)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159655, 30325319]
+finding = "text-against-data"
+what = "text 160%, row 145 = 102% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159657, 30159662, 30160641, 30160646, 30325321, 30325326, 30326433, 30326438]
+finding = "cannot-judge"
+what = "both parts are built; the amount of the element damage is HDKO's formula, never observed"
+where = "crates/ro-game/src/magic/type3.rs:309-378"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159667, 30325331]
+finding = "text-against-data"
+what = "text 150%, row 248 = 174% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159880, 30160992, 30325672, 30326656]
+finding = "wrong"
+what = "the caster sees every invisible unit of the instance at any distance: the radius 25 is not read; and only the caster, not the party"
+where = "crates/ro-game/src/unit.rs:161-163; magic/type9.rs:170-175"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159885, 30159969, 30160952, 30160997, 30161017, 30325633, 30325677, 30326616, 30326661, 30326681]
+finding = "correct"
+what = "open: the row holds Attack 10, which nothing reads (RE question 2); refused while a priest's defence buff runs (same BuffType, RE question 1)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159927, 30160911, 30325591, 30326703]
+finding = "correct"
+what = "lowers every damage, not only physical: as on the official server (forum 21390)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159960, 30325752]
+finding = "missing"
+what = "the critical hit on a target at 20% HP or less: ComboDamage 20 = threshold, ComboType 150 = 150% by the values; not read; text 500%, row Hit 370 (the engine follows the row)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159965, 30161077, 30325757, 30326741]
+finding = "wrong"
+what = "works on bosses: there is no boss test, so it takes 10% of a boss's HP and heals the caster by it (up to 200,000)"
+where = "crates/ro-game/src/magic/type3.rs:219-224"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30159979, 30160963, 30325643, 30326755]
+finding = "correct"
+what = "duration, end by moving, end by damage or attack, monsters let go; confirmed in the game on 2026-12-21"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160015, 30325295]
+finding = "missing"
+what = "flat extra damage 200 of the row is not dealt (this is the \"true damage\" part: today the skill is only an ordinary 100% hit)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160034, 30161082, 30325698, 30326746]
+finding = "missing"
+what = "(1) the next attack is not stronger (Vision 125 = factor 1.25); (2) an archer can use it (no weapon test). Invisibility, 80 s and its ends are right"
+where = "crates/ro-game/src/magic/type9.rs:166-187; magic/gates.rs (weapon, item_group 9)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160039, 30325703]
+finding = "missing"
+what = "flat extra damage 300 of the row is not dealt (this is the \"true damage\" part: today the skill is only an ordinary 200% hit)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160043, 30161027, 30325707, 30326307]
+finding = "wrong"
+what = "the debuff lowers the dagger AND the bow defence by 10 points, the text names daggers only; against a monster it changes nothing (the monster branch does not read the percent)"
+where = "crates/ro-game/src/buff/columns.rs:69,185; buff/fields.rs:119-120; combat/mitigation.rs:66-90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160044, 30325708]
+finding = "text-against-data"
+what = "text 250%, row Hit 200 (the engine follows the row)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160059]
+finding = "missing"
+what = "flat extra damage 200 of the row is not dealt (this is the \"true damage\" part: today the skill is only an ordinary 150% hit)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160070, 30325350]
+finding = "text-against-data"
+what = "both parts are built; the amount of the element damage is HDKO's formula, never observed; text resets the opponent's charges, but this copy has no trigger row (Etc 0); the master copy has one"
+where = "crates/ro-game/src/magic/type3.rs:309-378"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160075, 30325355]
+finding = "text-against-data"
+what = "text 250%, row 206 = 144% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160085, 30160685, 30325365, 30326349]
+finding = "correct"
+what = "area, cooldown 90 s, one arrow, one roll per enemy"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160094, 30160694, 30325374, 30326358]
+finding = "correct"
+what = "open: no wall or cliff test at the end point; the client drops a stealth at a blink, the server keeps it (RE question 7)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160113, 30325265]
+finding = "missing"
+what = "the MAGIC_TYPE2 row is not in the data: every cast is refused (\"no effect\"); stun: no row either"
+where = "crates/ro-game/src/magic/cast.rs:243"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160119, 30325271]
+finding = "text-against-data"
+what = "text 320%, row 275 = 192% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160122, 30325274]
+finding = "text-against-data"
+what = "text 240%, row 434 = 304% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160124, 30161108, 30325276, 30326388]
+finding = "cannot-judge"
+what = "all 5 arrows are rolled and land at any distance up to 55 m; the row has Range 10, which nothing reads. In the official session 6 of 16 Penta Shots landed only one arrow of five (Tripple Shot 3 of 3 in 6 of 6)"
+where = "crates/ro-game/src/magic/reach.rs:75-82; magic/type2.rs (volley)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160186, 30325850]
+finding = "missing"
+what = "flat extra damage 20 of the row is not dealt"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160188, 30325852]
+finding = "text-against-data"
+what = "text 100%, row 110 = 77% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160190, 30325854]
+finding = "missing"
+what = "the opponent's skill charges are not reset: a fired trigger is only logged"
+where = "crates/ro-game/src/instance/magic.rs:475-482"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160899, 30326691]
+finding = "missing"
+what = "does nothing: 5% critical chance (AvoidRate 5, HitRate 150 = factor by the values), not with a bow"
+where = "crates/ro-game/src/magic/cast.rs:243 (no effect type) and no trigger at the damage"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160925, 30326717]
+finding = "missing"
+what = "text 250%, row Hit 300 (the engine follows the row); the opponent's skill charges are not reset: a fired trigger is only logged"
+where = "crates/ro-game/src/instance/magic.rs:475-482"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160926, 30326718]
+finding = "missing"
+what = "text 350%, row Hit 400 (the engine follows the row); the opponent's skill charges are not reset: a fired trigger is only logged"
+where = "crates/ro-game/src/instance/magic.rs:475-482"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160981, 30326773]
+finding = "missing"
+what = "HP return: ComboDamage 50 = percent of the damage dealt that heals the caster; nothing is healed; text 250%, row Hit 300 (the engine follows the row); stealth after the strike is built (5 s by the row; an official text says 2 s)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160982, 30326774]
+finding = "missing"
+what = "no critical chance: nothing in the engine rolls a critical hit"
+where = "crates/ro-game/src/buff/columns.rs:78 (no column set: MP and cooldown are spent for an icon; the entry even counts as a debuff, so the player cannot cancel it)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160988, 30326780]
+finding = "wrong"
+what = "needs an enemy as target and puts the rogue exactly on it; without a target it is refused. The skill rushes 10 m forward and is used to flee as well"
+where = "crates/ro-game/src/magic/type18.rs:257-275; magic/gates.rs:288-291"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30160990, 30326782]
+finding = "missing"
+what = "text 400%, row Hit 450 (the engine follows the row); blinding does nothing: BuffType 20 has no effect, only an icon and a time; the 15 s protection of the same target is missing too; on a monster the empty entry is still written"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161028, 30326308]
+finding = "text-against-data"
+what = "text 250%, row Hit 400 (the engine follows the row)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161048, 30326328]
+finding = "text-against-data"
+what = "text 150%, row Hit 200 (the engine follows the row)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161071, 30326735]
+finding = "wrong"
+what = "Range 30 is not enforced: the arrow branch ignores the skill's Range, so it flies up to 55 m"
+where = "crates/ro-game/src/magic/reach.rs:75-82"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161072, 30326736]
+finding = "missing"
+what = "the critical hit on a target at 20% HP or less: ComboDamage 20 = threshold, ComboType 150 = 150% by the values; not read; text 500%, row Hit 600 (the engine follows the row)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161088, 30326368]
+finding = "missing"
+what = "blinding does nothing: BuffType 20 has no effect; the 15 s protection is missing; on a monster the empty entry is still written"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161089, 30326369]
+finding = "wrong"
+what = "text 400%, row 410 = 287% (in the master rows text = 0.7 x column); nothing executes it, and a player can cast it directly: page Archer 70, no MP, no arrow item, no cooldown, not marked as a quest skill. With K221 (no skill bar check) a level 70 archer gets a free 410% shot"
+where = "crates/ro-game/src/magic/flow.rs:129, release.rs:79; magic/active.rs on phase-4/p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161090, 30326370]
+finding = "missing"
+what = "the extra 300% after 6 counted hits never comes: a fired trigger is only logged"
+where = "crates/ro-game/src/instance/magic.rs:475-482"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161091, 30326371]
+finding = "missing"
+what = "refused at every cast: placed actors have no record yet"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161095, 30326375]
+finding = "wrong"
+what = "(1) only 10% of the victims are stunned (SuccessRate read as the chance, a guess; the text promises the stun); (2) the stun row has its own radius of 5 m, but every victim of the 7.5 m can be stunned; (3) no s2c 0x19 phase 3 with the point goes out, because the row has no type-3 damage: the others cannot see where the arrows fall; text CD 90, row 120 s"
+where = "crates/ro-game/src/magic/riders.rs:27-83; magic/landing.rs:194"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161097, 30326377]
+finding = "missing"
+what = "the chance to stun for 2 s: no stun row exists and lightning carries none in the engine"
+where = "crates/ro-game/src/magic/riders.rs:27-83"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161101, 30326381]
+finding = "wrong"
+what = "the text gives a CHANCE to slow; the slow lands on a player with every hit and does nothing on a monster"
+where = "crates/ro-game/src/buff/plan.rs:139-152; instance/ai.rs:65-104"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161107, 30326387]
+finding = "correct"
+what = "open: refused while a Dash or another speed buff runs (gate 8, guessed from HDKO; RE question 1); \"doesn't work in party\": to be checked with Phase 6, parties do not exist yet"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161118, 30326398]
+finding = "missing"
+what = "both parts are built; the amount of the element damage is HDKO's formula, never observed; two hits do not reset the opponent's charges: a fired trigger is only logged"
+where = "crates/ro-game/src/magic/type3.rs:309-378; crates/ro-game/src/instance/magic.rs:475-482"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161146, 30326298]
+finding = "missing"
+what = "no explosion and no stun: DirectType 201 is not built, the second effect is dropped silently"
+where = "crates/ro-game/src/magic/type3.rs:135-142"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161149, 30326301]
+finding = "correct"
+what = "needs a bow and one arrow, as the row says; the row has no cooldown and no cast time, so only MP bounds a client that floods it"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161295, 30326575]
+finding = "missing"
+what = "blinding does nothing: BuffType 20 has no effect; the 50% chance (AvoidRate 50) is not rolled; monsters must be skipped"
+where = "crates/ro-game/src/buff/columns.rs:78 (no column set: MP and cooldown are spent for an icon; the entry even counts as a debuff, so the player cannot cancel it)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161349, 30326629]
+finding = "missing"
+what = "the next hit burns no MP; it is an awakening skill (Etc 106); today level 70 and 10 master points are asked instead (closed by K221)"
+where = "crates/ro-game/src/buff/columns.rs:78 (no column set: MP and cooldown are spent for an icon; the entry even counts as a debuff, so the player cannot cancel it); combat/stats.rs:271"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161350, 30326630]
+finding = "missing"
+what = "nothing happens on the server; whether the client shuffles its bar on the s2c 0x23 is open; the chance (AvoidRate 35 by the pattern of Smoke Bomb) is not rolled"
+where = "crates/ro-game/src/buff/columns.rs:78 (no column set: MP and cooldown are spent for an icon; the entry even counts as a debuff, so the player cannot cancel it)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161359, 30326639]
+finding = "missing"
+what = "refused at every cast"
+where = "crates/ro-game/src/magic/type18.rs:94"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161360, 30326640]
+finding = "missing"
+what = "does nothing: 20% critical chance for 10 s after a kill"
+where = "crates/ro-game/src/magic/cast.rs:243 (no effect type) and no trigger at a kill"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30161375, 30326655]
+finding = "missing"
+what = "does nothing: critical chance while HP is at 20% or less, not with a bow; text 30%, row 20 (the older official text says 20%)"
+where = "crates/ro-game/src/magic/cast.rs:243 (no effect type) and no trigger at low HP"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30311879, 30324800]
+finding = "text-against-data"
+what = "text 125%, row 125 = 88% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30311884, 30324804]
+finding = "text-against-data"
+what = "text 100%, row 125 = 88% (in the master rows text = 0.7 x column)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30325682]
+finding = "text-against-data"
+what = "text +75%, row 200 = +100% (the other nation's copy has +75%); open: refused while a Dash or another speed buff runs (gate 8, guessed from HDKO; RE question 1)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"
+
+[[check]]
+ids = [30325723]
+finding = "missing"
+what = "flat extra damage 300 of the row is not dealt (this is the \"true damage\" part: today the skill is only an ordinary 150% hit)"
+where = "crates/ro-game/src/magic/type1.rs:4-7 and combat/skill_damage.rs:200-262 (AddDamage never read)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, warrior-rogue"

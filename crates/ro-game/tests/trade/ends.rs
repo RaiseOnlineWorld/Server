@@ -3,10 +3,20 @@
 use super::*;
 
 /// An open window ends, everything given back and nothing held, when the partner walks 1000 cm away,
-/// dies or leaves; an unanswered question ends after its time with `ExchangeCancelClinetSend(3)`.
+/// dies, leaves, starts a zone transfer, opens a stall, gathers or turns enemy (another nation in a zone
+/// where the nations fight; Phase 4 closing audit A-10, P9-322); an unanswered question ends after its
+/// time with `ExchangeCancelClinetSend(3)`.
 #[tokio::test(flavor = "current_thread", start_paused = true)]
 async fn a_trade_ends_when_a_side_cannot_go_on() {
-    for end in ["walks away", "dies", "leaves"] {
+    for end in [
+        "walks away",
+        "dies",
+        "leaves",
+        "a zone transfer",
+        "a stall",
+        "gathering",
+        "enemy nations",
+    ] {
         let mut t = beside_a_partner().await;
         t.open();
         t.offer(1, 1);
@@ -20,6 +30,47 @@ async fn a_trade_ends_when_a_side_cannot_go_on() {
             "dies" => {
                 t.h.instance.player_mut(t.partner).unwrap().activity.posture =
                     PlayerResHpType::PlayerUserDead;
+            }
+            "a zone transfer" => {
+                let points = vec![ro_game::teleport::town::TownPoint {
+                    center: VIEWER,
+                    radius_cm: 0.0,
+                }];
+                let at = t.h.clock.now();
+                t.h.instance
+                    .apply(&mut vec![ro_game::effect::Effect::StartTransfer {
+                        unit: ro_game::unit::UnitRef::Player(t.partner),
+                        zone: ZoneId(common::DORION + 1),
+                        points,
+                        at,
+                        cost: Gold(0),
+                        is_gm_order: false,
+                    }]);
+                assert!(
+                    t.h.instance.player(t.partner).unwrap().transfer_pending(),
+                    "vacuum guard: the transfer is under way"
+                );
+            }
+            "a stall" => {
+                t.h.instance
+                    .player_mut(t.partner)
+                    .unwrap()
+                    .activity
+                    .merchant = ro_protocol::enums::MerchantState::MerchantStateSelling;
+            }
+            "gathering" => {
+                t.h.instance.player_mut(t.partner).unwrap().activity.posture =
+                    PlayerResHpType::PlayerUserIsMining;
+            }
+            "enemy nations" => {
+                use ro_content::Nation;
+                // The test zone (`common::dorion`) lets the two nations fight, not one nation.
+                let enemy = if t.viewer().nation == Nation::Karus {
+                    Nation::Elmorad
+                } else {
+                    Nation::Karus
+                };
+                t.h.instance.player_mut(t.partner).unwrap().nation = enemy;
             }
             _ => {
                 let character = t.partner_player().character;

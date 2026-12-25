@@ -24,6 +24,8 @@ The catalog is not changed here. The phase proposals below are for the user to d
 
 ## Phase 5 — Quest (39 rows)
 
+**Since this scan (Phase 5 Task 1, 2026-12-22): 46 rows.** Out: Collection Race Plus, 10 rows to phase 7 (K214 (4)), its `NPC_C` copies and that of `SendClinetUpdateQuestTask` to phase 8 (K207). In: the party core, 13 rows from phase 6 (K214 (3)); the level streaming of Narun Tower, 6 rows from phase 7 (K219 (2)); the rune socket, 3 rows (K210 (2)); the skill transfer, 2 rows (K209); `Server_PossesObject` (K218). The sections of phases 5 to 7 below show the older state.
+
 Roadmap: "Purpose: Luau quests and NPC dialogs (event-id model), hot reload." Only the core quest records are named. Three quest-like tracks and the GM quest call are not.
 
 | System | Rows | none / stub | Roadmap line | Notes |

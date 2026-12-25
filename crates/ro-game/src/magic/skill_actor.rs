@@ -16,7 +16,7 @@
 //! - **What it does**: a field casts its effect skill's rows ([`ro_content::MagicTable::effect_rows_of`])
 //!   at each unit that stepped in, as its owner, without costs, cooldown or a result, as a charge
 //!   trigger's skill ([`super::trigger::execute`]); a unit is affected once per stay. A gate places
-//!   its owner at its exit.
+//!   its owner at its exit, unless the owner holds `TP Block` (P9-308, guessed).
 //! - **When it goes**: at its deadline, and as soon as its owner is gone or dead.
 
 use std::time::Instant;
@@ -31,7 +31,7 @@ use super::row_effects::row_effects;
 use super::settings::MagicSettings;
 use super::type8::{facing, place};
 use super::type18::{ActorKind, SKILL_ACTOR_TRAIL_POINTS_MAX, SkillActor};
-use crate::buff::is_debuff;
+use crate::buff::{BuffType, is_debuff};
 use crate::combat::CombatSettings;
 use crate::combat::attack::fields_of;
 use crate::effect::Effect;
@@ -145,9 +145,15 @@ pub fn pulse(view: &InstanceView<'_>, actor: &SkillActor, now: Instant) -> Vec<E
         return out;
     }
     let Some(effect) = effect else {
-        // A gate: its owner goes to the exit.
+        // A gate: its owner goes to the exit, unless it cannot teleport (`TP Block`, P9-308; it stays
+        // inside, so only a step back onto the entrance after the block moves it).
         for unit in entering {
-            out.extend(place(view, unit, planned.position, who));
+            let blocked = view
+                .unit(unit)
+                .is_some_and(|u| u.holds_buff(BuffType::NO_TELEPORT, now));
+            if !blocked {
+                out.extend(place(view, unit, planned.position, who));
+            }
         }
         return out;
     };

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_hash FROM content.quest_disabled_hash",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_hash",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_disabled_hash",
+            "name": "quest_hash"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d81ba9d337b43d4f75d856107b13b10f290314bde2b282ff7d4969699137550f"
+}

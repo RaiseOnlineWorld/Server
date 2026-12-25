@@ -24,7 +24,7 @@ pub mod rules;
 mod wire;
 
 pub use durability::{
-    DurabilityChange, Restore, WearKind, repair_price, restore, wear, wear_amount,
+    DurabilityChange, Restore, WearKind, repair_price, restore, wear, wear_amount, wear_tool,
 };
 pub use rules::{
     EquipRefusal, SlotKind, check, costume_kind, displaced, equipment_slot, is_crafting_equipment,
@@ -35,7 +35,7 @@ use ro_content::{Content, ItemTable};
 use ro_protocol::enums::{EItemClass, EquipmentType};
 use ro_protocol::facts;
 use ro_protocol::tcp::{SendEquipItem, SendUnequipItem};
-use ro_util::Gold;
+use ro_util::{Gold, ItemSerial};
 use serde::Deserialize;
 
 use crate::effect::Effect;
@@ -525,7 +525,36 @@ pub fn wear_effect(
     kind: WearKind,
     damage: i32,
 ) -> Option<Effect> {
-    let changes = wear(&player.inventory, items, kind, damage);
+    set_worn(
+        player,
+        id,
+        items,
+        limits,
+        &wear(&player.inventory, items, kind, damage),
+    )
+}
+
+/// The wear of the gathering tool `serial` by one turn (Phase 5 Task 15b).
+pub fn tool_wear_effect(
+    player: &Player,
+    id: PlayerId,
+    items: &ItemTable,
+    limits: &TxnLimits,
+    serial: ItemSerial,
+    damage: i32,
+) -> Option<Effect> {
+    let change = wear_tool(&player.inventory, items, serial, damage)?;
+    set_worn(player, id, items, limits, &[change])
+}
+
+/// The effect that sets the durations of `changes`; `None` without one.
+fn set_worn(
+    player: &Player,
+    id: PlayerId,
+    items: &ItemTable,
+    limits: &TxnLimits,
+    changes: &[DurabilityChange],
+) -> Option<Effect> {
     if changes.is_empty() {
         return None;
     }

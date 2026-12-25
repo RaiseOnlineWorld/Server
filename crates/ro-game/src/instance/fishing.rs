@@ -363,7 +363,11 @@ impl Instance {
     }
 
     /// Plans `action` for player `id` at the time now: a stack whose time is over pays nothing.
-    fn plan_for(&self, id: PlayerId, action: TxnAction) -> Option<Result<ItemTxn, TxnError>> {
+    pub(super) fn plan_for(
+        &self,
+        id: PlayerId,
+        action: TxnAction,
+    ) -> Option<Result<ItemTxn, TxnError>> {
         let content = &self.session.content;
         let player = &self.players.get(id)?.player;
         let now = Timestamp::from_second(self.unix_s()).unwrap_or(Timestamp::UNIX_EPOCH);

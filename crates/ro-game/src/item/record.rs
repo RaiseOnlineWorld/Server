@@ -112,6 +112,8 @@ impl ItemTxn {
                 item_flag: i16::from(u8::from(entry.flag)),
             }),
             helper: self.helper(),
+            skill_unlock: self.skill_unlock().cloned(),
+            quest: self.quest().cloned(),
             carried: Vec::new(),
             character: self.character(),
             ops,

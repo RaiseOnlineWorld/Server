@@ -16,7 +16,7 @@
 //! | `ServerBagProcess` | Rearrange `Place` or `Wear` ([`super::bag`], Phase 4 Task 7) | `ClinetBagProcess`, or a refusal text (s2c 0x27/0x15) or nothing |
 //! | `Server_ProtectItem`, `Server_CrossExchange`, `ServerChangeItem_v2`, `Server_RecoverItem` | an Exchange each ([`super::service`], Phase 4 Task 11c) | there |
 //! | `Server_CanAwakeLevelChange`, `Server_UpgradeAwakeLevel` | none, or an Exchange ([`crate::awake`], Phase 4 Task 27) | there |
-//! | `NativeServerPlayerSkillQuest` | none: refused until Phase 5 Task 16 opens skill quests ([`crate::instance`] `skill_quest`) | a refusal text (s2c 0x27/0x15) |
+//! | `NativeServerPlayerSkillQuest` | an Exchange ([`crate::quest::skill`], Phase 5 Task 16) | there |
 //! | `ServerKostumRuneItem` | an Exchange ([`super::service::costume_rune`], Phase 4 Task 35) | there |
 //! | `Server_UserItemShowWithRegion` | none ([`super::link`], Phase 4 Task 35) | s2c 0x27/0x29 to the channel's players |
 //! | `Server_CraftingStart`, `Server_CraftingCancel`, `Server_RunCraftingExchange`, `Server_CraftingXPManupulation`, `Server_RunDismantle`, `Server_PossesFishSlot`, `Server_PossesObject` | none, or an Exchange ([`crate::craft`], Phase 4 Task 32) | there |

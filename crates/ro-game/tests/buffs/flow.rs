@@ -229,6 +229,7 @@ fn state(position: Vec3, ts: f64) -> TcpMessage {
 /// recalc computes the displayed attack from it (`fad` §1.5: `idiv(m_sTotalHit × 150, 100)`,
 /// observed exact for `Aarvad's Myth`); STR reaches it through the skill bonus (observed exact for
 /// `Strength of the Beast`). Nothing adds to the final attack directly.
+// covers-skill: buff-4 buff-7
 #[test]
 fn buff_writes_its_amount_into_the_body_inputs_and_the_recalc_sees_it() {
     let mut b = Buffs::new();
@@ -259,6 +260,49 @@ fn buff_writes_its_amount_into_the_body_inputs_and_the_recalc_sees_it() {
     let terms = b.player().buffed_terms(&b.content);
     assert_eq!(terms.skill_bonus.strength, 30);
     assert_eq!(terms.final_attack_percent, 150, "both inputs at once");
+}
+
+/// P9-168 (`docs/phase-9/re-p9-168-169-type4-buff-fields.md`, build 3794): the client's type-4
+/// handler `FUN_14568b450` keeps the attack buff's percent in the byte `MMO_Native_Player + 0x14DC`
+/// (the store at 0x14568c26b), so our port's choice of `OPEN(+0x14DC)`, the recalc's final attack
+/// percent, is the client's own field. Pinned: `Aarvad's Myth` (attack 150) writes 150 there, a
+/// value a byte holds, and neither `m_bAttackAmount` (`+0x1508`) nor `m_bPlayerAttackAmount`
+/// (`+0x150F`) moves; a cancel puts the neutral 100 back. (The client's clear path writes 0 under a
+/// `PlayerResHpType` branch whose meaning is not resolved; that value is not pinned here.)
+// covers-skill: buff-4
+#[test]
+fn the_attack_buff_writes_its_percent_into_the_0x14dc_byte_and_into_no_other_attack_field() {
+    let mut b = Buffs::new();
+    let neutral = b.player().buffed_terms(&b.content).final_attack_percent;
+    assert_eq!(neutral, 100, "the neutral final attack percent");
+    let before = ro_game::combat::stats::player_fields(b.player(), &b.content.items);
+    b.cast(skills::AARVAD);
+    assert!(b.unit().buffs.get(BuffType::ATTACK).is_some(), "landed");
+    let percent = b.player().buffed_terms(&b.content).final_attack_percent;
+    assert_eq!(percent, 150, "Aarvad's Myth: attack 150");
+    assert_eq!(u8::try_from(percent), Ok(150_u8), "+0x14DC is a byte");
+    let after = ro_game::combat::stats::player_fields(b.player(), &b.content.items);
+    assert_eq!(
+        (after.attack_amount, after.player_attack_amount),
+        (before.attack_amount, before.player_attack_amount),
+        "m_bAttackAmount (+0x1508) and m_bPlayerAttackAmount (+0x150F) do not move"
+    );
+    assert_eq!(
+        (after.attack_amount, after.player_attack_amount),
+        (100, 100)
+    );
+    let me = b.me();
+    b.w.apply(vec![Effect::RemoveBuff {
+        unit: me,
+        kind: BuffType::ATTACK,
+        magic: MagicId(skills::AARVAD),
+        reason: BuffEnd::Cancelled,
+    }]);
+    assert!(b.unit().buffs.get(BuffType::ATTACK).is_none(), "cancelled");
+    assert_eq!(
+        b.player().buffed_terms(&b.content).final_attack_percent,
+        100
+    );
 }
 
 /// The inverse: the removal of a buff restores every input and the recalc's values exactly.
@@ -303,6 +347,7 @@ fn buff_removal_restores_the_inputs_exactly() {
 /// Review Focus 5: an equipment change between the apply and the expiry of a buff does not corrupt
 /// the stats: the buff stored the exact amounts it wrote, so after the expiry the values are those of
 /// the new equipment alone.
+// covers-skill: buff-1 buff-2
 #[test]
 fn equipment_change_between_apply_and_expiry_keeps_the_stats_exact() {
     let mut b = Buffs::new();
@@ -420,6 +465,7 @@ fn same_buff_type_replaces_per_the_evidence() {
 /// K96 (study S23), deviation from the plan's name: a speed buff raises the limit the check judges
 /// with through the speed slot, and pushes **no** s2c 0x24: a percent slot is not the run cap, and
 /// the captured `Sprint` landings carry none (frame 4090: 0x08/0x01, 0x13/0x02, 0x23, 0x20).
+// covers-skill: buff-6
 #[test]
 fn speed_buff_raises_the_speed_limit_without_a_0x24() {
     let mut b = Buffs::new();
@@ -441,6 +487,7 @@ fn speed_buff_raises_the_speed_limit_without_a_0x24() {
 
 /// A slow lowers the speed the check judges with: a run at the base is refused while it runs, and
 /// accepted again after it.
+// covers-skill: buff-40
 #[test]
 fn slow_lowers_it_and_the_check_judges_the_new_speed() {
     let mut b = Buffs::new();
@@ -459,6 +506,7 @@ fn slow_lowers_it_and_the_check_judges_the_new_speed() {
 
 /// Study S23: a stun fills the single freeze slot: the unit does not move, attack or cast until it
 /// ends (Task 24's first gate, Task 25's gate 3).
+// covers-skill: buff-47
 #[test]
 fn stun_fills_the_single_freeze_slot_and_stops_movement_and_actions() {
     let mut b = Buffs::new();
@@ -541,6 +589,7 @@ fn new_freeze_overwrites_the_old_one() {
 
 /// Review Focus 5: when a maximum-HP buff ends, the maximum goes back and the current HP is clamped
 /// to it in the same tick; the stats come back exactly.
+// covers-skill: buff-1
 #[test]
 fn buff_expiry_restores_stats_and_clamps_hp() {
     let mut b = Buffs::new();
@@ -875,17 +924,17 @@ fn an_attack_buff_raises_the_basic_attack_damage_against_a_monster() {
     );
 }
 
-/// A food of a kind without columns (`BuffType` 209) is the player's own buff: a second one is refused and
-/// the first keeps its time, and the player can cancel it (c2s 0x22). Its cast is refused since K222 (an item
-/// whose buff changes nothing), so the entry is put on as a landing would.
+/// A food of a profession (`BuffType` 209, crafting experience) is the player's own buff: a second one is
+/// refused and the first keeps its time, and the player can cancel it (c2s 0x22). Its cast is accepted since
+/// the professions read its kind (it was refused by K222 before); the entry is put on as a landing would.
 #[test]
 fn a_food_is_a_buff_the_player_can_cancel() {
-    let food = BuffType(209);
+    let food = BuffType::CRAFTING_EXPERIENCE;
     let mut b = Buffs::new();
     assert_eq!(
         b.cast_result(skills::EGGPLANT),
-        Some(Some(SkillFailedType::UnknowFailed)),
-        "K222"
+        Some(None),
+        "it does something"
     );
     let me = b.me();
     let effect = b.buff_effect(me, skills::EGGPLANT);

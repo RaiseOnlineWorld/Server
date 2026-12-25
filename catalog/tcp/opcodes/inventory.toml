@@ -4026,28 +4026,34 @@ sub_id = 0x01
 direction = "c2s"
 name = "rune_socket_request"
 phase = 5
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: RUNE_SOCKET_REQUEST (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x145668650. Status: never captured (D1); client disassembly at the handler address, 5/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (2): the rune socket system is built in phase 5: the fields, the gold fee, the success rate per stone and the error texts are read (docs/phase-4/re-sets-runes.md), how the server rolls the bonus is not (G-P4-171)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
 name = "inventory_slot"
 type = "u8"
-meaning = "SendRuneSystemPacket.InventorySlot (item to socket)"
+meaning = "SendRuneSystemPacket.InventorySlot: the inventory slot of the item whose rune slot is worked on"
+unit = "slot"
+range = "an inventory slot of the character"
 value_source = "client BP arg InventorySlot"
 note = "Evidence (captured values removed): FUN_145668650 dl -> r14b."
 
 [[opcode.sub_opcodes.fields]]
 name = "rune_slot"
 type = "u8"
-meaning = "SendRuneSystemPacket.RuneSlot (rune socket 1..4)"
+meaning = "SendRuneSystemPacket.RuneSlot: the rune slot of the item"
+unit = "rune slot"
+range = "1..=4"
 value_source = "client BP arg RuneSlot"
 note = "Evidence (captured values removed): FUN_145668650 r8b -> sil."
 
 [[opcode.sub_opcodes.fields]]
 name = "rune_stone_slot"
 type = "u8"
-meaning = "SendRuneSystemPacket.RuneStoneSlot (inventory slot of the rune stone)"
+meaning = "SendRuneSystemPacket.RuneStoneSlot: the inventory slot of the rune stone. The stone decides what is done (create, unlock, clear or write a rune); the request has no operation byte"
+unit = "slot"
+range = "an inventory slot of the character"
 value_source = "client BP arg RuneStoneSlot"
 note = "Evidence (captured values removed): FUN_145668650 r9b -> dil."
 
@@ -4056,14 +4062,15 @@ sub_id = 0x00
 direction = "s2c"
 name = "rune_socket_result_failure"
 phase = 5
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: RUNE_SOCKET_RESULT_FAILURE (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456419A0. Status: never captured (D1); client disassembly at the handler address, 3/3 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (2): the rune socket system is built in phase 5: the fields, the gold fee, the success rate per stone and the error texts are read (docs/phase-4/re-sets-runes.md), how the server rolls the bonus is not (G-P4-171)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
 name = "error_code"
 type = "u8"
-meaning = "OnRuinUpdatePacket.ErrrorCode (widened to int32)"
+enum = "RuneErrorCode"
+meaning = "OnRuinUpdatePacket.ErrrorCode (widened to int32): the text the rune window shows (enum RuneErrorCode)"
 value_source = "server rune failure reason"
 note = "Evidence (captured values removed): 0x145641A6D -> [rbp+0x150] -> lambda arg 2."
 
@@ -4072,7 +4079,7 @@ sub_id = 0x01
 direction = "s2c"
 name = "rune_socket_result_success"
 phase = 5
-impl = "none"
+impl = "implemented"
 source = "tcp-field-matrix.json: RUNE_SOCKET_RESULT_SUCCESS (data/tcp-field-layouts/op32-op41-zone-inventory-ui.json), handler 0x1456419A0. Status: never captured (D1); client disassembly at the handler address, 13/13 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): K210 (2): the rune socket system is built in phase 5: the fields, the gold fee, the success rate per stone and the error texts are read (docs/phase-4/re-sets-runes.md), how the server rolls the bonus is not (G-P4-171)."
 status = "guessed"
 
@@ -4080,6 +4087,8 @@ status = "guessed"
 name = "target_inventory_slot"
 type = "u8"
 meaning = "InventoryArray index of the item receiving the rune (skipped if >= count +0x1E18)"
+unit = "slot"
+range = "an inventory slot of the character"
 value_source = "character inventory slot of the socketed item"
 note = "Evidence (captured values removed): 0x145641A93 sil; 0x145641F30 cmp vs +0x1E18."
 
@@ -4087,6 +4096,8 @@ note = "Evidence (captured values removed): 0x145641A93 sil; 0x145641F30 cmp vs 
 name = "rune_stone_inventory_slot"
 type = "u8"
 meaning = "InventoryArray index of the consumed rune stone: its item row (FUN_145739BA0) decides clear-slot vs Amount-- (+0x04), slot reset when Amount <= 0"
+unit = "slot"
+range = "an inventory slot of the character"
 value_source = "character inventory slot of the rune stone"
 note = "Evidence (captured values removed): 0x145641AB0 r15b; 0x145641BED..0x145641EDD."
 
@@ -4094,6 +4105,8 @@ note = "Evidence (captured values removed): 0x145641AB0 r15b; 0x145641BED..0x145
 name = "rune_slot_number"
 type = "u8"
 meaning = "1..4 selects Ruin.Slot1..Slot4 (+0x18/+0x28/+0x38/+0x48 in InventorySlotInfo); other values write nothing"
+unit = "rune slot"
+range = "1..=4"
 value_source = "rune socket index on the item"
 note = "Evidence (captured values removed): 0x145641ACE r13b; switch at 0x145641F40."
 
@@ -4123,13 +4136,15 @@ note = "Evidence (captured values removed): 0x145641B34 r12b -> [rsp+0x22]."
 name = "rune_value"
 type = "i32"
 meaning = "RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.SlotValue (bonus amount)"
+unit = "points"
+range = "i32"
 value_source = "rune bonus value"
 note = "Evidence (captured values removed): 0x145641B51 -> [rsp+0x24]."
 
 [[opcode.sub_opcodes.fields]]
 name = "is_burn_material"
 type = "bool8"
-meaning = "OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the material/stone was burned. Not copied into the slot struct"
+meaning = "OnRuinUpdatePacket.IsBurnMaterial (byte == 1): the stone is used up and the rune did not take, the window says \"Failed to upgrading rune.\"; 0 = the rune slot changed as asked. Not copied into the slot struct"
 value_source = "server rune operation outcome"
 note = "Evidence (captured values removed): 0x145641B6D r14b; cmp r14b,1; sete; passed to lambda 0x145633E00 -> FUN_14562E4E0 -> FUN_1455014B0 ProcessEvent FName 0x14C334CF0 = \"<text>\"(succes, ErrrorCode, IsBurnMaterial)."
 
@@ -4153,5 +4168,7 @@ note = "Evidence (captured values removed): 0x145641BA9 r8b -> [rsp+0x29]."
 name = "rune_expiration_time"
 type = "i32"
 meaning = "RuinSlotDetails (SDK line 86679) written to InventoryArray[targetInventorySlot].Ruin.SlotN.RuinExpirationTime"
+unit = "s"
+range = "i32; 0 = permanent"
 value_source = "rune expiry time"
 note = "Evidence (captured values removed): 0x145641BC6 -> [rsp+0x2C]; 16-byte struct copied by movups to slot +0x18/+0x28/+0x38/+0x48."

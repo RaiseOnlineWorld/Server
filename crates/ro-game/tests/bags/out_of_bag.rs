@@ -125,3 +125,77 @@ async fn bag_to_inv_refusals_follow_the_official_order() {
         assert_eq!(w.violations("malformed_packet"), malformed, "{case}");
     }
 }
+
+/// Phase 4 closing audit A-6 (P9-319): two bag-to-inventory moves sent in one tick, each light enough
+/// alone, pass the compute check against the same weight; the apply phase judges the second again beside
+/// the first one's weight and refuses it, so the player never carries more than its maximum (K99).
+#[tokio::test]
+async fn two_moves_out_of_bags_in_one_tick_never_pass_the_weight() {
+    // Bag slot, inventory slot, pieces: 300 of the 500 each, either fits alone, both do not.
+    const MOVED: [(u16, i32, u32); 2] = [(2, 6, 150), (3, 7, 300)];
+    let mut w = wire().await;
+    w.set_items(&[
+        (bag(0, MOVED[0].0), potions(1, MOVED[0].2)),
+        (bag(0, MOVED[1].0), arrows(2, MOVED[1].2)),
+    ]);
+    let weights = [
+        u32::try_from(POTION_WEIGHT).unwrap() * MOVED[0].2,
+        MOVED[1].2,
+    ];
+    let max = u32::try_from(MAX_WEIGHT).unwrap();
+    assert!(
+        weights.iter().all(|weight| *weight <= max) && weights[0] + weights[1] > max,
+        "vacuum guard: each fits alone, both do not"
+    );
+    assert_eq!(
+        w.player().weight.carried,
+        0,
+        "vacuum guard: nothing carried"
+    );
+    let calls: Vec<_> = MOVED
+        .iter()
+        .map(|(source, target, amount)| {
+            call(
+                &request(
+                    MmoBagInvOpr::BagtoToInv,
+                    0,
+                    i32::from(*source),
+                    *target,
+                    i32::try_from(*amount).unwrap(),
+                ),
+                &udp::MODULAR_PLAYER_CHARACTER_C,
+            )
+        })
+        .collect();
+    let reliable = pawn::ServerBagProcessParams::INFO.reliable.unwrap_or(true);
+    let mark = w.mark();
+    let bunch = w.h.client.actor_calls(w.pawn, reliable, &calls);
+    w.h.send(&[bunch]);
+    assert_eq!(
+        w.calls::<pawn::ClinetBagProcessParams>(mark).len(),
+        1,
+        "the first move is carried out"
+    );
+    let moved: Vec<u16> = MOVED
+        .iter()
+        .filter(|(_, target, _)| {
+            w.player()
+                .inventory
+                .get(inv(u16::try_from(*target).unwrap()))
+                .is_some()
+        })
+        .map(|(source, _, _)| *source)
+        .collect();
+    assert_eq!(moved, [MOVED[0].0], "only the first stack leaves its bag");
+    assert!(
+        w.player().inventory.get(bag(0, MOVED[1].0)).is_some(),
+        "the second stays in its bag"
+    );
+    let carried = w.player().inventory.total_weight(&w.content.items).unwrap();
+    assert_eq!(carried, weights[0]);
+    assert!(carried <= max);
+    assert_eq!(w.player().weight.carried, i32::try_from(carried).unwrap());
+    let job = w.next_job();
+    job.done.send(Ok(())).unwrap();
+    w.no_job();
+}

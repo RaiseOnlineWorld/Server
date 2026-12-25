@@ -9,7 +9,8 @@
 //!   rows of its effect skill ([`ro_content::MagicTable::actor_effect_of`]) on each unit that steps into
 //!   it ([`super::skill_actor`]); a **gate** (`DT_SkillActorInfo.ActorType` 1 on a skill aimed at a
 //!   point: `Teleporting Portal`) moves its owner from the entrance at the caster to the exit at the
-//!   point. Every other placed skill (`Healing Circle`, `Whirlwind`, `Shield`, `HealShield`, `Aura`,
+//!   point, on the ground there (K306; an exit without ground is refused before any charge, gate
+//!   14b). Every other placed skill (`Healing Circle`, `Whirlwind`, `Shield`, `HealShield`, `Aura`,
 //!   `GateSkill`, `Curse X`, `TestSkill`: no row holds their numbers) is **refused at gate 0**
 //!   ([`Unbuilt::PlacedActor`], G-P3-135). The actor lives the row's `lifetime` read as seconds (7 of
 //!   19 texts, guessed), its area is the collision of its blueprint (`DT_SkillActorInfo` names it;
@@ -31,7 +32,10 @@
 //! - **5, a dash** (`Slide`, `Fast as Lightning`): the server places the caster at the end of the dash
 //!   (guessed: the client plays it through its blink and move state): the skill's `Range` in metres along
 //!   the facing, or toward an enemy target but no farther than [`DASH_STAND_OFF_CM`] before it ("Rushes
-//!   forward"; the official guide 18366 uses `Slide` to flee and to catch up, Phase 4 Task 38c).
+//!   forward"; the official guide 18366 uses `Slide` to flee and to catch up, Phase 4 Task 38c). A
+//!   player's end lies on the ground (K306: the layer nearest its feet there, within the dash's length of
+//!   them, as a forward warp's); a dash without ground at its end is refused before anything is
+//!   charged (the cast's gate 14b).
 //! - **2 and 3, a mount and a pet** (Phase 4 Task 13, [`crate::animal::ride`]): the caster's living
 //!   registered entry of the skill is ridden or summoned, or ended when it is out; a caster without
 //!   such an entry is refused ([`EffectRefusal::NoAnimal`]).
@@ -44,9 +48,9 @@ use ro_content::{
     ActorShape, CastRange, MagicDef, MagicEffect, MagicId, MagicTable, MagicType18, SkillActorDef,
 };
 
-use super::cast::{CastPlan, Resolved};
+use super::cast::{CastPlan, Caster, Resolved};
 use super::landing::{EffectRefusal, LandingInputs};
-use super::type8::{forward_point, place};
+use super::type8::{forward_point, grounded_step, place};
 use super::unbuilt::Unbuilt;
 use crate::animal::AnimalKind;
 use crate::effect::Effect;
@@ -420,10 +424,9 @@ pub fn effects(
                     let Resolved::Area(exit) = plan.target else {
                         return Err(EffectRefusal::NoDestination);
                     };
-                    // The exit keeps the caster's height, as a dash's end does (guessed).
                     let entrance = caster.unit.position;
                     (
-                        Vec3::new(exit.x, exit.y, entrance.z),
+                        portal_exit(view, caster, def, exit)?,
                         ActorKind::Gate { entrance },
                     )
                 }
@@ -442,31 +445,76 @@ pub fn effects(
                 },
             }])
         }
-        Action::Dash => {
-            let CastRange::Metres(metres) = def.base.cast_range else {
-                return Err(EffectRefusal::NoDestination);
-            };
-            let from = caster.unit.position;
-            let range_cm = metres * CM_PER_M;
-            let (toward, way_cm) = match plan.target {
-                Resolved::Single(unit) if unit != caster.who => {
-                    let other = view.unit(unit).ok_or(EffectRefusal::TargetGone)?;
-                    if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
-                        return Err(EffectRefusal::TargetDead);
-                    }
-                    let apart = from.truncate().distance(other.position.truncate());
-                    let free = (apart - DASH_STAND_OFF_CM).max(0.0);
-                    (Some(other.position), range_cm.min(free))
-                }
-                _ => (plan.point, range_cm),
-            };
-            if way_cm <= 0.0 {
-                return Ok(Vec::new());
-            }
-            let to = forward_point(from, caster.unit.yaw_deg, toward, way_cm);
-            Ok(place(view, caster.who, to, caster.who))
-        }
+        Action::Dash => Ok(
+            match dash_end(view, caster, def, plan.target, plan.point)? {
+                Some(to) => place(view, caster.who, to, caster.who),
+                None => Vec::new(),
+            },
+        ),
     }
+}
+
+/// The exit of the portal of `def` that `caster` aims at the client's ground point `aimed` (module
+/// documentation): the point's X and Y (bounded by gate 14) on the layer nearest to the caster's
+/// feet within the skill's `Range` of them (K306, [`super::type8::grounded_step`]; the client's
+/// height is not trusted, R-PROTO-7). Status `guessed`, ours (registered in
+/// `docs/phase-3/guessed-values.md`): no official portal was recorded (P9-173). A caster that is no
+/// player keeps its own height there. The cast's gate 14b asks it before anything is charged; the
+/// landing again.
+///
+/// # Errors
+/// [`EffectRefusal::NoDestination`]: a skill without a range, or no ground at the exit.
+pub(super) fn portal_exit(
+    view: &crate::instance::InstanceView<'_>,
+    caster: &Caster<'_>,
+    def: &MagicDef,
+    aimed: Vec3,
+) -> Result<Vec3, EffectRefusal> {
+    let CastRange::Metres(metres) = def.base.cast_range else {
+        return Err(EffectRefusal::NoDestination);
+    };
+    let entrance = caster.unit.position;
+    let exit = Vec3::new(aimed.x, aimed.y, entrance.z);
+    grounded_step(view, caster.who, entrance, exit, metres * CM_PER_M)
+}
+
+/// Where the dash of `def` cast by `caster` at `target` (toward `point` without an enemy) ends
+/// (module documentation): `None` when it does not move (an enemy within [`DASH_STAND_OFF_CM`]). A
+/// player's end lies on the layer nearest its feet there, within the dash's own length of them (K306,
+/// [`super::type8::grounded_step`]; guessed, as a forward warp's). The cast's gate 14b asks it before
+/// anything is charged; the landing again.
+///
+/// # Errors
+/// [`EffectRefusal`]: a skill without a range, a gone or dead target, no ground at the end.
+pub(super) fn dash_end(
+    view: &crate::instance::InstanceView<'_>,
+    caster: &Caster<'_>,
+    def: &MagicDef,
+    target: Resolved,
+    point: Option<Vec3>,
+) -> Result<Option<Vec3>, EffectRefusal> {
+    let CastRange::Metres(metres) = def.base.cast_range else {
+        return Err(EffectRefusal::NoDestination);
+    };
+    let from = caster.unit.position;
+    let range_cm = metres * CM_PER_M;
+    let (toward, way_cm) = match target {
+        Resolved::Single(unit) if unit != caster.who => {
+            let other = view.unit(unit).ok_or(EffectRefusal::TargetGone)?;
+            if matches!(other.life, Life::Dead { .. }) || other.health <= 0 {
+                return Err(EffectRefusal::TargetDead);
+            }
+            let apart = from.truncate().distance(other.position.truncate());
+            let free = (apart - DASH_STAND_OFF_CM).max(0.0);
+            (Some(other.position), range_cm.min(free))
+        }
+        _ => (point, range_cm),
+    };
+    if way_cm <= 0.0 {
+        return Ok(None);
+    }
+    let to = forward_point(from, caster.unit.yaw_deg, toward, way_cm);
+    grounded_step(view, caster.who, from, to, way_cm).map(Some)
 }
 
 #[cfg(test)]

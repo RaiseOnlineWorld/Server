@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT item_id, item_level, player_level_minimum, player_level_maximum, gathering_level_minimum, gathering_level_maximum, crafting_type, speed_bonus_percent, experience_bonus_percent FROM content.gathering_tool ORDER BY item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_level",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "item_level"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "player_level_minimum",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "player_level_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "player_level_maximum",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "player_level_maximum"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "gathering_level_minimum",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "gathering_level_minimum"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gathering_level_maximum",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "gathering_level_maximum"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "crafting_type",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "crafting_type"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "speed_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "speed_bonus_percent"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "experience_bonus_percent",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.gathering_tool",
+            "name": "experience_bonus_percent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2ff9bff62b8a7e60868e5e597a74fd44dad4aa0e0435f4992c73c9b8af5f6cc5"
+}

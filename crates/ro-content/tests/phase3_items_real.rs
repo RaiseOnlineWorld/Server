@@ -32,6 +32,8 @@ use ro_util::{ClientBuild, ItemId, NpcId};
 
 #[path = "phase3_items_real/professions.rs"]
 mod professions;
+#[path = "phase3_items_real/runes.rs"]
+mod runes;
 #[path = "phase3_items_real/upgrade.rs"]
 mod upgrade;
 
@@ -69,6 +71,9 @@ const GEAR_MAPPINGS: [&str; 6] = [
     "bonus_clamp_limit",
 ];
 
+/// The rune stones and their bonuses (Phase 5 Task 3), imported with [`MAPPINGS`].
+const RUNE_MAPPINGS: [&str; 2] = ["rune_stone", "rune_stone_type"];
+
 /// The tables of the item services beside the upgrade (Phase 4 Task 11c), imported with [`MAPPINGS`].
 const SERVICE_MAPPINGS: [&str; 4] = [
     "item_cross_exchange",
@@ -86,7 +91,7 @@ const UPGRADE_MAPPINGS: [&str; 3] = [
 ];
 
 /// The professions and the fishing areas (Phase 4 Task 32), imported with [`MAPPINGS`].
-const PROFESSION_MAPPINGS: [&str; 16] = [
+const PROFESSION_MAPPINGS: [&str; 22] = [
     "crafting_recipe_list",
     "profession",
     "profession_level",
@@ -103,6 +108,13 @@ const PROFESSION_MAPPINGS: [&str; 16] = [
     "map_fishing_area_fish",
     "map_fishing_area_rod",
     "map_fishing_area_spline_point",
+    // The gathering nodes (Phase 5 Task 15b).
+    "gathering_tool",
+    "gathering_equipment",
+    "map_gathering_node",
+    "map_gathering_node_tool",
+    "map_gathering_node_drop",
+    "map_gathering_point",
 ];
 
 /// More display lists, imported with [`MAPPINGS`].
@@ -119,6 +131,7 @@ fn mappings() -> tempfile::TempDir {
         .iter()
         .chain(EXCHANGE_MAPPINGS.iter())
         .chain(GEAR_MAPPINGS.iter())
+        .chain(RUNE_MAPPINGS.iter())
         .chain(SERVICE_MAPPINGS.iter())
         .chain(UPGRADE_MAPPINGS.iter())
         .chain(PROFESSION_MAPPINGS.iter())
@@ -284,6 +297,14 @@ async fn the_real_content_has_no_useless_row_and_is_counted() {
     // crafting_recipe_list.md: 522 + 459 + 522 + 442 + 458 and 903 distinct non-career recipes.
     assert_eq!(n.crafting_list_rows, 3_306);
     assert!(n.fishing_areas > 0);
+    assert_eq!(n.gathering_nodes, 3_387);
+}
+
+/// Phase 5 Task 3: the bonuses of the real rune stones.
+#[tokio::test]
+async fn the_real_rune_stones_have_their_bonuses() {
+    let (_db, c) = content().await;
+    runes::check(&c);
 }
 
 /// The placed merchants of every level open the list of their trade: `npc_shop_item.md` 2c names the

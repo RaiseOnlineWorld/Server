@@ -1,5 +1,4 @@
-//! Fishing (Phase 4 Task 32): the slot request with every refusal, the bite, the pull, and what ends it;
-//! and the answer to a gathering request while gathering is off.
+//! Fishing (Phase 4 Task 32): the slot request with every refusal, the bite, the pull, and what ends it.
 
 use std::time::Duration;
 
@@ -10,14 +9,12 @@ use ro_content::test_support::ContentBuilder;
 use ro_content::{ChannelRule, Item, ItemBase, ItemDef};
 use ro_game::item::{Container, ItemInstance, SlotRef};
 use ro_protocol::FString;
-use ro_protocol::enums::{
-    CraftSytemType, EObjectErrorMessageType, MmoFishingState, PlayerResHpType,
-};
+use ro_protocol::enums::{CraftSytemType, MmoFishingState, PlayerResHpType};
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::{ObjectExport, ObjectPath, ObjectRef};
 use ro_util::ItemId;
 
-use crate::{Services, common, held, inv, rows, services, services_with};
+use crate::{Services, common, held, inv, rows, services_with};
 
 pub const ROD: ItemId = ItemId(390_110_000);
 pub const HIGH_ROD: ItemId = ItemId(390_120_000);
@@ -138,7 +135,7 @@ pub fn hand() -> SlotRef {
 }
 
 /// The reference of a level actor as the client writes it.
-fn actor(name: &str) -> ObjectRef {
+pub fn actor(name: &str) -> ObjectRef {
     let (package, world) = (
         common::DORION_LEVEL,
         common::DORION_LEVEL.rsplit('/').next().unwrap(),
@@ -430,24 +427,6 @@ async fn a_slot_is_refused_with_the_text_of_the_first_check_that_fails() {
     );
 }
 
-// covers: rpc:SocialSystemComponent_C.Server_PossesObject rpc:SocialSystemComponent_C.Client_ObjectEventLogMessage
-#[tokio::test]
-async fn a_gathering_request_is_told_that_gathering_is_off() {
-    let mut s = services().await;
-    let mark = s.mark();
-    s.social_rpc(&social::ServerPossesObjectParams {
-        posses_object: Some(actor("Agac_BOSS_2")),
-    });
-    let told = s.controller_calls::<social::ClientObjectEventLogMessageParams>(mark);
-    assert_eq!(told.len(), 1);
-    assert_eq!(
-        told[0].err_type,
-        Some(EObjectErrorMessageType::SystemIsDisabled)
-    );
-    assert_eq!(posture(&s), PlayerResHpType::PlayerUserStanding);
-    s.no_job();
-}
-
 /// A player that logs out while its catch waits for the commit stops fishing: no further bait is used.
 #[tokio::test]
 async fn an_angler_on_its_way_out_stops() {
@@ -494,4 +473,85 @@ async fn a_pull_waits_for_the_catch_before_it() {
         watched(&s, mark),
         [FishWatch, FishPull, FishWatch, FishPull]
     );
+}
+
+/// The rod of [`fishing_rows`]: a wait of 10 s, 25 % speed, 10 % experience, no catch bonus.
+fn test_rod() -> FishingRod {
+    FishingRod {
+        asset: "Rod".to_owned(),
+        item: ROD,
+        level: 1,
+        minimum_wait_s: 10.0,
+        maximum_wait_s: 10.0,
+        speed_percent: 25.0,
+        catch_percent: 0.0,
+        experience_percent: 10.0,
+    }
+}
+
+/// A fish of `catch_percent` that teaches 100.
+fn test_fish(catch_percent: f32) -> Fish {
+    Fish {
+        asset: HERRING_ASSET.to_owned(),
+        item: HERRING,
+        weight: 5,
+        pull_seconds: 5.0,
+        catch_percent,
+        experience: 100.0,
+    }
+}
+
+/// The seeds of [`measured`].
+const SEEDS: std::ops::Range<u32> = 0..1_000;
+
+/// What the fishing of `s` gives with [`test_rod`] on the stream of each seed: the next wait (seed 7), the
+/// experience of a fish that is always caught, and how many seeds catch a fish of 40 %.
+fn measured(s: &Services) -> (f64, Vec<i64>, usize) {
+    use ro_game::craft::fishing::{catch_experience, is_caught, next_wait_s};
+    use ro_game::random_stream::FRandomStream as Stream;
+    let (player, content, rod) = (s.player(), s.h.instance.content(), test_rod());
+    let wait_s = next_wait_s(player, &rod, content, &mut Stream::with_seed(7));
+    let fish = test_fish(100.0);
+    let taught = SEEDS
+        .map(|seed| {
+            catch_experience(player, &rod, &fish, content, &mut Stream::with_seed(seed)).unwrap()
+        })
+        .collect();
+    let rare = test_fish(40.0);
+    let caught = SEEDS
+        .filter(|seed| is_caught(player, &rod, &rare, content, &mut Stream::with_seed(*seed)))
+        .count();
+    (wait_s, taught, caught)
+}
+
+/// The three fishing foods (Phase 5, after Task 15b): the speed food joins the speed percents (10 s /
+/// (1 + 25 % + 75 %) = 5 s), the experience food adds its percent of the fish's (100 + 10 + 50), and the
+/// success food adds its percent of the fish's rate (40 + 20 %), each beside what was there. A gathering
+/// speed scroll leaves fishing alone.
+#[tokio::test]
+async fn the_fishing_foods_speed_up_teach_more_and_catch_more() {
+    use ro_game::buff::BuffType;
+    use ro_game::random_stream::FRandomStream;
+
+    let mut s = at_the_shore().await;
+    let (wait_s, taught, caught) = measured(&s);
+    assert_eq!(wait_s, 8.0, "vacuum guard: the rod's 25 %");
+    crate::gathering::fed(&mut s, BuffType::GATHERING_SPEED, 100);
+    assert_eq!(measured(&s).0, 8.0, "not for fishing");
+    crate::gathering::fed(&mut s, BuffType::FISHING_SPEED, 75);
+    crate::gathering::fed(&mut s, BuffType::FISHING_EXPERIENCE, 50);
+    crate::gathering::fed(&mut s, BuffType::FISHING_SUCCESS, 50);
+    let (fed_wait_s, fed_taught, fed_caught) = measured(&s);
+    assert_eq!(fed_wait_s, 5.0);
+    // The same roll for the double on both sides: 110 or 220 before, 160 or 320 now.
+    for ((seed, before), now) in SEEDS.zip(taught).zip(fed_taught) {
+        assert!(matches!(before, 110 | 220), "seed {seed}: {before}");
+        assert_eq!(now * 110, before * 160, "seed {seed}");
+    }
+    // The roll of `RandRange(0, 100)` catches at 40 or less before, at 60 or less with the food.
+    let between = SEEDS
+        .filter(|seed| (41..=60).contains(&FRandomStream::with_seed(*seed).rand_range(0, 100)))
+        .count();
+    assert!(between > 0 && caught > 0, "vacuum guard");
+    assert_eq!(fed_caught, caught + between);
 }

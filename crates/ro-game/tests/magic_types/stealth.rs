@@ -48,6 +48,7 @@ fn walk(t: &mut Types, east_cm: f32) {
     }]);
 }
 
+// covers-skill: stealth-2
 #[test]
 fn move_breaks_only_the_until_moving_stealth() {
     let mut t = Types::new(vec![rows::stealth_potion()], None);

@@ -91,7 +91,12 @@ impl LootRefusal {
 /// The expiry of an item picked up at `now` from the stored number `expiration` (E-8): never,
 /// minutes after the pick-up, or a Unix time in seconds.
 fn expires_at(expiration: i32, now: Timestamp) -> Option<Timestamp> {
-    match Expiration::from_stored(expiration)? {
+    expiry_of(Expiration::from_stored(expiration)?, now)
+}
+
+/// The expiry of an item received at `now`.
+pub(crate) fn expiry_of(expiration: Expiration, now: Timestamp) -> Option<Timestamp> {
+    match expiration {
         Expiration::Never => None,
         Expiration::Minutes(m) => {
             let seconds = i64::from(m).saturating_mul(SECONDS_PER_MINUTE);

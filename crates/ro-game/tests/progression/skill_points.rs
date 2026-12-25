@@ -2,8 +2,10 @@
 //! steps, a spend and its refusals on the state and on the wire, both resets with their codes, costs
 //! and payments (`0x145777380`, `0x145776F20`), and the special modes that switch them off.
 
-use ro_content::PlayerClass;
+use ro_content::{MagicId, PlayerClass};
+use ro_db::{SkillUnlock, SkillUnlockSource};
 use ro_game::effect::Effect;
+use ro_game::gm::{GmCommand, GmOutcome, execute};
 use ro_game::item::{Container, SlotRef};
 use ro_game::persist::PersistJob;
 use ro_game::player::tcp_out::ServerEvents;
@@ -12,6 +14,7 @@ use ro_game::progression::ProgressionRpc;
 use ro_game::progression::points::{
     RESET_ITEM, class_base_stats, free_skill_points, free_stat_points, reset_cost,
 };
+use ro_game::quest::unlocks::SkillUnlocks;
 use ro_protocol::enums::PlayerStatType;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
@@ -196,6 +199,64 @@ async fn the_skill_reset_returns_the_level_total_and_takes_its_cost() {
         "the body sends no callback: {:?}",
         w.names(mark)
     );
+}
+
+/// Plan Phase 5 Task 16 (K184): a skill reset gives back points only. The unlocks of the quest skills stay,
+/// the open ones and the closed ones, after the player's own reset and after a GM's, and no job of either
+/// writes them (only the item transactions of the skill quests do). The load-time repair is
+/// `save::quests::a_load_repair_keeps_the_unlocks`.
+#[tokio::test]
+async fn a_skill_reset_keeps_the_unlocks() {
+    let mut w = priest(PRIEST_82, RICH, ServerEvents::default()).await;
+    let stored = [
+        SkillUnlock {
+            magic: 30_162_744,
+            source: SkillUnlockSource::PrimaryCost,
+        },
+        SkillUnlock {
+            magic: 30_162_745,
+            source: SkillUnlockSource::ClassChange,
+        },
+    ];
+    let unlocks = SkillUnlocks::from_stored(&stored);
+    let open = vec![MagicId(30_162_744)];
+    w.player_mut().skill_unlocks = unlocks.clone();
+    w.player_mut().unlocked_skills = open.clone();
+    // The jobs are kept until the end: an item job dropped unanswered would end the session.
+    let mut jobs = Vec::new();
+
+    let mark = w.mark();
+    reset_skills(&mut w);
+    assert_eq!(skill_resets(&w, mark), [(0, 146)], "vacuum guard: done");
+    jobs.extend(std::iter::from_fn(|| w.jobs.try_recv().ok()));
+    assert_eq!(w.player().skill_unlocks, unlocks, "the player's reset");
+    assert_eq!(w.player().unlocked_skills, open, "the player's reset");
+
+    w.player_mut().skill_points = PRIEST_82;
+    let ctx = w.h.gm_context();
+    let character = w.h.character;
+    let task = tokio::spawn(async move {
+        let reset = GmCommand::ResetStatSkill {
+            character,
+            stats: false,
+        };
+        execute(&ctx, reset).await
+    });
+    assert_eq!(w.h.run_until(task).await, Ok(GmOutcome::Accepted));
+    assert_eq!(
+        w.player().skill_points,
+        tree(146, 0, 0, 0, 0),
+        "vacuum guard: the GM's reset is done"
+    );
+    jobs.extend(std::iter::from_fn(|| w.jobs.try_recv().ok()));
+    assert_eq!(w.player().skill_unlocks, unlocks, "the GM's reset");
+    assert_eq!(w.player().unlocked_skills, open, "the GM's reset");
+
+    for job in &jobs {
+        if let PersistJob::ItemTxn(job) = job {
+            assert_eq!(job.record.skill_unlock, None, "no reset writes an unlock");
+        }
+    }
 }
 
 /// §7 item 6: the reset item pays a skill reset before any gold.

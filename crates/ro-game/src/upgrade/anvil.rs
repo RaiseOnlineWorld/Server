@@ -22,9 +22,9 @@
 //! rule a scroll of +7 would guarantee +10.
 //!
 //! **The paid chance** (`PriceType`, `PriceValue`): `maximum_bonus × price / maximum_price` percent of
-//! the base chance, as the window's slider maps both. Gold is taken in the attempt's own Exchange. The
-//! client also offers experience and battle points: no item transaction can take them together with
-//! the item, so they are refused (gap list).
+//! the base chance, as the window's slider maps both, computed exactly in integers (P9-327). Gold is
+//! taken in the attempt's own Exchange. The client also offers experience and battle points: no item
+//! transaction can take them together with the item, so they are refused (gap list).
 
 use ro_content::{AnvilOperation, AnvilUpgrade, Content, ItemDef, NoUpgrade, UpgradeRate};
 use ro_protocol::enums::SpinBoardPriceType;
@@ -32,6 +32,7 @@ use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_util::{Gold, ItemId};
 
+use super::chance::PaidPercent;
 use super::{
     Ask, Attempt, Bonuses, Chance, Planned, Preview, UpgradeRefusal, bound_by, check_means,
     check_ready, fact, fee_of, inventory_slot, laid_item, laid_slots, renewed, take_shards,
@@ -196,20 +197,20 @@ fn boosted(
     }
 }
 
-/// The paid chance in percent of the base chance, and the gold it costs.
+/// The paid chance in percent of the base chance (an exact fraction, P9-327), and the gold it costs.
 fn paid_chance(
     def: &ItemDef,
     kind: Option<SpinBoardPriceType>,
     price: i32,
     content: &Content,
-) -> Result<(f64, Gold), UpgradeRefusal> {
+) -> Result<(PaidPercent, Gold), UpgradeRefusal> {
     let kind = kind.unwrap_or(SpinBoardPriceType::PriceNone);
     if price < 0 {
         return Err(UpgradeRefusal::BadPrice(price));
     }
     // The window names the currency of its slider also while the slider is at zero.
     if price == 0 {
-        return Ok((0.0, Gold(0)));
+        return Ok((PaidPercent::NONE, Gold(0)));
     }
     let booster = content
         .upgrades
@@ -219,9 +220,8 @@ fn paid_chance(
     if price > booster.maximum_price {
         return Err(UpgradeRefusal::BadPrice(price));
     }
-    let share = f64::from(price) / f64::from(booster.maximum_price);
     Ok((
-        share * f64::from(booster.maximum_bonus),
+        PaidPercent::of_price(price, booster.maximum_price, booster.maximum_bonus),
         Gold(i64::from(price)),
     ))
 }

@@ -419,6 +419,31 @@ fn player_out_of_range_is_not_visible() {
     assert!(w.visible(c).is_empty());
 }
 
+/// Phase 5 Task 5c: the floors of Narun Tower are places of one level and one instance, 3.3 km and more
+/// apart, so distance alone keeps them from seeing each other (the starts of floors 4 and 7).
+#[test]
+fn two_floors_of_the_tower_do_not_see_each_other() {
+    let floor_4 = Vec3::new(-269_874.0, -343_800.0, 144.0);
+    let floor_7 = Vec3::new(127_079.0, -340_714.0, 93.0);
+    let mut w = World::new(interest(1, 8, 100));
+    let a = w.add(1, floor_4);
+    let b = w.add(2, floor_4 + Vec3::new(1000.0, 0.0, 0.0));
+    let c = w.add(3, floor_7);
+    w.tick();
+    assert_eq!(
+        w.visible(a),
+        BTreeSet::from([p(b)]),
+        "vacuum guard: one floor"
+    );
+    assert!(w.visible(c).is_empty());
+    // b goes to the other floor.
+    w.move_to(b, floor_7 + Vec3::new(1000.0, 0.0, 0.0));
+    w.tick();
+    assert!(w.visible(a).is_empty());
+    assert_eq!(w.visible(c), BTreeSet::from([p(b)]));
+    assert_eq!(w.visible(b), BTreeSet::from([p(c)]));
+}
+
 #[test]
 fn leaving_the_instance_disappears_for_every_viewer() {
     let mut w = World::new(interest(1, 8, 100));
@@ -686,6 +711,7 @@ fn level_actors_with_a_class_radius_are_subjects() {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Verified,
         })
         .level_actor(

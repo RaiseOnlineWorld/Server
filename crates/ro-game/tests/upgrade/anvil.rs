@@ -326,6 +326,44 @@ async fn the_paid_chance_is_computed_from_the_price_not_from_the_percentage_sent
     }
 }
 
+/// P9-327 (audit B-4): the paid chance is computed exactly, `base × maximum_bonus × price / (maximum_price ×
+/// 100)` truncated. 4,400,000 of 100,000,000 buys exactly 33 ten-thousandths of the 75 % (7500 × 10 ×
+/// 4,400,000 / 10,000,000,000); computed in floats it came out 32. The boundary of the first
+/// ten-thousandth: 133,334 buys one (1.000005), 133,333 none (0.9999975), and such a price is refused.
+#[tokio::test]
+async fn the_paid_chance_is_exact_where_floats_lose_a_ten_thousandth() {
+    for (price, chance) in [(4_400_000, 7_533), (133_334, 7_501)] {
+        for (roll, succeeds) in [(chance, true), (chance + 1, false)] {
+            let mut s = smith().await;
+            s.set_items(&bracers_6());
+            s.player_mut().gold = Gold(200_000_000);
+            let mut request = anvil(1, 0, &[1]);
+            request.price_type = Some(SpinBoardPriceType::PriceGold);
+            request.price_value = Some(price);
+            let job = s.attempt(&request, roll);
+            s.answer(job, Ok(()));
+            assert_eq!(is_7(&s), succeeds, "{price} {roll}");
+        }
+    }
+    let mut s = smith().await;
+    s.set_items(&bracers_6());
+    s.player_mut().gold = Gold(200_000_000);
+    let before = s.state();
+    let mut request = anvil(1, 0, &[1]);
+    request.price_type = Some(SpinBoardPriceType::PriceGold);
+    request.price_value = Some(133_333);
+    let mark = s.mark();
+    s.send(&request);
+    s.no_job();
+    assert_eq!((s.state(), s.player().gold.0), (before, 200_000_000));
+    let error: pawn::ClinetUprageErrorParams = s.one(mark);
+    assert_eq!(
+        error.error_code,
+        Some(u8::from(Code::UpgradeBoosterNotUseable)),
+        "a price that buys no ten-thousandth"
+    );
+}
+
 /// A booster or a price that cannot raise the chance is refused before anything is taken (guessed): the
 /// chance is certain already, or the price is too small for one ten-thousandth.
 #[tokio::test]

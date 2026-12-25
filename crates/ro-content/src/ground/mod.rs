@@ -9,6 +9,7 @@
 //! rules of section 7c: [`grid::pick`] for a placement, [`grid::nearest`] for a step. Where the
 //! server puts a player is `player`'s (K306, section 9).
 
+mod floor;
 pub mod grid;
 mod manifest;
 mod player;
@@ -21,7 +22,7 @@ use ro_util::ClientBuild;
 
 pub use grid::{GridSpec, LayeredGrid, Layers};
 pub use manifest::{GroundReport, ManifestError, RefusedLevel};
-pub use player::PLAYER_HALF_HEIGHT_CM;
+pub use player::{LevelWithoutGround, PLAYER_HALF_HEIGHT_CM};
 
 /// Why a `.rozh` file or a grid was refused (section 7b). The level then has no ground data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -108,6 +109,34 @@ impl LevelGround {
     /// ([`grid::nearest`]), whole cm.
     pub fn step_at(&self, x: f64, y: f64, z: f64) -> Option<i32> {
         self.grid.step_at(x, y, z)
+    }
+
+    /// The highest surface under the disk of `radius` cm around `(x, y)`, whole cm: of every cell the disk
+    /// touches, the layer nearest to the ground of the centre for the height `z`. `None` when the centre has
+    /// no ground. A radius that is not finite and positive is the centre alone; the search never leaves
+    /// the grid's extent.
+    pub fn highest_within(&self, x: f64, y: f64, z: f64, radius: f64) -> Option<i32> {
+        let own = self.ground_at(x, y, z)?;
+        let spec = self.grid.spec();
+        let cell = spec.cell_size();
+        let radius = if radius.is_finite() {
+            radius.max(0.0)
+        } else {
+            0.0
+        };
+        let extent = f64::from(spec.width().max(spec.height()));
+        // whole cells, so the walk below stays on the cell centres
+        let reach = ((radius / cell).floor() + 1.0).min(extent) * cell;
+        let (gx, gy) = spec.cell_of(x, y)?;
+        let (cx, cy) = spec.centre(gx, gy);
+        let away =
+            || std::iter::successors(Some(-reach), |d| Some(d + cell)).take_while(|d| *d <= reach);
+        let gap = |centre: f64, at: f64| ((centre - at).abs() - cell / 2.0).max(0.0);
+        let surfaces = away()
+            .flat_map(|dx| away().map(move |dy| (cx + dx, cy + dy)))
+            .filter(|(px, py)| gap(*px, x).hypot(gap(*py, y)) <= radius)
+            .filter_map(|(px, py)| self.step_at(px, py, f64::from(own)));
+        Some(surfaces.fold(own, i32::max))
     }
 }
 

@@ -10,6 +10,7 @@ use super::{
     TxnNotice,
 };
 use crate::cash_shop::PurchaseRefusal;
+use crate::character_service::CharacterService;
 use crate::player::{Player, PlayerError};
 
 impl TxnNotice {
@@ -71,9 +72,21 @@ impl TxnNotice {
                 );
                 out.tcp.push(line(player, text, false));
             }
+            Self::Rune(_) => out.tcp.push(TcpMessage::RuneSocketResultFailure(
+                player.rune_refused(crate::item::rune::RuneRefusal::NotNow),
+            )),
             Self::Awakened { .. } => {
                 let text = crate::awake::refusal_text(crate::awake::AwakeRefusal::Busy);
                 out.tcp.push(line(player, text, false));
+            }
+            Self::SkillOpened { .. } => {
+                let text =
+                    crate::quest::skill::refusal_text(crate::quest::skill::OpenRefusal::Failed);
+                out.tcp.push(line(player, text, false));
+            }
+            Self::SlotTeleport(_) => {
+                let text = crate::quest::slot_teleport::SlotRefusal::Failed.text();
+                out.tcp.push(line(player, &text, false));
             }
             // Refused at its start or by the database: the line of a refused send (the page has no code for
             // it).
@@ -87,7 +100,17 @@ impl TxnNotice {
                 out.tcp.push(line(player, text, false));
             }
             Self::CharacterService(service) => match player.service_refused(service) {
-                Some(call) => out.calls.push(ItemCall::CharacterService(Box::new(call))),
+                Some(call) => {
+                    out.calls.push(ItemCall::CharacterService(Box::new(call)));
+                    if let CharacterService::Nation {
+                        account_quests: true,
+                        ..
+                    } = **service
+                    {
+                        let text = crate::character_service::records::ACCOUNT_QUESTS;
+                        out.tcp.push(line(player, text, false));
+                    }
+                }
                 None => {
                     let text = crate::character_service::records::COUPON_REFUSED;
                     out.tcp.push(line(player, text, false));
@@ -104,8 +127,10 @@ impl TxnNotice {
                 out.tcp.push(line(player, text, false));
             }
             // A refused equip, unequip or repair is answered with nothing (R3-02, Task 22).
-            // The instance answers a craft ([`crate::craft`]).
+            // The instance answers a craft ([`crate::craft`]) and a quest ([`crate::quest`]).
             Self::Crafted(_)
+            | Self::Quest(_)
+            | Self::Gathered(_)
             | Self::Changed
             | Self::Give { .. }
             | Self::Rob

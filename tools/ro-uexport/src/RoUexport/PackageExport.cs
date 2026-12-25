@@ -26,8 +26,11 @@ internal static partial class PackageExport
     [GeneratedRegex(@"^RiseOnline/Content/MMO/(MMOObje/(Exchanging|CareerDatabase|NonCareerDatabase|FishSystem|MineObjects)/|MMOObje/[^/]+\.uasset$|Dismantle/|DataTables/(Crafting|DismantleSystem|Gathering)/|RewindableConversion/|Blueprints/UserInterface/Emre/(ItemChangerModule/ItemChangeGroups|ItemRecoverModule)/)", RegexOptions.CultureInvariant)]
     public static partial Regex DataAssets();
 
-    /// <summary>Every level package (docs/data/level-export.md section 2).</summary>
-    [GeneratedRegex(@"^RiseOnline/Content/Maps/.*\.umap$", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// Every level package (docs/data/level-export.md section 2), and `Bdv_MapV001` wherever it is stored: the level
+    /// of zone 15000 "Land of Despair" (`DT_DungeonInfoDB`, RE 4290f1cee), which no export under `Maps/` holds.
+    /// </summary>
+    [GeneratedRegex(@"^RiseOnline/Content/(Maps/.*|(.*/)?Bdv_MapV001)\.umap$", RegexOptions.CultureInvariant)]
     public static partial Regex Levels();
 
     public const string DefaultGameIni = "RiseOnline/Config/DefaultGame.ini";

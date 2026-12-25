@@ -75,6 +75,7 @@ impl GmCommand {
             | Self::GiveGold { character, .. }
             | Self::ForceDamage { character, .. }
             | Self::Premium { character, .. }
+            | Self::Quests { character, .. }
             | Self::UserInventory { character } => Some(*character),
             Self::SpawnMonster { near, .. } | Self::KillNpc { near, .. } => Some(*near),
             Self::InspectTarget { target } => Some(target.character()),

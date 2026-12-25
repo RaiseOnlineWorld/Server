@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT quest_id, task_number, character_to_kill_id, secondary_alternative_character_to_kill_id, tertiary_alternative_character_to_kill_id, quaternary_alternative_character_to_kill_id, fifth_alternate_character_to_kill_id, sixth_alternate_character_to_kill_id, number_of_kills, is_hour_limited, minimum_hour_limit, maximum_hour_limit FROM content.quest_kill_task ORDER BY quest_id, task_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quest_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "quest_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "task_number",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "task_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "secondary_alternative_character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "secondary_alternative_character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tertiary_alternative_character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "tertiary_alternative_character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "quaternary_alternative_character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "quaternary_alternative_character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "fifth_alternate_character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "fifth_alternate_character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sixth_alternate_character_to_kill_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "sixth_alternate_character_to_kill_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "number_of_kills",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "number_of_kills"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "is_hour_limited",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "is_hour_limited"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "minimum_hour_limit",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "minimum_hour_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "maximum_hour_limit",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.quest_kill_task",
+            "name": "maximum_hour_limit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8c5868b714c98c721cc2a1952fcb9ba57e313897dce464a16a4c361e36972bd2"
+}

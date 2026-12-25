@@ -124,6 +124,7 @@ fn an_arrow_skill_opens_on_its_phase_1_and_charges_nothing() {
 /// `fsd` §10), closes the cast and puts one record per arrow in flight; the arrows land in the next
 /// tick, each one `GetDamage` (the port's three consecutive hits, exactly), each consuming its record.
 // covers: tcp:0x21:server_player_magic_attack_arrow_targeted
+// covers-skill: arrow-hit
 #[test]
 fn the_release_pays_once_and_its_arrows_land_in_the_next_tick() {
     const HP: i32 = 1_000_000;

@@ -178,7 +178,7 @@ fn the_extra_of_a_critical_hit_follows_the_gear_score() {
 
 /// `Who is next` and `Warlord's Instinct` start with a kill, `Assasination` does not; the wait of a row
 /// holds the next start back.
-// covers-skill: buff-175
+// covers-skill: passive
 #[test]
 fn a_kill_starts_its_passives_once_per_wait() {
     let skills = vec![

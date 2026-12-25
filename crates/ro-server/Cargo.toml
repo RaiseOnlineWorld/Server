@@ -26,6 +26,8 @@ ro-game = { workspace = true }
 ro-login = { workspace = true }
 ro-social = { workspace = true }
 ro-content = { workspace = true }
+# The quest scripts, their reload and the host of each instance (Phase 5 Task 12b).
+ro-script = { workspace = true }
 ro-net-tcp = { workspace = true }
 anyhow = { workspace = true }
 # The side services' directory returns `futures::future::BoxFuture`.
@@ -62,8 +64,9 @@ sqlx = { workspace = true }
 ro-db = { workspace = true, features = ["test-support"] }
 # In-memory content for the boot and wiring tests (no import needed).
 ro-content = { workspace = true, features = ["test-support"] }
-# The development game-server rows of the zone boot test (Task 24).
-ro-import = { workspace = true }
+# The development game-server rows of the zone boot test (Task 24); the imported snapshot of the quest
+# script test (Phase 5 Task 12b).
+ro-import = { workspace = true, features = ["test-support"] }
 # Test certificates generated at run time: no key material in the repository (R-SEC-1).
 rcgen = { workspace = true }
 # The wiring tests play the client's zone TCP login (frame codec and buffers).

@@ -263,11 +263,11 @@ note = "the client's Blueprint handlers do not read it: meaning from the name, -
 class = "SocialSystemComponent_C"
 name = "Client_CharacterSkillTransferRequestResult"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable|NetClient Phase 5 (K209): built with the skill quests; refused until then."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable|NetClient Phase 5 (K209): built with the skill quests (Phase 5 Task 16), K232 (1)."
 status = "verified"
 
 [[rpc.params]]
@@ -275,9 +275,9 @@ name = "iResultCode"
 type = "i32"
 meaning = "how the request ended: 0 done, else why it was refused"
 unit = "code"
-range = "0..=1"
+range = "0..=4"
 value_source = "server: the service's outcome"
-note = "OnCharacterSkillTrasnferRequestResult: 0 done, any other shows the number; 1 is the only refusal sent and its meaning is ours (Phase 4 Task 34, docs/phase-4/re-character-services.md)"
+note = "OnCharacterSkillTrasnferRequestResult: 0 done, any other shows the number; 1 no scroll, 2 nothing to move, 3 busy, 4 not written are ours (guessed; docs/phase-4/re-character-services.md)"
 
 [[rpc.params]]
 name = "ResultSkillQuestArr"
@@ -736,7 +736,7 @@ impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md)."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, `WBP_ExchangeItem` and `WBP_ExchangeTotems`, pass `EX_NoObject`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md)."
 status = "verified"
 
 [[rpc.params]]
@@ -1404,7 +1404,7 @@ impl = "stub"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); sent with SystemIsDisabled only (G-P4-112)"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7"
 status = "verified"
 
 [[rpc.params]]
@@ -2208,18 +2208,21 @@ meaning = ""
 [[rpc]]
 class = "SocialSystemComponent_C"
 name = "ClinetPartyInviteUI"
-phase = 6
-impl = "none"
+phase = 5
+impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemComponent_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable|NetClient"
+source = "class-net-field-tables.json: SocialSystemComponent_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 5 (K214 (3), Phase 5 Task 1): the party core"
 status = "verified"
 
 [[rpc.params]]
 name = "Name"
 type = "fstring"
-meaning = ""
+meaning = "the name of the player that invites"
+value_source = "party: the inviter's character name"
+status = "guessed"
+note = "read from the name; the popup of an invite is NativePlayerState.ClinetStatePartyInvite, and whether this record is ever sent is not known (R17), so it is built and tested and never sent (ro_game::party::wire::invite_ui)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -2589,11 +2592,11 @@ note = "(Phase 4 Task 34, docs/phase-4/re-character-services.md)"
 class = "SocialSystemComponent_C"
 name = "Server_CharacterSkillTransferRequest"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 5 (K209): built with the skill quests; refused until then."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 5 (K209): built with the skill quests (Phase 5 Task 16): the Skill Recovery Scroll 389046000, K232 (1). Its only sender is the OK of dialog type 31 (dialog.JobChange)."
 status = "verified"
 
 [[rpc]]
@@ -2814,16 +2817,16 @@ impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_ExchangeItemRun, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller)."
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_ExchangeItemRun, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, `WBP_ExchangeItem` and `WBP_ExchangeTotems`, pass `EX_NoObject`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller)."
 status = "verified"
 
 [[rpc.params]]
 name = "pTargetNpc"
 type = "object"
-meaning = "the NPC the chest is opened at"
-value_source = "client: the targeted NPC"
+meaning = "always null: the client names no NPC (the exchange window is opened at the Fortune Teller, the request does not carry it)"
+value_source = "client: `EX_NoObject` in both callers, `WBP_ExchangeItem` and `WBP_ExchangeTotems` (17.0.0 bytecode)"
 status = "verified"
-note = "live read (R3-04, live-read batch)"
+note = "RE 35058d08c (K313 follow-up): the bytecode of both callers passes EX_NoObject, so the server cannot refuse a wheel request for its null NPC; the earlier reading as the targeted NPC (R3-04 live read, study S16) is corrected"
 
 [[rpc.params]]
 name = "RequiredItemID"
@@ -3548,7 +3551,7 @@ note = "meaning read from the parameter name only (docs/phase-2/guessed-values.m
 class = "SocialSystemComponent_C"
 name = "Server_GmQuestOperation"
 phase = 5
-impl = "none"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
@@ -3565,8 +3568,9 @@ value_source = "client: the name typed in the GM panel"
 name = "OpType"
 type = "enum:EQuestOperationType"
 bits = 2
-meaning = "the quest operation applied to the target (EQuestOperationType)"
+meaning = "the operation on the quests of the target: 1 = its kill counters are raised, 2 = its quests are reset; 0 does nothing"
 value_source = "client: the GM panel"
+note = "docs/phase-5/re-quests.md, R10: the client has no body, how far the counters are raised is the server's"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3914,11 +3918,11 @@ status = "verified"
 class = "SocialSystemComponent_C"
 name = "Server_PossesObject"
 phase = 5
-impl = "stub"
+impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_PossesObject, flags 0x4220CC0, net NetReliable|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Stub: answered as the body answers while its switch 0x14C48DF5E is on (gathering disabled, G-P4-112)"
+source = "class-net-field-tables.json: SocialSystemNativeComponet.Server_PossesObject, flags 0x4220CC0, net NetReliable|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Phase 5 Task 15b: ro_game::instance::gathering (docs/phase-5/re-gathering.md)"
 status = "verified"
 
 [[rpc.params]]

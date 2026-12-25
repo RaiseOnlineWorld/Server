@@ -1,0 +1,5 @@
+node_class,samples,minimum_seconds,median_seconds,maximum_seconds,lower_bound_seconds,measured_on,value_status,value_basis
+Lv_1_Agac_1_C,0,,,,10.8,2026-12-22,guessed,"no breaking followed by the next appearance; a broken node was still away after 10.8 s (official recordings up to 2026-12-22); a lower bound, not used by the server"
+Skin_Geyik_C,0,,,,95.0,2026-12-22,guessed,"no breaking followed by the next appearance; a broken node was still away after 95.0 s (official recordings up to 2026-12-22); a lower bound, not used by the server"
+Skin_Zebra_C,0,,,,365.0,2026-12-22,guessed,"no breaking followed by the next appearance; a broken node was still away after 365.0 s (official recordings up to 2026-12-22); a lower bound, not used by the server"
+Toplama_Domates_Lv1_C,0,,,,354.1,2026-12-22,guessed,"no breaking followed by the next appearance; a broken node was still away after 354.1 s (official recordings up to 2026-12-22); a lower bound, not used by the server"

@@ -3,11 +3,17 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::super::official::OfficialChances;
 use super::super::rows::{
     Attributes, DisplayLists, DisplayRow, DropTableLink, OperatorRows, PoolMember, Reward,
 };
 use super::super::seed::seed;
 use super::{AttributeDifference, ChestWeights, Unrated, coverage};
+
+/// The chances of the lists of build 2026-12-04, which these lists stand in for.
+fn older() -> OfficialChances {
+    OfficialChances::for_build("2026-12-04").unwrap()
+}
 
 fn attributes(amount: i32) -> Attributes {
     Attributes {
@@ -73,7 +79,7 @@ fn right_after_the_copy_every_lot_has_its_placeholder_chance_and_only_orphans_ar
     // K172: the copy rates every slot and candidate with the placeholder, so nothing is "without
     // chance"; K294: the chest's candidates are weighted ones of weight 1.
     let lists = lists();
-    let report = coverage(&lists, &seed(&lists).unwrap().rows);
+    let report = coverage(&lists, &seed(&lists, &older()).unwrap().rows);
     let m = &report.monsters;
     assert!(m.shown_cannot_drop.is_empty(), "{m:?}");
     assert!(m.drops_not_shown.is_empty());
@@ -104,7 +110,7 @@ fn right_after_the_copy_every_lot_has_its_placeholder_chance_and_only_orphans_ar
 #[test]
 fn operator_changes_show_up_in_their_sections() {
     let lists = lists();
-    let mut rows = seed(&lists).unwrap().rows;
+    let mut rows = seed(&lists, &older()).unwrap().rows;
     // monster 10: slot 1 now gives another item with its own chance, slot 2 loses its chance; the
     // group member gets amount 3
     rows.slots[0].target = super::super::rows::Target::Item(200_000_099);
@@ -174,7 +180,7 @@ fn operator_changes_show_up_in_their_sections() {
 #[test]
 fn a_chest_item_with_other_attributes_is_an_attribute_difference() {
     let lists = lists();
-    let mut rows = seed(&lists).unwrap().rows;
+    let mut rows = seed(&lists, &older()).unwrap().rows;
     rows.candidates[0].reward = Reward::Item {
         item_id: 300_000_001,
         attributes: attributes(6),
@@ -190,7 +196,7 @@ fn a_chest_item_with_other_attributes_is_an_attribute_difference() {
 fn a_direct_monster_slot_matches_any_shown_attributes() {
     let mut lists = lists();
     lists.monster_rows.push(row(4, 10, 200_000_007, 9));
-    let mut rows = seed(&lists).unwrap().rows;
+    let mut rows = seed(&lists, &older()).unwrap().rows;
     rows.monster_members[0].attributes.amount = 4;
     let report = coverage(&lists, &rows);
     // item 200000007 is shown x1 (pool) and x9 (direct); the direct slot gives it, so no difference
@@ -200,7 +206,7 @@ fn a_direct_monster_slot_matches_any_shown_attributes() {
 #[test]
 fn the_printed_report_has_every_section() {
     let lists = lists();
-    let mut rows = seed(&lists).unwrap().rows;
+    let mut rows = seed(&lists, &older()).unwrap().rows;
     // the operator clears the chance of monster 10's first slot (the copy rates every slot, K172)
     rows.slots[0].drop_rate = None;
     let text = coverage(&lists, &rows).to_string();
@@ -229,7 +235,7 @@ fn the_printed_report_has_every_section() {
 #[test]
 fn the_report_counts_monsters_without_drops() {
     let lists = lists();
-    let mut rows = seed(&lists).unwrap().rows;
+    let mut rows = seed(&lists, &older()).unwrap().rows;
     let before = coverage(&lists, &rows);
     assert_eq!(
         before.summary().to_string(),

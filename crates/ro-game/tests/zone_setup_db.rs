@@ -1,9 +1,12 @@
-//! The Phase 2 zones of the imported content (Task 24, K113 Q6, K122): the real snapshot of build
-//! 2026-12-04 is imported into a test database, and every zone the development game-server rows
-//! serve (`ro-import`'s seed, K116) builds its world from the content as the boot does
-//! (`ZoneSetup::from_content`, then `ZoneNet::new` with the development `[instance]` ranges): its
-//! default level (Task 9: L_Dorion, L_LunaskarKingdom, L_ProteanKingdom, L_IsleOfConquest_Revize),
-//! the level's WorldSettings actor and its placed actors. The wire zone number of Dorion channel 2
+//! The served zones of the imported content (Task 24, K113 Q6, K122): the real snapshot of build
+//! 2026-12-17 (client 17.0.0, the build the server serves since the switch, K248) is imported into a
+//! test database, and every zone the development game-server rows serve (`ro-import`'s seed, K116)
+//! builds its world from the content as the boot does (`ZoneSetup::from_content`, then `ZoneNet::new`
+//! with the development `[instance]` ranges): its default level (content 0171: the renewed levels of
+//! 1000, 2000, 3000 and 4000; L_IsleOfConquest_Revize, L_Dorion and L_NarunTower as before), the
+//! level's WorldSettings actor and its placed actors. The snapshot of 2026-12-04 has neither
+//! `REMAKE/LunaskarKingdom/L_LunaskarKingdomNew` nor `REMAKE/HaddarHagard/L_HaddarLighlandsNew`, so these
+//! zones cannot be built from it any more. The wire zone number of Dorion channel 2
 //! (7001) names no zone of the content (K119 (1)). `RO_TEST_DB_URL` is mandatory (heavy: the import
 //! takes minutes; never skipped).
 
@@ -24,7 +27,7 @@ use ro_import::registry::RegistrySteps;
 use ro_import::seed::DEVELOPMENT_ZONES;
 use ro_util::{ClientBuild, Clock, ManualClock, ZoneId};
 
-const BUILD: &str = "2026-12-04";
+const BUILD: &str = "2026-12-17";
 
 /// The mappings of the tables the content loader reads (as `level_actors_content.rs`); the zone
 /// definitions and levels are server-owned rows of the content migrations.
@@ -43,13 +46,39 @@ const MAPPINGS: [&str; 12] = [
     "map_replicated_actor",
 ];
 
-/// The default level of each Phase 2 zone (Task 9, content migration 0016; Dorion's since Phase 1).
-const DEFAULT_LEVELS: [(i32, &str); 4] = [
-    (1000, "L_ProteanKingdom"),
-    (2000, "L_LunaskarKingdom"),
+/// The default level of each served zone (Phase 2 Task 9, content migration 0016; Dorion's since Phase 1;
+/// Haddar and Hagard: Phase 5 Task 5, content migration 0110; the renewed nation levels of client build
+/// 2026-12-17: content migration 0171; Arden Valley and Narungard: Task 5b, their baseline rows; the closed
+/// dungeons and arenas: Phase 5 Task 5b, content 0312 gives 18000 its default).
+const DEFAULT_LEVELS: [(i32, &str); 24] = [
+    (1000, "REMAKE/ProteanKingdom/L_ProteanKingdomNew"),
+    (2000, "REMAKE/LunaskarKingdom/L_LunaskarKingdomNew"),
+    (2500, "L_ClanBoss_5v5"),
+    (3000, "REMAKE/HaddarHagard/L_HaddarLighlandsNew"),
+    (3500, "L_ArdenValley"),
+    (4000, "REMAKE/HaddarHagard/L_HagardCastleNew"),
+    (5000, "L_Narungard"),
+    (5500, "L_JailIsland"),
     (6000, "L_IsleOfConquest_Revize"),
     (7000, "L_Dorion"),
+    (7500, "L_SevenFold"),
+    (8000, "L_ClanBoss"),
+    (8500, "L_Svaland"),
+    (9000, "L_KalebDungeon"),
+    (10_000, "L_CrystalFortress"),
+    (11_000, "L_MountRace"),
+    (12_000, "L_InfernoTemple"),
+    (13_000, "L_8v8Arena"),
+    (16_000, "L_SoloDungeon"),
+    (16_500, "L_LavaDungeon"),
+    (17_000, "L_SwampDungeon"),
+    (17_500, "L_AbondenersCaveDungeon"),
+    (18_000, "L_DeathMatch"),
+    (19_000, "L_NarunTower"),
 ];
+
+/// The level of zone 2000 that only the older build has (content 0171 keeps its `content.zone_map` row).
+const OLDER_LUNASKAR_REMAKE: &str = "/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew";
 
 fn repository_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -100,7 +129,7 @@ fn development_instance() -> (u32, ActorIdRange, ActorIdRange, ActorIdRange) {
 }
 
 #[tokio::test]
-async fn level_actors_load_for_each_phase_two_zone() {
+async fn level_actors_load_for_each_served_zone() {
     let db = imported().await;
     let content = load_content(db.pool()).await.unwrap();
     let (tick_hz, npc_ids, spawned_ids, player_ids) = development_instance();
@@ -114,7 +143,7 @@ async fn level_actors_load_for_each_phase_two_zone() {
     assert_eq!(
         served.keys().copied().collect::<Vec<_>>(),
         DEFAULT_LEVELS.map(|(zone, _)| zone),
-        "the development rows serve exactly the Phase 2 zones"
+        "the development rows serve exactly these zones"
     );
 
     let mut actors = BTreeMap::new();
@@ -155,10 +184,40 @@ async fn level_actors_load_for_each_phase_two_zone() {
             }
         }
     }
-    // vacuum guard: four zones built, each with its placed actors (L_Dorion's 48 besides its
-    // WorldSettings: map_replicated_actor.md)
-    assert_eq!(actors.len(), 4);
-    assert_eq!(actors[&7000], 48);
+    // vacuum guard: twenty-four zones built, each with its placed actors (L_Dorion's 49 besides its
+    // WorldSettings in build 2026-12-17: 48 NPC_C, AgathaQuest_0 the new one, and ChatAreaMaradon_2)
+    assert_eq!(actors.len(), 24);
+    assert_eq!(actors[&7000], 49);
+}
+
+/// The zones of Task 5b packages 0 to 2 whose entry is closed (Exile Island 5500, Sevenfold 7500; docs/phase-5/maps.md):
+/// served like the other closed zones (K271 (2)), each builds its world from the content as an open one does.
+#[tokio::test]
+async fn the_closed_zones_build_their_world() {
+    let db = imported().await;
+    let content = load_content(db.pool()).await.unwrap();
+    let (tick_hz, npc_ids, spawned_ids, player_ids) = development_instance();
+    let clock = ManualClock::new(1_765_000_000_000);
+    let mut built = 0;
+    for (zone, level) in [(5500, "L_JailIsland"), (7500, "L_SevenFold")] {
+        assert!(
+            DEVELOPMENT_ZONES.iter().any(|z| z.zone_id == zone),
+            "zone {zone} is closed but served (K271 (2))"
+        );
+        let setup = ZoneSetup::from_content(&content, ZoneId(zone), 1, None, npc_ids, spawned_ids)
+            .unwrap_or_else(|e| panic!("zone {zone}: {e}"));
+        assert!(
+            setup.level_path.ends_with(&format!("/{level}")),
+            "zone {zone}"
+        );
+        assert!(setup.world_settings.is_some(), "zone {zone}");
+        assert!(!setup.level_actors.is_empty(), "zone {zone}: placed actors");
+        let net = ZoneNet::new(setup, clock.now(), tick_hz, player_ids)
+            .unwrap_or_else(|e| panic!("zone {zone}: {e}"));
+        assert_eq!(net.wire_zone(), ZoneId(zone));
+        built += 1;
+    }
+    assert_eq!(built, 2);
 }
 
 /// Every placed NPC of every level has its init seed (`npc_init_seed.md` section 7, K187), the levels
@@ -199,28 +258,34 @@ async fn every_placed_npc_of_every_level_has_an_init_seed() {
         }
     }
     assert!(unseeded.is_empty(), "{unseeded:#?}");
-    // vacuum guards (map_replicated_actor.md): the 394 placed NPC_C of 29 levels, and those of the
-    // served levels
-    assert_eq!((placed.len(), placed.values().sum::<i32>()), (29, 394));
+    // vacuum guards (the level export of build 2026-12-17): the 403 placed NPC_C of 30 levels, and
+    // those of the served levels (Lunaskar's renewed level lost Nugbu 81024, Dorion gained Ayaz Ata
+    // 62019; docs/tools/level-data-17.0.0.md section 2)
+    assert_eq!((placed.len(), placed.values().sum::<i32>()), (30, 403));
     for (level, count) in [
-        ("/Game/Maps/ProteanKingdom/L_ProteanKingdom", 40),
-        ("/Game/Maps/LunaskarKingdom/L_LunaskarKingdom", 38),
+        ("/Game/Maps/REMAKE/ProteanKingdom/L_ProteanKingdomNew", 40),
+        ("/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew", 37),
+        ("/Game/Maps/REMAKE/HaddarHagard/L_HaddarLighlandsNew", 8),
+        ("/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew", 8),
         ("/Game/Maps/DeathValley/L_IsleOfConquest_Revize", 8),
-        ("/Game/Maps/Dorion/L_Dorion", 47),
+        ("/Game/Maps/Dorion/L_Dorion", 48),
+        ("/Game/Maps/NarunTower/L_NarunTower", 9),
     ] {
         assert_eq!(placed[level], count, "{level}");
     }
-    // Every level a zone can open is in the level export; these five place no NPC.
+    // Every level a zone can open is in the level export, but the 2026-12-04 package of the older Lunaskar
+    // remake: this build no longer has it, and content 0171 keeps its row as a candidate nothing loads, for
+    // the older build (K248). These five place no NPC.
     let zone_levels: Vec<String> =
         sqlx::query_scalar("SELECT DISTINCT level_path FROM content.zone_map ORDER BY level_path")
             .fetch_all(db.pool())
             .await
             .unwrap();
     let missing: Vec<_> = zone_levels.iter().filter(|l| !levels.contains(l)).collect();
-    assert!(missing.is_empty(), "no placement data: {missing:?}");
+    assert_eq!(missing, [OLDER_LUNASKAR_REMAKE], "no placement data");
     let without_npc: BTreeSet<_> = zone_levels
         .iter()
-        .filter(|l| !placed.contains_key(l.as_str()))
+        .filter(|l| levels.contains(l) && !placed.contains_key(l.as_str()))
         .filter_map(|l| l.rsplit('/').next())
         .collect();
     assert_eq!(

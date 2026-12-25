@@ -17,6 +17,7 @@ use crate::player::{Player, PlayerActorIds};
 use crate::unit::{AsUnit, PlayerId, Unit, UnitRef};
 use crate::violation::{ViolationCounters, ViolationRecorder};
 use crate::world::AdmissionId;
+use crate::zone::level_actors::PlacedForm;
 use crate::zone::remote_actors::UdpChannels;
 use crate::zone::udp_join::{UdpSession, actor_guids};
 use crate::zone::world_actors::{ZoneNet, ZoneSetup, ZoneSetupError};
@@ -38,6 +39,9 @@ impl Instance {
         let metrics = InstanceMetrics::register(id);
         metrics.set_players(0);
         let started = deps.clock.now();
+        let transfers = &deps.session.transfers;
+        let wheel =
+            super::quest_wheel::Wheel::new(&deps.session.content, |zone| transfers.serves(zone));
         Self {
             id,
             def,
@@ -59,6 +63,7 @@ impl Instance {
             cast_timeout_log: super::cast_landing::TimeoutLog::default(),
             sat_down: Vec::new(),
             anglers: Vec::new(),
+            gathering: super::gathering::GatheringState::default(),
             players: SlotMap::with_key(),
             serials: crate::item::registry::SerialRegistry::default(),
             by_character: HashMap::new(),
@@ -100,6 +105,13 @@ impl Instance {
             pets: crate::pet::Pets::default(),
             skill_actors: crate::magic::type18::SkillActors::default(),
             trades: super::trade::Trades::default(),
+            parties: super::party::Parties::default(),
+            quest_scripts: super::quest_scripts::ScriptHost::default(),
+            quest_settings: crate::quest::rules::QuestSettings::default(),
+            wheel,
+            killed_scripts: super::quest_kill::KilledScripts::default(),
+            quest_times_at: None,
+            leaves_in_tick: super::tick::LeavesInTick::default(),
         }
         .with_world_drop_limits()
     }
@@ -247,9 +259,34 @@ impl Instance {
         Ok(())
     }
 
+    /// [`Instance::set_zone`] with the form of the level's NPCs and gathering nodes given
+    /// ([`ZoneNet::with_placed_form`]; test support).
+    ///
+    /// # Errors
+    /// As [`Instance::set_zone`].
+    pub fn set_zone_with_placed_form(
+        &mut self,
+        setup: ZoneSetup,
+        form: PlacedForm,
+    ) -> Result<(), ZoneSetupError> {
+        let now = self.clock.now();
+        let players = self.player_actor_ids;
+        let zone = ZoneNet::with_placed_form(setup, now, self.tick_hz, players, form)?;
+        self.put_zone(zone);
+        Ok(())
+    }
+
     fn put_zone(&mut self, zone: ZoneNet) {
+        // The sublevels the client reports on (Phase 5 Task 5c).
+        let mut zone = zone;
+        zone.sublevels = self
+            .content()
+            .level_rules
+            .sublevels(&zone.level_path)
+            .to_vec();
         self.unfile_level_actors();
         self.zone = Some(Box::new(zone));
+        self.show_gathering_nodes();
         self.file_level_actors();
     }
 
@@ -257,6 +294,18 @@ impl Instance {
     /// [`crate::gm::execute_call`]). Before the instance runs.
     pub fn set_gm_forward(&mut self, tx: mpsc::Sender<crate::gm::GmForward>) {
         self.gm_forward = Some(tx);
+    }
+
+    /// The quest scripts of this instance, in place of [`crate::quest::script::DataOnlyScripts`] (Phase 5
+    /// Task 12b). Before the instance runs, or between two ticks.
+    pub fn set_quest_scripts(&mut self, scripts: Box<dyn crate::quest::script::QuestScripts>) {
+        self.quest_scripts.replace(scripts);
+    }
+
+    /// The server's quest scripts (Phase 5 Task 12b): those in use now, and every newer set at the start
+    /// of a later tick. Before the instance runs.
+    pub fn follow_quest_scripts(&mut self, scripts: crate::quest::script::FollowedScripts) {
+        self.quest_scripts.follow(scripts);
     }
 
     /// Where this instance hands its GM notices for the clan-socket banner (the server wiring's
@@ -424,6 +473,7 @@ impl Instance {
         // Its regeneration clock (Task 29): the first tick one interval after the entry.
         self.start_regen_clock(UnitRef::Player(id), now);
         self.by_character.insert(character, id);
+        self.parties.entered(character);
         self.metrics.set_players(self.players.len());
         self.file_player(id);
         Ok(id)
@@ -444,6 +494,7 @@ impl Instance {
         self.keep_pending_pick_ups(&mut removed);
         let character = removed.character();
         self.drop_shop_purchases(character);
+        self.party_player_left(&removed.player, reason);
         self.by_character.remove(&character);
         self.metrics.set_players(self.players.len());
         // It disappears for every observer in this tick (Task 14).

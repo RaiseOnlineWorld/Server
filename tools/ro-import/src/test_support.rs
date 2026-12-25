@@ -78,6 +78,48 @@ pub async fn imported(options: &ImportOptions) -> TestDb {
     db
 }
 
+/// The levels the nation zones load in client build 2026-12-04: their default before content 0171 bound
+/// them to the renewed levels of 2026-12-17 (K248, Phase 5 Task 1c). 0171 keeps them as candidates.
+pub const LEVELS_OF_2026_12_04: [(i32, &str); 4] = [
+    (1000, "/Game/Maps/ProteanKingdom/L_ProteanKingdom"),
+    (2000, "/Game/Maps/LunaskarKingdom/L_LunaskarKingdom"),
+    (3000, "/Game/Maps/HaddarLighlands/L_HaddarLighlands"),
+    (4000, "/Game/Maps/HagardCastle/L_HagardCastle"),
+];
+
+/// Makes [`LEVELS_OF_2026_12_04`] the default levels of their zones again, for a test that serves the
+/// zones of the snapshot of 2026-12-04: that snapshot lacks two of the renewed levels (REMAKE Lunaskar and
+/// Haddar), so after content 0171 its nation zones would open levels without actors. The server itself
+/// serves only client build 2026-12-17 (K248). Panics unless each of the four rows is there.
+pub async fn serve_levels_of_2026_12_04(db: &TestDb) {
+    let zones: Vec<i32> = LEVELS_OF_2026_12_04.iter().map(|(zone, _)| *zone).collect();
+    let levels: Vec<String> = LEVELS_OF_2026_12_04
+        .iter()
+        .map(|(_, level)| (*level).to_owned())
+        .collect();
+    // runtime: test support (K81); at most one default per zone, so the old ones go first
+    let cleared =
+        sqlx::query("UPDATE content.zone_map SET is_default = false WHERE zone_id = ANY($1)")
+            .bind(&zones)
+            .execute(db.pool())
+            .await;
+    let set = sqlx::query(
+        "UPDATE content.zone_map AS z SET is_default = true \
+         FROM unnest($1::integer[], $2::text[]) AS l (zone_id, level_path) \
+         WHERE z.zone_id = l.zone_id AND z.level_path = l.level_path",
+    )
+    .bind(&zones)
+    .bind(&levels)
+    .execute(db.pool())
+    .await;
+    match (cleared, set) {
+        (Ok(_), Ok(done)) if done.rows_affected() == 4 => {}
+        (cleared, set) => {
+            panic!("the levels of 2026-12-04 could not be served: {cleared:?} {set:?}")
+        }
+    }
+}
+
 fn feed_metadata(hash: &mut KeyHasher, meta: &Metadata) {
     hash.feed(&meta.len().to_le_bytes());
     let changed = meta

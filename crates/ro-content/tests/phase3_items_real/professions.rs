@@ -149,3 +149,116 @@ async fn every_recipe_rule_and_fishing_area_is_loaded() {
     assert!(areas > 0, "vacuum guard");
     assert_eq!(areas, stored);
 }
+
+/// Phase 5 Task 15b: every placed node arrives with its tools and its drop lists, and what a node needs is
+/// there: a level list, a stance of a gathering player, items that can be given.
+#[tokio::test]
+async fn every_gathering_node_is_loaded_and_can_be_worked() {
+    let (_db, c) = content().await;
+    let gathering = &c.gathering;
+    assert_eq!(gathering.tools().count(), 979);
+    let nodes: Vec<_> = gathering.all_nodes().collect();
+    assert_eq!(nodes.len(), 3_387);
+    let entries = || nodes.iter().flat_map(|(_, node)| &node.tools);
+    assert_eq!(entries().count(), 17_221);
+    assert_eq!(
+        entries().map(|entry| entry.drops.len()).sum::<usize>(),
+        98_101
+    );
+    // Level 1 trees and one boss tree take the bare hands.
+    assert_eq!(entries().filter(|entry| entry.tool.is_none()).count(), 172);
+    // Trees and ore of level 50 list no tool: nobody can gather them (`InvalidDropData`).
+    assert_eq!(nodes.iter().filter(|(_, n)| n.tools.is_empty()).count(), 33);
+    for (level, node) in &nodes {
+        let name = &node.actor_name;
+        assert!(
+            c.professions.levels_of(node.kind).is_some(),
+            "{level} {name}"
+        );
+        assert!((3..=10).contains(&u8::from(node.stance)), "{level} {name}");
+        assert!(node.turns > 0 && node.maximum_players > 0, "{level} {name}");
+        assert!(node.respawn_s > 0.0, "{level} {name}");
+        for entry in &node.tools {
+            assert!(entry.turn_s >= 2.0, "{level} {name}");
+            for item in entry.drops.iter().filter_map(|drop| drop.item) {
+                let def = c.items.get(item).unwrap();
+                assert!(def.is_stack() && !def.is_pseudo(), "{item:?}");
+                assert!(c.items.is_reachable(item), "{item:?}");
+            }
+            // A listed tool finds its own entry.
+            if let Some(tool) = entry.tool {
+                let tool = gathering.tool(tool).unwrap();
+                assert_eq!(tool.kind, node.kind, "{level} {name}");
+                assert_eq!(gathering.entry(node, tool), Some(entry), "{level} {name}");
+            }
+        }
+    }
+    // Every node has a point of its kind to stand at, but for Arden Valley, whose nodes stay in place.
+    let homeless: BTreeSet<&str> = nodes
+        .iter()
+        .filter(|(level, node)| {
+            let points = gathering.points(level);
+            !points.iter().any(|p| p.spawn_type == node.spawn_type)
+        })
+        .map(|(level, _)| *level)
+        .collect();
+    assert_eq!(
+        homeless.into_iter().collect::<Vec<_>>(),
+        ["/Game/Maps/ArdenValley/L_65LVLMap"]
+    );
+    assert_eq!(gathering.points("/Game/Maps/Dorion/L_Dorion").len(), 384);
+    // The items the open quests need come from nodes that list nothing else.
+    for item in [
+        616_100_000,
+        616_500_000,
+        616_900_000,
+        650_005_020,
+        650_005_030,
+    ] {
+        let single = entries().any(|entry| {
+            !entry.drops.is_empty() && entry.drops.iter().all(|d| d.item == Some(ItemId(item)))
+        });
+        assert!(single, "{item}");
+    }
+}
+
+/// K288: where the recordings measured a node class's respawn (`content.gathering_respawn_measured`), its median
+/// is the respawn of every node of the class; a class without a sample (a lower bound only) keeps the level's
+/// `SpawnTime` of each node.
+#[tokio::test]
+async fn a_measured_respawn_wins_over_the_level_spawn_time() {
+    let (db, before) = content().await;
+    let times = |c: &ro_content::Content, class: &str| -> BTreeSet<u32> {
+        c.gathering
+            .all_nodes()
+            .filter(|(_, n)| n.class == class)
+            .map(|(_, n)| n.respawn_s.to_bits())
+            .collect()
+    };
+    let (measured, bounded) = ("CopperMine1_C", "Skin_Zebra_C");
+    let measured_before = times(&before, measured);
+    assert!(!measured_before.is_empty(), "vacuum guard");
+    assert!(
+        !measured_before.contains(&123.5_f32.to_bits()),
+        "vacuum guard"
+    );
+    let level = times(&before, bounded);
+    assert!(!level.is_empty(), "vacuum guard");
+    sqlx::query(
+        "INSERT INTO content.gathering_respawn_measured VALUES \
+         ('CopperMine1_C', 3, 100.0, 123.5, 150.0, NULL, DATE '2026-12-22', 'observed', 'a test'), \
+         ('Skin_Zebra_C', 0, NULL, NULL, NULL, 999.0, DATE '2026-12-22', 'guessed', 'a test') \
+         ON CONFLICT (node_class) DO UPDATE SET samples = excluded.samples, \
+         minimum_seconds = excluded.minimum_seconds, median_seconds = excluded.median_seconds, \
+         maximum_seconds = excluded.maximum_seconds, lower_bound_seconds = excluded.lower_bound_seconds",
+    )
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let after = ro_content::load_content(db.pool()).await.unwrap();
+    assert_eq!(
+        times(&after, measured),
+        BTreeSet::from([123.5_f32.to_bits()])
+    );
+    assert_eq!(times(&after, bounded), level, "a lower bound is not used");
+}

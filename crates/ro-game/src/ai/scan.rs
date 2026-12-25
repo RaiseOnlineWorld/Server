@@ -18,7 +18,7 @@
 //!   navmesh a monster's height is a blend (M-6), so a 3D distance would judge a guess (registered).
 
 use glam::Vec3;
-use ro_content::{AggroTrigger, EnumScanType, SwingSkill};
+use ro_content::{AggroTrigger, Content, EnumScanType, SwingSkill};
 use ro_protocol::facts;
 use ro_util::NpcId;
 
@@ -138,6 +138,12 @@ pub struct NpcCombat<'a> {
     pub attack_interval_ms: Option<u32>,
     /// The skills that land instead of a swing's hit (`content.npc_swing_skill`).
     pub skills: &'a [SwingSkill],
+}
+
+/// The skills monster `npc` lands instead of the hit of a swing (`content.npc_swing_skill`, Phase 4 Task
+/// 38c): what [`AiView::combat`] gives the AI. The skill matrix reads this ([`crate::audit`], K224).
+pub fn skills_of(content: &Content, npc: NpcId) -> &[SwingSkill] {
+    content.swing_skills.of(npc)
 }
 
 /// A read-only view of the instance for the AI (see the module documentation).
@@ -265,7 +271,7 @@ impl<'a> AiView<'a> {
             });
         NpcCombat {
             attack_interval_ms,
-            skills: self.view.content().swing_skills.of(template),
+            skills: skills_of(self.view.content(), template),
         }
     }
 }

@@ -1,17 +1,17 @@
 # Official values: the last run
 
-Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9003_official_values.sql`.
+Written by `tools/capture-content/generate.py`; never edited by hand. Migration: `9008_official_values.sql`.
 
 ## Drop chances
 
 | Slots | Count |
 |---|---|
 | before this run | see the page of the run before |
-| now 0 | 3473 |
-| now with a chance | 233 |
+| now 0 | 3472 |
+| now with a chance | 234 |
 | of these: a source of their own or measured | 124 |
-| of these: quest items that keep the placeholder | 109 |
-| monsters that still drop an item | 172 of 754 |
+| of these: quest items that keep the placeholder | 110 |
+| monsters that still drop an item | 173 of 754 |
 
 ### Changed in this run
 
@@ -112,6 +112,7 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 40060 | 3 | item 606200000 | quest item Harpy foot: needed by UnluckyMe; K172 value until a recording measures it |
 | 40061 | 3 | item 604500000 | quest item Blue Feather: needed by ObtainingBlueFeathers; K172 value until a recording measures it |
 | 40064 | 3 | item 608200000 | quest item Tail of Helldog: needed by ObtainingCerberusTails; K172 value until a recording measures it |
+| 55006 | 2 | item 650006320 | quest item Raw Chicken: needed by ChickenwithVegetables (Ramazan), with no other source left after K238 (2); K172 value until a recording measures it (K239 (2)) |
 | 56002 | 1 | item 379301000 | quest item Witch Hat (Dark Blue): needed by WitchHatDarkBlue, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it |
 | 56002 | 2 | item 379302000 | quest item Witch Hat (Pink): needed by WitchHatPink, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it |
 | 56002 | 3 | item 379303000 | quest item Trickster Hat: needed by TricksterHat, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it |
@@ -150,15 +151,17 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 
 | Monster | Value | Before | After | Status | Interval | Observations |
 |---|---|---|---|---|---|---|
-| 40054 | defense | 441 | 625 | guessed | 556 to 632 | 6 |
-| 40054 | poison_resistance | 233 | 9 | guessed | 0 to 400 | 6 |
-| 40057 | defense | 463 | 667 | guessed | 580 to 668 | 10 |
-| 40057 | poison_resistance | 244 | 0 | guessed | 0 to 400 | 10 |
 
 ### Never measured: attack and defence by the rule of K244 (3)
 
 | Monster | Level | Attack before | Attack after | Defence before | Defence after |
 |---|---|---|---|---|---|
+| 70004 | 71 | 1409 | 1752 | 470 | 520 |
+| 70005 | 69 | 1409 | 1650 | 470 | 506 |
+| 70010 | 74 | 1409 | 1911 | 470 | 542 |
+| 70016 | 74 | 1650 | 1911 | 506 | 542 |
+| 70029 | 80 | 1911 | 2251 | 542 | 585 |
+| 70032 | 80 | 1911 | 2251 | 542 | 585 |
 
 ### Seen too rarely: the rule stands, but this is what was seen
 
@@ -180,30 +183,6 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 
 | Monster | Value | Measured | Interval | Ours | Observations |
 |---|---|---|---|---|---|
-| 62002 | attack_delay | 3090 | 1390 to 3490 |  | 8 |
-| 62002 | level | 70 | 70 to 70 |  | 15 |
-| 62002 | maximum_health | 200 | 200 to 200 |  | 15 |
-| 62002 | maximum_mana | 25 | 25 to 25 |  | 15 |
-| 62006 | level | 70 | 70 to 70 |  | 15 |
-| 62006 | maximum_health | 200 | 200 to 200 |  | 15 |
-| 62006 | maximum_mana | 25 | 25 to 25 |  | 15 |
-| 70001 | level | 72 | 72 to 72 |  | 5 |
-| 70001 | maximum_health | 54400 | 54400 to 54400 |  | 5 |
-| 70001 | maximum_mana | 5492 | 5492 to 5492 |  | 5 |
-| 70009 | attack_delay | 2820 | 2175 to 4290 |  | 7 |
-| 70009 | damage | 2561 | 2543 to 2709 |  | 8 |
-| 70009 | defense | 440 | 383 to 453 |  | 10 |
-| 70009 | level | 68 | 68 to 68 |  | 10 |
-| 70009 | maximum_health | 37900 | 37900 to 37900 |  | 10 |
-| 70009 | maximum_mana | 641 | 641 to 641 |  | 10 |
-| 70009 | poison_resistance | 27 | 0 to 400 |  | 10 |
-| 70011 | level | 65 | 65 to 65 |  | 9 |
-| 70011 | maximum_mana | 5492 | 5492 to 5492 |  | 9 |
-| 70020 | level | 61 | 61 to 61 |  | 5 |
-| 70020 | maximum_mana | 5491 | 5491 to 5491 |  | 5 |
-| 70021 | level | 70 | 70 to 70 |  | 5 |
-| 70021 | maximum_health | 51820 | 51820 to 51820 |  | 5 |
-| 70021 | maximum_mana | 5491 | 5491 to 5491 |  | 5 |
 
 ### Too few observations, or outdated by a patch: only listed
 
@@ -230,7 +209,7 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 52021 | maximum_gold_drop_level | 16 | 16 to None | 0 | 6 |
 | 52022 | maximum_gold_drop_level | 19 | 19 to None | 0 | 21 |
 | 52023 | maximum_gold_drop_level | 19 | 19 to None | 0 | 13 |
-| 62002 | experience | 6 | 6 to 6 |  | 1 |
+| 62002 | experience | 6 | 6 to 6 | 69 | 1 |
 | 70002 | maximum_gold_drop_level | 82 | 82 to None | 0 | 17 |
 | 70002 | maximum_health | 16480 | 16480 to 16480 | 16480 | 45 |
 | 70003 | defense | 433 | 423 to 459 | 410 | 24 |
@@ -238,21 +217,13 @@ Written by `tools/capture-content/generate.py`; never edited by hand. Migration:
 | 70003 | maximum_health | 27952 | 27952 to 27952 | 27952 | 20 |
 | 70003 | money | 1460 | 1460 to 2098 | 1779 | 1 |
 | 70003 | poison_resistance | 306 | 116 to 400 | 244 | 24 |
-| 70011 | attack_delay | 2595 | 2595 to 2595 |  | 1 |
-| 70011 | maximum_health | 13870 | 13870 to 13870 |  | 9 |
-| 70020 | attack_delay | 2182 | 2130 to 2235 |  | 2 |
-| 70020 | maximum_health | 21200 | 21200 to 21200 |  | 5 |
-| 70021 | attack_delay | 2475 | 2475 to 2475 |  | 1 |
-| 70021 | damage | 4996 | 3331 to 5416 |  | 2 |
-| 70021 | defense | 1116 | 866 to 1140 |  | 2 |
-| 70021 | poison_resistance | 7 | 0 to 400 |  | 2 |
+| 70011 | attack_delay | 2595 | 2595 to 2595 | 1240 | 1 |
+| 70011 | maximum_health | 13870 | 13870 to 13870 | 13870 | 9 |
+| 70020 | attack_delay | 2182 | 2130 to 2235 | 1240 | 2 |
+| 70020 | maximum_health | 21200 | 21200 to 21200 | 21200 | 5 |
+| 70021 | attack_delay | 2475 | 2475 to 2475 | 1240 | 1 |
+| 70021 | damage | 4996 | 3331 to 5416 | 4374 | 2 |
+| 70021 | defense | 1116 | 866 to 1140 | 834 | 2 |
+| 70021 | poison_resistance | 7 | 0 to 400 | 271 | 2 |
 
 ## Refused and open
-
-- monster 62002: no npc_stat row of ours, its values wait for one
-- monster 62006: no npc_stat row of ours, its values wait for one
-- monster 70001: no npc_stat row of ours, its values wait for one
-- monster 70009: no npc_stat row of ours, its values wait for one
-- monster 70011: no npc_stat row of ours, its values wait for one
-- monster 70020: no npc_stat row of ours, its values wait for one
-- monster 70021: no npc_stat row of ours, its values wait for one

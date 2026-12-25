@@ -25,13 +25,27 @@
 //!   nearest to the feet at the new place (the movement rule), within the step's own reach.
 //!
 //! **No ground data.** A level without a grid keeps every position as given (guessed, registered:
-//! every level a town point lies in has a grid in build 2026-12-17). In a level with a grid a point
-//! outside it or over a cell without a layer has no ground: the rules answer `None`, and the caller
-//! refuses the move or draws among the other points. A player is never put in the air.
+//! every level a town point lies in has a grid in build 2026-12-17). The boot checks that guess
+//! ([`GroundGrids::player_levels_without_ground`], P9-311): a level a zone loads that holds start
+//! points without a loaded grid refuses a production boot. In a level with a grid a point outside it
+//! or over a cell without a layer has no ground: the rules answer `None`, and the caller refuses the
+//! move or draws among the other points. A player is never put in the air.
 
 use glam::Vec3;
 
 use super::GroundGrids;
+use crate::zone::ZoneTable;
+
+/// A level players land in without ground data (K306, P9-311): a zone loads it and it holds start
+/// points (town, revive or gate arrival points), but no grid of it was loaded, so every position the
+/// server chooses there keeps its point's height.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LevelWithoutGround {
+    /// The level path.
+    pub level: String,
+    /// How many start points it holds.
+    pub points: usize,
+}
 
 /// A player's location above the surface it stands on, cm. Observed: the median of the 375 walking
 /// player states of the 2026-12-04 capture (`tests/golden/2026-12-04/tcp-frames.jsonl`, s2c
@@ -40,6 +54,23 @@ use super::GroundGrids;
 pub const PLAYER_HALF_HEIGHT_CM: f32 = 95.0;
 
 impl GroundGrids {
+    /// The levels of `zones` that players land in without ground data (P9-311): a zone loads the level,
+    /// it holds start points, and no grid of it is loaded. In level path order.
+    pub fn player_levels_without_ground(&self, zones: &ZoneTable) -> Vec<LevelWithoutGround> {
+        zones
+            .start_point_levels()
+            .filter(|(level, points)| {
+                !points.is_empty()
+                    && zones.zones_of_level(level).next().is_some()
+                    && self.level(level).is_none()
+            })
+            .map(|(level, points)| LevelWithoutGround {
+                level: level.to_owned(),
+                points: points.len(),
+            })
+            .collect()
+    }
+
     /// The location of a player the server puts at the point `at` of `level` (K306): the placement
     /// rule at `at`'s own height, the player's half height above the layer. `at` itself when
     /// `level` is `None` or has no ground data; `None` outside the level's grid or over a cell

@@ -205,6 +205,9 @@ pub enum TxnAction {
     /// Exchange: the single item at `at` becomes another one in the same slot, for a fee (Phase 4
     /// Task 11c, [`super::service`]).
     Replace(super::service::Replacement),
+    /// Exchange: an attempt with a rune stone, its outcome already rolled (Phase 5 Task 3,
+    /// [`super::rune`]): the stone and the fee are taken and, when it worked, the item's sockets change.
+    Rune(super::rune::RuneChange),
     /// Consume: set the durations of the named slots (durability wear and restore, Phase 3 Task 22,
     /// [`crate::equipment::durability`]): one `SetDuration` per slot, no gold and no economy row.
     SetDurations {
@@ -411,6 +414,9 @@ pub enum ItemTxnFailure {
     /// Another character has the name a service asks for (Phase 4 Task 34).
     #[error("the character name is taken")]
     NameTaken,
+    /// Another character of the account has an unfinished quest, so the nation stays (K252 (2)).
+    #[error("another character of the account has an unfinished quest")]
+    AccountQuests,
     /// The database failed before the commit; nothing was written.
     #[error("the database failed")]
     Database,

@@ -127,6 +127,7 @@ fn over_time_tick_credits_its_owner_without_wear() {
     assert_eq!(out.hp_after, 70);
 }
 
+// covers-skill: passive-damage-taken
 #[test]
 fn class_passive_reduces_a_priest_hit_by_its_points() {
     // fsd §7.4 step 8c: class 112 (% 100 = 12) at level 70 or more with 10 … LevelCap points: 85 %.

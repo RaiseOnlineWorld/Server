@@ -1,0 +1,930 @@
+# What the skill matrix needs to know of each kind of effect (K224), written by hand.
+# Rules and commands: docs/tools/skill-matrix.md.
+#
+# source:  where the rule comes from: re (the client's code), capture (the official server), online, hdko
+#          (its values stay guessed, K138) or guessed. For a kind that is not built: what is known of it.
+# phase:   the phase that owns what is missing (or that built it).
+# proposal: what to do about the skills of this kind that are open.
+# ask_re, ask_online: the open question, for the RE session and for online research.
+# played:  the user confirmed the kind in the game, and the record names no skill.
+
+# Zones players can enter today, in the order of the findings: Lunaskar, Protean, Death Valley, Dorion.
+open_zones = [2000, 1000, 6000, 7000]
+
+# The client version that counts today (K254). Raise it with every patch: every check and every `verified` made on
+# another version then shows as "to check again".
+client = "17.0.0"
+
+# Questions that belong to no kind.
+ask_re = [
+    "Which monsters put the other skills with a general name on a player when they hit: `Curse III` to `Curse IX`, `Stun I` to `Stun IV`, `Bash I` to `Bash IV`, `Strike I` to `Strike IV`, `Seer`, `Soothsayer`, `Oracle`, `Sting`, `Stinger`, `Black Mummy`? No table names a user for them; the capture of 2026-12-12 shows it for `Curse I` and `Curse II` alone.",
+    "Can a player use an item's skill without having it on the skill bar (right click in the bag)? Which request carries it (G-P3-42)?",
+]
+ask_online = [
+    "Which monsters stun, bash or strike with an ordinary hit, and how often?",
+    "Which items or events gave the skills without a user, for example the many copies of `Great mana potion`, `Transformation Skill` and `Random Defense Skill`?",
+]
+
+# Why a skill is never cast, where none of its kinds explains it. The key is the text of the engine.
+[refusals.no_monster_casts_it]
+what = "the scripted turns of the monsters (`npc_agree_mode`) do not run, and no stat row names a skill"
+source = "capture"
+phase = 4
+proposal = "Built on branch phase-4/p4-monster-skills"
+
+[refusals.set_proc_not_built]
+what = "the procs of worn sets: at low HP, when hit, when hitting"
+source = "guessed"
+phase = 7
+proposal = "Phase 7, with the chances and the targets the RE session is asked for under `buff-238`"
+
+[refusals.nobody_casts_it]
+what = "no table names a user"
+source = "guessed"
+phase = 8
+proposal = "Nothing to build until a user turns up"
+
+[refusals.no_effect]
+what = "the skill names no effect type"
+source = "re"
+phase = 4
+proposal = "The trails, the mushroom and the auras belong to a placed actor; the rest are empty rows"
+
+[kinds."melee-hit"]
+what = "a weapon hit on one target"
+source = "re"
+phase = 4
+proposal = "The flat damage, the HP return (`combo_damage` percent of the damage with `attack_type` 10 and 12) and the finisher (type 11: above 100% on a target at 20% HP or less) are built on branch phase-4/skills-warrior-rogue, guessed"
+ask_re = "What makes a hit `True Damage` or `without failure`: the fixed roll of `attack_type` other than 0, or more?"
+ask_online = "How much HP do the second-job `Marauder` and `Ripper` (classes 105 and 205) return: 25% and 40% as their texts say, or the 5% their rows hold (`combo_damage`)? The later copies hold 25 and 40."
+
+[kinds."melee-area"]
+what = "a weapon hit on every enemy around the target"
+source = "guessed"
+phase = 3
+ask_re = "Is `magic_type_1.area_range` 500 centimetres around the target?"
+
+[kinds."arrow-hit"]
+what = "an arrow or a thrown weapon"
+source = "re"
+phase = 3
+
+[kinds."arrow-area"]
+what = "an arrow shower on an area (six skills)"
+source = "re"
+phase = 3
+
+[kinds."damage"]
+what = "magic damage at once"
+source = "hdko"
+phase = 3
+ask_re = "The official server's magic damage: F9 (`magic_damage`) is HDKO's. Is there any client body or tooltip formula that gives the amount for CHA, resistance and element?"
+
+[kinds."damage-over-time"]
+what = "damage over time (poison, fire, bleeding)"
+source = "hdko"
+phase = 3
+ask_re = "The step and the split of `damage_over_time`: our step is a guess. A capture of one poison on a surviving target gives both."
+
+[kinds."drain"]
+what = "the part of a drain that heals the caster"
+source = "guessed"
+phase = 3
+ask_online = "Do drain skills (`Vampiric Shock`, `Burning Ray`, `Bloodlust`) return the whole damage to the caster, on players and on monsters? One text says \"HP Drain works on players\"."
+
+[kinds."heal"]
+what = "HP restored at once"
+source = "capture"
+phase = 3
+
+[kinds."mana"]
+what = "MP restored at once"
+source = "capture"
+phase = 3
+
+[kinds."mana-burn"]
+what = "MP taken at once"
+source = "guessed"
+phase = 3
+
+[kinds."heal-over-time"]
+what = "HP restored over time"
+source = "hdko"
+phase = 3
+proposal = "MP over time (`Squid`, the MP Recovery potions) and the amount an HP and MP row drops: build now, with the other potions"
+ask_re = "The step of an official heal over time."
+
+[kinds."restore-over-time"]
+what = "HP and MP restored over time"
+source = "hdko"
+phase = 3
+
+[kinds."mana-over-time"]
+what = "MP restored over time (food, the MP Recovery potions, `direct_type` 2)"
+source = "guessed"
+phase = 4
+
+[kinds."direct-type-35"]
+what = "a repair of the worn items (Repair Hammer, repair food)"
+source = "guessed"
+phase = 4
+proposal = "Task 37 builds it (branch p4-effects); the repair food (7 dishes, \"Fully repairs an item\") belongs to the same task"
+ask_re = "Which items does direct type 35 repair, and what do `first_damage` 10 to 100 and `end_damage` 255 mean: a percent of the durability, all worn items, or one the player picks?"
+
+[kinds."direct-type-115"]
+what = "`Blood Sacrifice` for a party member: the caster gives up HP for a friend"
+source = "re"
+phase = 6
+proposal = "Refused until there are parties (Phase 6); the caster's own sacrifice is built"
+
+[kinds."direct-type-51"]
+what = "damage as a percent of the maximum HP near a dying player (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+ask_re = "Direct type 51: percent of whose HP, and in which radius?"
+
+[kinds."direct-type-201"]
+what = "the explosion of `Explosive Bolt`"
+source = "guessed"
+phase = 4
+proposal = "Build now once the RE answer is there"
+ask_re = "Direct type 201 (`Explosive Bolt`, 30161146 and 30326298): how does the explosion spread to the enemies around the target?"
+
+[kinds."buff-1"]
+what = "maximum HP"
+source = "capture"
+phase = 3
+
+[kinds."buff-2"]
+what = "physical defence"
+source = "capture"
+phase = 3
+
+[kinds."buff-4"]
+what = "attack"
+source = "capture"
+phase = 3
+ask_re = "Which attack does the percent raise in a skill hit (G-P3-111)?"
+
+[kinds."buff-6"]
+what = "faster movement"
+source = "re"
+phase = 3
+
+[kinds."buff-7"]
+what = "stat points"
+source = "capture"
+phase = 3
+
+[kinds."buff-8"]
+what = "resistances"
+source = "hdko"
+phase = 3
+
+[kinds."buff-10"]
+what = "magic attack"
+source = "guessed"
+phase = 4
+proposal = "Build now: the magic damage has the neutral factor, the buff has to fill it"
+ask_re = "Where does the magic attack percent of `BuffType` 10 enter the damage?"
+
+[kinds."buff-11"]
+what = "experience gain (XP boosts)"
+source = "guessed"
+phase = 4
+proposal = "Task 37 builds it (branch p4-effects)"
+ask_re = "Is `experience_percent` added to the premium's percent or multiplied, and does the level range of the text (\"Lv1-60\") stand in a column?"
+ask_online = "Do two XP scrolls of different strength run together, and does an XP scroll add to the premium?"
+
+[kinds."buff-13"]
+what = "weapon damage (Basic Attack Scroll)"
+source = "hdko"
+phase = 3
+
+[kinds."buff-14"]
+what = "armour defence (Basic Defense Scroll)"
+source = "hdko"
+phase = 3
+
+[kinds."buff-16"]
+what = "gold gain (food)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the gold of a kill already takes the premium's percent"
+ask_re = "Which column holds the percent of `BuffType` 16?"
+
+[kinds."buff-18"]
+what = "attack up, defence down (`Frenzy`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+ask_re = "`Frenzy`: 25% attack, \"max 400 AP\", 400 defence: which columns, and where is the cap?"
+
+[kinds."buff-20"]
+what = "blind (`Blinding`, `Smoke Bomb`)"
+source = "guessed"
+phase = 4
+proposal = "Build now, after RE: what a blinded player and a blinded monster cannot do"
+ask_re = "`BuffType` 20: what does the client block for a blinded player (targeting, the screen, skills), does it interrupt an open cast, and what does the server have to do to a blinded monster?"
+ask_online = "Does `Smoke Bomb` drop the target of the enemies around?"
+
+[kinds."buff-23"]
+what = "a skill can be used twice (`Fresh Mind`)"
+source = "guessed"
+phase = 4
+proposal = "After RE"
+ask_re = "`BuffType` 23: does it clear the running cooldowns or skip the next one?"
+
+[kinds."buff-25"]
+what = "reflects the first physical hit"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+ask_re = "`BuffType` 25: where is the reflected amount (800 in a text), and does the entry end with the first hit?"
+
+[kinds."buff-29"]
+what = "immune to debuffs (`Zealot`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: a debuff has one place where it lands"
+
+[kinds."buff-30"]
+what = "sends debuffs back (`Reflective Shield`)"
+source = "guessed"
+phase = 4
+proposal = "Build now, with `buff-29`"
+
+[kinds."buff-32"]
+what = "no weapon skills (`Kaleb's Silence`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: one more gate of the cast"
+ask_re = "`BuffType` 32: which skills does the client refuse while it runs (type 1 only, or arrows too), and what does it show?"
+
+[kinds."buff-33"]
+what = "attack and defence potions"
+source = "guessed"
+phase = 4
+proposal = "Build now: the columns `attack` and `defense` have their inputs"
+ask_re = "`BuffType` 33: is `attack` a flat amount or a percent?"
+
+[kinds."buff-40"]
+what = "slower movement"
+source = "re"
+phase = 3
+
+[kinds."buff-45"]
+what = "dagger and bow defence down"
+source = "hdko"
+phase = 3
+
+[kinds."buff-47"]
+what = "stun"
+source = "re"
+phase = 3
+
+[kinds."buff-55"]
+what = "battle point gain (Scroll of Valor)"
+source = "guessed"
+phase = 4
+proposal = "Task 37 builds it (branch p4-effects)"
+ask_re = "Is `special_amount` a flat number of battle points per kill, for the party's share too?"
+
+[kinds."buff-165"]
+what = "maximum HP (`Carp`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the maximum HP input exists"
+
+[kinds."buff-172"]
+what = "MP regeneration of the party"
+source = "guessed"
+phase = 4
+proposal = "Build now for the caster; the members with Phase 6"
+ask_re = "`BuffType` 172: a percent of the regeneration tick, sitting and standing alike?"
+
+[kinds."buff-173"]
+what = "damage taken from MP (`Resilient`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the HP-change body has the input (`mana_first`)"
+ask_re = "Does `BuffType` 173 set `m_bManaFirst` or the absorb percent?"
+
+[kinds."buff-177"]
+what = "critical chance"
+source = "guessed"
+phase = 4
+proposal = "Build now after RE"
+ask_re = "Which input of the damage body does the critical chance of `BuffType` 177 fill, and is it `avoid_rate` (`magic_type_4.md` 4.2)?"
+
+[kinds."buff-180"]
+what = "immortal for some seconds"
+source = "guessed"
+phase = 4
+proposal = "Build now for the cast; after a kill with the passives"
+ask_re = "`BuffType` 180: which field makes the target immortal, against players only?"
+
+[kinds."buff-181"]
+what = "resistances down"
+source = "guessed"
+phase = 4
+proposal = "Build now: the resistances have their input"
+ask_re = "`BuffType` 181: a percent of the resistance from items and buffs only, as the text says?"
+
+[kinds."buff-182"]
+what = "woodcutting experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-183"]
+what = "woodcutting speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-185"]
+what = "quarrying experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-186"]
+what = "quarrying speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-188"]
+what = "mining experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-189"]
+what = "mining speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-191"]
+what = "archaeology experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-192"]
+what = "archaeology speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-194"]
+what = "fishing experience (food, scrolls, potions)"
+source = "guessed"
+phase = 4
+proposal = "Build now: crafting and fishing stand since Task 32"
+
+[kinds."buff-195"]
+what = "fishing speed (food, scrolls, potions)"
+source = "guessed"
+phase = 4
+proposal = "Build now: crafting and fishing stand since Task 32"
+
+[kinds."buff-196"]
+what = "fishing success (food, scrolls, potions)"
+source = "guessed"
+phase = 4
+proposal = "Build now: crafting and fishing stand since Task 32"
+
+[kinds."buff-197"]
+what = "harvesting experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-198"]
+what = "harvesting speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-200"]
+what = "skinning experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-201"]
+what = "skinning speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-203"]
+what = "herbalism experience (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-204"]
+what = "herbalism speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-206"]
+what = "gathering speed (food, scrolls, potions)"
+source = "guessed"
+phase = 5
+proposal = "With the gathering of Phase 5; until then using it should cost nothing (K222), and today it does"
+
+[kinds."buff-209"]
+what = "crafting experience (food, scrolls, potions)"
+source = "guessed"
+phase = 4
+proposal = "Build now: crafting and fishing stand since Task 32"
+
+[kinds."buff-225"]
+what = "crafting speed (food, scrolls, potions)"
+source = "guessed"
+phase = 4
+proposal = "Build now: crafting and fishing stand since Task 32"
+
+[kinds."buff-210"]
+what = "`Meditate`: absorbs all damage, no skills, no walking"
+source = "re"
+phase = 4
+proposal = "Build now: only the speed is built, the absorption and the ban on skills are not"
+ask_re = "`BuffType` 210: does the client refuse every skill, and does the server take 0 damage or a share?"
+
+[kinds."buff-213"]
+what = "experience from monsters (food)"
+source = "guessed"
+phase = 4
+proposal = "With `buff-11` of Task 37"
+ask_re = "Does `BuffType` 213 add to `BuffType` 11?"
+
+[kinds."buff-214"]
+what = "maximum MP (`Skipjack`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the maximum MP input exists"
+
+[kinds."buff-215"]
+what = "shuffles the skill bar (`Confuse`)"
+source = "guessed"
+phase = 4
+proposal = "After RE"
+ask_re = "`BuffType` 215: does the client shuffle its bar by itself on the s2c 0x23?"
+
+[kinds."buff-217"]
+what = "less healing and energy gain (`Missing Recovery`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: one factor where HP and MP rise"
+
+[kinds."buff-218"]
+what = "no teleport (`TP Block`)"
+source = "guessed"
+phase = 4
+proposal = "Build now: one more gate of the warps"
+ask_re = "`BuffType` 218: does it block the town return, gates and warp skills alike, and with which message?"
+
+[kinds."buff-219"]
+what = "a barrier against magic"
+source = "guessed"
+phase = 4
+proposal = "Build now: the damage body has the input (`block_magic`)"
+
+[kinds."buff-220"]
+what = "wider area damage (`Warrior's Surge`)"
+source = "guessed"
+phase = 4
+proposal = "After RE"
+ask_re = "`BuffType` 220: what does `special_amount` raise: the radius or the damage of area skills?"
+
+[kinds."buff-221"]
+what = "attack up, defence and resistances down (`Rampage`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+ask_re = "`BuffType` 221: the 25% of the resistances and the \"received critical damages\": which columns?"
+
+[kinds."buff-222"]
+what = "heals a share of the damage dealt (`Vital Surge`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+
+[kinds."buff-223"]
+what = "attack against monsters (food)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the damage body has the monster percent of premium and sets"
+
+[kinds."buff-224"]
+what = "defence against monsters (food)"
+source = "guessed"
+phase = 4
+proposal = "Build now, with `buff-223`"
+
+[kinds."buff-226"]
+what = "defence against daggers (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+ask_re = "`BuffType` 226 to 234: does `special_amount` 5 go into the weapon-kind resistance (`m_sDaggerR` and the like)?"
+
+[kinds."buff-227"]
+what = "defence against swords (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-228"]
+what = "defence against axes (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-229"]
+what = "defence against clubs (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-230"]
+what = "defence against spears (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-231"]
+what = "defence against bows (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-232"]
+what = "defence against claws (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-233"]
+what = "defence against staffs (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-234"]
+what = "defence against every weapon (scroll)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the weapon-kind defences have their inputs"
+
+[kinds."buff-236"]
+what = "shorter debuffs"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-237"]
+what = "a random weapon defence"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-238"]
+what = "healing doubled (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+ask_re = "The procs of the worn sets: which chance do `receive_damage_success_rate_*` and `cause_damage_success_rate_*` give (of 100 or 10000), who is the target of the skill, and what are the `trigger_extras_id` 1001 to 1041, which name no skill and no pool?"
+
+[kinds."buff-240"]
+what = "reflects damage taken (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-241"]
+what = "clears the cooldowns (`Red Dragon Claw`) (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-242"]
+what = "HP when hit (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-243"]
+what = "defence when hit (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-244"]
+what = "magic attack"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+
+[kinds."buff-245"]
+what = "healing doubled with `Minor Sacrifice` and potions (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-246"]
+what = "5% HP when hit (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-247"]
+what = "blocks a basic attack (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-248"]
+what = "absorbs the first hit (`Last Bastion`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+ask_re = "`BuffType` 248: is the absorb counter `+0x14D8` the first hit it swallows (G-P3-75)?"
+
+[kinds."buff-249"]
+what = "5% HP when hit (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-250"]
+what = "cures the party when a debuff lands (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-251"]
+what = "half the damage at full HP (set proc)"
+source = "guessed"
+phase = 7
+proposal = "With the set procs"
+
+[kinds."buff-252"]
+what = "weapon defences halved (`Fragility`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+
+[kinds."buff-252-monster"]
+what = "weapon defences halved (`Fragility`) on a monster, whose weapon-kind defences are its own fields"
+source = "guessed"
+phase = 4
+
+[kinds."buff-253"]
+what = "the next hit burns MP (`Mana Judgment`)"
+source = "guessed"
+phase = 4
+proposal = "Build now"
+ask_re = "`BuffType` 253: is `+0x14E4` the one-shot burn (G-P3-75), and is the burnt MP 50% of the damage?"
+
+[kinds."hidden-stun"]
+what = "a stun after the hit, from a row the skill does not name"
+source = "guessed"
+phase = 3
+ask_re = "The chance of the 74 stun rows that no effect type names: is it `success_rate` in percent, or `animation_break_success_rate` (0 to 8000)?"
+ask_online = "How often do `Lightning`-type mage skills stun, on monsters and on players?"
+
+[kinds."unnamed-buff-5"]
+what = "a curse of monsters whose row the skill does not name"
+source = "guessed"
+phase = 7
+proposal = "With the monster skills"
+ask_re = "`BuffType` 5 (`Curse I` to `Curse IX`): what does `maximum_mana` in these five rows take? The curse's damage over time and its records are observed (docs/phase-4/re-monster-skills.md)."
+
+[kinds."unnamed-buff-2"]
+what = "a defence row its skill does not name (`ClanBoss 1`)"
+source = "guessed"
+phase = 7
+proposal = "With the monster skills"
+
+[kinds."unnamed-buff-7"]
+what = "a stat row its skill does not name (`Marauder` and seven more)"
+source = "guessed"
+phase = 4
+proposal = "After RE"
+ask_re = "Eight type-1 skills (`Marauder` …) own a type-4 row of `BuffType` 7 that no effect type names: does the server apply it, and to whom?"
+
+[kinds."missing-row-type-25"]
+what = "an effect type without a table"
+source = "guessed"
+phase = 4
+proposal = "After RE"
+ask_re = "Effect type 25: `Blood Sacrifice` (30158949, 30324613) names it as its second effect and no `MAGIC_TYPE25` exists. What does the client do with it?"
+
+[kinds."cure"]
+what = "removes debuffs and damage over time"
+source = "hdko"
+phase = 3
+ask_re = "The scope of `recover_type` 7: does it take curses, poison, slow and stun alike?"
+
+[kinds."resurrect"]
+what = "revives a dead friend in place"
+source = "re"
+phase = 3
+
+[kinds."self-revive"]
+what = "revives the dead caster (Resurrection Scroll)"
+source = "re"
+phase = 4
+proposal = "Needs its carrier (G-P3-134): the client's path is stripped"
+ask_re = "G-P3-134: which request does the dead dialog's scroll button send?"
+
+[kinds."taunt"]
+what = "the monster attacks the caster"
+source = "guessed"
+phase = 3
+
+[kinds."sleep"]
+what = "the monster sleeps until it is hit"
+source = "guessed"
+phase = 3
+ask_re = "G-P3-133: how does the client show a monster's sleep?"
+
+[kinds."warp-1"]
+what = "to the town"
+source = "guessed"
+phase = 6
+proposal = "`Escape` is built and should go to the chosen point (K242 (4)); `Recall` needs the party (Phase 6)"
+
+[kinds."warp-12"]
+what = "brings a party member"
+source = "guessed"
+phase = 6
+proposal = "Phase 6 Task 7 (party casts)"
+
+[kinds."warp-15"]
+what = "jumps to a near party member"
+source = "guessed"
+phase = 6
+proposal = "Phase 6 Task 7 (party casts)"
+
+[kinds."warp-20"]
+what = "jumps forward"
+source = "guessed"
+phase = 3
+
+[kinds."warp-25"]
+what = "jumps to a friend"
+source = "guessed"
+phase = 6
+proposal = "The scroll is built; the Warrior's `Blink` needs the party (Phase 6)"
+
+[kinds."warp-26"]
+what = "swaps places with the target"
+source = "guessed"
+phase = 6
+proposal = "The item is built; the Rogue's `Swap` needs the party (Phase 6)"
+
+[kinds."warp-30"]
+what = "steps back"
+source = "guessed"
+phase = 3
+
+[kinds."warp-35"]
+what = "brings the whole party"
+source = "guessed"
+phase = 6
+proposal = "Phase 6 Task 7 (party casts)"
+
+[kinds."warp-59"]
+what = "the jump of an event"
+source = "guessed"
+phase = 7
+proposal = "With its event"
+
+[kinds."stealth-1"]
+what = "invisible until the caster moves (`Vanish`)"
+source = "guessed"
+phase = 3
+
+[kinds."stealth-2"]
+what = "invisible until the caster attacks (`Camouflage`)"
+source = "capture"
+phase = 3
+
+[kinds."stealth-5"]
+what = "invisible with the party (`Invisible Curtain`)"
+source = "guessed"
+phase = 3
+
+[kinds."detection"]
+what = "sees invisible enemies (`Sharp Eye`)"
+source = "guessed"
+phase = 3
+ask_re = "The radius of `Sharp Eye`: `magic_type_9.radius` 25 with an open unit."
+
+[kinds."placed-actor"]
+what = "an actor on the ground: trap, aura, shield, portal, healing circle"
+source = "guessed"
+phase = 4
+proposal = "Needs the capture of one official placed skill (G-P3-135)"
+ask_re = "G-P3-135: the s2c 0x03 record of a skill actor, its class and its kind; what the actor casts, how often and on whom (`action_id` is the skill's own plain number)."
+
+[kinds."mount"]
+what = "rides the registered mount"
+source = "capture"
+phase = 4
+played = "2026-12-21"
+
+[kinds."pet"]
+what = "summons the registered pet"
+source = "guessed"
+phase = 4
+
+[kinds."emote"]
+what = "an emote"
+source = "guessed"
+phase = 4
+proposal = "K241 (1): the 22 emotes on sale are built; their items could not be registered"
+
+[kinds."dash"]
+what = "rushes forward (`Slide`, `Fast as Lightning`)"
+source = "guessed"
+phase = 3
+
+[kinds."monster-summon"]
+what = "summons random bosses (`Sigil of Monster Summon`)"
+source = "guessed"
+phase = 7
+proposal = "With the bosses of Phase 7; the list of monsters is in no table (G-P3-136)"
+ask_online = "Which monsters does the `Sigil of Monster Summon` call, and where may it be used?"
+
+[kinds."action-255"]
+what = "`Mark the Weakling`: marks the player with the lowest defence near"
+source = "guessed"
+phase = 6
+proposal = "With the party of Phase 6: its members see the mark"
+ask_re = "Type-18 action 255: which record shows the mark to the party?"
+
+[kinds."charge-trigger"]
+what = "what happens after the counted hits (a stun, an extra hit, the enemy's charges cleared)"
+source = "guessed"
+phase = 4
+proposal = "Build now: the hits are counted; the stun (`Battle Rage`) and the extra hit (`Onslaught`, `Keen Strike`, `Fatal Arrow`) name their skill in `executed_magic_id`"
+ask_re = "G-P3-85: the scale of `trigger_success_rate` (3000, 10000) and what execution type 100 clears (\"resets the opponent's skill charges\")."
+
+[kinds."party-members"]
+what = "the caster's party beside the caster"
+source = "guessed"
+phase = 6
+proposal = "Phase 6 Task 7 (party casts)"
+
+[kinds."passive-damage-taken"]
+what = "a passive that lowers the damage taken"
+source = "re"
+phase = 3
+
+[kinds."passive-stats"]
+what = "a passive that raises stats by its points"
+source = "re"
+phase = 4
+
+[kinds."passive"]
+what = "a passive that nothing reads"
+source = "re"
+phase = 4
+proposal = "Build now: the warrior's 14 shield passives are built on branch phase-4/skills-warrior-rogue (`write_passives`); the low-HP and after-a-kill passives need RE"
+ask_re = "The passives that no body reads by points: +20% defence below 30% HP (`BuffType` 176), critical chance below 20% HP, after a kill (175, 177, 180) and `Deadly Touch` (178): who sets them, when, and which inputs do they fill?"
+
+[kinds."unnamed-buff-40"]
+what = "the slow of a placed actor's own skill (`Icy Trail`, `Poisonous Mushroom`, `Freezing Aura`)"
+source = "guessed"
+phase = 4
+proposal = "With the placed actors"
+
+[kinds."missing-row-type-1"]
+what = "a weapon skill without its row (`Transformation Skill`)"
+source = "guessed"
+phase = 4
+proposal = "Transformations have no working row either: leave refused"
+
+[kinds."missing-row-type-4"]
+what = "a buff without its row: `Dash` of the beginner Rogue (30154405, 30311877), monster stuns"
+source = "guessed"
+phase = 4
+proposal = "Decided (K241 (4), K244 (2)): the row is copied from a twin skill, marked guessed, through one content table"
+ask_re = "`Dash` 30154405 and 30311877 name `MAGIC_TYPE4`, which has no row for them: is it there in the running client, and what happens when a beginner Rogue casts it?"
+
+[kinds."missing-row-type-18"]
+what = "a pet or mount without its row (26 times `Otto`)"
+source = "guessed"
+phase = 4
+proposal = "Nothing uses them: leave refused"

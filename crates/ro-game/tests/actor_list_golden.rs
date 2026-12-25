@@ -48,7 +48,9 @@ async fn npc_entries_equal_the_captured_ones() {
     let level: Vec<LevelActorSetup> = npcs
         .values()
         .map(|n| LevelActorSetup {
+            is_spawned: false,
             presentation: None,
+            blueprint_class: None,
             actor: LevelActor {
                 actor_name: n.name.clone(),
                 actor_class: udp::NPC_C.name.to_owned(),

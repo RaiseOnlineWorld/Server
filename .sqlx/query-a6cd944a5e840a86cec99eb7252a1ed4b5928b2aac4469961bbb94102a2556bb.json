@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.quest_progress SET completed = 1, task1 = 0, task2 = 0,\n                        task3 = 0, task4 = 0, task5 = 0, expires_at = NULL\n                 WHERE character_id = $1 AND quest_id = $2 AND count = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a6cd944a5e840a86cec99eb7252a1ed4b5928b2aac4469961bbb94102a2556bb"
+}

@@ -1613,15 +1613,15 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientAckUpdateLevelVisibility` (s2c). Source: class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32 (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientAckUpdateLevelVisibility in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.ClientAckUpdateLevelVisibility` (s2c). Source: class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientAckUpdateLevelVisibility in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientAckUpdateLevelVisibility`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientAckUpdateLevelVisibilityParams {
-        /// Client name: `PackageName`, type `fname`.
+        /// the package of the sublevel the client asked about Client name: `PackageName`, type `fname`. Value source: content: the streaming sublevels of the level (level export).
         pub package_name: Option<crate::ue::Name>,
-        /// Client name: `TransactionId`, type `level_visibility_transaction_id`.
+        /// the transaction id of the request, repeated Client name: `TransactionId`, type `level_visibility_transaction_id`. Value source: client: VisibilityRequestId of its request.
         pub transaction_id: Option<crate::ue::LevelVisibilityTransactionId>,
-        /// Client name: `bClientAckCanMakeVisible`, type `bool`.
+        /// 1 = the client may make the level visible now Client name: `bClientAckCanMakeVisible`, type `bool`. Value source: server: whether the player may see the sublevel.
         pub b_client_ack_can_make_visible: bool,
     }
     impl ClientAckUpdateLevelVisibilityParams {
@@ -2268,7 +2268,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientFlushLevelStreaming` (s2c). Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30 (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientFlushLevelStreaming in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.ClientFlushLevelStreaming` (s2c). Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientFlushLevelStreaming in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientFlushLevelStreaming`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientFlushLevelStreamingParams {}
@@ -6698,23 +6698,23 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.ClientUpdateLevelStreamingStatus` (s2c). Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientUpdateLevelStreamingStatus in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.ClientUpdateLevelStreamingStatus` (s2c). Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientUpdateLevelStreamingStatus in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.ClientUpdateLevelStreamingStatus`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientUpdateLevelStreamingStatusParams {
-        /// Client name: `PackageName`, type `fname`.
+        /// the package of the sublevel Client name: `PackageName`, type `fname`. Value source: content: the streaming sublevels of the level (level export).
         pub package_name: Option<crate::ue::Name>,
-        /// Client name: `bNewShouldBeLoaded`, type `bool`.
+        /// 1 = the client is to load the sublevel Client name: `bNewShouldBeLoaded`, type `bool`. Value source: server: the floor the player may see.
         pub b_new_should_be_loaded: bool,
-        /// Client name: `bNewShouldBeVisible`, type `bool`.
+        /// 1 = the client is to show the sublevel once it is loaded Client name: `bNewShouldBeVisible`, type `bool`. Value source: server: the floor the player may see.
         pub b_new_should_be_visible: bool,
-        /// Client name: `bNewShouldBlockOnLoad`, type `bool`.
+        /// 1 = the client waits for the load to finish Client name: `bNewShouldBlockOnLoad`, type `bool`. Value source: server: the floor the player may see.
         pub b_new_should_block_on_load: bool,
-        /// Client name: `LODIndex`, type `i32`.
+        /// the LOD level of the sublevel Client name: `LODIndex`, type `i32`. Unit: index. Range: 0..=i32::MAX; 0 for a level without LOD levels. Value source: server: 0.
         pub lod_index: Option<i32>,
-        /// Client name: `TransactionId`, type `level_visibility_transaction_id`.
+        /// the server's transaction id of this change Client name: `TransactionId`, type `level_visibility_transaction_id`. Value source: server: a counter per connection.
         pub transaction_id: Option<crate::ue::LevelVisibilityTransactionId>,
-        /// Client name: `bNewShouldBlockOnUnload`, type `bool`.
+        /// 1 = the client waits for the unload to finish Client name: `bNewShouldBlockOnUnload`, type `bool`. Value source: server: the floor the player may see.
         pub b_new_should_block_on_unload: bool,
     }
     impl ClientUpdateLevelStreamingStatusParams {
@@ -6882,6 +6882,129 @@ pub mod mmo_player_controller_c {
                     )?;
                 }
                 w.write_bit(self.b_new_should_block_on_unload);
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus` (s2c). Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never_sent when that key of phase-8/t3-login-limits is merged (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ClientUpdateMultipleLevelsStreamingStatus in the class net cache of MMOPlayerController_C (verified).
+    /// catalog: rpc `MMOPlayerController_C.ClientUpdateMultipleLevelsStreamingStatus`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClientUpdateMultipleLevelsStreamingStatusParams {
+        /// the new state of several sublevels at once Client name: `LevelStatuses`, type `array:struct:UpdateLevelStreamingLevelStatus`. Value source: server: the floors the player may see. Status: guessed.
+        pub level_statuses: Option<Vec<crate::generated::structs::UpdateLevelStreamingLevelStatus>>,
+    }
+    impl ClientUpdateMultipleLevelsStreamingStatusParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerController_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClientUpdateMultipleLevelsStreamingStatus";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                level_statuses: if crate::bits::read_present(
+                    r,
+                    "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            37,
+                            "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::UpdateLevelStreamingLevelStatus as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.level_statuses.is_some());
+            if let Some(x) = &self.level_statuses {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClientUpdateMultipleLevelsStreamingStatusParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerController_C",
+            name: "ClientUpdateMultipleLevelsStreamingStatus",
+            index: Some(64),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.level_statuses {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClientUpdateMultipleLevelsStreamingStatus.LevelStatuses",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
             }
             out.append(&scratch);
             Ok(())
@@ -7111,9 +7234,9 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Client_CanSpinRandomDynamicQuestStatus`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientCanSpinRandomDynamicQuestStatusParams {
-        /// Client name: `QuestSystemType`, type `enum:EQuestSystemType`.
+        /// the quest system that was asked about Client name: `QuestSystemType`, type `enum:EQuestSystemType`. Unit: enum. Range: an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest. Value source: the wheel window: always 2.
         pub quest_system_type: Option<crate::generated::enums::EQuestSystemType>,
-        /// Client name: `bIsSuccess`, type `bool`.
+        /// 1 = the player may spin and the wheel opens, 0 = it does not Client name: `bIsSuccess`, type `bool`. Value source: server: the wheel conditions (K227 (4)).
         pub b_is_success: bool,
     }
     impl ClientCanSpinRandomDynamicQuestStatusParams {
@@ -7882,11 +8005,11 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Client_GetRandomDynamicQuestRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientGetRandomDynamicQuestRequestParams {
-        /// Client name: `bIsParty`, type `bool`.
+        /// 1 = a quest for a party, 0 = a quest for one player Client name: `bIsParty`, type `bool`. Value source: server: the kind that was asked for.
         pub b_is_party: bool,
-        /// Client name: `QuestSystemType`, type `enum:EQuestSystemType`.
+        /// the quest system the quest was drawn from Client name: `QuestSystemType`, type `enum:EQuestSystemType`. Unit: enum. Range: an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest. Value source: the wheel window: always 2.
         pub quest_system_type: Option<crate::generated::enums::EQuestSystemType>,
-        /// Client name: `QuestAssetPtr`, type `object`.
+        /// the quest that was drawn: the quest asset (class Quest), named by its object path Client name: `QuestAssetPtr`, type `object`. Value source: content.quest_map.asset_path.
         pub quest_asset_ptr: Option<crate::ue::ObjectRef>,
     }
     impl ClientGetRandomDynamicQuestRequestParams {
@@ -12139,9 +12262,9 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.NativeServerPlayerSkillQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct NativeServerPlayerSkillQuestParams {
-        /// Client name: `OpenGuest`, type `object`.
+        /// the skill quest whose skill is to be unlocked: the SkillQuest asset, named by its object path Client name: `OpenGuest`, type `object`. Value source: content.skill_quest.asset_path.
         pub open_guest: Option<crate::ue::ObjectRef>,
-        /// Client name: `ItemGroup`, type `u8`. Status: verified.
+        /// how the player pays: 1 = the first list of items and GoldReward, 2 = the second list and SecondaryGoldReward Client name: `ItemGroup`, type `u8`. Unit: payment. Range: 1..=2. Value source: client: the payment chosen in the skill window (content.skill_quest_cost_item.item_group). Status: verified.
         pub item_group: Option<u8>,
     }
     impl NativeServerPlayerSkillQuestParams {
@@ -12397,7 +12520,7 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.OpenClinetPlayerSkillQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct OpenClinetPlayerSkillQuestParams {
-        /// Client name: `SkillId`, type `i32`.
+        /// the skill whose unlock window the client shows Client name: `SkillId`, type `i32`. Unit: skill id. Range: content.skill_quest.magic_id. Value source: content.skill_quest.magic_id.
         pub skill_id: Option<i32>,
     }
     impl OpenClinetPlayerSkillQuestParams {
@@ -16046,6 +16169,228 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
+    /// Parameters of `MMOPlayerController_C.ServerUpdateLevelVisibility` (c2s). Source: class-net-field-tables.json: PlayerController.ServerUpdateLevelVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 904 times, 600..1409 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ServerUpdateLevelVisibility in the class net cache of MMOPlayerController_C (verified).
+    /// catalog: rpc `MMOPlayerController_C.ServerUpdateLevelVisibility`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerUpdateLevelVisibilityParams {
+        /// the sublevel whose state changed on the client, with the id of the request Client name: `LevelVisibility`, type `level_visibility_info`. Value source: client: its streaming levels. Status: guessed.
+        pub level_visibility: Option<crate::ue::LevelVisibilityInfo>,
+    }
+    impl ServerUpdateLevelVisibilityParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerController_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerUpdateLevelVisibility";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                level_visibility: if crate::bits::read_present(
+                    r,
+                    "ServerUpdateLevelVisibility.LevelVisibility",
+                )? {
+                    Some(
+                        <crate::ue::LevelVisibilityInfo as crate::bits::BitCodec>::read(
+                            r,
+                            "ServerUpdateLevelVisibility.LevelVisibility",
+                        )?,
+                    )
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.level_visibility.is_some());
+            if let Some(x) = &self.level_visibility {
+                crate::bits::BitCodec::write(x, w, "ServerUpdateLevelVisibility.LevelVisibility")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerUpdateLevelVisibilityParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerController_C",
+            name: "ServerUpdateLevelVisibility",
+            index: Some(88),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if self.level_visibility.is_none() {
+                return Err(crate::EncodeError::Unset {
+                    field: "ServerUpdateLevelVisibility.LevelVisibility",
+                });
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                {
+                    let x = self
+                        .level_visibility
+                        .as_ref()
+                        .ok_or(crate::EncodeError::Unset {
+                            field: "ServerUpdateLevelVisibility.LevelVisibility",
+                        })?;
+                    w.write_bit(true);
+                    crate::bits::BitCodec::write(
+                        x,
+                        w,
+                        "ServerUpdateLevelVisibility.LevelVisibility",
+                    )?;
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerController_C.ServerUpdateMultipleLevelsVisibility` (c2s). Source: class-net-field-tables.json: PlayerController.ServerUpdateMultipleLevelsVisibility, flags 0x80220CC3, net NetReliable|NetServer|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L_NarunTower has streaming sublevels (NarunTowerKat1..20_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ServerUpdateMultipleLevelsVisibility in the class net cache of MMOPlayerController_C (verified).
+    /// catalog: rpc `MMOPlayerController_C.ServerUpdateMultipleLevelsVisibility`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ServerUpdateMultipleLevelsVisibilityParams {
+        /// several sublevels whose state changed on the client Client name: `LevelVisibilities`, type `array:level_visibility_info`. Value source: client: its streaming levels. Status: guessed.
+        pub level_visibilities: Option<Vec<crate::ue::LevelVisibilityInfo>>,
+    }
+    impl ServerUpdateMultipleLevelsVisibilityParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerController_C";
+        /// The function name.
+        pub const NAME: &'static str = "ServerUpdateMultipleLevelsVisibility";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                level_visibilities: if crate::bits::read_present(
+                    r,
+                    "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            1,
+                            "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items.push(
+                                <crate::ue::LevelVisibilityInfo as crate::bits::BitCodec>::read(
+                                    r,
+                                    "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                                )?,
+                            );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.level_visibilities.is_some());
+            if let Some(x) = &self.level_visibilities {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ServerUpdateMultipleLevelsVisibilityParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerController_C",
+            name: "ServerUpdateMultipleLevelsVisibility",
+            index: Some(89),
+            direction: crate::Dir::C2S,
+            kind: Some(crate::tables::RpcKind::Server),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.level_visibilities {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ServerUpdateMultipleLevelsVisibility.LevelVisibilities",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
     /// Parameters of `MMOPlayerController_C.ServerVerifyViewTarget` (c2s). Source: class-net-field-tables.json: PlayerController.ServerVerifyViewTarget, flags 0x80220CC2, net NetReliable|NetServer|NetValidate; c2s-rpc-registry.json: APlayerController client: ClientSetViewTarget arrived with A==NULL (target not yet mapped) → ask the server to resend it (PlayerController.cpp L2838); rpc-value-matrix.json: APlayerController client: ClientSetViewTarget arrived with A==NULL (target not yet mapped) → ask the server to resend it (PlayerController.cpp L2838) (verified). Build layer: class-net-field-tables.json: field index of PlayerController.ServerVerifyViewTarget in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.ServerVerifyViewTarget`
     #[derive(Debug, Clone, PartialEq)]
@@ -16531,7 +16876,7 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Server_CanSpinRandomDynamicQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerCanSpinRandomDynamicQuestParams {
-        /// Client name: `QuestSystemType`, type `enum:EQuestSystemType`.
+        /// the quest system the player wants to draw from Client name: `QuestSystemType`, type `enum:EQuestSystemType`. Unit: enum. Range: an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest. Value source: the wheel window: always 2.
         pub quest_system_type: Option<crate::generated::enums::EQuestSystemType>,
     }
     impl ServerCanSpinRandomDynamicQuestParams {
@@ -16633,7 +16978,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusAcceptRequest in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusAcceptRequest in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusAcceptRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerCollectionRacePlusAcceptRequestParams {}
@@ -16693,7 +17038,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusComplete` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusComplete in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusComplete` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusComplete in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusComplete`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerCollectionRacePlusCompleteParams {}
@@ -16753,7 +17098,7 @@ pub mod mmo_player_controller_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusGetStatusAll in the class net cache of MMOPlayerController_C (verified).
+    /// Parameters of `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll` (c2s). Source: class-net-field-tables.json: PlayerControllerNative.Server_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server_CollectionRacePlusGetStatusAll in the class net cache of MMOPlayerController_C (verified).
     /// catalog: rpc `MMOPlayerController_C.Server_CollectionRacePlusGetStatusAll`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerCollectionRacePlusGetStatusAllParams {}
@@ -17298,9 +17643,9 @@ pub mod mmo_player_controller_c {
     /// catalog: rpc `MMOPlayerController_C.Server_GetRandomDynamicQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerGetRandomDynamicQuestParams {
-        /// Client name: `bIsParty`, type `bool`.
+        /// 1 = a quest for a party, 0 = a quest for one player Client name: `bIsParty`, type `bool`. Value source: client: the choice in the wheel's list.
         pub b_is_party: bool,
-        /// Client name: `QuestSystemType`, type `enum:EQuestSystemType`.
+        /// the quest system the quest is drawn from Client name: `QuestSystemType`, type `enum:EQuestSystemType`. Unit: enum. Range: an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest. Value source: the wheel window: always 2.
         pub quest_system_type: Option<crate::generated::enums::EQuestSystemType>,
     }
     impl ServerGetRandomDynamicQuestParams {
@@ -20156,7 +20501,7 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.ClinetRemovePartFrame`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetRemovePartFrameParams {
-        /// Client name: `ID`, type `i32`.
+        /// the character id of the member whose frame goes (MMOPartyFrame.PlayerID) Client name: `ID`, type `i32`. Unit: id. Range: 1..=i32::MAX. Value source: character id of the member.
         pub id: Option<i32>,
     }
     impl ClinetRemovePartFrameParams {
@@ -20241,9 +20586,9 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.ClinetSendInsertPartFrame`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetSendInsertPartFrameParams {
-        /// Client name: `PartyID`, type `i32`.
+        /// the party's id (NativePlayerState.PlayerPartId) Client name: `PartyID`, type `i32`. Unit: id. Range: 1..=i32::MAX. Value source: server party id.
         pub party_id: Option<i32>,
-        /// Client name: `PartyFrame`, type `struct:MMOPartyFrame`.
+        /// the member that joined Client name: `PartyFrame`, type `struct:MMOPartyFrame`. Value source: server party member.
         pub party_frame: Option<crate::generated::structs::MmoPartyFrame>,
     }
     impl ClinetSendInsertPartFrameParams {
@@ -20353,11 +20698,162 @@ pub mod mmo_player_state_c {
             Ok(value)
         }
     }
-    /// Parameters of `MMOPlayerState_C.ClinetSendPlayerLevel` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID. (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendPlayerLevel in the class net cache of MMOPlayerState_C (verified).
+    /// Parameters of `MMOPlayerState_C.ClinetSendPartFrame` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendPartFrame, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendPartFrame in the class net cache of MMOPlayerState_C (verified).
+    /// catalog: rpc `MMOPlayerState_C.ClinetSendPartFrame`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ClinetSendPartFrameParams {
+        /// the party's id (NativePlayerState.PlayerPartId) Client name: `PartyID`, type `i32`. Unit: id. Range: 1..=i32::MAX. Value source: server party id.
+        pub party_id: Option<i32>,
+        /// the character id of the party's leader Client name: `LeaderID`, type `i32`. Unit: id. Range: 1..=i32::MAX. Value source: character id of the leader.
+        pub leader_id: Option<i32>,
+        /// every member of the party, the receiver included Client name: `PartyFrame`, type `array:struct:MMOPartyFrame`. Range: at most 8 elements (official party size). Value source: server party members. Status: observed.
+        pub party_frame: Option<Vec<crate::generated::structs::MmoPartyFrame>>,
+    }
+    impl ClinetSendPartFrameParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "MMOPlayerState_C";
+        /// The function name.
+        pub const NAME: &'static str = "ClinetSendPartFrame";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                party_id: if crate::bits::read_present(r, "ClinetSendPartFrame.PartyID")? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClinetSendPartFrame.PartyID",
+                    )?)
+                } else {
+                    None
+                },
+                leader_id: if crate::bits::read_present(r, "ClinetSendPartFrame.LeaderID")? {
+                    Some(crate::bits::read_int::<i32>(
+                        r,
+                        None,
+                        "ClinetSendPartFrame.LeaderID",
+                    )?)
+                } else {
+                    None
+                },
+                party_frame: if crate::bits::read_present(r, "ClinetSendPartFrame.PartyFrame")? {
+                    Some({
+                        let count =
+                            crate::bits::read_array_len(r, 323, "ClinetSendPartFrame.PartyFrame")?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::MmoPartyFrame as crate::bits::BitCodec>::read(
+                                        r,
+                                        "ClinetSendPartFrame.PartyFrame",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.party_id.is_some());
+            if let Some(x) = &self.party_id {
+                crate::bits::write_int(w, *x, None, "ClinetSendPartFrame.PartyID")?;
+            }
+            w.write_bit(self.leader_id.is_some());
+            if let Some(x) = &self.leader_id {
+                crate::bits::write_int(w, *x, None, "ClinetSendPartFrame.LeaderID")?;
+            }
+            w.write_bit(self.party_frame.is_some());
+            if let Some(x) = &self.party_frame {
+                crate::bits::write_array_len(w, x.len(), "ClinetSendPartFrame.PartyFrame")?;
+                for item in x {
+                    crate::bits::BitCodec::write(item, w, "ClinetSendPartFrame.PartyFrame")?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for ClinetSendPartFrameParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "MMOPlayerState_C",
+            name: "ClinetSendPartFrame",
+            index: Some(35),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(true),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.party_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "ClinetSendPartFrame.PartyID")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.leader_id {
+                    Some(x) if *x == 0 => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_int(w, *x, None, "ClinetSendPartFrame.LeaderID")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                match &self.party_frame {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(w, x.len(), "ClinetSendPartFrame.PartyFrame")?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "ClinetSendPartFrame.PartyFrame",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `MMOPlayerState_C.ClinetSendPlayerLevel` (s2c). Source: class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID. Implemented by Phase 5 Task 7 (its phase number stays until the triage documents follow): the handler was read (docs/phase-8/re-combat-records.md, RE8-11): OnClinetSendPlayerLevel calls PartFrameMain.PartFrameUpdatePlayerLevel(UserID, level, awake), so it updates a member of the party frame. (verified). Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendPlayerLevel in the class net cache of MMOPlayerState_C (verified).
     /// catalog: rpc `MMOPlayerState_C.ClinetSendPlayerLevel`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetSendPlayerLevelParams {
-        /// the id of the player whose level is sent Client name: `ID`, type `i32`. Unit: id. Range: any i32 (not bounded by evidence). Value source: character: the player's id. Status: guessed.
+        /// the character id of the party member whose frame gets the level (MMOPartyFrame.PlayerID) Client name: `ID`, type `i32`. Unit: id. Range: any i32 (not bounded by evidence). Value source: character: the player's id. Status: guessed.
         pub id: Option<i32>,
         /// the player's new level Client name: `NewPlayerLvel`, type `u8`. Unit: level. Range: 1..=85 (LevelCap, K139). Value source: character: level. Status: guessed.
         pub new_player_lvel: Option<u8>,
@@ -20669,9 +21165,9 @@ pub mod mmo_player_state_c {
     /// catalog: rpc `MMOPlayerState_C.ClinetStatePartyInvite`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetStatePartyInviteParams {
-        /// Client name: `LeaderName`, type `fstring`.
+        /// the name of the player that invites, shown in the popup Client name: `LeaderName`, type `fstring`. Value source: party: the inviter's character name.
         pub leader_name: Option<crate::FString>,
-        /// Client name: `UserId`, type `i32`.
+        /// the id of the party the invited player would join, not a user id: 0x14551A010 stores it as NativePlayerState.InvitePartID (0x3FC), and the accept and the decline send it back Client name: `UserId`, type `i32`. Unit: id. Range: 1..=i32::MAX. Value source: server party id.
         pub user_id: Option<i32>,
     }
     impl ClinetStatePartyInviteParams {
@@ -22401,9 +22897,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.AcceptQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct AcceptQuestParams {
-        /// Client name: `Quest`, type `object`.
+        /// the quest to accept: the quest asset (class Quest), named by its object path Client name: `Quest`, type `object`. Value source: content.quest_map.asset_path.
         pub quest: Option<crate::ue::ObjectRef>,
-        /// Client name: `QuestNpc`, type `object`.
+        /// the NPC that offers the quest Client name: `QuestNpc`, type `object`. Value source: client: the NPC actor the player talks to, a placed one or one the server spawned.
         pub quest_npc: Option<crate::ue::ObjectRef>,
     }
     impl AcceptQuestParams {
@@ -22738,6 +23234,118 @@ pub mod modular_player_character_c {
                         )?;
                     }
                     None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.AddInfoLogWindow` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.AddInfoLogWindow, flags 0xD000040, net NetClient Phase 5 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md: taken back from phase 8 by Phase 5 Task 11): the official server body of the turn-in (MMOPlayerCharacter.uexp 0x33973 and 0x35cbe, after QuestGiveRewardPlusPlayer and QuestGiveItemPlayer return false) selects the text by TurnStatus and calls it; no other blueprint body calls it (docs/phase-5/re-turn-in-refusal.md).; recorded on 2026-12-22 (official, build 2026-12-17): 4 times, 986 bits, first at 20:44:19 (verified). Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter_C.AddInfoLogWindow in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.AddInfoLogWindow`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct AddInfoLogWindowParams {
+        /// the line the client adds to its combat log: why a quest was not turned in, one text per EQuestTurnStatus 1 to 5; empty (not sent) for 0 and 6 Client name: `LogString`, type `ftext_source`. Value source: server: the refused turn-in. Status: verified.
+        pub log_string: Option<crate::ue::SourceText>,
+        /// the colour of the line: always the red (1.0, 0.000304, 0.000304, 1.0) Client name: `LogColor`, type `struct:LinearColor`. Value source: server: constant. Status: verified.
+        pub log_color: Option<crate::generated::structs::LinearColor>,
+    }
+    impl AddInfoLogWindowParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "AddInfoLogWindow";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                log_string: if crate::bits::read_present(r, "AddInfoLogWindow.LogString")? {
+                    Some(<crate::ue::SourceText as crate::bits::BitCodec>::read(
+                        r,
+                        "AddInfoLogWindow.LogString",
+                    )?)
+                } else {
+                    None
+                },
+                log_color: if crate::bits::read_present(r, "AddInfoLogWindow.LogColor")? {
+                    Some(
+                        <crate::generated::structs::LinearColor as crate::bits::BitCodec>::read(
+                            r,
+                            "AddInfoLogWindow.LogColor",
+                        )?,
+                    )
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.log_string.is_some());
+            if let Some(x) = &self.log_string {
+                crate::bits::BitCodec::write(x, w, "AddInfoLogWindow.LogString")?;
+            }
+            w.write_bit(self.log_color.is_some());
+            if let Some(x) = &self.log_color {
+                crate::bits::BitCodec::write(x, w, "AddInfoLogWindow.LogColor")?;
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for AddInfoLogWindowParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "AddInfoLogWindow",
+            index: Some(180),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(false),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            _ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if self.log_color.is_none() {
+                return Err(crate::EncodeError::Unset {
+                    field: "AddInfoLogWindow.LogColor",
+                });
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.log_string {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::BitCodec::write(x, w, "AddInfoLogWindow.LogString")?;
+                    }
+                    None => w.write_bit(false),
+                }
+                {
+                    let x = self.log_color.as_ref().ok_or(crate::EncodeError::Unset {
+                        field: "AddInfoLogWindow.LogColor",
+                    })?;
+                    w.write_bit(true);
+                    crate::bits::BitCodec::write(x, w, "AddInfoLogWindow.LogColor")?;
                 }
             }
             out.append(&scratch);
@@ -29612,7 +30220,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): pending evidence: only OnCraftingProcessSpeedBonus 0x1457825C0 sends it and nothing calls that (G-P4-111); it comes back when a craft speed bonus is found. (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_CraftingProcessSpeedChange in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.Client_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable|NetClient Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): moved on to phase 5 by K269 (the profession foods): sent when a crafting speed potion (BuffType 225) starts (100 + its percent, at most 150) and ends (100); it carries one byte, which the client's OnCraftingProcessSpeedBonus stores in m_CraftingProcessSpeedBonus at +0xACA (RE C7, docs/phase-4/re-c7-profession-buffs.md Q2 and Q3); that the potion is the bonus's cause is guessed (G-P4-111; the server body that sends it is Phase 9 P9-108). (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.Client_CraftingProcessSpeedChange in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.Client_CraftingProcessSpeedChange`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientCraftingProcessSpeedChangeParams {
@@ -32156,7 +32764,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetCoplateAcceptQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetCoplateAcceptQuestParams {
-        /// completed quest id/hash (reply to c2s TurnInQuest); rpc-interaction-handlers.js onTurnInQuest Client name: `Index`, type `i32`. Value source: arg:index.
+        /// the place in AcceptedQuests of the quest that was finished; not a quest id Client name: `Index`, type `i32`. Unit: index. Range: an index of the accepted list, from 0. Value source: server: the place of the quest in the character's accepted quests.
         pub index: Option<i32>,
     }
     impl ClinetCoplateAcceptQuestParams {
@@ -32492,7 +33100,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetGiveQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetGiveQuestParams {
-        /// given quest id (reply to c2s ServerGiveQuest); rpc-interaction-handlers.js onServerGiveQuest Client name: `Index`, type `i32`. Value source: arg:index.
+        /// the place the given-up quest had in AcceptedQuests, before it was removed; not a quest id Client name: `Index`, type `i32`. Unit: index. Range: an index of the accepted list, from 0. Value source: server: the place of the quest in the character's accepted quests.
         pub index: Option<i32>,
     }
     impl ClinetGiveQuestParams {
@@ -32964,7 +33572,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetNewAcceptQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetNewAcceptQuestParams {
-        /// QuestStatusCPP for the just-accepted quest (reply to c2s AcceptQuest): Quest echoed from the request, TaskProgress fresh with AccepDate=now, QuestHash/QuestGroup from data/quests when the quest id is known; rpc-interaction-handlers.js onAcceptQuest Client name: `NewQuestDurum`, type `struct:QuestStatusCPP`. Value source: arg:newQuestDurum.
+        /// the state of the quest just accepted, which the client adds to its list Client name: `NewQuestDurum`, type `struct:QuestStatusCPP`. Value source: server: the character's quest state.
         pub new_quest_durum: Option<crate::generated::structs::QuestStatusCpp>,
     }
     impl ClinetNewAcceptQuestParams {
@@ -33455,7 +34063,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetRecvSkillOpen`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetRecvSkillOpenParams {
-        /// opened skill quests Client name: `NewSkillQuest`, type `array:i32`. Unit: id. Range: 0..=i32::MAX. Value source: character:skillQuests.
+        /// the ids of every skill the character has unlocked for its present class and nation, in place of the client's list; IsOpenSkill reads it Client name: `NewSkillQuest`, type `array:i32`. Unit: skill ids. Range: content.skill_quest.magic_id. Value source: character: unlocked skills (game.character_skill_quest).
         pub new_skill_quest: Option<Vec<i32>>,
     }
     impl ClinetRecvSkillOpenParams {
@@ -34068,9 +34676,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ClinetUpdateAcceptedQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetUpdateAcceptedQuestParams {
-        /// Client name: `Index`, type `i32`.
+        /// the place in AcceptedQuests of the entry to replace; not a quest id Client name: `Index`, type `i32`. Unit: index. Range: an index of the accepted list, from 0. Value source: server: the place of the quest in the character's accepted quests.
         pub index: Option<i32>,
-        /// Client name: `NewQuestDurum`, type `struct:QuestStatusCPP`.
+        /// the new state of that quest Client name: `NewQuestDurum`, type `struct:QuestStatusCPP`. Value source: server: the character's quest state.
         pub new_quest_durum: Option<crate::generated::structs::QuestStatusCpp>,
     }
     impl ClinetUpdateAcceptedQuestParams {
@@ -40236,7 +40844,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.RandomizeQuestAccept_Client`
     #[derive(Debug, Clone, PartialEq)]
     pub struct RandomizeQuestAcceptClientParams {
-        /// Client name: `QuestAssetData`, type `object`.
+        /// the quest of the random pool that was accepted: the quest asset (class Quest), named by its object path Client name: `QuestAssetData`, type `object`. Value source: content.quest_map.asset_path. Status: guessed.
         pub quest_asset_data: Option<crate::ue::ObjectRef>,
     }
     impl RandomizeQuestAcceptClientParams {
@@ -41350,7 +41958,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetCollectionRacePlusAcceptResult in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetCollectionRacePlusAcceptResult`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetCollectionRacePlusAcceptResultParams {
@@ -41644,7 +42252,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusAll in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusAll`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusAllParams {
@@ -41748,7 +42356,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusFish in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusFish`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusFishParams {
@@ -41888,7 +42496,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusGather in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusGather`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusGatherParams {
@@ -42028,7 +42636,7 @@ pub mod modular_player_character_c {
             Ok(value)
         }
     }
-    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask in the class net cache of ModularPlayerCharacter_C (verified).
+    /// Parameters of `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask` (s2c). Source: class-net-field-tables.json: MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (verified). Build layer: class-net-field-tables.json: field index of MMO_Native_Player.SendClinetUpdateCollectionRacePlusTask in the class net cache of ModularPlayerCharacter_C (verified).
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateCollectionRacePlusTask`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetUpdateCollectionRacePlusTaskParams {
@@ -42172,9 +42780,9 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.SendClinetUpdateQuestTask`
     #[derive(Debug, Clone, PartialEq)]
     pub struct SendClinetUpdateQuestTaskParams {
-        /// Client name: `Index`, type `i32`.
+        /// the place in AcceptedQuests of the quest whose counters changed; not a quest id Client name: `Index`, type `i32`. Unit: index. Range: an index of the accepted list, from 0. Value source: server: the place of the quest in the character's accepted quests.
         pub index: Option<i32>,
-        /// Client name: `UpdsteQuests`, type `struct:QuestStatusCPP`.
+        /// the new state of that quest, with the raised counter Client name: `UpdsteQuests`, type `struct:QuestStatusCPP`. Value source: server: the character's quest state.
         pub updste_quests: Option<crate::generated::structs::QuestStatusCpp>,
     }
     impl SendClinetUpdateQuestTaskParams {
@@ -44361,7 +44969,7 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.ServerGiveQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerGiveQuestParams {
-        /// Client name: `Quest`, type `object`.
+        /// the accepted quest the player gives up; the name is misleading, nothing is granted: the quest asset (class Quest), named by its object path Client name: `Quest`, type `object`. Value source: content.quest_map.asset_path.
         pub quest: Option<crate::ue::ObjectRef>,
     }
     impl ServerGiveQuestParams {
@@ -49946,11 +50554,11 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.Server_TeleportQuestSlot`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerTeleportQuestSlotParams {
-        /// Client name: `QuestData`, type `object`.
+        /// the quest whose target the player wants to be taken to: the quest asset (class Quest), named by its object path Client name: `QuestData`, type `object`. Value source: content.quest_map.asset_path.
         pub quest_data: Option<crate::ue::ObjectRef>,
-        /// Client name: `QuestIndex`, type `i32`.
+        /// the task of the quest: the index in KillTasks when MonsterId is above 0, else in BringTasks Client name: `QuestIndex`, type `i32`. Unit: index. Range: 0..=10. Value source: client: the task chosen in the quest window (content.quest_kill_task.task_number or content.quest_bring_task.task_number).
         pub quest_index: Option<i32>,
-        /// Client name: `MonsterId`, type `i32`.
+        /// the monster of that kill task the player chose; 0 for a bring task Client name: `MonsterId`, type `i32`. Unit: npc id. Range: the monsters of the kill task, or 0. Value source: client: the target chosen in the quest window (content.npc_template.npc_id).
         pub monster_id: Option<i32>,
     }
     impl ServerTeleportQuestSlotParams {
@@ -51553,13 +52161,13 @@ pub mod modular_player_character_c {
     /// catalog: rpc `ModularPlayerCharacter_C.TurnInQuest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct TurnInQuestParams {
-        /// Client name: `Quest`, type `object`.
+        /// the accepted quest to turn in: the quest asset (class Quest), named by its object path Client name: `Quest`, type `object`. Value source: content.quest_map.asset_path.
         pub quest: Option<crate::ue::ObjectRef>,
-        /// Client name: `RewardIndex`, type `i32`.
+        /// the reward the player chose, for a quest that gives one of its rewards; without a choice it says nothing Client name: `RewardIndex`, type `i32`. Unit: index. Range: -1 = no choice (all eleven captured turn-ins); otherwise the reward numbers of the quest, from 0. Value source: client: the reward chosen in the quest window (content.quest_reward_item.reward_number).
         pub reward_index: Option<i32>,
-        /// Client name: `QuestNpc`, type `object`.
+        /// the NPC the quest is turned in at; not used when IsRemote is set Client name: `QuestNpc`, type `object`. Value source: client: the NPC actor the player talks to, a placed one or one the server spawned.
         pub quest_npc: Option<crate::ue::ObjectRef>,
-        /// Client name: `IsRemote`, type `bool`.
+        /// 1 = turned in from the quest list without an NPC, possible for a quest with IsAutoCompleteQuest Client name: `IsRemote`, type `bool`. Value source: client: the way the player turns in.
         pub is_remote: bool,
     }
     impl TurnInQuestParams {
@@ -52068,6 +52676,148 @@ pub mod modular_player_character_c {
                     {
                         let x = &x.quest;
                         ctx.object_read(x, "UpdateAcceptedCompletedQuests.CompletedQuests.Quest")?;
+                    }
+                }
+            }
+            Ok(value)
+        }
+    }
+    /// Parameters of `ModularPlayerCharacter_C.UpdateCompletedQuestInfo` (s2c). Source: class-net-field-tables.json: MMOPlayerCharacter_C.UpdateCompletedQuestInfo, flags 0xD400040, net NetClient (verified). Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter_C.UpdateCompletedQuestInfo in the class net cache of ModularPlayerCharacter_C (verified).
+    /// catalog: rpc `ModularPlayerCharacter_C.UpdateCompletedQuestInfo`
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct UpdateCompletedQuestInfoParams {
+        /// all completed quests of the character, in place of the client's list Client name: `CompletedQuestsData`, type `array:struct:QuestStatusCPP`. Value source: character: completed quests. Status: verified.
+        pub completed_quests_data: Option<Vec<crate::generated::structs::QuestStatusCpp>>,
+    }
+    impl UpdateCompletedQuestInfoParams {
+        /// The class the RPC is called on.
+        pub const CLASS: &'static str = "ModularPlayerCharacter_C";
+        /// The function name.
+        pub const NAME: &'static str = "UpdateCompletedQuestInfo";
+        /// Reads the parameters; the rest of the stream is left to the caller.
+        pub fn decode(r: &mut ::ro_bitstream::BitReader<'_>) -> Result<Self, crate::DecodeError> {
+            Ok(Self {
+                completed_quests_data: if crate::bits::read_present(
+                    r,
+                    "UpdateCompletedQuestInfo.CompletedQuestsData",
+                )? {
+                    Some({
+                        let count = crate::bits::read_array_len(
+                            r,
+                            909,
+                            "UpdateCompletedQuestInfo.CompletedQuestsData",
+                        )?;
+                        let mut items = Vec::with_capacity(count);
+                        for _ in 0..count {
+                            items
+                                .push(
+                                    <crate::generated::structs::QuestStatusCpp as crate::bits::BitCodec>::read(
+                                        r,
+                                        "UpdateCompletedQuestInfo.CompletedQuestsData",
+                                    )?,
+                                );
+                        }
+                        items
+                    })
+                } else {
+                    None
+                },
+            })
+        }
+        /// Appends the parameters in their raw form: the send bit is `is_some()`. A server writes
+        /// RPCs with `Rpc::write_params`, which applies the engine's send rules (a zero
+        /// parameter is not sent, a struct always is); the two differ for `Some(zero)` and for an
+        /// unset struct. On error nothing is written.
+        pub fn encode(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+        ) -> Result<(), crate::EncodeError> {
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            self.write(&mut scratch)?;
+            out.append(&scratch);
+            Ok(())
+        }
+        fn write(&self, w: &mut ::ro_bitstream::BitWriter) -> Result<(), crate::EncodeError> {
+            w.write_bit(self.completed_quests_data.is_some());
+            if let Some(x) = &self.completed_quests_data {
+                crate::bits::write_array_len(
+                    w,
+                    x.len(),
+                    "UpdateCompletedQuestInfo.CompletedQuestsData",
+                )?;
+                for item in x {
+                    crate::bits::BitCodec::write(
+                        item,
+                        w,
+                        "UpdateCompletedQuestInfo.CompletedQuestsData",
+                    )?;
+                }
+            }
+            Ok(())
+        }
+    }
+    impl crate::rep::Rpc for UpdateCompletedQuestInfoParams {
+        const INFO: &'static crate::tables::RpcInfo = &crate::tables::RpcInfo {
+            class: "ModularPlayerCharacter_C",
+            name: "UpdateCompletedQuestInfo",
+            index: Some(255),
+            direction: crate::Dir::S2C,
+            kind: Some(crate::tables::RpcKind::Client),
+            reliable: Some(false),
+            has_codec: true,
+        };
+        fn write_params(
+            &self,
+            out: &mut ::ro_bitstream::BitWriter,
+            ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<(), crate::EncodeError> {
+            if let Some(x) = &self.completed_quests_data {
+                for x in x.iter() {
+                    {
+                        let x = &x.quest;
+                        ctx.object_written(
+                            x,
+                            "UpdateCompletedQuestInfo.CompletedQuestsData.Quest",
+                        )?;
+                    }
+                }
+            }
+            let mut scratch = ::ro_bitstream::BitWriter::new();
+            {
+                let w = &mut scratch;
+                match &self.completed_quests_data {
+                    Some(x) if x.is_empty() => w.write_bit(false),
+                    Some(x) => {
+                        w.write_bit(true);
+                        crate::bits::write_array_len(
+                            w,
+                            x.len(),
+                            "UpdateCompletedQuestInfo.CompletedQuestsData",
+                        )?;
+                        for item in x {
+                            crate::bits::BitCodec::write(
+                                item,
+                                w,
+                                "UpdateCompletedQuestInfo.CompletedQuestsData",
+                            )?;
+                        }
+                    }
+                    None => w.write_bit(false),
+                }
+            }
+            out.append(&scratch);
+            Ok(())
+        }
+        fn read_params(
+            r: &mut ::ro_bitstream::BitReader<'_>,
+            ctx: &mut dyn crate::rep::RepContext,
+        ) -> Result<Self, crate::DecodeError> {
+            let value = Self::decode(r)?;
+            if let Some(x) = &value.completed_quests_data {
+                for x in x.iter() {
+                    {
+                        let x = &x.quest;
+                        ctx.object_read(x, "UpdateCompletedQuestInfo.CompletedQuestsData.Quest")?;
                     }
                 }
             }
@@ -72506,11 +73256,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_CharacterSkillTransferRequestResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable|NetClient Phase 5 (K209): built with the skill quests; refused until then. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_CharacterSkillTransferRequestResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable|NetClient Phase 5 (K209): built with the skill quests (Phase 5 Task 16), K232 (1). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_CharacterSkillTransferRequestResult in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_CharacterSkillTransferRequestResult`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientCharacterSkillTransferRequestResultParams {
-        /// how the request ended: 0 done, else why it was refused Client name: `iResultCode`, type `i32`. Unit: code. Range: 0..=1. Value source: server: the service's outcome.
+        /// how the request ended: 0 done, else why it was refused Client name: `iResultCode`, type `i32`. Unit: code. Range: 0..=4. Value source: server: the service's outcome.
         pub i_result_code: Option<i32>,
         /// the skills the character has unlocked with skill quests after the request Client name: `ResultSkillQuestArr`, type `array:i32`. Unit: skill ids. Range: content.skill_quest.magic_id. Value source: character: unlocked skills.
         pub result_skill_quest_arr: Option<Vec<i32>>,
@@ -74678,7 +75428,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ExchangeItemRunResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_ExchangeItemRunResult in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ExchangeItemRunResult` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE_ITEM_GROUP, the group form of the chest lots of content.exchange_reward* (K55, K56), and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, `WBP_ExchangeItem` and `WBP_ExchangeTotems`, pass `EX_NoObject`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its `ResultCode` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request `Server_ExchangeItemRun` carries out its exchange and the client hears the inventory (`UpdateInventory`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_ExchangeItemRunResult in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ExchangeItemRunResult`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientExchangeItemRunResultParams {
@@ -77539,7 +78289,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Client_ObjectEventLogMessage` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); sent with SystemIsDisabled only (G-P4-112) (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_ObjectEventLogMessage in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Client_ObjectEventLogMessage` (s2c). Source: class-net-field-tables.json: SocialSystemNativeComponet.Client_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7 (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client_ObjectEventLogMessage in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Client_ObjectEventLogMessage`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClientObjectEventLogMessageParams {
@@ -81453,11 +82203,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.ClinetPartyInviteUI` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable|NetClient (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.ClinetPartyInviteUI in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.ClinetPartyInviteUI` (s2c). Source: class-net-field-tables.json: SocialSystemComponent_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 5 (K214 (3), Phase 5 Task 1): the party core (verified). Build layer: class-net-field-tables.json: field index of SocialSystemComponent_C.ClinetPartyInviteUI in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.ClinetPartyInviteUI`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ClinetPartyInviteUiParams {
-        /// Client name: `Name`, type `fstring`.
+        /// the name of the player that invites Client name: `Name`, type `fstring`. Value source: party: the inviter's character name. Status: guessed.
         pub name: Option<crate::FString>,
     }
     impl ClinetPartyInviteUiParams {
@@ -83230,7 +83980,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_CharacterSkillTransferRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 5 (K209): built with the skill quests; refused until then. (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_CharacterSkillTransferRequest in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_CharacterSkillTransferRequest` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable|NetServer Phase 5 (K209): built with the skill quests (Phase 5 Task 16): the Skill Recovery Scroll 389046000, K232 (1). Its only sender is the OK of dialog type 31 (dialog.JobChange). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_CharacterSkillTransferRequest in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_CharacterSkillTransferRequest`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerCharacterSkillTransferRequestParams {}
@@ -84245,11 +84995,11 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_ExchangeItemRun` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_ExchangeItemRun, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_ExchangeItemRun in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_ExchangeItemRun` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_ExchangeItemRun, flags 0x4220CC0, net NetReliable|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, `WBP_ExchangeItem` and `WBP_ExchangeTotems`, pass `EX_NoObject`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_ExchangeItemRun in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_ExchangeItemRun`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerExchangeItemRunParams {
-        /// the NPC the chest is opened at Client name: `pTargetNpc`, type `object`. Value source: client: the targeted NPC. Status: verified.
+        /// always null: the client names no NPC (the exchange window is opened at the Fortune Teller, the request does not carry it) Client name: `pTargetNpc`, type `object`. Value source: client: `EX_NoObject` in both callers, `WBP_ExchangeItem` and `WBP_ExchangeTotems` (17.0.0 bytecode). Status: verified.
         pub p_target_npc: Option<crate::ue::ObjectRef>,
         /// the item the opening consumes (the chest or its key) Client name: `RequiredItemID`, type `i32`. Unit: id. Range: i32; an item number. Value source: client: the item. Status: verified.
         pub required_item_id: Option<i32>,
@@ -87576,7 +88326,7 @@ pub mod social_system_component_c {
     pub struct ServerGmQuestOperationParams {
         /// the name of the target character (the GM types it; most GM actions take a name, not an id) Client name: `strPlayerName`, type `fstring`. Value source: client: the name typed in the GM panel.
         pub str_player_name: Option<crate::FString>,
-        /// the quest operation applied to the target (EQuestOperationType) Client name: `OpType`, type `enum:EQuestOperationType`. Value source: client: the GM panel.
+        /// the operation on the quests of the target: 1 = its kill counters are raised, 2 = its quests are reset; 0 does nothing Client name: `OpType`, type `enum:EQuestOperationType`. Value source: client: the GM panel.
         pub op_type: Option<crate::generated::enums::EQuestOperationType>,
     }
     impl ServerGmQuestOperationParams {
@@ -89074,7 +89824,7 @@ pub mod social_system_component_c {
             Ok(value)
         }
     }
-    /// Parameters of `SocialSystemComponent_C.Server_PossesObject` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_PossesObject, flags 0x4220CC0, net NetReliable|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Stub: answered as the body answers while its switch 0x14C48DF5E is on (gathering disabled, G-P4-112) (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_PossesObject in the class net cache of SocialSystemComponent_C (verified).
+    /// Parameters of `SocialSystemComponent_C.Server_PossesObject` (c2s). Source: class-net-field-tables.json: SocialSystemNativeComponet.Server_PossesObject, flags 0x4220CC0, net NetReliable|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Phase 5 Task 15b: ro_game::instance::gathering (docs/phase-5/re-gathering.md) (verified). Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server_PossesObject in the class net cache of SocialSystemComponent_C (verified).
     /// catalog: rpc `SocialSystemComponent_C.Server_PossesObject`
     #[derive(Debug, Clone, PartialEq)]
     pub struct ServerPossesObjectParams {
@@ -94624,7 +95374,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerController_C",
@@ -95452,7 +96202,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerController_C",
@@ -95461,7 +96211,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::C2S,
         kind: Some(crate::tables::RpcKind::Server),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerController_C",
@@ -95938,7 +96688,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(true),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "MMOPlayerState_C",
@@ -96190,7 +96940,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(false),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",
@@ -98521,7 +99271,7 @@ pub const RPCS: &[crate::tables::RpcInfo] = &[
         direction: crate::Dir::S2C,
         kind: Some(crate::tables::RpcKind::Client),
         reliable: Some(false),
-        has_codec: false,
+        has_codec: true,
     },
     crate::tables::RpcInfo {
         class: "ModularPlayerCharacter_C",

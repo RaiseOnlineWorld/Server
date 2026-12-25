@@ -91,6 +91,7 @@ fn dot(t: &Types, kind: OverTimeKind, owner: UnitRef) -> OverTimeSlot {
     }
 }
 
+// covers-skill: cure
 #[test]
 fn cure_removes_only_debuffs_and_over_time_damage() {
     let mut t = Types::new(
@@ -340,6 +341,7 @@ fn revive_refund_applies_only_after_a_monster_kill_and_only_once() {
     );
 }
 
+// covers-skill: resurrect
 #[test]
 fn resurrection_cast_offers_the_revive_and_the_scroll_stays_refused() {
     // Fix round 2: a `Resurrect` landed on a corpse charges its caster and leaves an offer on the

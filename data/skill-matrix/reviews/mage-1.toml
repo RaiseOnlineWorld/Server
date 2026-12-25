@@ -1,0 +1,254 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [30134606, 30134607]
+finding = "cannot-judge"
+what = "the text is only the name, and no table names a user"
+where = "content.magic"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147200, 30154897, 30154907, 30154949, 30154952, 30154964, 30154980, 30154992, 30154996, 30154998, 30155004, 30161168, 30162051, 30162060, 30162072, 30162076, 30162078, 30162148, 30162157, 30162160, 30162172, 30162280, 30312480, 30318768, 30319108, 30319117, 30319120, 30319132, 30319139, 30319148, 30319160, 30319164, 30319166, 30319752, 30320132, 30320144, 30320148, 30320150, 30320156, 30320177, 30320187, 30320229, 30320232, 30320244]
+finding = "missing"
+what = "no slow on monsters: they walk on at full speed; players are slowed | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147201, 30147261, 30154983, 30155007, 30161165, 30161169, 30161675, 30161715, 30162063, 30162151, 30162277, 30162281, 30162699, 30162787, 30312481, 30312925, 30318765, 30318769, 30319111, 30319151, 30319187, 30319275, 30319749, 30319753, 30320135, 30320159, 30320259, 30320299]
+finding = "correct"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147202, 30154911, 30154988, 30161170, 30161664, 30161666, 30161672, 30161681, 30161684, 30161690, 30161706, 30161712, 30161718, 30161720, 30161724, 30161760, 30162055, 30162068, 30162282, 30162690, 30162691, 30162696, 30162702, 30162704, 30162708, 30162712, 30162714, 30162741, 30162751, 30162784, 30162793, 30162796, 30162802, 30162808, 30312482, 30318770, 30319143, 30319156, 30319175, 30319178, 30319179, 30319184, 30319190, 30319192, 30319196, 30319232, 30319264, 30319266, 30319272, 30319281, 30319284, 30319290, 30319754, 30320140, 30320191, 30320213, 30320223, 30320256, 30320265, 30320268, 30320274, 30320280, 30320290, 30320291, 30320296, 30320302, 30320304, 30320308, 30320312, 30320314]
+finding = "correct"
+what = "text, row and code agree | note: damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147203, 30161171, 30162283, 30312483, 30318771, 30319755]
+finding = "missing"
+what = "refused before any charge: the member is not brought"
+where = "crates/ro-game/src/magic/type8.rs:89"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147204, 30161172, 30162284, 30312484, 30318772, 30319756]
+finding = "text-against-data"
+what = "text: 10 s, row 20 s; a tick every second, our step is 2 s. The server follows the row | note: damage formula guessed (HDKO)"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30147262, 30161166, 30162278, 30312926, 30318766, 30319750]
+finding = "correct"
+what = "text, row and code agree | note: stun of 3 s with 30 % (SuccessRate, guessed); officially the chance follows lightning damage and resistance; damage formula guessed (HDKO)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154889, 30320169]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (4 ice waves in 4 s around the caster) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154890, 30320170]
+finding = "wrong"
+what = "wrong: the text gives a chance, but the slow lands every time; missing: no slow on monsters: they walk on at full speed; players are slowed | note: damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/plan.rs:148; crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154891, 30320171]
+finding = "wrong"
+what = "wrong: the text gives a chance, but the slow lands every time; wrong: hits a circle of 12 m around the clicked point; the skill is a triangle from the caster in the chosen direction; missing: no slow on monsters: they walk on at full speed; players are slowed | note: damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/plan.rs:148; crates/ro-game/src/magic/area.rs:86; crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154892, 30162736, 30320172, 30320208]
+finding = "missing"
+what = "reflects nothing: BuffType 25 has no columns, only the icon runs | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154893, 30320173]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (icy ground, 5 s; slow for 5 s) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154896, 30320176]
+finding = "missing"
+what = "no slow on monsters: they walk on at full speed; players are slowed | note: damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154900, 30162744, 30320180, 30320216]
+finding = "missing"
+what = "the opponent keeps his charges: the third hit fires and does nothing | note: damage formula of the magic part guessed (HDKO); it lands also when the staff misses; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/instance/magic.rs:475"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154902, 30154989, 30161721, 30162069, 30162705, 30162746, 30319157, 30319193, 30320141, 30320182, 30320218, 30320305]
+finding = "correct"
+what = "text, row and code agree | note: damage formula of the magic part guessed (HDKO); it lands also when the staff misses"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154910, 30162054, 30319142, 30320190]
+finding = "missing"
+what = "missing: no slow on monsters: they walk on at full speed; players are slowed; description contradicts the data: text: 20 s, row 10 s. The server follows the row | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/instance/ai.rs:90; content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154958, 30162166, 30319126, 30320238]
+finding = "wrong"
+what = "wrong: the text gives a chance, but the slow lands every time; missing: no slow on monsters: they walk on at full speed; players are slowed | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/buff/plan.rs:148; crates/ro-game/src/instance/ai.rs:90"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154977, 30155001, 30162057, 30162145, 30319105, 30319145, 30320129, 30320153]
+finding = "correct"
+what = "text, row and code agree | note: the text says \"your body\", the row allows a friend"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30154986, 30320138]
+finding = "missing"
+what = "missing: no slow on monsters: they walk on at full speed; players are slowed; description contradicts the data: text: \"around you\", row a point up to 25 m away. The server follows the row | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/instance/ai.rs:90; content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161160, 30162272, 30318760, 30319744]
+finding = "wrong"
+what = "lands at a town point of the nation in the current zone; the point the player chose is kept nowhere. In the 3 s after damage it is refused after the MP is taken"
+where = "crates/ro-game/src/magic/type8.rs:211 and 225"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161204, 30162188, 30318676, 30319788]
+finding = "missing"
+what = "refused before any charge: the party is not brought along"
+where = "crates/ro-game/src/magic/type8.rs:91"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161703]
+finding = "text-against-data"
+what = "text: damage over time, row none. The server follows the row | note: damage formula guessed (HDKO)"
+where = "content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30161709, 30162693, 30319181, 30320293]
+finding = "wrong"
+what = "drains HP from monsters too; the text allows players only | note: the caster gets the computed damage, not the HP really lost; damage formula guessed (HDKO)"
+where = "crates/ro-game/src/magic/type3.rs:207"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162066, 30319154]
+finding = "missing"
+what = "missing: no slow on monsters: they walk on at full speed; players are slowed; description contradicts the data: text: \"around you\", row a point up to 28 m away. The server follows the row | note: damage formula guessed (HDKO)"
+where = "crates/ro-game/src/instance/ai.rs:90; content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162733, 30320205]
+finding = "correct"
+what = "text, row and code agree | note: the caster gets the computed damage, not the HP really lost; damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162734, 30320206]
+finding = "wrong"
+what = "hits a circle of 12 m around the clicked point; the skill is a triangle from the caster in the chosen direction | note: damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/area.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162737, 30320209]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (burning ground, 10 s; enemies burn 20 s, players only) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30162740, 30320212]
+finding = "correct"
+what = "text, row and code agree | note: damage formula guessed (HDKO); quest unlock asked only in branch p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30249182]
+finding = "missing"
+what = "the skill does nothing: it is refused (no_effect). Its MAGIC_TYPE3 row (-1015 fire) stands under the number 30161707, which the skill tree names too, while the skill has the number 30249182"
+where = "crates/ro-game/src/magic/cast.rs:244; content.magic_type_3"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"

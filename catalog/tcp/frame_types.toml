@@ -341,6 +341,14 @@ meaning = "frame kind of 0x33 s2c player_change_mount: cipher, plain or compress
 source = "value in the build layer; K94 P3"
 status = "guessed"
 
+# Phase 5 Task 7: s2c 0x27/0x06 party_membership_set, its kind read from the captured records.
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET"
+per_build = true
+meaning = "frame kind of 0x27/0x06 s2c party_membership_set: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "observed"
+
 # Phase 4 Task 33: s2c 0x83 player_helper_start_result, its kind captured with the four records.
 [[constant]]
 name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
@@ -353,5 +361,20 @@ status = "observed"
 name = "TCP_FRAME_TYPE_CHAT_ITEM_LINK"
 per_build = true
 meaning = "frame kind of 0x27/0x29 s2c chat_item_link: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+# Phase 5 Task 3: the two answers of the rune window, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE"
+per_build = true
+meaning = "frame kind of 0x40/0x00 s2c rune_socket_result_failure: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
+per_build = true
+meaning = "frame kind of 0x40/0x01 s2c rune_socket_result_success: cipher, plain or compressed (K94 P3)"
 source = "value in the build layer; K94 P3"
 status = "guessed"

@@ -685,7 +685,7 @@ Only if Phase 4 T20 did not strike them, in T26c: G-P3-18 (type 6 transform spee
 - [ ] Fighting: a monster put to sleep and one without players near (G-P3-45, -133), a resurrection offer (G-P3-134), a placed skill (G-P3-135), a kill's loyalty call (G-P3-106), experience with an active premium, an entry with a dead character (G-P3-95).
 - [ ] Items: two enhancements of one costume (G-P4-170), the enchant preview (free), a rented item (`RemainingRentalTime`, G-P4-07), a bank and a bag move, a trade between two characters, a skill point spent and a reset.
 - [ ] With a second client in sight: who gets `mana` and `MaxMana` (G-P2-18), armour hiding with nothing worn (G-P4-174), a changed name, job or gender (G-P4-154, its UDP half).
-- [ ] Only if Phase 4 leaves it open and the user agrees (Q14): the upgrade session of K188 (3), at most 45 attempts.
+- [ ] The upgrade session of K188 (3), at most 45 attempts: Phase 4 left it open and the user records it (K304 (5); P4-C34, with the anvil's wire form of K297).
 - [ ] **What is committed from it:** names, ids, addresses, session keys and chat become placeholders of the same length before anything enters the repository; the raw file never does. The scan of G-P8-06 is extended to the new fixtures and run before the first commit.
 
 **To the RE peer, not recorded (TCP, HTTP, Socket.IO):**
@@ -751,15 +751,18 @@ Task 1 works through this list; where each line comes from: [`docs/phase-4/closi
 |---|---|---|
 | P4-C21 | The code quality rows G-Q | T36, above |
 | P4-C22 | **Phase 3's acceptance was never run:** `docs/phase-3/acceptance-report.md` is a placeholder. Open with it: E2E-B and E2E-C (`docs/phase-3/e2e-b.md`, `e2e-c.md`), the parity samples P-DMG, P-HIT, P-EXP, P-REG, P-DROP, P-GOLD (`docs/phase-3/parity.md`), which the recordings of 2026-12-22 answer in part | T28 (samples), T32 (the two lists), T33 (the scripts of every phase run once on the final code) |
-| P4-C23 | Placed actors (G-P3-135): 18 Mage and Priest rows, 4 of Warrior and Rogue, 12 inner skills and 7 item payloads wait for one capture of any placed skill | T28, then T26c |
-| P4-C24 | Rows of the skill matrix still open after Phase 4: blind (what a blinded player cannot do), `animation_break_success_rate`, the critical damage of `Rampage`, `BuffType` 233 and 236, the triangle areas, the constant 100 in a player's magic damage (dropped for monsters after the Snowman recording) | T26c |
+| P4-C23 | Placed actors (G-P3-135): 18 Mage and Priest rows, 4 of Warrior and Rogue, 12 inner skills and 7 item payloads wait for one capture of any placed skill. Since then (K290): 18 placed skills are built (SK-1 8c6b09d2c; the shapes of their blueprints, SK-1b 7f4067b70); 11 stay refused while no row holds their numbers; a trail's point every radius walked and at most 64 points stay `guessed` | T28, then T26c |
+| P4-C24 | Rows of the skill matrix still open after Phase 4: ~~blind (what a blinded player cannot do)~~ built by K281 and K282 (fa59caa1f); Pyrestorm's weapon effect (play audit 2026-12-24); `animation_break_success_rate`, the critical damage of `Rampage`, `BuffType` 233 and 236, the triangle areas, the constant 100 in a player's magic damage (dropped for monsters after the Snowman recording) | T26c |
 | P4-C25 | G-P4-195 (a stunned player may trade), and the row of `ServerPremiumReloadShop`, the only Phase 4 record without code: refused, `low` (T27 says so) | T27 |
 | P4-C26 | G-P4-190 (whether a rider may strike and cast), G-P4-196 (which death ends a buff with s2c 0x11) and G-P4-197 (`TownForce`) | T28 |
 | P4-C27 | Six "Otto" pet items (508149410 to 508149460) name no NPC; `ItemRepair` refuses items whose `SellPrice` is 2 (4 rows of kind 225, the column is not loaded); `Exalted Ruby Axe (+1)` stands in another table than its base; the live `EShoutItemInfoType` has 10 values, the catalog 7; the official server replicates the highlighted target (`SlectTargetIdle`), ours does not; a stealthed monster is not told to clients | T27 |
 | P4-C28 | Not in the randomised anti-dupe run: coupons, the changes of nation, race and job, the registration of a mount, pet or emote | T11 |
 | P4-C29 | The UDP limit of 300 packets a second may close a client that draws more than 300 frames a second: try an uncapped client before the release. The rates of bag and trade offers were never measured | T4, T32 |
-| P4-C30 | Nine of the 11 chests that hold packs of uses have more than 31 candidates; with the 50 % placeholder each asks for a free slot, so they cannot be opened (G-P3-143) | T28 (chances), T27 |
+| ~~P4-C30~~ | ~~Nine of the 11 chests that hold packs of uses have more than 31 candidates; with the 50 % placeholder each asks for a free slot, so they cannot be opened (G-P3-143)~~ **Closed** by K294 (batch 4-E, 3538e4b44): every chest gives exactly one reward; the independent 50 % placeholders on chest lots are dropped. The chances stay `guessed` (P9-262) | ~~T28 (chances), T27~~ |
 | P4-C31 | A second recording of the official server: run the pipeline, then the generator of `data/official-values`; compare every new boss with the rule of K244 (3) | T28 |
+| P4-C34 | **Upgrade parity** (Phase 4 Tasks 11 and 20; `docs/phase-4/upgrade-parity.md`): the official upgrade session at Dorion's anvil, which the user records (K304 (5), no longer "only if"); the same session checks the anvil's wire form of K297 (the cell path in `ShowAnvilFx` and the upgrade request, `guessed`) | T28b |
+| P4-C35 | Every GM command of the client's `DT_ChatCommands` with type Server, each checking the GM authority at every call (K291); /Mute, /DisableAttack and /Banned take a player name and last until their Un… command (K293 (1)); written on `phase-8/gm-chat-commands` | T21, T19 |
+| P4-C39 | The test-only Paladin coefficient copies differ from the `COEFFICIENT` table (no effect on the server; noted at the K268 fit) | T36 |
 
 ## Wave 3 — proof
 

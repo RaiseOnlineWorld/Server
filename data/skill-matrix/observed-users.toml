@@ -1,0 +1,27 @@
+# Monsters seen to use a skill on the official server (K224), written by hand: skills no table names for
+# them, and skills a table names whose use was recorded.
+# npcs: the numbers of `content.npc_template`. how: when it happens. evidence: what was seen, and where.
+
+[[user]]
+skill = 29979225
+npcs = [70002]
+how = "with an ordinary hit, about 1 in 5"
+evidence = "official capture of 2026-12-12: 46 curses after 237 swings (docs/phase-4/re-monster-skills.md)"
+
+[[user]]
+skill = 29979224
+npcs = [70003]
+how = "with an ordinary hit, about 1 in 5"
+evidence = "official capture of 2026-12-12: 4 curses after 25 swings (docs/phase-4/re-monster-skills.md)"
+
+[[user]]
+skill = 29951060
+npcs = [62002]
+how = "seen in fights, first cast 0 to 3 s after the first damage, then every 3 to 14 s"
+evidence = "official recording of 2026-12-22: 33 casts of the Snowman; damage at once and over time, no stun"
+
+[[user]]
+skill = 29951061
+npcs = [62002]
+how = "seen in fights, every 2 to 7 s"
+evidence = "official recording of 2026-12-22: 29 casts of the Snowman; damage at once and over time, no stun although the text names one"

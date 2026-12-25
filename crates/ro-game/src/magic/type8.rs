@@ -18,11 +18,13 @@
 //! Rogue's `Swap`); 59 (an event jump) waits for its event. **Taken from HDKO** (`ME:6938-7120`): a dead
 //! target is not warped, and a destination from the client is bounded (`ME:4196-4204`, `ME:7503`).
 //! A player's forward or backward destination lies on the layer nearest its feet there, within the
-//! warp's distance of them, else the warp is refused (K306, `ro_content::GroundGrids::player_stepped`;
-//! guessed: the reach bound); a monster's is grounded by the NPC movement hook. A player lands through
+//! warp's distance of them, else the warp is refused before anything is charged (K306,
+//! `ro_content::GroundGrids::player_stepped`, `grounded_step`; the cast's gate 14b; guessed: the reach
+//! bound); a monster's is grounded by the NPC movement hook. A player lands through
 //! [`teleport_within_zone`] (the speed anchor re-seeded, the open cast closed, s2c 0x05 with
 //! [`TeleportKind::Skill`]); a monster through the NPC movement hook ([`Effect::PlaceNpc`]). A target
-//! is always of the caster's instance, so no warp crosses a zone (`Transfer` is not needed).
+//! is always of the caster's instance, so no warp crosses a zone (`Transfer` is not needed). In a level
+//! without teleport skills (Narun Tower) warps 1 and 25 are refused ([`EffectRefusal::TeleportOff`]).
 //! The client's `BlinkStart` (`0x14577BF80`) is its own blink state and animation.
 
 use glam::Vec3;
@@ -101,6 +103,29 @@ impl Warp {
             _ => Err(Unbuilt::WarpKind),
         }
     }
+
+    /// Whether the warp takes its caster away from where it stands: what a level with
+    /// `isTeleportSkill` off forbids (Phase 5 Task 5c). A blink, a step back and a swap stay within a
+    /// fight and are allowed (guessed: the setting's name is all that is known).
+    fn leaves_the_place(self) -> bool {
+        match self {
+            Self::ResurrectionPoint | Self::ToFriend => true,
+            Self::Forward | Self::Swap | Self::StepBack => false,
+        }
+    }
+}
+
+/// Whether the instance's level allows teleport skills (`content.map_level_setting.is_teleport_skill`).
+fn level_allows(view: &InstanceView<'_>) -> bool {
+    let content = view.content();
+    content
+        .zones
+        .default_level(view.def().zone)
+        .is_none_or(|level| {
+            content
+                .level_rules
+                .allows_teleport_skills(&level.level_path)
+        })
 }
 
 /// The unit vector of a facing `yaw_deg` on the ground plane (the AI's `atan2(y, x)` convention).
@@ -165,6 +190,55 @@ fn player_level<'v>(view: &InstanceView<'v>) -> Option<&'v str> {
         })
 }
 
+/// Where a step of `who` from `from` to `to` lands (K306): a forward or backward warp, a dash
+/// ([`super::type18`]) or a portal's exit. A player stands on the layer under `to` nearest to its
+/// feet, within `reach_cm` of them (`GroundGrids::player_stepped`; the reach is the step's own
+/// length, guessed); none there is no destination, never a fall into a deeper floor. Any other unit
+/// keeps `to`: the NPC movement hook puts it on the ground ([`Effect::PlaceNpc`]).
+///
+/// # Errors
+/// [`EffectRefusal::NoDestination`]: no layer within the reach under `to` in a level with ground
+/// data.
+pub(super) fn grounded_step(
+    view: &InstanceView<'_>,
+    who: UnitRef,
+    from: Vec3,
+    to: Vec3,
+    reach_cm: f32,
+) -> Result<Vec3, EffectRefusal> {
+    if !matches!(who, UnitRef::Player(_)) {
+        return Ok(to);
+    }
+    let feet = from.z - view.half_height_cm(who);
+    view.content()
+        .ground
+        .player_stepped(player_level(view), to, feet, reach_cm)
+        .ok_or(EffectRefusal::NoDestination)
+}
+
+/// The end of the forward or backward warp `warp` of `row` cast by `caster` (toward `point` when
+/// the request named one): the row's distance along the facing, or against it, on the ground
+/// ([`grounded_step`]). The cast's gate 14b asks it before anything is charged; the landing again.
+///
+/// # Errors
+/// [`EffectRefusal::NoDestination`]: a distance that is not positive, or no ground there.
+pub(super) fn step_end(
+    view: &InstanceView<'_>,
+    caster: &Caster<'_>,
+    warp: Warp,
+    row: &MagicType8,
+    point: Option<Vec3>,
+) -> Result<Vec3, EffectRefusal> {
+    let distance = distance_cm(row).ok_or(EffectRefusal::NoDestination)?;
+    let from = caster.unit.position;
+    let to = if warp == Warp::Forward {
+        forward_point(from, caster.unit.yaw_deg, point, distance)
+    } else {
+        from - facing(caster.unit.yaw_deg) * distance
+    };
+    grounded_step(view, caster.who, from, to, distance)
+}
+
 /// The distance of `row` in cm; `None` when it is not positive.
 fn distance_cm(row: &MagicType8) -> Option<f32> {
     // A stored distance is far below 2^24: exact in f32.
@@ -190,6 +264,9 @@ pub fn effects(
     let warp = Warp::of(row, moral).map_err(EffectRefusal::NotBuilt)?;
     let caster = inputs.caster;
     let view = inputs.view;
+    if warp.leaves_the_place() && !level_allows(view) {
+        return Err(EffectRefusal::TeleportOff);
+    }
     let from = caster.unit.position;
     let target = match plan.target {
         Resolved::Single(unit) if unit != caster.who => Some(unit),
@@ -198,24 +275,7 @@ pub fn effects(
     match warp {
         Warp::ResurrectionPoint => resurrection_point(inputs),
         Warp::Forward | Warp::StepBack => {
-            let distance = distance_cm(row).ok_or(EffectRefusal::NoDestination)?;
-            let to = if warp == Warp::Forward {
-                forward_point(from, caster.unit.yaw_deg, plan.point, distance)
-            } else {
-                from - facing(caster.unit.yaw_deg) * distance
-            };
-            // K306: a player lands on the layer nearest its feet there, within the warp's own
-            // distance of them; none there is no destination (never a fall into a deeper floor).
-            // A monster is put on the ground by the NPC movement hook.
-            let to = if matches!(caster.who, UnitRef::Player(_)) {
-                let feet = from.z - view.half_height_cm(caster.who);
-                view.content()
-                    .ground
-                    .player_stepped(player_level(view), to, feet, distance)
-                    .ok_or(EffectRefusal::NoDestination)?
-            } else {
-                to
-            };
+            let to = step_end(view, caster, warp, row, plan.point)?;
             Ok(place(view, caster.who, to, caster.who))
         }
         Warp::ToFriend | Warp::Swap => {
@@ -276,14 +336,17 @@ pub(super) fn town_points(
                 .resurrection_gate_name
                 .as_deref()
                 .map(|gate| {
-                    TownPoint::on_ground(
-                        &content.ground,
+                    crate::teleport::floor::landing_disks(
                         content.zones.gate_arrival_points(path, nation, gate),
+                        content,
                     )
                 })
                 .filter(|points| !points.is_empty());
             chosen.unwrap_or_else(|| {
-                TownPoint::on_ground(&content.ground, content.zones.town_points(path, nation))
+                crate::teleport::floor::landing_disks(
+                    content.zones.town_points(path, nation),
+                    content,
+                )
             })
         })
         .unwrap_or_default();

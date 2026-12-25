@@ -15,6 +15,7 @@ POOL_LIST = "data/builds/2026-12-04/dump_ram_RATE_INFO_MONSTER_POOL.jsonl"
 POOL_MAXIMUM = 100_000_000  # up to this a display list value names a group (seed.rs, POOL_ID_MAXIMUM)
 
 FILL_RULE = re.compile(r"\brule r[45]\b")  # npc_stat.md section 7: attack from HP, defence from the level
+FITTED = "own fit"  # content 0111: a value fitted to recorded hits, written under its rule's name; no rule value
 TOKEN = re.compile(r"'(?:[^']|'')*'|--[^\n]*|[(),;\[\]]|[^\s(),;\[\]']+")
 
 
@@ -186,7 +187,7 @@ def read_status(words, at, status, ruled, name):
             listed = row[-1]
             for column, code in zip(columns, listed, strict=True):
                 status[row[0], column] = meaning[code][0]
-                if FILL_RULE.search(meaning[code][1]):
+                if FILL_RULE.search(meaning[code][1]) and FITTED not in meaning[code][1]:
                     ruled.add((row[0], column))
         return
     at = after(words, "SELECT", "npc_id", ",")

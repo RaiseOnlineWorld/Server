@@ -94,6 +94,9 @@ The client's table gives an item one number of uses; the shop sells others: Eter
 | 284, 498 Heroism Scroll | the same | 20 uses |
 | 331, 478 Scroll of Valor | the same | 10 uses |
 | 182, 183, 184, 275, 290 XP Boost Scroll | the same | 1 use |
+
+The texts of 184, 275 and 290 follow the item data of client build 2026-12-17 since content 0176 (K272): 50 % Lv 1-70, 40 % Lv 1-75 (named `XP Boost Scroll (Lv1-75)`, required level 1), 30 % Lv 1-85. `tools/cash-shop/generate.py` would write the older shop texts of `data/cash-shop/products.json` again: refresh the copy before it runs.
+
 | 329, 507 Craft Premium | "Mount (30 days)" without a name | the mount Tekir (800450220) for 720 hours, beside the premium and the material bag |
 | 54 Kitty (Siamese) | item 508149200 has the name, 508149190 the picture and the name in the pet window | 508149200, the item with the name |
 | 427 Rhino Armor (Male) (Defense) | the name says Defense, the text "Hp Bonus : 300" | Defense (807250001, 807260001); its text is the one of 428 Rhino Armor (Female) (Defense) |

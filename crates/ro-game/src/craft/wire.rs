@@ -19,7 +19,7 @@ use crate::player::{Player, RuneSlot};
 /// `TimeDuration` of a profession without a cooldown.
 const NO_COOLDOWN: i64 = 0;
 
-/// A profession record on the player's `SocialSystemComponent`.
+/// A profession record on the player's `SocialSystemComponent`, or on its pawn ([`Self::ProcessSpeed`]).
 #[derive(Debug, Clone, PartialEq)]
 pub enum CraftCall {
     /// `Client_CraftingProcessStatusChange(bStatus)`.
@@ -38,6 +38,8 @@ pub enum CraftCall {
     WatchFish(social::ClientWacthFishParams),
     /// `Client_ObjectEventLogMessage(errType)`.
     Gathering(social::ClientObjectEventLogMessageParams),
+    /// `Client_CraftingProcessSpeedChange(speedValue)` on the pawn: the process speed of a craft.
+    ProcessSpeed(pawn::ClientCraftingProcessSpeedChangeParams),
 }
 
 impl CraftCall {
@@ -52,6 +54,7 @@ impl CraftCall {
             Self::FishMessage(_) => social::ClientPossesFishMessageParams::NAME,
             Self::WatchFish(_) => social::ClientWacthFishParams::NAME,
             Self::Gathering(_) => social::ClientObjectEventLogMessageParams::NAME,
+            Self::ProcessSpeed(_) => pawn::ClientCraftingProcessSpeedChangeParams::NAME,
         }
     }
 }
@@ -133,11 +136,11 @@ pub fn dismantle_result(code: i32, reward: Option<&ProfessionReward>) -> CraftCa
     })
 }
 
-/// `Client_ObjectEventLogMessage` with the code the gathering body `0x145686370` answers while its switch
-/// is off.
-pub fn gathering_off() -> CraftCall {
+/// `Client_ObjectEventLogMessage(errType)`: that a gathering began or ended, or why there is none
+/// ([`crate::gathering`]).
+pub fn gathering(code: EObjectErrorMessageType) -> CraftCall {
     CraftCall::Gathering(social::ClientObjectEventLogMessageParams {
-        err_type: Some(EObjectErrorMessageType::SystemIsDisabled),
+        err_type: Some(code),
     })
 }
 

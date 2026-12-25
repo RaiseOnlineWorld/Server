@@ -92,6 +92,7 @@ use crate::instance::{DisappearReason, InboundRpc, InstanceId, Outbound};
 use crate::item::inbound::ItemRpcName;
 use crate::item::{ItemCall, ItemRpc};
 use crate::options::OptionCall;
+use crate::party::wire::PartyCall;
 use crate::player::{PlayerActorIds, rpc_out};
 use crate::premium::PremiumCall;
 use crate::progression::ProgressionCall;
@@ -133,11 +134,14 @@ mod join_write;
 mod loot;
 mod npc_skill;
 mod options;
+mod party;
 mod premium;
 mod progression;
+mod quests;
 mod receive;
 mod replicate;
 mod shop;
+mod streaming;
 mod sub_objects;
 mod trade;
 mod upgrade;
@@ -261,8 +265,13 @@ pub struct UdpSession {
     helper_calls: Vec<HelperCall>,
     /// Settings RPCs queued in this tick's apply phase (Phase 4 Task 35), written after them.
     option_calls: Vec<OptionCall>,
+    /// Party RPCs queued in this tick's apply phase (Phase 5 Task 7), written after them on the
+    /// PlayerState.
+    party_calls: Vec<PartyCall>,
     /// What the client may still call ([`crate::pace::CALLS`]).
     calls: TokenBucket,
+    /// Answers to the client's level visibility messages (Phase 5 Task 5c), written after them.
+    level_acks: Vec<pc::ClientAckUpdateLevelVisibilityParams>,
     /// The development wire log of this connection (Task 41; off in production).
     wire: WireTap,
     /// Inventory RPCs on the player's pawn queued in this tick's apply phase (Phase 3 Task 19),
@@ -384,7 +393,9 @@ impl UdpSession {
             premium_calls: Vec::new(),
             helper_calls: Vec::new(),
             option_calls: Vec::new(),
+            party_calls: Vec::new(),
             calls: crate::pace::CALLS.bucket(),
+            level_acks: Vec::new(),
             wire,
             item_calls: Vec::new(),
             trade_sent: None,
@@ -460,8 +471,9 @@ impl UdpSession {
             return;
         };
         match (key, self.channels.get_mut(&key)) {
-            // A spawned level NPC closes like every spawned actor; the recording of client build
-            // 2026-12-17 closes it with `Relevancy` and opens it again. Its NetGUID is dynamic.
+            // A spawned level NPC (an event NPC; with client build 2026-12-17 every one) closes like every
+            // spawned actor: the recording of that build closes it with `Relevancy` and opens it again. Its
+            // NetGUID is dynamic.
             (ActorKey::Level(_), Some(channel)) if channel.guid.is_dynamic() => {
                 self.to_close.push((key, close_reason(reason)));
             }

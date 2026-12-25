@@ -69,12 +69,16 @@ pub(super) enum Call {
     Helper(crate::helper::HelperRpc),
     /// A settings request (Phase 4 Task 35), served by the instance.
     Options(crate::options::OptionRpc),
+    /// What the client says about the level's sublevels (Phase 5 Task 5c).
+    LevelVisibility(Vec<ro_protocol::ue::LevelVisibilityInfo>),
     /// A request no shipped client sends ([`super::options::unsent`]), refused: its name.
     Unsent(&'static str),
     /// A GM call on the pawn (`GMMonsterSpawn`, Phase 3 Task 32), gated and served by the instance.
     Gm(crate::gm::GmCall),
     /// An appearance request (Phase 4 Task 31), served by the instance.
     Appearance(crate::appearance::AppearanceRpc),
+    /// A quest request (Phase 5 Task 9a), served by the instance.
+    Quest(crate::quest::QuestRpc),
 }
 
 /// [`write_rpc_block`], then the call's line in the development wire log (Task 41) when the log is
@@ -199,8 +203,14 @@ pub(super) fn decode_call(
     if let Some(rpc) = super::appearance::decode_appearance_rpc(class, name, payload)? {
         return Ok(Some(Call::Appearance(rpc)));
     }
+    if let Some(rpc) = super::quests::decode_quest_rpc(class, name, payload)? {
+        return Ok(Some(Call::Quest(rpc)));
+    }
     if let Some(rpc) = super::options::decode_option_rpc(class, name, payload)? {
         return Ok(Some(Call::Options(rpc)));
+    }
+    if let Some(entries) = super::streaming::decode_level_visibility(class, name, payload)? {
+        return Ok(Some(Call::LevelVisibility(entries)));
     }
     if let Some(name) = super::options::unsent(class, name) {
         return Ok(Some(Call::Unsent(name)));

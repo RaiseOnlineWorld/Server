@@ -395,7 +395,15 @@ async fn a_chest_opening_writes_its_exchange_rows_in_one_transaction() {
     commit(&repo, &mut player, &txn, &content).await;
     let at = SlotRef::new(Container::Inventory, 0).unwrap();
     let before = log_rows(pool, &stored).await.len();
-    let txn = ro_game::loot::chest::open(&player, CHEST, at, &content, || 1).unwrap();
+    let txn = ro_game::loot::chest::open(
+        &player,
+        CHEST,
+        at,
+        &content,
+        jiff::Timestamp::UNIX_EPOCH,
+        || 1,
+    )
+    .unwrap();
     commit(&repo, &mut player, &txn, &content).await;
     let held: Vec<(i32, i32)> = stored_items(pool, &stored)
         .await

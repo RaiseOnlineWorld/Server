@@ -706,6 +706,13 @@ value = 1
 source = "no GM move of the official server was captured (docs/phase-2/blockers.md R-14 #5: no dedicated ack is known, the effect is the placement path). 1 is the plain transform without the teleport FX (the client plays OnTpPlayerFx for 2 and 3), the selector of a same-zone gate (tcp.teleport.gate_selector) and of the position correction (Task 22). Guessed (docs/phase-2/guessed-values.md): a GM teleport on the official server, watched with an observer, decides"
 status = "guessed"
 
+# The s2c 0x05 selector of the quest window's teleport (Phase 5 Task 18, `TeleportKind::QuestSlot`).
+[[fact]]
+key = "tcp.teleport.quest_slot_selector"
+value = 1
+source = "official recording of 2026-12-22, Dorion 27000 (docs/phase-5/re-slot-teleport.md): 9 of 9 paid c2s Server_TeleportQuestSlot answered 0.11 to 0.21 s later by s2c 0x05 selector 1 at the slot"
+status = "observed"
+
 # The s2c 0x05 selector of a live actor the server moves at once: a pet that follows its owner's
 # teleport, a monster that was stuck (Phase 4 Task 13).
 [[fact]]

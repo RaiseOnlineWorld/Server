@@ -1,8 +1,10 @@
 //! The content of the Phase 2 zones (Dorion 7000, Lunaskar 2000, Protean 1000, Death Valley 6000;
 //! K113 Q6, K122) against a migrated test database with the real snapshot of build 2026-12-04
-//! imported: default levels (content migration 0016), town points per nation, gates and their
-//! destinations, and the placed level actors. `RO_TEST_DB_URL` is mandatory (heavy category, never
-//! skipped).
+//! imported: the levels the zones load (content migrations 0016, and 0171 of the switch to client
+//! build 2026-12-17, which binds 1000 and 2000 to the renewed levels), town points per nation, gates
+//! and their destinations, and the placed level actors, all looked up by the level path of the older
+//! build. What arrives through a renewed default level is tested on the snapshot of 2026-12-17
+//! (`phase5_zones.rs`). `RO_TEST_DB_URL` is mandatory (heavy category, never skipped).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -90,14 +92,18 @@ fn names(points: Vec<&StartPoint>) -> Vec<&str> {
     points.into_iter().map(|p| p.actor_name.as_str()).collect()
 }
 
+/// Content 0016 chose the default levels of the Phase 2 zones; content 0171 moved those of 2000 and 1000
+/// to the renewed levels of client build 2026-12-17 (`docs/tools/level-data-17.0.0.md` section 1).
 #[tokio::test]
 async fn default_level_is_set_for_the_four_phase_two_zones() {
     let (_db, c) = content().await;
     let c = &c;
+    let lunaskar = format!("{REMAKE}/LunaskarKingdom/L_LunaskarKingdomNew");
+    let protean = format!("{REMAKE}/ProteanKingdom/L_ProteanKingdomNew");
     for (zone, level, status) in [
         (7000, DORION, ValueStatus::Observed),
-        (2000, LUNASKAR, ValueStatus::Observed),
-        (1000, PROTEAN, ValueStatus::Verified),
+        (2000, lunaskar.as_str(), ValueStatus::Verified),
+        (1000, protean.as_str(), ValueStatus::Observed),
         (6000, DEATH_VALLEY, ValueStatus::Observed),
     ] {
         let default = c
@@ -113,40 +119,15 @@ async fn default_level_is_set_for_the_four_phase_two_zones() {
             .filter(|l| l.level_path != level);
         assert!(others.into_iter().all(|l| !l.is_default), "zone {zone}");
     }
-    // Vacuum guard: the candidate zones have their alternatives loaded.
+    // Vacuum guard: the candidate zones have their alternatives loaded. Zone 2000 keeps both older
+    // levels as candidates: L_LunaskarKingdom and /Game/Maps/LunaskarKingdomNew, a package client build
+    // 2026-12-17 no longer has but this snapshot does (content 0171 keeps it for this build, K248).
     assert_eq!(c.zones.levels(ZoneId(6000)).count(), 3);
-    assert_eq!(c.zones.levels(ZoneId(2000)).count(), 2);
-}
-
-/// K190 (content migration 0051): L_HaddarLighlands is a level of zone 3000, observed, beside the two
-/// Hagard candidates; zone 4000 has no known level. Neither has a default level, so neither opens.
-#[tokio::test]
-async fn haddar_lighlands_belongs_to_zone_3000_and_opens_nothing() {
-    let (_db, content) = content().await;
-    let levels = |zone: i32| -> Vec<(String, ValueStatus, bool)> {
-        let mut levels: Vec<_> = content
-            .zones
-            .levels(ZoneId(zone))
-            .map(|m| (m.level_path.clone(), m.row_status, m.is_default))
-            .collect();
-        levels.sort_by(|a, b| a.0.cmp(&b.0));
-        levels
-    };
-    let guessed = |path: &str| (path.to_owned(), ValueStatus::Guessed, false);
+    assert_eq!(c.zones.levels(ZoneId(2000)).count(), 3);
     assert_eq!(
-        levels(3000),
-        vec![
-            (HADDAR_LIGHLANDS.to_owned(), ValueStatus::Observed, false),
-            guessed(HAGARD),
-            guessed("/Game/Maps/REMAKE/HaddarHagard/L_HagardCastleNew"),
-        ]
+        c.zones.zones_of_level(LUNASKAR_NEW).collect::<Vec<_>>(),
+        [ZoneId(2000)]
     );
-    assert!(levels(4000).is_empty());
-    for zone in [3000, 4000] {
-        let zone = ZoneId(zone);
-        assert!(content.zones.definition(zone).is_some(), "{zone:?}");
-        assert!(content.zones.default_level(zone).is_none(), "{zone:?}");
-    }
 }
 
 /// The migration on a database that was imported before it: the spawn groups the importer attached to
@@ -192,33 +173,21 @@ async fn the_haddar_binding_moves_with_its_spawn_groups() {
 const REMAKE: &str = "/Game/Maps/REMAKE";
 const HAGARD: &str = "/Game/Maps/HagardCastle/L_HagardCastle";
 
-/// The rows of the nation zones after content 0171, which comes with the switch to client build
-/// 2026-12-17 (not in `migrations/content` before it), run on the state `before` makes: zone, level,
-/// world map, default.
-async fn zone_levels_after_the_build_switch(
-    before: &str,
-) -> (TestDb, Vec<(i32, String, Option<String>, bool)>) {
-    let db = TestDb::tx().await;
-    for sql in [
-        before,
-        include_str!("../../../migrations/build-2026-12-17/content/0171_zone_levels.sql"),
-    ] {
-        sqlx::raw_sql(AssertSqlSafe(sql.to_owned()))
-            .execute(db.pool())
-            .await
-            .unwrap();
-    }
-    let rows = sqlx::query_as(
+/// A row of `content.zone_map`: zone, level, world map, default.
+type Binding = (i32, String, Option<String>, bool);
+
+/// The rows of the nation zones 1000 to 4000, in byte order of the level path.
+async fn nation_zone_levels(pool: &sqlx::PgPool) -> Vec<Binding> {
+    sqlx::query_as(
         "SELECT zone_id, level_path, map_name, is_default FROM content.zone_map
-         WHERE zone_id IN (1000, 2000, 3000, 4000) ORDER BY zone_id, level_path",
+         WHERE zone_id IN (1000, 2000, 3000, 4000) ORDER BY zone_id, level_path COLLATE \"C\"",
     )
-    .fetch_all(db.pool())
+    .fetch_all(pool)
     .await
-    .unwrap();
-    (db, rows)
+    .unwrap()
 }
 
-fn renewed(zone: i32, level: &str, map: &str) -> (i32, String, Option<String>, bool) {
+fn renewed(zone: i32, level: &str, map: &str) -> Binding {
     (
         zone,
         format!("{REMAKE}/{level}"),
@@ -227,72 +196,118 @@ fn renewed(zone: i32, level: &str, map: &str) -> (i32, String, Option<String>, b
     )
 }
 
-fn older(zone: i32, level: &str) -> (i32, String, Option<String>, bool) {
+fn older(zone: i32, level: &str) -> Binding {
     (zone, level.to_owned(), None, false)
 }
 
-/// On the rows every database has now; an imported spawn group of the renewed Hagard level goes with
-/// its binding from 3000 to 4000.
+/// The nation zones after content 0171 (client build 2026-12-17) ran on what 0110 (Phase 5) left: each zone
+/// loads its renewed level and keeps the older ones as candidates without a world map.
+fn after_the_switch() -> Vec<Binding> {
+    vec![
+        older(1000, PROTEAN),
+        renewed(
+            1000,
+            "ProteanKingdom/L_ProteanKingdomNew",
+            "ProteanKingdomNew",
+        ),
+        older(2000, LUNASKAR),
+        older(2000, LUNASKAR_NEW),
+        renewed(
+            2000,
+            "LunaskarKingdom/L_LunaskarKingdomNew",
+            "LunaskarKingdom",
+        ),
+        older(3000, HADDAR_LIGHLANDS),
+        renewed(3000, "HaddarHagard/L_HaddarLighlandsNew", "HaddarLighlands"),
+        older(4000, HAGARD),
+        renewed(4000, "HaddarHagard/L_HagardCastleNew", "HagardCastle"),
+    ]
+}
+
+/// Every database runs content 0110 and then 0171, the order of `migrations/content`: Haddar is 3000 and
+/// Hagard 4000 (K263 (2)), and the four nation zones load the renewed levels of client build 2026-12-17.
 #[tokio::test]
-async fn the_build_switch_moves_the_nation_zones_to_the_renewed_levels() {
-    let hagard = format!("{REMAKE}/HaddarHagard/L_HagardCastleNew");
-    let imported = format!(
-        "INSERT INTO content.spawn_group (spawn_group_code, level_path, description, row_status, row_basis)
-         VALUES ('L_HagardCastleNew/test', '{hagard}', 'level', 'guessed', 'test');
-         INSERT INTO content.zone_spawn_group (zone_id, spawn_group_code, level_path, row_status, row_basis)
-         VALUES (3000, 'L_HagardCastleNew/test', '{hagard}', 'guessed', 'test');"
-    );
-    let (db, rows) = zone_levels_after_the_build_switch(&imported).await;
-    assert_eq!(
-        rows,
-        vec![
-            older(1000, PROTEAN),
-            renewed(
-                1000,
-                "ProteanKingdom/L_ProteanKingdomNew",
-                "ProteanKingdomNew"
-            ),
-            older(2000, LUNASKAR),
-            renewed(
-                2000,
-                "LunaskarKingdom/L_LunaskarKingdomNew",
-                "LunaskarKingdom"
-            ),
-            older(3000, HADDAR_LIGHLANDS),
-            older(3000, HAGARD),
-            renewed(3000, "HaddarHagard/L_HaddarLighlandsNew", "HaddarLighlands"),
-            renewed(4000, "HaddarHagard/L_HagardCastleNew", "HagardCastle"),
-        ]
-    );
-    let zones: Vec<i32> = sqlx::query_scalar(
-        "SELECT zone_id FROM content.zone_spawn_group WHERE spawn_group_code = 'L_HagardCastleNew/test'",
+async fn the_migrations_bind_the_nation_zones_to_the_renewed_levels() {
+    let db = TestDb::tx().await;
+    assert_eq!(nation_zone_levels(db.pool()).await, after_the_switch());
+    let statuses: Vec<(i32, String)> = sqlx::query_as(
+        "SELECT zone_id, row_status FROM content.zone_map
+         WHERE is_default AND zone_id IN (1000, 2000, 3000, 4000) ORDER BY zone_id",
     )
     .fetch_all(db.pool())
     .await
     .unwrap();
-    assert_eq!(zones, vec![4000]);
+    let statuses: Vec<(i32, &str)> = statuses.iter().map(|(z, s)| (*z, s.as_str())).collect();
+    // 1000: recorded on the official server; 2000 and 3000: the world maps of the client; 4000: the
+    // gate table against the level's own numbers.
+    assert_eq!(
+        statuses,
+        [
+            (1000, "observed"),
+            (2000, "verified"),
+            (3000, "verified"),
+            (4000, "guessed")
+        ]
+    );
 }
 
-/// On the bindings content 0110 (Phase 5) leaves: Haddar 3000 and Hagard 4000 open with their older
-/// levels, and the renewed Hagard level is a candidate of 4000 already.
+/// The rows of the nation zones as content 0110 left them on a database that was imported before content
+/// 0171: the older levels are the defaults, and spawn groups of the seed name (2000, the package
+/// `/Game/Maps/LunaskarKingdomNew/L_LunaskarKingdomNew`) and (4000, the renewed Hagard level).
+fn imported_before_the_switch() -> String {
+    let lunaskar_new = LUNASKAR_NEW;
+    let hagard_new = format!("{REMAKE}/HaddarHagard/L_HagardCastleNew");
+    format!(
+        "DELETE FROM content.zone_map
+         WHERE (zone_id, level_path) IN ((2000, '{REMAKE}/LunaskarKingdom/L_LunaskarKingdomNew'),
+                                         (3000, '{REMAKE}/HaddarHagard/L_HaddarLighlandsNew'));
+         UPDATE content.zone_map SET is_default = false, map_name = NULL, level_selection = 'candidate'
+         WHERE zone_id IN (1000, 2000, 3000, 4000);
+         UPDATE content.zone_map SET is_default = true, map_name = 'ProteanKingdomNew'
+         WHERE zone_id = 1000 AND level_path = '{PROTEAN}';
+         UPDATE content.zone_map SET is_default = true, map_name = 'LunaskarKingdom'
+         WHERE zone_id = 2000 AND level_path = '{LUNASKAR}';
+         UPDATE content.zone_map SET is_default = true, map_name = 'HaddarLighlands', level_selection = 'only'
+         WHERE zone_id = 3000 AND level_path = '{HADDAR_LIGHLANDS}';
+         UPDATE content.zone_map SET is_default = true, map_name = 'HagardCastle'
+         WHERE zone_id = 4000 AND level_path = '{HAGARD}';
+         INSERT INTO content.spawn_group (spawn_group_code, level_path, description, row_status, row_basis)
+         VALUES ('L_LunaskarKingdomNew/level', '{lunaskar_new}', 'level', 'guessed', 'test'),
+             ('L_HagardCastleNew/level', '{hagard_new}', 'level', 'guessed', 'test');
+         INSERT INTO content.zone_spawn_group (zone_id, spawn_group_code, level_path, row_status, row_basis)
+         VALUES (2000, 'L_LunaskarKingdomNew/level', '{lunaskar_new}', 'guessed', 'test'),
+             (4000, 'L_HagardCastleNew/level', '{hagard_new}', 'guessed', 'test');"
+    )
+}
+
+/// Content 0171 on a database imported before it (the development database of K261): the same bindings as
+/// a new database, and the spawn groups the seed attached keep their zones.
 #[tokio::test]
-async fn the_build_switch_follows_the_castle_zones_of_phase_5() {
-    let opened = format!(
-        "DELETE FROM content.zone_map WHERE zone_id IN (3000, 4000);
-         INSERT INTO content.zone_map (zone_id, level_path, map_name, level_selection, is_default, row_status, row_basis)
-         VALUES (3000, '{HADDAR_LIGHLANDS}', 'HaddarLighlands', 'only', true, 'observed', 'as 0110'),
-             (4000, '{HAGARD}', 'HagardCastle', 'candidate', true, 'verified', 'as 0110'),
-             (4000, '{REMAKE}/HaddarHagard/L_HagardCastleNew', NULL, 'candidate', false, 'guessed', 'as 0110');"
-    );
-    let (_db, rows) = zone_levels_after_the_build_switch(&opened).await;
-    let castles: Vec<_> = rows.into_iter().filter(|r| r.0 >= 3000).collect();
+async fn the_switch_keeps_what_an_imported_database_refers_to() {
+    let db = TestDb::tx().await;
+    let pool = db.pool();
+    for sql in [
+        imported_before_the_switch().as_str(),
+        include_str!("../../../migrations/content/0171_zone_levels.sql"),
+    ] {
+        sqlx::raw_sql(AssertSqlSafe(sql.to_owned()))
+            .execute(pool)
+            .await
+            .unwrap();
+    }
+    assert_eq!(nation_zone_levels(pool).await, after_the_switch());
+    let groups: Vec<(i32, String)> = sqlx::query_as(
+        "SELECT zone_id, spawn_group_code FROM content.zone_spawn_group
+         WHERE spawn_group_code IN ('L_LunaskarKingdomNew/level', 'L_HagardCastleNew/level') ORDER BY 1",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap();
     assert_eq!(
-        castles,
-        vec![
-            older(3000, HADDAR_LIGHLANDS),
-            renewed(3000, "HaddarHagard/L_HaddarLighlandsNew", "HaddarLighlands"),
-            older(4000, HAGARD),
-            renewed(4000, "HaddarHagard/L_HagardCastleNew", "HagardCastle"),
+        groups,
+        [
+            (2000, "L_LunaskarKingdomNew/level".to_owned()),
+            (4000, "L_HagardCastleNew/level".to_owned())
         ]
     );
 }
@@ -429,12 +444,10 @@ async fn gate_destination_carries_level_range_and_cost() {
             ("OrcCamp", 7000, 1, 85, Gold(0)),
         ]
     );
-    let (kingdom, kingdom_row) = destinations[0];
+    // A kingdom arrives at the town points of its zone's default level, since content 0171 the renewed
+    // one, which this snapshot does not hold: `phase5_zones.rs` checks that arrival on build 2026-12-17.
+    let (_, kingdom_row) = destinations[0];
     assert_eq!(kingdom_row.arrival, Arrival::ZoneStart);
-    assert_eq!(
-        names(c.gates.arrival_points(&c.zones, kingdom, Nation::Karus)),
-        ["LunaskarTown"]
-    );
     let (valley, _) = destinations[1];
     assert_eq!(
         names(c.gates.arrival_points(&c.zones, valley, Nation::Karus)),

@@ -70,7 +70,9 @@ impl Instance {
             ServiceRpc::FishSlot(params) => {
                 self.on_fish_slot(id, params.posses_object.as_ref());
             }
-            ServiceRpc::GatherObject => self.on_gather_object(id),
+            ServiceRpc::GatherObject(params) => {
+                self.on_gather_object(id, params.posses_object.as_ref());
+            }
         }
     }
 

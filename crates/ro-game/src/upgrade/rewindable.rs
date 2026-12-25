@@ -21,6 +21,7 @@ use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_util::ItemId;
 
+use super::chance::PaidPercent;
 use super::{
     Ask, Attempt, Bonuses, Chance, Planned, Preview, UpgradeRefusal, check_means, check_ready,
     fact, fee_of, flag_after_success, inventory_slot, laid_item, laid_slots, upgradeable,
@@ -112,7 +113,7 @@ pub fn plan(
                 equipment_percent,
                 booster: booster == Some(false),
                 guaranteed: booster == Some(true),
-                paid_percent: 0.0,
+                paid_percent: PaidPercent::NONE,
             },
         ),
         success: UpgradeOutcome::Becomes {

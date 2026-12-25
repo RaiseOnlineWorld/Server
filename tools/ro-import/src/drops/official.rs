@@ -2,15 +2,41 @@
 //! say about a monster's slots. `tools/capture-content/generate.py` writes the file and, for a
 //! database that was copied before, the migration with the same values; the copy starts a new slot
 //! with them, so a new and an old database hold the same chances.
+//!
+//! A chance names a slot by its number in the client's display list, and client build 2026-12-17 numbers
+//! some slots differently (K266 (3)). So each build whose lists the copy can read has its own file:
+//! `drop-chances.csv` for 2026-12-04, `build-2026-12-17/drop-chances.csv` (`tools/drop-list-chances`) for
+//! 2026-12-17. The copy takes the file of the build the display lists were imported from
+//! (`content.import_meta`) and refuses a build without one, so lists of one build never get the chances
+//! of another (Phase 5 Task 1c).
 
 use std::collections::BTreeMap;
 
 use super::DropError;
 use super::rows::Target;
 
-/// The tracked file, as built into the binary.
-const FILE: &str = include_str!("../../../../data/official-values/drop-chances.csv");
-const NAME: &str = "data/official-values/drop-chances.csv";
+/// One tracked chance file, as built into the binary.
+struct ChanceFile {
+    /// The client build whose display lists the file numbers.
+    build: &'static str,
+    /// Its path in the repository, for messages.
+    name: &'static str,
+    text: &'static str,
+}
+
+/// The tracked files, by build.
+const FILES: [ChanceFile; 2] = [
+    ChanceFile {
+        build: "2026-12-04",
+        name: "data/official-values/drop-chances.csv",
+        text: include_str!("../../../../data/official-values/drop-chances.csv"),
+    },
+    ChanceFile {
+        build: "2026-12-17",
+        name: "data/official-values/build-2026-12-17/drop-chances.csv",
+        text: include_str!("../../../../data/official-values/build-2026-12-17/drop-chances.csv"),
+    },
+];
 /// The columns the copy reads; the others are the evidence.
 const COLUMNS: &str = "drop_table_id,slot_number,item_id,drop_group_id,chance,verified_on,";
 /// The Christmas wing box, and the publisher's chances of its five rewards by `exchange_reward_id`
@@ -46,12 +72,21 @@ pub(crate) struct OfficialChance {
 pub(crate) struct OfficialChances(BTreeMap<(i32, i16), OfficialChance>);
 
 impl OfficialChances {
-    /// The chances of the tracked file.
-    pub(crate) fn tracked() -> Result<Self, DropError> {
-        Self::parse(FILE)
+    /// The chances of the tracked file of `build`, the build the display lists were imported from.
+    ///
+    /// # Errors
+    /// [`DropError::NoChances`] for a build without a file, [`DropError::Source`] for a broken file.
+    pub(crate) fn for_build(build: &str) -> Result<Self, DropError> {
+        let file = FILES
+            .iter()
+            .find(|file| file.build == build)
+            .ok_or_else(|| DropError::NoChances(build.to_owned()))?;
+        Self::parse(file.name, file.text)
     }
 
-    fn parse(text: &str) -> Result<Self, DropError> {
+    fn parse(name: &str, text: &str) -> Result<Self, DropError> {
+        let refused = |line: usize, msg: &str| refused(name, line, msg);
+        let whole = |line: usize, cell: &str| whole(name, line, cell);
         let mut lines = text.lines();
         if !lines.next().is_some_and(|head| head.starts_with(COLUMNS)) {
             return Err(refused(1, "the file does not start with the known columns"));
@@ -112,14 +147,14 @@ fn is_day(cell: &str) -> bool {
         })
 }
 
-fn whole(line: usize, cell: &str) -> Result<i32, DropError> {
+fn whole(name: &str, line: usize, cell: &str) -> Result<i32, DropError> {
     cell.parse()
-        .map_err(|_| refused(line, &format!("{cell:?} is not a whole number")))
+        .map_err(|_| refused(name, line, &format!("{cell:?} is not a whole number")))
 }
 
-fn refused(line: usize, msg: &str) -> DropError {
+fn refused(name: &str, line: usize, msg: &str) -> DropError {
     DropError::Source {
-        table: NAME.to_owned(),
+        table: name.to_owned(),
         key: format!("line {line}"),
         msg: msg.to_owned(),
     }
@@ -129,6 +164,8 @@ fn refused(line: usize, msg: &str) -> DropError {
 mod tests {
     use super::*;
 
+    const OLDER: &str = "2026-12-04";
+    const NEWER: &str = "2026-12-17";
     const HEAD: &str =
         "drop_table_id,slot_number,item_id,drop_group_id,chance,verified_on,status,basis\n";
 
@@ -145,7 +182,7 @@ mod tests {
 
     #[test]
     fn spider_holds_the_official_chances_and_no_placeholder_is_without_a_reason() {
-        let chances = OfficialChances::tracked().unwrap();
+        let chances = OfficialChances::for_build(OLDER).unwrap();
         let spider = Some("2026-12-12");
         assert_eq!(
             cells(&chances, 50036, 1, Target::Group(3)),
@@ -170,7 +207,8 @@ mod tests {
                 Some((1_500, None))
             );
         }
-        let halves: Vec<&str> = FILE
+        let halves: Vec<&str> = FILES[0]
+            .text
             .lines()
             .skip(1)
             .filter(|line| line.split(',').nth(4) == Some("5000"))
@@ -210,8 +248,10 @@ mod tests {
 
     #[test]
     fn a_slot_that_gives_something_else_has_no_official_chance() {
-        let chances =
-            OfficialChances::parse(&format!("{HEAD}5,1,,3,300,2026-12-22,observed,\"a, b\"\n"));
+        let chances = OfficialChances::parse(
+            "test",
+            &format!("{HEAD}5,1,,3,300,2026-12-22,observed,\"a, b\"\n"),
+        );
         let chances = chances.unwrap();
         assert_eq!(
             cells(&chances, 5, 1, Target::Group(3)),
@@ -237,9 +277,50 @@ mod tests {
                 "line 3: the slot stands twice",
             ),
         ] {
-            let error = OfficialChances::parse(&format!("{HEAD}{rows}")).unwrap_err();
+            let error = OfficialChances::parse("test", &format!("{HEAD}{rows}")).unwrap_err();
             assert!(error.to_string().contains(wanted), "{rows}: {error}");
         }
-        assert!(OfficialChances::parse("slot\n").is_err());
+        assert!(OfficialChances::parse("test", "slot\n").is_err());
+    }
+
+    /// The lists of 2026-12-17 number some slots differently (K266 (3)): the copy of a database imported
+    /// from them takes their own file, where the hand-set chances follow their item or group.
+    #[test]
+    fn each_build_has_the_chances_of_its_own_lists() {
+        let older = OfficialChances::for_build(OLDER).unwrap();
+        let newer = OfficialChances::for_build(NEWER).unwrap();
+        let spider = Some("2026-12-12");
+        // Spider 50036's group 8001 at 0.3 %: slot 4 of the older list, slot 3 of the newer one
+        assert_eq!(
+            cells(&older, 50036, 4, Target::Group(8001)),
+            Some((30, spider))
+        );
+        assert_eq!(
+            cells(&newer, 50036, 3, Target::Group(8001)),
+            Some((30, spider))
+        );
+        assert_eq!(cells(&newer, 50036, 4, Target::Group(8001)), None);
+        // the quest item Narun Dust of 30001: slot 4 of the older list, slot 3 of the newer one
+        let dust = Target::Item(379_101_000);
+        assert_eq!(cells(&older, 30001, 4, dust), Some((5_000, None)));
+        assert_eq!(cells(&newer, 30001, 3, dust), Some((5_000, None)));
+        assert_eq!(cells(&newer, 30001, 4, dust), None);
+        // vacuum guard: both files are read whole
+        assert!(newer.0.len() > 100, "{}", newer.0.len());
+        assert_ne!(older, newer);
+    }
+
+    /// A build without its own file gets no chances of another one.
+    #[test]
+    fn a_build_without_a_chance_file_is_refused() {
+        for build in ["2026-12-05", "2027-01-01", ""] {
+            match OfficialChances::for_build(build) {
+                Err(DropError::NoChances(named)) => assert_eq!(named, build),
+                other => panic!("{build:?}: {other:?}"),
+            }
+        }
+        // every file names a build once
+        let builds: std::collections::BTreeSet<&str> = FILES.iter().map(|f| f.build).collect();
+        assert_eq!(builds.len(), FILES.len());
     }
 }

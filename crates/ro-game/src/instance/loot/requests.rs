@@ -276,9 +276,11 @@ impl Instance {
         }
     }
 
-    /// The chest request: the NPC gate when it names one, then one Exchange of the chest for the one lot
-    /// it gives (K294). The roll's seed is drawn from the instance's RNG only once the room of the largest
-    /// reward set is there ([`chest::opening`]), so a refused opening draws nothing.
+    /// The chest request: a dead or busy player is refused (busy: [`crate::player::Player::is_busy`] or
+    /// on its way to another zone, P9-328), then the NPC gate when it names one, then one Exchange of the
+    /// chest for the one lot it gives (K294). The roll's seed is drawn from the instance's RNG only once
+    /// the room of the largest reward set is there ([`chest::opening`]), so a refused opening draws
+    /// nothing.
     ///
     /// `wheel`: the request is `Server_ExchangeItemRun`, whose client wheel waits for
     /// `Client_ExchangeItemRunResult` without a timeout (`docs/phase-4/re-fortune-teller-exchange.md`):
@@ -307,6 +309,18 @@ impl Instance {
             );
             return;
         };
+        // The opening's time, from which a reward's minutes of life count (P9-302); a clock outside
+        // the range of a timestamp gives no reward an end, so nothing is opened (as the pick-up).
+        let Ok(now) = Timestamp::from_millisecond(self.clock.unix_millis()) else {
+            self.chest_refused(
+                id,
+                chest_item,
+                ChestResult::Mismatch,
+                chest::NOT_OPENED_TEXT,
+                wheel,
+            );
+            return;
+        };
         let content = Arc::clone(&self.session.content);
         let Some(placed) = self.players.get(id) else {
             return;
@@ -323,6 +337,22 @@ impl Instance {
             );
             return;
         }
+        // Every opening, with an NPC or without one (the right-click, a wheel without `pTargetNpc`): a
+        // player at a stall, gathering, trading or with an Exchange that waits is busy, and so is one on
+        // its way to another zone, as for the upgrade and the craft (P9-328; RE8-14's code 1).
+        if placed.player.is_busy() || placed.transfer_pending() || placed.is_leaving() {
+            tracing::debug!(item, "chest request of a busy player refused");
+            self.chest_refused(
+                id,
+                chest_item,
+                ChestResult::BusyOrDead,
+                chest::NOT_OPENED_TEXT,
+                wheel,
+            );
+            return;
+        }
+        // The 17.0.0 client never names an NPC here (`pTargetNpc` is always null, RE 35058d08c): the gate
+        // below only judges a request that names one, which no client of the build sends.
         if npc.net_guid != 0 {
             let reference = crate::npc_interaction::NpcActorRef(npc.clone());
             if let Err(refusal) = crate::npc_interaction::gate(
@@ -344,7 +374,9 @@ impl Instance {
             }
         }
         let rng = &mut self.rng;
-        match chest::opening(&placed.player, chest_item, at, &content, || rng.next_u32()) {
+        match chest::opening(&placed.player, chest_item, at, &content, now, || {
+            rng.next_u32()
+        }) {
             Ok(opening) => {
                 let notice = if wheel {
                     TxnNotice::ChestOpened {

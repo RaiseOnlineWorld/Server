@@ -37,6 +37,13 @@ ty = "text"
 target = "row_basis"
 ty = "text"
 
+[[column]]
+target = "landing_level_number"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "LevelNumber of the town points the zone lands a player on in this level; NULL = the zone's own number (docs/phase-5/maps.md package 0, content 0300); the column comes last, ALTER TABLE appends it"
+
 # zone_map.md section 3 names a foreign key to content.map; content.map is imported, so the seed rows of
 # the migration could not name a map when it runs (the table is empty then): a checked reference
 # instead (controller ruling P70; 14f implementation report, concern 2)

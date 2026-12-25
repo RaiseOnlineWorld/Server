@@ -21,15 +21,18 @@ pub struct CharacterAnimal {
     pub item_flag: i16,
 }
 
-/// The living entries of `character`, in the order they were registered; the ended ones are deleted
-/// first (in the entry's transaction).
+/// The living entries of `character` at `now` (the injected clock's time, P9-326), in the order they
+/// were registered; the ones ended by then are deleted first (in the entry's transaction).
 pub(crate) async fn fetch(
     tx: &mut sqlx::PgConnection,
     character: i64,
+    now: Timestamp,
 ) -> Result<Vec<CharacterAnimal>, DbError> {
     sqlx::query!(
-        "DELETE FROM game.character_animal WHERE character_id = $1 AND expires_at <= now()",
-        character
+        "DELETE FROM game.character_animal WHERE character_id = $1
+             AND expires_at <= TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond'",
+        character,
+        now.as_microsecond()
     )
     .execute(&mut *tx)
     .await?;

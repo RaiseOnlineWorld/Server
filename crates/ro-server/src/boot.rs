@@ -123,12 +123,28 @@ pub enum BootError {
     /// An instance's world replication could not be set up from the content.
     #[error("zone setup: {0}")]
     ZoneSetup(#[from] ZoneSetupError),
+    /// The quest scripts could not be loaded: a broken file, or a quest that is not registered exactly once
+    /// (`docs/tools/scripts.md`).
+    #[error("quest scripts: {0}")]
+    QuestScripts(#[from] ro_script::ScriptError),
     /// World refused a request of the boot.
     #[error("world: {0}")]
     World(WorldError),
     /// The operating system's random generator failed.
     #[error("cannot seed a random generator from the operating system: {0}")]
     Rng(String),
+    /// Production mode, and levels that players land in (a zone loads them and they hold town, revive
+    /// or gate arrival points) have no ground grid loaded: every town return, gate, revive and teleport
+    /// there would keep its point's height (K306, P9-311).
+    #[error(
+        "{} level(s) that players land in have no ground grid in <zones_dir>/<client_build>/ (a missing or refused grid, a wrong zones_dir or a manifest of another build): {}",
+        levels.len(),
+        levels.join(", ")
+    )]
+    GroundMissing {
+        /// The level paths.
+        levels: Vec<String>,
+    },
 }
 
 /// The reason part of [`BootError::Listen`]: a taken port says so in words and names it.
@@ -150,6 +166,8 @@ pub enum BootStep {
     GameServer,
     /// The content is loaded.
     Content,
+    /// The quest scripts are loaded and fit the content.
+    QuestScripts,
     /// The persistence writer runs.
     Persistence,
     /// World runs.
@@ -174,6 +192,7 @@ impl BootStep {
         match self {
             Self::GameServer => "game_server",
             Self::Content => "content",
+            Self::QuestScripts => "quest_scripts",
             Self::Persistence => "persistence",
             Self::World => "world",
             Self::Listeners => "listeners",
@@ -190,6 +209,7 @@ impl BootStep {
         match self {
             Self::GameServer => "game server loaded",
             Self::Content => "content loaded",
+            Self::QuestScripts => "quest scripts loaded",
             Self::Persistence => "persistence writer started",
             Self::World => "world started",
             Self::Listeners => "every listener bound",
@@ -576,9 +596,11 @@ async fn start(cfg: &Config, pools: Pools, content: ContentSource) -> Result<Sta
             db: Some(content.build.to_string()),
         });
     }
-    // Phase 4 Task 4b: the ground grids of the build; a given content (tests) keeps its own.
+    // Phase 4 Task 4b: the ground grids of the build; a given content (tests) keeps its own. K306,
+    // P9-311: every level players land in must have one.
     if from_database {
         content.ground = load_ground(cfg).await;
+        check_ground(&content, cfg.mode)?;
     }
     let mut steps = vec![BootStep::GameServer, BootStep::Content];
     tracing::info!(
@@ -675,9 +697,39 @@ fn other_recipe_list(content: &Content, server_id: i32) -> Option<i64> {
     (list != i64::from(server_id)).then_some(list)
 }
 
+/// The levels players land in must have ground (K306, P9-311): a level a zone loads that holds start
+/// points (town, revive or gate arrival points) without a loaded grid would keep every server-chosen
+/// player position there at its point's height. Production refuses to boot, naming the levels;
+/// development logs them at `error` and goes on, as it does with an incomplete import
+/// ([`check_imports`]): a development machine may run a build whose grids were not exported yet.
+fn check_ground(content: &Content, mode: Mode) -> Result<(), BootError> {
+    let missing = content.ground.player_levels_without_ground(&content.zones);
+    if missing.is_empty() {
+        return Ok(());
+    }
+    for level in &missing {
+        tracing::error!(
+            target: subsystem::BOOT,
+            level = %level.level,
+            points = level.points,
+            "level without ground: players land there at their points' height (K306)"
+        );
+    }
+    let missing = BootError::GroundMissing {
+        levels: missing.into_iter().map(|level| level.level).collect(),
+    };
+    if mode == Mode::Production {
+        return Err(missing);
+    }
+    tracing::error!(target: subsystem::BOOT, "development goes on: {missing}");
+    Ok(())
+}
+
 /// The ground grids of `<zones_dir>/<client_build>/` (Phase 4 Task 4b), read off the async
 /// runtime's threads. Without them (no folder, a manifest of another build) no level has ground
-/// data and every NPC keeps its height: a warning, not a boot error (guessed, registered).
+/// data: every NPC and every player position the server chooses keeps its height. The load only
+/// warns; [`check_ground`] then refuses a production boot when a level players land in has none
+/// (K306, P9-311).
 async fn load_ground(cfg: &Config) -> ro_content::GroundGrids {
     let dir = cfg.zones_dir.join(cfg.client_build.as_str());
     let build = cfg.client_build.clone();
@@ -701,7 +753,7 @@ async fn load_ground(cfg: &Config) -> ro_content::GroundGrids {
                     target: subsystem::BOOT,
                     level = %refused.level,
                     reason = %refused.reason,
-                    "ground grid refused: the level's NPCs keep their height"
+                    "ground grid refused: the level's NPCs and players keep their height"
                 );
             }
             grids
@@ -711,7 +763,7 @@ async fn load_ground(cfg: &Config) -> ro_content::GroundGrids {
                 target: subsystem::BOOT,
                 dir = %shown,
                 %error,
-                "no ground heights: every NPC keeps its height"
+                "no ground heights: every NPC and player keeps its height"
             );
             ro_content::GroundGrids::new()
         }
@@ -720,7 +772,7 @@ async fn load_ground(cfg: &Config) -> ro_content::GroundGrids {
                 target: subsystem::BOOT,
                 dir = %shown,
                 %error,
-                "the ground height load failed: every NPC keeps its height"
+                "the ground height load failed: every NPC and player keeps its height"
             );
             ro_content::GroundGrids::new()
         }
@@ -744,6 +796,56 @@ mod tests {
         assert_eq!(other_recipe_list(&content("1"), 1), None);
         assert_eq!(other_recipe_list(&content("0"), 1), Some(0));
         assert_eq!(other_recipe_list(&content("1"), 2), Some(1));
+    }
+
+    /// P9-311 (K306): a level a zone loads that holds town or arrival points without a loaded ground grid
+    /// refuses a production boot, naming the level; development logs it and goes on; with the level's
+    /// grid both go on.
+    #[test]
+    fn a_level_players_land_in_without_ground_refuses_a_production_boot() {
+        const BARE: &str = "/Game/Maps/Test/L_Bare";
+        let content = ro_content::test_support::ContentBuilder::new(
+            ro_util::ClientBuild::new(ro_protocol::CLIENT_BUILD).unwrap(),
+        )
+        .zone_level(ro_content::ZoneLevel {
+            zone_id: ro_util::ZoneId(7000),
+            level_path: BARE.to_owned(),
+            map_name: None,
+            level_selection: ro_content::LevelSelection::Only,
+            is_default: true,
+            landing_level_number: None,
+            row_status: ro_content::ValueStatus::Observed,
+        })
+        .start_point(ro_content::StartPoint {
+            level_path: BARE.to_owned(),
+            actor_name: "PlayerTown_Test".to_owned(),
+            location_cm: glam::Vec3::ZERO,
+            rotation_pitch_deg: 0.0,
+            rotation_yaw_deg: 0.0,
+            rotation_roll_deg: 0.0,
+            town_nation: ro_content::Nation::Karus,
+            random_radius_cm: 100.0,
+            nation: ro_content::Nation::Karus,
+            minimum_level: 1,
+            maximum_level: 85,
+            level_number: 7000,
+            gate_name: String::new(),
+        })
+        .build()
+        .unwrap();
+        assert!(check_ground(&content, Mode::Development).is_ok());
+        let error = check_ground(&content, Mode::Production).unwrap_err();
+        assert!(
+            matches!(&error, BootError::GroundMissing { levels } if *levels == [BARE]),
+            "{error:?}"
+        );
+        assert!(error.to_string().contains(BARE), "{error}");
+        // Vacuum guard: with the level's grid the production boot goes on.
+        let mut grounded = content;
+        let spec = ro_content::ground::GridSpec::new(0.0, 0.0, 200.0, 1, 1).unwrap();
+        let grid = ro_content::LayeredGrid::from_cells(spec, &[vec![0]]).unwrap();
+        grounded.ground.insert(BARE, grid, 35.0).unwrap();
+        assert!(check_ground(&grounded, Mode::Production).is_ok());
     }
 
     #[test]

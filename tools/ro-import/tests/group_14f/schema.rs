@@ -331,9 +331,10 @@ async fn the_tables_match_their_mappings_and_documents() {
     assert_eq!(tables, 24);
     // vacuum guard: 292 imported columns that import now (npc_ai_behavior.animation_count of content
     // migration 0038 included, the three trigger paths of npc_agree_mode of content migration 0132,
-    // K243 (1), commit 1bfc855b4), 34 + 18 + 6 of the region tables, 61 + 5 + 5 + 39 + 7 + 8 + 5
-    // server-owned columns (npc_stat: 60 + box_drop_type of content migration 0014)
-    assert_eq!(compared, 292 + 58 + 130);
+    // K243 (1), commit 1bfc855b4), 34 + 18 + 6 of the region tables, 61 + 5 + 5 + 39 + 8 + 8 + 5
+    // server-owned columns (npc_stat: 60 + box_drop_type of content migration 0014; zone_map: 7 +
+    // landing_level_number of content migration 0300)
+    assert_eq!(compared, 292 + 58 + 131);
     // the one partial unique index: one default level per zone
     assert_eq!(
         texts(
@@ -412,29 +413,29 @@ async fn the_constraints_of_the_server_owned_tables_refuse_bad_rows() {
          INSERT INTO content.zone_requirement VALUES (6000, 0, 100, 0, 100);",
     )
     .await;
-    // a value status needs its stat row (the example of npc_stat_value_status.md section 6); 8100 is
-    // an NPC the seeds of content migrations 0014 and 0039 (npc_init_seed.md) do not hold
+    // a value status needs its stat row (the example of npc_stat_value_status.md section 6); 8199 is
+    // an NPC no content migration seeds (8100, the example before, is an event NPC of 0240 now)
     refused(
         pool,
-        "INSERT INTO content.npc_stat_value_status VALUES (8100, 'level', 'observed', 'test row', now())",
+        "INSERT INTO content.npc_stat_value_status VALUES (8199, 'level', 'observed', 'test row', now())",
         FOREIGN_KEY,
     )
     .await;
     exec(
         pool,
-        "INSERT INTO content.npc_stat (npc_id, level) VALUES (8100, 70); \
-         INSERT INTO content.npc_stat_value_status VALUES (8100, 'level', 'observed', 'test row', now());",
+        "INSERT INTO content.npc_stat (npc_id, level) VALUES (8199, 70); \
+         INSERT INTO content.npc_stat_value_status VALUES (8199, 'level', 'observed', 'test row', now());",
     )
     .await;
     refused(
         pool,
-        "DELETE FROM content.npc_stat WHERE npc_id = 8100",
+        "DELETE FROM content.npc_stat WHERE npc_id = 8199",
         RESTRICT,
     )
     .await;
     refused(
         pool,
-        "INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis) VALUES (8100, 'experience', 'observed', 'x')",
+        "INSERT INTO content.npc_stat_value_status (npc_id, column_name, value_status, value_basis) VALUES (8199, 'experience', 'observed', 'x')",
         NOT_NULL,
     )
     .await;

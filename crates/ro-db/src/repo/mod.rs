@@ -17,9 +17,13 @@ mod item_pg;
 mod memory;
 mod premium;
 mod profession;
+mod quest;
+mod quest_reset;
+mod quest_txn;
 mod saved_skill;
 mod service;
 mod shop_box;
+mod skill_unlock;
 pub mod trade;
 
 pub use account::{
@@ -58,9 +62,19 @@ pub use item::{
 pub use memory::{MemAccountRepo, MemCharacterRepo, TxnFault};
 pub use premium::{AccountPremium, AccountPremiumSave, PremiumKey};
 pub use profession::CharacterProfession;
+pub use quest::{
+    OpenQuestRow, OwedCleared, OwedMark, OwedPoints, QUEST_COUNTERS, QuestChange, QuestCount,
+    QuestJobError, QuestJobRecord, QuestRow, QuestSave, SaveReport,
+};
+pub use quest_reset::{AccountQuestReset, DailyQuestReset, QuestResets};
+pub use quest_txn::{QUEST_REFUSED, QuestCompletion, QuestWrite, WheelSpin};
 pub use saved_skill::SavedSkill;
 pub use service::{ServiceChange, StoredIdentity};
 pub use shop_box::{OrderGiftError, OrderGiftRecord, ShopWallet};
+pub use skill_unlock::{
+    SKILL_NOT_UNLOCKED, SKILL_UNLOCKED, SkillMove, SkillUnlock, SkillUnlockChange,
+    SkillUnlockSource,
+};
 pub use trade::TradeRecord;
 
 use crate::DbError;

@@ -269,16 +269,16 @@ No parameters.
 - Reliable: true
 - Index: 17
 - Implemented in Node: false
-- Phase: 7
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientAckUpdateLevelVisibilityParams`
-- Source: class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32 (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientAckUpdateLevelVisibility, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 248 times, 597..805 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ClientAckUpdateLevelVisibility in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PackageName |  | fname |  |  |  |  |  | verified | base |
-| TransactionId |  | level\_visibility\_transaction\_id |  |  |  |  |  | verified | base |
-| bClientAckCanMakeVisible |  | bool |  |  |  |  |  | verified | base |
+| PackageName |  | fname |  |  |  | the package of the sublevel the client asked about | content: the streaming sublevels of the level (level export) | verified | base |
+| TransactionId |  | level\_visibility\_transaction\_id |  |  |  | the transaction id of the request, repeated | client: VisibilityRequestId of its request | verified | base |
+| bClientAckCanMakeVisible |  | bool |  |  |  | 1 = the client may make the level visible now | server: whether the player may see the sublevel | verified | base |
 
 ## MMOPlayerController\_C.ClientAddTextureStreamingLoc
 
@@ -393,9 +393,9 @@ No parameters.
 - Reliable: true
 - Index: 25
 - Implemented in Node: false
-- Phase: 7
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientFlushLevelStreamingParams`
-- Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30 (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientFlushLevelStreaming, flags 0x1020CC3, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 0 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ClientFlushLevelStreaming in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 No parameters.
@@ -1113,20 +1113,20 @@ No parameters.
 - Reliable: true
 - Index: 63
 - Implemented in Node: false
-- Phase: 7
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientUpdateLevelStreamingStatusParams`
-- Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ClientUpdateLevelStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ClientUpdateLevelStreamingStatus in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PackageName |  | fname |  |  |  |  |  | verified | base |
-| bNewShouldBeLoaded |  | bool |  |  |  |  |  | verified | base |
-| bNewShouldBeVisible |  | bool |  |  |  |  |  | verified | base |
-| bNewShouldBlockOnLoad |  | bool |  |  |  |  |  | verified | base |
-| LODIndex |  | i32 |  |  |  |  |  | verified | base |
-| TransactionId |  | level\_visibility\_transaction\_id |  |  |  |  |  | verified | base |
-| bNewShouldBlockOnUnload |  | bool |  |  |  |  |  | verified | base |
+| PackageName |  | fname |  |  |  | the package of the sublevel | content: the streaming sublevels of the level (level export) | verified | base |
+| bNewShouldBeLoaded |  | bool |  |  |  | 1 = the client is to load the sublevel | server: the floor the player may see | verified | base |
+| bNewShouldBeVisible |  | bool |  |  |  | 1 = the client is to show the sublevel once it is loaded | server: the floor the player may see | verified | base |
+| bNewShouldBlockOnLoad |  | bool |  |  |  | 1 = the client waits for the load to finish | server: the floor the player may see | verified | base |
+| LODIndex |  | i32 |  | index | 0..=i32::MAX; 0 for a level without LOD levels | the LOD level of the sublevel | server: 0 | verified | base |
+| TransactionId |  | level\_visibility\_transaction\_id |  |  |  | the server's transaction id of this change | server: a counter per connection | verified | base |
+| bNewShouldBlockOnUnload |  | bool |  |  |  | 1 = the client waits for the unload to finish | server: the floor the player may see | verified | base |
 
 ## MMOPlayerController\_C.ClientUpdateMultipleLevelsStreamingStatus
 
@@ -1135,14 +1135,14 @@ No parameters.
 - Reliable: true
 - Index: 64
 - Implemented in Node: false
-- Phase: 7
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30 (status `verified`)
+- Phase: 5
+- Codec: `ro_protocol::rpcs::mmo_player_controller_c::ClientUpdateMultipleLevelsStreamingStatusParams`
+- Source: class-net-field-tables.json: PlayerController.ClientUpdateMultipleLevelsStreamingStatus, flags 0x1020CC2, net NetReliable\|NetClient Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 3 times, 1 bits, first at 20:11:30; Phase 5 Task 5c: never sent on purpose, every sublevel is LevelStreamingAlwaysLoaded and the level sets bUseClientSideLevelStreamingVolumes (docs/phase-5/narun-tower.md section 2); marked never\_sent when that key of phase-8/t3-login-limits is merged (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ClientUpdateMultipleLevelsStreamingStatus in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LevelStatuses |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| LevelStatuses |  | array:struct:UpdateLevelStreamingLevelStatus |  |  |  | the new state of several sublevels at once | server: the floors the player may see | guessed | base |
 
 ## MMOPlayerController\_C.ClientUpdatePremiumInfoNotice
 
@@ -1218,8 +1218,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| QuestSystemType |  | enum:EQuestSystemType | 3 |  |  |  |  | verified | base |
-| bIsSuccess |  | bool |  |  |  |  |  | verified | base |
+| QuestSystemType |  | enum:EQuestSystemType | 3 | enum | an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest | the quest system that was asked about | the wheel window: always 2 | verified | base |
+| bIsSuccess |  | bool |  |  |  | 1 = the player may spin and the wheel opens, 0 = it does not | server: the wheel conditions (K227 (4)) | verified | base |
 
 ## MMOPlayerController\_C.Client\_CastleDefenseWarStatusUpdate
 
@@ -1340,9 +1340,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bIsParty |  | bool |  |  |  |  |  | verified | base |
-| QuestSystemType |  | enum:EQuestSystemType | 3 |  |  |  |  | verified | base |
-| QuestAssetPtr |  | object |  |  |  |  |  | verified | base |
+| bIsParty |  | bool |  |  |  | 1 = a quest for a party, 0 = a quest for one player | server: the kind that was asked for | verified | base |
+| QuestSystemType |  | enum:EQuestSystemType | 3 | enum | an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest | the quest system the quest was drawn from | the wheel window: always 2 | verified | base |
+| QuestAssetPtr |  | object |  |  |  | the quest that was drawn: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
 
 ## MMOPlayerController\_C.Client\_LoadPlayer
 
@@ -1933,8 +1933,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OpenGuest |  | object |  |  |  |  |  | verified | base |
-| ItemGroup |  | u8 |  |  |  |  |  | verified | base |
+| OpenGuest |  | object |  |  |  | the skill quest whose skill is to be unlocked: the SkillQuest asset, named by its object path | content.skill\_quest.asset\_path | verified | base |
+| ItemGroup |  | u8 |  | payment | 1..=2 | how the player pays: 1 = the first list of items and GoldReward, 2 = the second list and SecondaryGoldReward | client: the payment chosen in the skill window (content.skill\_quest\_cost\_item.item\_group) | verified | base |
 
 ## MMOPlayerController\_C.OnClientRandomMacroCaptcha
 
@@ -1980,7 +1980,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SkillId |  | i32 |  |  |  |  |  | verified | base |
+| SkillId |  | i32 |  | skill id | content.skill\_quest.magic\_id | the skill whose unlock window the client shows | content.skill\_quest.magic\_id | verified | base |
 
 ## MMOPlayerController\_C.PlayerPostBegin
 
@@ -2633,14 +2633,14 @@ No parameters.
 - Reliable: true
 - Index: 88
 - Implemented in Node: false
-- Phase: 7
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: PlayerController.ServerUpdateLevelVisibility, flags 0x80220CC3, net NetReliable\|NetServer\|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7.; recorded on 2026-12-22 (official, build 2026-12-17): 904 times, 600..1409 bits, first at 20:11:32 (status `verified`)
+- Phase: 5
+- Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerUpdateLevelVisibilityParams`
+- Source: class-net-field-tables.json: PlayerController.ServerUpdateLevelVisibility, flags 0x80220CC3, net NetReliable\|NetServer\|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; recorded on 2026-12-22 (official, build 2026-12-17): 904 times, 600..1409 bits, first at 20:11:32; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ServerUpdateLevelVisibility in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LevelVisibility |  | unresolved:UpdateLevelVisibilityLevelInfo |  |  |  |  |  | guessed | base |
+| LevelVisibility |  | level\_visibility\_info |  |  |  | the sublevel whose state changed on the client, with the id of the request | client: its streaming levels | guessed | base |
 
 ## MMOPlayerController\_C.ServerUpdateMultipleLevelsVisibility
 
@@ -2649,14 +2649,14 @@ No parameters.
 - Reliable: true
 - Index: 89
 - Implemented in Node: false
-- Phase: 7
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: PlayerController.ServerUpdateMultipleLevelsVisibility, flags 0x80220CC3, net NetReliable\|NetServer\|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. (status `verified`)
+- Phase: 5
+- Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerUpdateMultipleLevelsVisibilityParams`
+- Source: class-net-field-tables.json: PlayerController.ServerUpdateMultipleLevelsVisibility, flags 0x80220CC3, net NetReliable\|NetServer\|NetValidate Phase 7 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): level streaming: of the client levels only L\_NarunTower has streaming sublevels (NarunTowerKat1..20\_P), the four Phase 2 levels have none (level export v4); the Narun Tower dungeon is Phase 7. Owning phase 5 (K219 (2), Phase 5 Task 1): Narun Tower opens in Phase 5 Task 5c; implemented by Phase 5 Task 5c: ro-game zone/streaming.rs (a request with an id is answered, an unknown package is a violation; docs/phase-5/narun-tower.md section 2) (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerController.ServerUpdateMultipleLevelsVisibility in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LevelVisibilities |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| LevelVisibilities |  | array:level\_visibility\_info |  |  |  | several sublevels whose state changed on the client | client: its streaming levels | guessed | base |
 
 ## MMOPlayerController\_C.ServerVerifyViewTarget
 
@@ -2774,7 +2774,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| QuestSystemType |  | enum:EQuestSystemType | 3 |  |  |  |  | verified | base |
+| QuestSystemType |  | enum:EQuestSystemType | 3 | enum | an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest | the quest system the player wants to draw from | the wheel window: always 2 | verified | base |
 
 ## MMOPlayerController\_C.Server\_CollectionRacePlusAcceptRequest
 
@@ -2783,9 +2783,9 @@ No parameters.
 - Reliable: true
 - Index: 146
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerCollectionRacePlusAcceptRequestParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusAcceptRequest, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server\_CollectionRacePlusAcceptRequest in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 No parameters.
@@ -2797,9 +2797,9 @@ No parameters.
 - Reliable: true
 - Index: 147
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerCollectionRacePlusCompleteParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusComplete, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server\_CollectionRacePlusComplete in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 No parameters.
@@ -2811,9 +2811,9 @@ No parameters.
 - Reliable: true
 - Index: 148
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerCollectionRacePlusGetStatusAllParams`
-- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable\|NetServer (status `verified`)
+- Source: class-net-field-tables.json: PlayerControllerNative.Server\_CollectionRacePlusGetStatusAll, flags 0x4220CC0, net NetReliable\|NetServer. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of PlayerControllerNative.Server\_CollectionRacePlusGetStatusAll in the class net cache of MMOPlayerController\_C (status `verified`), changes: index
 
 No parameters.
@@ -2910,8 +2910,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bIsParty |  | bool |  |  |  |  |  | verified | base |
-| QuestSystemType |  | enum:EQuestSystemType | 3 |  |  |  |  | verified | base |
+| bIsParty |  | bool |  |  |  | 1 = a quest for a party, 0 = a quest for one player | client: the choice in the wheel's list | verified | base |
+| QuestSystemType |  | enum:EQuestSystemType | 3 | enum | an EQuestSystemType value; the wheel uses 2, DynamicWheelQuest | the quest system the quest is drawn from | the wheel window: always 2 | verified | base |
 
 ## MMOPlayerController\_C.Server\_ProtectItem
 
@@ -3458,14 +3458,14 @@ No parameters.
 - Reliable: true
 - Index: 31
 - Implemented in Node: false
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetRemovePartFrameParams`
 - Source: class-net-field-tables.json: NativePlayerState.ClinetRemovePartFrame, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetRemovePartFrame in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ID |  | i32 |  |  |  |  |  | verified | base |
+| ID |  | i32 |  | id | 1..=i32::MAX | the character id of the member whose frame goes (MMOPartyFrame.PlayerID) | character id of the member | verified | base |
 
 ## MMOPlayerState\_C.ClinetSendGameMasterParty
 
@@ -3492,15 +3492,15 @@ No parameters.
 - Reliable: true
 - Index: 34
 - Implemented in Node: false
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendInsertPartFrameParams`
 - Source: class-net-field-tables.json: NativePlayerState.ClinetSendInsertPartFrame, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendInsertPartFrame in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PartyID |  | i32 |  |  |  |  |  | verified | base |
-| PartyFrame |  | struct:MMOPartyFrame |  |  |  |  |  | verified | base |
+| PartyID |  | i32 |  | id | 1..=i32::MAX | the party's id (NativePlayerState.PlayerPartId) | server party id | verified | base |
+| PartyFrame |  | struct:MMOPartyFrame |  |  |  | the member that joined | server party member | verified | base |
 
 ## MMOPlayerState\_C.ClinetSendPartFrame
 
@@ -3509,16 +3509,16 @@ No parameters.
 - Reliable: true
 - Index: 35
 - Implemented in Node: false
-- Phase: 6
-- Codec: none, a parameter type has no codec
+- Phase: 5
+- Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendPartFrameParams`
 - Source: class-net-field-tables.json: NativePlayerState.ClinetSendPartFrame, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendPartFrame in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PartyID |  | i32 |  |  |  |  |  | verified | base |
-| LeaderID |  | i32 |  |  |  |  |  | verified | base |
-| PartyFrame |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| PartyID |  | i32 |  | id | 1..=i32::MAX | the party's id (NativePlayerState.PlayerPartId) | server party id | verified | base |
+| LeaderID |  | i32 |  | id | 1..=i32::MAX | the character id of the party's leader | character id of the leader | verified | base |
+| PartyFrame |  | array:struct:MMOPartyFrame |  |  | at most 8 elements (official party size) | every member of the party, the receiver included | server party members | observed | base |
 
 ## MMOPlayerState\_C.ClinetSendPlayerLevel
 
@@ -3529,12 +3529,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 8
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetSendPlayerLevelParams`
-- Source: class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID. (status `verified`)
+- Source: class-net-field-tables.json: NativePlayerState.ClinetSendPlayerLevel, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-100, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and the value of its ID parameter is not resolved (R-PROTO-1); taken back by the task whose capture or handler read shows it in use and resolves ID. Implemented by Phase 5 Task 7 (its phase number stays until the triage documents follow): the handler was read (docs/phase-8/re-combat-records.md, RE8-11): OnClinetSendPlayerLevel calls PartFrameMain.PartFrameUpdatePlayerLevel(UserID, level, awake), so it updates a member of the party frame. (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetSendPlayerLevel in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ID |  | i32 |  | id | any i32 (not bounded by evidence) | the id of the player whose level is sent | character: the player's id | guessed | base |
+| ID |  | i32 |  | id | any i32 (not bounded by evidence) | the character id of the party member whose frame gets the level (MMOPartyFrame.PlayerID) | character: the player's id | guessed | base |
 | NewPlayerLvel |  | u8 |  | level | 1..=85 (LevelCap, K139) | the player's new level | character: level | guessed | base |
 | NewPlayerAwakeLvel |  | u8 |  | level | 0..=255; 0 below level 85 | the player's new awakening level | character: awake level | guessed | base |
 
@@ -3580,15 +3580,15 @@ No parameters.
 - Reliable: true
 - Index: 39
 - Implemented in Node: false
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::rpcs::mmo_player_state_c::ClinetStatePartyInviteParams`
 - Source: class-net-field-tables.json: NativePlayerState.ClinetStatePartyInvite, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of NativePlayerState.ClinetStatePartyInvite in the class net cache of MMOPlayerState\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LeaderName |  | fstring |  |  |  |  |  | verified | base |
-| UserId |  | i32 |  |  |  |  |  | verified | base |
+| LeaderName |  | fstring |  |  |  | the name of the player that invites, shown in the popup | party: the inviter's character name | verified | base |
+| UserId |  | i32 |  | id | 1..=i32::MAX | the id of the party the invited player would join, not a user id: 0x14551A010 stores it as NativePlayerState.InvitePartID (0x3FC), and the accept and the decline send it back | server party id | verified | base |
 
 ## MMOPlayerState\_C.ClinetroomTargetMaster
 
@@ -3949,8 +3949,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Quest |  | object |  |  |  |  |  | verified | base |
-| QuestNpc |  | object |  |  |  |  |  | verified | base |
+| Quest |  | object |  |  |  | the quest to accept: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
+| QuestNpc |  | object |  |  |  | the NPC that offers the quest | client: the NPC actor the player talks to, a placed one or one the server spawned | verified | base |
 
 ## ModularPlayerCharacter\_C.AddDeleteItemLogCPP
 
@@ -3979,15 +3979,15 @@ No parameters.
 - Reliable: false
 - Index: 180
 - Implemented in Node: false
-- Phase: 8
-- Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.AddInfoLogWindow, flags 0xD000040, net NetClient Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): info-log line with a TextProperty parameter (no codec); which systems write it is unknown; absent from the reference capture zone-20261204-141121-multi (prototype data/pcap-rpc-sequence.jsonl) and from the prototype's live client sessions (docs/c2s-rpc-registry.md); to be confirmed by Task 36's wire log.; recorded on 2026-12-22 (official, build 2026-12-17): 4 times, 986 bits, first at 20:44:19 (status `verified`)
+- Phase: 5
+- Codec: `ro_protocol::rpcs::modular_player_character_c::AddInfoLogWindowParams`
+- Source: class-net-field-tables.json: MMOPlayerCharacter\_C.AddInfoLogWindow, flags 0xD000040, net NetClient Phase 5 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md: taken back from phase 8 by Phase 5 Task 11): the official server body of the turn-in (MMOPlayerCharacter.uexp 0x33973 and 0x35cbe, after QuestGiveRewardPlusPlayer and QuestGiveItemPlayer return false) selects the text by TurnStatus and calls it; no other blueprint body calls it (docs/phase-5/re-turn-in-refusal.md).; recorded on 2026-12-22 (official, build 2026-12-17): 4 times, 986 bits, first at 20:44:19 (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter\_C.AddInfoLogWindow in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LogString |  | unresolved:TextProperty |  |  |  |  |  | guessed | base |
-| LogColor |  | struct:LinearColor |  |  |  |  |  | verified | base |
+| LogString |  | ftext\_source |  |  |  | the line the client adds to its combat log: why a quest was not turned in, one text per EQuestTurnStatus 1 to 5; empty (not sent) for 0 and 6 | server: the refused turn-in | verified | base |
+| LogColor |  | struct:LinearColor |  |  |  | the colour of the line: always the red (1.0, 0.000304, 0.000304, 1.0) | server: constant | verified | base |
 
 ## ModularPlayerCharacter\_C.AllPointChangeClinet
 
@@ -4972,9 +4972,9 @@ No parameters.
 - Reliable: true
 - Index: 86
 - Implemented in Node: false
-- Phase: 8
+- Phase: 5
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ClientCraftingProcessSpeedChangeParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 8 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): pending evidence: only OnCraftingProcessSpeedBonus 0x1457825C0 sends it and nothing calls that (G-P4-111); it comes back when a craft speed bonus is found. (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.Client\_CraftingProcessSpeedChange, flags 0x1020CC0, net NetReliable\|NetClient Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): moved on to phase 5 by K269 (the profession foods): sent when a crafting speed potion (BuffType 225) starts (100 + its percent, at most 150) and ends (100); it carries one byte, which the client's OnCraftingProcessSpeedBonus stores in m\_CraftingProcessSpeedBonus at +0xACA (RE C7, docs/phase-4/re-c7-profession-buffs.md Q2 and Q3); that the potion is the bonus's cause is guessed (G-P4-111; the server body that sends it is Phase 9 P9-108). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.Client\_CraftingProcessSpeedChange in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -5300,7 +5300,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Index |  | i32 |  |  |  | completed quest id/hash (reply to c2s TurnInQuest); rpc-interaction-handlers.js onTurnInQuest | arg:index | verified | base |
+| Index |  | i32 |  | index | an index of the accepted list, from 0 | the place in AcceptedQuests of the quest that was finished; not a quest id | server: the place of the quest in the character's accepted quests | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetDeatNotice
 
@@ -5337,7 +5337,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Index |  | i32 |  |  |  | given quest id (reply to c2s ServerGiveQuest); rpc-interaction-handlers.js onServerGiveQuest | arg:index | verified | base |
+| Index |  | i32 |  | index | an index of the accepted list, from 0 | the place the given-up quest had in AcceptedQuests, before it was removed; not a quest id | server: the place of the quest in the character's accepted quests | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetMonsterLocation
 
@@ -5391,7 +5391,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewQuestDurum |  | struct:QuestStatusCPP |  |  |  | QuestStatusCPP for the just-accepted quest (reply to c2s AcceptQuest): Quest echoed from the request, TaskProgress fresh with AccepDate=now, QuestHash/QuestGroup from data/quests when the quest id is known; rpc-interaction-handlers.js onAcceptQuest | arg:newQuestDurum | verified | base |
+| NewQuestDurum |  | struct:QuestStatusCPP |  |  |  | the state of the quest just accepted, which the client adds to its list | server: the character's quest state | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetPazarItemRecv
 
@@ -5475,7 +5475,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NewSkillQuest |  | array:i32 |  | id | 0..=i32::MAX | opened skill quests | character:skillQuests | verified | base |
+| NewSkillQuest |  | array:i32 |  | skill ids | content.skill\_quest.magic\_id | the ids of every skill the character has unlocked for its present class and nation, in place of the client's list; IsOpenSkill reads it | character: unlocked skills (game.character\_skill\_quest) | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetRegenePlayerWait
 
@@ -5572,8 +5572,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Index |  | i32 |  |  |  |  |  | verified | base |
-| NewQuestDurum |  | struct:QuestStatusCPP |  |  |  |  |  | verified | base |
+| Index |  | i32 |  | index | an index of the accepted list, from 0 | the place in AcceptedQuests of the entry to replace; not a quest id | server: the place of the quest in the character's accepted quests | verified | base |
+| NewQuestDurum |  | struct:QuestStatusCPP |  |  |  | the new state of that quest | server: the character's quest state | verified | base |
 
 ## ModularPlayerCharacter\_C.ClinetUpdateAngerGauge
 
@@ -6611,7 +6611,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| QuestAssetData |  | object |  |  |  |  |  | verified | base |
+| QuestAssetData |  | object |  |  |  | the quest of the random pool that was accepted: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | guessed | base |
 
 ## ModularPlayerCharacter\_C.ReadyActivateClinetSend
 
@@ -6782,9 +6782,9 @@ No parameters.
 - Reliable: true
 - Index: 127
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendClinetCollectionRacePlusAcceptResultParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusAcceptResult, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetCollectionRacePlusAcceptResult in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6799,9 +6799,9 @@ No parameters.
 - Reliable: true
 - Index: 128
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusCompleteResult, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetCollectionRacePlusCompleteResult in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6817,9 +6817,9 @@ No parameters.
 - Reliable: true
 - Index: 129
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: none, a parameter type has no codec
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetCollectionRacePlusPartyCountChange, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetCollectionRacePlusPartyCountChange in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6853,9 +6853,9 @@ No parameters.
 - Reliable: true
 - Index: 131
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendClinetUpdateCollectionRacePlusAllParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusAll, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusAll in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6869,9 +6869,9 @@ No parameters.
 - Reliable: true
 - Index: 132
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendClinetUpdateCollectionRacePlusFishParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusFish, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusFish in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6886,9 +6886,9 @@ No parameters.
 - Reliable: true
 - Index: 133
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendClinetUpdateCollectionRacePlusGatherParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusGather, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusGather in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6903,9 +6903,9 @@ No parameters.
 - Reliable: true
 - Index: 134
 - Implemented in Node: false
-- Phase: 5
+- Phase: 7
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendClinetUpdateCollectionRacePlusTaskParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusTask, flags 0x1020CC0, net NetReliable\|NetClient. Owning phase 7 (K214 (4), Phase 5 Task 1): Collection Race Plus is built with the events (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMO\_Native\_Player.SendClinetUpdateCollectionRacePlusTask in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6927,8 +6927,8 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Index |  | i32 |  |  |  |  |  | verified | base |
-| UpdsteQuests |  | struct:QuestStatusCPP |  |  |  |  |  | verified | base |
+| Index |  | i32 |  | index | an index of the accepted list, from 0 | the place in AcceptedQuests of the quest whose counters changed; not a quest id | server: the place of the quest in the character's accepted quests | verified | base |
+| UpdsteQuests |  | struct:QuestStatusCPP |  |  |  | the new state of that quest, with the raised counter | server: the character's quest state | verified | base |
 
 ## ModularPlayerCharacter\_C.SendMyInfo
 
@@ -7239,7 +7239,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Quest |  | object |  |  |  |  |  | verified | base |
+| Quest |  | object |  |  |  | the accepted quest the player gives up; the name is misleading, nothing is granted: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
 
 ## ModularPlayerCharacter\_C.ServerGroupDungeonPoolReg
 
@@ -8050,9 +8050,9 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| QuestData |  | object |  |  |  |  |  | verified | base |
-| QuestIndex |  | i32 |  |  |  |  |  | verified | base |
-| MonsterId |  | i32 |  |  |  |  |  | verified | base |
+| QuestData |  | object |  |  |  | the quest whose target the player wants to be taken to: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
+| QuestIndex |  | i32 |  | index | 0..=10 | the task of the quest: the index in KillTasks when MonsterId is above 0, else in BringTasks | client: the task chosen in the quest window (content.quest\_kill\_task.task\_number or content.quest\_bring\_task.task\_number) | verified | base |
+| MonsterId |  | i32 |  | npc id | the monsters of the kill task, or 0 | the monster of that kill task the player chose; 0 for a bring task | client: the target chosen in the quest window (content.npc\_template.npc\_id) | verified | base |
 
 ## ModularPlayerCharacter\_C.ServerhideWing
 
@@ -8320,10 +8320,10 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Quest |  | object |  |  |  |  |  | verified | base |
-| RewardIndex |  | i32 |  |  |  |  |  | verified | base |
-| QuestNpc |  | object |  |  |  |  |  | verified | base |
-| IsRemote |  | bool |  |  |  |  |  | verified | base |
+| Quest |  | object |  |  |  | the accepted quest to turn in: the quest asset (class Quest), named by its object path | content.quest\_map.asset\_path | verified | base |
+| RewardIndex |  | i32 |  | index | -1 = no choice (all eleven captured turn-ins); otherwise the reward numbers of the quest, from 0 | the reward the player chose, for a quest that gives one of its rewards; without a choice it says nothing | client: the reward chosen in the quest window (content.quest\_reward\_item.reward\_number) | verified | base |
+| QuestNpc |  | object |  |  |  | the NPC the quest is turned in at; not used when IsRemote is set | client: the NPC actor the player talks to, a placed one or one the server spawned | verified | base |
+| IsRemote |  | bool |  |  |  | 1 = turned in from the quest list without an NPC, possible for a quest with IsAutoCompleteQuest | client: the way the player turns in | verified | base |
 
 ## ModularPlayerCharacter\_C.TyLooatMagic
 
@@ -8382,13 +8382,13 @@ No parameters.
 - Index: 255
 - Implemented in Node: false
 - Phase: 5
-- Codec: none, a parameter type has no codec
+- Codec: `ro_protocol::rpcs::modular_player_character_c::UpdateCompletedQuestInfoParams`
 - Source: class-net-field-tables.json: MMOPlayerCharacter\_C.UpdateCompletedQuestInfo, flags 0xD400040, net NetClient (status `verified`)
 - Build layer: class-net-field-tables.json: field index of MMOPlayerCharacter\_C.UpdateCompletedQuestInfo in the class net cache of ModularPlayerCharacter\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CompletedQuestsData |  | unresolved:ArrayProperty |  |  |  |  |  | guessed | base |
+| CompletedQuestsData |  | array:struct:QuestStatusCPP |  |  |  | all completed quests of the character, in place of the client's list | character: completed quests | verified | base |
 
 ## ModularPlayerCharacter\_C.UpdateExpClinet
 
@@ -11269,12 +11269,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 5
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientCharacterSkillTransferRequestResultParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable\|NetClient Phase 5 (K209): built with the skill quests; refused until then. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_CharacterSkillTransferRequestResult, flags 0x1020CC0, net NetReliable\|NetClient Phase 5 (K209): built with the skill quests (Phase 5 Task 16), K232 (1). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_CharacterSkillTransferRequestResult in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iResultCode |  | i32 |  | code | 0..=1 | how the request ended: 0 done, else why it was refused | server: the service's outcome | verified | base |
+| iResultCode |  | i32 |  | code | 0..=4 | how the request ended: 0 done, else why it was refused | server: the service's outcome | verified | base |
 | ResultSkillQuestArr |  | array:i32 |  | skill ids | content.skill\_quest.magic\_id | the skills the character has unlocked with skill quests after the request | character: unlocked skills | verified | base |
 
 ## SocialSystemComponent\_C.Client\_ClanNameChangeInfo
@@ -11562,7 +11562,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 4
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientExchangeItemRunResultParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE\_ITEM\_GROUP, the group form of the chest lots of content.exchange\_reward\* (K55, K56), and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its \`ResultCode\` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request \`Server\_ExchangeItemRun\` carries out its exchange and the client hears the inventory (\`UpdateInventory\`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ExchangeItemRunResult, flags 0x5020CC0, net NetReliable\|NetClient Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the reply carries a result code and an EXCHANGE\_ITEM\_GROUP, the group form of the chest lots of content.exchange\_reward\* (K55, K56), and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, \`WBP\_ExchangeItem\` and \`WBP\_ExchangeTotems\`, pass \`EX\_NoObject\`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: its \`ResultCode\` codes are not resolved (R3-04, enum-review 1b; G-P3-123) and it was never captured; the chest request \`Server\_ExchangeItemRun\` carries out its exchange and the client hears the inventory (\`UpdateInventory\`). Take-back: a capture of a chest opening, or the peer's read of the client's handler that gives the codes, moves it to the phase then in progress. Owning phase 4 (K121 U-1, Phase 3 Task 42 final review, docs/phase-3/row-triage.md): taken back by the play-test fix of 2026-12-23 with the client's codes (RE8-14, docs/phase-8/re-combat-records.md: 0 done, 1 busy or dead, 2 bag full or weight, 3 to 5 materials) and the wheel that waits for this answer without a timeout (docs/phase-4/re-fortune-teller-exchange.md). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_ExchangeItemRunResult in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -11981,7 +11981,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 7
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClientObjectEventLogMessageParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable\|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); sent with SystemIsDisabled only (G-P4-112) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Client\_ObjectEventLogMessage, flags 0x5020CC0, net NetReliable\|NetClient Phase 4 Task 32: the answer of the gathering body 0x145686370 (sender 0x1455BFAF0, docs/phase-4/re-professions-server.md); why a player does not gather, or that it began or ended (docs/phase-5/re-gathering.md); its other senders belong to phase 7 (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Client\_ObjectEventLogMessage in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12584,14 +12584,14 @@ No parameters.
 - Reliable: true
 - Index: 187
 - Implemented in Node: false
-- Phase: 6
+- Phase: 5
 - Codec: `ro_protocol::rpcs::social_system_component_c::ClinetPartyInviteUiParams`
-- Source: class-net-field-tables.json: SocialSystemComponent\_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable\|NetClient (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemComponent\_C.ClinetPartyInviteUI, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 5 (K214 (3), Phase 5 Task 1): the party core (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemComponent\_C.ClinetPartyInviteUI in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Name |  | fstring |  |  |  |  |  | verified | base |
+| Name |  | fstring |  |  |  | the name of the player that invites | party: the inviter's character name | guessed | base |
 
 ## SocialSystemComponent\_C.ClinetPing
 
@@ -12913,7 +12913,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 5
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerCharacterSkillTransferRequestParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable\|NetServer Phase 5 (K209): built with the skill quests; refused until then. (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_CharacterSkillTransferRequest, flags 0x4220CC0, net NetReliable\|NetServer Phase 5 (K209): built with the skill quests (Phase 5 Task 16): the Skill Recovery Scroll 389046000, K232 (1). Its only sender is the OK of dialog type 31 (dialog.JobChange). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_CharacterSkillTransferRequest in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 No parameters.
@@ -13074,12 +13074,12 @@ No parameters.
 - Implemented in Node: false
 - Phase: 3
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerExchangeItemRunParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_ExchangeItemRun, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request, through the NPC interaction gate because the request names a target NPC (study S16); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_ExchangeItemRun, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 3 (K121 U-1, Phase 3 Task 8, docs/phase-3/row-triage.md): the chest-opening pair of the K129 move list, taken from phase 4: R3-04 lists it as the chest-open candidate pair and read its shapes live (live-read batch); the request carries the target NPC, the required item and its slot, and the plan's Task 30 opens a chest on this request; the request's target NPC is always null (both callers of the 17.0.0 client, \`WBP\_ExchangeItem\` and \`WBP\_ExchangeTotems\`, pass \`EX\_NoObject\`; RE 35058d08c), so no NPC interaction gate applies (the earlier reading of study S16 is corrected); in no capture, and R3-04 still lists the chest-open path as open: Task 30 moves it back with the evidence if session B shows a chest opened another way (reported to the controller). (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_ExchangeItemRun in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pTargetNpc |  | object |  |  |  | the NPC the chest is opened at | client: the targeted NPC | verified | base |
+| pTargetNpc |  | object |  |  |  | always null: the client names no NPC (the exchange window is opened at the Fortune Teller, the request does not carry it) | client: \`EX\_NoObject\` in both callers, \`WBP\_ExchangeItem\` and \`WBP\_ExchangeTotems\` (17.0.0 bytecode) | verified | base |
 | RequiredItemID |  | i32 |  | id | i32; an item number | the item the opening consumes (the chest or its key) | client: the item | verified | base |
 | RequiredSlot |  | u8 |  | slot | 0..=255; a slot of the inventory | the inventory slot of that item | client: the slot | guessed | base |
 
@@ -13605,7 +13605,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | strPlayerName |  | fstring |  |  |  | the name of the target character (the GM types it; most GM actions take a name, not an id) | client: the name typed in the GM panel | verified | base |
-| OpType |  | enum:EQuestOperationType | 2 |  |  | the quest operation applied to the target (EQuestOperationType) | client: the GM panel | verified | base |
+| OpType |  | enum:EQuestOperationType | 2 |  |  | the operation on the quests of the target: 1 = its kill counters are raised, 2 = its quests are reset; 0 does nothing | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GmResetPlayerStatSkill
 
@@ -13850,7 +13850,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 5
 - Codec: `ro_protocol::rpcs::social_system_component_c::ServerPossesObjectParams`
-- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_PossesObject, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Stub: answered as the body answers while its switch 0x14C48DF5E is on (gathering disabled, G-P4-112) (status `verified`)
+- Source: class-net-field-tables.json: SocialSystemNativeComponet.Server\_PossesObject, flags 0x4220CC0, net NetReliable\|NetServer Owning phase 5 (K121 U-1, Phase 4 Task 35, docs/phase-4/row-triage.md): the request to gather from a node; gathering is built in phase 5 (its plan task 15, G-P4-112). Phase 4 Task 32: server body 0x1456D1C80 with 0x145686370 (docs/phase-4/re-professions-server.md). Phase 5 Task 15b: ro\_game::instance::gathering (docs/phase-5/re-gathering.md) (status `verified`)
 - Build layer: class-net-field-tables.json: field index of SocialSystemNativeComponet.Server\_PossesObject in the class net cache of SocialSystemComponent\_C (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |

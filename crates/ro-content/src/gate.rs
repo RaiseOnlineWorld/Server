@@ -9,6 +9,8 @@
 //! `tests/pcap-golden/test_tcp_teleport_request_pcap_exact.js:25-26`). A GUID is unique within a level
 //! but repeats between the old and the new version of a level, so a gate is looked up by
 //! (level, GUID).
+//!
+//! The floor gates of a level with floors ([`floor`]) are looked up the same way.
 
 use std::collections::BTreeMap;
 
@@ -17,6 +19,8 @@ use ro_util::{Gold, ZoneId};
 
 use crate::zone::{StartPoint, ZoneTable};
 use crate::{ContentError, Nation};
+
+pub(crate) mod floor;
 
 /// `GateTeleportInfoDT.LevelNumber` of a destination inside the gate's own zone: the villages and
 /// camps (teleport_gate.md, column `zone_id`: "0 for 15 villages and camps inside a zone").
@@ -69,6 +73,14 @@ pub enum Arrival {
     InLevel {
         /// The gate's level.
         level_path: String,
+    },
+    /// A floor of the gate's own level: the one start point the floor gate names, for both nations
+    /// ([`floor`]).
+    Floor {
+        /// The gate's level.
+        level_path: String,
+        /// The start point's actor name.
+        actor_name: String,
     },
 }
 
@@ -130,6 +142,9 @@ pub enum GateProblem {
     /// A teleport cost below zero (`Gold` is never negative).
     #[error("destination {0:?} has a negative cost")]
     NegativeCost(String),
+    /// A floor gate names no `content.map_start_point` row of its level.
+    #[error("floor destination {0:?} names no content.map_start_point row of the level")]
+    UnknownStartPoint(String),
 }
 
 /// Every gate of every level and the destinations they offer.
@@ -137,6 +152,9 @@ pub enum GateProblem {
 pub struct GateTable {
     gates: BTreeMap<(String, String), Gate>,
     destinations: Vec<GateDestination>,
+    /// How many of `gates` and `destinations` are floor gates (`content.map_floor_gate`).
+    floor_gates: usize,
+    floor_destinations: usize,
 }
 
 impl GateTable {
@@ -246,17 +264,25 @@ impl GateTable {
             Arrival::InLevel { level_path } => {
                 zones.gate_arrival_points(level_path, nation, &destination.name)
             }
+            Arrival::Floor {
+                level_path,
+                actor_name,
+            } => floor::point(zones, level_path, actor_name)
+                .into_iter()
+                .collect(),
         }
     }
 
-    /// Number of gates over all levels.
+    /// Number of `content.map_gate` gates over all levels (without the floor gates).
     pub fn gate_count(&self) -> usize {
-        self.gates.len()
+        self.gates.len().saturating_sub(self.floor_gates)
     }
 
-    /// Number of destinations over all gates.
+    /// Number of destinations over those gates.
     pub fn destination_count(&self) -> usize {
-        self.destinations.len()
+        self.destinations
+            .len()
+            .saturating_sub(self.floor_destinations)
     }
 }
 
@@ -267,7 +293,9 @@ mod tests {
     use crate::zone::{LevelSelection, ZoneLevel, same_name};
 
     const DORION: &str = "/Game/Maps/Dorion/L_Dorion";
-    const LUNASKAR: &str = "/Game/Maps/LunaskarKingdom/L_LunaskarKingdom";
+    /// The level zone 2000 loads from client build 2026-12-17 on (content 0171); its two town points have the
+    /// names and the `LevelNumber` used below.
+    const LUNASKAR: &str = "/Game/Maps/REMAKE/LunaskarKingdom/L_LunaskarKingdomNew";
 
     fn level(zone: i32, path: &str) -> ZoneLevel {
         ZoneLevel {
@@ -276,6 +304,7 @@ mod tests {
             map_name: None,
             level_selection: LevelSelection::Only,
             is_default: true,
+            landing_level_number: None,
             row_status: ValueStatus::Observed,
         }
     }

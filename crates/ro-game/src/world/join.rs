@@ -145,7 +145,9 @@ impl<C: CharacterRepo + 'static> World<C> {
                 admissions.retain(|(a, _)| *a != account);
                 admissions.push((account, admission));
             }
+            let mut entered = None;
             if let Some(registered) = self.registry.get(ticket.instance) {
+                entered = Some(registered.key());
                 self.announce(PresenceUpdate {
                     character: admitted.character,
                     presence: Presence::Online {
@@ -155,6 +157,9 @@ impl<C: CharacterRepo + 'static> World<C> {
                         peer,
                     },
                 });
+            }
+            if let Some(channel) = entered {
+                self.party_entered(admitted.character, channel, now);
             }
         }
         if reply.send(result).is_err() {
@@ -189,7 +194,10 @@ impl<C: CharacterRepo + 'static> World<C> {
             animals,
             helper,
             auto_loot,
+            quests,
+            quest_resets,
             unlocked_skills,
+            next_wheel_spin,
         } = entry?
             .filter(|e| e.row.account == account)
             .ok_or(WorldError::CharacterNotOwned(character))?;
@@ -243,9 +251,13 @@ impl<C: CharacterRepo + 'static> World<C> {
             animals,
             helper,
             auto_loot,
+            quests,
+            quest_resets,
             unlocked_skills,
+            next_wheel_spin,
             last_premium_switch: self.sessions.last_premium_switch(account),
             last_job_change: self.sessions.last_job_change(character),
+            last_channel_change: self.sessions.last_channel_change(account, character),
             guard: LeaveGuard {
                 leaves: self.leaves_tx.clone(),
                 character,

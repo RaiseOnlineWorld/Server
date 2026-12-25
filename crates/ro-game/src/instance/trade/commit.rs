@@ -219,12 +219,12 @@ impl Instance {
         first.carried = carried[0].iter().map(Consumed::record).collect();
         second.carried = carried[1].iter().map(Consumed::record).collect();
         let (done, reply) = oneshot::channel();
-        let job = PersistJob::Trade(TradeJob {
+        let job = PersistJob::Trade(Box::new(TradeJob {
             record: TradeRecord {
                 sides: [first, second],
             },
             done,
-        });
+        }));
         if self.persist.try_enqueue(job).is_err() {
             self.undo_trade_start(sides, offers, &txns, &weights, &mut carried, 2);
             return Err(ItemTxnFailure::Unavailable);
@@ -405,7 +405,7 @@ impl Instance {
     /// not fit its inventory (a bug) is disconnected first and leaves the registry, so the other side's check
     /// does not take its given items for a second holder; then the given items of both leave the registry
     /// before either side's received ones enter it, and another player that holds an item one side receives
-    /// disconnects that side (its next entry loads what is stored).
+    /// is disconnected (its memory is wrong; its next entry loads what is stored, P9-320).
     fn carry_out_trade(&mut self, sides: [PlayerId; 2], pendings: &[Option<PendingTxn>; 2]) {
         let items = &self.session.content.items;
         let mut outcomes = Vec::with_capacity(2);
@@ -436,8 +436,10 @@ impl Instance {
         }
         for (player, outcome, pending) in fitting {
             let character = pending.txn.character();
-            if let Some(held) = self.serials.taken_by_another(player, &pending.txn) {
-                self.report_second_holder(character, held);
+            // The database holds the trade: a player whose memory holds a received item is the wrong
+            // one and is disconnected (closing audit A-7, P9-320); only a registry out of step
+            // disconnects this side instead.
+            if !self.send_stale_holders_away(player, character, &pending.txn) {
                 self.remove_player(player, LeaveReason::Kicked);
                 continue;
             }

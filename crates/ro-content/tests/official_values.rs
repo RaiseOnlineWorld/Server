@@ -216,7 +216,7 @@ fn operator_rate(old: &str, new: &str) -> i32 {
 #[tokio::test]
 async fn the_measured_list_chances_change_only_the_builds_own_rows_that_hold_the_copys_value() {
     let sql = fs::read_to_string(
-        repository().join("migrations/build-2026-12-17/content/9002_measured_list_chances.sql"),
+        repository().join("migrations/build-2026-12-17/content/9004_measured_list_chances.sql"),
     )
     .unwrap();
     let rows = generated_rows(&sql, "measured_list_chance");

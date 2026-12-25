@@ -608,6 +608,34 @@ value = false
 source = "the captures (ro-pcap walk-zone, Phase 3 Task 17): the 117 box opens of the official session 2026-12-12 include boxes of other players (OwnerParty 299, 305, 389), so the class is not relevant to its owner only; build-specific, restated by the build layer"
 status = "observed"
 
+# NetCullDistanceSquared of the class default object: a viewer sees a gathering node while its squared distance (cm^2) is below this value.
+[[fact]]
+key = "udp.relevancy.native_object_base_actor_c.net_cull_distance_sq"
+value = 36000000
+source = "the captures: in the official session 2026-12-12 (phase3-official-20261212-173003) 106 of 107 nodes are opened with the player 58.7 to 59.99 m away and never at 60 m or more (one at the moment of a teleport), and 206 opens of 2026-12-22 (client build 2026-12-17) end at 59.97 m: 60 m (docs/phase-5/re-gathering.md); build-specific, restated by the build layer"
+status = "observed"
+
+# NetUpdateFrequency of the class default object: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.native_object_base_actor_c.net_update_frequency"
+value = 100.0
+source = "not read: the AActor default of UE 5.8.2 (Actor.cpp constructor, NetUpdateFrequency = 100.f) for the class default object of NativeObjectBaseActor_C until a live read of Default__NativeObjectBaseActor_C (Phase 5 Task 15b); build-specific, restated by the build layer"
+status = "guessed"
+
+# bAlwaysRelevant of the class: false, a gathering node is relevant by distance.
+[[fact]]
+key = "udp.relevancy.native_object_base_actor_c.always_relevant"
+value = false
+source = "the captures (docs/data/tables/map_replicated_actor.md, decision 4): the official server opened no node for a player 268,000 cm from the nearest one, so the class is not always relevant; build-specific, restated by the build layer"
+status = "observed"
+
+# bOnlyRelevantToOwner of the class: false, every player near a gathering node sees its state.
+[[fact]]
+key = "udp.relevancy.native_object_base_actor_c.only_relevant_to_owner"
+value = false
+source = "a placed level actor has no owning connection, so an owner-only one would reach nobody and its two notifies (OnRep_StatusObject, OnRep_DropCount) would never run; build-specific, restated by the build layer"
+status = "verified"
+
 # NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
 [[fact]]
 key = "udp.relevancy.pet_c.net_cull_distance_sq"
@@ -1687,4 +1715,21 @@ status = "verified"
 key = "udp.npc.placed_is_spawned"
 value = false
 source = "docs/phase-4/build-17-report.md section 4; build-specific, restated by the build layer"
+status = "verified"
+
+# How the client takes the level's gathering nodes (NativeObjectBaseActor_C and its subclasses): false = placed
+# actors, named by their path in the level; true = spawned actors made from the class default object of the node's
+# own class, with spawn information. Differs by build.
+[[fact]]
+key = "udp.gathering_node.placed_is_spawned"
+value = false
+source = "docs/phase-5/re-gathering.md section 1a; build-specific, restated by the build layer"
+status = "verified"
+
+# The package folder of every gathering node class: a node of class <X>_C is made from
+# <folder>/<X>.Default__<X>_C, the archetype of its open when the client takes it as a spawned actor.
+[[fact]]
+key = "udp.gathering_node.class_package_dir"
+value = "/Game/MMO/MMOObje/MineObjects"
+source = "level exports of both builds: the template of every placed node is /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C (3,387 of 3,387 in 2026-12-04, 4,519 of 4,519 in 2026-12-17); the dynamic node opens of the official recording of 2026-12-22 name the archetype /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C (docs/phase-5/re-gathering.md section 1a)"
 status = "verified"

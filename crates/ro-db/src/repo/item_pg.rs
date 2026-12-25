@@ -658,7 +658,7 @@ impl ItemRepo for PgItemRepo {
             let owners = Owners::of_txn(&mut tx, &txn).await?;
             // First: a nation change locks the account before its characters (Phase 4 Task 34).
             if let Some(service) = &txn.service {
-                super::service::apply(&mut tx, txn.character, service).await?;
+                super::service::apply(&mut tx, txn.character, service, txn.occurred_at).await?;
             }
             // The character's row before its items (Phase 4 Task 10): the lock order of a trade
             // (`super::trade`), so a sale and a trade of the same character never deadlock.
@@ -722,6 +722,17 @@ impl ItemRepo for PgItemRepo {
                 super::helper::charge(&mut tx, txn.character.0, charge)
                     .await
                     .map_err(|e| refusal(e, None))?;
+            }
+            if let Some(change) = &txn.skill_unlock {
+                super::skill_unlock::apply(&mut tx, txn.character.0, change, txn.occurred_at)
+                    .await
+                    .map_err(|e| refusal(e, None))?
+                    .map_err(ItemRepoError::Conflict)?;
+            }
+            if let Some(quest) = &txn.quest
+                && !super::quest_txn::apply(&mut tx, txn.character.0, quest).await?
+            {
+                return Err(ItemRepoError::Conflict(super::quest_txn::QUEST_REFUSED));
             }
             check_deferred_keys(&mut tx).await?;
             write_log(&mut tx, &txn).await?;

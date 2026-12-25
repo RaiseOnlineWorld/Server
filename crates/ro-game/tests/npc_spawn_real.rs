@@ -17,8 +17,12 @@
 mod common;
 #[path = "npc_spawn_real/ground.rs"]
 mod ground;
+#[path = "npc_spawn_real/profession_foods.rs"]
+mod profession_foods;
 #[path = "npc_spawn_real/shop_items.rs"]
 mod shop_items;
+#[path = "npc_spawn_real/skill_quests.rs"]
+mod skill_quests;
 #[path = "ai/world.rs"]
 mod world;
 
@@ -56,11 +60,13 @@ const DORION_ZONE: ZoneId = ZoneId(7000);
 const LUNASKAR_ZONE: ZoneId = ZoneId(2000);
 const PROTEAN_ZONE: ZoneId = ZoneId(1000);
 const DEATH_VALLEY_ZONE: ZoneId = ZoneId(6000);
-/// Death Valley's level group, created disabled by content 0037 (K161).
-const DEATH_VALLEY_GROUP: &str = "L_IsleOfConquest_Revize/level";
+/// The zones Phase 5 opened (K219).
+const HADDAR_ZONE: ZoneId = ZoneId(3000);
+const HAGARD_ZONE: ZoneId = ZoneId(4000);
+const NARUN_TOWER_ZONE: ZoneId = ZoneId(19000);
 
 /// The tables the content loader reads for the NPCs, as `ro-content::phase3_npc_magic_real`.
-const MAPPINGS: [&str; 28] = [
+const MAPPINGS: [&str; 30] = [
     "premium_type",
     "premium_exp",
     "npc_template",
@@ -89,6 +95,9 @@ const MAPPINGS: [&str; 28] = [
     "map_region",
     "map_region_point",
     "map_region_skill_rule",
+    // The skill quests, for the cast gate of the quest skills (`skill_quests.rs`, Phase 5 Task 16).
+    "skill_quest",
+    "skill_quest_cost_item",
 ];
 
 /// Imported for the spawn seed only.
@@ -157,6 +166,38 @@ fn default_level(content: &Content, zone: ZoneId) -> String {
         .unwrap_or_else(|| panic!("zone {zone:?} has a default level"))
         .level_path
         .clone()
+}
+
+/// The levels the nation zones loaded with client build 2026-12-04, the build this binary imports.
+/// Content 0171 (the switch to client 17.0.0, K248) made the renewed levels of build 2026-12-17 the
+/// defaults of these zones; the older levels stay candidates of their zones, so the spawn seed still
+/// attaches their level groups and their data is checked here. Two renewed levels are not in this
+/// snapshot at all (`REMAKE/LunaskarKingdom/L_LunaskarKingdomNew`,
+/// `REMAKE/HaddarHagard/L_HaddarLighlandsNew`).
+const LEVELS_OF_THE_BUILD: [(ZoneId, &str); 4] = [
+    (PROTEAN_ZONE, "/Game/Maps/ProteanKingdom/L_ProteanKingdom"),
+    (
+        LUNASKAR_ZONE,
+        "/Game/Maps/LunaskarKingdom/L_LunaskarKingdom",
+    ),
+    (HADDAR_ZONE, "/Game/Maps/HaddarLighlands/L_HaddarLighlands"),
+    (HAGARD_ZONE, "/Game/Maps/HagardCastle/L_HagardCastle"),
+];
+
+/// The level `zone` loaded with client build 2026-12-04: for a nation zone its older level of
+/// [`LEVELS_OF_THE_BUILD`], which must still be one of the zone's levels, otherwise its default.
+fn served_level(content: &Content, zone: ZoneId) -> String {
+    let Some((_, level)) = LEVELS_OF_THE_BUILD.iter().find(|(z, _)| *z == zone) else {
+        return default_level(content, zone);
+    };
+    let bound = content.zones.levels(zone).any(|l| l.level_path == *level);
+    assert!(bound, "zone {zone:?} still has its level {level}");
+    assert_ne!(
+        default_level(content, zone),
+        *level,
+        "content 0171 moved the default of {zone:?}"
+    );
+    (*level).to_owned()
 }
 
 /// Dorion's default level.
@@ -337,8 +378,8 @@ async fn dorion_schedules_its_points_bodies_and_templates() {
     let content = load_content(db.pool()).await.unwrap();
     let level = dorion_level(&content);
     // Vacuum guard: Dorion's 325 spawners (323 field slots, Ent and Wraith; event-spawn-model.md
-    // Case 1) are loaded.
-    assert_eq!(content.spawns.for_level(&level).len(), 325);
+    // Case 1) are loaded, and the two points of its event NPCs (content 0240, switched off).
+    assert_eq!(content.spawns.for_level(&level).len(), 325 + 2);
     // Every Dorion monster has its approved, combat-ready row (content 0035, K161).
     let start = Instant::now();
     let Expected {
@@ -400,22 +441,29 @@ async fn dorion_schedules_its_points_bodies_and_templates() {
     assert_eq!(monsters.len(), 28);
 }
 
-/// Task 35 (K161, K162): with the approved rows of content 0035 … 0037 and nothing else, the
-/// default levels of Dorion, Lunaskar Kingdom and Protean Kingdom schedule every timed field slot and
-/// boss point of their enabled level groups, and every monster of those entries has a combat-ready
-/// row with an attack delay; Death Valley, whose level group content 0037 stores disabled (K161, gap
-/// G-P3-140), schedules none until an operator enables it.
+/// With the rows of content 0035 … 0037 and 0111 and nothing else, the level every served zone loaded
+/// with client build 2026-12-04 ([`served_level`]) schedules every timed field slot and boss point of
+/// its level group, and every monster of those entries has a combat-ready row with an attack delay (Task 35, K161, K162; Phase 5 Tasks 5 and 6, K219).
 #[tokio::test]
-async fn served_kingdoms_schedule_their_monsters_with_the_approved_rows() {
+async fn served_zones_schedule_their_monsters() {
     let db = imported().await;
     let content = load_content(db.pool()).await.unwrap();
     let start = Instant::now();
     for (zone, points, bodies, monsters) in [
-        (DORION_ZONE, 325, 325, 28),
+        // with the two switched-off points of the event NPCs (content 0240)
+        (DORION_ZONE, 325 + 2, 325, 28),
         (LUNASKAR_ZONE, 192, 769, 70),
         (PROTEAN_ZONE, 192, 762, 71),
+        // 92 field slots and 15 boss points of 157 spawners: towers, portals, monuments and events wait
+        // for Phase 7 (K219 (1), content 0111)
+        (DEATH_VALLEY_ZONE, 164, 415, 38),
+        // 133 field slots and the two portals of Phase 7 (content 0110, 0111)
+        (HADDAR_ZONE, 135, 432, 40),
+        (HAGARD_ZONE, 135, 432, 40),
+        // all twenty floors at once (content 0280)
+        (NARUN_TOWER_ZONE, 61, 251, 18),
     ] {
-        let level = default_level(&content, zone);
+        let level = served_level(&content, zone);
         // Vacuum guard: the level's spawners and the level export's bodies (approval table §1).
         assert_eq!(content.spawns.for_level(&level).len(), points, "{level}");
         let Expected {
@@ -433,12 +481,16 @@ async fn served_kingdoms_schedule_their_monsters_with_the_approved_rows() {
             "{level}"
         );
         let entries: Vec<i32> = sqlx::query_scalar(
-            "SELECT DISTINCT npc_id FROM content.spawn_point_entry WHERE level_path = $1",
+            "SELECT DISTINCT e.npc_id FROM content.spawn_point_entry e \
+             JOIN content.spawn_point p USING (level_path, slot_object_name) \
+             JOIN content.zone_spawn_group z USING (spawn_group_code) \
+             WHERE p.level_path = $1 AND p.spawner_class IN ('BP_SpawnerSlot_C', 'bossSpawner_C')",
         )
         .bind(&level)
         .fetch_all(db.pool())
         .await
         .unwrap();
+        assert_eq!(i64::try_from(entries.len()).unwrap(), monsters, "{level}");
         for npc in entries {
             assert!(
                 content.npc_stats.is_combat_ready(NpcId(npc)),
@@ -457,54 +509,6 @@ async fn served_kingdoms_schedule_their_monsters_with_the_approved_rows() {
             );
         }
     }
-    // Death Valley (K161, content 0037): the seed wrote its points into the level group the
-    // migration had created disabled, so nothing is scheduled; its monsters have their rows.
-    let valley = default_level(&content, DEATH_VALLEY_ZONE);
-    assert!(!content.spawns.for_level(&valley).is_empty());
-    assert_eq!(populate_level(&content, &valley, start).pending(), 0);
-    let enabled: bool = sqlx::query_scalar(
-        "SELECT is_enabled FROM content.spawn_group WHERE spawn_group_code = $1",
-    )
-    .bind(DEATH_VALLEY_GROUP)
-    .fetch_one(db.pool())
-    .await
-    .unwrap();
-    assert!(!enabled);
-    let monsters: Vec<i32> = sqlx::query_scalar(
-        "SELECT DISTINCT e.npc_id FROM content.spawn_point_entry e          JOIN content.spawn_point p USING (level_path, slot_object_name)          WHERE p.level_path = $1 AND p.spawn_group_code = $2          AND p.spawner_class IN ('BP_SpawnerSlot_C', 'bossSpawner_C')",
-    )
-    .bind(&valley)
-    .bind(DEATH_VALLEY_GROUP)
-    .fetch_all(db.pool())
-    .await
-    .unwrap();
-    // Vacuum guard: the 38 Death Valley monsters of the approval table.
-    assert_eq!(monsters.len(), 38);
-    for npc in &monsters {
-        let stat = content.npc_stats.get(NpcId(*npc));
-        assert!(
-            stat.is_some_and(|s| s.is_combat_ready() && s.attack_delay.is_some()),
-            "{valley}: {npc}"
-        );
-    }
-    // An operator who enables the group gets every field slot and boss point of the level.
-    sqlx::query("UPDATE content.spawn_group SET is_enabled = true WHERE spawn_group_code = $1")
-        .bind(DEATH_VALLEY_GROUP)
-        .execute(db.pool())
-        .await
-        .unwrap();
-    let content = load_content(db.pool()).await.unwrap();
-    let Expected {
-        field_bodies,
-        boss_bodies,
-        templates,
-        ..
-    } = expected(&db, &valley).await;
-    assert_eq!((field_bodies, boss_bodies, templates), (400, 15, 38));
-    assert_eq!(
-        i64::try_from(populate_level(&content, &valley, start).pending()).unwrap(),
-        field_bodies + boss_bodies
-    );
 }
 
 /// The training dummies never attack (K161, review m-2): their client AI row gives no aggro and

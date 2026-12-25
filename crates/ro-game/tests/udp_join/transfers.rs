@@ -139,6 +139,7 @@ async fn an_issued_transfer_sends_teleport_user_succes_then_leaves_with_the_dest
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
     assert_eq!(saved.zone_id, common::LUNASKAR);
@@ -293,6 +294,7 @@ async fn a_gm_transfer_without_a_position_lands_on_the_zones_town_point() {
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
     assert_eq!(saved.zone_id, common::LUNASKAR);
@@ -399,6 +401,7 @@ async fn position_is_kept_across_the_change() {
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
     assert_eq!(saved.zone_id, common::DORION);
@@ -481,6 +484,7 @@ async fn a_gm_channel_move_lands_at_its_position_on_the_asked_channel() {
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
     assert_eq!(saved.zone_id, common::DORION);
@@ -561,6 +565,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
             PersistJob::FinalSave { .. } => panic!("no final save before the leave"),
             PersistJob::Barrier { .. } => panic!("no fence before the leave"),
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
 
@@ -603,6 +608,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
                 panic!("no fence: the instance reported the leave itself")
             }
             PersistJob::Trade(_) => panic!("nobody traded"),
+            PersistJob::Quest(_) => panic!("nobody has a quest"),
         }
     };
     assert_eq!(saved.id, h.character);

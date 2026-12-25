@@ -28,7 +28,10 @@ impl Instance {
         let character = placed.player.character;
         // `admitted` also refuses while an exchange of the player waits (`Player::is_busy`), so a second
         // awakening never reads the level of the first.
-        let planned = if admitted(placed, self.tick_at).is_err() {
+        // An awakening writes the experience counter itself. While a save has not cleared the experience a
+        // quest owes, a crash after it would give that experience again (Phase 5 Task 8).
+        let owed = placed.player.quests.owes_experience();
+        let planned = if owed || admitted(placed, self.tick_at).is_err() {
             Err(AwakeRefusal::Busy)
         } else {
             plan_awakening(&placed.player, &content)

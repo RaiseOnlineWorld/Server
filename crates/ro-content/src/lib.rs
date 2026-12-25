@@ -26,9 +26,11 @@ mod drop_report;
 pub mod fishing;
 mod gap;
 mod gate;
+pub mod gathering;
 pub mod ground;
 mod item;
 pub mod item_service;
+mod level_rule;
 mod load;
 mod magic;
 mod magic_effect;
@@ -42,6 +44,9 @@ mod pet;
 pub mod placement;
 mod premium;
 pub mod profession;
+pub mod quest;
+mod quest_area;
+pub mod rune;
 mod rune_score;
 mod set_bonus;
 mod shop;
@@ -92,11 +97,15 @@ pub use drop_bounds::{
 };
 pub use drop_report::{GroupFill, GroupReport, GroupReportSummary};
 pub use gap::ContentGap;
+pub use gate::floor::{FloorGateActor, FloorTarget};
 pub use gate::{
     Arrival, Gate, GateActor, GateDestination, GateDestinationId, GateProblem, GateTable,
     SAME_ZONE_LEVEL_NUMBER, TeleportGate,
 };
-pub use ground::{GroundGrids, GroundReport, LayeredGrid, LevelGround, ManifestError, RozhError};
+pub use ground::{
+    GroundGrids, GroundReport, LayeredGrid, LevelGround, LevelWithoutGround, ManifestError,
+    RozhError,
+};
 pub use item::{
     COUNTABLE_PSEUDO, COUNTABLE_STACK, ElementalDamage, Item, ItemBase, ItemDef, ItemGear,
     ItemTable, SELL_AT_FULL_PRICE, WeaponDefense,
@@ -105,6 +114,7 @@ pub use item_service::{
     CostumeRune, CrossExchangeGroup, ITEM_CHANGE_RATE_SCALE, ItemChange, ItemRecovery,
     ItemServiceTable,
 };
+pub use level_rule::LevelRuleTable;
 pub use load::load_content;
 pub use magic::{
     CastRange, EffectSlot, MagicBase, MagicDef, MagicId, MagicServerSetting, MagicSpeedEffect,
@@ -133,6 +143,12 @@ pub use npc_stat::{
 };
 pub use pet::{Pet, PetTable};
 pub use premium::{PremiumExpBand, PremiumKind, PremiumRow, PremiumTable};
+pub use quest::{
+    BringTask, KillTarget, KillTask, Quest, QuestCatalog, QuestReport, QuestRewards, QuestTasks,
+    RewardClass, RewardItem, SkillQuest, TaskIndex,
+};
+pub use quest_area::{QuestArea, QuestAreaTable};
+pub use rune::{RuneBonusRow, RuneBonusTable, RuneTable};
 pub use rune_score::{RuneScore, RuneScoreTable};
 pub use set_bonus::{
     SetBonus, SetBonusTable, extra_set_index, piece_weight, set_index, upgrade_level,
@@ -142,8 +158,8 @@ pub use skill_actor::{ActorShape, blueprint_shape};
 pub use skill_area::{SkillArea, SkillAreaTable, SkillRuleList};
 pub use snapshot::ContentHandle;
 pub use spawn::{
-    ClassVerdict, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef, SpawnPointId,
-    SpawnTable, SpawnerClass,
+    ClassVerdict, NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef,
+    SpawnPointId, SpawnTable, SpawnerClass,
 };
 pub use spawn_report::{
     EntryDrop, LevelSpawnReport, MonsterLines, SpawnReportLine, SpawnableReport,
@@ -154,7 +170,7 @@ pub use upgrade::{
     AccessoryUpgrade, AnvilOperation, AnvilUpgrade, ExternalBooster, NoUpgrade, RecipeScroll,
     RewindableRecipe, UpgradeGroup, UpgradeMaterial, UpgradeRate, UpgradeTable,
 };
-pub use zone::{LevelSelection, StartPoint, ZoneDefinition, ZoneLevel, ZoneTable};
+pub use zone::{ClosedZone, LevelSelection, StartPoint, ZoneDefinition, ZoneLevel, ZoneTable};
 
 /// The class family a creation request names (0 Warrior .. 3 Priest): catalog enum `CharacterClass`.
 pub use ro_protocol::enums::CharacterClass;
@@ -183,8 +199,10 @@ pub struct Content {
     pub zones: ZoneTable,
     /// The rules of the zones' channels (`content.zone_channel_rule`).
     pub channel_rules: ChannelRuleTable,
-    /// Teleport gates of every level and their destinations.
+    /// Teleport gates of every level and their destinations, the floor gates included.
     pub gates: GateTable,
+    /// The streaming sublevels of the levels and the levels without teleport skills (Phase 5 Task 5c).
+    pub level_rules: LevelRuleTable,
     /// NPC and monster templates.
     pub npcs: NpcTable,
     /// Items.
@@ -195,6 +213,8 @@ pub struct Content {
     pub professions: profession::ProfessionTable,
     /// The fish, the rods and the fishing areas (Phase 4 Task 32).
     pub fishing: fishing::FishingTable,
+    /// The gathering tools and the placed nodes (Phase 5 Task 15b).
+    pub gathering: gathering::GatheringTable,
     /// NPC shop lists (Task 13).
     pub shops: ShopTable,
     /// Monster drop tables and their groups.
@@ -238,6 +258,8 @@ pub struct Content {
     pub set_bonuses: SetBonusTable,
     /// The gear score of runes (`content.item_rune_gear_score`).
     pub rune_scores: RuneScoreTable,
+    /// The bonuses the rune stones write (`content.rune_stone_type`, Phase 5 Task 3).
+    pub runes: RuneTable,
     /// The bonuses of titles and rankings (`content.specific_title_bonus`).
     pub title_bonuses: TitleBonusTable,
     /// What upgrades an item, with its cost, chance and result (Phase 4 Task 11b).
@@ -248,6 +270,10 @@ pub struct Content {
     pub cash_shop: CashShopTable,
     /// The area skill rule (`content.map_region_skill_rule`, K140 U-3).
     pub skill_areas: SkillAreaTable,
+    /// The quests and the skill quests (`content.quest*`, `content.skill_quest*`, Phase 5 Task 2).
+    pub quests: QuestCatalog,
+    /// The areas a player must stand in for the kills of some quests (`content.map_region`, Phase 5 Task 10).
+    pub quest_areas: QuestAreaTable,
     /// `content.build_info.client_build`: the build the content was imported for.
     pub build: ClientBuild,
     /// The ground height of the levels (Phase 4 Task 4b, K178): not a database table but the
@@ -305,6 +331,7 @@ impl Content {
             set_bonuses: self.set_bonuses.counts().0,
             extra_set_bonuses: self.set_bonuses.counts().1,
             rune_scores: self.rune_scores.len(),
+            rune_bonuses: self.runes.len(),
             titles: self.title_bonuses.len(),
             skill_area_rules: self.skill_areas.rule_count(),
             cash_shop_products: self.cash_shop.len(),
@@ -322,6 +349,12 @@ impl Content {
             crafting_list_rows: self.professions.list_row_count(),
             dismantle_rules: self.professions.dismantle_rules().count(),
             fishing_areas: self.fishing.areas().count(),
+            quests: self.quests.len(),
+            quests_offered: self.quests.offered_count(),
+            quest_registrations: self.quests.registration_count(),
+            skill_quests: self.quests.skill_quest_count(),
+            quest_areas: self.quest_areas.len(),
+            gathering_nodes: self.gathering.all_nodes().count(),
         }
     }
 
@@ -423,6 +456,8 @@ pub struct ContentCounts {
     pub extra_set_bonuses: usize,
     /// `content.item_rune_gear_score` rows.
     pub rune_scores: usize,
+    /// Bonuses of `content.rune_stone_type` a rune stone can write.
+    pub rune_bonuses: usize,
     /// `content.specific_title_bonus` rows with an effect.
     pub titles: usize,
     /// `content.map_region_skill_rule` rows.
@@ -457,6 +492,18 @@ pub struct ContentCounts {
     pub dismantle_rules: usize,
     /// `content.map_fishing_area` rows.
     pub fishing_areas: usize,
+    /// `content.quest` rows.
+    pub quests: usize,
+    /// The quests a player can take.
+    pub quests_offered: usize,
+    /// `content.quest_registration` rows.
+    pub quest_registrations: usize,
+    /// `content.skill_quest` rows.
+    pub skill_quests: usize,
+    /// `content.map_region` rows with a `quest_area_type`.
+    pub quest_areas: usize,
+    /// `content.map_gathering_node` rows.
+    pub gathering_nodes: usize,
 }
 
 /// Status of a content value, from the status column of its table (R-PROTO-10).
@@ -625,6 +672,12 @@ pub enum ContentError {
         /// What is wrong.
         problem: MechanicProblem,
     },
+    /// Quests that cannot work: a task nobody can count, an item or monster that does not exist, a
+    /// circle of previous quests, an active registration without a quest ([`quest::QuestProblem`]).
+    /// Every one of them is listed; the known mistakes of the official data are not among them. The
+    /// server does not start.
+    #[error("content.quest: {0}")]
+    Quests(quest::BrokenQuests),
     /// A gate of `content.map_gate` does not resolve (map_gate.md decision 1); the server does not start.
     #[error("content.map_gate: {level_path} {actor_name}: {problem}")]
     Gate {

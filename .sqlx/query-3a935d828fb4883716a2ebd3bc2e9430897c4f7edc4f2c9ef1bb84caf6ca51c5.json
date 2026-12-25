@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT completed, count,\n                  (extract(epoch FROM accepted_at) * 1000000)::bigint AS \"accepted_us!\",\n                  (extract(epoch FROM completed_at) * 1000000)::bigint AS \"completed_us?\",\n                  (owed_experience > 0 OR owed_battle_points > 0) AS \"owed!\"\n           FROM game.quest_progress WHERE character_id = $1 AND quest_id = $2 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "completed"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.quest_progress",
+            "name": "count"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "accepted_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "completed_us?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "owed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3a935d828fb4883716a2ebd3bc2e9430897c4f7edc4f2c9ef1bb84caf6ca51c5"
+}

@@ -2,7 +2,7 @@
 //! ([`LoginGateway`]) and the side services ([`SessionDirectory`]), the admin views and the
 //! `shutdown` command, and the start of the game in the boot order of plan Task 34:
 //!
-//! game-server rows (K116) → content → persistence writer → World → (every listener bound, admin
+//! game-server rows (K116) → content → quest scripts → persistence writer → World → (every listener bound, admin
 //! API) → the instances of the zones the zone endpoints serve → zone endpoints → side services →
 //! login API last, so no login is served before World and the instances run. Every address and
 //! port comes from the game-server rows ([`crate::network`]).
@@ -43,7 +43,7 @@ use ro_game::server_zone::ServerZone;
 use ro_game::world::{
     ChannelEntry, ChannelKey, ChannelNo, ChannelOpen, EndpointId, Presence, PresenceUpdate,
     SessionAccount, TransferPort, WorldDeps, WorldError, WorldHandle, WorldTransfers, channel_name,
-    spawn_world,
+    spawn_world_with,
 };
 use ro_game::zone::world_actors::ZoneSetup;
 use ro_game::zone::{
@@ -851,7 +851,28 @@ pub(crate) async fn start_game(
         .map_err(|e| BootError::Config(format!("{e:#}")))?;
     let content = ContentHandle::new(content);
     let snapshot = content.snapshot();
-    let characters = Arc::new(PgCharacterRepo::new(pool.clone()));
+    // Before anything serves (Phase 5 Task 12b): a broken script file stops the boot with its line.
+    let quest_scripts = crate::quest_scripts::load_quest_scripts_with(
+        cfg.quest_scripts_dir.clone(),
+        Arc::clone(&snapshot),
+        Arc::clone(&clock),
+        cfg.quest_script_limits.limits(),
+    )
+    .await?;
+    let loaded = quest_scripts.report();
+    tracing::info!(
+        target: subsystem::BOOT,
+        files = loaded.files,
+        quests = loaded.quests,
+        special_quests = loaded.special_quests,
+        "quest scripts checked"
+    );
+    step(steps, BootStep::QuestScripts);
+    // Its start items' and its mount or pet entries' ends follow the server's clock (P9-326).
+    let characters = Arc::new(PgCharacterRepo::with_clock(
+        pool.clone(),
+        Arc::clone(&clock),
+    ));
     // The key of the web shop's order tokens (Phase 4 Task 28): drawn now, shared read-only by the
     // shop and every instance; a restart makes the open pages' tokens stale (the page reads them
     // again).
@@ -875,20 +896,25 @@ pub(crate) async fn start_game(
     // (spec 11.4).
     // Its connections are its own, so no other caller makes a save wait (area review I-2).
     let (persist, writer_task) = spawn_writer(
-        Arc::new(PgCharacterRepo::new(pools.writer.clone())),
+        Arc::new(PgCharacterRepo::with_clock(
+            pools.writer.clone(),
+            Arc::clone(&clock),
+        )),
         Arc::new(PgItemRepo::new(pools.writer.clone())),
         cfg.persistence,
         Arc::clone(&clock),
     );
     step(steps, BootStep::Persistence);
 
-    let spawned = spawn_world(
+    // The party rules of the settings (`[party]`, P9-294).
+    let spawned = spawn_world_with(
         cfg.world,
         WorldDeps {
             clock: Arc::clone(&clock),
             rng: csprng()?,
             characters: Arc::clone(&characters),
         },
+        cfg.party.rules(),
     );
     let world = spawned.handle;
     step(steps, BootStep::World);
@@ -998,6 +1024,11 @@ pub(crate) async fn start_game(
             "cash_give",
             crate::web_shop::cash_give_handler(Arc::clone(&cash_shop), Arc::clone(&clock)),
         )?;
+        // Phase 5 Task 12b: the quest scripts, read again while the server runs.
+        registry.register(
+            crate::quest_scripts::RELOAD_COMMAND,
+            crate::quest_scripts::reload_handler(Arc::clone(&quest_scripts)),
+        )?;
         tracing::info!(target: subsystem::BOOT, "GM admin commands registered");
     }
     // Development-only commands (Task 37): never in production, only on a loopback admin API.
@@ -1092,6 +1123,13 @@ pub(crate) async fn start_game(
         let zone = plan.def.zone;
         let name = plan.def.name.clone();
         let (entry, capacity) = (plan.entry, plan.capacity);
+        let followed = match quest_scripts.host() {
+            Ok(followed) => followed,
+            Err(e) => {
+                stop_instances(&instances);
+                return Err(e.into());
+            }
+        };
         let handle = match spawn_zone_instance(
             plan.id,
             plan.def,
@@ -1102,6 +1140,9 @@ pub(crate) async fn start_game(
             Some(gm_notices.clone()),
             // The level's NPCs are populated before the first tick (Phase 3 Task 18).
             Some(cfg.npc),
+            Some(followed),
+            // The quest rules of the settings (`[quest]`, P9-294).
+            Some(cfg.quest.settings()),
         ) {
             Ok(handle) => handle,
             Err(e) => {

@@ -1,0 +1,266 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [30155552, 30155561, 30155982, 30155990, 30155991, 30156025, 30156545, 30156582, 30156590, 30156591, 30156600, 30156993, 30157006, 30157009, 30321177, 30321216, 30321225, 30321262, 30321270, 30321271, 30322246, 30322254, 30322255, 30322264, 30322273, 30322286, 30322289, 30322337]
+finding = "wrong"
+what = "cast on a party member it lands on the caster and takes the MP; the member gets nothing"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155555, 30155557, 30155558, 30155854, 30155858, 30155904, 30155906, 30155912, 30155943, 30155950, 30155969, 30155970, 30155976, 30155979, 30155985, 30155986, 30155988, 30155994, 30156548, 30156576, 30156579, 30156585, 30156586, 30156588, 30156594, 30156603, 30156605, 30156606, 30156934, 30156952, 30156954, 30156966, 30156967, 30156970, 30156991, 30157003, 30157017, 30157018, 30157024, 30321184, 30321186, 30321192, 30321219, 30321221, 30321222, 30321249, 30321250, 30321256, 30321259, 30321265, 30321266, 30321268, 30321274, 30321607, 30321614, 30321646, 30321650, 30322176, 30322214, 30322232, 30322234, 30322240, 30322243, 30322249, 30322250, 30322252, 30322258, 30322267, 30322269, 30322270, 30322283, 30322297, 30322298, 30322630, 30322631, 30322634, 30322655]
+finding = "correct"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155556, 30155967, 30156604, 30156951, 30321220, 30321631, 30322231, 30322268]
+finding = "text-against-data"
+what = "the text says 125 %, the row 120 %; the server follows the row"
+where = "content.magic_type_1"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155564, 30321228, 30322340]
+finding = "text-against-data"
+what = "text: 25, row 30. The server follows the row"
+where = "content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155857, 30156969, 30321649, 30322633]
+finding = "missing"
+what = "the magic attack does not change (-15 %): only the icon runs, the damage always takes 100"
+where = "crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/magic/type3.rs:326"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155861, 30156973, 30321653, 30322637]
+finding = "correct"
+what = "text, row and code agree | note: gives back 75 % of the lost experience, only after a death by a monster; the caster pays 1 stone, the dead player 30"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155864, 30155949, 30156933, 30156976, 30321613, 30321656, 30322213, 30322640]
+finding = "missing"
+what = "the monster sleeps for 20 s, a hit wakes it and bosses are spared, but nothing shows it to the players"
+where = "crates/ro-game/src/buff/mod.rs (SLEEP); crates/ro-game/src/magic/type7.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155865, 30156029, 30156977, 30157013, 30321181, 30321657, 30322293, 30322641]
+finding = "wrong"
+what = "the server deals 200 % and never reads the additional damage of 50; the text says 200 % + 50 damage"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155870, 30321662]
+finding = "wrong"
+what = "wrong: lands on bosses too: the rank is not asked; description contradicts the data: text: 25 %, row 20. The server follows the row"
+where = "crates/ro-game/src/buff/plan.rs:86; content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155915, 30157027, 30321195, 30322179]
+finding = "wrong"
+what = "lands at a town point of the nation in the current zone; the point the player chose is kept nowhere. In the 3 s after damage it is refused after the MP is taken"
+where = "crates/ro-game/src/magic/type8.rs:211 and 225"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155940, 30155974, 30156988, 30157022, 30321254, 30321604, 30322302, 30322652]
+finding = "wrong"
+what = "the server deals 150 % and never reads the additional damage of 50; the text says 200 %"
+where = "crates/ro-game/src/magic/type1.rs:5; crates/ro-game/src/combat/skill_damage.rs (melee)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155946, 30156930, 30321610, 30322210]
+finding = "correct"
+what = "text, row and code agree | note: gives back 50 % of the lost experience, only after a death by a monster; the caster pays 1 stone, the dead player 4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155952, 30156936, 30321616, 30322216]
+finding = "missing"
+what = "refused: Moral 19 is not built, so no HP buff is removed"
+where = "crates/ro-game/src/magic/gates.rs:309"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155958, 30155995, 30156595, 30156942, 30321275, 30321622, 30322222, 30322259]
+finding = "text-against-data"
+what = "the text says 150 %, the row 140 %; the server follows the row"
+where = "content.magic_type_1"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155961, 30156945, 30321625, 30322225]
+finding = "missing"
+what = "missing: the resistances do not change: BuffType 181 has no columns, only the icon runs; description contradicts the data: the text says -70, while the same 70 means \"by 30 %\" in Magic Weakness"
+where = "crates/ro-game/src/buff/columns.rs:78; content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155963, 30156947, 30321627, 30322227]
+finding = "missing"
+what = "the magic attack does not change (-20 %): only the icon runs, the damage always takes 100 | note: the row also has fire, cold and lightning 20, which the text does not name"
+where = "crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/magic/type3.rs:326"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30155975, 30155983, 30155992, 30155997, 30156023, 30156026, 30156027, 30156583, 30156592, 30156597, 30157007, 30157010, 30157011, 30157023, 30157055, 30321175, 30321178, 30321179, 30321255, 30321263, 30321272, 30321277, 30322207, 30322247, 30322256, 30322261, 30322287, 30322290, 30322291, 30322303]
+finding = "missing"
+what = "reaches only the caster, not the party members near"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156019, 30321171]
+finding = "text-against-data"
+what = "text: 300, row 330. The server follows the row"
+where = "content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156022, 30321174]
+finding = "wrong"
+what = "wrong: cast on a party member it lands on the caster and takes the MP; the member gets nothing; description contradicts the data: text: 1500, row 1750. The server follows the row"
+where = "crates/ro-game/src/magic/gates.rs:274; content.magic_type_4"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156882, 30322674]
+finding = "missing"
+what = "healing and MP gain stay whole: BuffType 217 has no columns | note: the row has HP 70 and MP 90, the text 30 % less for both; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156883, 30322675]
+finding = "missing"
+what = "players still teleport: BuffType 218 has no columns | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156890, 30322682]
+finding = "wrong"
+what = "lands on bosses too: the rank is not asked | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/buff/plan.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156891, 30156893, 30322683, 30322685]
+finding = "correct"
+what = "text, row and code agree | note: quest unlock asked only in branch p4-helper"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156965, 30322629]
+finding = "missing"
+what = "the resistances do not change: BuffType 181 has no columns, only the icon runs"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156982, 30322646]
+finding = "wrong"
+what = "lands on bosses too: the rank is not asked"
+where = "crates/ro-game/src/buff/plan.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30156992, 30322272]
+finding = "missing"
+what = "reaches only the caster, not the party members near | note: takes the debuffs of enemies and monsters and damage over time; the official scope is open; quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30157046, 30157053, 30157054, 30322198, 30322205, 30322206]
+finding = "wrong"
+what = "cast on a party member it lands on the caster and takes the MP; the member gets nothing | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30157047, 30322199]
+finding = "wrong"
+what = "wrong: cast on a party member it lands on the caster and takes the MP; the member gets nothing; missing: debuffs still land: BuffType 29 is only an icon | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/gates.rs:274; crates/ro-game/src/buff/columns.rs:77; crates/ro-game/src/buff/plan.rs:86"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30157052, 30322204]
+finding = "missing"
+what = "refused before any charge: placed actors are not built (+750 maximum HP for the party inside) | note: quest unlock asked only in branch p4-helper"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30321632]
+finding = "cannot-judge"
+what = "the text is only the name; placed actor, refused before any charge; it stands in the skill tree, so players see it"
+where = "crates/ro-game/src/magic/unbuilt.rs:84"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"

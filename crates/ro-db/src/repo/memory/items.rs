@@ -19,6 +19,7 @@ use super::{MemCharacterRepo, locked};
 use crate::DbError;
 use crate::repo::character::{BANK_CONTAINER, CharacterItem};
 use crate::repo::economy_log::{EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM};
+use crate::repo::identity::IdentityChange;
 use crate::repo::item::{
     AWAKE_REFUSED, BANK_GOLD_REFUSED, GOLD_REFUSED, ItemRepo, ItemRepoError, ItemTxnRecord,
     NO_CHARACTER, SEAL_PASSWORD_EXISTS,
@@ -282,6 +283,21 @@ impl MemCharacterRepo {
         {
             return Err(ItemRepoError::Conflict(ANIMAL_REGISTERED));
         }
+        let unlocked = match &txn.skill_unlock {
+            Some(change) => Some(super::quests::changed_unlocks(
+                state.unlocked_skills.get(&txn.character),
+                change,
+            )?),
+            None => None,
+        };
+        let quests = match &txn.quest {
+            Some(write) => Some(
+                super::quests::written(state.quests.get(&txn.character), write).ok_or(
+                    ItemRepoError::Conflict(crate::repo::quest_txn::QUEST_REFUSED),
+                )?,
+            ),
+            None => None,
+        };
         // The last check, and at once its change: an identity change checks before it changes.
         let service = txn.service.as_deref();
         match service {
@@ -303,6 +319,16 @@ impl MemCharacterRepo {
                 });
                 if stored != Some(*from) {
                     return Err(ItemRepoError::Conflict(SERVICE_STALE));
+                }
+                if let IdentityChange::Nation { account, .. } = change
+                    && super::quests::others_have_open(
+                        &state,
+                        *account,
+                        txn.character,
+                        txn.occurred_at,
+                    )
+                {
+                    return Err(ItemRepoError::AccountQuests);
                 }
                 Self::change_identity_in(&self.accounts, &mut state, change)?;
             }
@@ -337,6 +363,17 @@ impl MemCharacterRepo {
                 .magic_puppet_bought_s
                 .saturating_add(charge.magic_puppet_s);
             held.power_up_bought_s = held.power_up_bought_s.saturating_add(charge.power_up_s);
+        }
+        if let Some(unlocked) = unlocked {
+            state.unlocked_skills.insert(txn.character, unlocked);
+        }
+        if let Some(quests) = quests {
+            state.quests.insert(txn.character, quests);
+        }
+        if let Some(crate::repo::quest_txn::QuestWrite::Complete(done)) = &txn.quest
+            && let Some(next) = done.next_spin
+        {
+            state.wheel_spins.insert(txn.character, next);
         }
         if let (Some(gold), Some((row, _))) = (gold, state.rows.get_mut(row_index)) {
             row.gold = gold;

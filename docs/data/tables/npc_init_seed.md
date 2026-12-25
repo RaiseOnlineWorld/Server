@@ -298,7 +298,15 @@ Open, not fixed here:
 |---|---|
 | Zones -3 (Dark Valley War) and 15000 (Land of Despair) have no row in `content.zone_map` | no level and so no placement data is known for them |
 | L_8v8Arena, L_DeathMatch, L_MageTournement, L_MountRace and L_SnowBall place no `NPC_C` | nothing to seed |
-| Zones 3000, 4000 and 18000 have no default level | they cannot be opened. L_HaddarLighlands is a level of 3000 (K190, migration 0051): the official session of 2026-12-12 sent `ZoneNumber` 3000 as "Haddar Lighlands 1" and the NPCs of that level (`Lilith` = 80108). It has no default flag, so the zone stays closed |
+| Zone 18000 has no default level | it cannot be opened. 3000 (L_HaddarLighlands) and 4000 (L_HagardCastle) have theirs since content 0110 (K219); all 8 NPCs of both levels have a seed (7a, 7d, 7e, 7f) |
 | 25 placed `[Quest]` NPCs have no row in `content.quest_registration`: 80001-80005, 80007, 80008, 80010, 80011, 80021-80023, 80025, 80026, 81001-81003, 81005, 81006, 81008, 81009, 81019-81021, 81024 | they are shown, but the client data gives them no quest |
 | 9 NPC ids have quests but are placed on no level: 8100, 8112, 8113, 8115, 8119, 8120, 8121, 8325, 62019 | their quests cannot be started at an NPC of the level export |
 | In the candidate level L_LunaskarKingdomNew `Garag` and `Dura` stand more than 70 m above the ground data, in L_ProteanKingdomNew `Elia` 17 m; three NPCs of L_Svaland have no ground data at their spot | the two kingdom levels are not the default ones; the client draws a placed NPC from its own level in every case |
+
+## 8. The two event NPCs of Dorion (Phase 5 Task 15a, content migration 0240)
+
+**Approved in principle** (the coordinator, 2026-12-22: K219 (4) asks for the two event NPCs; data rows only, no table
+and no column is new); the values stay `guessed`. 8100 `[Quest] Darcia` and 8325 `[Quest] Ramazan`
+were never captured: all 8 values of both are `guessed`, the name from `content.npc_template`, the others as every
+captured quest NPC of the town (type 0, no shop, level 70, HP 100,000 and MP 2,000 as Agatha 7114). They are used only
+while the NPC is switched on (`content.spawn_point.is_enabled`).

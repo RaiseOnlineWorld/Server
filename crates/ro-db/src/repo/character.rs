@@ -1,11 +1,13 @@
 use std::future::Future;
+use std::sync::Arc;
 
 use glam::{IVec3, Vec3};
 use jiff::Timestamp;
-use ro_util::{AccountId, CharacterId};
+use ro_util::{AccountId, CharacterId, Clock, SystemClock};
 use sqlx::PgPool;
 
 use super::profession::CharacterProfession;
+use super::quest::{QuestJobError, QuestJobRecord, SaveReport};
 use super::saved_skill::SavedSkill;
 use super::{timestamp, violated_constraint};
 use crate::DbError;
@@ -271,10 +273,17 @@ pub struct CharacterEntry {
     /// The character's auto-loot filter (`game.character_auto_loot`, Phase 4 Task 35); `None`: it never
     /// set one.
     pub auto_loot: Option<super::auto_loot::CharacterAutoLoot>,
-    /// The skills the character has unlocked (`game.character_skill_quest`, Rise `SkillQuestDb`; K228,
-    /// K295), ascending. Read in the same transaction; the game keeps them in memory, so a cast never
-    /// reads the database.
-    pub unlocked_skills: Vec<i32>,
+    /// Every quest row of the character (`game.quest_progress`, Phase 5 Task 8), by quest: those of quests
+    /// the build no longer has included. A row that cannot be read fails the whole entry.
+    pub quests: Vec<super::quest::QuestRow>,
+    /// The last daily quest resets of the character and its account (Phase 5 Task 13).
+    pub quest_resets: super::quest_reset::QuestResets,
+    /// The quest skills the character has unlocked (`game.character_skill_quest`, Phase 5 Task 16), of every
+    /// class and nation it ever had, by number. Rows that cannot be read fail the whole entry.
+    pub unlocked_skills: Vec<super::skill_unlock::SkillUnlock>,
+    /// The earliest next spin of the quest wheel (`game.player_event_timing`, Phase 5 Task 14); `None`
+    /// before the first one.
+    pub next_wheel_spin: Option<Timestamp>,
 }
 
 /// One stored skill bar entry (`game.character_skillbar`; Rise `SKILLSHOTCUT`: `bar` is `Colum`,
@@ -362,6 +371,9 @@ pub struct CharacterSnapshot {
     /// The auto-loot filter to store (Phase 4 Task 35): `Some` once the player set one in this entry,
     /// and then in every later save of it; `None` leaves the row as it is.
     pub auto_loot: Option<super::auto_loot::CharacterAutoLoot>,
+    /// The quest part (Phase 5 Task 8, [`super::quest`]): every accepted quest that changed and every
+    /// owed value that was given, since the last save whose [`SaveReport`] came back.
+    pub quests: super::quest::QuestSave,
 }
 
 /// One item duration a save writes ([`CharacterSnapshot::item_durations`]).
@@ -583,10 +595,21 @@ pub trait CharacterRepo: Send + Sync {
         id: CharacterId,
     ) -> impl Future<Output = Result<Option<CharacterEntry>, DbError>> + Send;
 
+    /// Writes `snapshot` in one transaction; what it wrote of the quests.
     fn save_snapshot(
         &self,
         snapshot: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send;
+    ) -> impl Future<Output = Result<SaveReport, DbError>> + Send;
+
+    /// Runs a quest job in one transaction ([`super::quest`]); the same job may run twice. A repository
+    /// that keeps no quests refuses every one.
+    fn run_quest_job(
+        &self,
+        job: &QuestJobRecord,
+    ) -> impl Future<Output = Result<(), QuestJobError>> + Send {
+        let _ = job;
+        std::future::ready(Err(QuestJobError::NoQuests))
+    }
 
     /// A GM's change of the identity of characters (Phase 3 Task 32, K163,
     /// [`super::identity`]): one transaction; the identities written, in character order.
@@ -608,15 +631,36 @@ pub trait CharacterRepo: Send + Sync {
     ) -> impl Future<Output = Result<String, DbError>> + Send;
 }
 
-/// Characters in Postgres.
-#[derive(Debug, Clone)]
+/// Characters in Postgres. The times it writes or judges itself (a start item's end, the end of a mount
+/// or pet entry) come from its injected clock, not the database's (R-ARCH-8, P9-326).
+#[derive(Clone)]
 pub struct PgCharacterRepo {
     pool: PgPool,
+    clock: Arc<dyn Clock>,
+}
+
+impl std::fmt::Debug for PgCharacterRepo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PgCharacterRepo")
+            .field("pool", &self.pool)
+            .finish_non_exhaustive()
+    }
 }
 
 impl PgCharacterRepo {
+    /// The repository on the system clock; the server passes its own clock ([`Self::with_clock`]).
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self::with_clock(pool, Arc::new(SystemClock))
+    }
+
+    /// The repository on `clock`.
+    pub fn with_clock(pool: PgPool, clock: Arc<dyn Clock>) -> Self {
+        Self { pool, clock }
+    }
+
+    /// The time of the injected clock (as `memory.rs` reads it).
+    fn now(&self) -> Timestamp {
+        Timestamp::from_millisecond(self.clock.unix_millis()).unwrap_or(Timestamp::UNIX_EPOCH)
     }
 }
 
@@ -794,12 +838,14 @@ async fn fetch_by_id<'e>(
     row.map(CharacterRow::try_from).transpose()
 }
 
-/// The start items of a new character: one `item_instance` and its `inventory_slot` per item (the
-/// deferred `item_instance_item_serial_fkey` holds at commit).
+/// The start items of a new character created at `at`: one `item_instance` and its `inventory_slot` per
+/// item (the deferred `item_instance_item_serial_fkey` holds at commit). An item with a lifetime ends
+/// `expiration_hours` after `at`, the injected clock's time (P9-326).
 async fn insert_start_items(
     tx: &mut sqlx::PgConnection,
     character: i64,
     items: &[StartItem],
+    at: Timestamp,
 ) -> Result<(), CreateCharacterError> {
     if items.is_empty() {
         return Ok(());
@@ -818,7 +864,9 @@ async fn insert_start_items(
     let slots: Vec<i32> = items.iter().map(|i| i.slot_number).collect();
     sqlx::query!(
         r#"INSERT INTO game.item_instance (item_serial, item_id, amount, duration, item_flag, expires_at)
-           SELECT s, i, a, d, f, now() + make_interval(hours => NULLIF(h, 0))
+           SELECT s, i, a, d, f,
+                  TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond'
+                      + make_interval(hours => NULLIF(h, 0))
            FROM unnest($1::int8[], $2::int4[], $3::int4[], $4::int4[], $5::int2[], $6::int4[])
                AS t(s, i, a, d, f, h)"#,
         &serials[..],
@@ -827,6 +875,7 @@ async fn insert_start_items(
         &durations[..],
         &flags[..],
         &hours[..],
+        at.as_microsecond(),
     )
     .execute(&mut *tx)
     .await
@@ -1140,6 +1189,7 @@ impl CharacterRepo for PgCharacterRepo {
     ) -> impl Future<Output = Result<CharacterRow, CreateCharacterError>> + Send {
         let pool = self.pool.clone();
         let new = new.clone();
+        let created_at = self.now();
         async move {
             validate_new(&new)?;
             let position = new.position.as_ivec3();
@@ -1303,7 +1353,7 @@ impl CharacterRepo for PgCharacterRepo {
                 .await
                 .map_err(DbError::from)?;
             }
-            insert_start_items(&mut tx, id, &new.start.items).await?;
+            insert_start_items(&mut tx, id, &new.start.items, created_at).await?;
             insert_start_shortcuts(&mut tx, id, &new.start.shortcuts).await?;
             tx.commit().await.map_err(DbError::from)?;
             fetch_by_id(&pool, id)
@@ -1331,8 +1381,20 @@ impl CharacterRepo for PgCharacterRepo {
         id: CharacterId,
     ) -> impl Future<Output = Result<Option<CharacterEntry>, DbError>> + Send {
         let pool = self.pool.clone();
+        let now = self.now();
         async move {
             let mut tx = pool.begin().await?;
+            // No save commits between the reads below (Phase 5 Task 8): each one writes the character's
+            // row first and waits here for the end of the load. Otherwise the load could read the old
+            // experience and then owed values that are 0 already, and a quest's experience would be lost.
+            // A lock instead of REPEATABLE READ: that cannot be set in the savepoint of a rollback test
+            // (`test_support`).
+            sqlx::query_scalar!(
+                "SELECT character_id FROM game.character WHERE character_id = $1 FOR SHARE",
+                id.0
+            )
+            .fetch_optional(&mut *tx)
+            .await?;
             let Some(row) = fetch_by_id(&mut *tx, id.0).await? else {
                 return Ok(None);
             };
@@ -1359,15 +1421,13 @@ impl CharacterRepo for PgCharacterRepo {
             .await?;
             let saved_skills = super::saved_skill::fetch(&mut tx, id.0).await?;
             let professions = super::profession::fetch(&mut tx, id.0).await?;
-            let animals = super::animal::fetch(&mut tx, id.0).await?;
+            let animals = super::animal::fetch(&mut tx, id.0, now).await?;
             let helper = super::helper::fetch(&mut tx, id.0).await?;
             let auto_loot = super::auto_loot::fetch(&mut tx, id.0).await?;
-            let unlocked_skills = sqlx::query_scalar!(
-                "SELECT magic_id FROM game.character_skill_quest WHERE character_id = $1 ORDER BY magic_id",
-                id.0
-            )
-            .fetch_all(&mut *tx)
-            .await?;
+            let quests = super::quest::fetch(&mut tx, id.0).await?;
+            let quest_resets = super::quest_reset::fetch(&mut tx, id.0, row.account.0).await?;
+            let unlocked_skills = super::skill_unlock::fetch(&mut tx, id.0).await?;
+            let next_wheel_spin = super::quest_txn::next_spin(&mut tx, id.0).await?;
             tx.commit().await?;
             Ok(Some(CharacterEntry {
                 row,
@@ -1381,15 +1441,25 @@ impl CharacterRepo for PgCharacterRepo {
                 animals,
                 helper,
                 auto_loot,
+                quests,
+                quest_resets,
                 unlocked_skills,
+                next_wheel_spin,
             }))
         }
+    }
+
+    fn run_quest_job(
+        &self,
+        job: &QuestJobRecord,
+    ) -> impl Future<Output = Result<(), QuestJobError>> + Send {
+        super::quest::run_job(self.pool.clone(), job.clone())
     }
 
     fn save_snapshot(
         &self,
         snapshot: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send {
+    ) -> impl Future<Output = Result<SaveReport, DbError>> + Send {
         let pool = self.pool.clone();
         let s = snapshot.clone();
         async move {
@@ -1556,10 +1626,12 @@ impl CharacterRepo for PgCharacterRepo {
                     "item decrements that do not fit the stored stacks: skipped"
                 );
             }
+            let progress = s.progress.map(|p| p.awake_level);
+            let report = super::quest::save(&mut tx, s.id.0, &s.quests, progress).await?;
             // A commit that failed in transport leaves open whether the save committed (K173 (1):
             // its decrements must not be written again); the database's own answer is definite.
             tx.commit().await.map_err(DbError::commit)?;
-            Ok(())
+            Ok(report)
         }
     }
 

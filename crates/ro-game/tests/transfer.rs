@@ -141,10 +141,17 @@ impl CharacterRepo for GatedLoads {
         }
     }
 
+    fn run_quest_job(
+        &self,
+        job: &ro_db::QuestJobRecord,
+    ) -> impl Future<Output = Result<(), ro_db::QuestJobError>> + Send {
+        self.inner.run_quest_job(job)
+    }
+
     fn save_snapshot(
         &self,
         snapshot: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send {
+    ) -> impl Future<Output = Result<ro_db::SaveReport, DbError>> + Send {
         self.inner.save_snapshot(snapshot)
     }
 
@@ -418,6 +425,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                quests: ro_db::QuestSave::default(),
             })
             .await
             .unwrap();
@@ -498,6 +506,7 @@ impl Fixture {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                quests: ro_db::QuestSave::default(),
             })
             .await
             .unwrap();

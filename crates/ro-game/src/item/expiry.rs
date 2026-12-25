@@ -20,9 +20,12 @@
 //! **Runes** are not ended here: a timed rune becomes `Reforgable` in its socket ([`super::rune_expiry`],
 //! Phase 4 Task 27); the stat recalc does not count one (`player::stats::runes`).
 
+use std::collections::BTreeSet;
+
 use jiff::Timestamp;
 use ro_content::ItemTable;
 use ro_protocol::enums::{EItemDeleteOperationType, EquipmentType};
+use ro_util::ItemSerial;
 
 use super::request::{Exchange, Give, TxnAction, TxnLimits, TxnRequest};
 use super::txn::{Counterpart, EconomyReason, TxnId};
@@ -65,7 +68,8 @@ pub fn removal<'a>(
 /// worn, in the inventory, in the bags and in the bank: all in one transaction, or with `apart` one for
 /// each. The database refuses a transaction whole, and an item it holds otherwise than memory does (a
 /// stack whose uses were lost, `docs/phase-3/anti-dupe.md` section 7) stays until the next entry: after a
-/// refusal the instance asks for the items apart.
+/// refusal the instance asks for the items apart, and an item whose own removal was refused is in
+/// `refused` and left out until then (P9-325).
 pub fn expired_items(
     player: &Player,
     id: PlayerId,
@@ -73,9 +77,15 @@ pub fn expired_items(
     limits: &TxnLimits,
     now: Timestamp,
     apart: bool,
+    refused: &BTreeSet<ItemSerial>,
 ) -> Vec<Effect> {
     let inventory = &player.inventory;
-    let locked = |at| inventory.is_locked(at);
+    let locked = |at| {
+        inventory.is_locked(at)
+            || inventory
+                .get(at)
+                .is_some_and(|item| refused.contains(&item.serial))
+    };
     let held = || inventory.all().map(|entry| (entry.at, entry.item));
     let actions: Vec<TxnAction> = if apart {
         held()

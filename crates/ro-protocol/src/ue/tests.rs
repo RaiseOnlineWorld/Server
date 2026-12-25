@@ -207,6 +207,90 @@ fn level_visibility_packed_bits_and_guids() {
     assert_wire(&NetGuid(0x12), &[0x24]);
 }
 
+/// Written by hand from `FText::SerializeText` and `FTextHistory_Base::Serialize`: flags, history type,
+/// the empty namespace with its counted terminator, key, source.
+#[test]
+fn local_texts() {
+    // The flags `IMMUTABLE` and the history type 0, then the empty namespace: a count of 1, the terminator.
+    const HEAD: [u8; 10] = [8, 0, 0, 0, 0, 1, 0, 0, 0, 0];
+    let text = SourceText::literal("K1", "No.");
+    let wire = [&HEAD[..], &[3, 0, 0, 0], b"K1\0", &[4, 0, 0, 0], b"No.\0"].concat();
+    assert_wire(&text, &wire);
+    assert!(!text.is_empty());
+    assert!(SourceText::literal("K1", "").is_empty());
+    // A text beyond ASCII is written in UTF-16, the key is not.
+    let wide = SourceText::literal("K", "\u{011f}");
+    // A negative count: -2 UTF-16 units, the letter and the terminator.
+    let utf16 = [
+        &HEAD[..],
+        &[2, 0, 0, 0],
+        b"K\0",
+        &[0xfe, 0xff, 0xff, 0xff],
+        &[0x1f, 0x01, 0, 0],
+    ];
+    assert_wire(&wide, &utf16.concat());
+    // The history None of an empty or culture invariant text, and a format.
+    for history in [0xff, 1] {
+        let mut other = wire.clone();
+        other[4] = history;
+        assert!(matches!(
+            decode::<SourceText>(&other),
+            Err(DecodeError::Unsupported { field: "v", .. })
+        ));
+    }
+    // Cut anywhere, it never panics and is never a text.
+    for end in 0..wire.len() {
+        assert!(decode::<SourceText>(&wire[..end]).is_err(), "{end}");
+    }
+}
+
+#[test]
+fn level_visibility_infos() {
+    let request = LevelVisibilityTransactionId {
+        is_client_instigator: true,
+        transaction_index: 3,
+    };
+    // What a game client sends for a level it wants to show: file name as the package, no cook package.
+    let wish = LevelVisibilityInfo {
+        package_name: Name::Hardcoded(5),
+        file_name: None,
+        cook_package_name: CookPackageName::None,
+        is_visible: false,
+        try_make_visible: true,
+        visibility_request_id: request,
+    };
+    assert_wire(&wish, &[0xb5, 0x42, 0x03]);
+    let named = LevelVisibilityInfo {
+        file_name: Some(Name::Hardcoded(6)),
+        cook_package_name: CookPackageName::Named(Name::Hardcoded(7)),
+        is_visible: true,
+        try_make_visible: false,
+        visibility_request_id: LevelVisibilityTransactionId {
+            is_client_instigator: false,
+            transaction_index: 1,
+        },
+        ..wish.clone()
+    };
+    assert_wire(&named, &[0xa2, 0x42, 0x86, 0x0e, 0x04, 0x00]);
+    let same = LevelVisibilityInfo {
+        cook_package_name: CookPackageName::SameAsPackage,
+        is_visible: true,
+        try_make_visible: false,
+        ..wish
+    };
+    assert_wire(&same, &[0xab, 0x42, 0x03]);
+    // No cook package and the same one at once.
+    assert_eq!(
+        decode::<LevelVisibilityInfo>(&[0xbb, 0x42, 0x03]),
+        Err(DecodeError::NonCanonical { field: "v" })
+    );
+    // Cut inside the package name: the bit reader runs out.
+    assert!(matches!(
+        decode::<LevelVisibilityInfo>(&[0xb5]),
+        Err(DecodeError::Bits { .. })
+    ));
+}
+
 #[test]
 fn unique_net_ids() {
     assert_wire(&UniqueNetId::empty(), &[0x03]);

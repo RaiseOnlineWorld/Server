@@ -44,6 +44,7 @@ impl Instance {
             }
             CharacterChange::Level(level) => self.gm_set_level(id, level),
             CharacterChange::Premium(order) => self.gm_premium(id, order),
+            CharacterChange::Quests(order) => self.gm_quests(id, order),
             CharacterChange::Class(_) | CharacterChange::Nation(_) | CharacterChange::Race(_) => {
                 self.gm_plan_identity(id, change)
             }
@@ -227,6 +228,10 @@ impl Instance {
         changed.unit.faction = crate::unit::Faction(identity.nation);
         changed.race = identity.race;
         changed.class = identity.class;
+        // The quest skills of the class and nation it has now (K232); the client replaces its list.
+        let opened = changed
+            .refresh_unlocked_skills(&content)
+            .then(|| changed.opened_skills());
         let stats = match changed.refresh_stats(&content, self.unix_s()) {
             Ok(stats) => Some(stats),
             Err(error) => {
@@ -259,6 +264,9 @@ impl Instance {
         }
         if let Some((own, class)) = class_records {
             self.gm_tell(id, GmClientCall::ClassChanged(own, class));
+        }
+        if let Some(opened) = opened {
+            self.queue_item_call(id, crate::item::ItemCall::OpenedSkills(opened));
         }
         self.resync(id);
         if points_reset {

@@ -55,7 +55,7 @@ none
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | Does the zone limit acceptance, counting or both? | 4 quests (Narungard, Christmas) | observation |
+| 1 | Does the zone limit acceptance, counting or both? The server limits the counting (`guessed`, Phase 5 Task 10) | 4 quests (Narungard, Christmas) | observation |
 
 ## 6. Verification
 

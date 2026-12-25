@@ -266,6 +266,12 @@ source = "never captured (Phase 4 Task 13): the client accepts either kind for a
 status = "guessed"
 
 [[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "Phase 5 Task 7: the two records of frame 22146 of the capture full-proxy-20261206-190608 (a party forms) have frame type 1; unlike 0x27/0x15, whose records are type 0"
+status = "observed"
+
+[[constant]]
 name = "TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT"
 value = { str = "cipher" }
 source = "Phase 4 Task 33: the frame kind of all four captured s2c 0x83 records (`frame_kind` in tests/golden/2026-12-04/phase3/official/player-helper.jsonl)"
@@ -275,4 +281,17 @@ status = "observed"
 name = "TCP_FRAME_TYPE_CHAT_ITEM_LINK"
 value = { str = "cipher" }
 source = "never captured (Phase 4 Task 35): the client accepts either kind for any opcode (0x1456C6920); cipher like the captured record of the same opcode, 0x27/0x15 write_log_from_server; docs/phase-3/guessed-values.md"
+status = "guessed"
+
+# Phase 5 Task 3: the two answers of the rune window, never captured.
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE"
+value = { str = "cipher" }
+source = "never captured (Phase 5 Task 3): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
+value = { str = "cipher" }
+source = "never captured (Phase 5 Task 3): the client accepts either kind for any opcode (0x1456C6920); cipher like the official server's other per-player replies"
 status = "guessed"

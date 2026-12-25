@@ -1,19 +1,22 @@
 //! The committed ground grids (`data/zones/2026-12-04`) under the real spawns and under walking
 //! monsters (Phase 4 Task 4b and its fix round 1; `docs/phase-4/ground-height.md` sections 6c, 7c).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use glam::Vec3;
 use ro_content::ground::GridSpec;
-use ro_content::{GroundGrids, LevelGround, NpcTemplate, RawBoxLife, load_content};
+use ro_content::{
+    ClassVerdict, Content, GroundGrids, LevelGround, NpcTemplate, RawBoxLife, SpawnPointDef,
+    load_content,
+};
 use ro_game::effect::Effect;
 use ro_game::npc::NpcKey;
-use ro_util::NpcId;
+use ro_util::{NpcId, ZoneId};
 
 use super::world::{self, World};
 use super::{
-    BUILD, DORION_ZONE, LUNASKAR_ZONE, PROTEAN_ZONE, build, default_level, imported,
-    repository_root,
+    BUILD, DEATH_VALLEY_ZONE, DORION_ZONE, HADDAR_ZONE, HAGARD_ZONE, LUNASKAR_ZONE,
+    NARUN_TOWER_ZONE, PROTEAN_ZONE, build, default_level, imported, repository_root, served_level,
 };
 
 /// Heights are stored in whole cm: half a step of rounding.
@@ -21,6 +24,77 @@ const ROUNDING_CM: f64 = 0.5;
 
 /// The off-ground spawns (see the header of the file).
 const OFF_GROUND: &str = include_str!("off-ground-spawns.txt");
+
+/// The zones Phase 5 Task 5b opened beside Narun Tower (`docs/phase-5/maps.md` sections 6 and 8).
+const NARUNGARD_ZONE: ZoneId = ZoneId(5000);
+const ARDEN_VALLEY_ZONE: ZoneId = ZoneId(3500);
+const SEVENFOLD_ZONE: ZoneId = ZoneId(7500);
+const TITANS_ARENA_ZONE: ZoneId = ZoneId(2500);
+
+/// Every served zone whose level has points that spawn ([`spawned_points`]), each with their number:
+/// the level it loaded with build 2026-12-04 ([`served_level`]). The counts are the field slots and
+/// boss points of the level group in the level export, a vacuum guard of the ground check.
+const SPAWNING: [(ZoneId, usize); 11] = [
+    (DORION_ZONE, 325),
+    (LUNASKAR_ZONE, 192),
+    (PROTEAN_ZONE, 192),
+    // 92 field slots and 15 boss points
+    (DEATH_VALLEY_ZONE, 107),
+    (HADDAR_ZONE, 133),
+    (HAGARD_ZONE, 133),
+    // all twenty floors (content 0280)
+    (NARUN_TOWER_ZONE, 61),
+    // the boss point of the seasonal Santa Claus 62005, which has no stat row until his event
+    (NARUNGARD_ZONE, 1),
+    (ARDEN_VALLEY_ZONE, 7),
+    (SEVENFOLD_ZONE, 47),
+    // Balrog 21005 (content 0311)
+    (TITANS_ARENA_ZONE, 1),
+];
+
+/// The served zones of Phase 5 Task 5b whose level has no point that spawns: Exile Island, the
+/// dungeons and the arenas (`docs/phase-5/maps.md` sections 6 and 8). Their spawners are Phase 7's.
+const WITHOUT_SPAWNS: [ZoneId; 13] = [
+    ZoneId(5500),
+    ZoneId(8000),
+    ZoneId(8500),
+    ZoneId(9000),
+    ZoneId(16000),
+    ZoneId(16500),
+    ZoneId(17000),
+    ZoneId(17500),
+    ZoneId(10000),
+    ZoneId(11000),
+    ZoneId(12000),
+    ZoneId(13000),
+    ZoneId(18000),
+];
+
+/// The spots of the served levels over no ground data, by [`key`]: Sevenfold's slot Turtle112_8
+/// stands 111 m east of the level's grid (X 209,087 cm; the grid ends at 98,200 cm).
+const NO_GROUND: [&str; 1] = ["/Game/Maps/SevenFold/L_SevenFold 209087 14434"];
+
+/// The zones whose slots [`no_spawn_in_a_slots_radius_falls_to_a_deeper_layer`] draws around, each with
+/// the level it loaded with build 2026-12-04 ([`served_level`]).
+const SERVED: [ZoneId; 6] = [
+    DORION_ZONE,
+    LUNASKAR_ZONE,
+    PROTEAN_ZONE,
+    DEATH_VALLEY_ZONE,
+    HADDAR_ZONE,
+    HAGARD_ZONE,
+];
+
+/// The points of `level` whose monsters spawn: the field slots and boss points of its level group. The
+/// towers, portals and event bosses of Death Valley, Haddar and Hagard wait for Phase 7.
+fn spawned_points<'c>(content: &'c Content, level: &str) -> Vec<&'c SpawnPointDef> {
+    content
+        .spawns
+        .for_level(level)
+        .iter()
+        .filter(|p| p.group.is_level_group && p.class.phase3_verdict() == ClassVerdict::Spawned)
+        .collect()
+}
 
 /// The committed grids; none is refused.
 fn grids() -> GroundGrids {
@@ -96,9 +170,10 @@ fn pinned() -> BTreeMap<String, (String, i64)> {
     map
 }
 
-/// Every spawn point and boss location of Dorion, Lunaskar and Protean lies within the cell-derived
-/// tolerance of the layer the rule of section 7c picks, or is pinned by name with its offset. A
-/// change of a grid, of the level export or of the rule shows here.
+/// Every spawn point and boss location of the served levels lies within the cell-derived
+/// tolerance of the layer the rule of section 7c picks, or is pinned by name with its offset, or
+/// stands over no ground data and is named in [`NO_GROUND`]. A change of a grid, of the level export
+/// or of the rule shows here. The served zones of [`WITHOUT_SPAWNS`] have no such point.
 #[tokio::test]
 async fn every_served_spawn_lies_on_its_ground_or_is_a_pinned_marker() {
     let db = imported().await;
@@ -106,22 +181,26 @@ async fn every_served_spawn_lies_on_its_ground_or_is_a_pinned_marker() {
     let grids = grids();
     let pinned = pinned();
     let mut off = BTreeMap::new();
-    for zone in [DORION_ZONE, LUNASKAR_ZONE, PROTEAN_ZONE] {
-        let level = default_level(&content, zone);
+    let mut without_ground = BTreeSet::new();
+    let mut on = 0_usize;
+    for (zone, count) in SPAWNING {
+        let level = served_level(&content, zone);
         let ground = grids.level(&level).unwrap();
         let cell_height = navmesh_cell_height(&level);
         assert!(cell_height > 0.0, "vacuum guard: {level}");
-        let points = content.spawns.for_level(&level);
-        let (mut on, mut spots) = (0_usize, 0_usize);
-        for point in points {
+        let points = spawned_points(&content, &level);
+        assert_eq!(points.len(), count, "vacuum guard: {level}");
+        let mut spots = 0_usize;
+        for point in &points {
             let at = std::iter::once(point.placement.location_cm)
                 .chain(point.locations.iter().map(|l| l.placement.location_cm));
             for spot in at {
                 spots += 1;
                 let (x, y, z) = (f64::from(spot.x), f64::from(spot.y), f64::from(spot.z));
-                let picked = ground
-                    .ground_at(x, y, z)
-                    .unwrap_or_else(|| panic!("{level} {}: no ground at {spot}", point.id));
+                let Some(picked) = ground.ground_at(x, y, z) else {
+                    without_ground.insert(key(&level, spot));
+                    continue;
+                };
                 let offset = z - f64::from(picked);
                 if offset.abs() <= tolerance(ground, (x, y), picked, cell_height) {
                     on += 1;
@@ -130,14 +209,15 @@ async fn every_served_spawn_lies_on_its_ground_or_is_a_pinned_marker() {
                 }
             }
         }
-        assert!(
-            spots >= points.len() && points.len() >= 190,
-            "{level}: {spots}"
-        );
-        assert!(
-            on > 0,
-            "vacuum guard: no spot of {level} lies on its ground"
-        );
+        assert!(spots >= points.len(), "{level}: {spots}");
+    }
+    // Vacuum guard: the rule is met somewhere (all of Arden Valley's and Sevenfold's slots hang in the air).
+    assert!(on > 0, "no spot lies on its ground");
+    let expected: BTreeSet<String> = NO_GROUND.iter().map(|s| (*s).to_owned()).collect();
+    assert_eq!(without_ground, expected);
+    for zone in WITHOUT_SPAWNS {
+        let level = served_level(&content, zone);
+        assert!(spawned_points(&content, &level).is_empty(), "{level}");
     }
     let mut wrong = Vec::new();
     for (spot, (id, offset)) in &off {
@@ -321,8 +401,8 @@ const SEEDS: std::ops::Range<u64> = 0..5;
 /// A fall: more than 3 m under the slot's ground while a nearer layer exists.
 const FALL_CM: f64 = 300.0;
 
-/// Fix round 2 on the real grids: the spots drawn within 15 m of every slot of Dorion, Lunaskar and
-/// Protean stand on the layer nearest to the slot's own ground, through the instance's own spawn. On
+/// Fix round 2 on the real grids: the spots drawn within 15 m of every slot of the served levels
+/// stand on the layer nearest to the slot's own ground, through the instance's own spawn. On
 /// Dorion some spots lie on a slope over a deeper layer, where the placement rule at the spot falls.
 #[tokio::test]
 async fn no_spawn_in_a_slots_radius_falls_to_a_deeper_layer() {
@@ -331,14 +411,12 @@ async fn no_spawn_in_a_slots_radius_falls_to_a_deeper_layer() {
     let grids = grids();
     let mut would_fall = BTreeMap::new();
     let mut wrong = Vec::new();
-    for zone in [DORION_ZONE, LUNASKAR_ZONE, PROTEAN_ZONE] {
-        let level = default_level(&content, zone);
+    for zone in SERVED {
+        let level = served_level(&content, zone);
         let ground = grids.level(&level).unwrap();
         let step = ground.merge_distance_cm();
-        let slots: Vec<Vec3> = content
-            .spawns
-            .for_level(&level)
-            .iter()
+        let slots: Vec<Vec3> = spawned_points(&content, &level)
+            .into_iter()
             .map(|p| p.placement.location_cm)
             .collect();
         // The test world is Dorion's: it gets this level's grid and slots under Dorion's path.

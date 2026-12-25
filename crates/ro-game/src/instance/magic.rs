@@ -96,10 +96,12 @@ impl Instance {
                 magic,
                 opened_at,
                 expires_at,
+                aimed,
             } => {
                 let tolerance = self.cast_tolerance_cm();
                 if let Some(u) = self.unit_mut(unit) {
-                    let cast = OpenCast::of(u, magic, opened_at, expires_at, tolerance);
+                    let mut cast = OpenCast::of(u, magic, opened_at, expires_at, tolerance);
+                    cast.aimed = aimed;
                     u.combat.open_cast = Some(cast);
                 }
             }

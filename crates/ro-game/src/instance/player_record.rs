@@ -18,6 +18,17 @@ use ro_util::{CharacterId, ZoneId};
 use std::collections::{HashSet, VecDeque};
 use std::time::Instant;
 
+/// A snapshot under way whose commit the instance has to hear of.
+#[derive(Debug)]
+pub(super) struct SaveWord {
+    /// The last removal of premiums it carries (Phase 4 Task 14).
+    pub(super) premium_removal: Option<u64>,
+    /// The versions of the quests it carries (Phase 5 Task 8).
+    pub(super) quests: crate::quest::log::QuestCarry,
+    /// The writer's word; closed without one when the snapshot was replaced or dropped.
+    pub(super) committed: tokio::sync::oneshot::Receiver<ro_db::SaveReport>,
+}
+
 /// A player inside an instance: the player entity (Task 23) and its zone session.
 #[derive(Debug)]
 pub struct InstancePlayer {
@@ -83,9 +94,22 @@ pub struct InstancePlayer {
     /// When the character last changed its job, in an earlier stay of the account's login session too
     /// (Phase 4 Task 34, `JobChangeCooldownMs`).
     pub(super) last_job_change_at: Option<Instant>,
-    /// The snapshots under way that delete removed premiums: the last removal each carries, and the
-    /// writer's word that it committed (Phase 4 Task 14).
-    pub(super) premium_deletions: Vec<(u64, tokio::sync::oneshot::Receiver<()>)>,
+    /// What its gathering waits count from (Phase 5 Task 15b, [`crate::gathering`]).
+    pub(super) gathering: crate::gathering::rules::GatherMemory,
+    /// The snapshots under way whose commit the instance has to hear of, oldest first.
+    pub(super) save_words: Vec<SaveWord>,
+    /// The quest jobs whose answers are awaited, oldest first (Phase 5 Task 8, `quest_jobs.rs`).
+    pub(super) quest_jobs: VecDeque<super::quest_jobs::AwaitedQuestJob>,
+    /// The accept that waits for script time (Phase 5 Task 9a, `quest.rs`): one at a time.
+    pub(super) waiting_accept: Option<super::quest::WaitingAccept>,
+    /// The turn-in that is asked again (Phase 5 Task 11, `quest_turn_in.rs`): one at a time.
+    pub(super) waiting_turn_in: Option<super::quest_turn_in::WaitingTurnIn>,
+    /// The last daily quest resets of the character and its account (Phase 5 Task 13, `quest_time.rs`).
+    pub(super) quest_resets: ro_db::QuestResets,
+    /// A GM ordered a reset of the quests that waits for a save (Phase 5 Task 17, `quest_gm.rs`).
+    pub(super) is_quest_reset_ordered: bool,
+    /// When the player may teleport to a quest slot again (Phase 5 Task 18, `quest_slot.rs`).
+    pub(super) slot_teleport_ready_at: Option<Instant>,
     /// The player's zone transfer under way (Phase 2 Task 27), from the accepted gate request until
     /// the player leaves or World refuses it.
     pub(super) transfer: Option<PendingTransfer>,
@@ -115,6 +139,9 @@ pub struct InstancePlayer {
     /// A removal of its expired items was refused: the next ones are asked for one by one
     /// (`item_expiry.rs`).
     pub(super) expire_apart: bool,
+    /// The expired items whose own removal the database refused as a conflict: not asked for again
+    /// until the next entry, which loads what is stored (`item_expiry.rs`, P9-325, K171).
+    pub(super) expire_refused: std::collections::BTreeSet<ro_util::ItemSerial>,
     /// The player's death until its revive (Phase 3 Task 26, [`crate::death`]).
     pub(super) death: Option<crate::death::DeathRecord>,
     /// The player's run of kills of one other player (Phase 3 Task 26, Q1,
@@ -175,7 +202,14 @@ impl InstancePlayer {
             last_upgrade_s: None,
             last_premium_switch_at: None,
             last_job_change_at: None,
-            premium_deletions: Vec::new(),
+            gathering: crate::gathering::rules::GatherMemory::default(),
+            save_words: Vec::new(),
+            quest_jobs: VecDeque::new(),
+            waiting_accept: None,
+            waiting_turn_in: None,
+            quest_resets: ro_db::QuestResets::default(),
+            is_quest_reset_ordered: false,
+            slot_teleport_ready_at: None,
             transfer: None,
             transfer_reply: None,
             last_movement_state: at,
@@ -186,6 +220,7 @@ impl InstancePlayer {
             txn_replies: VecDeque::new(),
             leaving: None,
             expire_apart: false,
+            expire_refused: std::collections::BTreeSet::new(),
             death,
             kill_streak: None,
             revive_offer: None,
@@ -301,6 +336,12 @@ impl InstancePlayer {
     /// Whether the player's zone transfer is under way (Phase 2 Task 27).
     pub fn transfer_pending(&self) -> bool {
         self.transfer.is_some()
+    }
+
+    /// The spot the player's zone transfer puts it at, drawn when it started (or the GM's); `None` without a
+    /// transfer, and for a channel change, which keeps the position.
+    pub fn transfer_arrival(&self) -> Option<Vec3> {
+        self.transfer.as_ref().and_then(|t| t.arrival)
     }
 
     /// The character this player plays.

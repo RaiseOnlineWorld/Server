@@ -1,0 +1,27 @@
+# The refusal codes of the rune window (s2c 0x40/0x00 rune_socket_result_failure, Phase 5 Task 3).
+# The client has no enum for them: the names are ours, the values and their texts are the window's
+# (docs/phase-4/re-sets-runes.md, "Rune socket 0x40: what the client proves"). Written by hand.
+
+[[enum]]
+name = "RuneErrorCode"
+source = "RuneUpgradeSystem.OnRecivePacket (cooked UserInterface/RuneUpgrade, refusal branch 0x3E1D): 0 and 2 'You used the wrong stone!', 1 'You have the wrong item.', 3 'This item is not suitable.', 4 'You don't have enough gold.', 5 'You can't upgrade this slot.', 6 'You can only use this slot to clear runes.', 7 'Please try again.', 8 'Invalid rune slot.', 9 'It is not suitable for this operation.', 10 'invalid rune stone.', 11 'Generic Error. (11)', 12 'Missing or incorrect rune stone.', 13 to 15 'Generic Error (13)' to '(15)'"
+status = "verified"
+underlying = "u8"
+values = [
+    { name = "RuneErrorCode::WrongStone", value = 0 },
+    { name = "RuneErrorCode::WrongItem", value = 1 },
+    { name = "RuneErrorCode::WrongStoneAgain", value = 2 },
+    { name = "RuneErrorCode::ItemNotSuitable", value = 3 },
+    { name = "RuneErrorCode::NotEnoughGold", value = 4 },
+    { name = "RuneErrorCode::SocketNotUpgradeable", value = 5 },
+    { name = "RuneErrorCode::SocketOnlyCleared", value = 6 },
+    { name = "RuneErrorCode::TryAgain", value = 7 },
+    { name = "RuneErrorCode::InvalidSocket", value = 8 },
+    { name = "RuneErrorCode::NotSuitableForOperation", value = 9 },
+    { name = "RuneErrorCode::InvalidStone", value = 10 },
+    { name = "RuneErrorCode::Generic11", value = 11 },
+    { name = "RuneErrorCode::MissingStone", value = 12 },
+    { name = "RuneErrorCode::Generic13", value = 13 },
+    { name = "RuneErrorCode::Generic14", value = 14 },
+    { name = "RuneErrorCode::Generic15", value = 15 },
+]

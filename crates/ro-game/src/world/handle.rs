@@ -4,6 +4,7 @@
 
 use super::channels::{ChannelKey, ChannelOpen};
 use super::overview::{PeerCharacter, SessionCharacter, WorldOverview};
+use super::party::PartyReply;
 use super::routing::{EndpointId, Selection};
 use super::session::SessionAccount;
 use super::transfer::TransferRequest;
@@ -11,6 +12,7 @@ use super::{
     AdmissionId, LeaveReport, PresenceUpdate, SaveCommitted, TcpAdmission, UdpAdmission, WorldError,
 };
 use crate::instance::{InstanceHandle, InstanceId};
+use crate::party::{PartyCommand, PartyMember, PartyRefusal, PartyUpdate, PartyView};
 use ro_util::credential::{GuidHash, SessionKey, TeleportHash};
 use ro_util::{AccountId, CharacterId};
 use std::net::IpAddr;
@@ -117,6 +119,16 @@ pub(super) enum Request {
     },
     /// A character service changed what World knows of a player in the game (Phase 4 Task 34).
     PlayerChanged(super::PlayerChanged),
+    /// A party command (Phase 5 Task 7); without `reply` a refusal goes to the sender's instance.
+    Party {
+        by: PartyMember,
+        command: PartyCommand,
+        reply: Option<PartyReply>,
+    },
+    PartyOf {
+        character: CharacterId,
+        reply: Reply<Option<PartyView>>,
+    },
 }
 
 /// The address of the World task.
@@ -128,6 +140,8 @@ pub struct WorldHandle {
     leaves: mpsc::UnboundedSender<LeaveReport>,
     /// World's presence announcements (Task 30); a handle only subscribes.
     presence: broadcast::Sender<PresenceUpdate>,
+    /// World's party changes for the services (Phase 5 Task 7); a handle only subscribes.
+    parties: broadcast::Sender<PartyUpdate>,
 }
 
 impl WorldHandle {
@@ -135,11 +149,13 @@ impl WorldHandle {
         tx: mpsc::Sender<WorldRequest>,
         leaves: mpsc::UnboundedSender<LeaveReport>,
         presence: broadcast::Sender<PresenceUpdate>,
+        parties: broadcast::Sender<PartyUpdate>,
     ) -> Self {
         Self {
             tx,
             leaves,
             presence,
+            parties,
         }
     }
 
@@ -149,6 +165,47 @@ impl WorldHandle {
     /// `RecvError::Lagged` and must check its state again.
     pub fn subscribe_presence(&self) -> broadcast::Receiver<PresenceUpdate> {
         self.presence.subscribe()
+    }
+
+    /// Carries out a party command of `by` (Phase 5 Task 7) and returns the party's answer, for
+    /// callers outside a tick. World itself knows where `by` plays: its `channel` is not read.
+    pub async fn party_command(
+        &self,
+        by: PartyMember,
+        command: PartyCommand,
+    ) -> Result<Result<(), PartyRefusal>, WorldError> {
+        self.ask(|reply| Request::Party {
+            by,
+            command,
+            reply: Some(reply),
+        })
+        .await
+    }
+
+    /// A tick's party command ([`crate::party::PartyPort`]): never waits, keeps the order of the calls;
+    /// `false` when a full or closed queue did not take it.
+    pub(super) fn send_party_command(&self, by: PartyMember, command: PartyCommand) -> bool {
+        self.tx
+            .try_send(WorldRequest(Request::Party {
+                by,
+                command,
+                reply: None,
+            }))
+            .is_ok()
+    }
+
+    /// The party of `character` now. Never called inside a tick: an instance holds its own copy
+    /// ([`crate::instance::Instance::party_of`]).
+    pub async fn party_of(&self, character: CharacterId) -> Result<Option<PartyView>, WorldError> {
+        self.ask(|reply| Request::PartyOf { character, reply })
+            .await
+    }
+
+    /// World's party changes from now on, for the services outside the tick (the party chat). A
+    /// subscriber that falls more than the World queue capacity behind gets `RecvError::Lagged` and must
+    /// ask [`Self::party_of`] again. An instance never uses it: its changes come as inputs.
+    pub fn subscribe_party(&self) -> broadcast::Receiver<PartyUpdate> {
+        self.parties.subscribe()
     }
 
     async fn send(&self, request: Request) -> Result<(), WorldError> {

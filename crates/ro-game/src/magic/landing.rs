@@ -134,6 +134,8 @@ pub enum EffectRefusal {
     TownWindow,
     /// A warp or a placed actor without a destination (Task 31).
     NoDestination,
+    /// The level allows no teleport skill (Phase 5 Task 5c).
+    TeleportOff,
     /// The caster holds its most placed actors (Task 31).
     LiveCap,
     /// A mount or pet skill of a caster that holds no living registered entry of it (Phase 4 Task 13,

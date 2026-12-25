@@ -29,6 +29,7 @@
 //! `docs/phase-4/ground-height.md` section 9); [`Instance::player_level`] names that level.
 
 use glam::Vec3;
+use ro_content::GroundGrids;
 use ro_util::NpcId;
 
 use super::{Instance, InstanceView};
@@ -37,6 +38,11 @@ use crate::unit::UnitRef;
 
 /// A player's location above the surface it stands on, cm (observed; `ro_content::ground`).
 pub use ro_content::ground::PLAYER_HALF_HEIGHT_CM;
+
+/// The location of a player set down at a quest slot above the surface, cm. Observed 2026-12-22
+/// (`docs/phase-5/re-slot-teleport.md`): 99.99 above three slots that lie on the ground, 96 to 107 above
+/// the 200 cm grid in all nine landings.
+const SET_DOWN_HEIGHT_CM: f32 = 100.0;
 
 impl InstanceView<'_> {
     /// The height of `unit`'s location above the surface it stands on; 0 for a unit without a
@@ -53,9 +59,18 @@ impl InstanceView<'_> {
     }
 }
 
+/// The height of the ground under `spot`, a random point drawn around `center`: the layer nearest to the
+/// ground of `center`, since the spot keeps the centre's Z when it is drawn. The centre's own ground, or its Z,
+/// where there is none. The one rule for monsters at their slots, players set down there and gathering nodes.
+pub(super) fn ground_near(grids: &GroundGrids, level: &str, center: Vec3, spot: Vec3) -> f32 {
+    let own = GroundHeight::ground_at(grids, level, center.x, center.y, center.z);
+    let own = own.unwrap_or(center.z);
+    GroundHeight::step_at(grids, level, spot.x, spot.y, own).unwrap_or(own)
+}
+
 impl Instance {
     /// The path of the level the instance's NPCs populate: its zone's default level.
-    fn ground_level(&self) -> Option<&str> {
+    pub(super) fn ground_level(&self) -> Option<&str> {
         let zones = &self.session.content.zones;
         zones
             .default_level(self.def.zone)
@@ -91,15 +106,21 @@ impl Instance {
     /// spot keeps the slot's Z when it is drawn, so on a slope that Z says nothing about the spot's
     /// surface (fix round 2).
     pub(super) fn npc_spawned(&self, template: NpcId, slot: Vec3, spot: Vec3) -> Vec3 {
-        let grids = &self.session.content.ground;
-        let level = self.ground_level();
-        let own = level
-            .and_then(|level| GroundHeight::ground_at(grids, level, slot.x, slot.y, slot.z))
-            .unwrap_or(slot.z);
-        let ground = level
-            .and_then(|level| GroundHeight::step_at(grids, level, spot.x, spot.y, own))
-            .unwrap_or(own);
-        spot.with_z(ground + self.npc_half_height(template))
+        self.on_slot_ground(self.npc_half_height(template), slot, spot)
+    }
+
+    /// The location of a player set down at `spot`, drawn near the slot `slot`: on the ground its monsters
+    /// stand on (Phase 5 Task 18).
+    pub(super) fn player_near_slot(&self, slot: Vec3, spot: Vec3) -> Vec3 {
+        self.on_slot_ground(SET_DOWN_HEIGHT_CM, slot, spot)
+    }
+
+    /// `spot` at `half_height` above the layer under it nearest to the ground of `slot`.
+    fn on_slot_ground(&self, half_height: f32, slot: Vec3, spot: Vec3) -> Vec3 {
+        let ground = self.ground_level().map_or(slot.z, |level| {
+            ground_near(&self.session.content.ground, level, slot, spot)
+        });
+        spot.with_z(ground + half_height)
     }
 
     /// The location of a body of `template` that walks from the height `from_z` to `to`: on the

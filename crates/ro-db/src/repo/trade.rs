@@ -254,6 +254,8 @@ mod tests {
             awake: None,
             animal: None,
             helper: None,
+            skill_unlock: None,
+            quest: None,
             log,
             counterpart: None,
             occurred_at: jiff::Timestamp::UNIX_EPOCH,

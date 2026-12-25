@@ -6,6 +6,7 @@ use sqlx::PgConnection;
 use super::{coordinate, enum_value, invalid_text, status, vector};
 use crate::ContentError;
 use crate::channel_rule::{ChannelRule, ChannelRuleTable};
+use crate::gate::floor::{FloorGateActor, FloorTarget};
 use crate::gate::{GateActor, GateTable, TeleportGate};
 use crate::zone::{LevelSelection, StartPoint, ZoneDefinition, ZoneLevel, ZoneTable};
 
@@ -103,8 +104,8 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
 
     const MAP: &str = "zone_map";
     let rows = sqlx::query!(
-        "SELECT zone_id, level_path, map_name, level_selection, is_default, row_status \
-         FROM content.zone_map ORDER BY zone_id, level_path"
+        "SELECT zone_id, level_path, map_name, level_selection, is_default, landing_level_number, \
+         row_status FROM content.zone_map ORDER BY zone_id, level_path"
     )
     .fetch_all(&mut *conn)
     .await?;
@@ -117,6 +118,7 @@ pub(super) async fn read_zones(conn: &mut PgConnection) -> Result<ZoneTable, Con
             level_path: r.level_path,
             map_name: r.map_name,
             is_default: r.is_default,
+            landing_level_number: r.landing_level_number,
             row_status: status(MAP, "row_status", &r.row_status)?,
         });
     }
@@ -206,5 +208,53 @@ pub(super) async fn read_gates(
         cost: Gold(r.teleport_cost),
     })
     .collect();
-    GateTable::new(actors, &teleports, zones)
+    let mut gates = GateTable::new(actors, &teleports, zones)?;
+    // The migration seeds the floor gates, the import brings the start points they name: a database
+    // without that import has no arrival point of any kind, so no floor gate either.
+    if zones.start_point_count() > 0 {
+        gates.add_floor_gates(read_floor_gates(conn).await?, &teleports, zones)?;
+    }
+    Ok(gates)
+}
+
+/// `content.map_floor_gate` with its menus (`content.map_floor_gate_destination`; Phase 5 Task 5c).
+async fn read_floor_gates(conn: &mut PgConnection) -> Result<Vec<FloorGateActor>, ContentError> {
+    const GATE: &str = "map_floor_gate";
+    let rows = sqlx::query!(
+        "SELECT level_path, actor_name, gate_guid, location_x, location_y, location_z, nation, \
+         click_distance FROM content.map_floor_gate ORDER BY level_path, actor_name"
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut actors = Vec::with_capacity(rows.len());
+    for r in rows {
+        actors.push(FloorGateActor {
+            level_path: r.level_path,
+            actor_name: r.actor_name,
+            gate_guid: r.gate_guid,
+            position_cm: vector(r.location_x, r.location_y, r.location_z),
+            nation: enum_value(GATE, "nation", r.nation)?,
+            click_distance_cm: r.click_distance,
+            targets: Vec::new(),
+        });
+    }
+    let rows = sqlx::query!(
+        "SELECT level_path, actor_name, start_point_name, zone_id \
+         FROM content.map_floor_gate_destination ORDER BY level_path, actor_name, list_index"
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    for r in rows {
+        // The foreign key to map_floor_gate guarantees the actor.
+        if let Some(actor) = actors
+            .iter_mut()
+            .find(|a| a.level_path == r.level_path && a.actor_name == r.actor_name)
+        {
+            actor.targets.push(FloorTarget {
+                start_point_name: r.start_point_name,
+                zone_number: r.zone_id,
+            });
+        }
+    }
+    Ok(actors)
 }

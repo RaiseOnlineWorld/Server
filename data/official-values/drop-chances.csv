@@ -207,6 +207,7 @@ drop_table_id,slot_number,item_id,drop_group_id,chance,verified_on,status,seen_c
 52023,1,,2,717,2026-12-22,guessed,717,369,1339,rough,93,8,2026-12-22,2026-12-17,"looted boxes, over 8 monsters (equal chances not contradicted, p = 0.242); without premium (type 4: +20 % drop)"
 52023,2,614200000,,1500,,guessed,1649,1297,2068,good,283,56,2026-12-22,2026-12-17,"K243 (3): Aarvad Essence 15 % for every monster that drops it, the server's own table of the Spider; inside the measured interval"
 52023,3,,67001,450,2026-12-22,guessed,450,265,751,rough,241,13,2026-12-22,2026-12-17,"looted boxes, over 11 monsters (equal chances not contradicted, p = 0.054); without premium (type 4: +20 % drop)"
+55006,2,650006320,,5000,,placeholder,,,,,,,,,"quest item Raw Chicken: needed by ChickenwithVegetables (Ramazan), with no other source left after K238 (2); K172 value until a recording measures it (K239 (2))"
 56002,1,379301000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Dark Blue): needed by WitchHatDarkBlue, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
 56002,2,379302000,,5000,,placeholder,,,,,,,,,"quest item Witch Hat (Pink): needed by WitchHatPink, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"
 56002,3,379303000,,5000,,placeholder,,,,,,,,,"quest item Trickster Hat: needed by TricksterHat, a quest without a registration in the official data (K219 (3)); K172 value until a recording measures it"

@@ -1,5 +1,7 @@
 //! NPC stats (`content.npc_stat` and its statuses).
 
+use ro_protocol::enums::EQuestTaskUpValueTypes;
+
 use super::*;
 
 #[tokio::test]
@@ -41,8 +43,10 @@ async fn npc_stat_values_carry_their_status() {
     assert_eq!(s.experience.unwrap().value, 33.5);
     assert_eq!(s.attack, None, "NULL stays None");
     assert!(s.is_combat_ready());
-    // The 31 Dorion NPC seeds of content migration 0014, the 72 town NPC seeds of 0039 and this row.
-    assert_eq!(c.counts().npc_stats, 31 + 72 + 1);
+    // The 31 Dorion NPC seeds of content migration 0014, the 72 town NPC seeds of 0039, the 2 event NPCs of
+    // 0240, the 8 Sevenfold monsters of 0304, Balrog of 0311, Ayaz Ata of 0330 and this row (`empty` removes the
+    // monster rows of its lists, Hexcaller of 0175 and the Christmas monsters of 0177 among them).
+    assert_eq!(c.counts().npc_stats, 31 + 72 + 2 + 8 + 1 + 1 + 1);
     drop(db);
 
     // A value without its status row stops the boot: a missing guessed row must never read as
@@ -81,7 +85,7 @@ async fn unresolved_npc_columns_are_not_loaded() {
         pool,
         "UPDATE content.npc_stat SET picture_id = 9, size = 1.5, npc_group = 2, act_type = 4, \
          bulk = 0.7, direct_attack = 1, magic_attack = 2, group_special = 3, summoned = 1, \
-         weapon_1 = 110010041, weapon_2 = 110010042, quest_task_up_type = 5, stand_time = 3 \
+         weapon_1 = 110010041, weapon_2 = 110010042, stand_time = 3 \
          WHERE npc_id = 7",
     )
     .await;
@@ -117,9 +121,36 @@ async fn unresolved_npc_columns_are_not_loaded() {
         maximum_experience_drop_level: _,
         action_point: _,
         box_drop_type: _,
+        // Resolved by the server's kill body (`docs/phase-5/re-quests.md` Q4), Phase 5 Task 2.
+        quest_task_up_type,
     } = c.npc_stats.get(NpcId(7)).unwrap().clone();
     assert_eq!(npc_id, NpcId(7));
     assert_eq!(level.unwrap().value, 3);
+    assert_eq!(quest_task_up_type, None);
+}
+
+/// Phase 5 Task 2: whom a kill counts for. No row of the build has a value; NULL is the default.
+#[tokio::test]
+async fn the_task_up_type_loads_and_a_number_outside_its_enum_is_refused() {
+    let db = empty().await;
+    let pool = db.pool();
+    npc_stat(pool, 7, &[("quest_task_up_type", "1", "guessed")]).await;
+    npc_stat(pool, 8, &[("level", "3", "guessed")]).await;
+    let c = load_content(pool).await.unwrap();
+    let up = |npc: i32| c.npc_stats.get(NpcId(npc)).unwrap().quest_task_up();
+    assert_eq!(up(7), EQuestTaskUpValueTypes::EveryDamagedUser);
+    assert_eq!(up(8), EQuestTaskUpValueTypes::DefaultTaskUp);
+
+    exec(
+        pool,
+        "UPDATE content.npc_stat SET quest_task_up_type = 5 WHERE npc_id = 7",
+    )
+    .await;
+    let err = load_content(pool).await.unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "content.npc_stat.quest_task_up_type: invalid value 5"
+    );
 }
 
 #[tokio::test]

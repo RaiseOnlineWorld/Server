@@ -52,10 +52,25 @@ const FIRST_RUN: [(&str, usize); 9] = [
     ("content.event_completion_reward", 121),
 ];
 
-/// The rows content migration 0037 (K161) writes before the seed runs: Death Valley's level group,
-/// disabled, and its zone 6000 link. The seed finds both "same" (it compares a group and a link by
+/// The rows content migration 0037 (K161) writes before the seed runs: Death Valley's level group
+/// (switched on by content 0111, K219) and its zone 6000 link. The seed finds both "same" (it compares a group and a link by
 /// `level_path` only and never switches a group's `is_enabled`) and adds the group's points.
 const MIGRATED: [(&str, usize); 2] = [("content.spawn_group", 1), ("content.zone_spawn_group", 1)];
+
+/// The rows of content migration 0240 (K219 (4)), which are the server's own: Dorion's two event NPCs, each a
+/// point with one entry, in one group with one link. No seed row is like them, and no run touches them.
+const EVENT_NPCS: [(&str, i64); 4] = [
+    ("content.spawn_group", 1),
+    ("content.spawn_point", 2),
+    ("content.spawn_point_entry", 2),
+    ("content.zone_spawn_group", 1),
+];
+
+/// The rows of `table` that are no seed rows ([`EVENT_NPCS`]).
+fn event_npcs(table: &str) -> i64 {
+    let mut rows = EVENT_NPCS.iter();
+    rows.find(|(t, _)| *t == table).map_or(0, |(_, n)| *n)
+}
 
 /// The rows of `table` that exist before the first run ([`MIGRATED`]).
 fn migrated(table: &str) -> usize {
@@ -155,6 +170,11 @@ async fn the_seed_fills_the_spawn_and_event_tables_once_and_keeps_operator_edits
     .await;
     check("second run writes nothing", second_run_writes_nothing(pool)).await;
     check(
+        "the event NPCs stay as the operator left them",
+        a_seed_run_keeps_the_event_npcs(pool),
+    )
+    .await;
+    check(
         "operator edits survive and are reported",
         operator_edits_survive_and_are_reported(pool),
     )
@@ -165,18 +185,18 @@ async fn first_run(pool: &PgPool) {
     for (table, _) in FIRST_RUN {
         assert_eq!(
             number(pool, &format!("SELECT count(*) FROM {table}")).await,
-            i64::try_from(migrated(table)).unwrap(),
+            i64::try_from(migrated(table)).unwrap() + event_npcs(table),
             "{table}"
         );
     }
-    // Death Valley's level group was created disabled by the migrations (K161)
+    // Death Valley's level group was created by the migrations: off (K161), then on (K219)
     assert_eq!(
         texts(
             pool,
             "SELECT is_enabled::text FROM content.spawn_group              WHERE spawn_group_code = 'L_IsleOfConquest_Revize/level'"
         )
         .await,
-        ["false"]
+        ["true"]
     );
     let report = run(pool).await;
     assert_blocked(&report);
@@ -198,11 +218,11 @@ async fn first_run(pool: &PgPool) {
         .map(|(t, n)| (*t, *n, *n - migrated(t), migrated(t)))
         .collect();
     assert_eq!(outcomes, expected);
-    // the group stays disabled, now with Death Valley's field slots and boss points (K161)
+    // the group stays on, now with Death Valley's field slots and boss points
     assert_eq!(
         number(
             pool,
-            "SELECT count(*) FROM content.spawn_point p JOIN content.spawn_group g              USING (spawn_group_code) WHERE g.spawn_group_code = 'L_IsleOfConquest_Revize/level'              AND NOT g.is_enabled AND p.spawner_class IN ('BP_SpawnerSlot_C', 'bossSpawner_C')"
+            "SELECT count(*) FROM content.spawn_point p JOIN content.spawn_group g              USING (spawn_group_code) WHERE g.spawn_group_code = 'L_IsleOfConquest_Revize/level'              AND g.is_enabled AND p.spawner_class IN ('BP_SpawnerSlot_C', 'bossSpawner_C')"
         )
         .await,
         92 + 15
@@ -211,7 +231,7 @@ async fn first_run(pool: &PgPool) {
     // no difference: the command exits 0 on this build
     assert!(report.matches(), "{report}");
     for (table, rows) in FIRST_RUN {
-        let rows = i64::try_from(rows).unwrap();
+        let rows = i64::try_from(rows).unwrap() + event_npcs(table);
         assert_eq!(
             number(pool, &format!("SELECT count(*) FROM {table}")).await,
             rows,
@@ -335,10 +355,10 @@ async fn spawn_totals(pool: &PgPool) {
             "SELECT count(*) FROM content.spawn_point WHERE yaw IS NULL",
             2159,
         ),
-        // spawn_point.md: 43 disabled slots, 9 final bosses; entry status by IsLoadDB (246 spawners)
+        // spawn_point.md: 43 disabled slots and the two event NPCs, 9 final bosses; entry status by IsLoadDB (246 spawners)
         (
             "SELECT count(*) FROM content.spawn_point WHERE NOT is_enabled",
-            43,
+            43 + 2,
         ),
         (
             "SELECT count(*) FROM content.spawn_point WHERE is_final_boss",
@@ -411,7 +431,7 @@ async fn events(pool: &PgPool) {
     );
     // time-boss and hour-window groups have no zone link; every level group has one
     assert_eq!(
-        number(pool, "SELECT count(*) FROM content.zone_spawn_group WHERE spawn_group_code NOT LIKE '%/level'").await,
+        number(pool, "SELECT count(*) FROM content.zone_spawn_group WHERE spawn_group_code NOT LIKE '%/level' AND spawn_group_code <> 'L_Dorion/event_npc'").await,
         0
     );
 }
@@ -636,6 +656,32 @@ async fn second_run_writes_nothing(pool: &PgPool) {
     assert_eq!(fingerprints(pool).await, before);
 }
 
+/// Switched on, moved by nobody: after another run the two are what they were (K219 (4)).
+async fn a_seed_run_keeps_the_event_npcs(pool: &PgPool) {
+    let rows = "SELECT concat_ws(' ', slot_object_name, e.npc_id, p.is_enabled::text, p.position_x, p.position_y) \
+         FROM content.spawn_point p JOIN content.spawn_point_entry e USING (level_path, slot_object_name) \
+         WHERE p.spawner_class = 'server' ORDER BY slot_object_name";
+    let off = [
+        "EventNpc_Darcia 8100 false -110796 -3978",
+        "EventNpc_Ramazan 8325 false -110717 -4267",
+    ];
+    assert_eq!(texts(pool, rows).await, off);
+    let switch = |on: bool| {
+        format!(
+            "UPDATE content.spawn_point SET is_enabled = {on} WHERE slot_object_name = 'EventNpc_Ramazan'"
+        )
+    };
+    exec(pool, &switch(true)).await;
+    let report = run(pool).await;
+    assert!(report.matches(), "{report}");
+    let on = off.map(|row| match row.contains("Ramazan") {
+        true => row.replace("false", "true"),
+        false => row.to_owned(),
+    });
+    assert_eq!(texts(pool, rows).await, on);
+    exec(pool, &switch(false)).await;
+}
+
 async fn operator_edits_survive_and_are_reported(pool: &PgPool) {
     // operator values: a point moved to a group of its own, a shout, a disabled schedule
     exec(
@@ -714,7 +760,7 @@ async fn the_seed_refuses_a_database_without_the_imported_npc_list() {
     for (table, _) in FIRST_RUN {
         assert_eq!(
             number(db.pool(), &format!("SELECT count(*) FROM {table}")).await,
-            i64::try_from(migrated(table)).unwrap(),
+            i64::try_from(migrated(table)).unwrap() + event_npcs(table),
             "{table}"
         );
     }

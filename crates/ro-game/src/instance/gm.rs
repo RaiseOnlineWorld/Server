@@ -445,8 +445,7 @@ impl Instance {
                     radius_cm: 0.0,
                 }]
             }
-            None => TownPoint::on_ground(
-                &content.ground,
+            None => crate::teleport::floor::landing_disks(
                 level
                     .map(|level| {
                         content
@@ -454,6 +453,7 @@ impl Instance {
                             .town_points(&level.level_path, placed.player.nation)
                     })
                     .unwrap_or_default(),
+                content,
             ),
         };
         if points.is_empty() {

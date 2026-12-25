@@ -203,3 +203,9 @@ key = "udp.npc.placed_is_spawned"
 value = true
 source = "official recording of 2026-12-22: all 63 opens of NPC_C carry spawn information with the archetype Default__NPC_C, none is opened by a path (docs/phase-4/build-17-report.md section 4)"
 status = "observed"
+
+[[fact]]
+key = "udp.gathering_node.placed_is_spawned"
+value = true
+source = "official recording of 2026-12-22: every node open is dynamic, with spawn information and the archetype /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C, none is opened by a path (docs/phase-5/re-gathering.md section 1a; docs/tools/level-data-17.0.0.md section 5: 436 opens); every node of the level has bNetLoadOnClient false in this build"
+status = "observed"

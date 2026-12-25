@@ -1,0 +1,721 @@
+# What was checked, fixed, verified and played of this package (docs/tools/skill-matrix.md).
+
+[[check]]
+ids = [29960745]
+finding = "correct"
+what = "engine right: speed 60 % for 3 s; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960746]
+finding = "text-against-data"
+what = "engine right: speed 60 % for 3 s; text \"Freezes the target for 3 seconds\", data BuffType 6 with speed 60: a slow by 40 %, no freeze; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960748]
+finding = "text-against-data"
+what = "engine right: speed 1 % for 3 s; text \"Stuns for 3 seconds\", data BuffType 40 with speed 1: the target crawls at 1 % and can still act; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960749]
+finding = "correct"
+what = "engine right: speed 125 % for 10 s; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29960750]
+finding = "text-against-data"
+what = "engine right: speed 80 % for 5 s within 7 m; text \"significantly\", data only -20 % within 7 m for 5 s; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [29961179]
+finding = "text-against-data"
+what = "engine right: speed 60 % for 3 s; an older copy, no event names it; text \"Freezes the target for 3 seconds\", data BuffType 6 with speed 60: a slow by 40 %, no freeze; cannot be had outside the race"
+where = "crates/ro-game/src/magic/type5.rs, type8.rs, buff/columns.rs, riders.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30024814]
+finding = "missing"
+what = "BuffType 219 changes nothing for 10 s; phase-4-item takes the item for nothing"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028172]
+finding = "missing"
+what = "effect right: +4000 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028173]
+finding = "correct"
+what = "+30 armour defence (HDKO's field, the text has no number), 1800 s; a second one of BuffType 14 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028174]
+finding = "correct"
+what = "+5 weapon damage (HDKO's field, the text has no number), 1800 s; a second one of BuffType 13 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028181]
+finding = "missing"
+what = "effect right: +3500 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 70 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028182]
+finding = "missing"
+what = "effect right: +10 on all five stats, 3600 s; a second one of BuffType 7 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028183]
+finding = "missing"
+what = "effect right: +325 defence, 3600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028184]
+finding = "missing"
+what = "effect right: +2750 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028186]
+finding = "missing"
+what = "effect right: +300 defence, 3600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028187]
+finding = "missing"
+what = "effect right: +2500 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 60 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028188]
+finding = "correct"
+what = "+500 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028189]
+finding = "missing"
+what = "effect right: attack x 120 %, 3600 s; a second one of BuffType 4 is refused and not used up (seen officially for speed); the item level 55 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028190]
+finding = "missing"
+what = "effect right: +1500 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 50 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028257]
+finding = "missing"
+what = "effect right: +250 defence, 3600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed); the skill has no text; the item text gives the effect; the item level 50 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028283]
+finding = "correct"
+what = "+100 defence, 3600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028284]
+finding = "correct"
+what = "speed 150 %, 3600 s; a second one of BuffType 6 is refused and not used up (seen officially for speed); seen officially: kind 6, 150, 3600 s; 11 refusals while it ran"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028285]
+finding = "correct"
+what = "+75 defence, 3600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed); seen officially: kind 2, 3600 s"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028286]
+finding = "correct"
+what = "+200 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); seen officially: +200 HP, 3600 s"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028425, 30028426]
+finding = "missing"
+what = "BuffType 234 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028427]
+finding = "missing"
+what = "BuffType 232 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028428]
+finding = "missing"
+what = "BuffType 231 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028429]
+finding = "missing"
+what = "BuffType 233 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028430]
+finding = "missing"
+what = "BuffType 229 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028431]
+finding = "missing"
+what = "BuffType 228 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028432]
+finding = "missing"
+what = "BuffType 227 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028433]
+finding = "missing"
+what = "BuffType 230 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028434]
+finding = "missing"
+what = "BuffType 226 changes nothing for 1200 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028480]
+finding = "missing"
+what = "effect right: attack x 155 %, 1800 s; a second one of BuffType 4 is refused and not used up (seen officially for speed); the item level 55 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028482]
+finding = "missing"
+what = "effect right: +3750 maximum HP, HP filled by the same amount, 3600 s; a second one of BuffType 1 is refused and not used up (seen officially for speed); the item level 70 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028484]
+finding = "missing"
+what = "effect right: attack x 122 %, 3600 s; a second one of BuffType 4 is refused and not used up (seen officially for speed); the five special_*_amount columns hold 105 (100 on the plain scroll) and are not read: perhaps +5 % against each class; the item level 55 to 100 is not checked: any level can use it"
+where = "crates/ro-game/src/magic/cast.rs (gate 3 has no item level); p4-effects checks it for kinds 11 and 55 only (buff/gains.rs level_admits)"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028519]
+finding = "text-against-data"
+what = "speed 150 %, 3600 s; a second one of BuffType 6 is refused and not used up (seen officially for speed); text 30 minutes, data 3600 s; a second skill on item 379129000 that the item itself does not name (its effect1 is 30028284)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30028711, 30028728]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 238) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028712, 30028730]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 242) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028713, 30028727]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 243) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028714, 30028729]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 245) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028716, 30028732, 30028739]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 246) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028721]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 248) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028723]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 249) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028724]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 240) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028725]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 251) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028726]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 247) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028731, 30028733]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 244) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028735]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 241) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028737]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 218) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028738]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 180) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028740]
+finding = "missing"
+what = "never cast: nothing runs the procs of worn sets; its effect (BuffType 181) has no columns"
+where = "crates/ro-game/src/buff/columns.rs:78; content.trigger_skill_pool"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, mage-priest"
+
+[[check]]
+ids = [30028746]
+finding = "missing"
+what = "the proc never fires: no set casts its skill; 15 sets name it; BuffType 237 has no column set"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029189]
+finding = "missing"
+what = "BuffType 244 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +5 %, data magic_attack 110 = +10 %"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029190]
+finding = "missing"
+what = "BuffType 223 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029191]
+finding = "missing"
+what = "BuffType 224 changes nothing for 3600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029194]
+finding = "missing"
+what = "BuffType 33 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text +5 %, data attack 102 = +2 %; official patch 17.0.0 names this value as wrong and repaired"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029195]
+finding = "missing"
+what = "BuffType 33 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built; text 30 defence, data 15"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029199]
+finding = "missing"
+what = "BuffType 244 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029201, 30029300]
+finding = "missing"
+what = "BuffType 223 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029202, 30029303]
+finding = "missing"
+what = "BuffType 224 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029203, 30029204]
+finding = "missing"
+what = "BuffType 33 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029205, 30029211]
+finding = "missing"
+what = "BuffType 33 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029212]
+finding = "missing"
+what = "BuffType 244 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029213]
+finding = "correct"
+what = "+1500 maximum HP, HP filled by the same amount, 1800 s; a second one of BuffType 1 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029214]
+finding = "correct"
+what = "speed 150 %, 1800 s; a second one of BuffType 6 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029215]
+finding = "correct"
+what = "+200 defence, 1800 s; a second one of BuffType 2 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029250]
+finding = "missing"
+what = "BuffType 223 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029251]
+finding = "missing"
+what = "BuffType 224 changes nothing for 300 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029256]
+finding = "correct"
+what = "+160 defence, 600 s; a second one of BuffType 2 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029257]
+finding = "correct"
+what = "+20 poison resistance, 600 s; a second one of BuffType 8 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029259]
+finding = "correct"
+what = "+3 on all five stats, 600 s; a second one of BuffType 7 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029260]
+finding = "missing"
+what = "BuffType 165 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029261]
+finding = "missing"
+what = "BuffType 214 changes nothing for 600 s; phase-4-item takes the item for nothing, p4-effects refuses the use until it is built"
+where = "crates/ro-game/src/buff/columns.rs:78"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029288]
+finding = "correct"
+what = "speed 150 %, 600 s; a second one of BuffType 6 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30029289]
+finding = "correct"
+what = "+5 stamina, 600 s; a second one of BuffType 7 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075622]
+finding = "correct"
+what = "+20 poison resistance, 300 s; a second one of BuffType 8 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075623]
+finding = "correct"
+what = "+40 lightning resistance, 300 s; a second one of BuffType 8 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075624]
+finding = "correct"
+what = "+40 cold resistance, 300 s; a second one of BuffType 8 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"
+
+[[check]]
+ids = [30075625]
+finding = "correct"
+what = "+40 fire resistance, 300 s; a second one of BuffType 8 is refused and not used up (seen officially for speed)"
+where = "crates/ro-game/src/buff/columns.rs, buff/fields.rs"
+client = "build 2026-12-04"
+date = "2026-12-22"
+by = "Task 38b, items"

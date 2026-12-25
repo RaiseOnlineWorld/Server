@@ -53,7 +53,7 @@ none
 | Foreign key | `player_event_timing_character_id_fkey` | `character_id → game.character(character_id)` `ON DELETE RESTRICT` | nullable; group 14a; created by the cross-group migration game 0010 (ruling P64) |
 | Foreign key | `player_event_timing_account_id_fkey` | `account_id → game.account(account_id)` `ON DELETE RESTRICT` | nullable; group 14a; created by the cross-group migration game 0010 (ruling P64) |
 | Check | `player_event_timing_owner_check` | `character_id IS NOT NULL OR account_id IS NOT NULL` | every record has an owner |
-| Unique | none yet | would be `(data_type, character_id, account_id)` | whether there is one record per owner and data_type is not known; added when observed |
+| Unique (partial) | `player_event_timing_character_id_data_type_key` | `(character_id, data_type) WHERE character_id IS NOT NULL` | our own rule: one record per character and kind, the earliest next spin of the wheel (K230 (3), game 0220). Records of an account have none |
 | Index | `player_event_timing_character_id_idx` | `(character_id)` | load per character |
 | Index | `player_event_timing_account_id_idx` | `(account_id)` | N-28 |
 
@@ -64,6 +64,18 @@ none
 | 1 | Mirrors the Rise struct field by field | K26; it is the only wheel state in Rise. No "spins left" counter exists in any struct | SDK |
 | 2 | `random_anti_defence_time` is kept although it is not a quest field; "defence" spelled out | one struct, one table. N-10: Rise spells the word out (`BonusAntiDefenceColor`); K53 | SDK |
 | 3 | ID assigned by the database; both owner columns nullable with a check | neither who assigns the ID nor which owner a record has is visible in Rise; this keeps both possibilities without inventing a rule | SDK |
+
+### How the server uses it (Phase 5 Task 14, `guessed`)
+
+One row per character with `data_type` 1: `dynamic_wheel_time` is the **earliest next spin** of the quest wheel, in Unix seconds (an int32, so until 2038). `random_anti_defence_time` stays 0, `account_id` NULL.
+
+| Writer | Value | With |
+|---|---|---|
+| spin | end of the quest + 48 hours, as if it failed | the quest row, one transaction |
+| turn-in of a wheel quest | now + 24 hours | the turn-in's transaction |
+| abandon or expiry of a wheel quest | the earlier of now and the end of the quest, + 48 hours | the abandon's job |
+
+A spin is refused when the stored value is another than memory's, so two spins cannot follow each other by a lost answer.
 
 ## 5. Open questions
 

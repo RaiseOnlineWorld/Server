@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.npc_id, z.zone_id, z.is_default, e.level_path, d.zone_name AS \"zone_name?\",\n                      bool_or(g.is_enabled) AS \"is_enabled!\"\n               FROM content.spawn_point_entry e\n               JOIN content.spawn_point p USING (level_path, slot_object_name)\n               JOIN content.spawn_group g ON g.spawn_group_code = p.spawn_group_code\n               JOIN content.zone_map z ON z.level_path = e.level_path\n               LEFT JOIN content.zone_definition d ON d.zone_id = z.zone_id\n               GROUP BY e.npc_id, z.zone_id, z.is_default, e.level_path, d.zone_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "npc_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "npc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "zone_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "content.zone_map",
+            "name": "zone_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_default",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "content.zone_map",
+            "name": "is_default"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.spawn_point_entry",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "zone_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.zone_definition",
+            "name": "zone_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "3285ef7070c2add118789b71b3248ad7478a51ee35975d8d7392a16a78e9f017"
+}

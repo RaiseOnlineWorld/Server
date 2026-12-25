@@ -2,6 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::panic, reason = "test")]
 
 use super::super::DropError;
+use super::super::official::OfficialChances;
 use super::super::rows::{
     Attributes, DisplayLists, DisplayRow, DropGroup, DropTableLink, PoolMember, Reward, Target,
 };
@@ -9,6 +10,11 @@ use super::{
     EQUAL_WEIGHT, MONSTER_GROUP_CELLS, PLACEHOLDER_CHANCE_BASIS_POINTS, UNMEASURED_DROP_RATE,
     copied_candidate_settings, missing_pool_description, placeholder_member_weight, seed,
 };
+
+/// The chances of the lists of build 2026-12-04, which these lists stand in for.
+fn older() -> OfficialChances {
+    OfficialChances::for_build("2026-12-04").unwrap()
+}
 
 fn attributes(amount: i32, duration: i32, expiration_time: i32) -> Attributes {
     Attributes {
@@ -65,7 +71,7 @@ fn lists() -> DisplayLists {
 
 #[test]
 fn every_monster_with_a_list_gets_its_own_drop_table() {
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     assert_eq!(
         rows.links,
         [
@@ -83,7 +89,7 @@ fn every_monster_with_a_list_gets_its_own_drop_table() {
 
 #[test]
 fn slots_are_numbered_per_monster_in_id_order_and_split_into_item_or_group() {
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     let slots: Vec<(i32, i16, Target)> = rows
         .slots
         .iter()
@@ -116,7 +122,7 @@ fn a_slot_nobody_measured_never_fires_and_a_chest_reward_is_one_equal_outcome() 
     // which is one equal-weight outcome of its chest.
     assert_eq!(UNMEASURED_DROP_RATE, 0);
     assert_eq!(PLACEHOLDER_CHANCE_BASIS_POINTS, 5_000);
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     // vacuum guard: the five slots and two candidates of `lists`
     assert_eq!((rows.slots.len(), rows.candidates.len()), (5, 2));
     assert!(rows.slots.iter().all(|s| s.drop_rate == Some(0)));
@@ -148,7 +154,7 @@ fn monster_group_weights_fill_the_ten_thousand_cells_and_chest_group_weights_sta
         member(7, 20, 200_000_203, 1),
     ]);
     lists.chest_pools.push(member(2, 1, 379_017_000, 1));
-    let rows = seed(&lists).unwrap().rows;
+    let rows = seed(&lists, &older()).unwrap().rows;
     let weights = |group: i32| -> Vec<i32> {
         rows.monster_members
             .iter()
@@ -196,7 +202,7 @@ fn placeholder_member_weights_split_the_cells_over_the_members_the_lottery_reads
 
 #[test]
 fn every_pool_becomes_a_group_and_a_missing_pool_an_empty_group() {
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     assert_eq!(
         rows.monster_groups,
         [
@@ -245,7 +251,7 @@ fn every_pool_becomes_a_group_and_a_missing_pool_an_empty_group() {
 
 #[test]
 fn chest_candidates_keep_the_source_id_and_carry_attributes_only_for_items() {
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     let candidates: Vec<(i32, i32, i16, Reward)> = rows
         .candidates
         .iter()
@@ -300,7 +306,7 @@ fn chest_candidates_keep_the_source_id_and_carry_attributes_only_for_items() {
 
 #[test]
 fn monster_and_chest_pools_keep_separate_number_spaces() {
-    let rows = seed(&lists()).unwrap().rows;
+    let rows = seed(&lists(), &older()).unwrap().rows;
     // chest pool 1 exists, monster pool 1 does not
     assert!(rows.chest_groups.iter().any(|g| g.drop_group_id == 1));
     assert!(!rows.monster_groups.iter().any(|g| g.drop_group_id == 1));
@@ -310,7 +316,7 @@ fn monster_and_chest_pools_keep_separate_number_spaces() {
 fn a_pool_number_below_one_is_refused() {
     let mut lists = lists();
     lists.monster_rows.push(row(99, 400, 0, 1));
-    match seed(&lists) {
+    match seed(&lists, &older()) {
         Err(DropError::Source { table, key, msg }) => {
             assert_eq!(table, "content.monster_drop_info");
             assert_eq!(key, "pool 0");
@@ -322,7 +328,7 @@ fn a_pool_number_below_one_is_refused() {
 
 #[test]
 fn empty_lists_give_no_rows() {
-    let rows = seed(&DisplayLists::default()).unwrap().rows;
+    let rows = seed(&DisplayLists::default(), &older()).unwrap().rows;
     assert_eq!(rows, Default::default());
 }
 
@@ -333,7 +339,7 @@ fn rows_limited_to_certain_servers_are_recorded_by_their_seed_key() {
     limited_lists.monster_pools[0].server_id = "2".to_owned(); // id 3: pool 7 member 2
     limited_lists.chest_rows[1].server_id = "4".to_owned(); // id 30
     limited_lists.chest_pools[0].server_id = "5".to_owned(); // pool 1 member 1
-    let seed = seed(&limited_lists).unwrap();
+    let seed = seed(&limited_lists, &older()).unwrap();
     let limited = &seed.server_limited;
     assert_eq!(
         limited.slots.get(&(501, 3)).map(String::as_str),
@@ -350,5 +356,5 @@ fn rows_limited_to_certain_servers_are_recorded_by_their_seed_key() {
         Some("5")
     );
     // the seed rows themselves are unchanged
-    assert_eq!(seed.rows, super::seed(&lists()).unwrap().rows);
+    assert_eq!(seed.rows, super::seed(&lists(), &older()).unwrap().rows);
 }

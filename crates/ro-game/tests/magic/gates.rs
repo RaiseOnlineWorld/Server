@@ -243,6 +243,57 @@ fn targeted_and_ground_casts_decode_and_resolve() {
     assert_eq!(result_of(&c.judge(&cast)), Some(None));
 }
 
+/// P9-145 (`docs/phase-9/re-p9-145-0x19-modes-3-4.md`): the client's encoder
+/// (`ServerPlayerMagicAttack` @0x1455639A0) only ever puts cast mode 1 or 2 on the wire (3928
+/// official casts, modes 1 and 2 only); `BosYolla` (3) and `PartyId` (4) are folded into mode 2 (self,
+/// zero point) and mode 1 (the party member as the target) before sending. A request of mode 3 or 4
+/// is therefore one the client never sends: whatever its other fields and phase, it is exactly one
+/// malformed-packet violation and nothing else, no s2c 0x20 reply and no landing.
+#[test]
+fn cast_modes_three_and_four_are_one_malformed_violation_and_never_answered() {
+    use ro_game::violation::ViolationKind;
+    use ro_protocol::enums::MagicSendType;
+
+    use crate::harness::EFFECTING;
+
+    let c = Cast::new(every_skill(), 20_000);
+    let monster = c.w.monster_actor();
+    let mut judged = 0_usize;
+    for mode in [MagicSendType::BosYolla, MagicSendType::PartyId] {
+        for phase in [CASTING, EFFECTING] {
+            // Both captured shapes carrying the uncaptured mode: the mode-1 target block and the
+            // mode-2 zero point.
+            let mut with_target = targeted(phase, SUPERIOR_IMPACT, monster);
+            with_target.cast_mode = mode;
+            let mut with_point = on_self(phase, SPRINT_112);
+            with_point.cast_mode = mode;
+            for cast in [with_target, with_point] {
+                let effects = c.judge(&cast);
+                assert_eq!(
+                    effects.len(),
+                    1,
+                    "mode {mode:?} phase {phase:?}: one effect only, got {effects:?}"
+                );
+                assert!(
+                    matches!(
+                        &effects[0],
+                        Effect::Violation(v) if v.kind == ViolationKind::MalformedPacket
+                    ),
+                    "mode {mode:?} phase {phase:?}: a malformed-packet violation, got {effects:?}"
+                );
+                assert_eq!(
+                    result_of(&effects),
+                    None,
+                    "mode {mode:?} phase {phase:?}: no s2c 0x20"
+                );
+                judged += 1;
+            }
+        }
+    }
+    // Vacuum guard (R-TEST-3): 2 modes x 2 phases x 2 shapes.
+    assert_eq!(judged, 8);
+}
+
 /// E2E-A m-2: the 24 bytes after a mode 1 target are the Location vector (the aimed point of a
 /// skill the client sends with a location, the zero vector of one it sends empty). Which skill
 /// sends which is not imported (G-P3-146), so any finite vector is taken and the cast resolves its

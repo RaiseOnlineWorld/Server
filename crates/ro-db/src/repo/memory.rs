@@ -33,6 +33,7 @@
 
 mod item_ops;
 mod items;
+mod quests;
 mod trade;
 
 pub use items::TxnFault;
@@ -53,6 +54,7 @@ use super::character::{
 use super::economy_log::EconomyLogRow;
 use super::premium::{AccountPremium, AccountPremiumSave};
 use super::profession::CharacterProfession;
+use super::quest::{QuestJobError, QuestJobRecord, QuestRow, SaveReport};
 use super::saved_skill::SavedSkill;
 use crate::DbError;
 use crate::password::PasswordHash;
@@ -312,8 +314,18 @@ struct Characters {
     pub(super) helpers: std::collections::HashMap<CharacterId, super::helper::CharacterHelper>,
     /// The auto-loot filter of each character that set one (Phase 4 Task 35), written by a save.
     auto_loot: Vec<(CharacterId, crate::repo::auto_loot::CharacterAutoLoot)>,
-    /// The skills each character has unlocked (`game.character_skill_quest`, K295).
-    unlocked: std::collections::BTreeMap<CharacterId, std::collections::BTreeSet<i32>>,
+    /// The quest rows of each character (Phase 5 Task 8, `quests.rs`).
+    quests: HashMap<CharacterId, std::collections::BTreeMap<ro_util::QuestId, QuestRow>>,
+    /// The last daily quest reset of each character and of each account (Phase 5 Task 13).
+    quest_resets: HashMap<CharacterId, jiff::Timestamp>,
+    account_quest_resets: HashMap<AccountId, jiff::Timestamp>,
+    /// The quest skills each character has unlocked (Phase 5 Task 16), written by the item transactions.
+    unlocked_skills: HashMap<
+        CharacterId,
+        std::collections::BTreeMap<i32, crate::repo::skill_unlock::SkillUnlockSource>,
+    >,
+    /// The earliest next spin of the quest wheel of each character that spun it (Phase 5 Task 14).
+    wheel_spins: HashMap<CharacterId, jiff::Timestamp>,
     /// The economy log rows the item transactions wrote, oldest first.
     economy_log: Vec<EconomyLogRow>,
     /// The stored world route of a character and the zone it was drawn for (K123).
@@ -462,22 +474,15 @@ impl MemCharacterRepo {
     }
 
     /// Stores the unlock of `magic_id` for `character`, as a finished skill quest or skill book writes it
-    /// (`game.character_skill_quest`, K228, K295). A second unlock of the same skill changes nothing.
+    /// (`game.character_skill_quest`, K228, K295), paid with the first way (Phase 5 Task 16). A second unlock of
+    /// the same skill changes nothing.
     pub fn unlock_skill(&self, character: CharacterId, magic_id: i32) {
         locked(&self.state)
-            .unlocked
+            .unlocked_skills
             .entry(character)
             .or_default()
-            .insert(magic_id);
-    }
-
-    /// The skills a character has unlocked, ascending (empty for an unknown one).
-    pub fn unlocked_skills(&self, character: CharacterId) -> Vec<i32> {
-        locked(&self.state)
-            .unlocked
-            .get(&character)
-            .map(|skills| skills.iter().copied().collect())
-            .unwrap_or_default()
+            .entry(magic_id)
+            .or_insert(crate::repo::skill_unlock::SkillUnlockSource::PrimaryCost);
     }
 
     /// The player helper's time of a character (all zero for an unknown one).
@@ -799,7 +804,13 @@ impl CharacterRepo for MemCharacterRepo {
                 let animals = self.animals(row.id);
                 let helper = self.helper(row.id);
                 let auto_loot = self.auto_loot(row.id);
+                let quests = self.quests(row.id);
+                for quest in &quests {
+                    super::quest::checked(quest.clone())?;
+                }
+                let quest_resets = self.quest_resets(row.id, row.account);
                 let unlocked_skills = self.unlocked_skills(row.id);
+                let next_wheel_spin = self.next_wheel_spin(row.id);
                 Ok(CharacterEntry {
                     row,
                     bank_money,
@@ -812,7 +823,10 @@ impl CharacterRepo for MemCharacterRepo {
                     animals,
                     helper,
                     auto_loot,
+                    quests,
+                    quest_resets,
                     unlocked_skills,
+                    next_wheel_spin,
                 })
             })
             .transpose();
@@ -829,10 +843,17 @@ impl CharacterRepo for MemCharacterRepo {
         std::future::ready(result)
     }
 
+    fn run_quest_job(
+        &self,
+        job: &QuestJobRecord,
+    ) -> impl Future<Output = Result<(), QuestJobError>> + Send {
+        std::future::ready(self.run_quest_job_now(job))
+    }
+
     fn save_snapshot(
         &self,
         s: &CharacterSnapshot,
-    ) -> impl Future<Output = Result<(), DbError>> + Send {
+    ) -> impl Future<Output = Result<SaveReport, DbError>> + Send {
         let mut state = locked(&self.state);
         let result = match state
             .rows
@@ -1004,6 +1025,7 @@ impl CharacterRepo for MemCharacterRepo {
                 None => state.professions.push((s.id, professions.clone())),
             }
         }
+        let result = result.map(|()| quests::save(&mut state, s));
         drop(state);
         async move { result }
     }

@@ -153,6 +153,7 @@ fn snapshot(row: &CharacterRow, version: i32) -> CharacterSnapshot {
         premiums: None,
         helper: None,
         auto_loot: None,
+        quests: ro_db::QuestSave::default(),
     }
 }
 
@@ -322,6 +323,7 @@ async fn unreachable_server_is_retried_until_the_drain_deadline() {
                 premiums: None,
                 helper: None,
                 auto_loot: None,
+                quests: ro_db::QuestSave::default(),
             },
             done,
         })

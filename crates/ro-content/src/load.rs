@@ -20,9 +20,11 @@ mod cash_shop;
 mod character;
 mod drops;
 mod fishing;
+mod gathering;
 mod gear;
 mod item_service;
 mod items;
+mod level_rule;
 mod magic;
 mod magic_correction;
 mod mechanic;
@@ -30,11 +32,15 @@ mod npc;
 mod npc_stat;
 mod premium;
 mod profession;
+mod quest;
+mod quest_area;
+mod rune;
 mod skill_area;
 mod spawn;
 mod swing_skill;
 mod upgrade;
 mod world;
+mod zone_entry;
 
 use character::{read_appearance, read_classes, read_levels, read_start_templates};
 use drops::{read_chests, read_drop_limits, read_drops};
@@ -60,12 +66,16 @@ pub async fn load_content(pool: &PgPool) -> Result<Content, ContentError> {
 
 async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
     let build = read_build(conn).await?;
-    let zones = read_zones(conn).await?;
+    let zones = read_zones(conn)
+        .await?
+        .with_closed(zone_entry::read_closed_zones(conn).await?);
     let gates = read_gates(conn, &zones).await?;
     let premiums = read_premiums(conn).await?;
     let (magic, magic_triggers, skill_tree) = magic::read_magic(conn).await?;
     let items = read_items(conn).await?;
     let upgrades = upgrade::read_upgrades(conn, &items).await?;
+    let npcs = read_npcs(conn).await?;
+    let quests = quest::read_quests(conn, &items, &npcs).await?;
     let content = Content {
         classes: read_classes(conn).await?,
         levels: read_levels(conn).await?,
@@ -73,11 +83,13 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         zones,
         channel_rules: read_channel_rules(conn).await?,
         gates,
-        npcs: read_npcs(conn).await?,
+        level_rules: level_rule::read_level_rules(conn).await?,
+        npcs,
         items,
         item_services: item_service::read_item_services(conn).await?,
         professions: profession::read_professions(conn).await?,
         fishing: fishing::read_fishing(conn).await?,
+        gathering: gathering::read_gathering(conn).await?,
         shops: read_shops(conn, premiums.highest_sell_percent()).await?,
         drops: read_drops(conn).await?,
         drop_limits: read_drop_limits(conn).await?,
@@ -99,11 +111,14 @@ async fn read_all(conn: &mut PgConnection) -> Result<Content, ContentError> {
         bonus_limits: mechanic::read_bonus_limits(conn).await?,
         set_bonuses: gear::read_set_bonuses(conn).await?,
         rune_scores: gear::read_rune_scores(conn).await?,
+        runes: rune::read_runes(conn).await?,
         title_bonuses: gear::read_title_bonuses(conn).await?,
         upgrades,
         anvils: anvil::read_anvils(conn).await?,
         cash_shop: cash_shop::read_cash_shop(conn).await?,
         skill_areas: skill_area::read_skill_areas(conn).await?,
+        quests,
+        quest_areas: quest_area::read_quest_areas(conn).await?,
         build,
         // The grids are files, not tables: the server's boot reads them (Phase 4 Task 4b).
         ground: crate::GroundGrids::new(),

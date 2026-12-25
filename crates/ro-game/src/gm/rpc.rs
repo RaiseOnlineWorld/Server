@@ -31,7 +31,7 @@
 use super::command::{GmError, check_notice, check_position};
 use crate::player::Authority;
 use ro_net_ue::Bits;
-use ro_protocol::enums::{EGmModeType, Nation};
+use ro_protocol::enums::{EGmModeType, EQuestOperationType, Nation};
 use ro_protocol::rep::{RepContext, Rpc};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as ssc;
@@ -209,6 +209,13 @@ pub enum GmCall {
         /// The target's name.
         name: String,
     },
+    /// `Server_GmQuestOperation(strPlayerName, OpType)` (Phase 5 Task 17, [`super::QuestOrder`]).
+    QuestOperation {
+        /// The target's name.
+        name: String,
+        /// `OpType`; an absent one is `None`, which is refused.
+        operation: EQuestOperationType,
+    },
     /// Any other GM RPC ([`is_gm_rpc`]): not served yet (its later phase serves it, or its
     /// parameters' meanings are open), its parameters not read. Only the authority gate looks at
     /// it.
@@ -242,6 +249,7 @@ impl GmCall {
             Self::ForceDamage { damage, .. } => {
                 super::CharacterChange::ForceDamage(*damage).check()
             }
+            Self::QuestOperation { operation, .. } => super::QuestOrder::of(*operation).map(|_| ()),
             Self::GiveItem { count, .. } if *count < 1 => Err(GmError::OutOfRange("count")),
             Self::GiveItem { plain: false, .. } => Err(GmError::NotServed(
                 "a give with runes, a time or a flag (their meanings are open)",
@@ -275,6 +283,7 @@ impl GmCall {
             Self::ResetStatSkill { .. } => ssc::ServerGmResetPlayerStatSkillParams::NAME,
             Self::ForceDamage { .. } => ssc::ServerUpdateForceDamageGmEventParams::NAME,
             Self::GiveItem { .. } => ssc::ServerGmGiveRewardItemParams::NAME,
+            Self::QuestOperation { .. } => ssc::ServerGmQuestOperationParams::NAME,
             Self::GetUserInventory { .. } => ssc::ServerGmGetUserInventoryParams::NAME,
             Self::Teleport { .. } => ssc::ServerGmTeleportParams::NAME,
             Self::UpdatePosition { .. } => ssc::ServerGmUpdateUserPositionByValueParams::NAME,
@@ -369,6 +378,13 @@ pub fn decode_gm_call(
         ssc::ServerGmChangeGmModeParams::NAME => {
             let p = params::<ssc::ServerGmChangeGmModeParams>(payload)?;
             GmCall::ChangeGmMode(p.new_gm_mode.ok_or(GmDecodeError::Value("NewGmMode"))?)
+        }
+        ssc::ServerGmQuestOperationParams::NAME => {
+            let p = params::<ssc::ServerGmQuestOperationParams>(payload)?;
+            GmCall::QuestOperation {
+                name: text(p.str_player_name.as_ref(), "strPlayerName")?,
+                operation: p.op_type.unwrap_or(EQuestOperationType::None),
+            }
         }
         _ if is_gm_rpc(class, name) => GmCall::Unserved(name),
         _ => return Ok(None),

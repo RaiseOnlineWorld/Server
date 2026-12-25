@@ -269,6 +269,13 @@ pub struct ItemTxnRecord {
     /// The time the player helper gets for the item the transaction uses up
     /// (`game.character_helper`, Phase 4 Task 33, K211): added in the same transaction as the use.
     pub helper: Option<super::helper::HelperCharge>,
+    /// What the transaction changes of the owner's unlocked quest skills (`game.character_skill_quest`,
+    /// Phase 5 Task 16), with the gold and the items it costs or the change of class that gives them;
+    /// refused as a conflict when a skill is unlocked already ([`super::skill_unlock`]).
+    pub skill_unlock: Option<super::skill_unlock::SkillUnlockChange>,
+    /// The quest the transaction accepts or finishes, if any (Phase 5 Tasks 9b and 11): refused as a
+    /// conflict unless the stored row is the one memory knows ([`super::quest_txn`]).
+    pub quest: Option<super::quest_txn::QuestWrite>,
     /// The character service or premium coupon the transaction carries out, if any (Phase 4 Task 34).
     pub service: Option<Box<super::service::ServiceChange>>,
     /// The economy log rows of the transaction (D-8): none for a Consume of items or a Rearrange.
@@ -392,6 +399,9 @@ pub enum ItemRepoError {
     /// Another living character has the name a service asks for (ignoring case, K68).
     #[error("the character name is taken")]
     NameTaken,
+    /// Another character of the account has an unfinished quest, so the nation stays (K252 (2)).
+    #[error("another character of the account has an unfinished quest")]
+    AccountQuests,
     /// The commit failed: the database may hold the whole transaction or none of it (the
     /// connection broke after the commit was sent). Never tried again: gold and
     /// [`ItemOpRecord::Decrement`] are relative, so a second run could apply them twice.

@@ -13,6 +13,7 @@ use ro_protocol::enums::ReplicationType;
 use crate::harness::{CASTING, Types, aggressive, fighter, result_of, targeted};
 use crate::rows;
 
+// covers-skill: taunt
 #[test]
 fn taunt_forces_the_monster_target() {
     let mut t = Types::new(vec![rows::taunt()], Some(fighter()));
@@ -48,6 +49,7 @@ fn taunt_forces_the_monster_target() {
     );
 }
 
+// covers-skill: sleep
 #[test]
 fn sleeping_monster_makes_no_decision_and_wakes_when_hit() {
     let mut t = Types::new(vec![rows::sleeping_potion()], Some(aggressive()));

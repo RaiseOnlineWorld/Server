@@ -1,0 +1,78 @@
+drop_table_id,slot_number,item_id,drop_group_id,chance_10000,status,recorded_on,source,change
+30001,1,610900000,,5000,placeholder,,quest item Larva: needed by ObtainLarva; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30001,3,379101000,,5000,placeholder,,quest item Narun Dust: needed by ObtainingNarunDust; K172 value until a recording measures it (drop list of 2026-12-17),moved from slot 4
+30003,3,,9002,5000,placeholder,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 4
+30004,4,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30005,3,,9002,5000,placeholder,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 4
+30006,4,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30008,3,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 4
+30009,2,610600000,,5000,placeholder,,quest item Blue earring: needed by ObtainBlueearring; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30009,4,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30011,3,611200000,,5000,placeholder,,quest item Spider leg: needed by ObtainSpiderleg; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30011,5,,9002,5000,placeholder,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 6
+30012,2,610700000,,5000,placeholder,,quest item Dragon skull: needed by ObtainDragonskull; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30012,4,,9004,5000,placeholder,,"quest items Narun Crystal, Narun Cube, Narun Stone: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30013,4,611300000,,5000,placeholder,,quest item Spiderqueens leg: needed by ObtainQueensleg; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30013,6,,9004,5000,placeholder,,"quest items Narun Crystal, Narun Cube, Narun Stone: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 7
+30014,2,611000000,,5000,placeholder,,quest item Red earring: needed by ObtainRedearring; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30014,4,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30015,3,,9004,5000,placeholder,,"quest items Narun Crystal, Narun Cube, Narun Stone: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 4
+30016,3,611400000,,5000,placeholder,,quest item Void stone: needed by ObtainVoidstones; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30016,5,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 6
+30017,2,610500000,,5000,placeholder,,quest item Bat wing: needed by ObtainBatwing; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30017,4,,9003,5000,placeholder,,"quest items Narun Crystal, Narun Dust, Narun Stone: needed by ObtainingNarunCrystal, ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 5
+30018,1,611500000,,5000,placeholder,,quest item Wild mushroom: needed by ObtainWildmushroom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30018,3,379101000,,5000,placeholder,,quest item Narun Dust: needed by ObtainingNarunDust; K172 value until a recording measures it (drop list of 2026-12-17),moved from slot 4
+30019,3,611100000,,5000,placeholder,,quest item Skull wing: needed by ObtainSkullwing; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30019,5,,9002,5000,placeholder,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 6
+30021,4,610800000,,5000,placeholder,,quest item Fiery ring: needed by ObtainFlamering; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+30021,6,,9004,5000,placeholder,,"quest items Narun Crystal, Narun Cube, Narun Stone: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 7
+30022,5,,9004,5000,placeholder,,"quest items Narun Crystal, Narun Cube, Narun Stone: needed by CollectMaterials, ObtainingNarunCrystal, ObtainingNarunStone; K172 value until a recording measures it (drop list of 2026-12-17)",moved from slot 6
+40001,3,607500000,,5000,placeholder,,quest item Raw fabric: needed by Q26_1_RawFabricForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40002,2,607500000,,5000,placeholder,,quest item Raw fabric: needed by Q26_1_RawFabricForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40004,2,607500000,,5000,placeholder,,quest item Raw fabric: needed by Q26_1_RawFabricForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40005,2,607100000,,5000,placeholder,,quest item Poisonous Scorpion tail: needed by Q29_1_CollectingPoisonousScorpionTail; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40012,2,607200000,,5000,placeholder,,quest item Pork rib: needed by Q35_1_ABagOfPorkRib; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40014,2,605500000,,5000,placeholder,,quest item Flesh: needed by Q32_1_GatheringFlesh; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40018,2,605500000,,5000,placeholder,,quest item Flesh: needed by Q32_1_GatheringFlesh; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40023,2,605500000,,5000,placeholder,,quest item Flesh: needed by Q32_1_GatheringFlesh; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40027,2,605100000,,5000,placeholder,,quest item Earth Essence: needed by Q41_1_CollectingEarthEssence; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40030,2,604400000,,5000,placeholder,,quest item Big Flask: needed by Q44_1_GatheringBigFlask; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40031,2,605600000,,5000,placeholder,,quest item Frost amulet: needed by Q38_1_FrostAmuletForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40033,2,605600000,,5000,placeholder,,quest item Frost amulet: needed by Q38_1_FrostAmuletForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40034,2,605600000,,5000,placeholder,,quest item Frost amulet: needed by Q38_1_FrostAmuletForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40035,2,605600000,,5000,placeholder,,quest item Frost amulet: needed by Q38_1_FrostAmuletForTheKingdom; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40036,2,608500000,,5000,placeholder,,quest item Wood piece: needed by Q47_1_ABagOfWoodPiece; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40037,2,605300000,,5000,placeholder,,quest item Flame ring: needed by Q51_2_CollectingFlameRing; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40038,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40039,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40040,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40041,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40042,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40043,2,604700000,,5000,placeholder,,quest item Burned wood: needed by Q52_4_CollectingBurningWood; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40044,2,606700000,,5000,placeholder,,quest item Orc token: needed by Q50_2_ABagOfOrcToken; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40045,3,606100000,,5000,placeholder,,"quest item Hair: needed by Q54_3_CollectingHair, Q59_6_CollectingHairII; K172 value until a recording measures it (drop list of 2026-12-17)",same slot as 2026-12-04
+40046,2,607900000,,5000,placeholder,,quest item Skull: needed by Q55_4_CollectingSkull; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40050,3,606100000,,5000,placeholder,,"quest item Hair: needed by Q54_3_CollectingHair, Q59_6_CollectingHairII; K172 value until a recording measures it (drop list of 2026-12-17)",same slot as 2026-12-04
+40051,2,607900000,,5000,placeholder,,quest item Skull: needed by Q55_4_CollectingSkull; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+40053,2,607900000,,5000,placeholder,,quest item Skull: needed by Q55_4_CollectingSkull; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+60018,5,609200000,,5000,placeholder,,quest item Devil whip: needed by ObtainDevilWhips; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70004,3,609900000,,5000,placeholder,,quest item Red feather: needed by ObtainRedFeathers; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70006,2,610400000,,5000,placeholder,,quest item Waist band: needed by ObtainWaistBands; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70008,3,608700000,,5000,placeholder,,quest item Ancient writings: needed by ObtainAncientWritings; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70008,4,609200000,,5000,placeholder,,quest item Devil whip: needed by ObtainDevilWhips; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70010,2,608900000,,5000,placeholder,,quest item Book of Corruption: needed by ObtainBookofCorruption; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70014,3,608800000,,5000,placeholder,,quest item Bat wing: needed by ObtainBatWings; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70015,3,610200000,,5000,placeholder,,quest item Sting: needed by ObtainStings; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70016,2,610100000,,5000,placeholder,,quest item Skullhorn: needed by ObtainSkullhorns; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70017,2,609300000,,5000,placeholder,,quest item Gravestone: needed by ObtainGravestones; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70018,4,609500000,,5000,placeholder,,quest item Lost eye: needed by ObtainLostEyes; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70019,2,610000000,,5000,placeholder,,quest item Runic stone: needed by ObtainRunicStones; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70020,2,609400000,,5000,placeholder,,quest item Lizardman head: needed by ObtainLizardmanHeads; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70023,1,614100000,,5000,placeholder,,quest item Hellfires Sword: needed by ObtainHellfiresSword; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70024,1,614000000,,5000,placeholder,,quest item Bloodspillers Axe: needed by ObtainBloodspillersAxe; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70025,1,613900000,,5000,placeholder,,quest item Undeadlords Staff: needed by ObtainUndeadlordsStaff; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70026,1,613800000,,5000,placeholder,,quest item Dragons Egg: needed by ObtainDragonsEgg; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70027,1,613700000,,5000,placeholder,,quest item Orc Commanders Helmet: needed by ObtainOrcCommandersHelmet; K172 value until a recording measures it (drop list of 2026-12-17),same slot as 2026-12-04
+70037,3,608700000,,5000,placeholder,,quest item Ancient writings: needed by ObtainAncientWritings; K172 value until a recording measures it (drop list of 2026-12-17),new
+70037,4,609200000,,5000,placeholder,,quest item Devil whip: needed by ObtainDevilWhips; K172 value until a recording measures it (drop list of 2026-12-17),new

@@ -288,3 +288,61 @@ fn every_spot_of_the_dorion_17_karus_town_lands_on_the_ground() {
     assert_eq!((spots, at_point), (1109, 8));
     assert_eq!(on_own_cell, 1101, "vacuum guard");
 }
+
+/// P9-311: a level that holds start points (town, revive or gate arrival points) and that a zone
+/// loads, without a grid, is named with its points; a level with a grid, and one no zone loads, are
+/// not.
+#[test]
+fn the_levels_players_land_in_without_ground_are_named() {
+    use crate::{LevelSelection, Nation, StartPoint, ValueStatus, ZoneLevel, ZoneTable};
+    const BARE: &str = "/Game/Maps/Test/L_Bare";
+    const UNLOADED: &str = "/Game/Maps/Test/L_Unloaded";
+    let level = |zone: i32, path: &str| ZoneLevel {
+        zone_id: ro_util::ZoneId(zone),
+        level_path: path.to_owned(),
+        map_name: None,
+        level_selection: LevelSelection::Only,
+        is_default: true,
+        landing_level_number: None,
+        row_status: ValueStatus::Observed,
+    };
+    let point = |path: &str, name: &str| StartPoint {
+        level_path: path.to_owned(),
+        actor_name: name.to_owned(),
+        location_cm: Vec3::ZERO,
+        rotation_pitch_deg: 0.0,
+        rotation_yaw_deg: 0.0,
+        rotation_roll_deg: 0.0,
+        town_nation: Nation::Karus,
+        random_radius_cm: 100.0,
+        nation: Nation::Karus,
+        minimum_level: 1,
+        maximum_level: 85,
+        level_number: 0,
+        gate_name: String::new(),
+    };
+    // Ordered by level path and actor name (`ZoneTable::new`).
+    let zones = ZoneTable::new(
+        Vec::new(),
+        vec![level(1, LEVEL), level(2, BARE)],
+        vec![
+            point(BARE, "A"),
+            point(BARE, "B"),
+            point(LEVEL, "C"),
+            point(UNLOADED, "D"),
+        ],
+    );
+    assert_eq!(
+        row_grids().player_levels_without_ground(&zones),
+        [LevelWithoutGround {
+            level: BARE.to_owned(),
+            points: 2,
+        }]
+    );
+    // Vacuum guard: without any grid both loaded levels with points are named.
+    let none = GroundGrids::new().player_levels_without_ground(&zones);
+    assert_eq!(
+        none.iter().map(|l| l.level.as_str()).collect::<Vec<_>>(),
+        [BARE, LEVEL]
+    );
+}

@@ -13,12 +13,23 @@
 //! management every placed actor is opened at the join. Its open sends only what differs from the
 //! class defaults:
 //! - a chat area (`ChatAreaMaradon_C`, `ChatArea_Base_C`): the roles;
+//! - a gathering node (`content.map_gathering_node`, Phase 5 Task 15b): the roles, `ObjeStatus`,
+//!   `TurnItemCurrentCount` and `ReplicatedMovement`, because the server moved it (observed on 142 channels). All node classes stand under the one record of their base class: a placed
+//!   actor is named by its path, and none of them adds a replicated property;
 //! - an `NPC_C`: the roles, `Owner` and `Controller` (its AI controller), `Instigator` (the NPC
 //!   itself), `bProxyIsCharacterMovementActive` and `ReplicatedMovementMode` (catalog facts
 //!   `udp.npc.*`), `IRep` (its runtime actor id), `hp` and `MaxHp` (the seed's maximum health,
 //!   `content.npc_stat`) and `SpawnSSid` (its NPC id), then the empty content block of its default
 //!   sub-object `BehaviorComponent` (exported with the actor as its outer). The capture
 //!   `zone-20261204-141121-multi` sends exactly these handles on its 7 NPC opens (frames 1693-2113).
+//!
+//! **Event NPCs (Phase 5 Task 15a, K219 (4)).** An NPC the client's level file does not have, from an operator
+//! row of `content.spawn_point` that is switched on ([`ro_content::SpawnTable::event_npcs`]). It is an `NPC_C`
+//! like the others in everything: its spawn entry, its `InitNpcClinet`, the NPC gate, no fight. Only the client
+//! cannot find it by a path. So it has a dynamic NetGUID and is opened with spawn information (the default
+//! object of `NPC_C`, the level, where it stands), and its channel closes with `Relevancy` when it leaves the
+//! view. `guessed`: no such NPC was captured; the form is the one of every dynamic actor, and the client names
+//! the NPC it talks to by its NetGUID (`docs/phase-5/re-peer-answers.md`, Q5).
 //!
 //! **Spawned NPCs (client build 2026-12-17, K238 (3)).** That client takes a town NPC as a spawned
 //! actor (fact `udp.npc.placed_is_spawned`): a dynamic NetGUID and spawn information with the
@@ -30,6 +41,16 @@
 //! 4). `GreetingsSound` and `NpcDescriptionEmptyMsg` are never set: no recorded open and no placed
 //! NPC differs from the default. A build without these properties never sends them (`absent` in its
 //! catalog layer).
+//!
+//! **Spawned gathering nodes (client build 2026-12-17, Phase 5 Task 1c).** That client takes a gathering
+//! node as a spawned actor too (fact `udp.gathering_node.placed_is_spawned`; every node open of the
+//! recording of 2026-12-22 is dynamic, `docs/phase-5/re-gathering.md` section 1a): a dynamic NetGUID and
+//! spawn information with the archetype of the node's own Blueprint class
+//! (`/Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C`, fact `udp.gathering_node.class_package_dir`,
+//! exported with the checksum of the base record), the level, the point it stands at now and the facing
+//! the level gives it; out of view its channel closes with `Relevancy` and opens again where it stands
+//! then. Its open also carries `TurnItemMaxCount`, the turns of the full node; the official server leaves
+//! it out where it equals the class default, which the content does not keep (`guessed`: always sent).
 //!
 //! **AI controller.** An NPC's `Owner` and `Controller` name its AI controller, a dynamic object the
 //! server never replicates to a client (a controller is only relevant to its owning connection, and
@@ -65,7 +86,8 @@
 //! content tests require a seed for every placed NPC of every level.
 
 use super::str_eq;
-use super::world_actors::{ZoneSetupError, archetype, fact_class};
+use super::world_actors::{ZoneSetupError, archetype, fact_class, node_archetype};
+use crate::gathering::node::NodeShow;
 use crate::instance::{ActorIdAllocator, ActorIdRange};
 use crate::unit::ActorId;
 use glam::Vec3;
@@ -78,8 +100,13 @@ use ro_protocol::rep::Replicated;
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::tcp::{ActorSpawnFullListEntries, ActorSpawnFullListEntriesCharacter};
-use ro_protocol::udp::{self, ChatAreaBaseCRep, ChatAreaMaradonCRep, NpcCRep};
-use ro_protocol::ue::{ObjectPath as WirePath, ObjectRef, SoftObjectPath, SourceText};
+use ro_protocol::udp::{
+    self, ChatAreaBaseCRep, ChatAreaMaradonCRep, NativeObjectBaseActorCRep, NpcCRep,
+};
+use ro_protocol::ue::{
+    ObjectPath as WirePath, ObjectRef, PackedVector, RepMovement, RotatorBytes, SoftObjectPath,
+    SourceText,
+};
 use ro_protocol::{FString, facts};
 use std::collections::HashMap;
 
@@ -132,13 +159,39 @@ pub struct LevelActorSetup {
     pub actor: LevelActor,
     /// The init seed of the actor's NPC; `None` for other classes and for an NPC without a seed.
     pub seed: Option<NpcInitSeed>,
+    /// The client's level file does not have it: an event NPC, which the server spawns.
+    pub is_spawned: bool,
     /// What the NPC shows beside its state; `None` when everything is the class default.
     pub presentation: Option<NpcPresentation>,
+    /// The Blueprint class a gathering node is made from (`content.map_gathering_node.node_class`, e.g.
+    /// `Herbalism_Lv2_Dill_C`), which its record class (`actor_class`) stands for: the archetype of its
+    /// open when the client takes it as a spawned actor. `None` for every other actor.
+    pub blueprint_class: Option<String>,
 }
 
-/// The spawn information of a level NPC the client takes as a spawned actor.
+/// The form in which the client takes the level's placed NPCs and gathering nodes: placed actors, named by
+/// their path in the level, or spawned actors with spawn information. It differs by client build.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlacedForm {
+    /// Every `NPC_C` of the level is a spawned actor (fact `udp.npc.placed_is_spawned`).
+    pub npcs_spawned: bool,
+    /// Every gathering node of the level is a spawned actor (fact `udp.gathering_node.placed_is_spawned`).
+    pub nodes_spawned: bool,
+}
+
+impl PlacedForm {
+    /// The form of the client build the server is built for.
+    pub const BUILD: Self = Self {
+        npcs_spawned: facts::UDP_NPC_PLACED_IS_SPAWNED,
+        nodes_spawned: facts::UDP_GATHERING_NODE_PLACED_IS_SPAWNED,
+    };
+}
+
+/// The spawn information of an actor the client takes as a spawned one: an event NPC, or with client build
+/// 2026-12-17 every level NPC.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct LevelSpawn {
+    /// The class default object it is made from.
     pub(crate) archetype: NetGuid,
     pub(crate) location: Vec3,
     pub(crate) yaw_deg: f32,
@@ -150,6 +203,7 @@ pub(crate) enum LevelRep {
     Npc(Box<NpcCRep>),
     ChatAreaMaradon(Box<ChatAreaMaradonCRep>),
     ChatAreaBase(Box<ChatAreaBaseCRep>),
+    GatheringNode(Box<NativeObjectBaseActorCRep>),
 }
 
 impl LevelRep {
@@ -158,6 +212,7 @@ impl LevelRep {
             Self::Npc(rep) => rep.as_ref(),
             Self::ChatAreaMaradon(rep) => rep.as_ref(),
             Self::ChatAreaBase(rep) => rep.as_ref(),
+            Self::GatheringNode(rep) => rep.as_ref(),
         }
     }
 
@@ -166,6 +221,7 @@ impl LevelRep {
             Self::Npc(rep) => rep.as_mut(),
             Self::ChatAreaMaradon(rep) => rep.as_mut(),
             Self::ChatAreaBase(rep) => rep.as_mut(),
+            Self::GatheringNode(rep) => rep.as_mut(),
         }
     }
 }
@@ -216,6 +272,7 @@ fn level_class(name: &str) -> Result<&'static ClassInfo, ZoneSetupError> {
         &udp::NPC_C,
         &udp::CHAT_AREA_MARADON_C,
         &udp::CHAT_AREA_BASE_C,
+        &udp::NATIVE_OBJECT_BASE_ACTOR_C,
     ]
     .into_iter()
     .find(|c| c.name == name)
@@ -247,19 +304,20 @@ fn check_npc_ids(
 impl LevelActors {
     /// The placed actors of `setups` under the persistent level `level`: their NetGUIDs are
     /// assigned in actor-name order (per actor: the actor, for an NPC then its `BehaviorComponent`
-    /// and its AI controller), the NPCs take their actor ids from `npc_ids`. With `npcs_spawned` the
-    /// NPCs are spawned actors for the client (see the module documentation).
+    /// and its AI controller), the NPCs take their actor ids from `npc_ids`. `form` says whether the
+    /// NPCs and the gathering nodes are spawned actors for the client (see the module documentation).
     ///
     /// # Errors
     /// [`ZoneSetupError`] for a class without a model, a name given twice, too few NPC ids, NPC ids
-    /// in the players' range, a spawned NPC without a place, or a NetGUID the cache refuses.
+    /// in the players' range, a spawned NPC without a place, a spawned node without its Blueprint class,
+    /// or a NetGUID the cache refuses.
     pub(crate) fn new(
         mut setups: Vec<LevelActorSetup>,
         level: &ObjectPath,
         cache: &mut NetGuidCache,
         npc_ids: ActorIdRange,
         players: ActorIdRange,
-        npcs_spawned: bool,
+        form: PlacedForm,
     ) -> Result<Self, ZoneSetupError> {
         setups.sort_by(|a, b| a.actor.actor_name.cmp(&b.actor.actor_name));
         if let Some(twice) = setups
@@ -284,20 +342,32 @@ impl LevelActors {
             let LevelActorSetup {
                 actor,
                 seed,
+                is_spawned,
                 presentation,
+                blueprint_class,
             } = setup;
             let path = level.clone().child(
                 &actor.actor_name,
                 Load::NoLoad,
                 NetworkChecksum::Class(class),
             );
-            let spawn = if npcs_spawned && class.name == udp::NPC_C.name {
+            let is_node = class.name == udp::NATIVE_OBJECT_BASE_ACTOR_C.name;
+            let is_spawned = is_spawned
+                || (form.npcs_spawned && class.name == udp::NPC_C.name)
+                || (form.nodes_spawned && is_node);
+            let spawn = if is_spawned {
                 let placement = actor
                     .placement
                     .as_ref()
                     .ok_or_else(|| ZoneSetupError::NpcWithoutPlace(actor.actor_name.clone()))?;
+                // A node is made from its own Blueprint class; every other actor from its record's class.
+                let made_from = if is_node {
+                    node_archetype(&actor.actor_name, blueprint_class.as_deref(), class)?
+                } else {
+                    archetype(class)?
+                };
                 Some(LevelSpawn {
-                    archetype: cache.assign_static(&archetype(class)?)?,
+                    archetype: cache.assign_static(&made_from)?,
                     location: placement.location_cm,
                     yaw_deg: placement.rotation.yaw_deg,
                 })
@@ -341,6 +411,11 @@ impl LevelActors {
                 rep.remote_role.set(ENetRole::RoleSimulatedProxy);
                 rep.role.set(ENetRole::RoleAuthority);
                 LevelRep::ChatAreaMaradon(Box::new(rep))
+            } else if class.name == udp::NATIVE_OBJECT_BASE_ACTOR_C.name {
+                let mut rep = NativeObjectBaseActorCRep::default();
+                rep.remote_role.set(ENetRole::RoleSimulatedProxy);
+                rep.role.set(ENetRole::RoleAuthority);
+                LevelRep::GatheringNode(Box::new(rep))
             } else {
                 let mut rep = ChatAreaBaseCRep::default();
                 rep.remote_role.set(ENetRole::RoleSimulatedProxy);
@@ -396,6 +471,104 @@ impl LevelActors {
             }
             _ => false,
         }
+    }
+
+    /// Sets what the clients see of the gathering node `name` (Phase 5 Task 15b); nothing for a name that
+    /// is no node.
+    pub(crate) fn show_node(&mut self, name: &str, show: NodeShow) {
+        let place = self
+            .actors
+            .binary_search_by(|actor| actor.name.as_str().cmp(name));
+        if let Ok(index) = place
+            && let Some(LevelActorNet {
+                rep: LevelRep::GatheringNode(rep),
+                ..
+            }) = self.actors.get_mut(index)
+        {
+            rep.obje_status.set(show.status);
+            rep.turn_item_current_count.set(show.left);
+        }
+    }
+
+    /// Moves the gathering node `name` to `location`, with the facing the level gives it: its place in the
+    /// replicated movement and where interest management measures it from. The place in the level actors
+    /// and the location before, for the grid; `None` for a name that is no node.
+    pub(crate) fn move_node(
+        &mut self,
+        name: &str,
+        location: Vec3,
+        yaw_deg: f32,
+    ) -> Option<(usize, Vec3)> {
+        let index = self
+            .actors
+            .binary_search_by(|actor| actor.name.as_str().cmp(name))
+            .ok()?;
+        let actor = self.actors.get_mut(index)?;
+        let LevelRep::GatheringNode(rep) = &mut actor.rep else {
+            return None;
+        };
+        // `FRepMovement` at the class defaults: whole centimetres, a byte per angle.
+        let packed = |v: Vec3| {
+            PackedVector::from_vector([f64::from(v.x), f64::from(v.y), f64::from(v.z)], 1)
+        };
+        rep.replicated_movement.set(RepMovement {
+            simulated_physic_sleep: false,
+            location: packed(location),
+            rotation: RotatorBytes::from_degrees(0.0, f64::from(yaw_deg), 0.0),
+            linear_velocity: packed(Vec3::ZERO),
+            angular_velocity: None,
+            server_frame: None,
+            server_physics_handle: None,
+            acceleration: None,
+        });
+        // A spawned node opens where it stands now, also when it opens again after it left the view.
+        if let Some(spawn) = actor.spawn.as_mut() {
+            spawn.location = location;
+            spawn.yaw_deg = yaw_deg;
+        }
+        let before = actor.position.replace(location)?;
+        Some((index, before))
+    }
+
+    /// Sets the turns a full gathering node `name` holds (`TurnItemMaxCount`, Phase 5 Task 1c): the client
+    /// shows `TurnItemCurrentCount` against it. A build without the property never sends it (`absent` in
+    /// the layer of 2026-12-04). Nothing for a name that is no node.
+    pub(crate) fn set_node_turns(&mut self, name: &str, turns: u8) {
+        let place = self
+            .actors
+            .binary_search_by(|actor| actor.name.as_str().cmp(name));
+        if let Ok(index) = place
+            && let Some(LevelActorNet {
+                rep: LevelRep::GatheringNode(rep),
+                ..
+            }) = self.actors.get_mut(index)
+        {
+            rep.turn_item_max_count.set(turns);
+        }
+    }
+
+    /// What the clients see of the gathering node `name`; `None` for a name that is no node.
+    pub(crate) fn node_shown(&self, name: &str) -> Option<NodeShow> {
+        let actor = self.actors.iter().find(|actor| actor.name == name)?;
+        let LevelRep::GatheringNode(rep) = &actor.rep else {
+            return None;
+        };
+        Some(NodeShow {
+            status: *rep.obje_status.value()?,
+            left: *rep.turn_item_current_count.value()?,
+        })
+    }
+
+    /// The name of the actor a client's reference names, by its NetGUID (which the client uses once the
+    /// actor's channel is open) or by its path; `None` for anything else.
+    pub(crate) fn name_of_request(
+        &self,
+        cache: &NetGuidCache,
+        request: &ObjectRef,
+    ) -> Option<&str> {
+        let guid = resolve(cache, request, 0)?;
+        let index = *self.by_guid.get(&guid)?;
+        self.actors.get(index).map(|actor| actor.name.as_str())
     }
 
     /// Marks which actors interest management opens and closes (`managed` of each index), when
@@ -685,7 +858,163 @@ fn names_of(cache: &NetGuidCache, guid: NetGuid) -> Option<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ro_content::NpcDescription;
+    use ro_content::{NpcDescription, Placement, Rotation};
+    use ro_protocol::enums::MmoObjeStatus;
+
+    /// A node of the Dill class (one of the 95 node classes of build 2026-12-17).
+    const NODE: &str = "Herbalism_Lv2_Dill_C_3";
+    const NODE_CLASS: &str = "Herbalism_Lv2_Dill_C";
+    const LEVEL: &str = "/Game/Maps/Dorion/L_Dorion";
+    const NO_IDS: ActorIdRange = ActorIdRange {
+        first: 257,
+        last: 8999,
+    };
+    const PLAYERS: ActorIdRange = ActorIdRange {
+        first: 9000,
+        last: 9999,
+    };
+    const PLACED: PlacedForm = PlacedForm {
+        npcs_spawned: false,
+        nodes_spawned: false,
+    };
+    const SPAWNED: PlacedForm = PlacedForm {
+        npcs_spawned: false,
+        nodes_spawned: true,
+    };
+
+    fn node(class: Option<&str>) -> LevelActorSetup {
+        LevelActorSetup {
+            actor: LevelActor {
+                actor_name: NODE.to_owned(),
+                actor_class: udp::NATIVE_OBJECT_BASE_ACTOR_C.name.to_owned(),
+                npc_id: None,
+                placement: Some(Placement {
+                    location_cm: Vec3::new(-191_928.0, -48_729.0, 512.0),
+                    rotation: Rotation {
+                        pitch_deg: 0.0,
+                        yaw_deg: 45.0,
+                        roll_deg: 0.0,
+                    },
+                }),
+            },
+            seed: None,
+            is_spawned: false,
+            presentation: None,
+            blueprint_class: class.map(str::to_owned),
+        }
+    }
+
+    fn actors(
+        setups: Vec<LevelActorSetup>,
+        form: PlacedForm,
+    ) -> Result<(LevelActors, NetGuidCache), ZoneSetupError> {
+        let mut cache = NetGuidCache::new();
+        let level = ObjectPath::package(LEVEL, Load::NoLoad);
+        let actors = LevelActors::new(setups, &level, &mut cache, NO_IDS, PLAYERS, form)?;
+        Ok((actors, cache))
+    }
+
+    /// The name and the outer of a cached static object.
+    fn named(cache: &NetGuidCache, guid: NetGuid) -> (FString, NetGuid, u32) {
+        let path = cache.lookup(guid).unwrap().path.clone().unwrap();
+        (path.name, path.outer, path.network_checksum)
+    }
+
+    /// Client build 2026-12-17 opens every node as a spawned actor made from its own class's default
+    /// object, `/Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C`, exported with the base record's checksum
+    /// (`docs/phase-5/re-gathering.md` section 1a).
+    #[test]
+    fn a_spawned_node_is_made_from_the_default_object_of_its_own_class() {
+        let (actors, cache) = actors(vec![node(Some(NODE_CLASS))], SPAWNED).unwrap();
+        let actor = &actors.actors()[0];
+        assert!(
+            actor.guid.is_dynamic(),
+            "a spawned actor has a dynamic NetGUID"
+        );
+        let spawn = actor.spawn.unwrap();
+        assert_eq!(spawn.location, Vec3::new(-191_928.0, -48_729.0, 512.0));
+        assert_eq!(spawn.yaw_deg, 45.0);
+        let (name, package, checksum) = named(&cache, spawn.archetype);
+        assert_eq!(name, FString::new("Default__Herbalism_Lv2_Dill_C"));
+        assert_eq!(Some(checksum), udp::NATIVE_OBJECT_BASE_ACTOR_C.checksum);
+        let (package_name, outer, package_checksum) = named(&cache, package);
+        assert_eq!(
+            package_name,
+            FString::new("/Game/MMO/MMOObje/MineObjects/Herbalism_Lv2_Dill")
+        );
+        assert_eq!((outer, package_checksum), (NetGuid::NULL, 0));
+        // vacuum guard: the folder is the catalog's
+        assert_eq!(
+            facts::UDP_GATHERING_NODE_CLASS_PACKAGE_DIR,
+            "/Game/MMO/MMOObje/MineObjects"
+        );
+    }
+
+    /// Client build 2026-12-04 names a node by its path in the level, without spawn information.
+    #[test]
+    fn a_placed_node_is_named_by_its_path() {
+        let (actors, cache) = actors(vec![node(Some(NODE_CLASS))], PLACED).unwrap();
+        let actor = &actors.actors()[0];
+        assert!(actor.spawn.is_none());
+        assert!(!actor.guid.is_dynamic());
+        assert_eq!(named(&cache, actor.guid).0, FString::new(NODE));
+        // the node of the build the server is built for: the fact of its layer decides
+        assert_eq!(
+            PlacedForm::BUILD.nodes_spawned,
+            facts::UDP_GATHERING_NODE_PLACED_IS_SPAWNED
+        );
+    }
+
+    /// A spawned node needs its Blueprint class `<X>_C`: the setup is refused, not the node left out.
+    #[test]
+    fn a_spawned_node_without_its_class_is_refused() {
+        for class in [
+            None,
+            Some(""),
+            Some("_C"),
+            Some("Herbalism_Lv2_Dill"),
+            Some("A/B_C"),
+        ] {
+            assert_eq!(
+                actors(vec![node(class)], SPAWNED).err(),
+                Some(ZoneSetupError::NodeWithoutClass(NODE.to_owned())),
+                "{class:?}"
+            );
+        }
+        // the placed form does not need it
+        assert!(actors(vec![node(None)], PLACED).is_ok());
+    }
+
+    /// A node the server moves opens where it stands now, also after it left a player's view; the open
+    /// carries the turns of the full node.
+    #[test]
+    fn a_moved_node_opens_at_its_new_point_with_its_turns() {
+        let (mut actors, _cache) = actors(vec![node(Some(NODE_CLASS))], SPAWNED).unwrap();
+        let to = Vec3::new(-158_261.0, -27_174.0, 498.0);
+        let before = actors.move_node(NODE, to, 90.0).map(|(_, from)| from);
+        assert_eq!(before, Some(Vec3::new(-191_928.0, -48_729.0, 512.0)));
+        let spawn = actors.actors()[0].spawn.unwrap();
+        assert_eq!((spawn.location, spawn.yaw_deg), (to, 90.0));
+        actors.set_node_turns(NODE, 6);
+        actors.show_node(
+            NODE,
+            NodeShow {
+                status: MmoObjeStatus::WaitPosses,
+                left: 6,
+            },
+        );
+        let turns = |actors: &LevelActors| match &actors.actors()[0].rep {
+            LevelRep::GatheringNode(rep) => (
+                rep.turn_item_max_count.value().copied(),
+                rep.turn_item_current_count.value().copied(),
+            ),
+            _ => panic!("a node"),
+        };
+        assert_eq!(turns(&actors), (Some(6), Some(6)));
+        // a name that is no node changes nothing
+        actors.set_node_turns("Nobody", 9);
+        assert_eq!(turns(&actors), (Some(6), Some(6)));
+    }
 
     /// The four values of the level go into the state; an unset one stays unset (R-PROTO-1: nothing
     /// is made up), and the two the level never sets are never touched.

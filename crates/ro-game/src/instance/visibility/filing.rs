@@ -7,7 +7,7 @@ use super::{
 };
 use crate::instance::observers::Observers;
 use crate::instance::{Instance, InstancePlayer};
-use crate::unit::{PlayerId, UnitRef};
+use crate::unit::{LevelActorIndex, PlayerId, UnitRef};
 use glam::Vec3;
 
 impl Instance {
@@ -89,6 +89,23 @@ impl Instance {
             None => interest.grid.insert(UnitRef::Player(id), to),
         }
         placed.interest.filed_at = Some(to);
+    }
+
+    /// Apply phase: the placed actor `index` moved (a gathering node that came back, Phase 5 Task 15b).
+    pub(in crate::instance) fn refile_level_actor(
+        &mut self,
+        index: LevelActorIndex,
+        from: Vec3,
+        to: Vec3,
+    ) {
+        let is_filed = self
+            .zone
+            .as_deref()
+            .and_then(|zone| zone.level_actors.get(index.get()))
+            .is_some_and(|actor| actor.interest_managed);
+        if is_filed && let Some(interest) = self.interest.as_deref_mut() {
+            interest.grid.relocate(UnitRef::Level(index), from, to);
+        }
     }
 
     /// Apply phase: files the dynamic actor `unit` where it stands, or refiles it from where it was

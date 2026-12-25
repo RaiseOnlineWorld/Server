@@ -82,7 +82,9 @@ fn the_development_rows_carry_todays_ports_on_loopback() {
         assert_eq!(listener.tls, !plain, "{:?}", listener.service);
     }
     // The Phase 2 zones (K113 Q6, Task 24): Dorion channels 1 and 2, Lunaskar, Protean and Death
-    // Valley, one endpoint each, ZonePort = the wire zone number, TCP = UDP + 20000.
+    // Valley, and the Phase 5 zones Haddar, Hagard, Narungard, Arden Valley and Narun Tower (K219) and the closed
+    // zones of Task 5b (Exile Island, Sevenfold, the dungeons and arenas; K271 (2)), one endpoint each, ZonePort =
+    // the wire zone number, TCP = UDP + 20000.
     let endpoints: Vec<(i32, u16, i64, i32, u16)> = seed
         .zone_endpoints
         .iter()
@@ -110,6 +112,28 @@ fn the_development_rows_carry_todays_ports_on_loopback() {
             (3, 2000, 22_000, 2000, 1),
             (4, 1000, 21_000, 1000, 1),
             (5, 6000, 26_000, 6000, 1),
+            (6, 3000, 23_000, 3000, 1),
+            (7, 4000, 24_000, 4000, 1),
+            (8, 5000, 25_000, 5000, 1),
+            (9, 3500, 23_500, 3500, 1),
+            (10, 19_000, 39_000, 19_000, 1),
+            // Phase 5 Task 5b: Exile Island and Sevenfold, then the closed dungeons and arenas (content 0310,
+            // K271 (2))
+            (11, 5500, 25_500, 5500, 1),
+            (12, 7500, 27_500, 7500, 1),
+            (20, 2500, 22_500, 2500, 1),
+            (21, 8000, 28_000, 8000, 1),
+            (22, 8500, 28_500, 8500, 1),
+            (23, 9000, 29_000, 9000, 1),
+            (24, 16_000, 36_000, 16_000, 1),
+            (25, 16_500, 36_500, 16_500, 1),
+            (26, 17_000, 37_000, 17_000, 1),
+            (27, 17_500, 37_500, 17_500, 1),
+            (28, 10_000, 30_000, 10_000, 1),
+            (29, 11_000, 31_000, 11_000, 1),
+            (30, 12_000, 32_000, 12_000, 1),
+            (31, 13_000, 33_000, 13_000, 1),
+            (32, 18_000, 38_000, 18_000, 1),
         ]
     );
 }
@@ -122,7 +146,7 @@ async fn the_seed_never_overwrites_an_existing_row() {
     let seeded = repo.network(DEVELOPMENT_SERVER_ID).await.unwrap().unwrap();
     assert_eq!(seeded.server.name, DEVELOPMENT_SERVER_NAME);
     assert_eq!(seeded.listeners.len(), 9);
-    assert_eq!(seeded.zone_endpoints.len(), 5);
+    assert_eq!(seeded.zone_endpoints.len(), 25);
     assert_eq!(
         seeded.zone_endpoints[1].zones,
         [EndpointZone {
@@ -221,15 +245,14 @@ async fn a_rows_file_goes_into_an_empty_table_or_replaces_its_server() {
     );
 }
 
-/// The SQL block of `docs/tools/game-servers.md`, section "Phase 2 zones in an existing development
-/// database" (Task 24).
-fn documented_phase_two_sql() -> String {
+/// The SQL block of `docs/tools/game-servers.md`, section "`zones` in an existing development database".
+fn documented_sql(zones: &str) -> String {
     let doc = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/tools/game-servers.md"),
     )
     .unwrap();
     let section = doc
-        .split("## Phase 2 zones in an existing development database")
+        .split(&format!("## {zones} in an existing development database"))
         .nth(1)
         .expect("the section");
     let block = section.split("```sql\n").nth(1).expect("its SQL block");
@@ -237,7 +260,7 @@ fn documented_phase_two_sql() -> String {
 }
 
 #[tokio::test]
-async fn the_documented_phase_two_sql_completes_an_old_seed_and_may_run_again() {
+async fn the_documented_sql_completes_an_old_seed_and_may_run_again() {
     let db = TestDb::pooled().await;
     let repo = PgGameServerRepo::new(db.pool().clone());
     // A database seeded before Task 24: server 1 with Dorion channel 1 only; the operator has
@@ -246,16 +269,27 @@ async fn the_documented_phase_two_sql_completes_an_old_seed_and_may_run_again() 
     let mut old = full.clone();
     old.zone_endpoints.truncate(2);
     assert!(repo.insert_if_empty(&old).await.unwrap());
-    let sql = documented_phase_two_sql();
-    assert!(
-        sql.contains("INSERT INTO game.game_server_zone_endpoint"),
-        "vacuum guard: {sql}"
-    );
-    for run in 0..2 {
-        sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
-            .execute(db.pool())
-            .await
-            .unwrap_or_else(|e| panic!("run {run}: {e}"));
+    for (zones, endpoints) in [
+        ("Phase 2 zones", 5),
+        ("Haddar and Hagard", 7),
+        ("Narun Tower", 8),
+        ("Narungard and Arden Valley", 10),
+        ("Exile Island and Sevenfold", 12),
+        ("The closed zones", 25),
+    ] {
+        let sql = documented_sql(zones);
+        assert!(
+            sql.contains("INSERT INTO game.game_server_zone_endpoint"),
+            "vacuum guard: {sql}"
+        );
+        for run in 0..2 {
+            sqlx::raw_sql(sqlx::AssertSqlSafe(sql.clone()))
+                .execute(db.pool())
+                .await
+                .unwrap_or_else(|e| panic!("{zones}, run {run}: {e}"));
+        }
+        let rows = repo.network(DEVELOPMENT_SERVER_ID).await.unwrap().unwrap();
+        assert_eq!(rows.zone_endpoints.len(), endpoints, "{zones}");
     }
     let rows = repo.network(DEVELOPMENT_SERVER_ID).await.unwrap().unwrap();
     assert_eq!(rows.zone_endpoints, full.zone_endpoints);

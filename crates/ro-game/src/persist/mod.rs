@@ -45,6 +45,12 @@
 //!   retried without them, so no decrement is written twice; a commit the database itself rejected
 //!   (`DbError::Query`) committed nothing and is retried whole; a save the writer drops loses them
 //!   (the rollback K173 (1) accepts).
+//! - **Quests** (Phase 5 Task 8, [`crate::quest::log`]). A save carries the accepted quests that changed
+//!   and the owed points memory holds; the word of a [`PersistJob::NoticedSnapshot`] says which of them
+//!   the database has now. A replaced or dropped save needs no hand-on: nothing was taken from the player,
+//!   and the next save carries all of it again. [`PersistJob::Quest`] (an abandon, a reset) keeps its
+//!   place in its character's FIFO and is never coalesced, so no save queued before it can bring the quest
+//!   back after it. It may run twice, so a lost commit answer is a retry, not an unknown outcome.
 //! - **Outage.** While the last attempt failed with the database unreachable,
 //!   [`PersistHandle::is_degraded`] is `true`: the instance refuses new exchanges until a write
 //!   succeeds again (spec 11.4 "new transactional operations are rejected").
@@ -95,7 +101,7 @@ pub use writer::{PersistHandle, spawn_writer};
 
 use crate::item::ItemTxnFailure;
 use crate::world::SaveCommitted;
-use ro_db::{CharacterSnapshot, ItemTxnRecord};
+use ro_db::{CharacterSnapshot, ItemTxnRecord, QuestJobRecord, SaveReport};
 use ro_util::CharacterId;
 use serde::Deserialize;
 use std::num::{NonZeroU32, NonZeroU64, NonZeroUsize};
@@ -110,11 +116,12 @@ pub enum PersistJob {
     /// A periodic save; may be coalesced with a newer one of the same character.
     Snapshot(CharacterSnapshot),
     /// A [`Self::Snapshot`] that tells its instance once it committed: it deletes premiums, which the
-    /// later saves then leave out (Phase 4 Task 14). `committed` closes without a value when the
-    /// snapshot was replaced by a newer one, dropped, or its outcome is unknown.
+    /// later saves then leave out (Phase 4 Task 14), or has a quest part (Phase 5 Task 8), of which the
+    /// report says what was written. `committed` closes without a value when the snapshot was replaced by
+    /// a newer one, dropped, or its outcome is unknown.
     NoticedSnapshot {
         snapshot: CharacterSnapshot,
-        committed: oneshot::Sender<()>,
+        committed: oneshot::Sender<SaveReport>,
     },
     /// The save of a leaving player (logout, disconnect, replaced, instance shutdown). Never
     /// coalesced or skipped; `done` reports how it ended (module documentation).
@@ -127,8 +134,12 @@ pub enum PersistJob {
     /// queued, so a save queued after it commits after it.
     ItemTxn(ItemTxnJob),
     /// A trade of two characters (Phase 4 Task 10): both sides in one database transaction. It keeps its
-    /// place in the order of both characters: the writer runs it once it is the oldest job of each.
-    Trade(TradeJob),
+    /// place in the order of both characters: the writer runs it once it is the oldest job of each. Boxed: it
+    /// holds two item transactions.
+    Trade(Box<TradeJob>),
+    /// An abandon or a reset of quests (Phase 5 Task 8). Never coalesced, skipped or moved among the
+    /// character's jobs.
+    Quest(QuestJob),
     /// A fence in the character's order (final review B I-1): it writes nothing, and the writer
     /// answers `done` once every job of the character queued before it has ended (committed,
     /// refused or dropped). The leave report of a player its instance lost waits for it, so the
@@ -138,6 +149,28 @@ pub enum PersistJob {
         character: CharacterId,
         done: oneshot::Sender<()>,
     },
+}
+
+/// A quest job on its way to the database.
+#[derive(Debug)]
+pub struct QuestJob {
+    /// What the character repository applies in one database transaction.
+    pub record: QuestJobRecord,
+    /// How it ended; closed without a value: the writer is gone ([`QuestJobFailure::Lost`]).
+    pub done: oneshot::Sender<Result<(), QuestJobFailure>>,
+}
+
+/// Why a quest job wrote nothing, or may have written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuestJobFailure {
+    /// A quest of the reset is still owed points: normal, nothing changed, ask again later.
+    Owed,
+    /// The database holds something else than memory; nothing was written.
+    Refused,
+    /// The database failed and the job was dropped; nothing was written.
+    Database,
+    /// Its task or the writer ended first: the database may hold it.
+    Lost,
 }
 
 /// A trade on its way to the database.
@@ -169,6 +202,7 @@ impl PersistJob {
             | Self::FinalSave { snapshot, .. } => snapshot.id,
             Self::ItemTxn(job) => job.record.character,
             Self::Trade(job) => job.record.sides[0].character,
+            Self::Quest(job) => job.record.character,
             Self::Barrier { character, .. } => *character,
         }
     }
@@ -179,6 +213,7 @@ impl PersistJob {
             Self::Snapshot(_) | Self::NoticedSnapshot { .. } => JobKind::Snapshot,
             Self::FinalSave { .. } => JobKind::FinalSave,
             Self::ItemTxn(_) | Self::Trade(_) => JobKind::ItemTxn,
+            Self::Quest(_) => JobKind::Quest,
             Self::Barrier { .. } => JobKind::Barrier,
         }
     }
@@ -190,6 +225,7 @@ pub enum JobKind {
     Snapshot,
     FinalSave,
     ItemTxn,
+    Quest,
     Barrier,
 }
 
@@ -200,6 +236,7 @@ impl JobKind {
             Self::Snapshot => "snapshot",
             Self::FinalSave => "final_save",
             Self::ItemTxn => "item_txn",
+            Self::Quest => "quest",
             Self::Barrier => "barrier",
         }
     }

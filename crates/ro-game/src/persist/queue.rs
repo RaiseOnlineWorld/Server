@@ -10,6 +10,7 @@
 //! - an item transaction is never coalesced, replaced or skipped, and it replaces nothing: it
 //!   keeps its place among the character's jobs (spec 11.4 "transactions are never coalesced or
 //!   skipped");
+//! - a quest job (Phase 5 Task 8) behaves like an item transaction in this;
 //! - `head_failed` / `head_contended` describe the head job only and are cleared when it leaves;
 //! - a trade (Phase 4 Task 10) sits in the queues of both characters: the job in the first one's, a
 //!   [`Work::Follow`] in the second one's. It runs once both are at the head of their queue, and leaves both
@@ -19,10 +20,10 @@
 //! The writer takes new jobs only between attempts, so the job being saved is never replaced
 //! under it.
 
-use super::{ItemTxnJob, JobKind, PersistJob, TradeJob};
+use super::{ItemTxnJob, JobKind, PersistJob, QuestJob, QuestJobFailure, TradeJob};
 use crate::item::ItemTxnFailure;
 use crate::world::SaveCommitted;
-use ro_db::{CharacterSnapshot, ItemTxnRecord};
+use ro_db::{CharacterSnapshot, ItemTxnRecord, QuestJobRecord, SaveReport};
 use ro_util::CharacterId;
 use std::collections::{HashMap, VecDeque};
 use tokio::sync::oneshot;
@@ -71,6 +72,27 @@ impl Drop for ItemsDone {
     }
 }
 
+/// The `done` of a queued quest job. Reports [`QuestJobFailure::Lost`] when it is dropped without a
+/// report.
+#[derive(Debug)]
+pub(super) struct QuestDone(Option<oneshot::Sender<Result<(), QuestJobFailure>>>);
+
+impl QuestDone {
+    fn report(mut self, outcome: Result<(), QuestJobFailure>) {
+        if let Some(tx) = self.0.take() {
+            let _ = tx.send(outcome);
+        }
+    }
+}
+
+impl Drop for QuestDone {
+    fn drop(&mut self) {
+        if let Some(tx) = self.0.take() {
+            let _ = tx.send(Err(QuestJobFailure::Lost));
+        }
+    }
+}
+
 /// What a queued job writes.
 #[derive(Debug, Clone)]
 pub(super) enum Work {
@@ -79,6 +101,8 @@ pub(super) enum Work {
     /// An item transaction (boxed: its record carries the optional awakening and animal entry, clippy
     /// `large_enum_variant`).
     Items(Box<ItemTxnRecord>),
+    /// An abandon or a reset of quests ([`PersistJob::Quest`]).
+    Quest(QuestJobRecord),
     /// A fence of the character: nothing to write ([`PersistJob::Barrier`]).
     Barrier(CharacterId),
     /// A trade, in the queue of its first character (module documentation).
@@ -102,13 +126,15 @@ pub(super) enum Work {
 pub(super) enum Reply {
     /// Nobody: a periodic snapshot.
     None,
-    /// The instance of a snapshot that deletes premiums ([`PersistJob::NoticedSnapshot`]); dropped
-    /// unless the snapshot commits.
-    Committed(oneshot::Sender<()>),
+    /// The instance of a snapshot that deletes premiums or has a quest part
+    /// ([`PersistJob::NoticedSnapshot`]); dropped unless the snapshot commits.
+    Committed(oneshot::Sender<SaveReport>),
     /// The leave report of a final save.
     Save(SaveDone),
     /// The instance of an item transaction.
     Items(ItemsDone),
+    /// The instance of a quest job.
+    Quest(QuestDone),
     /// The forwarder of a lost player's leave report ([`PersistJob::Barrier`]).
     Barrier(oneshot::Sender<()>),
 }
@@ -124,6 +150,7 @@ impl Queued {
     pub(super) fn kind(&self) -> JobKind {
         match (&self.work, &self.reply) {
             (Work::Items(_) | Work::Trade { .. } | Work::Follow { .. }, _) => JobKind::ItemTxn,
+            (Work::Quest(_), _) => JobKind::Quest,
             (Work::Barrier(_), _) => JobKind::Barrier,
             (Work::Save(_), Reply::Save(_)) => JobKind::FinalSave,
             (Work::Save(_), _) => JobKind::Snapshot,
@@ -135,6 +162,7 @@ impl Queued {
         match &self.work {
             Work::Save(snapshot) => snapshot.id,
             Work::Items(record) => record.character,
+            Work::Quest(record) => record.character,
             Work::Barrier(character) => *character,
             Work::Trade { record, .. } => record.sides[0].character,
             Work::Follow { character, .. } => *character,
@@ -146,15 +174,26 @@ impl Queued {
         self.kind() == JobKind::Snapshot
     }
 
-    /// The job committed.
-    pub(super) fn report_committed(self) {
+    /// The job committed; a save wrote `report` of its quest part.
+    pub(super) fn report_committed(self, report: SaveReport) {
         match self.reply {
             Reply::None => {}
             Reply::Save(done) => done.report(SaveCommitted::Saved),
             Reply::Items(done) => done.report(Ok(())),
-            Reply::Committed(done) | Reply::Barrier(done) => {
+            Reply::Quest(done) => done.report(Ok(())),
+            Reply::Committed(done) => {
+                let _ = done.send(report);
+            }
+            Reply::Barrier(done) => {
                 let _ = done.send(());
             }
+        }
+    }
+
+    /// The database refused the quest job; nothing of it was written.
+    pub(super) fn report_quest_refused(self, failure: QuestJobFailure) {
+        if let Reply::Quest(done) = self.reply {
+            done.report(Err(failure));
         }
     }
 
@@ -164,6 +203,7 @@ impl Queued {
             Reply::None | Reply::Committed(_) => {}
             Reply::Save(done) => done.report(SaveCommitted::Failed),
             Reply::Items(done) => done.report(Err(ItemTxnFailure::Database)),
+            Reply::Quest(done) => done.report(Err(QuestJobFailure::Database)),
             Reply::Barrier(done) => {
                 let _ = done.send(());
             }
@@ -178,6 +218,7 @@ impl Queued {
             Reply::None | Reply::Committed(_) => {}
             Reply::Save(done) => done.report(SaveCommitted::Failed),
             Reply::Items(done) => done.report(Err(ItemTxnFailure::OutcomeUnknown)),
+            Reply::Quest(done) => done.report(Err(QuestJobFailure::Lost)),
             Reply::Barrier(done) => {
                 let _ = done.send(());
             }
@@ -191,8 +232,8 @@ impl Queued {
             Reply::Barrier(done) => {
                 let _ = done.send(());
             }
-            // A save is never refused this way; dropping the reply reports its failure.
-            Reply::None | Reply::Committed(_) | Reply::Save(_) => {}
+            // A save or a quest job is never refused this way; dropping the reply reports its failure.
+            Reply::None | Reply::Committed(_) | Reply::Save(_) | Reply::Quest(_) => {}
         }
     }
 }
@@ -219,18 +260,25 @@ impl From<PersistJob> for Queued {
                 work: Work::Items(Box::new(record)),
                 reply: Reply::Items(ItemsDone(Some(done))),
             },
+            PersistJob::Quest(QuestJob { record, done }) => Self {
+                work: Work::Quest(record),
+                reply: Reply::Quest(QuestDone(Some(done))),
+            },
             PersistJob::Barrier { character, done } => Self {
                 work: Work::Barrier(character),
                 reply: Reply::Barrier(done),
             },
             // The leader's part; `Queues::push` numbers it and queues its follower.
-            PersistJob::Trade(TradeJob { record, done }) => Self {
-                work: Work::Trade {
-                    seq: 0,
-                    record: Box::new(record),
-                },
-                reply: Reply::Items(ItemsDone(Some(done))),
-            },
+            PersistJob::Trade(trade) => {
+                let TradeJob { record, done } = *trade;
+                Self {
+                    work: Work::Trade {
+                        seq: 0,
+                        record: Box::new(record),
+                    },
+                    reply: Reply::Items(ItemsDone(Some(done))),
+                }
+            }
         }
     }
 }
@@ -304,7 +352,7 @@ impl Queues {
     /// Queues `job` behind the jobs of its character, coalescing as the module documentation says.
     pub(super) fn push(&mut self, job: PersistJob) -> Pushed {
         if let PersistJob::Trade(trade) = job {
-            self.push_trade(trade);
+            self.push_trade(*trade);
             return Pushed::Appended;
         }
         let mut job = Queued::from(job);

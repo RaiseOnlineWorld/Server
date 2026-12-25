@@ -275,3 +275,21 @@ name = "TCP_FRAME_TYPE_CHAT_ITEM_LINK"
 value = { str = "cipher" }
 source = "copied from the layer of 2026-12-04, not checked in this build"
 status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_PARTY_MEMBERSHIP_SET"
+value = { str = "plain" }
+source = "copied from the layer of 2026-12-04 (observed there: frame 22146 of full-proxy-20261206-190608), not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_FAILURE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_RUNE_SOCKET_RESULT_SUCCESS"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-04, not checked in this build"
+status = "guessed"

@@ -233,5 +233,6 @@ pub fn profession_rows(mut builder: ContentBuilder) -> ContentBuilder {
         ],
     };
     builder = crate::fishing::fishing_rows(builder, &mut professions);
+    builder = crate::gathering::gathering_rows(builder, &mut professions);
     builder.professions(professions)
 }

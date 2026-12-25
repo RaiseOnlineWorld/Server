@@ -77,10 +77,16 @@ pub enum RepTy {
     MoveResponsePackedBits,
     /// `level_visibility_transaction_id`: `FNetLevelVisibilityTransactionId`.
     LevelVisibilityTransactionId,
+    /// `level_visibility_info`: `FUpdateLevelVisibilityLevelInfo` as its `NetSerialize` writes it
+    /// (`UpdateLevelVisibilityLevelInfo.cpp`): five flag bits (the file name is the package name, the
+    /// level is visible, the client wants to make it visible, the cook package is the package, there is
+    /// no cook package), the package name, the file name and the cook package name where a flag does not
+    /// replace them, and the transaction id.
+    LevelVisibilityInfo,
     /// `ftext_empty`: an `FText` whose only catalogued value is the empty text, the engine's zero
-    /// value of an RPC parameter, which is never sent (its send bit is 0). The net form of a sent
-    /// `FText` is not resolved (G-X-01): a codec writes only the empty text and refuses to read a
-    /// sent one (Phase 3 Task 30 ruling on G-P3-35, every captured `OpenLootContainer.Name`).
+    /// value of an RPC parameter, which is never sent (its send bit is 0). A codec writes only the
+    /// empty text and refuses to read a sent one (Phase 3 Task 30 ruling on G-P3-35, every captured
+    /// `OpenLootContainer.Name`); a parameter that carries text is an [`Self::FTextSource`].
     FTextEmpty,
     /// `soft_object_path`: a soft object or class pointer (`FNetBitWriter::operator<<(FSoftObjectPtr&)`,
     /// UE 5.8.2 `CoreNet.cpp:454-497`): a bit that says "by path", then the path as an `FString`. The
@@ -98,7 +104,7 @@ pub enum RepTy {
 
 /// The types without an argument. The structs in this list have their own net serializer in the
 /// engine (`WithNetSerializer`), so their members do not describe the wire.
-static PLAIN: [(&str, RepTy); 24] = [
+static PLAIN: [(&str, RepTy); 25] = [
     ("bool", RepTy::Bool),
     ("f32", RepTy::F32),
     ("f64", RepTy::F64),
@@ -123,6 +129,7 @@ static PLAIN: [(&str, RepTy); 24] = [
         "level_visibility_transaction_id",
         RepTy::LevelVisibilityTransactionId,
     ),
+    ("level_visibility_info", RepTy::LevelVisibilityInfo),
     ("ftext_empty", RepTy::FTextEmpty),
     ("ftext_source", RepTy::FTextSource),
     ("soft_object_path", RepTy::SoftObjectPath),

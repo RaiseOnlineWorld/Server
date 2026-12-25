@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT item_id AS \"item_id!\", how AS \"how!\", product, on_sale AS \"on_sale!\" FROM (\n                 SELECT i.item_id, 'web shop' AS how, p.cash_shop_product_id AS product, p.is_on_sale AS on_sale\n                   FROM content.cash_shop_product_item i JOIN content.cash_shop_product p USING (cash_shop_product_id)\n                 UNION ALL SELECT item_id, 'NPC shop', NULL::integer, false FROM content.npc_shop_item\n                 UNION ALL SELECT item_id, 'drop', NULL, false FROM content.monster_drop_slot\n                 UNION ALL SELECT item_id, 'drop', NULL, false FROM content.monster_drop_group_item\n                 UNION ALL SELECT item_id, 'chest', NULL, false FROM content.exchange_reward\n                 UNION ALL SELECT item_id, 'chest', NULL, false FROM content.exchange_reward_group_item\n                 UNION ALL SELECT item_or_pool_id, 'chest', NULL, false FROM content.exchange_reward_info\n                 UNION ALL SELECT item_id, 'chest', NULL, false FROM content.exchange_pool_item\n                 UNION ALL SELECT item_id, 'crafting', NULL, false FROM content.crafting_recipe_reward\n                 UNION ALL SELECT item_id, 'gathering', NULL, false FROM content.gathering_item_group\n                 UNION ALL SELECT item_id, 'gathering', NULL, false FROM content.map_gathering_node_drop\n                 UNION ALL SELECT drop_item_id, 'fishing', NULL, false FROM content.fish\n                 UNION ALL SELECT item_id, 'quest', NULL, false FROM content.quest_reward_item\n                 UNION ALL SELECT item_id, 'event', NULL, false FROM content.event_calendar_reward\n                 UNION ALL SELECT item_id, 'event', NULL, false FROM content.event_completion_reward\n                 UNION ALL SELECT item_id, 'event', NULL, false FROM content.rank_reward\n                 UNION ALL SELECT item_id, 'start', NULL, false FROM content.character_new_item\n               ) sources WHERE item_id IS NOT NULL AND item_id <> 0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "how!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "product",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "on_sale!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "4cd8005a34d76d5144691a4053f595d335994fa6bbbcbf81f29c48c2131e9c76"
+}

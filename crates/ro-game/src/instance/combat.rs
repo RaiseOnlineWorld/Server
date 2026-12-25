@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 use ro_content::MagicId;
 use ro_protocol::TcpMessage;
 use ro_protocol::enums::{PlayerResHpType, ReplicationType};
+use ro_util::ItemSerial;
 
 use super::Instance;
 use crate::combat::attack::fields_of;
@@ -33,7 +34,7 @@ use crate::combat::records::{self, HpSubject};
 use crate::combat::validate::swing_due;
 use crate::combat::{CombatSettings, SwingHit};
 use crate::effect::Effect;
-use crate::equipment::{WearKind, wear_effect};
+use crate::equipment::{WearKind, tool_wear_effect, wear_effect};
 use crate::npc::{NpcAnimationKind, NpcKey};
 use crate::random_stream::UnitStreams;
 use crate::unit::{ActorId, Life, PlayerId, UnitRef};
@@ -476,6 +477,20 @@ impl Instance {
                 kind,
                 damage,
             )
+        });
+        if let Some(effect) = effect {
+            self.apply_effect(effect);
+        }
+    }
+
+    /// The wear of the gathering tool `serial` by one turn, as [`Self::wear`].
+    pub(super) fn wear_tool(&mut self, id: PlayerId, serial: ItemSerial, damage: i32) {
+        let Some(limits) = self.txn_limits(id) else {
+            return;
+        };
+        let effect = self.players.get(id).and_then(|placed| {
+            let items = &self.content().items;
+            tool_wear_effect(&placed.player, id, items, &limits, serial, damage)
         });
         if let Some(effect) = effect {
             self.apply_effect(effect);

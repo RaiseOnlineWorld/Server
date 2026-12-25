@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login"]
+members = ["crates/ro-util", "crates/ro-bitstream", "crates/ro-zlib", "crates/ro-db", "crates/ro-admin", "crates/ro-protocol", "crates/ro-net-ue", "crates/ro-net-tcp", "crates/ro-server", "crates/ro-content", "tools/ro-codegen", "crates/ro-script", "tools/ro-build-diff", "tools/ro-pcap", "tools/ro-import", "tools/ro-skill-matrix", "tools/ro-ramtables", "tools/ro-gamedb", "crates/ro-game", "crates/ro-social", "crates/ro-login"]
 
 [workspace.package]
 edition = "2024"
@@ -24,6 +24,7 @@ ro-net-tcp = { path = "crates/ro-net-tcp" }
 ro-game = { path = "crates/ro-game" }
 ro-social = { path = "crates/ro-social" }
 ro-login = { path = "crates/ro-login" }
+ro-script = { path = "crates/ro-script" }
 
 # Async runtime and network
 tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "time", "net", "sync", "signal"] }
@@ -86,6 +87,12 @@ anyhow = "1"
 
 # Game core (spec 6.4): generational arenas for entities (bytes is listed with the TCP framing).
 slotmap = "1"
+
+# Scripts (ro-script, spec 6.4 and 12): Luau with its sandbox and interrupt. `vendored` compiles Luau from
+# source (luau0-src 0.24.1, Luau 0.748), `send` lets an instance own a VM inside `tokio::spawn`. Exact
+# version: 0.x releases change behaviour (0.12.2 and 0.12.3 changed how numbers convert), and the
+# limits of ro-script were checked against this source.
+mlua = { version = "=0.12.3", default-features = false, features = ["luau", "vendored", "send"] }
 
 # Misc
 # Read-mostly shared content, replaced whole on reload (R-ARCH-3).

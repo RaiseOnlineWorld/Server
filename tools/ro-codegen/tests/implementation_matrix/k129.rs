@@ -273,7 +273,7 @@ fn player_helper_belongs_to_phase_four() {
 
 #[test]
 fn records_assigned_elsewhere_have_their_phase() {
-    // The plan's "assigned elsewhere by Task 1": 0x27 party/clan subs → 6; 0x84, 0x07, 0x15,
+    // The plan's "assigned elsewhere by Task 1": 0x27 party/clan subs → 6, eight of the party → 5 (Phase 5 Task 7); 0x84, 0x07, 0x15,
     // 0x26, c2s 0x18/0x01 (`actor_state_flag_01` since Task 16) and the combat group → 3; the other 0x29 subs, 0x30, 0x34 → 3 (K129); 0x40 → 5;
     // 0x37, 0x41 → 7; GM RPCs by the system they touch. The Phase 3 triage (Task 8) moved five of
     // the ten 0x84 records to the phase of their system; Task 29 moved a sixth pending evidence.
@@ -283,6 +283,22 @@ fn records_assigned_elsewhere_have_their_phase() {
         for m in &opcode.sub_opcodes {
             let id = format!("tcp:{:#04x}:{}", opcode.id, m.name);
             let want = match opcode.id {
+                // Phase 5 Task 7: the party itself is built with the quests (K214 (3)); what is left of it
+                // (the shared target, the party finder) stays in phase 6.
+                0x27 if matches!(
+                    m.name.as_str(),
+                    "party_invite"
+                        | "party_invite_accept"
+                        | "party_invite_decline"
+                        | "party_leave"
+                        | "party_disband"
+                        | "party_kick_member"
+                        | "party_change_leader"
+                        | "party_membership_set"
+                ) =>
+                {
+                    Some(5)
+                }
                 0x27 if m.name.starts_with("party_") || m.name.starts_with("clan_") => Some(6),
                 0x84 => Some(match m.name.as_str() {
                     "actor_merchant_state_update" => 6,

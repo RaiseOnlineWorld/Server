@@ -54,7 +54,7 @@ None. Two gaps in the data need a server rule: the weights of the four stones in
 
 | # | Question | Blocks | How to resolve |
 |---|---|---|---|
-| 1 | What happens with the missing 1800..3700 of 10000: nothing rolled, or are the weights relative? | rune code | capture of rune insertions |
+| 1 | What happens with the missing 1800..3700 of 10000: nothing rolled, or are the weights relative? **Relative** (K214 (7), `guessed`; `ro_content::rune`) | – | capture of rune insertions |
 
 ## 6. Verification
 
